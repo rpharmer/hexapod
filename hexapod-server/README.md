@@ -34,6 +34,15 @@ generated noise and assumed noise are separate options. Prediction age and
 availability limits remain; abrupt acceleration violates the differentiation
 model and keeps its diagnostic red. [All settings and limitations](../docs/IMU_OBSERVATION_PROTOCOL.md#noise-aware-candidate-sampled-delayed-velocity).
 
+An additional test-local branch is selected with
+`python3 hexapod-server/tools/imu_timing_campaign.py --estimator direct-velocity --motion-evidence point-velocity --case rotating_translation --sensor-point-body-m .05 0 0 --require-accuracy`.
+It uses independent sampled world-frame velocity at the IMU point, fixed-lag
+acquisition-time replay, an assumed error-state covariance and explicit bias
+states. It does not differentiate auxiliary velocity and cannot run on physical
+IMU data or the control path. The analytic velocity source is **not odometry**;
+dynamic gap/heading-bias and already-accelerating startup tests remain red.
+[Settings, negatives and host-only qualification boundary](../docs/IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
+
 - Load runtime, transport, and calibration settings from `config.txt`.
 - Construct the selected runtime hardware bridge (`SimpleHardwareBridge`, `SimHardwareBridge`, or `PhysicsSimBridge`) from config mode.
 - Execute `RobotControl` loops (default rates shown; tunable via `Tuning.*LoopPeriod*`):

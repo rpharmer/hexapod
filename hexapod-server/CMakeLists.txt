@@ -285,6 +285,9 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
         add_test(NAME imu_noise_shadow
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_noise_shadow.py)
         set_tests_properties(imu_noise_shadow PROPERTIES TIMEOUT 30)
+        add_test(NAME imu_velocity_shadow
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_velocity_shadow.py)
+        set_tests_properties(imu_velocity_shadow PROPERTIES TIMEOUT 90)
     endif()
 
     add_executable(test_joint_angle_gravity_feedforward tests/test_joint_angle_gravity_feedforward.cpp)

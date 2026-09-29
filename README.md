@@ -76,6 +76,14 @@ age and reports motion-model violations separately from tilt accuracy. These
 are synthetic experiments, not physical odometry or a control source. See
 [noise/timing assumptions and remaining limits](docs/IMU_OBSERVATION_PROTOCOL.md#noise-aware-candidate-sampled-delayed-velocity).
 
+For the separate **host-only direct-fusion prototype**, use
+`python3 hexapod-server/tools/imu_timing_campaign.py --estimator direct-velocity --motion-evidence point-velocity --case rotating_translation --sensor-point-body-m .05 0 0 --require-accuracy`.
+It uses independently sampled world-frame velocity at the IMU point and
+acquisition-time replay, without differentiating velocity into acceleration.
+It is not connected to the physical observer or robot control. Startup under
+acceleration, dynamic gaps, heading bias and real-time cost remain open.
+[Reproducer and limits](docs/IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
+
 ### Simulation path (`sim` / `physics-sim`)
 
 1. Server runs in simulator mode using `config.sim.txt` or `config.physics-sim.txt`.

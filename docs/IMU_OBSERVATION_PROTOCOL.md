@@ -524,6 +524,80 @@ clock errors and delayed endpoints can yield **zero available estimates** under
 the unchanged 100 ms horizon. Startup wrong evidence and yaw bias remain
 unresolved. [Results and next decision](HARDWARE_IMU_CAMPAIGN.md#noise-aware-sampled-velocity-experiment--2026-09-29).
 
+### Direct-velocity candidate: test-local error-state fusion
+
+Run from repo root, with no connected device or control process:
+
+```sh
+python3 hexapod-server/tools/imu_timing_campaign.py \
+  --estimator direct-velocity --motion-evidence point-velocity \
+  --case rotating_translation --sensor-point-body-m .05 0 0 \
+  --accel-noise-std-mps2 .05 --gyro-noise-std-radps .001 \
+  --seed 9 --require-accuracy
+```
+
+This branch is explicit and synthetic-only. The baseline remains the runner
+default. It has no physical observer, Pi, simulator runtime, navigation or
+actuator entry point. `--case all` still selects the original five cases;
+`rotating_translation`, `smooth_acceleration` and `accelerated_start` must be
+requested by name. `--output NEW_PATH` and `--trace-output NEW_PATH` retain the
+existing private, non-overwriting JSONL behaviour. Run the focused host test
+with `python3 hexapod-server/tests/test_imu_velocity_shadow.py` or the
+`imu_velocity_shadow` CTest after configuring server tests.
+
+The independent auxiliary source gives world-frame velocity **at the declared
+IMU point**, not a differentiated velocity or an inferred acceleration. It
+samples at its own 25 Hz cadence, with separate noise/delivery RNG. A typed
+packet carries source identity, epoch, sequence, acquisition/delivery time,
+frame and point. The filter rejects mismatched streams/points, duplicate
+rewrites and undelivered data; only packets inside bounded acquisition-time
+history can trigger replay. An IMU interval split by a velocity event retains
+the same held-sample IMU-noise nuisance states rather than treating both halves
+as independent readings. Current attitude is propagated within the unchanged
+100 ms horizon, never fed back as the next acquisition state.
+
+The error-state prototype estimates point velocity, quaternion attitude and
+accelerometer/gyro biases. It assumes initially broad tilt/heading uncertainty,
+white zero-mean velocity noise, sensor bias random walks and a shared synthetic
+world clock. Two independent near-equal velocity packets plus acceleration
+magnitude near gravity permit *initial* gravity alignment. This condition is
+not proof of actual rest; an intentionally false stationary aid makes the
+output wrong and keeps the diagnostic red. No ongoing velocity differentiation
+or oracle acceleration is used. Yaw remains a gauge: an unsurveyed velocity
+frame is not claimed as absolute heading and Z-gyro bias remains a negative
+case. The covariance and three-sigma tilt tube are **assumed**, not calibrated
+sensor confidence, and local linearisation is not a large-heading solution.
+
+| Additional flag | Default / meaning |
+|---|---|
+| `--sensor-point-body-m X Y Z` | `(0,0,0)` m, explicit body-frame IMU offset; only direct candidate accepts nonzero offset |
+| `--velocity-hz`, `--velocity-delay-ms`, `--velocity-jitter-ms` | 25 Hz, 40 ms, 0 ms; independent synthetic auxiliary acquisition/delivery |
+| `--velocity-noise-std-mps`, `--velocity-noise-assumed-mps` | 0.002 m/s per axis, actual generator vs separately declared filter model |
+| `--accel-noise-assumed-mps2`, `--gyro-noise-assumed-radps` | 0.05 m/s² and 0.001 rad/s per axis; filter assumptions, not live IMU calibration |
+| `--accel-model-std-mps2`, `--gyro-model-std-radps` | 0.5 m/s² and 0.02 rad/s; additional held-input model uncertainty |
+| `--initial-tilt-std-deg`, `--initial-accel-bias-std-mps2`, `--initial-gyro-bias-std-radps` | 30°, 0.1 m/s², 0.02 rad/s assumed initial uncertainty |
+| `--accel-bias-walk-mps2`, `--gyro-bias-walk-radps` | 0.005 m/s² and 0.0005 rad/s per √second, synthetic random-walk model |
+| `--velocity-innovation-gate`, `--history-ms` | 25 assumed-NIS units, 300 ms replay window |
+| `--velocity-colored-rho`, `--velocity-outlier-mps`, `--velocity-drift-mps2` | zero; **generator-only model-violation challenges**, never silently incorporated into filter covariance |
+
+The source generator includes the point's rotational `ω × r` velocity and the
+IMU generator's `α × r + ω × (ω × r)` acceleration. These are analytic fixture
+terms, **not a surveyed physical mount**. The stepped-yaw fixture rejects a
+nonzero offset because angular acceleration is undefined at its rate steps.
+`rotating_translation` provides a smooth combined-motion case. The assumed
+velocity frame is world-aligned; a real body-frame velocity source would need
+an explicit rotation and body/point transport model. Synthetic acquisition
+times do not establish real multi-device clock synchronisation.
+
+The diagnostic independently checks available-estimate tilt/yaw, stale output,
+an assumed tilt covariance tube and model challenges. It reports availability
+and acquisition/current errors separately. Colored/outlier/drift or
+underreported-noise injection fails the full diagnostic even when the angle
+happens to be below 2°. `accelerated_start` and a 500 ms aiding delay have
+zero available estimates; dynamic restart/dropout and yaw-bias challenges also
+remain red. Host Python timing is not the real-time production physics budget.
+[Measured results and explicit decision](HARDWARE_IMU_CAMPAIGN.md#direct-point-velocity-fusion-experiment--2026-09-29).
+
 ## Run from repo root (Linux/WSL, recorded bench first)
 
 Provision certificate files separately; placeholders below are not usable

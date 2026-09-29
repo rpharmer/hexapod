@@ -14,6 +14,112 @@ Physical/replayed observations do not change servo commands or simulator inputs.
 The synthetic IMU frame and ideal specific-force changes are tracked separately
 below. Physical acquisition remains unchanged.
 
+## Direct point-velocity fusion experiment — 2026-09-29
+
+Status: **test-local host prototype, not promoted or control-qualified**. Built
+on local `5d0bffb` with unrelated bridge/firmware/visualiser changes preserved.
+No physical IMU setting, Pi application, live estimator, physics sensor,
+actuator command, gait, safety policy or wire protocol was changed. The runner
+default is still the original `baseline` shadow estimator. Actual Pi testing
+remains deferred.
+
+### What was implemented
+
+- Explicit `--estimator direct-velocity --motion-evidence point-velocity`
+  branch. The independent source samples **world-frame velocity at the IMU
+  point**, not a body/COM velocity silently passed through a rotation. A
+  nonzero body-frame mounting offset is supported in the analytic fixture,
+  including rotational velocity and acceleration. This is prescribed synthetic
+  aiding, **not measured odometry** or robot commands.
+- A pure-Python, fixed-lag error-state experiment estimates point velocity,
+  attitude and accelerometer/gyro biases. The 18-error covariance includes
+  held-sample IMU-noise nuisance states, so splitting an IMU interval at a
+  delayed velocity observation does not pretend the two pieces have
+  independent sensor noise. Quaternion propagation uses SO(3) integration;
+  delayed samples replay from acquisition time, then propagate to the current
+  poll. The direct velocity innovation is never differentiated into an
+  acceleration observation. Source identity, stream epoch, clock, point and
+  bounded history are checked. The Python implementation uses no NumPy.
+- The initial gravity alignment requires two independent near-equal point
+  velocities plus an accelerometer magnitude near gravity. This is an
+  **assumed stationary bootstrap**, not proof of rest. The filter retains an
+  arbitrary heading gauge; velocity updates are not allowed to assert an
+  absolute yaw from a broad, unsurveyed starting heading. Model covariance and
+  three-sigma tilt tubes are **assumptions**, not calibrated coverage.
+- Added a combined yaw-plus-translation fixture. The commanded trajectory is
+  specified independently of the IMU generator's reference attitude and
+  analytic acceleration. Host tests prohibit either of those truth interfaces
+  from being called by the velocity source. A nonzero lever arm uses the same
+  body point in the velocity source and IMU specific-force generator.
+- Generated colored velocity noise, outliers, drift and underreported noise are
+  separate *negative* challenges. The assumed white/zero-mean model is not
+  silently widened to fit them. Even if the angle remains under 2°, a model
+  violation makes the full diagnostic red. Accuracy on available estimates,
+  availability and assumed covariance coverage are reported separately.
+
+This follows the delayed-fusion/current-prediction and error-state modelling
+ideas documented by [PX4 EKF2](https://docs.px4.io/main/en/advanced_config/tuning_the_ecl_ekf)
+and [Solà's quaternion error-state treatment](https://arxiv.org/abs/1711.02508).
+Those sources motivate the experiment; they do **not** establish correctness
+or qualification of this implementation.
+
+### Measured host-only comparison
+
+At 25 Hz IMU and velocity acquisition, 200 Hz polling, six seconds, ten seeds
+0–9 with generated accelerometer noise 0.05 m/s² and gyro noise 0.001 rad/s
+per axis; direct/noise-aware velocity noise 0.002 m/s per axis. Each estimator
+receives the same IMU noise/timing seed. The projection/ideal-evidence branch
+is excluded from this table because its auxiliary data are not comparable.
+“Pass” means the complete diagnostic, including each candidate's own declared
+assumptions; it is not a robot-control gate.
+
+| Fixture | Baseline | Delayed derivative | Direct velocity | Direct availability | Worst direct tilt / relative yaw |
+|---|---:|---:|---:|---:|---:|
+| Stand | 10/10 | 10/10 | 10/10 | 98.7% | 0.828° / 0.064° |
+| Smooth acceleration | 0/10 | 10/10 | 10/10 | 98.7% | 0.828° / 0.065° |
+| Abrupt acceleration/stop | 0/10 | 0/10 (derivative model) | 10/10 | 98.7% | 0.828° / 0.065° |
+| Simultaneous turn + translation | 0/10 | not supported by that COM/body-frame candidate | 10/10 | 98.7% | 0.829° / 0.067° |
+
+The direct run had zero stale available estimates and zero assumed tilt-tube
+violations in these synthetic seeds. At 120/200/240/480 Hz, a 50 mm mounting
+offset in the combined-motion fixture passed at each cadence, peak tilt
+0.323° and availability 98.6–98.7%. These are input/output screens, not a
+test of physical synchronisation or sensor mounting. Python shadow-step p99
+across the noisy runs reached **6.77 ms**; this does not meet a 4 ms real-time
+budget and is not a WSL production-physics performance measurement.
+
+### Retained negatives and decision
+
+- `accelerated_start` has **zero available estimates**. Constant acceleration
+  from startup does not give the two-velocity stationarity evidence needed to
+  anchor tilt. Reporting no attitude is preferable to a falsely confident one.
+- A 500 ms velocity delay likewise has zero available estimates under the
+  unchanged 100 ms prediction horizon. Ordinary 80 ms delay passes smooth
+  acceleration, but availability falls to roughly 49%; additional evidence
+  cannot erase transport age.
+- Combined turn/translation after a source dropout or epoch restart fails the
+  2° diagnostic, although outputs remain finite and not stale. The arbitrary
+  heading frame can be lost during dynamic gaps. A +0.01 rad/s gyro-Z bias also
+  exceeds the relative-yaw screen in six seconds. Absolute yaw and gyro-Z bias
+  are not made observable by merely declaring synthetic world velocity.
+- Colored noise, an injected 0.5 m/s outlier, +0.1 m/s² velocity drift and
+  underreported velocity noise are **red model-violation challenges** even if
+  the short-run angle looks good. The filter assumes white, zero-mean aiding;
+  outlier rejection alone is not qualification for correlated or biased data.
+- A self-consistent false-stationarity aid remains a fundamental counterexample:
+  agreement between two velocity packets and accelerometer magnitude near g
+  cannot certify true rest. No physical aiding quality or clock/mount survey
+  has been performed.
+
+**Decision:** retain this as a test-local branch. It removes the derivative's
+latency/noise penalty on these analytic trajectories, but it does not resolve
+heading observability, dynamic-gap recovery, false startup evidence, real
+odometry provenance, or runtime cost. Do not connect it to RobotRuntime or
+activate it on physical IMU samples. Next isolate delayed/restart heading
+behaviour and test an independently specified aiding-quality/fault model;
+only then assess a native implementation and physical timing/mount evidence.
+[Options and reproducer](IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
+
 ## Noise-aware sampled-velocity experiment — 2026-09-29
 
 Status: **implemented and host-tested, not promoted or control-qualified**.
@@ -132,15 +238,11 @@ noise attenuation while compensating acceleration **when aiding is usable**.
 It also exposes a fundamental derivative-noise/latency trade-off. Neither high
 availability nor unbiased/observable heading is solved; this is not promotion.
 
-Next software experiment: fuse independent **velocity directly** in a delayed,
-velocity/attitude error-state model rather than differentiating it into gravity.
-Include explicit gyro/accelerometer bias hypotheses, correlated/colored aiding
-noise, outliers and joint translation+rotation. Score acquisition/current error,
-availability and uncertainty separately against these unchanged comparisons.
-The transport and lever-arm terms must be explicit; no hidden reference attitude
-or robot command as measured velocity. Establish measurable timing/mount/aiding
-quality before any physical control integration. Actual Pi qualification stays
-deferred; the ideal live simulator and physical observe-only path remain intact.
+That next software experiment is now the separately scored
+[direct point-velocity branch](#direct-point-velocity-fusion-experiment--2026-09-29).
+The derivative candidate and its negative cases remain frozen comparisons.
+Measurable timing, mounting and aiding quality are still prerequisites before
+physical control integration; Pi qualification remains deferred.
 
 ## Motion-aware shadow experiment — 2026-09-29
 

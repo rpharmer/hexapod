@@ -20,12 +20,13 @@ import time
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "hexapod-common/python"), str(ROOT / "hexapod-pi-bridge/tools")]
 from imu_source import ImuSourceIdentity, ImuSourceKind, ImuSourceSample
-from imu_shadow import GRAVITY, ImuShadowEstimator, rotate
+from imu_shadow import GRAVITY, ImuShadowEstimator, cross, rotate
 from imu_motion_shadow import MotionAwareShadowEstimator, MotionSettings, VelocityMotionFixture
 from imu_noise_shadow import NoiseAwareShadowEstimator, NoiseSettings, SampledVelocityMatcher
+from imu_velocity_shadow import DirectVelocityShadowEstimator, SimulatedVelocitySource, VelocityFusionSettings
 
 CASES = ("stand", "static_tilt", "tilt_rotation", "yaw_turn", "acceleration_stop")
-EXTENDED_CASES = ("tilted_acceleration", "accelerated_start", "smooth_acceleration")
+EXTENDED_CASES = ("tilted_acceleration", "accelerated_start", "smooth_acceleration", "rotating_translation")
 PROFILES = {
     "baseline": {},
     "delay": {"delay_ms": 80},
@@ -50,6 +51,7 @@ class Settings:
     accel_noise_std_mps2: float = 0
     seed: int = 0
     queue_capacity: int = 1024
+    sensor_point_body_m: tuple = (0., 0., 0.)
 
     def __post_init__(self):
         for value, low, high in ((self.sample_hz, 1, 1000), (self.control_hz, 1, 1000),
@@ -66,6 +68,9 @@ class Settings:
             if not isinstance(bias, tuple) or len(bias) != 3 or any(
                     type(v) not in (int, float) or not math.isfinite(v) or abs(v) > 100 for v in bias):
                 raise ValueError("bias must be three finite values in -100..100 SI units")
+        if (type(self.sensor_point_body_m) is not tuple or len(self.sensor_point_body_m) != 3
+                or any(type(v) not in (int,float) or not math.isfinite(v) or abs(v)>1 for v in self.sensor_point_body_m)):
+            raise ValueError("sensor point offset must be a finite body-frame SI triple")
         for start, end in self.drop_windows_ms:
             if not math.isfinite(start) or not math.isfinite(end) or not 0 <= start < end <= 60000:
                 raise ValueError("dropout window must be 0 <= start < end <= 60000 ms")
@@ -99,9 +104,10 @@ def reference(case, seconds):
         return q, (0., 0., 0.), rotate(q, (1.5 if 1 <= seconds < 3 else 0., 0., 0.))
     if case == "accelerated_start":
         return (1., 0., 0., 0.), (0., 0., 0.), (1.5, 0., 0.)
-    if case == "smooth_acceleration":
+    if case in ("smooth_acceleration", "rotating_translation"):
         a = 0.75*(1-math.cos(math.pi*(seconds-1))) if 1 <= seconds < 3 else 0.
-        return (1., 0., 0., 0.), (0., 0., 0.), (a, 0., 0.)
+        return (orientation(2, .4*seconds), (0.,0.,.4), (a,0.,0.)) if case == "rotating_translation" else (
+            (1., 0., 0., 0.), (0., 0., 0.), (a, 0., 0.))
     raise ValueError("unknown analytic case")
 
 
@@ -139,8 +145,15 @@ class SimulatedTimingSource:
             self.frame += 1
             self.counts["acquired"] += 1
             q, gyro, acceleration = reference(case, acquired_ms/1000)
+            true_gyro = gyro
             inverse = (q[0], -q[1], -q[2], -q[3])
             accel = rotate(inverse, (acceleration[0], acceleration[1], acceleration[2]+GRAVITY))
+            if any(settings.sensor_point_body_m):
+                if case == "yaw_turn": raise ValueError("stepped yaw rate has undefined lever-arm acceleration")
+                alpha = (-.16*math.sin(.8*acquired_ms/1000),0.,0.) if case=="tilt_rotation" else (0.,0.,0.)
+                rotational = tuple(a+b for a,b in zip(cross(alpha,settings.sensor_point_body_m),
+                    cross(true_gyro,cross(true_gyro,settings.sensor_point_body_m))))
+                accel = tuple(a+b for a,b in zip(accel,rotational))
             # RNG use is per acquired frame, not per server poll. Changing control
             # cadence cannot change the generated noise or delivery schedule.
             accel = tuple(v+b+self.noise.gauss(0, settings.accel_noise_std_mps2)
@@ -191,23 +204,33 @@ def angle_between(a, b):
 
 
 def run_case(case, settings, duration_s=6, emit=None, estimator="baseline", motion_evidence="none",
-             motion_settings=None, motion_error_bound_mps2=0.02, noise_settings=None):
+             motion_settings=None, motion_error_bound_mps2=0.02, noise_settings=None, fusion_settings=None):
     if not math.isfinite(duration_s) or not 1 <= duration_s <= 60:
         raise ValueError("duration must be 1..60 seconds")
     source = SimulatedTimingSource(settings)
-    if estimator not in ("baseline", "motion-aware", "noise-aware") or motion_evidence not in ("none", "fixture-velocity", "sampled-velocity"):
+    if estimator not in ("baseline", "motion-aware", "noise-aware", "direct-velocity") or motion_evidence not in ("none", "fixture-velocity", "sampled-velocity", "point-velocity"):
         raise ValueError("unknown estimator or motion evidence")
-    if estimator == "baseline" and (motion_evidence != "none" or motion_settings is not None or noise_settings is not None):
+    if estimator == "baseline" and (motion_evidence != "none" or motion_settings is not None or noise_settings is not None or fusion_settings is not None):
         raise ValueError("motion inputs/settings require the explicit experimental estimator")
     if (motion_evidence == "sampled-velocity") != (estimator == "noise-aware"):
         raise ValueError("noise-aware requires sampled-velocity evidence, exclusively")
-    if noise_settings is not None and estimator != "noise-aware": raise ValueError("noise settings require noise-aware")
+    if noise_settings is not None and estimator not in ("noise-aware","direct-velocity"):
+        raise ValueError("noise settings require noise-aware or direct-velocity")
+    if (motion_evidence == "point-velocity") != (estimator == "direct-velocity"):
+        raise ValueError("direct-velocity requires point-velocity evidence, exclusively")
+    if fusion_settings is not None and estimator != "direct-velocity": raise ValueError("fusion settings require direct-velocity")
+    if estimator in ("motion-aware","noise-aware") and any(settings.sensor_point_body_m):
+        raise ValueError("acceleration-compensation candidates require COM-mounted fixtures")
     noise_settings = NoiseSettings() if estimator == "noise-aware" and noise_settings is None else noise_settings
+    direct_noise = NoiseSettings() if estimator == "direct-velocity" and noise_settings is None else noise_settings
+    fusion_settings = VelocityFusionSettings() if estimator == "direct-velocity" and fusion_settings is None else fusion_settings
     shadow = (ImuShadowEstimator() if estimator == "baseline" else
               NoiseAwareShadowEstimator(noise_settings, motion_settings) if estimator == "noise-aware" else
-              MotionAwareShadowEstimator(motion_settings))
+              DirectVelocityShadowEstimator(fusion_settings,direct_noise,motion_settings,settings.sensor_point_body_m)
+                if estimator == "direct-velocity" else MotionAwareShadowEstimator(motion_settings))
     motion = VelocityMotionFixture(case, motion_error_bound_mps2) if motion_evidence == "fixture-velocity" else None
     matcher = SampledVelocityMatcher(case, noise_settings, settings) if estimator == "noise-aware" else None
+    direct_source = SimulatedVelocitySource(case, direct_noise, settings, fusion_settings) if estimator == "direct-velocity" else None
     audit_motion = VelocityMotionFixture(case, 0) if matcher else None  # Scorer only, never estimator.
     auxiliary_frames = auxiliary_radius_violations = 0
     auxiliary_peak_error = auxiliary_peak_radius = 0.
@@ -226,11 +249,13 @@ def run_case(case, settings, duration_s=6, emit=None, estimator="baseline", moti
     for tick in range(math.floor(duration_s*settings.control_hz)+1):
         now_ms = round(tick*1000/settings.control_hz, 6)
         sample = source.poll(now_ms, case)
+        motion_packets = direct_source.poll(now_ms) if direct_source else ()
         started = time.perf_counter_ns()
         evidence = motion.evidence(sample) if motion else None
         if matcher:
             sample, evidence = matcher.poll(sample, now_ms)
         estimate = (shadow.observe_simulated(sample, now_ms) if estimator == "baseline" else
+                    shadow.observe_simulated(sample, now_ms, motion_packets) if direct_source else
                     shadow.observe_simulated(sample, now_ms, evidence))
         step_times.append((time.perf_counter_ns()-started)/1e6)
         if matcher and evidence is not None:
@@ -257,7 +282,8 @@ def run_case(case, settings, duration_s=6, emit=None, estimator="baseline", moti
                            estimate["reset_count"], estimate.get("attitude_generation", 0))
             if heading_key != last_heading_key:
                 heading_offset = yaw(q)-yaw(truth_q)
-                acquired_heading_offset = yaw(acquisition_estimate)-yaw(reference(case, sample.acquisition_time_ms/1000)[0])
+                fusion_ms=estimate.get("estimate_acquisition_time_ms",sample.acquisition_time_ms)
+                acquired_heading_offset = yaw(acquisition_estimate)-yaw(reference(case, fusion_ms/1000)[0])
                 relative_segments += 1
                 last_heading_key = heading_key
             up_est = rotate((q[0], -q[1], -q[2], -q[3]), (0, 0, 1))
@@ -270,7 +296,7 @@ def run_case(case, settings, duration_s=6, emit=None, estimator="baseline", moti
                 bound = estimate["current_tilt_error_bound_rad"]
                 peak_tilt_bound = max(peak_tilt_bound, bound)
                 envelope_violations += tilt_error > bound+1e-8
-            acquired_q = reference(case, sample.acquisition_time_ms/1000)[0]
+            acquired_q = reference(case, estimate.get("estimate_acquisition_time_ms",sample.acquisition_time_ms)/1000)[0]
             acquired_up = rotate((acquired_q[0], -acquired_q[1], -acquired_q[2], -acquired_q[3]), (0, 0, 1))
             estimated_acquired_up = rotate((acquisition_estimate[0], -acquisition_estimate[1], -acquisition_estimate[2], -acquisition_estimate[3]), (0, 0, 1))
             acquired_peak_tilt = max(acquired_peak_tilt, angle_between(estimated_acquired_up, acquired_up))
@@ -288,16 +314,29 @@ def run_case(case, settings, duration_s=6, emit=None, estimator="baseline", moti
     checks = {"finite_unit_estimates": finite, "no_stale_estimates": stale_available == 0,
               "has_estimates": available > 0, "current_tilt_within_2deg": peak_tilt <= math.radians(2),
               "relative_yaw_within_2deg": peak_yaw <= math.radians(2)}
-    if estimator != "baseline":
+    if estimator in ("motion-aware","noise-aware"):
         checks["conditional_tilt_envelope_contains_reference"] = envelope_violations == 0
+    if direct_source:
+        checks["assumed_covariance_tilt_tube_contains_reference"] = envelope_violations == 0
+        # Passing the angle screen is not evidence that an intentionally
+        # misspecified aiding model is sound. These knobs inject violations of
+        # the filter's white, zero-mean velocity assumption; keep them red even
+        # when an innovation gate happens to hide the visible angle error.
+        checks["white_zero_mean_velocity_assumption_met"] = (
+            fusion_settings.velocity_colored_rho == 0
+            and fusion_settings.velocity_outlier_mps == 0
+            and fusion_settings.velocity_drift_mps2 == 0)
+        checks["declared_velocity_noise_at_least_generated_std"] = (
+            direct_noise.velocity_noise_assumed_mps >= direct_noise.velocity_noise_std_mps)
     if matcher: checks["declared_auxiliary_radius_contains_reference"] = auxiliary_radius_violations == 0
     return {"type": "imu_timing_summary", "schema_version": 1, "case": case,
             "reference": "analytic_simulation_not_live_physics", "shadow_only": True,
             "qualified_for_control": False, "settings": asdict(settings), "duration_s": duration_s,
             "estimator": estimator, "motion_evidence": motion_evidence,
             "motion_settings": asdict(shadow.settings) if estimator != "baseline" else None,
-            "noise_settings": asdict(noise_settings) if matcher else None,
-            "velocity_source_counts": matcher.counts if matcher else None,
+            "noise_settings": asdict(noise_settings if matcher else direct_noise) if matcher or direct_source else None,
+            "fusion_settings": asdict(fusion_settings) if direct_source else None,
+            "velocity_source_counts": matcher.counts if matcher else direct_source.counts if direct_source else None,
             "auxiliary_audit_frames": auxiliary_frames, "auxiliary_radius_violations": auxiliary_radius_violations,
             "max_auxiliary_error_mps2": auxiliary_peak_error, "max_auxiliary_radius_mps2": auxiliary_peak_radius,
             "motion_error_bound_mps2": motion_error_bound_mps2 if motion else None,
@@ -305,7 +344,11 @@ def run_case(case, settings, duration_s=6, emit=None, estimator="baseline", moti
             "stale_available_polls": stale_available, "source_counts": source.counts,
             "availability_fraction": available/(available+unavailable), "unavailable_reasons": dict(unavailable_reasons),
             "prediction_polls": prediction_polls, "conditional_tilt_envelope_violations": envelope_violations,
-            "max_conditional_tilt_bound_deg": math.degrees(peak_tilt_bound) if estimator != "baseline" else None,
+            "max_conditional_tilt_bound_deg": math.degrees(peak_tilt_bound) if estimator in ("motion-aware","noise-aware") else None,
+            "max_assumed_covariance_tilt_radius_deg": math.degrees(peak_tilt_bound) if direct_source else None,
+            "velocity_update_count": shadow.model.accepted if direct_source and shadow.model else None,
+            "velocity_rejection_count": shadow.model.rejected if direct_source and shadow.model else None,
+            "replayed_events": shadow.replayed if direct_source else None,
             "reset_count": shadow.resets, "relative_heading_segments": relative_segments,
             "max_current_tilt_error_deg": math.degrees(peak_tilt),
             "max_current_relative_yaw_error_deg": math.degrees(peak_yaw),
@@ -329,7 +372,7 @@ def campaign_metadata():
         pass  # Exported source trees still run; unavailable identity is explicit.
     paths = ("hexapod-common/python/imu_source.py", "hexapod-server/tools/imu_shadow.py",
              "hexapod-server/tools/imu_timing_campaign.py", "hexapod-server/tools/imu_motion_shadow.py",
-             "hexapod-server/tools/imu_noise_shadow.py")
+             "hexapod-server/tools/imu_noise_shadow.py", "hexapod-server/tools/imu_velocity_shadow.py")
     return {"tree_revision": revision, "tree_dirty": dirty, "analytic_reference_version": 1,
             "source_sha256": {path: hashlib.sha256((ROOT/path).read_bytes()).hexdigest() for path in paths}}
 
@@ -337,10 +380,13 @@ def campaign_metadata():
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--case", choices=("all", *CASES, *EXTENDED_CASES), default="all")
-    parser.add_argument("--estimator", choices=("baseline", "motion-aware", "noise-aware"), default="baseline")
-    parser.add_argument("--motion-evidence", choices=("none", "fixture-velocity", "sampled-velocity"), default="none")
+    parser.add_argument("--estimator", choices=("baseline", "motion-aware", "noise-aware", "direct-velocity"), default="baseline")
+    parser.add_argument("--motion-evidence", choices=("none", "fixture-velocity", "sampled-velocity", "point-velocity"), default="none")
     for field in NoiseSettings.__dataclass_fields__:
         parser.add_argument("--"+field.replace("_", "-"), type=float, help="explicit sampled-velocity experiment setting")
+    for field in VelocityFusionSettings.__dataclass_fields__:
+        parser.add_argument("--"+field.replace("_", "-"), type=float, help="explicit direct-velocity experiment setting")
+    parser.add_argument("--sensor-point-body-m",type=float,nargs=3,default=(0.,0.,0.))
     parser.add_argument("--prediction-ms", type=float)
     parser.add_argument("--motion-error-bound-mps2", type=float)
     parser.add_argument("--accel-error-bound-mps2", type=float)
@@ -366,15 +412,29 @@ def main(argv=None):
         fields = tuple(MotionSettings.__dataclass_fields__)
         overrides = {field: getattr(args, field) for field in fields if getattr(args, field) is not None}
         noise_overrides = {field: getattr(args, field) for field in NoiseSettings.__dataclass_fields__ if getattr(args, field) is not None}
+        fusion_overrides = {field: getattr(args, field) for field in VelocityFusionSettings.__dataclass_fields__ if getattr(args, field) is not None}
         if args.estimator == "baseline" and (overrides or args.motion_evidence != "none" or args.motion_error_bound_mps2 is not None):
             raise ValueError("motion options require --estimator motion-aware")
-        if noise_overrides and args.estimator != "noise-aware": raise ValueError("noise fusion options require --estimator noise-aware")
+        if noise_overrides and args.estimator not in ("noise-aware","direct-velocity"):
+            raise ValueError("noise/source options require noise-aware or direct-velocity")
+        if fusion_overrides and args.estimator != "direct-velocity": raise ValueError("fusion options require direct-velocity")
         if (args.motion_evidence == "sampled-velocity") != (args.estimator == "noise-aware"):
             raise ValueError("noise-aware requires --motion-evidence sampled-velocity, exclusively")
         if args.estimator == "noise-aware" and args.motion_error_bound_mps2 is not None:
             raise ValueError("motion-error-bound belongs to ideal fixture-velocity, not differentiated evidence")
+        if (args.motion_evidence == "point-velocity") != (args.estimator == "direct-velocity"):
+            raise ValueError("direct-velocity requires point-velocity evidence, exclusively")
+        if args.estimator == "direct-velocity" and (args.motion_error_bound_mps2 is not None or args.accel_error_bound_mps2 is not None):
+            raise ValueError("gravity-projection hard-error options do not apply to direct-velocity")
+        if args.estimator == "direct-velocity" and any(field in noise_overrides for field in
+                ("derivative_window_ms","motion_jerk_bound_mps3","fusion_tau_s")):
+            raise ValueError("derivative/projection options do not apply to direct-velocity")
+        if args.estimator != "direct-velocity" and any(args.sensor_point_body_m):
+            raise ValueError("nonzero sensor-point fixture is only supported by direct-velocity")
         candidate_settings = MotionSettings(**overrides) if args.estimator != "baseline" else None
         noise_settings = NoiseSettings(**noise_overrides) if args.estimator == "noise-aware" else None
+        direct_noise = NoiseSettings(**noise_overrides) if args.estimator == "direct-velocity" else None
+        fusion_settings = VelocityFusionSettings(**fusion_overrides) if args.estimator == "direct-velocity" else None
         motion_error = args.motion_error_bound_mps2 if args.motion_error_bound_mps2 is not None else 0.02
         if not math.isfinite(motion_error) or not 0 <= motion_error <= 100:
             raise ValueError("motion error bound must be 0..100 m/s²")
@@ -383,7 +443,7 @@ def main(argv=None):
             if getattr(args, field) is not None: profile[field] = getattr(args, field)
         settings = Settings(**profile, sample_hz=args.sample_hz, control_hz=args.control_hz,
                             seed=args.seed, gyro_bias_radps=tuple(args.gyro_bias_radps),
-                            accel_bias_mps2=tuple(args.accel_bias_mps2),
+                            accel_bias_mps2=tuple(args.accel_bias_mps2),sensor_point_body_m=tuple(args.sensor_point_body_m),
                             gyro_noise_std_radps=args.gyro_noise_std_radps,
                             accel_noise_std_mps2=args.accel_noise_std_mps2)
         if not math.isfinite(args.duration_s) or not 1 <= args.duration_s <= 60:
@@ -403,7 +463,8 @@ def main(argv=None):
         passed = True
         for case in CASES if args.case == "all" else (args.case,):
             result = run_case(case, settings, args.duration_s, write_trace if trace else None,
-                              args.estimator, args.motion_evidence, candidate_settings, motion_error, noise_settings)
+                              args.estimator, args.motion_evidence, candidate_settings, motion_error,
+                              noise_settings if noise_settings is not None else direct_noise,fusion_settings)
             result["profile"] = args.profile
             result.update(metadata)
             line = json.dumps(result, allow_nan=False, sort_keys=True)
