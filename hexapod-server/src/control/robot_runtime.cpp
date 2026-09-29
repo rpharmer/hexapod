@@ -23,6 +23,7 @@
 #include "plane_estimation.hpp"
 #include "replay_json.hpp"
 #include "physics_sim_bridge.hpp"
+#include "imu_physics.hpp"
 #include "servo_dynamics_clamp.hpp"
 #include "swing_link_rate_governor.hpp"
 
@@ -527,7 +528,8 @@ PhysicsSimCorrectionPacket buildPhysicsSimCorrection(const RobotState& est,
         out.packet.body_linear_velocity = {static_cast<float>(vel_sim.x),
                                            static_cast<float>(vel_sim.y),
                                            static_cast<float>(vel_sim.z)};
-        const Vec3 ang_vel_sim = serverToSimVec(est.body_twist_state.twist_vel_radps.raw());
+        const Vec3 ang_vel_sim = physicsSimWorldAngularVelocity(
+            server_rot, est.body_twist_state.twist_vel_radps);
         out.packet.body_angular_velocity = {static_cast<float>(ang_vel_sim.x),
                                             static_cast<float>(ang_vel_sim.y),
                                             static_cast<float>(ang_vel_sim.z)};

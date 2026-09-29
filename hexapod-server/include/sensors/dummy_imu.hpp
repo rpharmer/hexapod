@@ -16,6 +16,7 @@ struct DummyImu {
         st.imu = sample;
         st.imu.timestamp_us = timestamp_us;
         st.imu.valid = true;
+        st.imu.source = ImuSourceKind::TestInjection;
         st.has_imu = true;
     }
 };

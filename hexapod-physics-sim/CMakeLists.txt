@@ -528,4 +528,8 @@ add_minphys3d_test(hex_diag tests/hex_diag.cpp)
         target_compile_options(test_state_correction_protocol PRIVATE -Wall -Wextra -pedantic)
     endif()
     add_test(NAME test_state_correction_protocol COMMAND test_state_correction_protocol)
+
+    add_executable(test_imu_kinematics tests/test_imu_kinematics.cpp)
+    target_include_directories(test_imu_kinematics PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-common/include)
+    add_test(NAME test_imu_kinematics COMMAND test_imu_kinematics)
 endif()

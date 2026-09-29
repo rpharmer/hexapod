@@ -270,6 +270,11 @@ int main(int argc, char** argv) {
     }
 
     const std::array<float, 3> base_pos = peek_rsp.body_position;
+    if (peek_rsp.imu_kinematics_valid != 0 || peek_rsp.imu_interval_seconds != 0) {
+        std::cerr << "peek must not fabricate an acceleration sample\n";
+        ::close(fd); ::kill(pid, SIGTERM); ::waitpid(pid, nullptr, 0);
+        return 12;
+    }
     const std::array<float, 4> base_ori = peek_rsp.body_orientation;
     const std::uint16_t base_min_lidar = MinFiniteLidarMm(peek_rsp);
     if (peek_rsp.matrix_lidar_timestamp_us == 0) {
@@ -280,6 +285,8 @@ int main(int argc, char** argv) {
         return 12;
     }
 
+    auto previous_velocity = peek_rsp.body_linear_velocity;
+    auto previous_angular_velocity = peek_rsp.body_angular_velocity;
     auto sendStepAndCaptureTimestamp = [&](std::uint32_t sequence_id, std::uint64_t& out_timestamp_us) {
         physics_sim::StepCommand cadence_step{};
         cadence_step.message_type = static_cast<std::uint8_t>(physics_sim::MessageType::StepCommand);
@@ -300,6 +307,17 @@ int main(int argc, char** argv) {
         if (cadence_rsp.sequence_id != sequence_id) {
             return false;
         }
+        if (cadence_rsp.imu_kinematics_valid != 1
+            || cadence_rsp.imu_interval_seconds != cadence_step.dt_seconds
+            || cadence_rsp.world_gravity != cfg.gravity) return false;
+        for (std::size_t axis = 0; axis < 3; ++axis) {
+            if (std::abs(cadence_rsp.body_linear_acceleration[axis] * cadence_step.dt_seconds
+                         - (cadence_rsp.body_linear_velocity[axis] - previous_velocity[axis])) > 1e-6
+                || std::abs(cadence_rsp.body_angular_acceleration[axis] * cadence_step.dt_seconds
+                            - (cadence_rsp.body_angular_velocity[axis] - previous_angular_velocity[axis])) > 1e-6) return false;
+        }
+        previous_velocity = cadence_rsp.body_linear_velocity;
+        previous_angular_velocity = cadence_rsp.body_angular_velocity;
         out_timestamp_us = cadence_rsp.matrix_lidar_timestamp_us;
         return true;
     };
@@ -381,6 +399,12 @@ int main(int argc, char** argv) {
         ::close(fd);
         ::kill(pid, SIGTERM);
         ::waitpid(pid, nullptr, 0);
+        return 16;
+    }
+    if (rsp.imu_kinematics_valid != 1
+        || std::abs(rsp.body_linear_acceleration[1] * step.dt_seconds - rsp.body_linear_velocity[1]) > 1e-6) {
+        std::cerr << "lift correction must not contribute to physical acceleration\n";
+        ::close(fd); ::kill(pid, SIGTERM); ::waitpid(pid, nullptr, 0);
         return 16;
     }
     if (rsp.body_position[1] < base_pos[1] + 0.20) {

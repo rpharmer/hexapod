@@ -734,11 +734,9 @@ bool PhysicsSimBridge::read(RobotState& out) {
     const Mat3d R_srv = matMul(R_ws, matMul(R_sim, matTranspose(R_ws)));
     out.body_twist_state.twist_pos_rad = matToRollPitchYawZyx(R_srv);
 
-    const Vec3 w_srv_world = simVecToServer(
-        rsp.body_angular_velocity[0], rsp.body_angular_velocity[1], rsp.body_angular_velocity[2]);
-    const Vec3 w_srv_body = matMulVec(matTranspose(R_srv), w_srv_world);
-    out.body_twist_state.twist_vel_radps =
-        AngularVelocityRadPerSec3{w_srv_body.x, w_srv_body.y, w_srv_body.z};
+    // The IMU adapter already performs the axial-vector basis conversion and
+    // world-to-body rotation. Keep both views of chassis rate identical.
+    out.body_twist_state.twist_vel_radps = out.imu.gyro_radps;
 
     const Vec3 v_srv_world = simVecToServer(
         rsp.body_linear_velocity[0], rsp.body_linear_velocity[1], rsp.body_linear_velocity[2]);

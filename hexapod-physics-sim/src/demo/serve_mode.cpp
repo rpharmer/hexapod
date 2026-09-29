@@ -16,6 +16,7 @@
 #include "minphys3d/math/vec3.hpp"
 #include "minphys3d/solver/types.hpp"
 #include "physics_sim_protocol.hpp"
+#include "physics_sim_imu_kinematics.hpp"
 
 #include <algorithm>
 #include <array>
@@ -1670,6 +1671,9 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                 chassis.angularVelocity.y,
                 chassis.angularVelocity.z,
             };
+            const auto gravity = world.GetGravity();
+            rsp.world_gravity = {static_cast<float>(gravity.x), static_cast<float>(gravity.y),
+                                 static_cast<float>(gravity.z)};
             for (std::size_t i = 0; i < wire_joints.size(); ++i) {
                 rsp.joint_angles[i] = world.GetServoJointAngle(wire_joints[i]);
                 rsp.joint_velocities[i] = 0.0f;
@@ -1722,6 +1726,11 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             1,
             kServeMaxPhysicsSubsteps);
         const float substep_dt = step->dt_seconds / static_cast<float>(physics_substeps);
+        // Corrections/configuration have already been applied. Do not turn
+        // their discontinuities into apparent physical acceleration.
+        const auto linear_before = world.GetBody(scene.body).velocity;
+        const auto angular_before = world.GetBody(scene.body).angularVelocity;
+        bool completed_physics_interval = true;
         {
             const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::PhysicsStep));
 #if defined(MINPHYS3D_ENABLE_PINOCCHIO)
@@ -1739,9 +1748,11 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                     MergeProximalDiagnostics(
                         proximal_diagnostics, substep_diagnostics, have_proximal_diagnostics);
                     if (!usable) {
+                        completed_physics_interval = false;
                         break;
                     }
 #else
+                    completed_physics_interval = false;
                     break;
 #endif
                 } else {
@@ -1918,6 +1929,13 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             chassis.angularVelocity.y,
             chassis.angularVelocity.z,
         };
+        const auto gravity = world.GetGravity();
+        physics_sim::fillImuKinematics(
+            {linear_before.x, linear_before.y, linear_before.z},
+            {angular_before.x, angular_before.y, angular_before.z},
+            {chassis.velocity.x, chassis.velocity.y, chassis.velocity.z},
+            {chassis.angularVelocity.x, chassis.angularVelocity.y, chassis.angularVelocity.z},
+            {gravity.x, gravity.y, gravity.z}, step->dt_seconds, completed_physics_interval, rsp);
 
         const float inv_dt = 1.0f / step->dt_seconds;
 #ifdef MINPHYS3D_ENABLE_PINOCCHIO

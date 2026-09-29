@@ -8,6 +8,7 @@
 #include "hexapod_dynamics_constants.hpp"
 #include "protocol_layout.hpp"
 #include "kinematics/math_types.hpp"
+#include "sensors/imu_source.hpp"
 
 // ============================================================
 
@@ -199,6 +200,8 @@ struct ImuSample {
     AngularVelocityRadPerSec3 gyro_radps{};
     Vec3 accel_mps2{};
     bool valid{false};
+    // Diagnostic provenance only. Never automatically switches the active source.
+    ImuSourceKind source{ImuSourceKind::Unknown};
 };
 
 /** Matrix ToF LiDAR ranges in millimetres (invalid cells use `0xFFFF`, same as physics wire format). */

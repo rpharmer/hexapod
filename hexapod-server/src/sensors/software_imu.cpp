@@ -23,5 +23,6 @@ void fillSoftwareImuIfNoHardware(const RobotState& raw, RobotState& est) {
                                                    0.0};
     est.imu.timestamp_us = est.timestamp_us;
     est.imu.valid = true;
+    est.imu.source = ImuSourceKind::ContactPlaneSynthetic;
     est.has_imu = true;
 }

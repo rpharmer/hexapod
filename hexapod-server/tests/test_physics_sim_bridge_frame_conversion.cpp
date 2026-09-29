@@ -147,6 +147,10 @@ private:
                 physics_sim::StateResponse rsp{};
                 rsp.message_type = static_cast<std::uint8_t>(physics_sim::MessageType::StateResponse);
                 rsp.sequence_id = step.sequence_id;
+                rsp.imu_kinematics_valid = step.sequence_id != 0
+                    && (solver_status_.load() == physics_sim::SolverStatus::Healthy
+                        || solver_status_.load() == physics_sim::SolverStatus::RecoveredRetry);
+                rsp.imu_interval_seconds = rsp.imu_kinematics_valid ? step.dt_seconds : 0;
                 rsp.body_position = {0.03125f, 0.151162f, -0.0625f};
                 // Yaw the body -90 deg in server space (sim +Y axis) so the bridge must rotate
                 // world-frame chassis velocities back into body-frame coordinates.
@@ -336,8 +340,10 @@ int main() {
                 "body-frame velocity should cancel world-frame yaw offset on y") ||
         !expect(nearlyEqual(out.body_twist_state.body_trans_mps.z, 0.0, 1e-5),
                 "body-frame velocity should preserve zero vertical component") ||
-        !expect(nearlyEqual(out.body_twist_state.twist_vel_radps.z, 0.2, 1e-5),
-                "world yaw rate should become body-frame yaw rate")) {
+        !expect(nearlyEqual(out.body_twist_state.twist_vel_radps.z, -0.2, 1e-5),
+                "axial yaw rate must agree with the negative server yaw orientation change") ||
+        !expect(nearlyEqual(out.imu.gyro_radps.z, out.body_twist_state.twist_vel_radps.z),
+                "IMU and body twist must expose the same body-axis angular rate")) {
         return EXIT_FAILURE;
     }
 

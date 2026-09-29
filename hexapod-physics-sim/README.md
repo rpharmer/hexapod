@@ -6,6 +6,17 @@ This crate is intentionally lightweight: no rendering inside the simulator. Opti
 
 ## Contents
 
+Serve-mode physics protocol revision **2** adds interval-averaged chassis linear
+and angular acceleration plus actual world gravity for the server's ideal IMU.
+Measurements use velocity changes over a completed simulated `StepCommand`,
+including contact impulses, not wall/network time. External state corrections
+are outside the measured interval. Snapshots and partial/held steps mark the
+kinematics unavailable, never fresh gravity-only stand-ins. Server and simulator
+must be rebuilt together; both handshake directions reject old revisions.
+The sensor is at chassis COM by default; tested offset, frame and specific-force
+equations are in [reference frames](../docs/REFERENCE_FRAMES.md#33-server-worldbody-velocity-conversion).
+This does not add physical IMU input, noise/bias/delay, or change the solver default.
+
 | Piece | Role |
 |--------|------|
 | `include/minphys3d/` | Public headers: world, bodies, joints, collision, solver types |

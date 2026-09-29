@@ -1,6 +1,7 @@
 #include "control_config.hpp"
 #include "estimator.hpp"
 #include "physics_sim_bridge.hpp"
+#include "imu_physics.hpp"
 #include "robot_runtime.hpp"
 #include "telemetry_publisher.hpp"
 #include "types.hpp"
@@ -153,6 +154,8 @@ private:
                 physics_sim::StateResponse rsp{};
                 rsp.message_type = static_cast<std::uint8_t>(physics_sim::MessageType::StateResponse);
                 rsp.sequence_id = step.sequence_id;
+                rsp.imu_kinematics_valid = step.sequence_id != 0;
+                rsp.imu_interval_seconds = rsp.imu_kinematics_valid ? step.dt_seconds : 0;
                 rsp.body_position = {0.0f, 0.0f, 0.0f};
                 rsp.body_orientation = {1.0f, 0.0f, 0.0f, 0.0f};
                 rsp.body_linear_velocity = {0.0f, 0.0f, 0.0f};
@@ -372,6 +375,18 @@ int main() {
     }
 
     const physics_sim::StateCorrection strong_correction = stub.lastCorrection();
+    physics_sim::StateResponse correction_state{};
+    correction_state.body_orientation = strong_correction.body_orientation;
+    correction_state.body_angular_velocity = strong_correction.body_angular_velocity;
+    correction_state.sequence_id = 1;
+    correction_state.imu_kinematics_valid = 1;
+    correction_state.imu_interval_seconds = 0.005f;
+    ImuSample recovered_rate;
+    imuSampleFromPhysicsStateResponse(correction_state, TimePointUs{1}, recovered_rate);
+    if (!expect(nearlyEqual(recovered_rate.gyro_radps.x, 0.03) &&
+                nearlyEqual(recovered_rate.gyro_radps.y, -0.02) &&
+                nearlyEqual(recovered_rate.gyro_radps.z, 0.01),
+                "runtime correction must round-trip server body rate through sim world axes")) return EXIT_FAILURE;
     if (!expect((strong_correction.flags & physics_sim::kStateCorrectionHardReset) == 0,
                 "strong correction should not be a hard reset") ||
         !expect((strong_correction.flags & physics_sim::kStateCorrectionRelocalize) != 0,

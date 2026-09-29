@@ -13,6 +13,10 @@
 
 namespace physics_sim {
 
+// Revision 2 adds interval-averaged IMU kinematics. Rebuild server/sim together;
+// both handshake directions reject older configuration packets/acknowledgements.
+inline constexpr std::uint32_t kProtocolRevision = 2;
+
 // Assembly pitch (LegPitchDirection in Y-up sim) when placing femur/tibia in scenes.cpp.
 inline constexpr float kAssemblyFemurPitchRad = -0.20f;
 inline constexpr float kAssemblyTibiaPitchRad = -1.00f;
@@ -234,6 +238,16 @@ struct StateResponse {
     // Excludes temporary retry gain, which must not double the next command bias.
     std::uint32_t actuator_stiffness_revision{1};
     std::array<float, 18> actuator_stiffness_nm_per_rad{};
+    // IMU kinematics tail revision 1. All vectors are sim WORLD coordinates.
+    // Acceleration is the net velocity change over the completed StepCommand,
+    // including contact impulses. It is an interval average, not instantaneous.
+    // Snapshot-only or rejected/partial steps have imu_kinematics_valid == 0.
+    std::uint32_t imu_kinematics_revision{1};
+    std::uint8_t imu_kinematics_valid{0};
+    float imu_interval_seconds{0.0f};
+    std::array<float, 3> body_linear_acceleration{};
+    std::array<float, 3> body_angular_acceleration{};
+    std::array<float, 3> world_gravity{0.0f, -9.80665f, 0.0f};
 };
 
 struct StateCorrection {
@@ -264,12 +278,14 @@ struct ConfigCommand {
     float absolute_tolerance{1.0e-8f};
     float relative_tolerance{1.0e-6f};
     float contact_regularization{1.0e-10f};
+    std::uint32_t protocol_revision{kProtocolRevision};
 };
 
 struct ConfigAck {
     std::uint8_t message_type{static_cast<std::uint8_t>(MessageType::ConfigAck)};
     std::uint32_t body_count{0};
     std::uint32_t joint_count{0};
+    std::uint32_t protocol_revision{kProtocolRevision};
 };
 
 #pragma pack(pop)
@@ -320,6 +336,17 @@ inline bool tryDecodeStateResponse(const void* data, std::size_t len, StateRespo
         allPositive = allPositive && stiffness > 0.0f;
     }
     if (!allZero && !allPositive) return false;
+    if (out.imu_kinematics_revision != 1 || out.imu_kinematics_valid > 1
+        || !std::isfinite(out.imu_interval_seconds)) return false;
+    for (std::size_t axis = 0; axis < 3; ++axis) {
+        if (!std::isfinite(out.body_linear_acceleration[axis])
+            || !std::isfinite(out.body_angular_acceleration[axis])
+            || !std::isfinite(out.world_gravity[axis])) return false;
+    }
+    if (out.imu_kinematics_valid != 0
+        && (out.sequence_id == 0 || out.imu_interval_seconds <= 0.0f
+            || (out.solver_status != SolverStatus::Healthy
+                && out.solver_status != SolverStatus::RecoveredRetry))) return false;
     return out.message_type == static_cast<std::uint8_t>(MessageType::StateResponse)
         && out.actuator_stiffness_revision == 1;
 }
@@ -337,7 +364,8 @@ inline bool tryDecodeConfigCommand(const void* data, std::size_t len, ConfigComm
         return false;
     }
     std::memcpy(&out, data, kConfigCommandBytes);
-    return out.message_type == static_cast<std::uint8_t>(MessageType::ConfigCommand);
+    return out.message_type == static_cast<std::uint8_t>(MessageType::ConfigCommand)
+        && out.protocol_revision == kProtocolRevision;
 }
 
 inline bool tryDecodeConfigAck(const void* data, std::size_t len, ConfigAck& out) {
@@ -345,7 +373,8 @@ inline bool tryDecodeConfigAck(const void* data, std::size_t len, ConfigAck& out
         return false;
     }
     std::memcpy(&out, data, kConfigAckBytes);
-    return out.message_type == static_cast<std::uint8_t>(MessageType::ConfigAck);
+    return out.message_type == static_cast<std::uint8_t>(MessageType::ConfigAck)
+        && out.protocol_revision == kProtocolRevision;
 }
 
 } // namespace physics_sim

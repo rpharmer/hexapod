@@ -46,6 +46,20 @@ Rebuild server and simulator together after this protocol extension; old state
 packets are too short. No new solver mode, torque feedforward channel or
 automatic recovery equation is introduced.
 
+Physics protocol revision **2** now appends an independent IMU-kinematics tail
+(tail revision 1): validity, completed simulated interval in seconds, chassis
+linear/angular acceleration in sim-world axes, and actual world gravity.
+Acceleration is net double-precision velocity change over that interval,
+including contacts; only wire values are float32. It is an interval average,
+not instantaneous acquisition, wall-clock differentiation or gravity alone.
+Corrections precede the interval; snapshots/partial/held steps cannot claim a
+valid sample. The server's ideal sensor is at chassis COM and reports body-axis
+specific force; an explicit model API supports rotational lever-arm terms.
+No new configuration key or physical mounting is introduced. ConfigCommand and
+ConfigAck both carry revision 2 and reject mismatched/truncated handshakes;
+rebuild server and simulator together. The actuator tail remains revision 1,
+and saved command-replay fixture formats are unchanged.
+
 - `--serve`
 - `--serve-port PORT` (`1..65535`, default `9871`)
 - `--serve-preview-stride N` (positive int, default `1`)

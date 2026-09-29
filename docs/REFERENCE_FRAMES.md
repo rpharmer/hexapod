@@ -46,7 +46,7 @@ Primary reference: `hexapod-opengl-visualiser/include/visualiser/math/frame.hpp`
 
 ## 3) Core transform equations
 
-## 3.1 Sim <-> Server vector basis change
+## 3.1 Sim <-> Server polar-vector basis change
 
 From `hexapod-server/src/hardware/physics_sim_bridge.cpp`:
 
@@ -62,6 +62,11 @@ From `hexapod-server/src/hardware/physics_sim_bridge.cpp`:
 Inverse mapping used in `RobotRuntime` correction path:
 
 - `v_sim = (v_srv.y, v_srv.z, -v_srv.x)`
+
+This `C` is orthogonal but has determinant **−1**. Positions, linear velocity,
+acceleration and force are polar vectors and use `C`. Angular velocity is an
+axial vector: it uses **`det(C) * C = -C`**, not the position mapping. This
+distinction is required to agree with the orientation derivative below.
 
 ## 3.2 Sim <-> Server orientation change
 
@@ -85,6 +90,39 @@ Bridge receives world-frame velocities from sim in `W_srv`, then rotates into `B
 
 - `v_body = R_srv^T * v_world`
 - `w_body = R_srv^T * w_world`
+
+Here `v_world = C * v_sim_world`, but `w_world = -C * w_sim_world`.
+The inverse angular correction is `w_sim_world = -C^T * R_srv * w_body`.
+`imuSampleFromPhysicsSim()` and `physicsSimWorldAngularVelocity()` share this
+contract; the bridge's body twist and IMU gyro report the same body-axis rate.
+The simulator quaternion integrator uses world angular velocity on the left.
+A positive sim +Y rotation therefore produces negative server yaw **and**
+negative server yaw rate, not opposite signs between pose and gyro.
+
+`ImuSample.accel_mps2` is body-axis specific force. The ideal physics IMU uses:
+
+```text
+a_body = R_srv^T * C * a_sim_world
+g_body = R_srv^T * C * g_sim_world
+alpha_body = R_srv^T * (-C) * alpha_sim_world
+f_body = a_body - g_body + alpha_body × r_body + w_body × (w_body × r_body)
+```
+
+`r_body` is sensor position relative to chassis centre of mass, in server body
+axes; the built-in sensor is at COM (`r_body=0`). Offset support is an explicit
+model API, not a measured physical mounting or new runtime setting. Sensor axes
+currently coincide with body axes. Rest reads upward specific force; free fall
+reads zero at COM. Configured world gravity, not a hard-coded standard g, is used.
+
+The simulator supplies double-precision velocity changes over the completed
+`StepCommand` interval, narrowed only at the wire boundary. This includes net
+contact impulses and is **interval-averaged acceleration**, combined with the
+endpoint orientation/rate. It is a discrete ideal model, not an instantaneous
+sensor/acquisition model. Corrections occur before this interval and are not
+differentiated. Snapshot-only, partial and held/unsupported steps cannot claim
+fresh acceleration. The server rejects zero/non-finite orientation and invalid
+kinematics instead of substituting gravity-only data. Noise, bias, independent
+sampling cadence and delay remain unimplemented.
 
 Reference: `hexapod-server/src/hardware/physics_sim_bridge.cpp`.
 
@@ -184,6 +222,16 @@ Use these tests when frame behavior is changed:
 
 - `hexapod-server/tests/test_physics_sim_bridge_frame_conversion.cpp`
   - validates translation, yaw mapping, and world->body velocity conversion from sim responses.
+- `hexapod-server/tests/test_imu_physics.cpp`
+  - checks 1,000 randomized orientation derivatives against body-axis gyro,
+    inverse angular correction, and another 1,000 rotated sensor offsets against
+    a sim-world rigid-point oracle; checks rest/free-fall/linear/rotation,
+    configured gravity, invalid samples and source provenance.
+- `hexapod-physics-sim/tests/test_imu_kinematics.cpp`
+  - checks interval differentiation at 120/200/240/480 Hz, partial/held/snapshot
+    rejection and protocol revision/dimension/finite-value checks.
+- `hexapod-server/tests/test_robot_runtime_physics_sim_corrections.cpp`
+  - verifies emitted angular corrections round-trip through the IMU adapter.
 - `hexapod-server/tests/test_body_controller_velocity.cpp`
   - validates the canonical-command to legacy-kinematic differential reflection.
 - `hexapod-server/tests/test_physics_sim_walk_distance.cpp`
