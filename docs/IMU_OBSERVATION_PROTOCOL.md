@@ -1,0 +1,370 @@
+# Observe-only IMU transport and display
+
+Implemented: 2026-09-29. **Host-tested only; actual Pi tests are deferred.**
+No physical/replayed sensor data enters the **control estimator**, safety,
+gait or navigation. No module settings, actuator packets or production defaults
+change. The optional shadow estimate below is diagnostic only. Separately,
+the synthetic IMU's body-axis angular conversion and outbound simulator angular
+correction have been corrected; see [reference frames](REFERENCE_FRAMES.md#33-server-worldbody-velocity-conversion).
+This is a separate off-robot ingress process, not a new `RobotRuntime` sensor.
+
+## Architecture
+
+```text
+Pi/Linux sensor host                    off-robot Linux server host
+read_imu_linux.py                       observe_imu_server.py
+  USB receive-only                       dedicated mutual-TLS sensor listener
+       | same-host acquisition JSONL             | loopback display UDP
+stream_imu_tls.py -- sensor snapshots ----------+----> visualiser IMU panel
+
+Servo 2040 <--> actuator bridge <--> control server     (unchanged, separate)
+```
+
+Recorded testing substitutes `replay_imu_capture.py` for the USB reader. It
+opens no serial port and marks every record `provenance="recorded"`. Playback
+retains captured values/order and uses new host receipt times at playback,
+**not** original sensor acquisition time. Capture SHA-256 is in the startup
+record; captures are never changed. It validates the capture and complete
+monotonic playback schedule before emitting data. No captured transmit record
+is replayed as a device command. The existing Windows bench analyzer accepts
+raw captures, not acquisition JSONL or TLS messages.
+
+Shared schema/validation: `hexapod-common/python/imu_observation.py`, reusing
+the strict Yahboom decoder. Tools run from the checkout with Python's standard
+library; they are not installed/enabled by the actuator service templates.
+
+## Authentication and network boundary
+
+- Separate **TCP 9874**, opt-in; observer binds `127.0.0.1` by default.
+  Deliberately choose a Pi-accessible IPv4 bind only for future network trials.
+- TLS 1.2 minimum, normal CA/certificate verification. Sender requires the
+  explicit server IPv4 to match its certificate **IP subjectAltName**. No DNS,
+  insecure fallback, plaintext remote mode or trust-on-first-use.
+- Observer requires a valid sensor client certificate **and pins the exact
+  provisioned leaf certificate** from `--sensor-cert`. Another CA-authorised
+  sensor/server certificate is not sufficient. Pin replacement/rotation is an
+  explicit provisioning action; use dedicated sensor credentials.
+- Keys must be regular files owned by the running user, mode `0600`/`0400`,
+  with no group/other access. This is not protection against root/physical
+  access. CA keys remain off the robot. Certificate validity still requires
+  correct wall clocks, even though sample ages do not use wall clocks.
+- One active sensor connection, one outstanding request; bounded handshake
+  and complete-response timeouts. Extra connections cannot become another
+  concurrent source. The dedicated `sensor_id` must match on both sides.
+- Display output is bounded, nonblocking UDP to **127.0.0.1 only**. This is the
+  visualiser's existing unauthenticated local diagnostic channel, not another
+  control/security boundary. The UI's TLS label is the observer's report,
+  not independent verification of UDP provenance. Protect the local machine;
+  no sensor packet can authorize/arm motion or refresh robot-control status.
+
+No production credentials, service units, firewall rules or live listeners are deployed
+automatically. The test suite generates disposable certificates in temporary
+directories, never production credentials. No powered-robot approval follows
+from host tests.
+
+## Wire schema and freshness
+
+Messages are UTF-8 JSON objects prefixed by a **4-byte network-order length**,
+1–8192 bytes. Reject duplicate fields, invalid JSON, non-finite numeric values,
+wrong schema/identity/nonce, oversize/incomplete frames and timeout. Each new
+TLS connection has a random 128-bit `session_id`; each request has a fresh
+128-bit `request_id`. There are no unsolicited push/replayed network records.
+
+Request fields:
+
+```json
+{"schema_version":1,"type":"imu_observation_request","session_id":"32 lowercase hex characters","request_id":"32 lowercase hex characters"}
+```
+
+Response has exactly `schema_version=1`, `type="imu_observation_response"`,
+matching session/request IDs, configured `sensor_id`, and a `snapshot`:
+
+- Source stream UUID, source reconnect epoch, record sequence/gap count,
+  connection/reason and `provenance` (`live_unqualified` or `recorded`).
+- Always `frame="sensor_unmapped"`, `qualified_for_control=false`.
+- Four independent channels: `0x04`, `0x16`, `0x26`, `0x32`. Each has its
+  reported source state and either no sample or a latest sample containing
+  wire bytes, unchanged values, frame sequence, validity reason and
+  **source-host monotonic receipt age**. These are not fused simultaneous
+  measurements. Optional barometer absence cannot fabricate a reading.
+
+The sender consumes acquisition JSONL **on the same Linux host/monotonic clock
+as its reader**. It drains input independently of the network and stores only
+four latest samples plus bounded identity history. It rejects source ordering,
+closed/reused epochs, wrong frames/scales/values and future source timestamps.
+Status metadata may invalidate a missed sample; it cannot refresh one. EOF,
+malformed input and source disconnect clear readings. A reconnect never joins
+old partial packets. TLS reconnection obtains a new request/session, not an
+old queued response; surviving source samples are re-aged, never rejuvenated.
+
+For each response the observer recomputes:
+
+```text
+receipt_age_upper_ms = source_host_receipt_age_ms + entire_request_round_trip_ms
+```
+
+The request starts before the client snapshots data and ends after the full
+response arrives. Adding its entire RTT conservatively includes request,
+processing and response delay without equating host clock origins. It relies
+on correctly functioning monotonic clock rates; clock accuracy remains
+unqualified. It does **not** bound USB/sensor acquisition latency, prove same-
+acquisition packets or establish control freshness. Default 200 ms is an
+observation policy, not a safety deadline. A delayed reply can be stale even
+if its claimed source age is zero. Timeout/failure clears the observer's
+published values instead of keeping an apparently live sample.
+
+Before publication, observer redecodes each wire frame and validates checksum,
+length, channel, payload/value agreement and finite values. Zero/non-finite
+quaternions are invalid; finite non-unit quaternions are preserved. Signed SI
+decoding is unchanged. Values are ordered from the decoded wire, not arbitrary
+JSON key order. Stale historical values may display with explicit stale state;
+disconnect/error packets have no values.
+
+## Visualiser packet and panel
+
+Display packet type `imu_observation`, schema 1, includes process-unique
+`observer_id`, increasing observer sequence, source identity/epoch/provenance,
+transport/authentication report, RTT, threshold and independent channel
+states/ages. A `fresh_mask` uses raw/quaternion/Euler/barometer bits 0–3.
+Array order:
+
+| Field | Ordered values |
+|---|---|
+| `imu_raw_values` | Acceleration XYZ m/s², gyro XYZ rad/s, magnetic XYZ vendor-scaled units |
+| `imu_quaternion_values` | w, x, y, z; not normalised |
+| `imu_euler_values` | roll, pitch, yaw in radians |
+| `imu_barometer_values` | Startup-relative height m, temperature °C, pressure Pa, startup reference Pa |
+
+Packets include `observer_send_monotonic_ms`. The visualiser must run alongside
+the observer **on the same Linux host/shared monotonic clock**, and adds local
+elapsed time to ages. It rejects future publications, reordered packets and
+invalid masks/dimensions/frame/qualification. Ages expire even if no new UDP
+packets arrive; loopback queue delay cannot make an old packet fresh. Unsupported
+clock arrangements (for example a Windows UI receiving WSL timestamps) are
+not qualified; do not reinterpret timestamps to bypass the check.
+
+Open **Physical IMU (observe only)** in the Control Room and enable its
+separate window, or launch with `--imu-panel`. It shows source,
+recorded/live-unqualified provenance, authentication report, per-channel ages,
+XYZ readings, quaternion/Euler and barometer. Observer silence is separate
+from reader/USB disconnection and robot bus status. Sensor data has its own
+state; it never draws an authoritative body orientation, changes estimated
+pose or refreshes navigation/control telemetry. Mounting and heading remain
+unqualified.
+
+`--observe-only` prevents the visualiser from creating a command socket or
+sending any scenario/navigation/motion request, including the automatic
+startup scenario query. It does not change an existing server's authority or
+turn a normal viewer into a safety stop. This option is recommended for IMU
+display review; existing normal launches remain command-capable.
+
+## One-command local recorded preview
+
+Run from repo root on Linux/WSL, with the visualiser already built:
+
+```bash
+python3 scripts/preview_imu_recording.py /path/to/EXISTING-CAPTURE.jsonl
+# Example with the existing local ignored bench capture:
+python3 scripts/preview_imu_recording.py \
+  hexapod-pi-bridge/captures/2026-09-26-com3-readonly-01.jsonl
+```
+
+This explicit **recorded-only** launcher validates the whole capture and
+playback schedule before starting anything, then creates a disposable local
+test CA and separate signed server/client certificates. Keys are private in
+a temporary directory; they are never production credentials. OpenSSL CLI
+and Python standard library are required. No dependencies are installed and
+no build happens automatically.
+
+The actual TLS sender/observer run on random **127.0.0.1** ports. The launcher
+relays their bounded display packets to an isolated UDP port and starts the
+viewer with `--observe-only --imu-panel`. It starts no robot server, opens no
+serial/USB device and replays no recorded transmit commands. The UI working
+directory is temporary, so existing `imgui.ini` layouts are preserved. A port
+startup conflict fails rather than replacing another process/listener.
+
+| Preview option | Meaning |
+|---|---|
+| Positional capture | Required existing bench JSONL, read-only; no auto-selection or looping |
+| `--duration-s 30` | Preview duration after launch, 1–600 s; closes processes at the deadline |
+| `--no-window` | Host transport check without a visualiser; packets are not sent to another viewer |
+| `--shadow-output NEW_PATH` | Opt in to diagnostic shadow-estimate JSONL; parent must exist, file is created mode `0600`, existing files are never overwritten; retained after cleanup |
+| `--render-dir EXISTING_EMPTY_DIR` | Render one actually received all-channel recorded packet through `test_imu_panel`; requires that built target and Linux graphical/OpenGL support |
+| `--help` | No capture access, keys, sockets or window |
+
+Window close, Ctrl+C/SIGTERM or expiry stops/waits all children and removes
+the temporary keys/layout/log. EOF clears source readings while TLS can remain
+connected; this is **not** a live-health indication. A final JSON summary
+records observed fresh-channel mask, whether recorded end was seen, capture
+checksum preservation and `qualified_for_control=false`. An early user stop
+can legitimately observe no data; the summary is not a physical acceptance
+gate. A requested render fails if no all-channel packet arrives. Captures
+without barometer can still be previewed normally.
+
+For a hardware-free shadow-estimator review, use a new output path:
+
+```bash
+python3 scripts/preview_imu_recording.py /path/to/EXISTING-CAPTURE.jsonl \
+  --no-window --duration-s 15 --shadow-output /path/to/NEW-SHADOW.jsonl
+```
+
+## Shared source contract and optional shadow estimator
+
+`hexapod-common/python/imu_source.py` provides an immutable, typed observation
+sample. It carries sensor/stream/epoch identity, raw-frame sequence, SI accel
+and gyro, server observation time and a conservative receipt-age upper bound.
+It rechecks decoded wire/value agreement and accepts only recent, authenticated,
+unqualified raw `0x04` frames. Euler, quaternion and barometer channels are not
+silently treated as simultaneous inputs. It never constructs a control state.
+
+Source names match `hexapod-server/include/sensors/imu_source.hpp`:
+`unknown`, `physics_simulation`, `contact_plane_synthetic`, `test_injection`,
+`physical_unqualified`, `recorded`. C++ `ImuSample.source` is internal provenance,
+not a new wire field, qualification or motion permission. Frozen replay formats
+are unchanged. Separately, physics protocol revision 2 now supplies ideal IMU
+acceleration kinematics; rebuild server/simulator together. The authenticated
+physical-observation wire schema is still version 1 and unchanged.
+
+The separate observer can opt into `tools/imu_shadow.py`; default is **off**:
+
+| Observer option | Meaning |
+|---|---|
+| `--shadow-jsonl` | Emit independent diagnostic estimates to stdout; startup banner goes to stderr |
+| `--shadow-mounting-quaternion W X Y Z` | Explicit assumed sensor-to-server-body rotation, unit quaternion within `1e-6`; requires shadow mode |
+| `--shadow-tilt-tau-s SECONDS` | Gravity tilt-correction time constant, default `0.5`, range `0.01–60`; requires shadow mode |
+
+For example, append `--shadow-jsonl` to the credentialed observer invocation
+below. Mounting is **not** inferred: without a supplied rotation the estimate
+frame is `sensor_unmapped`; with one it is `server_body_assumed`, with
+`mounting_verified=false`. Passing a rotation cannot qualify the sensor.
+
+The experimental complementary estimate integrates raw gyro and corrects tilt
+using gravity only when acceleration magnitude is within 15% of standard g.
+Initialisation requires that gravity check. Yaw starts arbitrarily and remains
+relative/unqualified: it does not use the magnetometer or the module's fused
+quaternion/Euler. This filter is not an independently validated heading source.
+
+There is no sensor acquisition clock in this protocol. Integration uses
+**server poll elapsed time**, explicitly labelled `server_poll_not_sensor_acquisition`.
+Repeated raw-frame sequences neither integrate again nor refresh freshness;
+changed values at the same sequence are rejected. Large gaps (over the smaller
+of the stale threshold and 200 ms), stale/invalid samples, disconnects,
+clock reversal and source/epoch changes clear the estimate. Old epochs and
+recently retired identities cannot revive it. Network/scheduling jitter remains
+a limitation, not something this shadow estimate measures away.
+
+JSONL includes `shadow_only=true`, `qualified_for_control=false`, source
+identity, sequence, estimate frame, assumed mounting, time constant, receipt age,
+gravity-correction use, integration interval and reset/reason fields. Available
+estimates include unit quaternion and roll/pitch/relative yaw; unavailable
+records contain **no orientation**, rather than holding it as apparently live.
+Output has a bounded 65,536-byte queue plus one bounded in-flight record;
+non-reading consumers cannot block sensor polling. Pending old records are
+discarded on invalidation, though an already in-flight record may finish first.
+Sequence and publication times identify that ordering. A closed output pipe
+stops the observer cleanly with failure instead of silently dropping all logs.
+
+The existing loopback visualiser packets remain **raw observation packets**;
+the shadow result does not replace vendor quaternion, draw robot attitude,
+feed `RobotRuntime`, refresh bus health or change commands. Physical deployment,
+mounting, acquisition timing and active estimator integration remain separate
+unclosed gates. The recorded launcher only enables this path when explicitly
+given `--shadow-output`; advanced mounting/filter settings use the observer CLI.
+
+For layout/render QA without playback:
+
+```bash
+# No graphical display needed: waiting/fresh/stale/invalid/disconnected/silent/narrow layouts.
+hexapod-opengl-visualiser/build/test_imu_panel
+# Optional OpenGL framebuffer captures (new directory, no overwrite):
+imu_qa_dir=$(mktemp -d /tmp/hexapod-imu-qa.XXXXXX)
+hexapod-opengl-visualiser/build/test_imu_panel --render-dir "$imu_qa_dir"
+```
+
+The QA target's additional `--packet-stdin` takes a genuine observer display
+JSON packet, validates it with the production parser, and renders that packet
+instead of the synthetic layout cases. It writes bottom-to-top-corrected RGB
+PPM images; converting them to PNG for inspection does not modify readings.
+Screenshots alone do not qualify sensor axes, heading, clock accuracy or control.
+
+## Run from repo root (Linux/WSL, recorded bench first)
+
+Provision certificate files separately; placeholders below are not usable
+credentials. The observer server certificate needs serverAuth/IP SAN; the
+sensor certificate needs clientAuth and the exact observer pin. Close unrelated
+serial tools before any later live-reader run. For observation, start the
+visualiser with `--observe-only --imu-panel` on the selected display UDP port.
+
+In another terminal on the **server host**:
+
+```bash
+python3 hexapod-server/tools/observe_imu_server.py \
+  --sensor-ca /secure/sensor-ca.pem --sensor-cert /secure/sensor-leaf.pem \
+  --server-cert /secure/observer-ip-san.pem --server-key /secure/observer.key
+```
+
+On the same host for recorded tests, or the future sensor host for the sender:
+
+```bash
+python3 hexapod-pi-bridge/tools/replay_imu_capture.py \
+  hexapod-pi-bridge/captures/EXISTING-CAPTURE.jsonl | \
+python3 hexapod-pi-bridge/tools/stream_imu_tls.py \
+  --server-host 127.0.0.1 --server-ca /secure/observer-ca.pem \
+  --sensor-cert /secure/sensor-leaf.pem --sensor-key /secure/sensor.key
+```
+
+Replace loopback with the observer's certified IPv4 for future remote trials.
+The sender keeps reporting reader EOF/disconnected after playback; Ctrl+C stops
+the pipeline, and separately stop the observer. It does not repeat a capture
+automatically. A live source substitutes `read_imu_linux.py --serial-device
+/dev/serial/by-id/VERIFIED_IMU`; **actual Pi testing is currently deferred**.
+Do not pipe reader JSONL from another host: its monotonic origin differs.
+
+| Tool | Additional options / defaults |
+|---|---|
+| Sender | `--port 9874`, `--sensor-id imu`, `--reconnect-ms 1000` (10–60000), `--timeout-ms 500` (10–5000), `--help` |
+| Observer | `--listen 127.0.0.1`, `--port 9874`, `--sensor-id imu`, `--visualiser-port 9870`, `--poll-ms 50` (10–1000), `--timeout-ms 500` (10–5000), `--stale-after-ms 200` (1–60000), `--help` |
+| Replay | Required capture path, `--help`; real-time recorded schedule, no settings/serial/network writes |
+
+Ports must be 1–65535. Sender timeout must exceed the chosen observer polling
+interval plus scheduling allowance. SIGINT/SIGTERM stop socket processes;
+network failure retries the same authenticated endpoint with current snapshots,
+never plaintext. Invalid input stops the sender with failure. Protect logs;
+tools do not print private keys or raw sensor data in network error messages.
+
+## Tests and remaining gates
+
+```bash
+cmake -S hexapod-pi-bridge -B hexapod-pi-bridge/build -DCMAKE_BUILD_TYPE=Release
+cmake --build hexapod-pi-bridge/build -j4
+ctest --test-dir hexapod-pi-bridge/build --output-on-failure
+ctest --test-dir hexapod-opengl-visualiser/build --output-on-failure
+ctest --test-dir hexapod-server/build-tests -R '^(imu_physics|imu_shadow|physics_sim_bridge_frame_conversion|robot_runtime_physics_sim_corrections)$' --output-on-failure
+```
+
+Optional producer-to-C++ parser screen (visualiser built first):
+
+```bash
+HEXAPOD_IMU_VIZ_VALIDATOR="$PWD/hexapod-opengl-visualiser/build/test_imu_observation" \
+  python3 hexapod-pi-bridge/tests/test_imu_observation.py
+```
+
+Host tests exercise real sender/observer processes, mutual TLS, exact pin,
+wrong CA/missing cert/hostname, framing, nonce/version/order rejection,
+zero/invalid/stale readings, epochs/restart/EOF, transit age and bounded input.
+The visualiser tests cover independent state, producer compatibility, local
+expiry without new messages, no-command observation and bounded panel layout.
+Launcher tests cover actual replay/TLS/UDP, EOF, checksum preservation, early
+SIGTERM cleanup and invalid input before launch. No physical device is opened.
+The shadow tests cover source identity/immutability, body mounting, integration
+without repeated-frame rejuvenation, stale/gap/epoch resets, invalid gravity,
+and real mutual-TLS processes with blocked/broken stdout. Preview tests validate
+new private JSONL output, EOF clearing and no-overwrite behavior.
+Rendered panel inspection and a real graphical recorded-preview run were
+completed on 2026-09-29; this is not full project/physics or physical qualification.
+
+Remaining: physical Pi/USB/network/power tests (deferred), sustained load and
+clock qualification, provisioning/supervised deployment, six-face/mounting and
+heading checks, deliberate setting qualification, then separately designed
+estimator consumers. See [IMU campaign](HARDWARE_IMU_CAMPAIGN.md). Control use
+remains disabled irrespective of a recent/authenticated reading.
