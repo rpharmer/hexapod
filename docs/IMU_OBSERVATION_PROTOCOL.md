@@ -559,14 +559,32 @@ as independent readings. Current attitude is propagated within the unchanged
 The error-state prototype estimates point velocity, quaternion attitude and
 accelerometer/gyro biases. It assumes initially broad tilt/heading uncertainty,
 white zero-mean velocity noise, sensor bias random walks and a shared synthetic
-world clock. Two independent near-equal velocity packets plus acceleration
-magnitude near gravity permit *initial* gravity alignment. This condition is
-not proof of actual rest; an intentionally false stationary aid makes the
-output wrong and keeps the diagnostic red. No ongoing velocity differentiation
-or oracle acceleration is used. Yaw remains a gauge: an unsurveyed velocity
-frame is not claimed as absolute heading and Z-gyro bias remains a negative
-case. The covariance and three-sigma tilt tube are **assumed**, not calibrated
-sensor confidence, and local linearisation is not a large-heading solution.
+world clock. Four mutually consistent velocity packets spanning at least
+120 ms, four coherent IMU frames and acceleration magnitude near gravity permit
+*initial* gravity alignment. This condition is not proof of actual rest; an
+intentionally false stationary aid makes the output wrong and keeps the
+diagnostic red. No ongoing velocity differentiation or oracle acceleration is
+used. Yaw remains a gauge: an unsurveyed velocity frame is not claimed as
+absolute heading and Z-gyro bias remains a negative case. The covariance and
+three-sigma tilt tube are **assumed**, not calibrated sensor confidence, and
+local linearisation is not a large-heading solution.
+
+Each velocity packet now requires an explicit uncertainty declaration and has
+a source quality state; replay requires that state explicitly too.
+Non-nominal quality or an innovation rejection immediately withholds aiding and
+tilt until a fresh accepted packet. A new epoch requires a new bootstrap.
+`velocity_aiding_valid`, `tilt_valid`, and `heading_valid` are separate snapshot
+flags; heading remains false throughout this candidate. A producer cannot
+claim better precision than the configured velocity-noise floor. These checks
+still cannot detect an internally consistent, wrong source on their own.
+The bootstrap uncertainty cap is a conservative synthetic assumption: at
+120 ms, its three-sigma independent-difference scale is about 0.037 m/s,
+equivalent to roughly 0.31 m/s². It is not a calibration of an actual source.
+`velocity_nis_count`, `velocity_nis_mean` and
+`velocity_nis_over_chi2_95` are diagnostic three-axis innovation statistics,
+not a calibrated confidence claim. On the present ten-seed stand fixture, NIS
+mean is only 0.075–0.092 against a chi-square(3) ideal mean of 3; the covariance
+model remains unqualified despite the angle screen passing.
 
 | Additional flag | Default / meaning |
 |---|---|
@@ -578,6 +596,7 @@ sensor confidence, and local linearisation is not a large-heading solution.
 | `--initial-tilt-std-deg`, `--initial-accel-bias-std-mps2`, `--initial-gyro-bias-std-radps` | 30°, 0.1 m/s², 0.02 rad/s assumed initial uncertainty |
 | `--accel-bias-walk-mps2`, `--gyro-bias-walk-radps` | 0.005 m/s² and 0.0005 rad/s per √second, synthetic random-walk model |
 | `--velocity-innovation-gate`, `--history-ms` | 25 assumed-NIS units, 300 ms replay window |
+| `--bootstrap-max-velocity-std-mps` | 0.005 m/s maximum declared per-axis aiding noise for quiet-window tilt bootstrap; higher-noise aiding can still be tracked but cannot establish startup tilt |
 | `--velocity-colored-rho`, `--velocity-outlier-mps`, `--velocity-drift-mps2` | zero; **generator-only model-violation challenges**, never silently incorporated into filter covariance |
 
 The source generator includes the point's rotational `ω × r` velocity and the
@@ -595,8 +614,38 @@ and acquisition/current errors separately. Colored/outlier/drift or
 underreported-noise injection fails the full diagnostic even when the angle
 happens to be below 2°. `accelerated_start` and a 500 ms aiding delay have
 zero available estimates; dynamic restart/dropout and yaw-bias challenges also
-remain red. Host Python timing is not the real-time production physics budget.
+remain unqualified. After the four-sample bootstrap, the dynamic restart and
+dropout fixtures pass the **conditional** angle screen by withholding output,
+but availability falls to 36.3% and 66.4%. Host Python timing is not the
+real-time production physics budget.
 [Measured results and explicit decision](HARDWARE_IMU_CAMPAIGN.md#direct-point-velocity-fusion-experiment--2026-09-29).
+
+#### Strict measurement replay (no reference pose)
+
+From repo root:
+
+```sh
+python3 hexapod-server/tools/imu_velocity_replay.py \
+  hexapod-server/tests/fixtures/imu_velocity_stand_replay_v1.json
+```
+
+`--poll-hz 200`, `--duration-ms 560`, and `--output NEW_PRIVATE_JSON` are
+optional. The CLI does not open a device or control socket; `--output` creates
+a mode-0600 file and refuses overwrite. Its versioned JSON input must declare
+`synthetic_measured_replay_not_hardware`, one simulation acquisition clock, one
+assumed inertial world frame and one body-frame IMU point. Every event carries
+kind, epoch, sequence, acquisition and delivery time. Velocity events also
+carry a per-packet standard-deviation declaration and a quality/reason state.
+Wrong provenance, duplicate IDs/JSON keys, non-finite values, incomplete data,
+future delivery, or a different clock/frame fails validation. There is no
+truth pose in the fixture and the summary explicitly says
+`truth_available=false`, so this run cannot establish accuracy.
+
+The [replay campaign](HARDWARE_IMU_CAMPAIGN.md#measurement-contract-replay-batch--2026-09-29)
+records quality faults, outliers, restart and clock-offset limitations. This
+is a preparatory contract for a *future* physically attainable velocity source;
+it is not a physical adapter, odometry algorithm, or permission to infer a
+physical acquisition timestamp from USB receipt age.
 
 ## Run from repo root (Linux/WSL, recorded bench first)
 

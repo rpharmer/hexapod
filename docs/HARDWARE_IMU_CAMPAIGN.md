@@ -40,8 +40,9 @@ remains deferred.
   poll. The direct velocity innovation is never differentiated into an
   acceleration observation. Source identity, stream epoch, clock, point and
   bounded history are checked. The Python implementation uses no NumPy.
-- The initial gravity alignment requires two independent near-equal point
-  velocities plus an accelerometer magnitude near gravity. This is an
+- The initial gravity alignment now requires four independently sampled,
+  mutually consistent point velocities over at least 120 ms, four coherent IMU
+  frames, and an accelerometer magnitude near gravity. This is an
   **assumed stationary bootstrap**, not proof of rest. The filter retains an
   arbitrary heading gauge; velocity updates are not allowed to assert an
   absolute yaw from a broad, unsurveyed starting heading. Model covariance and
@@ -75,33 +76,35 @@ assumptions; it is not a robot-control gate.
 
 | Fixture | Baseline | Delayed derivative | Direct velocity | Direct availability | Worst direct tilt / relative yaw |
 |---|---:|---:|---:|---:|---:|
-| Stand | 10/10 | 10/10 | 10/10 | 98.7% | 0.828° / 0.064° |
-| Smooth acceleration | 0/10 | 10/10 | 10/10 | 98.7% | 0.828° / 0.065° |
-| Abrupt acceleration/stop | 0/10 | 0/10 (derivative model) | 10/10 | 98.7% | 0.828° / 0.065° |
-| Simultaneous turn + translation | 0/10 | not supported by that COM/body-frame candidate | 10/10 | 98.7% | 0.829° / 0.067° |
+| Stand | 10/10 | 10/10 | 10/10 | 97.3% | 0.893° / 0.064° |
+| Smooth acceleration | 0/10 | 10/10 | 10/10 | 97.3% | 0.893° / 0.065° |
+| Abrupt acceleration/stop | 0/10 | 0/10 (derivative model) | 10/10 | 97.3% | 0.893° / 0.064° |
+| Simultaneous turn + translation | 0/10 | not supported by that COM/body-frame candidate | 10/10 | 97.3% | 0.893° / 0.066° |
 
 The direct run had zero stale available estimates and zero assumed tilt-tube
 violations in these synthetic seeds. At 120/200/240/480 Hz, a 50 mm mounting
-offset in the combined-motion fixture passed at each cadence, peak tilt
-0.323° and availability 98.6–98.7%. These are input/output screens, not a
-test of physical synchronisation or sensor mounting. Python shadow-step p99
-across the noisy runs reached **6.77 ms**; this does not meet a 4 ms real-time
-budget and is not a WSL production-physics performance measurement.
+offset in the combined-motion fixture passed at each cadence after the
+four-sample bootstrap change: 97.2–97.3% availability and ≤0.216° peak tilt.
+These are input/output screens, not a test of physical synchronisation or sensor
+mounting. Python shadow-step p99 was **3.46–4.77 ms** in that cadence sweep;
+an earlier noisy run reached **6.77 ms**. These host times are not a
+production-physics performance measurement and do not justify a real-time path.
 
 ### Retained negatives and decision
 
 - `accelerated_start` has **zero available estimates**. Constant acceleration
-  from startup does not give the two-velocity stationarity evidence needed to
+  from startup does not give the quiet velocity window needed to
   anchor tilt. Reporting no attitude is preferable to a falsely confident one.
 - A 500 ms velocity delay likewise has zero available estimates under the
   unchanged 100 ms prediction horizon. Ordinary 80 ms delay passes smooth
   acceleration, but availability falls to roughly 49%; additional evidence
   cannot erase transport age.
-- Combined turn/translation after a source dropout or epoch restart fails the
-  2° diagnostic, although outputs remain finite and not stale. The arbitrary
-  heading frame can be lost during dynamic gaps. A +0.01 rad/s gyro-Z bias also
-  exceeds the relative-yaw screen in six seconds. Absolute yaw and gyro-Z bias
-  are not made observable by merely declaring synthetic world velocity.
+- Combined turn/translation after a source dropout or epoch restart now passes
+  the **conditional** 2° screen because the longer bootstrap withholds uncertain
+  outputs. Availability falls to **66.4% / 36.3%** respectively, so this is not
+  recovered continuous navigation. A +0.01 rad/s gyro-Z bias still exceeds the
+  relative-yaw screen in six seconds. Heading is always marked invalid; the
+  current filter does not use world-velocity excitation to estimate yaw.
 - Colored noise, an injected 0.5 m/s outlier, +0.1 m/s² velocity drift and
   underreported velocity noise are **red model-violation challenges** even if
   the short-run angle looks good. The filter assumes white, zero-mean aiding;
@@ -119,6 +122,69 @@ activate it on physical IMU samples. Next isolate delayed/restart heading
 behaviour and test an independently specified aiding-quality/fault model;
 only then assess a native implementation and physical timing/mount evidence.
 [Options and reproducer](IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
+
+### Measurement-contract replay batch — 2026-09-29
+
+Status: **host-only preparatory work; no physical velocity source selected**.
+The committed prototype began at `85b9f2c`; earlier hardware and visualiser
+work remains separate. We cannot truthfully qualify a source or a clock by
+replaying an analytic stand fixture.
+
+- `imu_velocity_replay.py` accepts only a strict v1 JSON measurement fixture
+  labelled `synthetic_measured_replay_not_hardware`. The fixture contains raw
+  IMU and point-velocity packet values, sequence/epoch, acquisition/delivery
+  times, declared world frame, point, clock, uncertainty and quality. It
+  contains **no truth pose**. Missing/extra fields, duplicate IDs/JSON keys,
+  non-finite values, wrong provenance/frame/clock, inconsistent ordering and
+  unsupported quality states are rejected. The CLI returns fixture and source
+  SHA256s, validity/innovation counts and `truth_available=false`; output is private and never
+  overwritten. It cannot ingest a physical USB recording as a qualified stream.
+- The test-local fusion packet contract now retains quality and per-packet
+  declared velocity uncertainty, floored by the filter's configured noise.
+  A degraded/invalid packet or failed innovation check blocks velocity aiding
+  and tilt immediately. A later accepted packet can restore aiding, but an
+  epoch change requires a new four-sample bootstrap. Snapshot flags separately
+  report `velocity_aiding_valid`, `tilt_valid`, and `heading_valid` (always false).
+  `estimate_available` remains the backward-compatible tilt-valid alias.
+  A source declaring more than 0.005 m/s per-axis velocity noise cannot
+  bootstrap tilt from the quiet-window rule; it may still provide velocity
+  aiding. This is an explicit assumed startup limit, not a measured sensor spec.
+- The hand-authored 25 Hz stand fixture
+  `hexapod-server/tests/fixtures/imu_velocity_stand_replay_v1.json` has SHA256
+  `70355fe07827eb2513445b2aa68129e8d0d7348d96a8f7fa8f1ba823a58b0a82`.
+  At 200 Hz replay: 52/113 polls have tilt valid, 96/113 have fresh velocity
+  aiding, none claim valid heading or publish stale tilt. This short trace
+  deliberately expires rather than refreshing a held packet.
+- Fault tests: an explicit source-slip flag and an unflagged 2 m/s innovation
+  both suppress output at 240–275 ms; a good packet restores it at 280 ms.
+  Restart suppresses output until a fresh epoch-2 bootstrap. A +10 ms timestamp
+  error prevents that quiet-window bootstrap, but a +40 ms full-sample offset
+  still looks consistent on a motionless trace. Neither outcome calibrates
+  multi-device clocks. A false, internally consistent stationary velocity
+  source remains a demonstrated wrong-attitude case.
+- Local linearisation shows **zero yaw-to-velocity sensitivity at rest** and
+  nonzero sensitivity under horizontal acceleration; this is a necessary
+  excitation diagnostic, not a heading solution. Heading validity stays false.
+- The new three-axis velocity innovation statistic makes the uncertainty
+  limitation visible: across ten nominal, noisy stand seeds its mean is
+  **0.075–0.092**, versus 3 for an ideally calibrated chi-square(3) model.
+  The assumed covariance is plainly conservative or misspecified on these
+  fixtures; passing a three-sigma tilt tube is **not covariance calibration**.
+  No covariance was tuned to synthetic data to force this statistic upward.
+
+Run from repo root:
+
+```sh
+python3 hexapod-server/tools/imu_velocity_replay.py \
+  hexapod-server/tests/fixtures/imu_velocity_stand_replay_v1.json
+python3 hexapod-server/tests/test_imu_velocity_replay.py
+```
+
+Next gate: select a physically attainable velocity source, measure its true
+frame/point/timestamp/uncertainty contract, and capture it independently of
+reference pose. Add separate scoring truth *only in evaluation*. Until then,
+no source-adapter choice, yaw promotion, physical qualification or native
+real-time migration is justified.
 
 ## Noise-aware sampled-velocity experiment — 2026-09-29
 

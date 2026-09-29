@@ -90,6 +90,14 @@ class DirectVelocityTests(unittest.TestCase):
             for row in range(18): self.assertAlmostEqual(observed[row]/eps,matrix[row][column],delta=3e-5,
                 msg=f"transition[{row},{column}]")
 
+    def test_world_velocity_yaw_sensitivity_needs_horizontal_excitation(self):
+        # This is local model sensitivity, not a qualified heading estimate.
+        state=VelocityErrorState(VelocityFusionSettings(),NoiseSettings())
+        quiet=state.transition((0.,0.,9.80665),(0.,0.,0.),.04)[0]
+        excited=state.transition((1.5,0.,9.80665),(0.,0.,0.),.04)[0]
+        self.assertLess(max(abs(quiet[row][5]) for row in range(3)),1e-12)
+        self.assertAlmostEqual(excited[1][5],.06,delta=1e-10)
+
     def test_split_step_retains_held_input_correlation_and_covariance_symmetry(self):
         s=VelocityFusionSettings()
         noise=NoiseSettings()
@@ -109,13 +117,21 @@ class DirectVelocityTests(unittest.TestCase):
         physical=ImuSourceIdentity(ImuSourceKind.PHYSICAL_UNQUALIFIED,"test","0"*31+"1",1)
         with self.assertRaises(ValueError): VelocityObservation(physical,1,0,0,(0.,0.,0.))
         simulated=ImuSourceIdentity(ImuSourceKind.PHYSICS_SIMULATION,"test","0"*31+"1",1)
-        packet=VelocityObservation(simulated,1,0,0,(0.,0.,0.))
+        packet=VelocityObservation(simulated,1,0,0,(0.,0.,0.),declared_std_mps=.002)
         estimator=DirectVelocityShadowEstimator(point=(.05,0.,0.))
         with self.assertRaises(ValueError): estimator.observe_simulated(None,0,(packet,))
         with self.assertRaises(ValueError): DirectVelocityShadowEstimator().observe({},0)
         with self.assertRaises(ValueError): DirectVelocityShadowEstimator().observe_simulated(None,0,(
-            VelocityObservation(simulated,1,0,20,(0.,0.,0.)),))
-        with self.assertRaises(ValueError): VelocityObservation(simulated,1,0,0,(float("nan"),0.,0.))
+            VelocityObservation(simulated,1,0,20,(0.,0.,0.),declared_std_mps=.002),))
+        with self.assertRaises(ValueError): VelocityObservation(simulated,1,0,0,
+            (float("nan"),0.,0.),declared_std_mps=.002)
+        with self.assertRaises(ValueError): VelocityObservation(simulated,1,0,0,(0.,0.,0.))
+        with self.assertRaises(ValueError): VelocityObservation(simulated,1,0,0,(0.,0.,0.),
+            declared_std_mps=.002,quality="invalid")
+        with self.assertRaises(ValueError): VelocityObservation(simulated,1,0,0,(0.,0.,0.),
+            declared_std_mps=.002,world_frame_id="body")
+        with self.assertRaises(ValueError): VelocityObservation(simulated,1,0,0,(0.,0.,0.),
+            declared_std_mps=.002,acquisition_clock="server_poll")
         with self.assertRaises(ValueError): VelocityFusionSettings(velocity_colored_rho=1)
 
     def test_original_gates_and_capacity_are_reported_not_hidden(self):
@@ -143,7 +159,10 @@ class DirectVelocityTests(unittest.TestCase):
         self.assertTrue(offset["accuracy_screen_passed"])
         for profile in ("dropout","restart"):
             r=run_case("rotating_translation",Settings(**PROFILES[profile]),estimator="direct-velocity",motion_evidence="point-velocity")
-            self.assertFalse(r["accuracy_screen_passed"])
+            # A longer bootstrap now withholds the uncertain transition rather
+            # than manufacturing a passing result by moving the score window.
+            self.assertTrue(r["accuracy_screen_passed"])
+            self.assertLess(r["availability_fraction"],.7)
             self.assertTrue(r["evaluation_checks"]["finite_unit_estimates"])
             self.assertEqual(r["stale_available_polls"],0)
 

@@ -6,6 +6,7 @@ sample-noise correlation when intervals are split by velocity observations.
 Covariance is an assumed linearised model, never calibrated confidence.
 """
 from dataclasses import asdict, dataclass
+from collections import deque
 import heapq
 import math
 import random
@@ -66,6 +67,7 @@ class VelocityFusionSettings:
     accel_bias_walk_mps2: float = 0.005  # per sqrt(second)
     gyro_bias_walk_radps: float = 0.0005  # per sqrt(second)
     velocity_innovation_gate: float = 25  # Assumed NIS screen, not safety policy.
+    bootstrap_max_velocity_std_mps: float = 0.005  # 3-sigma 120 ms difference implies <~0.31 m/s².
     history_ms: float = 300
     velocity_colored_rho: float = 0  # Generator challenge; filter assumes white.
     velocity_outlier_mps: float = 0  # Generator challenge, 2.0 <= t < 2.2 s.
@@ -76,7 +78,8 @@ class VelocityFusionSettings:
             (self.initial_tilt_std_deg,1,60), (self.initial_accel_bias_std_mps2,0,2),
             (self.initial_gyro_bias_std_radps,0,1), (self.accel_bias_walk_mps2,0,1),
             (self.gyro_bias_walk_radps,0,1), (self.velocity_innovation_gate,1,100),
-            (self.history_ms,200,1000), (self.velocity_colored_rho,0,.99),
+            (self.bootstrap_max_velocity_std_mps,0,1), (self.history_ms,200,1000),
+            (self.velocity_colored_rho,0,.99),
             (self.velocity_outlier_mps,0,10), (self.velocity_drift_mps2,-10,10)):
             finite(value, low, high)
 
@@ -90,6 +93,11 @@ class VelocityObservation:
     velocity_world_mps: tuple
     point_body_m: tuple = (0.,0.,0.)
     frame: str = "analytic_inertial_world_assumed"
+    world_frame_id: str = "analytic-world-v1"
+    acquisition_clock: str = "simulation_time"
+    declared_std_mps: float | None = None
+    quality: str = "nominal"
+    quality_detail: str = ""
 
     def __post_init__(self):
         if not isinstance(self.identity, ImuSourceIdentity) or self.identity.kind is not ImuSourceKind.PHYSICS_SIMULATION:
@@ -100,6 +108,17 @@ class VelocityObservation:
             if type(triple) is not tuple or len(triple)!=3: raise ValueError("immutable SI triple required")
             for value in triple: finite(value,-limit,limit)
         if self.frame != "analytic_inertial_world_assumed": raise ValueError("unsupported velocity frame")
+        if self.world_frame_id != "analytic-world-v1" or self.acquisition_clock != "simulation_time":
+            raise ValueError("unmapped velocity world frame or acquisition clock")
+        if self.declared_std_mps is None:
+            raise ValueError("velocity uncertainty must be declared explicitly")
+        finite(self.declared_std_mps,0,10)
+        if self.quality not in ("nominal","degraded","invalid"):
+            raise ValueError("invalid velocity quality state")
+        if not isinstance(self.quality_detail,str) or len(self.quality_detail)>80:
+            raise ValueError("invalid velocity quality detail")
+        if self.quality != "nominal" and not self.quality_detail:
+            raise ValueError("non-nominal velocity requires a reason")
 
 
 class PointVelocityProgram:
@@ -178,7 +197,8 @@ class SimulatedVelocitySource:
         while self.queue and self.queue[0][0]<=now:
             when,seq,stamp,v=heapq.heappop(self.queue)
             identity=ImuSourceIdentity(ImuSourceKind.PHYSICS_SIMULATION,"analytic-point-velocity","0"*31+"2",self.epoch)
-            delivered.append(VelocityObservation(identity,seq,stamp,when,v,self.timing.sensor_point_body_m))
+            delivered.append(VelocityObservation(identity,seq,stamp,when,v,self.timing.sensor_point_body_m,
+                declared_std_mps=self.noise_settings.velocity_noise_assumed_mps))
             self.counts["delivered"]+=1
         return tuple(delivered)
 
@@ -195,29 +215,47 @@ class VelocityErrorState:
             +[noise.gyro_noise_assumed_radps**2+settings.gyro_model_std_radps**2]*3)
         self.p=[[variances[i] if i==j else 0. for j in range(18)] for i in range(18)]
         self.accepted=self.rejected=0; self.last_velocity_ms=None; self.last_nis=None
-        self.last_observation=None; self.gravity_bootstrapped=False
+        self.nis_count=0; self.nis_sum=0.; self.nis_over_chi2_95=0
+        self.last_observation=None; self.gravity_bootstrapped=False; self.aiding_healthy=False
+        self.last_aiding_issue=None
+        self.bootstrap_velocity=deque(maxlen=8); self.bootstrap_imu=deque(maxlen=12)
 
     def copy(self):
         other=VelocityErrorState(self.settings,self.noise)
         other.q=self.q; other.v=self.v[:]; other.ba=self.ba[:]; other.bg=self.bg[:]; other.p=[r[:] for r in self.p]
         other.ea=self.ea[:]; other.eg=self.eg[:]
         other.accepted,other.rejected,other.last_velocity_ms,other.last_nis=self.accepted,self.rejected,self.last_velocity_ms,self.last_nis
+        other.nis_count,other.nis_sum,other.nis_over_chi2_95=self.nis_count,self.nis_sum,self.nis_over_chi2_95
         other.last_observation=self.last_observation; other.gravity_bootstrapped=self.gravity_bootstrapped
+        other.aiding_healthy=self.aiding_healthy
+        other.last_aiding_issue=self.last_aiding_issue
+        other.bootstrap_velocity=deque(self.bootstrap_velocity,maxlen=8)
+        other.bootstrap_imu=deque(self.bootstrap_imu,maxlen=12)
         return other
 
     def try_stationary_bootstrap(self, observation, accel):
-        """Initial alignment only, when TWO independent point velocities agree.
+        """Initial alignment after a short, independently sampled quiet window.
 
         No ongoing velocity differentiation as an acceleration observation.
         This is a weak synthetic stationarity assumption and remains unqualified.
         """
-        old=self.last_observation
-        if self.gravity_bootstrapped or old is None: return False
-        dt=(observation.acquisition_ms-old.acquisition_ms)/1000
-        if not 0<dt<=.2: return False
-        noise=self.noise.velocity_noise_assumed_mps
+        if self.gravity_bootstrapped or observation.quality != "nominal": return False
+        self.bootstrap_velocity.append(observation)
+        window=list(self.bootstrap_velocity)[-4:]
+        if len(window)<4 or window[-1].acquisition_ms-window[0].acquisition_ms<120: return False
+        if any(b.acquisition_ms-a.acquisition_ms>200 for a,b in zip(window,window[1:])): return False
+        noise=max(self.noise.velocity_noise_assumed_mps,
+                  *(item.declared_std_mps for item in window))
+        if noise>self.settings.bootstrap_max_velocity_std_mps: return False
         threshold=self.noise.noise_tube_sigma*math.sqrt(6)*noise
-        if math.hypot(*(a-b for a,b in zip(observation.velocity_world_mps,old.velocity_world_mps)))>threshold: return False
+        if any(math.hypot(*(a-b for a,b in zip(item.velocity_world_mps,window[0].velocity_world_mps)))>threshold
+               for item in window[1:]): return False
+        imu_window=[item for item in self.bootstrap_imu if item[0]>=window[0].acquisition_ms]
+        if len(imu_window)<4: return False
+        accel_spread=self.noise.noise_tube_sigma*math.sqrt(6)*(
+            self.noise.accel_noise_assumed_mps2+self.settings.initial_accel_bias_std_mps2)
+        if any(math.hypot(*(a-b for a,b in zip(item[1],imu_window[0][1])))>accel_spread
+               for item in imu_window[1:]): return False
         norm=math.hypot(*accel)
         if abs(norm-GRAVITY)>self.noise.noise_tube_sigma*math.sqrt(3)*(
                 self.noise.accel_noise_assumed_mps2+self.settings.initial_accel_bias_std_mps2): return False
@@ -275,7 +313,8 @@ class VelocityErrorState:
         self.p=sym(plus(mm(mm(a,self.p),transpose(a)),q))
         self.validate()
 
-    def new_imu_frame(self):
+    def new_imu_frame(self, sample):
+        self.bootstrap_imu.append((sample.acquisition_time_ms,sample.accel_mps2,sample.gyro_radps))
         self.ea=[0.]*3; self.eg=[0.]*3
         avar=self.noise.accel_noise_assumed_mps2**2+self.settings.accel_model_std_mps2**2
         gvar=self.noise.gyro_noise_assumed_radps**2+self.settings.gyro_model_std_radps**2
@@ -284,13 +323,21 @@ class VelocityErrorState:
             self.p[i][i]=avar if i<15 else gvar
 
     def update_velocity(self, observation):
-        sigma=max(1e-6,self.noise.velocity_noise_assumed_mps)
+        if observation.quality != "nominal":
+            self.rejected+=1; self.aiding_healthy=False; self.bootstrap_velocity.clear()
+            self.last_aiding_issue="velocity_quality_"+observation.quality
+            return False
+        sigma=max(1e-6,self.noise.velocity_noise_assumed_mps,observation.declared_std_mps)
         variance=sigma*sigma+(self.noise.motion_accel_bound_mps2*self.noise.timestamp_uncertainty_ms/1000)**2
         s=[[self.p[i][j]+(variance if i==j else 0.) for j in range(3)] for i in range(3)]
         residual=[a-b for a,b in zip(observation.velocity_world_mps,self.v)]
         solved=solve_spd(s,residual); self.last_nis=sum(a*b for a,b in zip(residual,solved))
+        self.nis_count+=1; self.nis_sum+=self.last_nis
+        self.nis_over_chi2_95+=self.last_nis>7.814728  # Chi-square(3) 95%; diagnostic, not calibration.
         if self.last_nis>self.settings.velocity_innovation_gate:
-            self.rejected+=1; return False
+            self.rejected+=1; self.aiding_healthy=False; self.bootstrap_velocity.clear()
+            self.last_aiding_issue="velocity_innovation_rejected"
+            return False
         gain=[solve_spd(s,self.p[i][:3]) for i in range(18)]
         # Heading is a gauge in this unsurveyed synthetic external frame. A
         # trial that enabled yaw correction on per-frame velocity excitation
@@ -317,7 +364,8 @@ class VelocityErrorState:
         for i in range(3):
             for j in range(3): reset[3+i][3+j]=right[i][j]
         self.p=sym(mm(mm(reset,posterior),transpose(reset)))
-        self.accepted+=1; self.last_velocity_ms=observation.acquisition_ms
+        self.accepted+=1; self.last_velocity_ms=observation.acquisition_ms; self.aiding_healthy=True
+        self.last_aiding_issue=None
         self.last_observation=observation
         self.validate(); return True
 
@@ -416,10 +464,11 @@ class DirectVelocityShadowEstimator:
             if model is None:
                 if key[1]!=0: continue
                 model=VelocityErrorState(self.fusion,self.noise); t=key[0]; imu=value
+                model.bootstrap_imu.append((value.acquisition_time_ms,value.accel_mps2,value.gyro_radps))
                 if self.model is None: self.attitude_generation+=1
             else:
                 model.propagate(imu.accel_mps2,imu.gyro_radps,(key[0]-t)/1000); t=key[0]
-                if key[1]==0: imu=value; model.new_imu_frame()
+                if key[1]==0: imu=value; model.new_imu_frame(value)
                 else:
                     model.try_stationary_bootstrap(value,imu.accel_mps2)
                     model.update_velocity(value)
@@ -437,8 +486,10 @@ class DirectVelocityShadowEstimator:
         result=dict(type="imu_shadow",schema_version=1,shadow_sequence=self.sequence,shadow_only=True,
             qualified_for_control=False,estimate_available=False,reason=self.reason,published_monotonic_ms=now,
             reset_count=self.resets,attitude_generation=self.attitude_generation,
-            estimator_variant="direct_point_velocity_eskf_v1",estimate_frame="analytic_inertial_world_assumed",
+            estimator_variant="direct_point_velocity_eskf_v2",estimate_frame="analytic_inertial_world_assumed",
             mounting_verified=False,absolute_heading_observable=False,uncertainty_qualified=False,
+            tilt_valid=False,velocity_aiding_valid=False,heading_valid=False,
+            heading_reason="unsurveyed_world_frame_and_unresolved_yaw_bias",
             uncertainty_model="assumed_linearised_covariance_not_calibrated_confidence",
             motion_assumptions=asdict(self.settings),fusion_assumptions=asdict(self.fusion),
             source_stream_id=self.identity.stream_id if self.identity else None,
@@ -449,16 +500,26 @@ class DirectVelocityShadowEstimator:
         sample=self.guard.sample; age=now-sample.acquisition_time_ms
         result.update(receipt_age_upper_ms=age,velocity_updates=self.model.accepted,
             velocity_rejections=self.model.rejected,velocity_innovation_nis=self.model.last_nis,
+            velocity_nis_count=self.model.nis_count,
+            velocity_nis_mean=self.model.nis_sum/self.model.nis_count if self.model.nis_count else None,
+            velocity_nis_over_chi2_95=self.model.nis_over_chi2_95,
             velocity_acquisition_ms=self.model.last_velocity_ms,model_acquisition_ms=self.model_time)
+        result["last_aiding_issue"]=self.model.last_aiding_issue
+        result["velocity_aiding_valid"]=(self.model.aiding_healthy and self.model.last_velocity_ms is not None
+            and now-self.model.last_velocity_ms<sample.stale_after_ms)
         if not sample.recent(now): result["reason"]="stale_imu"; return result
         if age>0 and age>=self.settings.prediction_ms: result["reason"]="prediction_horizon_exceeded"; return result
-        if self.model.last_velocity_ms is None or now-self.model.last_velocity_ms>=sample.stale_after_ms:
-            result["reason"]="velocity_aiding_unavailable_or_stale"; return result
+        if not result["velocity_aiding_valid"]:
+            result["reason"]=self.model.last_aiding_issue or "velocity_aiding_unavailable_or_stale"
+            return result
+        if not self.model.gravity_bootstrapped:
+            result["reason"]="waiting_for_quiet_window_bootstrap"; return result
         current=self.model.copy(); current.propagate(self.last_imu.accel_mps2,self.last_imu.gyro_radps,(now-self.model_time)/1000)
         radius=current.tilt_radius(); result["current_tilt_error_bound_rad"]=radius
         if radius>math.radians(self.settings.max_tilt_uncertainty_deg): result["reason"]="tilt_covariance_exceeded"; return result
         q=current.q; w,x,y,z=q
-        result.update(estimate_available=True,reason="direct_velocity_prediction" if now>self.model_time else "direct_velocity_acquisition",
+        result.update(estimate_available=True,tilt_valid=True,
+            reason="direct_velocity_prediction" if now>self.model_time else "direct_velocity_acquisition",
             quaternion_wxyz=q,acquisition_quaternion_wxyz=self.model.q,estimate_acquisition_time_ms=self.model_time,
             roll_pitch_yaw_rad=(math.atan2(2*(w*x+y*z),1-2*(x*x+y*y)),math.asin(max(-1.,min(1.,2*(w*y-z*x)))),math.atan2(2*(w*z+x*y),1-2*(y*y+z*z))),
             prediction_applied=now>self.model_time,prediction_age_ms=age,

@@ -81,7 +81,11 @@ For the separate **host-only direct-fusion prototype**, use
 It uses independently sampled world-frame velocity at the IMU point and
 acquisition-time replay, without differentiating velocity into acceleration.
 It is not connected to the physical observer or robot control. Startup under
-acceleration, dynamic gaps, heading bias and real-time cost remain open.
+acceleration, dynamic gaps, heading bias and real-time cost remain open. A
+strict, truth-free synthetic packet replay is available with
+`python3 hexapod-server/tools/imu_velocity_replay.py hexapod-server/tests/fixtures/imu_velocity_stand_replay_v1.json`.
+It checks measurement quality, timestamps, source epochs and fail-closed
+validity without claiming that a physical velocity source exists.
 [Reproducer and limits](docs/IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
 
 ### Simulation path (`sim` / `physics-sim`)

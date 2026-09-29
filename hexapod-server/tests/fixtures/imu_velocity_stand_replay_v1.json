@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "provenance": "synthetic_measured_replay_not_hardware",
+  "clock": "simulation_time",
+  "world_frame_id": "analytic-world-v1",
+  "point_body_m": [0, 0, 0],
+  "imu_sensor_id": "stand-imu",
+  "imu_stream_id": "00000000000000000000000000000001",
+  "velocity_sensor_id": "stand-point-velocity",
+  "velocity_stream_id": "00000000000000000000000000000002",
+  "stale_after_ms": 200,
+  "events": [
+    {"kind":"imu","epoch":1,"sequence":1,"acquisition_ms":0,"delivery_ms":0,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"imu","epoch":1,"sequence":2,"acquisition_ms":40,"delivery_ms":40,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":1,"acquisition_ms":0,"delivery_ms":40,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"imu","epoch":1,"sequence":3,"acquisition_ms":80,"delivery_ms":80,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":2,"acquisition_ms":40,"delivery_ms":80,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"imu","epoch":1,"sequence":4,"acquisition_ms":120,"delivery_ms":120,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":3,"acquisition_ms":80,"delivery_ms":120,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"imu","epoch":1,"sequence":5,"acquisition_ms":160,"delivery_ms":160,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":4,"acquisition_ms":120,"delivery_ms":160,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"imu","epoch":1,"sequence":6,"acquisition_ms":200,"delivery_ms":200,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":5,"acquisition_ms":160,"delivery_ms":200,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"imu","epoch":1,"sequence":7,"acquisition_ms":240,"delivery_ms":240,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":6,"acquisition_ms":200,"delivery_ms":240,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"imu","epoch":1,"sequence":8,"acquisition_ms":280,"delivery_ms":280,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":7,"acquisition_ms":240,"delivery_ms":280,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"imu","epoch":1,"sequence":9,"acquisition_ms":320,"delivery_ms":320,"accel_mps2":[0,0,9.80665],"gyro_radps":[0,0,0]},
+    {"kind":"velocity","epoch":1,"sequence":8,"acquisition_ms":280,"delivery_ms":320,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""},
+    {"kind":"velocity","epoch":1,"sequence":9,"acquisition_ms":320,"delivery_ms":360,"velocity_world_mps":[0,0,0],"declared_std_mps":0.002,"quality":"nominal","quality_detail":""}
+  ]
+}

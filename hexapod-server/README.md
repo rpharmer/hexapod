@@ -40,7 +40,12 @@ It uses independent sampled world-frame velocity at the IMU point, fixed-lag
 acquisition-time replay, an assumed error-state covariance and explicit bias
 states. It does not differentiate auxiliary velocity and cannot run on physical
 IMU data or the control path. The analytic velocity source is **not odometry**;
-dynamic gap/heading-bias and already-accelerating startup tests remain red.
+dynamic gaps greatly reduce estimate availability, while heading bias and
+already-accelerating startup remain red. For a versioned, truth-free synthetic
+measurement replay, run from repo root:
+`python3 hexapod-server/tools/imu_velocity_replay.py hexapod-server/tests/fixtures/imu_velocity_stand_replay_v1.json`.
+It requires an explicit frame, clock, IMU point, per-packet uncertainty and
+quality; it does not accept physical USB samples as qualified measurements.
 [Settings, negatives and host-only qualification boundary](../docs/IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
 
 - Load runtime, transport, and calibration settings from `config.txt`.
