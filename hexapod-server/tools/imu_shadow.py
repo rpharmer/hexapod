@@ -172,6 +172,7 @@ class ImuShadowEstimator:
         accel, gyro = sample.accel_mps2, sample.gyro_radps
         if self.mounting is not None:
             accel, gyro = rotate(self.mounting, accel), rotate(self.mounting, gyro)
+        accel = self._gravity_vector(sample, accel)
         norm = math.hypot(*accel)
         usable_gravity = abs(norm - GRAVITY) <= 0.15 * GRAVITY
         up = tuple(value/norm for value in accel) if norm > 1e-12 else None
@@ -179,7 +180,7 @@ class ImuShadowEstimator:
             if not usable_gravity:
                 self.clear("waiting_for_gravity_initialisation")
                 return self.snapshot(now_ms)
-            self.q = gravity_alignment(up)
+            self._initialise_attitude(up)
             self.reason = "initialised"
         else:
             integration_ms = sample.acquisition_time_ms if sample.acquisition_time_ms is not None else now_ms
@@ -189,17 +190,26 @@ class ImuShadowEstimator:
                 self.clear("acquisition_clock_regression" if dt <= 0 and sample.acquisition_time_ms is not None
                            else "integration_gap")
                 return self.snapshot(now_ms)
-            self.q = normalise(multiply(self.q, increment(gyro, dt)))
-            if usable_gravity:
-                inverse = (self.q[0], -self.q[1], -self.q[2], -self.q[3])
-                predicted_up = rotate(inverse, (0, 0, 1))
-                correction = tuple(value/self.tilt_tau_s for value in cross(up, predicted_up))
-                self.q = normalise(multiply(self.q, increment(correction, dt)))
-                self.gravity_corrected = True
+            self._advance_attitude(gyro, dt, up, usable_gravity)
             self.reason = "tracking"
         self.sample = sample
         self.last_step_ms = sample.acquisition_time_ms if sample.acquisition_time_ms is not None else now_ms
         return self.snapshot(now_ms)
+
+    def _gravity_vector(self, sample, accel):
+        return accel
+
+    def _initialise_attitude(self, up):
+        self.q = gravity_alignment(up)
+
+    def _advance_attitude(self, gyro, dt, up, usable_gravity):
+        self.q = normalise(multiply(self.q, increment(gyro, dt)))
+        if usable_gravity:
+            inverse = (self.q[0], -self.q[1], -self.q[2], -self.q[3])
+            predicted_up = rotate(inverse, (0, 0, 1))
+            correction = tuple(value/self.tilt_tau_s for value in cross(up, predicted_up))
+            self.q = normalise(multiply(self.q, increment(correction, dt)))
+            self.gravity_corrected = True
 
     def snapshot(self, now_ms):
         if self.sample is not None and not self.sample.recent(now_ms):

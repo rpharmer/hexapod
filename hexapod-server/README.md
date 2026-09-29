@@ -17,6 +17,15 @@ results remain unqualified and outside control. [All options, clock boundaries
 and reproducible campaign](../docs/IMU_OBSERVATION_PROTOCOL.md#host-only-analytic-timing-campaign).
 Independent sensor timing/noise in **live** simulation remains future work.
 
+The same runner now offers an isolated motion-aware experiment:
+`python3 hexapod-server/tools/imu_timing_campaign.py --estimator motion-aware --motion-evidence fixture-velocity --case acceleration_stop --require-accuracy`
+(repo root). It uses explicit **ideal auxiliary velocity-fixture evidence**,
+not real odometry or robot commands, plus bounded-age gyro prediction. Missing
+evidence does not imply stationary motion. All uncertainty parameters are
+unqualified experimental assumptions, not measured sensor confidence. The
+physical/TLS observer cannot activate it; baseline/live defaults are unchanged.
+[Options, availability/noise limits and negative tests](../docs/IMU_OBSERVATION_PROTOCOL.md#motion-aware-candidate-explicit-auxiliary-input-not-a-physical-option).
+
 - Load runtime, transport, and calibration settings from `config.txt`.
 - Construct the selected runtime hardware bridge (`SimpleHardwareBridge`, `SimHardwareBridge`, or `PhysicsSimBridge`) from config mode.
 - Execute `RobotControl` loops (default rates shown; tunable via `Tuning.*LoopPeriod*`):

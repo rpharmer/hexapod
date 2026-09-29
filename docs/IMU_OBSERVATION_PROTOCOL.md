@@ -305,7 +305,7 @@ cannot rejuvenate freshness. Simulation times are represented to 1 ns.
 
 | Runner option | Default / meaning |
 |---|---|
-| `--case` | `all`: stand, static_tilt, tilt_rotation, yaw_turn, acceleration_stop |
+| `--case` | `all` retains stand, static_tilt, tilt_rotation, yaw_turn, acceleration_stop; tilted_acceleration and accelerated_start are additional explicitly selected cases |
 | `--profile` | `baseline`, faults off; `delay`: 80 ms; `jitter`: 30±20 ms; `dropout`: acquisition gap 1000–1400 ms; `restart`: epoch change at 1500 ms plus 80 ms delay |
 | `--sample-hz`, `--control-hz` | 25 / 200; each 1–1000 Hz |
 | `--duration-s` | 6; 1–60 seconds |
@@ -318,10 +318,11 @@ cannot rejuvenate freshness. Simulation times are represented to 1 ns.
 
 Freshness is 200 ms in these profiles; no physical/control stale threshold is
 changed. The shadow filter remains τ=0.5 s with ±15%-g magnitude acceptance.
-The gyro update uses **simulated acquisition intervals**, not jittered poll
-intervals. No prediction is applied between samples. Summaries distinguish
+The baseline gyro update uses **simulated acquisition intervals**, not jittered
+poll intervals. Baseline applies no prediction between samples. Summaries distinguish
 current-time and acquisition-time tilt/relative-yaw errors; relative heading
-re-anchors after unavailable/reset periods and does not recover absolute yaw.
+re-anchors only after attitude reset/source change, not temporary prediction
+withholding, and does not recover absolute yaw.
 Records include all settings, source counts, reset/age data, tree revision/dirty
 state and source SHA-256s; traces add truth and every polled estimate. Reported
 p99 is this Python shadow update only, **not** physics-step performance.
@@ -344,6 +345,90 @@ for profile in baseline delay jitter dropout restart; do
   done
 done
 ```
+
+### Motion-aware candidate: explicit auxiliary input, not a physical option
+
+The separate `imu_motion_shadow.py` prototype is available **only** through
+this analytic runner. The TLS physical observer and recorded preview do not
+import/enable it. Baseline remains the default; a candidate with no auxiliary
+motion input cannot initialise gravity and returns no orientation.
+
+```bash
+python3 hexapod-server/tools/imu_timing_campaign.py --estimator motion-aware \
+  --motion-evidence fixture-velocity --case acceleration_stop --require-accuracy
+python3 hexapod-server/tools/imu_timing_campaign.py --estimator motion-aware \
+  --motion-evidence fixture-velocity --profile dropout
+# Explicit missing/unreliable-evidence screens; these diagnostic runs fail accuracy.
+python3 hexapod-server/tools/imu_timing_campaign.py --estimator motion-aware
+python3 hexapod-server/tools/imu_timing_campaign.py --estimator motion-aware \
+  --motion-evidence fixture-velocity --motion-error-bound-mps2 5
+```
+
+`fixture-velocity` supplies the analytic right derivative of an independently
+declared piecewise body-velocity program. It reads only source identity,
+sequence and acquisition time—not IMU values, true orientation, reference
+quaternion or robot commands. It is **ideal prescribed auxiliary evidence**,
+not measured odometry, a causal noisy-velocity differentiator or proof that a
+real auxiliary sensor exists. The fixture uses the same assumed body axes and
+exact acquisition time; missing, mismatched, rewritten or high-error evidence
+cannot silently become zero acceleration. Physical sources cannot claim this
+clock/frame. The real sensor mounting and acquisition timing remain unqualified.
+The cases have fixed orientation during translation or zero translation during
+rotation, and the modeled sensor is at COM. General rotating-body velocity
+requires the transport term `omega × velocity_body`; an offset sensor also
+requires its rotational lever-arm acceleration. Neither is implicitly supplied
+by this limited velocity fixture or a commanded body velocity.
+
+The candidate subtracts this explicit body acceleration from specific force
+and validates the remaining gravity magnitude/direction against its assumptions.
+It then projects tilt onto that gravity direction. Unlike the baseline filter,
+this is an **exact tilt projection**, not a τ retune; it sacrifices noise
+attenuation and cannot observe absolute heading. Past acquisition intervals use
+the **previous** gyro rate (causal zero-order hold); predictions use the latest
+rate. Current predictions are derived from, never fed back into, acquisition
+state. No repeated frame rejuvenates age or repeats a correction.
+
+| Experimental option | Default / bounds |
+|---|---|
+| `--estimator` | `baseline`; `motion-aware` is explicit test-only opt-in |
+| `--motion-evidence` | `none`; `fixture-velocity` is explicit ideal auxiliary input, never a hidden fallback |
+| `--prediction-ms` | 100; 0–200. At/beyond the horizon no current or acquisition quaternion is published; 0 allows acquisition-time output only |
+| `--motion-error-bound-mps2` | 0.02; 0–100, assumed auxiliary acceleration-vector error |
+| `--accel-error-bound-mps2` | 0.05; 0–g/2, assumed accelerometer-vector error |
+| `--gyro-error-bound-radps` | 0.02; 0–10, used for the sampled-rate consistency check, not a yaw/covariance claim |
+| `--max-true-angular-rate-radps` | 2; 0.01–20, assumed unobserved true body-rate bound for the analytic experiment, **not** a physical solver/safety limit |
+| `--max-tilt-uncertainty-deg` | 20; 0.01–180. Larger conditional tilt envelopes withhold orientation |
+
+These extra options require `--estimator motion-aware`; they add no server
+configuration/wire fields. Error bounds are assumed **Euclidean vector bounds**,
+not per-axis Gaussian standard deviations, measured calibration, EKF covariance
+or statistical confidence. With total acceleration error `E` and compensated
+gravity magnitude `n`, acquisition tilt uncertainty is `asin(E/n)` (`E<n`).
+Between observations, the conservative envelope grows by
+`(max_true_rate + |held_gyro|) × elapsed_time`; it does not assume future motion
+is constant merely because the last gyro reading was zero. Gravity direction
+innovations outside the prior-plus-observation envelope are rejected. Sampled
+rate above the assumed true-rate-plus-error envelope invalidates the estimate.
+
+Outputs add motion provenance/error/state, gravity residual/innovation,
+prediction age/use, attitude generation, conditional current tilt bound and
+all assumptions. Available outputs distinguish acquisition quaternion from
+current predicted quaternion. Unavailable outputs contain neither orientation.
+`uncertainty_qualified=false`, `qualified_for_control=false` and
+`absolute_heading_observable=false` remain explicit. Summaries score conditional
+tilt-envelope coverage and **availability fraction separately**: a 2° accuracy
+pass on retained estimates must not hide withheld samples. Temporary withholding
+does not re-anchor the yaw score; actual resets still start a new relative heading.
+
+Known remaining limitations: ideal-aided accuracy is encouraging, but 80 ms
+delay causes approximately 51% withholding at the 100 ms horizon. Projection is
+noisier than the complementary baseline. A seed-9 0.05 m/s² per-axis noise test
+violates the unqualified default envelope despite errors remaining below 2°.
+A self-consistent **false** auxiliary zero-error claim at startup cannot be
+independently detected from this IMU; a regression counterexample preserves this
+observability limit. Do not promote the candidate, widen bounds merely to pass,
+or feed commanded velocity as measured acceleration. [Campaign and next design
+steps](HARDWARE_IMU_CAMPAIGN.md#motion-aware-shadow-experiment--2026-09-29).
 
 For layout/render QA without playback:
 
@@ -413,7 +498,7 @@ cmake -S hexapod-pi-bridge -B hexapod-pi-bridge/build -DCMAKE_BUILD_TYPE=Release
 cmake --build hexapod-pi-bridge/build -j4
 ctest --test-dir hexapod-pi-bridge/build --output-on-failure
 ctest --test-dir hexapod-opengl-visualiser/build --output-on-failure
-ctest --test-dir hexapod-server/build-tests -R '^(imu_physics|imu_shadow|imu_timing|physics_sim_bridge_frame_conversion|robot_runtime_physics_sim_corrections)$' --output-on-failure
+ctest --test-dir hexapod-server/build-tests -R '^(imu_physics|imu_shadow|imu_timing|imu_motion_shadow|physics_sim_bridge_frame_conversion|robot_runtime_physics_sim_corrections)$' --output-on-failure
 ```
 
 Optional producer-to-C++ parser screen (visualiser built first):
@@ -437,6 +522,10 @@ new private JSONL output, EOF clearing and no-overwrite behavior.
 Timing tests cover independent sampling at 120/200/240/480 Hz polling, seeded
 noise, acquisition-clock validation, delayed expiry, dropped/reordered samples,
 bounded queues and epoch flushes, plus explicit false-tilt/pre-expiry yaw misses.
+Motion-candidate tests cover ideal auxiliary compensation, startup under
+acceleration, tilted frames, prediction/withholding without duplicate integration,
+source/time/epoch/rewrite rejection, assumed uncertainty/rate limits, unsupported
+physical input and retained noise/false-auxiliary counterexamples.
 Rendered panel inspection and a real graphical recorded-preview run were
 completed on 2026-09-29; this is not full project/physics or physical qualification.
 

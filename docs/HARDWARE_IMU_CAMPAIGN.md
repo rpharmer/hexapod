@@ -14,6 +14,136 @@ Physical/replayed observations do not change servo commands or simulator inputs.
 The synthetic IMU frame and ideal specific-force changes are tracked separately
 below. Physical acquisition remains unchanged.
 
+## Motion-aware shadow experiment — 2026-09-29
+
+Status: **test-local candidate implemented; not promoted or control-qualified**.
+Tree: dirty checkout on timing checkpoint `bbea010`; earlier bridge, firmware
+and visualiser work preserved. No physical sensor, Pi, robot command, calibration,
+production estimator/solver mode, safety/gait threshold or protocol change.
+
+### Design and boundary
+
+- Added `tools/imu_motion_shadow.py` and an explicit `--estimator motion-aware`
+  branch in the existing analytic timing runner. Baseline remains default;
+  physical TLS observation and recorded-preview tools cannot activate it.
+- Acceleration is separated from gravity using explicit, time/frame-matched
+  auxiliary motion evidence. `--motion-evidence fixture-velocity` is an **ideal
+  prescribed body-velocity program's analytic derivative**, not real odometry,
+  a noisy velocity differentiator or robot commands. It reads source identity,
+  sequence/time only: no IMU values or true/reference attitude. Without that
+  explicit evidence the candidate cannot initialise gravity.
+- After magnitude/direction consistency checks, the candidate projects tilt
+  onto compensated gravity. Between samples it produces bounded-age gyro
+  predictions derived afresh from acquisition state, never fed back into it.
+  Past intervals use the previous gyro rate; the latest rate predicts forward.
+  This fixes endpoint-rate misalignment in the initial candidate, not a tuning
+  change to the baseline complementary filter.
+- Error/rate envelopes are **declared analytic assumptions**, not calibrated
+  covariance, confidence, sensor specifications or altered physical speed caps.
+  Uncertainty grows when motion information is missing or prediction ages.
+  Excess age/uncertainty withholds orientation; source/clock/stale failures still
+  clear it. Rewritten, mismatched, unsupported physical and high-error inputs
+  cannot become apparently stationary motion.
+- New diagnostics distinguish acquisition/current attitude, auxiliary provenance,
+  error/state, prediction age/use, conditional tilt envelope, residual/innovation
+  and attitude generation. Availability is scored separately. Yaw does not
+  re-anchor merely because a current prediction was withheld; genuine resets
+  still start new arbitrary-relative heading segments. Absolute yaw remains
+  unobservable/unqualified.
+
+This is a deliberately limited mechanism experiment, **not an implemented INS
+or EKF**. The distinction between dynamic acceleration and gravity is consistent
+with [VectorNav's inertial-navigation explanation](https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-gpsins).
+[PX4's estimator documentation](https://docs.px4.io/main/en/advanced_config/tuning_the_ecl_ekf)
+also treats external-aiding timing and uncertainty explicitly; it does not
+validate our prototype or its chosen assumptions. Our inference is to test
+explicit auxiliary evidence and bounded prediction before any control consumer,
+not to copy a flight estimator or infer motion from servo targets.
+
+### Same-input comparison
+
+Same sensor/noise/transit inputs for both estimators: 100 six-second runs each,
+five original cases × five profiles × 120/200/240/480 Hz polling, sensor 25 Hz,
+seed 0, zero bias/noise. Candidate assumptions: prediction horizon 100 ms;
+accelerometer-vector error 0.05 m/s²; auxiliary error 0.02 m/s²; sampled gyro
+error 0.02 rad/s; unobserved true-rate bound 2 rad/s; tilt-envelope ceiling 20°.
+These remain explicit experiments, not defaults for the physical sensor.
+
+| Profile | Baseline accuracy screens | Candidate accuracy screens on available estimates | Candidate worst tilt / relative yaw | Candidate availability |
+|---|---:|---:|---:|---:|
+| Baseline | 16/20 | 20/20 | 0.0072° / ~0° | 100% |
+| 80 ms delay | 16/20 | 20/20 | 0.0454° / 1.34° | 49.2–49.4% |
+| 30±20 ms jitter | 16/20 | 20/20 | 0.0354° / 0.72° | 99.3–99.4% |
+| 400 ms dropout | 12/20 | 20/20 | 0.0316° / 1.34° | 94.3–94.5% |
+| Restart with 80 ms delay | 16/20 | 20/20 | 0.0454° / 1.81° | 48.8–49.0% |
+
+All 200 runs have finite/unit estimates and zero stale estimates. Candidate
+conditional tilt envelopes contain the reference in the ideal-input campaign;
+the conservative envelope reaches **14.1°**, much looser than actual error.
+The 100/100 result is **conditional accuracy**, not a full availability or
+promotion pass. Particularly, 80 ms latency plus 25 Hz samples crosses the
+100 ms horizon roughly half the time. No horizon was stretched to hide it.
+
+The original false-tilt case is ~8.6° on baseline and zero on ideal-aided
+candidate. Added tilted acceleration and already-accelerating startup cases
+also improve from 8.49°/8.70° to zero. This proves compensation with explicitly
+supplied ideal auxiliary evidence—not that a reliable real-world acceleration
+estimate currently exists. Missing evidence or a 5 m/s² assumed auxiliary error
+yields **zero available estimates**, with failed diagnostic accuracy, not fallback.
+
+### Counterexamples and trade-offs retained
+
+- **Noise:** seed 9, gyro noise std 0.001 rad/s, acceleration std 0.01 m/s²:
+  baseline peak tilt 0.056°, candidate 0.165°. At 0.05 m/s² acceleration std,
+  baseline reaches 0.281°, candidate 0.821°; candidate has **40 conditional
+  envelope violations** and fails the screen despite angle error below 2°.
+  Exact projection is noisier; assumed hard vector bounds are not Gaussian stds
+  or measured calibration. No envelope/tolerance was widened to make it green.
+- **Heading bias:** +0.01 rad/s gyro-Z bias still yields 3.438° relative yaw
+  error after 6 s. Gravity compensation cannot identify it or qualify yaw.
+- **False auxiliary claim:** a self-consistent but wrong zero-error auxiliary
+  input at startup produces ~11.46° wrong tilt with zero magnitude residual and
+  a false conditional zero-error bound. This is a preserved regression
+  counterexample, not a solved gate. IMU alone cannot independently certify the
+  auxiliary assumptions; all outputs remain `uncertainty_qualified=false` and
+  `qualified_for_control=false`. After trusted initialisation, sufficiently
+  inconsistent gravity directions are rejected against the prior envelope.
+
+### Verification and artifacts
+
+All 68 selected server host CTests pass. The focused six IMU/shadow/timing/
+motion/frame/runtime-correction CTests pass; 16 candidate tests cover the
+100-case comparison and the retained negative cases. Existing shadow/timing
+tests remain green (15 each). Sequential live `physics_sim_walk_distance`
+passes once (12.64 s), a regression screen rather than a rare-failure claim.
+No C++ physics/estimator implementation or production setting changed.
+
+Final checked reports: `hexapod-server/build-tests/imu-motion-20260929-final.LqfKh3/`
+(ignored build artifacts), 211 summary case records plus two seeded-noise
+traces, with tree `bbea010`/dirty flag, full settings and source SHA-256s.
+These are new experiment artifacts, not replacements for any frozen fixture.
+Full `verify.sh`, 100-seed locomotion/soak, physical qualification, promotion,
+hardware activation and push are not included. CLI/settings/output reproduction:
+[motion-aware candidate](IMU_OBSERVATION_PROTOCOL.md#motion-aware-candidate-explicit-auxiliary-input-not-a-physical-option).
+
+### Decision and next work
+
+Keep this candidate isolated and the baseline/ideal live sensor unchanged.
+Do **not** treat commanded acceleration as measured motion or the ideal fixture
+as proof of hardware performance. Next useful software work is a noisy,
+independently sourced motion-evidence experiment with timestamp/derivative
+uncertainty, plus a noise-aware fusion method that retains the baseline's
+attenuation while accounting for acceleration. Compare both accuracy **and
+availability**, preserve startup false-aiding and bias counterexamples, and do
+not use ground-truth attitude inside the estimator. Genuine acquisition timing,
+auxiliary-source qualification, mounting, gyro/accelerometer calibration and
+heading observability remain prerequisites to physical control. Pi tests remain
+deferred.
+General rotating translation also needs the body-frame transport term
+`omega × velocity_body`; non-COM mounting needs lever-arm acceleration. The
+current fixture has fixed orientation during translation or zero translation
+during rotation and a COM sensor; it is not that general motion pipeline.
+
 ## Host-only sampling and estimator timing — 2026-09-29
 
 Status: **implemented and host-tested; accuracy limitations exposed, not

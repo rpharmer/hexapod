@@ -5,6 +5,7 @@ The live physics sensor and TLS physical observer are unchanged. Acquisition
 timestamps here belong ONLY to the explicitly shared simulation clock.
 """
 import argparse
+from collections import Counter
 from dataclasses import asdict, dataclass
 import heapq
 import hashlib
@@ -20,8 +21,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "hexapod-common/python"), str(ROOT / "hexapod-pi-bridge/tools")]
 from imu_source import ImuSourceIdentity, ImuSourceKind, ImuSourceSample
 from imu_shadow import GRAVITY, ImuShadowEstimator, rotate
+from imu_motion_shadow import MotionAwareShadowEstimator, MotionSettings, VelocityMotionFixture
 
 CASES = ("stand", "static_tilt", "tilt_rotation", "yaw_turn", "acceleration_stop")
+EXTENDED_CASES = ("tilted_acceleration", "accelerated_start")
 PROFILES = {
     "baseline": {},
     "delay": {"delay_ms": 80},
@@ -90,6 +93,11 @@ def reference(case, seconds):
         return orientation(2, angle), (0., 0., 0.4 if 1 <= seconds < 3 else 0.), (0., 0., 0.)
     if case == "acceleration_stop":
         return (1., 0., 0., 0.), (0., 0., 0.), (1.5 if 1 <= seconds < 3 else 0., 0., 0.)
+    if case == "tilted_acceleration":
+        q = orientation(1, 0.35)
+        return q, (0., 0., 0.), rotate(q, (1.5 if 1 <= seconds < 3 else 0., 0., 0.))
+    if case == "accelerated_start":
+        return (1., 0., 0., 0.), (0., 0., 0.), (1.5, 0., 0.)
     raise ValueError("unknown analytic case")
 
 
@@ -178,52 +186,71 @@ def angle_between(a, b):
     return math.acos(max(-1., min(1., sum(x*y for x, y in zip(a, b)) / (math.hypot(*a)*math.hypot(*b)))))
 
 
-def run_case(case, settings, duration_s=6, emit=None):
+def run_case(case, settings, duration_s=6, emit=None, estimator="baseline", motion_evidence="none",
+             motion_settings=None, motion_error_bound_mps2=0.02):
     if not math.isfinite(duration_s) or not 1 <= duration_s <= 60:
         raise ValueError("duration must be 1..60 seconds")
     source = SimulatedTimingSource(settings)
-    shadow = ImuShadowEstimator()
+    if estimator not in ("baseline", "motion-aware") or motion_evidence not in ("none", "fixture-velocity"):
+        raise ValueError("unknown estimator or motion evidence")
+    if estimator == "baseline" and (motion_evidence != "none" or motion_settings is not None):
+        raise ValueError("motion inputs/settings require the explicit experimental estimator")
+    shadow = ImuShadowEstimator() if estimator == "baseline" else MotionAwareShadowEstimator(motion_settings)
+    motion = VelocityMotionFixture(case, motion_error_bound_mps2) if motion_evidence == "fixture-velocity" else None
     available = unavailable = stale_available = relative_segments = 0
     peak_tilt = peak_yaw = recovery_tilt = peak_age = 0.
     acquired_peak_tilt = acquired_peak_yaw = 0.
     finite = True
     heading_offset = None
     acquired_heading_offset = None
-    last_estimate = None
+    last_heading_key = None
+    prediction_polls = envelope_violations = 0
+    peak_tilt_bound = 0.
+    unavailable_reasons = Counter()
     step_times = []
     for tick in range(math.floor(duration_s*settings.control_hz)+1):
         now_ms = round(tick*1000/settings.control_hz, 6)
         sample = source.poll(now_ms, case)
         started = time.perf_counter_ns()
-        estimate = shadow.observe_simulated(sample, now_ms)
+        estimate = (shadow.observe_simulated(sample, now_ms) if estimator == "baseline" else
+                    shadow.observe_simulated(sample, now_ms, motion.evidence(sample) if motion else None))
         step_times.append((time.perf_counter_ns()-started)/1e6)
         truth_q = reference(case, now_ms/1000)[0]
         tilt_error = heading_error = None
         if estimate["estimate_available"]:
             available += 1
             q = estimate["quaternion_wxyz"]
+            acquisition_estimate = estimate.get("acquisition_quaternion_wxyz", q)
             finite &= all(math.isfinite(v) for v in q) and abs(math.hypot(*q)-1) < 1e-9
             age = estimate["receipt_age_upper_ms"]
             peak_age = max(peak_age, age)
             stale_available += age >= settings.stale_after_ms
-            if last_estimate is None or estimate["reset_count"] != last_estimate["reset_count"]:
+            heading_key = (estimate["source_stream_id"], estimate["source_epoch"],
+                           estimate["reset_count"], estimate.get("attitude_generation", 0))
+            if heading_key != last_heading_key:
                 heading_offset = yaw(q)-yaw(truth_q)
-                acquired_heading_offset = yaw(q)-yaw(reference(case, sample.acquisition_time_ms/1000)[0])
+                acquired_heading_offset = yaw(acquisition_estimate)-yaw(reference(case, sample.acquisition_time_ms/1000)[0])
                 relative_segments += 1
+                last_heading_key = heading_key
             up_est = rotate((q[0], -q[1], -q[2], -q[3]), (0, 0, 1))
             up_true = rotate((truth_q[0], -truth_q[1], -truth_q[2], -truth_q[3]), (0, 0, 1))
             tilt_error = angle_between(up_est, up_true)
             heading_error = abs(math.remainder(yaw(q)-yaw(truth_q)-heading_offset, 2*math.pi))
             peak_tilt, peak_yaw = max(peak_tilt, tilt_error), max(peak_yaw, heading_error)
+            prediction_polls += bool(estimate.get("prediction_applied"))
+            if estimate.get("current_tilt_error_bound_rad") is not None:
+                bound = estimate["current_tilt_error_bound_rad"]
+                peak_tilt_bound = max(peak_tilt_bound, bound)
+                envelope_violations += tilt_error > bound+1e-8
             acquired_q = reference(case, sample.acquisition_time_ms/1000)[0]
             acquired_up = rotate((acquired_q[0], -acquired_q[1], -acquired_q[2], -acquired_q[3]), (0, 0, 1))
-            acquired_peak_tilt = max(acquired_peak_tilt, angle_between(up_est, acquired_up))
-            acquired_peak_yaw = max(acquired_peak_yaw, abs(math.remainder(yaw(q)-yaw(acquired_q)-acquired_heading_offset, 2*math.pi)))
+            estimated_acquired_up = rotate((acquisition_estimate[0], -acquisition_estimate[1], -acquisition_estimate[2], -acquisition_estimate[3]), (0, 0, 1))
+            acquired_peak_tilt = max(acquired_peak_tilt, angle_between(estimated_acquired_up, acquired_up))
+            acquired_peak_yaw = max(acquired_peak_yaw, abs(math.remainder(yaw(acquisition_estimate)-yaw(acquired_q)-acquired_heading_offset, 2*math.pi)))
             if now_ms >= (duration_s-1)*1000: recovery_tilt = max(recovery_tilt, tilt_error)
-            last_estimate = estimate
         else:
             unavailable += 1
-            last_estimate = None
+            unavailable_reasons[estimate["reason"]] += 1
         if emit:
             emit({"type": "imu_timing_trace", "case": case, "simulation_time_ms": now_ms,
                   "sample_frame_sequence": sample.frame_sequence if sample else None,
@@ -233,11 +260,19 @@ def run_case(case, settings, duration_s=6, emit=None):
     checks = {"finite_unit_estimates": finite, "no_stale_estimates": stale_available == 0,
               "has_estimates": available > 0, "current_tilt_within_2deg": peak_tilt <= math.radians(2),
               "relative_yaw_within_2deg": peak_yaw <= math.radians(2)}
+    if estimator == "motion-aware":
+        checks["conditional_tilt_envelope_contains_reference"] = envelope_violations == 0
     return {"type": "imu_timing_summary", "schema_version": 1, "case": case,
             "reference": "analytic_simulation_not_live_physics", "shadow_only": True,
             "qualified_for_control": False, "settings": asdict(settings), "duration_s": duration_s,
+            "estimator": estimator, "motion_evidence": motion_evidence,
+            "motion_settings": asdict(shadow.settings) if estimator == "motion-aware" else None,
+            "motion_error_bound_mps2": motion_error_bound_mps2 if motion else None,
             "available_polls": available, "unavailable_polls": unavailable,
             "stale_available_polls": stale_available, "source_counts": source.counts,
+            "availability_fraction": available/(available+unavailable), "unavailable_reasons": dict(unavailable_reasons),
+            "prediction_polls": prediction_polls, "conditional_tilt_envelope_violations": envelope_violations,
+            "max_conditional_tilt_bound_deg": math.degrees(peak_tilt_bound) if estimator == "motion-aware" else None,
             "reset_count": shadow.resets, "relative_heading_segments": relative_segments,
             "max_current_tilt_error_deg": math.degrees(peak_tilt),
             "max_current_relative_yaw_error_deg": math.degrees(peak_yaw),
@@ -246,7 +281,7 @@ def run_case(case, settings, duration_s=6, emit=None):
             "last_second_tilt_error_deg": math.degrees(recovery_tilt), "max_receipt_age_ms": peak_age,
             "shadow_step_p99_ms": sorted(step_times)[math.ceil(0.99*len(step_times))-1],
             "evaluation_checks": checks, "accuracy_screen_passed": all(checks.values()),
-            "evaluation_note": "Diagnostic 2-degree analytic screen, not a robot safety/locomotion gate; heading re-anchors after resets."}
+            "evaluation_note": "Diagnostic 2-degree screen on available estimates, not a control gate; report availability separately. Heading re-anchors only after attitude reset/source change, not temporary prediction withholding."}
 
 
 def campaign_metadata():
@@ -260,14 +295,22 @@ def campaign_metadata():
     except (OSError, subprocess.SubprocessError):
         pass  # Exported source trees still run; unavailable identity is explicit.
     paths = ("hexapod-common/python/imu_source.py", "hexapod-server/tools/imu_shadow.py",
-             "hexapod-server/tools/imu_timing_campaign.py")
+             "hexapod-server/tools/imu_timing_campaign.py", "hexapod-server/tools/imu_motion_shadow.py")
     return {"tree_revision": revision, "tree_dirty": dirty, "analytic_reference_version": 1,
             "source_sha256": {path: hashlib.sha256((ROOT/path).read_bytes()).hexdigest() for path in paths}}
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--case", choices=("all", *CASES), default="all")
+    parser.add_argument("--case", choices=("all", *CASES, *EXTENDED_CASES), default="all")
+    parser.add_argument("--estimator", choices=("baseline", "motion-aware"), default="baseline")
+    parser.add_argument("--motion-evidence", choices=("none", "fixture-velocity"), default="none")
+    parser.add_argument("--prediction-ms", type=float)
+    parser.add_argument("--motion-error-bound-mps2", type=float)
+    parser.add_argument("--accel-error-bound-mps2", type=float)
+    parser.add_argument("--gyro-error-bound-radps", type=float)
+    parser.add_argument("--max-true-angular-rate-radps", type=float)
+    parser.add_argument("--max-tilt-uncertainty-deg", type=float)
     parser.add_argument("--profile", choices=tuple(PROFILES), default="baseline", help="faults are opt-in analytic challenges, not hardware specifications")
     parser.add_argument("--sample-hz", type=float, default=25)
     parser.add_argument("--control-hz", type=float, default=200)
@@ -284,6 +327,14 @@ def main(argv=None):
     parser.add_argument("--require-accuracy", action="store_true", help="exit 1 if any selected diagnostic accuracy screen fails")
     args = parser.parse_args(argv)
     try:
+        fields = tuple(MotionSettings.__dataclass_fields__)
+        overrides = {field: getattr(args, field) for field in fields if getattr(args, field) is not None}
+        if args.estimator == "baseline" and (overrides or args.motion_evidence != "none" or args.motion_error_bound_mps2 is not None):
+            raise ValueError("motion options require --estimator motion-aware")
+        candidate_settings = MotionSettings(**overrides) if args.estimator == "motion-aware" else None
+        motion_error = args.motion_error_bound_mps2 if args.motion_error_bound_mps2 is not None else 0.02
+        if not math.isfinite(motion_error) or not 0 <= motion_error <= 100:
+            raise ValueError("motion error bound must be 0..100 m/s²")
         profile = dict(PROFILES[args.profile])
         for field in ("delay_ms", "jitter_ms"):
             if getattr(args, field) is not None: profile[field] = getattr(args, field)
@@ -308,7 +359,8 @@ def main(argv=None):
         def write_trace(record): trace.write(json.dumps(record, allow_nan=False)+"\n")
         passed = True
         for case in CASES if args.case == "all" else (args.case,):
-            result = run_case(case, settings, args.duration_s, write_trace if trace else None)
+            result = run_case(case, settings, args.duration_s, write_trace if trace else None,
+                              args.estimator, args.motion_evidence, candidate_settings, motion_error)
             result["profile"] = args.profile
             result.update(metadata)
             line = json.dumps(result, allow_nan=False, sort_keys=True)

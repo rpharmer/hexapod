@@ -62,6 +62,13 @@ The default all-case run exposes false tilt during acceleration; the dropout
 profile also exposes yaw lag. Results do not qualify the estimator.
 [Options, private JSONL outputs and campaign](docs/IMU_OBSERVATION_PROTOCOL.md#host-only-analytic-timing-campaign).
 
+For the explicitly isolated motion-aware comparison, append
+`--estimator motion-aware --motion-evidence fixture-velocity`. This supplies
+**ideal auxiliary motion evidence**, not physical odometry or robot commands.
+The candidate reports conditional uncertainty and withholds over-age predictions;
+it is not enabled in the physical observer or robot control. See [the candidate
+contract and limits](docs/IMU_OBSERVATION_PROTOCOL.md#motion-aware-candidate-explicit-auxiliary-input-not-a-physical-option).
+
 ### Simulation path (`sim` / `physics-sim`)
 
 1. Server runs in simulator mode using `config.sim.txt` or `config.physics-sim.txt`.
