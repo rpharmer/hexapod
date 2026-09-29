@@ -81,12 +81,17 @@ class VelocityMotionFixture:
                              (3., math.inf, (3., 0., 0.), (0., 0., 0.)))
         elif case == "accelerated_start":
             self.segments = ((0., math.inf, (0., 0., 0.), (1.5, 0., 0.)),)
+        elif case == "smooth_acceleration":
+            self.segments = None  # Independently prescribed smooth velocity below.
         elif case in ("stand", "static_tilt", "tilt_rotation", "yaw_turn"):
             self.segments = ((0., math.inf, (0., 0., 0.), (0., 0., 0.)),)
         else:
             raise ValueError("unknown velocity fixture")
 
     def velocity_body(self, seconds):
+        if self.segments is None:
+            u = max(0., min(2., seconds-1))
+            return (0.75*(u-math.sin(math.pi*u)/math.pi), 0., 0.)
         for start, end, velocity, acceleration in self.segments:
             if start <= seconds < end:
                 return tuple(v+a*(seconds-start) for v, a in zip(velocity, acceleration))
@@ -97,6 +102,10 @@ class VelocityMotionFixture:
         if not isinstance(sample, ImuSourceSample) or sample.acquisition_time_ms is None:
             raise ValueError("velocity fixture requires known simulated acquisition time")
         seconds = sample.acquisition_time_ms/1000
+        if self.segments is None:
+            acceleration = 0.75*(1-math.cos(math.pi*(seconds-1))) if 1 <= seconds < 3 else 0.
+            return SimulatedMotionEvidence(sample.identity, sample.frame_sequence,
+                sample.acquisition_time_ms, (acceleration, 0., 0.), self.error_bound)
         for start, end, _, acceleration in self.segments:
             if start <= seconds < end:
                 return SimulatedMotionEvidence(sample.identity, sample.frame_sequence,

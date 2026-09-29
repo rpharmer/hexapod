@@ -69,6 +69,13 @@ The candidate reports conditional uncertainty and withholds over-age predictions
 it is not enabled in the physical observer or robot control. See [the candidate
 contract and limits](docs/IMU_OBSERVATION_PROTOCOL.md#motion-aware-candidate-explicit-auxiliary-input-not-a-physical-option).
 
+A separate explicit branch, `--estimator noise-aware --motion-evidence sampled-velocity
+--case smooth_acceleration`, tests smoothed correction with independently sampled,
+noisy/delayed velocity. It waits for delivered endpoints, retains original IMU
+age and reports motion-model violations separately from tilt accuracy. These
+are synthetic experiments, not physical odometry or a control source. See
+[noise/timing assumptions and remaining limits](docs/IMU_OBSERVATION_PROTOCOL.md#noise-aware-candidate-sampled-delayed-velocity).
+
 ### Simulation path (`sim` / `physics-sim`)
 
 1. Server runs in simulator mode using `config.sim.txt` or `config.physics-sim.txt`.

@@ -14,6 +14,134 @@ Physical/replayed observations do not change servo commands or simulator inputs.
 The synthetic IMU frame and ideal specific-force changes are tracked separately
 below. Physical acquisition remains unchanged.
 
+## Noise-aware sampled-velocity experiment — 2026-09-29
+
+Status: **implemented and host-tested, not promoted or control-qualified**.
+Tree: dirty checkout on `edf636c`; earlier hardware-link, firmware and visualiser
+changes preserved. Physical/Pi tests remain deferred. No physical sensor settings,
+control estimator, gait/safety/solver limits, live simulation sensor or protocol
+changed. Baseline remains the runner default; physical observations cannot
+activate either candidate.
+
+### Mechanism and boundaries
+
+- Added `imu_noise_shadow.py`, explicitly selected with `--estimator noise-aware
+  --motion-evidence sampled-velocity` in the existing analytic runner. The old
+  projection candidate is retained as a comparison, including its failure cases.
+- Auxiliary velocity has independent sampling, noise and delay/jitter; it reads
+  only a separately prescribed velocity program. Differentiation uses scheduled
+  endpoints bracketing IMU acquisition, **after both packets arrive**. It never
+  reads the analytic derivative or true attitude. Pending/history queues are
+  bounded. Original IMU acquisition/receipt age survives pairing. Endpoint
+  selection is deterministic across polling cadences despite arrival jitter.
+- Compensation uses the differentiated acceleration, then smooths gravity
+  correction with `alpha=1-exp(-dt/0.5 s)`. Causal gyro propagation and bounded
+  prediction remain as before. This is not an EKF or implemented INS.
+- Actual noise generation and declared noise assumptions are independent flags.
+  Velocity derivative uncertainty includes endpoint noise, timestamp uncertainty
+  and an assumed acceleration-variation bound. Overlapping differences are not
+  treated as independent covariance updates; the tilt radius uses triangle
+  inequalities. Gaussian noise is unbounded: **assumed noise tubes are not
+  calibrated confidence or guaranteed coverage**. Startup observation noise
+  cannot be attenuated before attitude initialisation.
+- The scorer independently audits auxiliary error, after estimation. An assumption
+  failure keeps the diagnostic red even when tilt looks good. Accuracy on available
+  outputs, availability, auxiliary coverage and attitude coverage remain separate.
+- Current evidence assumes a COM sensor and zero body-velocity transport term.
+  Fixtures translate with fixed attitude or rotate without translation. No measured
+  odometry, physical synchronization, `omega × v_body` transport or sensor lever-arm
+  correction is claimed. Wrong startup evidence and unobservable yaw bias remain.
+
+This follows the distinction between delayed fusion and current prediction
+described in [PX4's estimator documentation](https://docs.px4.io/main/en/advanced_config/tuning_the_ecl_ekf),
+not a claim that our prototype implements or inherits EKF qualification.
+[Detailed assumptions/options and reproducer](IMU_OBSERVATION_PROTOCOL.md#noise-aware-candidate-sampled-delayed-velocity).
+
+### Comparison and retained negatives
+
+Original five cases × five profiles × 120/200/240/480 Hz, 25 Hz IMU, six seconds:
+baseline **76/100**, ideal-aided projection **100/100 conditional accuracy**,
+sampled/noisy-velocity candidate **80/100 full diagnostic**. The candidate's 20
+red cases are abrupt `acceleration_stop`: finite differentiation violates the
+declared smoothness radius, not a hidden angle failure. All have finite/unit
+outputs and zero stale estimates. Candidate peak tilt is ~0.357°, relative yaw
+~1.814°, availability **45.6–49.1%**. The extra latency is honestly retained.
+
+New `smooth_acceleration` uses a continuous raised-cosine acceleration with
+bounded jerk. It is explicitly selected, not added silently to `--case all`.
+All **20/20** profile/cadence runs pass, with no auxiliary/tilt-radius violations.
+
+Noise campaign: ten seeds (0–9), accelerometer per-axis standard deviation
+0.05 m/s², gyro 0.001 rad/s; candidate velocity 0.002 m/s per axis. Same IMU
+noise/transit input for each estimator; projection gets ideal auxiliary evidence,
+while the new candidate must sample/differentiate it.
+
+| Case | Baseline full diagnostic | Projection full diagnostic | Noise-aware full diagnostic | Noise-aware peak tilt / availability |
+|---|---:|---:|---:|---:|
+| Stand | 10/10 | 0/10 (understated hard envelope) | 10/10 | 0.812° / 49.0% |
+| Smooth acceleration | 0/10 (~6.68° false tilt) | 0/10 (envelope) | 10/10 | 0.812° / 49.0% |
+| Abrupt acceleration | 0/10 (~8.63° false tilt) | 0/10 (envelope) | 0/10 (auxiliary model) | 0.812° / 49.0% |
+
+Projection peak noise tilt is 1.009°. Noise-aware improves that, **not every
+baseline peak**: baseline stand peak is 0.744°, versus candidate 0.812° from
+initialisation. Stand worst last-second tilt is 0.172° baseline, 0.868° projection,
+0.178° candidate. Settled attenuation is close to baseline, not proof of uniform
+superiority or hardware readiness. For seed 9, candidate peak is 0.303° versus
+projection ~0.82°; a single seed would overstate the conclusion.
+
+Bounded sweep: velocity noise (actual=declared) 0.002/0.01/0.05 m/s × correction
+time constant 0.1/0.5/1 s × stand/smooth acceleration, seed 9, same IMU noise.
+At 0.002: all six pass, peak 0.303–0.379°, availability 49.0%. At 0.01: all six
+conditionally pass, peak 1.293°, availability 46.1–48.5%. At 0.05: all six fail
+with **zero available estimates**, despite declared noise being honest. No
+assumptions/horizon are stretched to turn that into success; 0.5 s remains the
+baseline-derived experimental value, not a selected hardware tune.
+
+Other retained negatives: declared ±10 ms timing uncertainty with injected
+−10 ms velocity clock offset produces zero available estimates at default
+transport; +10 ms passes conditionally at 48.7% availability. A 500 ms velocity
+delay cannot initialise (0 available). +0.01 rad/s gyro-Z bias still causes
+~3.37° relative-heading drift in six seconds. Underreported velocity noise is
+red. The self-consistent false-startup-evidence test still yields **11.46° false
+tilt outside its declared radius**: there is no IMU-only certification of aiding.
+
+### Verification and artifacts
+
+- 12 new noise/matching tests; retained 16 projection and 15 timing tests pass.
+  Includes no truth/analytic-derivative access, delivery causality, original-age
+  preservation, jitter/cadence independence, rewritten/physical/epoch rejection,
+  clock uncertainty, missing evidence, restart/dropout and deliberate negatives.
+- Seven focused server IMU/frame/runtime CTests passed; all **69 selected host
+  CTests** passed. Live proximal `physics_sim_walk_distance` passed once (12.62 s),
+  not a rare-failure probability claim. No full verification/100-seed/soak or Pi test.
+- Frozen v16 replay is untouched; checksum remains
+  `d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135`.
+- Final ignored artifacts: `hexapod-server/build-tests/imu-noise-20260929-checkpoint.vSQVyi/`:
+  **433 summary records** (300 comparison matrix, 90 noisy seeds, 20 smooth profile
+  runs, 18 bounded-sweep, 2 clocks, missing/bias and one trace summary), plus a
+  1,201-poll trace. Each record includes capture HEAD/dirty state, parameters and
+  five source SHA256s; source hashes checked against this implementation. Private
+  outputs are non-overwriting. Artifacts are local build outputs, not the v16 fixture.
+  Final stream/clock rejection guards were verified not to change any of the 433
+  preceding numerical results; the checkpoint records have the current hashes.
+
+### Decision and next work
+
+Keep this test-local: it establishes that smoothing can retain baseline-like
+noise attenuation while compensating acceleration **when aiding is usable**.
+It also exposes a fundamental derivative-noise/latency trade-off. Neither high
+availability nor unbiased/observable heading is solved; this is not promotion.
+
+Next software experiment: fuse independent **velocity directly** in a delayed,
+velocity/attitude error-state model rather than differentiating it into gravity.
+Include explicit gyro/accelerometer bias hypotheses, correlated/colored aiding
+noise, outliers and joint translation+rotation. Score acquisition/current error,
+availability and uncertainty separately against these unchanged comparisons.
+The transport and lever-arm terms must be explicit; no hidden reference attitude
+or robot command as measured velocity. Establish measurable timing/mount/aiding
+quality before any physical control integration. Actual Pi qualification stays
+deferred; the ideal live simulator and physical observe-only path remain intact.
+
 ## Motion-aware shadow experiment — 2026-09-29
 
 Status: **test-local candidate implemented; not promoted or control-qualified**.

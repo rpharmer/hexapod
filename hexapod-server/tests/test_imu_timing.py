@@ -195,7 +195,7 @@ class TimingTests(unittest.TestCase):
             self.assertFalse(summary["qualified_for_control"])
             self.assertEqual(summary["analytic_reference_version"], 1)
             self.assertIn("tree_revision", summary)
-            self.assertEqual(len(summary["source_sha256"]), 4)
+            self.assertEqual(len(summary["source_sha256"]), 5)
             self.assertTrue(all(len(checksum) == 64 for checksum in summary["source_sha256"].values()))
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
             self.assertEqual(trace.stat().st_mode & 0o777, 0o600)

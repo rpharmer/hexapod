@@ -446,6 +446,84 @@ instead of the synthetic layout cases. It writes bottom-to-top-corrected RGB
 PPM images; converting them to PNG for inspection does not modify readings.
 Screenshots alone do not qualify sensor axes, heading, clock accuracy or control.
 
+### Noise-aware candidate: sampled, delayed velocity
+
+Explicit analytic-only selection, run from repo root:
+
+```sh
+python3 hexapod-server/tools/imu_timing_campaign.py \
+  --estimator noise-aware --motion-evidence sampled-velocity \
+  --case smooth_acceleration --accel-noise-std-mps2 .05 \
+  --gyro-noise-std-radps .001 --seed 9 --require-accuracy
+```
+
+The baseline and `motion-aware` projection remain unchanged and available for
+comparison. This branch is not reachable from physical observation, recorded
+preview, RobotRuntime or motor commands. No protocol or live sensor default
+changes. `--case all` still means the original five cases; smooth acceleration
+is deliberately selected separately.
+
+Auxiliary velocity is generated independently from a prescribed velocity
+program, not IMU readings, the analytic derivative, reference attitude or
+commanded robot velocity. It has separate acquisition, noise RNG and delivery.
+Its finite difference uses scheduled endpoints bracketing IMU acquisition;
+both endpoints must actually arrive before fusion. Late packets wait in bounded
+queues; old samples never get refreshed timestamps. Selection does not vary
+with polling cadence or delivery order. The streams have an explicitly shared
+simulation clock/restart schedule, **not implemented physical synchronization**.
+Clock offset is an injected recorded-time error, not corrected using hidden truth.
+
+| Additional option | Experiment default / meaning |
+|---|---|
+| `--velocity-hz` | 25 Hz independently acquired velocity |
+| `--velocity-delay-ms`, `--velocity-jitter-ms` | 40 ms / 0 ms independent transport |
+| `--derivative-window-ms` | 80 ms requested centered difference; actual scheduled endpoints can widen it, at most 200 ms |
+| `--velocity-noise-std-mps` | 0.002 m/s per-axis generated Gaussian noise |
+| `--velocity-noise-assumed-mps` | 0.002 m/s per-axis **declared** noise, not fit to results |
+| `--accel-noise-assumed-mps2`, `--gyro-noise-assumed-radps` | 0.05 m/s² / 0.001 rad/s per-axis declared noise; independent of generator flags |
+| `--velocity-timestamp-offset-ms` | 0 ms injected velocity clock error |
+| `--timestamp-uncertainty-ms` | 0 ms assumed endpoint timing error bound; does not remove injected offset |
+| `--motion-jerk-bound-mps3`, `--motion-accel-bound-mps2` | 10 m/s³ / 3 m/s² declared differentiation/timing assumptions |
+| `--noise-tube-sigma` | 3; assumed per-observation noise radius multiplier, **not calibrated confidence** |
+| `--fusion-tau-s` | 0.5 s smoothed gravity correction, inherited from the baseline experiment |
+
+The existing prediction/hard-error/rate/tilt-limit options also apply. Ideal
+`--motion-error-bound-mps2` is rejected here rather than silently ignored.
+All additional options require the explicit `noise-aware` branch. Private
+non-overwriting JSONL and optional accuracy-failure exit behavior are unchanged.
+
+For endpoint span `h`, velocity-noise acceleration standard deviation per axis
+is `sqrt(2)*sigma_velocity/h`. The temporal radius is
+`J*(before²+after²)/(2*h) + 2*A*timestamp_uncertainty/h`. This assumes bounded
+acceleration derivative and acceleration magnitude. The gravity observation
+radius adds accelerometer hard-error allowance and
+`k*sqrt(3)*hypot(sigma_accel,sigma_derivative)`. Angular-rate sample checking adds
+the declared gyro-noise radius to the existing sampled-rate error allowance.
+Gaussian noise is unbounded: these are explicitly assumed **noise tubes**, not
+guaranteed vector bounds, fitted covariance or simultaneous confidence coverage.
+The `hypot` combination assumes independent IMU/velocity noise and independent
+endpoint samples, as generated here. Real cross-sensor correlation, colored
+noise, drift and outliers are not qualified by this model.
+
+Acquisition attitude uses causal previous-gyro propagation and fractional
+gravity correction `alpha=1-exp(-dt/tau)`. Uncertainty uses two triangle
+inequalities around prior/corrected observation, **not independence-based
+recursive covariance shrinkage** of overlapping derivatives. Current prediction
+is derived anew, never fed back. Trace includes differentiation endpoints,
+noise/temporal radius, correction weight and all parameters. Summary separately
+audits auxiliary error against analytic truth **after estimation**. That truth
+is not available to the evidence source/filter. An auxiliary-radius violation
+fails the diagnostic even when attitude is accurate; availability is separate.
+
+Restrictions: sensor at COM, body velocity in assumed aligned axes, and zero
+transport term (`omega × v_body`). Current fixtures either translate with fixed
+attitude or rotate without translating. Real body-velocity aiding needs transport,
+mount and lever-arm treatment. Abrupt acceleration violates the smoothness
+assumption; missed/late evidence cannot imply stationary motion. Large noise,
+clock errors and delayed endpoints can yield **zero available estimates** under
+the unchanged 100 ms horizon. Startup wrong evidence and yaw bias remain
+unresolved. [Results and next decision](HARDWARE_IMU_CAMPAIGN.md#noise-aware-sampled-velocity-experiment--2026-09-29).
+
 ## Run from repo root (Linux/WSL, recorded bench first)
 
 Provision certificate files separately; placeholders below are not usable

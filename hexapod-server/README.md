@@ -26,6 +26,14 @@ unqualified experimental assumptions, not measured sensor confidence. The
 physical/TLS observer cannot activate it; baseline/live defaults are unchanged.
 [Options, availability/noise limits and negative tests](../docs/IMU_OBSERVATION_PROTOCOL.md#motion-aware-candidate-explicit-auxiliary-input-not-a-physical-option).
 
+For the separate sampled/noisy auxiliary experiment, from repo root:
+`python3 hexapod-server/tools/imu_timing_campaign.py --estimator noise-aware --motion-evidence sampled-velocity --case smooth_acceleration --accel-noise-std-mps2 .05 --gyro-noise-std-radps .001 --seed 9 --require-accuracy`.
+This smooths correction instead of directly projecting every noisy reading,
+and waits for delivered velocity endpoints around each IMU timestamp. Actual
+generated noise and assumed noise are separate options. Prediction age and
+availability limits remain; abrupt acceleration violates the differentiation
+model and keeps its diagnostic red. [All settings and limitations](../docs/IMU_OBSERVATION_PROTOCOL.md#noise-aware-candidate-sampled-delayed-velocity).
+
 - Load runtime, transport, and calibration settings from `config.txt`.
 - Construct the selected runtime hardware bridge (`SimpleHardwareBridge`, `SimHardwareBridge`, or `PhysicsSimBridge`) from config mode.
 - Execute `RobotControl` loops (default rates shown; tunable via `Tuning.*LoopPeriod*`):

@@ -220,7 +220,7 @@ class MotionTests(unittest.TestCase):
             result = subprocess.run(args, capture_output=True, text=True, timeout=10)
             self.assertEqual(result.returncode, 0, result.stderr)
             record = json.loads(output.read_text())
-            self.assertEqual(len(record["source_sha256"]), 4)
+            self.assertEqual(len(record["source_sha256"]), 5)
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
             content = output.read_bytes()
             self.assertEqual(subprocess.run(args, capture_output=True, timeout=10).returncode, 2)
