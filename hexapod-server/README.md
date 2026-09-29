@@ -4,6 +4,19 @@ Linux host-side control process for the hexapod robot. It runs multi-loop contro
 
 ## Responsibilities
 
+The new **host-only** timing harness models independently acquired 25 Hz samples
+without changing the ideal live physics sensor. From repo root:
+`python3 hexapod-server/tools/imu_timing_campaign.py --case stand --require-accuracy`.
+Delay/jitter/dropout/restart profiles and seeded SI bias/noise are explicit
+opt-ins; defaults are zero noise/bias/transit delay. `--output NEW_PATH` and
+`--trace-output NEW_PATH` retain private, non-overwriting JSONL. The default
+all-case run reports acceleration-induced false tilt; the dropout profile also
+reports yaw lag.
+`--require-accuracy` makes those diagnostic failures return 1. These shadow
+results remain unqualified and outside control. [All options, clock boundaries
+and reproducible campaign](../docs/IMU_OBSERVATION_PROTOCOL.md#host-only-analytic-timing-campaign).
+Independent sensor timing/noise in **live** simulation remains future work.
+
 - Load runtime, transport, and calibration settings from `config.txt`.
 - Construct the selected runtime hardware bridge (`SimpleHardwareBridge`, `SimHardwareBridge`, or `PhysicsSimBridge`) from config mode.
 - Execute `RobotControl` loops (default rates shown; tunable via `Tuning.*LoopPeriod*`):

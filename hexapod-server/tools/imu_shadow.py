@@ -1,12 +1,13 @@
 """Experimental gyro/gravity attitude estimate; structurally outside control.
 
-No RobotState, hardware bridge, motor/command socket or simulator dependency.
-Relative heading only. Poll-time integration is not sensor-time integration.
+No RobotState, hardware bridge, motor/command socket or live simulator dependency.
+Relative heading only. Physical observations integrate poll time, not sensor
+time; the explicit analytic-test entry requires known simulated acquisition time.
 """
 from collections import deque
 import math
 
-from imu_source import source_sample_from_observer
+from imu_source import ImuSourceKind, ImuSourceSample, source_sample_from_observer
 
 GRAVITY = 9.80665
 
@@ -68,10 +69,12 @@ class ImuShadowEstimator:
         self.last_wire_values = None
         self.last_poll_ms = None
         self.last_step_ms = None
+        self.last_acquisition_ms = None
         self.sequence = self.resets = 0
         self.reason = "waiting_for_source"
         self.dt_ms = None
         self.gravity_corrected = False
+        self.integration_clock = "server_poll_not_sensor_acquisition"
 
     def clear(self, reason):
         if self.q is not None:
@@ -82,19 +85,48 @@ class ImuShadowEstimator:
         self.dt_ms = None
         self.gravity_corrected = False
 
-    def observe(self, packet, now_ms):
+    def _begin_poll(self, now_ms):
         if not math.isfinite(now_ms) or now_ms < 0:
             self.clear("invalid_clock")
-            return self.snapshot(now_ms if math.isfinite(now_ms) else 0)
+            return False
         if self.last_poll_ms is not None and now_ms <= self.last_poll_ms:
             self.clear("clock_regression")
-            return self.snapshot(now_ms)
+            return False
         self.last_poll_ms = now_ms
         self.gravity_corrected = False
+        return True
+
+    def observe(self, packet, now_ms):
+        self.integration_clock = "server_poll_not_sensor_acquisition"
+        if not self._begin_poll(now_ms):
+            return self.snapshot(max(0, now_ms) if math.isfinite(now_ms) else 0)
         try:
             sample = source_sample_from_observer(packet, now_ms)
         except (ValueError, KeyError, TypeError, OverflowError):
             self.clear("source_unavailable_or_invalid")
+            return self.snapshot(now_ms)
+        return self._consume_sample(sample, now_ms)
+
+    def observe_simulated(self, sample, now_ms):
+        """Explicit test-local entry: known same-clock simulated acquisition only.
+
+        Not reachable from the TLS observer. Physical/recorded samples cannot
+        select this clock or acquire fabricated timestamps through this API.
+        """
+        self.integration_clock = "simulation_acquisition_time"
+        if not self._begin_poll(now_ms):
+            return self.snapshot(max(0, now_ms) if math.isfinite(now_ms) else 0)
+        if (not isinstance(sample, ImuSourceSample)
+                or sample.identity.kind is not ImuSourceKind.PHYSICS_SIMULATION
+                or sample.acquisition_clock != "simulation_time"
+                or sample.acquisition_time_ms is None):
+            self.clear("simulated_source_unavailable_or_invalid")
+            return self.snapshot(now_ms)
+        return self._consume_sample(sample, now_ms)
+
+    def _consume_sample(self, sample, now_ms):
+        if not sample.recent(now_ms):
+            self.clear("stale_or_clock_invalid")
             return self.snapshot(now_ms)
         identity = sample.identity
         if identity != self.identity:
@@ -113,7 +145,8 @@ class ImuShadowEstimator:
             self.identity = identity
             self.last_frame = 0
             self.last_wire_values = None
-        values = (sample.accel_mps2, sample.gyro_radps)
+            self.last_acquisition_ms = None
+        values = (sample.accel_mps2, sample.gyro_radps, sample.acquisition_time_ms, sample.acquisition_clock)
         if sample.frame_sequence < self.last_frame:
             self.clear("frame_order_rejected")
             return self.snapshot(now_ms)
@@ -126,6 +159,14 @@ class ImuShadowEstimator:
             elif self.sample is not None and not self.sample.recent(now_ms):
                 self.clear("stale")
             return self.snapshot(now_ms)  # Repeated polls never integrate twice or refresh sample age.
+        if sample.acquisition_time_ms is not None:
+            if self.last_acquisition_ms is not None and sample.acquisition_time_ms <= self.last_acquisition_ms:
+                self.clear("acquisition_clock_regression")
+                return self.snapshot(now_ms)
+            # This high-water mark survives estimate invalidation. Only a new
+            # source/epoch can restart its clock; clearing q cannot accept a
+            # second regressing timestamp as a fresh initialisation.
+            self.last_acquisition_ms = sample.acquisition_time_ms
         self.last_frame = sample.frame_sequence
         self.last_wire_values = values
         accel, gyro = sample.accel_mps2, sample.gyro_radps
@@ -141,10 +182,12 @@ class ImuShadowEstimator:
             self.q = gravity_alignment(up)
             self.reason = "initialised"
         else:
-            dt = (now_ms - self.last_step_ms) / 1000
+            integration_ms = sample.acquisition_time_ms if sample.acquisition_time_ms is not None else now_ms
+            dt = (integration_ms - self.last_step_ms) / 1000
             self.dt_ms = dt * 1000
             if not 0 < dt <= min(sample.stale_after_ms / 1000, 0.2):
-                self.clear("integration_gap")
+                self.clear("acquisition_clock_regression" if dt <= 0 and sample.acquisition_time_ms is not None
+                           else "integration_gap")
                 return self.snapshot(now_ms)
             self.q = normalise(multiply(self.q, increment(gyro, dt)))
             if usable_gravity:
@@ -155,7 +198,7 @@ class ImuShadowEstimator:
                 self.gravity_corrected = True
             self.reason = "tracking"
         self.sample = sample
-        self.last_step_ms = now_ms
+        self.last_step_ms = sample.acquisition_time_ms if sample.acquisition_time_ms is not None else now_ms
         return self.snapshot(now_ms)
 
     def snapshot(self, now_ms):
@@ -169,7 +212,7 @@ class ImuShadowEstimator:
                   "estimate_frame": "server_body_assumed" if self.mounting else "sensor_unmapped",
                   "mounting_verified": False, "mounting_quaternion_wxyz": self.mounting,
                   "tilt_tau_s": self.tilt_tau_s, "gravity_correction_applied": self.gravity_corrected,
-                  "integration_dt_ms": self.dt_ms, "integration_clock": "server_poll_not_sensor_acquisition",
+                  "integration_dt_ms": self.dt_ms, "integration_clock": self.integration_clock,
                   "yaw_reference": "arbitrary_initial_relative_unqualified",
                   "source_kind": self.identity.kind.value if self.identity else "unknown",
                   "sensor_id": self.identity.sensor_id if self.identity else None,
@@ -185,4 +228,6 @@ class ImuShadowEstimator:
                                                - self.sample.observed_monotonic_ms)
             result["accel_norm_mps2"] = math.hypot(*self.sample.accel_mps2)
             result["gyro_norm_radps"] = math.hypot(*self.sample.gyro_radps)
+            if self.sample.acquisition_time_ms is not None:
+                result["simulation_acquisition_time_ms"] = self.sample.acquisition_time_ms
         return result

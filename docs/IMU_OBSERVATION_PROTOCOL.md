@@ -253,6 +253,14 @@ clock reversal and source/epoch changes clear the estimate. Old epochs and
 recently retired identities cannot revive it. Network/scheduling jitter remains
 a limitation, not something this shadow estimate measures away.
 
+The Python sample additionally permits `acquisition_time_ms` and
+`acquisition_clock="simulation_time"` **only** for an explicit same-clock
+`physics_simulation` test source. These are not physical-observation wire fields;
+physical/recorded samples with them are rejected. Only the analytic-test
+`observe_simulated()` entry uses them. It cannot be selected by the TLS observer
+or recorded-preview launcher. This does not retrofit acquisition timestamps
+onto the USB module or qualify its timing.
+
 JSONL includes `shadow_only=true`, `qualified_for_control=false`, source
 identity, sequence, estimate frame, assumed mounting, time constant, receipt age,
 gravity-correction use, integration interval and reset/reason fields. Available
@@ -270,6 +278,72 @@ feed `RobotRuntime`, refresh bus health or change commands. Physical deployment,
 mounting, acquisition timing and active estimator integration remain separate
 unclosed gates. The recorded launcher only enables this path when explicitly
 given `--shadow-output`; advanced mounting/filter settings use the observer CLI.
+
+## Host-only analytic timing campaign
+
+From repo root, with Python's standard library; no device, network endpoint,
+live physics process or control consumer is opened:
+
+```bash
+# Zero-noise independent 25 Hz samples, observed at 200 Hz.
+python3 hexapod-server/tools/imu_timing_campaign.py --case stand --require-accuracy
+# Explicit delayed/jittered challenge; NEW files, existing parent directory.
+python3 hexapod-server/tools/imu_timing_campaign.py --profile jitter \
+  --control-hz 240 --output /path/to/NEW-SUMMARY.jsonl \
+  --trace-output /path/to/NEW-TRACE.jsonl
+# All analytic cases, including expected acceleration-induced false tilt.
+python3 hexapod-server/tools/imu_timing_campaign.py
+```
+
+The source knows body-to-world attitude, body gyro and COM world acceleration.
+Specific force is `Rᵀ(a - g)` in the analytic body frame. This is independent
+analytic truth, **not** a second rigid-contact model, live-physics replay or
+hardware-accurate sensor specification. Sampling occurs on the shared simulated
+clock independently of polling; repeated frames retain timestamps/age. Queue
+capacity is bounded (internal default 1024); dropped/reordered/old-epoch frames
+cannot rejuvenate freshness. Simulation times are represented to 1 ns.
+
+| Runner option | Default / meaning |
+|---|---|
+| `--case` | `all`: stand, static_tilt, tilt_rotation, yaw_turn, acceleration_stop |
+| `--profile` | `baseline`, faults off; `delay`: 80 ms; `jitter`: 30±20 ms; `dropout`: acquisition gap 1000–1400 ms; `restart`: epoch change at 1500 ms plus 80 ms delay |
+| `--sample-hz`, `--control-hz` | 25 / 200; each 1–1000 Hz |
+| `--duration-s` | 6; 1–60 seconds |
+| `--delay-ms`, `--jitter-ms` | Optional profile overrides, each 0–5000 ms; uniform jitter, total delay clamped non-negative |
+| `--seed` | 0; uint32, separate per-acquisition noise/transit RNGs |
+| `--gyro-bias-radps X Y Z`, `--accel-bias-mps2 X Y Z` | Zero; explicit SI triples, each component −100…100 |
+| `--gyro-noise-std-radps`, `--accel-noise-std-mps2` | Zero; independent per-axis Gaussian std, bounds 0–10 rad/s and 0–100 m/s² |
+| `--output`, `--trace-output` | Optional distinct NEW summary/per-poll JSONL files, mode 0600; no overwrite |
+| `--require-accuracy` | Default off; return 1 if any selected diagnostic 2° screen fails. Default runs retain failing measurements with exit 0; configuration/output errors fail regardless. |
+
+Freshness is 200 ms in these profiles; no physical/control stale threshold is
+changed. The shadow filter remains τ=0.5 s with ±15%-g magnitude acceptance.
+The gyro update uses **simulated acquisition intervals**, not jittered poll
+intervals. No prediction is applied between samples. Summaries distinguish
+current-time and acquisition-time tilt/relative-yaw errors; relative heading
+re-anchors after unavailable/reset periods and does not recover absolute yaw.
+Records include all settings, source counts, reset/age data, tree revision/dirty
+state and source SHA-256s; traces add truth and every polled estimate. Reported
+p99 is this Python shadow update only, **not** physics-step performance.
+
+Known diagnostic failures, now regression-tested: horizontal acceleration of
+1.5 m/s² produces 8.6–8.7° false tilt while passing the magnitude check; a 400 ms
+dropout produces about 3.6° relative-yaw lag before expiry. Recovery removes the
+stale estimate and resumes a new relative heading; it does not qualify accuracy.
+These failures are preserved in results, not hidden by tuning gates. See the
+[campaign scorecard](HARDWARE_IMU_CAMPAIGN.md#host-only-sampling-and-estimator-timing--2026-09-29).
+
+To repeat the bounded 100-case campaign into a new directory:
+
+```bash
+imu_timing_dir=$(mktemp -d /tmp/hexapod-imu-timing.XXXXXX)
+for profile in baseline delay jitter dropout restart; do
+  for hz in 120 200 240 480; do
+    python3 hexapod-server/tools/imu_timing_campaign.py --profile "$profile" \
+      --control-hz "$hz" --output "$imu_timing_dir/$profile-$hz.jsonl"
+  done
+done
+```
 
 For layout/render QA without playback:
 
@@ -339,7 +413,7 @@ cmake -S hexapod-pi-bridge -B hexapod-pi-bridge/build -DCMAKE_BUILD_TYPE=Release
 cmake --build hexapod-pi-bridge/build -j4
 ctest --test-dir hexapod-pi-bridge/build --output-on-failure
 ctest --test-dir hexapod-opengl-visualiser/build --output-on-failure
-ctest --test-dir hexapod-server/build-tests -R '^(imu_physics|imu_shadow|physics_sim_bridge_frame_conversion|robot_runtime_physics_sim_corrections)$' --output-on-failure
+ctest --test-dir hexapod-server/build-tests -R '^(imu_physics|imu_shadow|imu_timing|physics_sim_bridge_frame_conversion|robot_runtime_physics_sim_corrections)$' --output-on-failure
 ```
 
 Optional producer-to-C++ parser screen (visualiser built first):
@@ -360,6 +434,9 @@ The shadow tests cover source identity/immutability, body mounting, integration
 without repeated-frame rejuvenation, stale/gap/epoch resets, invalid gravity,
 and real mutual-TLS processes with blocked/broken stdout. Preview tests validate
 new private JSONL output, EOF clearing and no-overwrite behavior.
+Timing tests cover independent sampling at 120/200/240/480 Hz polling, seeded
+noise, acquisition-clock validation, delayed expiry, dropped/reordered samples,
+bounded queues and epoch flushes, plus explicit false-tilt/pre-expiry yaw misses.
 Rendered panel inspection and a real graphical recorded-preview run were
 completed on 2026-09-29; this is not full project/physics or physical qualification.
 

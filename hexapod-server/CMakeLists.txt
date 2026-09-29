@@ -275,6 +275,11 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_shadow.py)
         set_tests_properties(imu_shadow PROPERTIES TIMEOUT 30)
     endif()
+    if(Python3_Interpreter_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_test(NAME imu_timing
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_timing.py)
+        set_tests_properties(imu_timing PROPERTIES TIMEOUT 30)
+    endif()
 
     add_executable(test_joint_angle_gravity_feedforward tests/test_joint_angle_gravity_feedforward.cpp)
     target_link_libraries(test_joint_angle_gravity_feedforward PRIVATE hexapod_server_core)

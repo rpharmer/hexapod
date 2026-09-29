@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+"""Host-only analytic IMU timing/attitude campaign. No devices or control sockets.
+
+The live physics sensor and TLS physical observer are unchanged. Acquisition
+timestamps here belong ONLY to the explicitly shared simulation clock.
+"""
+import argparse
+from dataclasses import asdict, dataclass
+import heapq
+import hashlib
+import json
+import math
+from pathlib import Path
+import random
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(ROOT / "hexapod-common/python"), str(ROOT / "hexapod-pi-bridge/tools")]
+from imu_source import ImuSourceIdentity, ImuSourceKind, ImuSourceSample
+from imu_shadow import GRAVITY, ImuShadowEstimator, rotate
+
+CASES = ("stand", "static_tilt", "tilt_rotation", "yaw_turn", "acceleration_stop")
+PROFILES = {
+    "baseline": {},
+    "delay": {"delay_ms": 80},
+    "jitter": {"delay_ms": 30, "jitter_ms": 20},
+    "dropout": {"drop_windows_ms": ((1000, 1400),)},
+    "restart": {"delay_ms": 80, "restart_times_ms": (1500,)},
+}
+
+
+@dataclass(frozen=True)
+class Settings:
+    sample_hz: float = 25
+    control_hz: float = 200
+    delay_ms: float = 0
+    jitter_ms: float = 0
+    stale_after_ms: float = 200
+    drop_windows_ms: tuple = ()
+    restart_times_ms: tuple = ()
+    gyro_bias_radps: tuple = (0., 0., 0.)
+    accel_bias_mps2: tuple = (0., 0., 0.)
+    gyro_noise_std_radps: float = 0
+    accel_noise_std_mps2: float = 0
+    seed: int = 0
+    queue_capacity: int = 1024
+
+    def __post_init__(self):
+        for value, low, high in ((self.sample_hz, 1, 1000), (self.control_hz, 1, 1000),
+                                 (self.delay_ms, 0, 5000), (self.jitter_ms, 0, 5000),
+                                 (self.stale_after_ms, 1, 60000),
+                                 (self.gyro_noise_std_radps, 0, 10), (self.accel_noise_std_mps2, 0, 100)):
+            if type(value) not in (int, float) or not math.isfinite(value) or not low <= value <= high:
+                raise ValueError("timing/noise setting outside documented bounds")
+        if type(self.seed) is not int or not 0 <= self.seed <= 2**32-1:
+            raise ValueError("seed must be 0..2^32-1")
+        if type(self.queue_capacity) is not int or not 1 <= self.queue_capacity <= 4096:
+            raise ValueError("queue capacity must be 1..4096")
+        for bias in (self.gyro_bias_radps, self.accel_bias_mps2):
+            if not isinstance(bias, tuple) or len(bias) != 3 or any(
+                    type(v) not in (int, float) or not math.isfinite(v) or abs(v) > 100 for v in bias):
+                raise ValueError("bias must be three finite values in -100..100 SI units")
+        for start, end in self.drop_windows_ms:
+            if not math.isfinite(start) or not math.isfinite(end) or not 0 <= start < end <= 60000:
+                raise ValueError("dropout window must be 0 <= start < end <= 60000 ms")
+        if any(not math.isfinite(v) or not 0 <= v <= 60000 for v in self.restart_times_ms):
+            raise ValueError("restart times must be 0..60000 ms")
+        if tuple(sorted(set(self.restart_times_ms))) != self.restart_times_ms:
+            raise ValueError("restart times must be strictly increasing")
+
+
+def orientation(axis, angle):
+    half = angle/2
+    return (math.cos(half), *(math.sin(half) if i == axis else 0 for i in range(3)))
+
+
+def reference(case, seconds):
+    """Known body-to-world attitude, body gyro and COM world acceleration.
+
+    Analytic references, not a second contact solver or a live physics replay.
+    """
+    if case == "stand": return (1., 0., 0., 0.), (0., 0., 0.), (0., 0., 0.)
+    if case == "static_tilt": return orientation(1, 0.35), (0., 0., 0.), (0., 0., 0.)
+    if case == "tilt_rotation":
+        return orientation(0, 0.25*math.sin(0.8*seconds)), (0.2*math.cos(0.8*seconds), 0., 0.), (0., 0., 0.)
+    if case == "yaw_turn":
+        angle = 0.4*max(0., min(seconds-1, 2.))
+        return orientation(2, angle), (0., 0., 0.4 if 1 <= seconds < 3 else 0.), (0., 0., 0.)
+    if case == "acceleration_stop":
+        return (1., 0., 0., 0.), (0., 0., 0.), (1.5 if 1 <= seconds < 3 else 0., 0., 0.)
+    raise ValueError("unknown analytic case")
+
+
+class SimulatedTimingSource:
+    def __init__(self, settings):
+        self.settings = settings
+        self.noise = random.Random(settings.seed)
+        self.transit = random.Random(settings.seed ^ 0x494d55)
+        self.epoch = 1
+        self.frame = self.sample_index = self.restart_index = 0
+        self.origin_ms = 0.
+        self.latest = None
+        self.queue = []
+        self.last_poll_ms = None
+        self.counts = dict(acquired=0, dropped=0, reordered_discarded=0, queue_overflow=0,
+                           restart_queue_discarded=0, restarts=0, delivered=0)
+
+    def _restart(self, now_ms):
+        self.counts["restart_queue_discarded"] += len(self.queue)
+        self.queue.clear()
+        self.latest = None
+        self.epoch += 1
+        self.frame = self.sample_index = 0
+        self.origin_ms = now_ms
+        self.counts["restarts"] += 1
+
+    def _acquire_until(self, now_ms, case):
+        settings = self.settings
+        while True:
+            # Represent the known simulated clock to 1 ns. Never clip a future
+            # acquisition into a poll timestamp just to satisfy freshness.
+            acquired_ms = round(self.origin_ms + self.sample_index*1000/settings.sample_hz, 6)
+            if acquired_ms > now_ms: break
+            self.sample_index += 1
+            self.frame += 1
+            self.counts["acquired"] += 1
+            q, gyro, acceleration = reference(case, acquired_ms/1000)
+            inverse = (q[0], -q[1], -q[2], -q[3])
+            accel = rotate(inverse, (acceleration[0], acceleration[1], acceleration[2]+GRAVITY))
+            # RNG use is per acquired frame, not per server poll. Changing control
+            # cadence cannot change the generated noise or delivery schedule.
+            accel = tuple(v+b+self.noise.gauss(0, settings.accel_noise_std_mps2)
+                          for v, b in zip(accel, settings.accel_bias_mps2))
+            gyro = tuple(v+b+self.noise.gauss(0, settings.gyro_noise_std_radps)
+                         for v, b in zip(gyro, settings.gyro_bias_radps))
+            delay = max(0., settings.delay_ms+self.transit.uniform(-settings.jitter_ms, settings.jitter_ms))
+            if any(start <= acquired_ms < end for start, end in settings.drop_windows_ms):
+                self.counts["dropped"] += 1
+                continue
+            if len(self.queue) >= settings.queue_capacity:
+                self.counts["queue_overflow"] += 1
+                continue  # Bounded queue; never mint another sample or refresh age.
+            heapq.heappush(self.queue, (acquired_ms+delay, self.frame, self.epoch, acquired_ms, accel, gyro))
+
+    def poll(self, now_ms, case):
+        if not math.isfinite(now_ms) or now_ms < 0 or (self.last_poll_ms is not None and now_ms <= self.last_poll_ms):
+            raise ValueError("simulation poll clock must increase")
+        self.last_poll_ms = now_ms
+        # Process acquisition and restarts in simulation time, not delayed until
+        # the next control poll. No queued packet can cross an epoch reset.
+        while self.restart_index < len(self.settings.restart_times_ms) and self.settings.restart_times_ms[self.restart_index] <= now_ms:
+            boundary = self.settings.restart_times_ms[self.restart_index]
+            self._acquire_until(math.nextafter(boundary, -math.inf), case)
+            self._restart(boundary)
+            self.restart_index += 1
+        self._acquire_until(now_ms, case)
+        while self.queue and self.queue[0][0] <= now_ms:
+            _, frame, epoch, acquired_ms, accel, gyro = heapq.heappop(self.queue)
+            if epoch != self.epoch or (self.latest is not None and frame <= self.latest.frame_sequence):
+                self.counts["reordered_discarded"] += 1
+                continue
+            identity = ImuSourceIdentity(ImuSourceKind.PHYSICS_SIMULATION, "analytic-timing-test", "0"*31+"1", epoch)
+            self.latest = ImuSourceSample(identity, frame, now_ms, max(0., now_ms-acquired_ms),
+                                         self.settings.stale_after_ms, accel, gyro,
+                                         acquisition_time_ms=acquired_ms, acquisition_clock="simulation_time")
+            self.counts["delivered"] += 1
+        return self.latest  # Original sample/time/age, even across many control polls.
+
+
+def yaw(q):
+    w, x, y, z = q
+    return math.atan2(2*(w*z+x*y), 1-2*(y*y+z*z))
+
+
+def angle_between(a, b):
+    return math.acos(max(-1., min(1., sum(x*y for x, y in zip(a, b)) / (math.hypot(*a)*math.hypot(*b)))))
+
+
+def run_case(case, settings, duration_s=6, emit=None):
+    if not math.isfinite(duration_s) or not 1 <= duration_s <= 60:
+        raise ValueError("duration must be 1..60 seconds")
+    source = SimulatedTimingSource(settings)
+    shadow = ImuShadowEstimator()
+    available = unavailable = stale_available = relative_segments = 0
+    peak_tilt = peak_yaw = recovery_tilt = peak_age = 0.
+    acquired_peak_tilt = acquired_peak_yaw = 0.
+    finite = True
+    heading_offset = None
+    acquired_heading_offset = None
+    last_estimate = None
+    step_times = []
+    for tick in range(math.floor(duration_s*settings.control_hz)+1):
+        now_ms = round(tick*1000/settings.control_hz, 6)
+        sample = source.poll(now_ms, case)
+        started = time.perf_counter_ns()
+        estimate = shadow.observe_simulated(sample, now_ms)
+        step_times.append((time.perf_counter_ns()-started)/1e6)
+        truth_q = reference(case, now_ms/1000)[0]
+        tilt_error = heading_error = None
+        if estimate["estimate_available"]:
+            available += 1
+            q = estimate["quaternion_wxyz"]
+            finite &= all(math.isfinite(v) for v in q) and abs(math.hypot(*q)-1) < 1e-9
+            age = estimate["receipt_age_upper_ms"]
+            peak_age = max(peak_age, age)
+            stale_available += age >= settings.stale_after_ms
+            if last_estimate is None or estimate["reset_count"] != last_estimate["reset_count"]:
+                heading_offset = yaw(q)-yaw(truth_q)
+                acquired_heading_offset = yaw(q)-yaw(reference(case, sample.acquisition_time_ms/1000)[0])
+                relative_segments += 1
+            up_est = rotate((q[0], -q[1], -q[2], -q[3]), (0, 0, 1))
+            up_true = rotate((truth_q[0], -truth_q[1], -truth_q[2], -truth_q[3]), (0, 0, 1))
+            tilt_error = angle_between(up_est, up_true)
+            heading_error = abs(math.remainder(yaw(q)-yaw(truth_q)-heading_offset, 2*math.pi))
+            peak_tilt, peak_yaw = max(peak_tilt, tilt_error), max(peak_yaw, heading_error)
+            acquired_q = reference(case, sample.acquisition_time_ms/1000)[0]
+            acquired_up = rotate((acquired_q[0], -acquired_q[1], -acquired_q[2], -acquired_q[3]), (0, 0, 1))
+            acquired_peak_tilt = max(acquired_peak_tilt, angle_between(up_est, acquired_up))
+            acquired_peak_yaw = max(acquired_peak_yaw, abs(math.remainder(yaw(q)-yaw(acquired_q)-acquired_heading_offset, 2*math.pi)))
+            if now_ms >= (duration_s-1)*1000: recovery_tilt = max(recovery_tilt, tilt_error)
+            last_estimate = estimate
+        else:
+            unavailable += 1
+            last_estimate = None
+        if emit:
+            emit({"type": "imu_timing_trace", "case": case, "simulation_time_ms": now_ms,
+                  "sample_frame_sequence": sample.frame_sequence if sample else None,
+                  "sample_acquisition_time_ms": sample.acquisition_time_ms if sample else None,
+                  "truth_quaternion_wxyz": truth_q, "tilt_error_rad": tilt_error,
+                  "relative_yaw_error_rad": heading_error, "estimate": estimate})
+    checks = {"finite_unit_estimates": finite, "no_stale_estimates": stale_available == 0,
+              "has_estimates": available > 0, "current_tilt_within_2deg": peak_tilt <= math.radians(2),
+              "relative_yaw_within_2deg": peak_yaw <= math.radians(2)}
+    return {"type": "imu_timing_summary", "schema_version": 1, "case": case,
+            "reference": "analytic_simulation_not_live_physics", "shadow_only": True,
+            "qualified_for_control": False, "settings": asdict(settings), "duration_s": duration_s,
+            "available_polls": available, "unavailable_polls": unavailable,
+            "stale_available_polls": stale_available, "source_counts": source.counts,
+            "reset_count": shadow.resets, "relative_heading_segments": relative_segments,
+            "max_current_tilt_error_deg": math.degrees(peak_tilt),
+            "max_current_relative_yaw_error_deg": math.degrees(peak_yaw),
+            "max_acquisition_tilt_error_deg": math.degrees(acquired_peak_tilt),
+            "max_acquisition_yaw_error_deg": math.degrees(acquired_peak_yaw),
+            "last_second_tilt_error_deg": math.degrees(recovery_tilt), "max_receipt_age_ms": peak_age,
+            "shadow_step_p99_ms": sorted(step_times)[math.ceil(0.99*len(step_times))-1],
+            "evaluation_checks": checks, "accuracy_screen_passed": all(checks.values()),
+            "evaluation_note": "Diagnostic 2-degree analytic screen, not a robot safety/locomotion gate; heading re-anchors after resets."}
+
+
+def campaign_metadata():
+    """Read-only tree/source identity for retained CLI experiment records."""
+    revision, dirty = "unavailable", None
+    try:
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                                           text=True, stderr=subprocess.DEVNULL, timeout=2).strip()
+        dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], cwd=ROOT,
+                                             text=True, stderr=subprocess.DEVNULL, timeout=2))
+    except (OSError, subprocess.SubprocessError):
+        pass  # Exported source trees still run; unavailable identity is explicit.
+    paths = ("hexapod-common/python/imu_source.py", "hexapod-server/tools/imu_shadow.py",
+             "hexapod-server/tools/imu_timing_campaign.py")
+    return {"tree_revision": revision, "tree_dirty": dirty, "analytic_reference_version": 1,
+            "source_sha256": {path: hashlib.sha256((ROOT/path).read_bytes()).hexdigest() for path in paths}}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--case", choices=("all", *CASES), default="all")
+    parser.add_argument("--profile", choices=tuple(PROFILES), default="baseline", help="faults are opt-in analytic challenges, not hardware specifications")
+    parser.add_argument("--sample-hz", type=float, default=25)
+    parser.add_argument("--control-hz", type=float, default=200)
+    parser.add_argument("--duration-s", type=float, default=6)
+    parser.add_argument("--delay-ms", type=float)
+    parser.add_argument("--jitter-ms", type=float)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--gyro-bias-radps", type=float, nargs=3, default=(0, 0, 0))
+    parser.add_argument("--accel-bias-mps2", type=float, nargs=3, default=(0, 0, 0))
+    parser.add_argument("--gyro-noise-std-radps", type=float, default=0)
+    parser.add_argument("--accel-noise-std-mps2", type=float, default=0)
+    parser.add_argument("--output", type=Path, help="NEW private summary JSONL file; never overwrites")
+    parser.add_argument("--trace-output", type=Path, help="NEW private per-poll JSONL file; never overwrites")
+    parser.add_argument("--require-accuracy", action="store_true", help="exit 1 if any selected diagnostic accuracy screen fails")
+    args = parser.parse_args(argv)
+    try:
+        profile = dict(PROFILES[args.profile])
+        for field in ("delay_ms", "jitter_ms"):
+            if getattr(args, field) is not None: profile[field] = getattr(args, field)
+        settings = Settings(**profile, sample_hz=args.sample_hz, control_hz=args.control_hz,
+                            seed=args.seed, gyro_bias_radps=tuple(args.gyro_bias_radps),
+                            accel_bias_mps2=tuple(args.accel_bias_mps2),
+                            gyro_noise_std_radps=args.gyro_noise_std_radps,
+                            accel_noise_std_mps2=args.accel_noise_std_mps2)
+        if not math.isfinite(args.duration_s) or not 1 <= args.duration_s <= 60:
+            raise ValueError("duration must be 1..60 seconds")
+        paths = [p.resolve() for p in (args.output, args.trace_output) if p is not None]
+        if len(set(paths)) != len(paths) or any(p.exists() or not p.parent.is_dir() for p in paths):
+            raise ValueError("outputs must be distinct NEW files in existing directories")
+    except ValueError as error: parser.error(str(error))
+    metadata = campaign_metadata()
+    from contextlib import ExitStack
+    import os
+    with ExitStack() as stack:
+        def opened(path):
+            return stack.enter_context(os.fdopen(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w")) if path else None
+        summaries, trace = opened(args.output), opened(args.trace_output)
+        def write_trace(record): trace.write(json.dumps(record, allow_nan=False)+"\n")
+        passed = True
+        for case in CASES if args.case == "all" else (args.case,):
+            result = run_case(case, settings, args.duration_s, write_trace if trace else None)
+            result["profile"] = args.profile
+            result.update(metadata)
+            line = json.dumps(result, allow_nan=False, sort_keys=True)
+            print(line)
+            if summaries: summaries.write(line+"\n")
+            passed &= result["accuracy_screen_passed"]
+    return 1 if args.require_accuracy and not passed else 0
+
+
+if __name__ == "__main__":
+    try: raise SystemExit(main())
+    except (OSError, ValueError) as error:
+        print("IMU timing campaign rejected: " + str(error), file=sys.stderr)
+        raise SystemExit(1)

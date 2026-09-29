@@ -8,6 +8,7 @@ Monorepo for a serial-controlled hexapod robot, containing Linux host control so
 - `docs/REFERENCE_FRAMES.md` — frame conventions and transforms across sim/server/visualisers.
 - `docs/VISUALISER.md` — OpenGL visualiser overview (observe + command); grows with UI work.
 - `docs/VISUALISER_COMMAND_CHANNEL.md` — reverse UDP command protocol and authority model.
+- `docs/HARDWARE_IMU_CAMPAIGN.md` — observe-only IMU qualification, ideal physics model and host-only timing/estimator experiments.
 - `docs/SERVER_CONFIG_REFERENCE.md` and `docs/PHYSICS_SIM_CONFIG_REFERENCE.md` — complete configuration references.
 
 ## Components
@@ -43,6 +44,23 @@ hexapod/
 2. Server opens serial transport (commonly `/dev/ttyACM0`).
 3. Server performs protocol handshake and uploads calibrations.
 4. Runtime loop exchanges heartbeat, motion, power, and sensing commands with firmware.
+
+The simulated IMU's gyro/body-rate and angular correction now agree with the
+[orientation frame derivative](docs/REFERENCE_FRAMES.md#33-server-worldbody-velocity-conversion);
+the ideal synthetic accelerometer now includes net physical acceleration minus
+configured gravity (at chassis COM). Selectable noise, bias and delay in live
+physics remain future work.
+Physics protocol revision 2 requires rebuilding the server and simulator together;
+mixed handshake revisions are rejected. Physical/replayed input remains outside control.
+
+For independent sensor-timing experiments, run from repo root:
+`python3 hexapod-server/tools/imu_timing_campaign.py --case stand --require-accuracy`.
+This **host-only analytic** harness samples at 25 Hz independently of polling;
+delay/jitter/dropout/restart and deterministic bias/noise are opt-in. It does not
+change the ideal live physics sensor or open hardware/control connections.
+The default all-case run exposes false tilt during acceleration; the dropout
+profile also exposes yaw lag. Results do not qualify the estimator.
+[Options, private JSONL outputs and campaign](docs/IMU_OBSERVATION_PROTOCOL.md#host-only-analytic-timing-campaign).
 
 ### Simulation path (`sim` / `physics-sim`)
 

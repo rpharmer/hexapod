@@ -36,8 +36,33 @@ class ImuSourceSample:
     stale_after_ms: float
     accel_mps2: tuple
     gyro_radps: tuple
+    # Known ONLY in an explicit same-clock simulation. Physical/recorded USB
+    # observations have no sensor acquisition clock; never derive one from age.
+    acquisition_time_ms: float | None = None
+    acquisition_clock: str | None = None
     frame: str = field(default="sensor_unmapped", init=False)
     qualified_for_control: bool = field(default=False, init=False)
+
+    def __post_init__(self):
+        if not isinstance(self.identity, ImuSourceIdentity) or not isinstance(self.identity.kind, ImuSourceKind):
+            raise ValueError("invalid source identity")
+        identifier(self.identity.sensor_id)
+        token(self.identity.stream_id)
+        integer(self.identity.epoch, 1)
+        integer(self.frame_sequence, 1)
+        number(self.observed_monotonic_ms)
+        number(self.receipt_age_upper_ms)
+        number(self.stale_after_ms, 1, 60000)
+        for vector in (self.accel_mps2, self.gyro_radps):
+            if not isinstance(vector, tuple) or len(vector) != 3:
+                raise ValueError("source vectors must be immutable triples")
+            for value in vector: number(value, -1e12, 1e12)
+        if self.acquisition_time_ms is not None or self.acquisition_clock is not None:
+            if self.identity.kind is not ImuSourceKind.PHYSICS_SIMULATION or self.acquisition_clock != "simulation_time":
+                raise ValueError("acquisition timestamps are simulation-only")
+            number(self.acquisition_time_ms, 0, self.observed_monotonic_ms)
+            if self.receipt_age_upper_ms + 1e-9 < self.observed_monotonic_ms - self.acquisition_time_ms:
+                raise ValueError("simulation receipt age cannot understate acquisition age")
 
     def recent(self, now_ms):
         return (math.isfinite(now_ms) and now_ms >= self.observed_monotonic_ms

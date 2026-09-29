@@ -14,6 +14,107 @@ Physical/replayed observations do not change servo commands or simulator inputs.
 The synthetic IMU frame and ideal specific-force changes are tracked separately
 below. Physical acquisition remains unchanged.
 
+## Host-only sampling and estimator timing — 2026-09-29
+
+Status: **implemented and host-tested; accuracy limitations exposed, not
+qualified for control**. Checkpoints: `19e5827` (ideal physics IMU) and
+`331be65` (isolated acquisition, authenticated observation and shadow tools).
+Earlier hardware/firmware/visualiser work is preserved separately in the dirty
+tree. No device was opened, setting written, Pi tested or robot commanded.
+
+### Implemented boundary
+
+- Added `hexapod-server/tools/imu_timing_campaign.py`: standalone analytic
+  attitude/specific-force truth, **not** a live contact-simulator replay or a
+  replacement for `RobotRuntime`. Default sensor rate is 25 Hz; default poll
+  rate is 200 Hz. The live physics IMU remains ideal and unchanged.
+- Sensor acquisition runs independently of polling. A held frame retains its
+  sequence, acquisition time and original conservative receipt age. Bias/noise
+  RNG draws occur per acquisition, with a fixed seed, not per poll. Delay,
+  jitter, dropout and restart profiles are explicit opt-ins; bias/noise defaults
+  are zero and no guessed hardware calibration is applied.
+- The typed sample allows an acquisition timestamp **only** for an explicitly
+  shared simulation clock. Physical/replayed observation packets cannot select
+  this clock or fabricate sensor time from host receipt ages. Their authenticated
+  version-1 wire and poll-time integration remain unchanged.
+- The shadow filter has a separate test-only simulated entry. It integrates
+  acquisition intervals there, rejects rewritten/regressing timestamps, clears
+  stale/gapped/restarted estimates and never revives queued old epochs. Delivery
+  queues are bounded; reordered frames cannot rewind state. No control, safety,
+  navigation, bus-health or actuator consumer was added.
+- JSONL summaries identify settings, seed, tree revision/dirty state and source
+  SHA-256s, plus current/acquisition-time errors, resets, age and runtime. Optional
+  traces contain known truth and every polled estimate. Outputs are new private
+  files, never overwrite existing results. See the [CLI and reproducibility
+  contract](IMU_OBSERVATION_PROTOCOL.md#host-only-analytic-timing-campaign).
+
+### Screen and results
+
+100 six-second analytic runs: five cases × five profiles × polling at
+120/200/240/480 Hz, sensor 25 Hz, seed 0, no bias/noise. Cases: level stand,
+static pitch, smooth roll, relative-yaw turn, acceleration then stop.
+The **2-degree screen is a diagnostic experiment**, not a changed robot gate.
+No estimate was published beyond the 200 ms expiry; all quaternions were finite
+and unit length. Relative heading re-anchors after resets, so a restart score
+does **not** prove recovery of lost absolute heading.
+
+| Profile | Non-acceleration accuracy screens | Worst current tilt / relative yaw | Acceleration-case peak false tilt |
+|---|---:|---:|---:|
+| Baseline, zero transit delay | 16/16 | 0.45° / 0.92° | 8.56° |
+| 80 ms delay | 16/16 | 1.36° / 1.82° | 8.56° |
+| 30 ms delay ±20 ms jitter | 16/16 | 1.00° / 1.12° | 8.56° |
+| Drop acquisitions from 1.0–1.4 s | 12/16 | 1.54° / 3.63° | 8.70° |
+| Restart at 1.5 s, 80 ms delay | 16/16 | 1.36° / 1.82° | 8.70° |
+
+The dropout yaw case fails at all four cadences: a still-recent held orientation
+lags current motion before expiry; expiry then removes orientation and recovery
+starts a new relative-heading segment. Freshness alone is not current-attitude
+accuracy. No freshness threshold or filter constant was changed to hide this.
+
+The acceleration case fails at every cadence/profile. A level sensor with
+1.5 m/s² horizontal acceleration for two seconds remains inside the existing
+±15%-of-g magnitude check, so the gravity filter accepts it and estimates
+8.6–8.7° of **false tilt**, despite zero angular motion. After acceleration
+stops, last-second tilt error falls below 0.16°. This is an acceleration/gravity
+ambiguity, not a coordinate or timestamp mismatch. Tests explicitly preserve
+both observed accuracy failures rather than calling the campaign fully green.
+
+### Verification and retained artifacts
+
+- 15 timing tests and 15 existing shadow tests pass; timing tests exercise all
+  four cadences and explicitly assert the two known accuracy failures.
+- All 67 selected server host CTests and all five Pi-bridge host CTests pass,
+  including the real mutual-TLS/pseudo-USB processes. These are host tests, not
+  physical Pi/USB qualification.
+- The final five focused IMU/shadow/timing/frame/runtime-correction CTests pass.
+  Sequential live `physics_sim_walk_distance` also passes (one complete run,
+  13.01 s). This is a regression screen, not a rare-failure probability claim.
+- The checked 100-run JSONL campaign is retained under
+  `hexapod-server/build-tests/imu-timing-20260929-checked.eU2jdd/` (ignored build
+  artifacts, not frozen fixtures). Records identify dirty tree `331be659` and
+  source checksums. Accuracy screen: **76/100**, with 20 acceleration misses and
+  four dropout-yaw misses; zero stale/non-finite estimates across all 100 runs.
+- Explicit illustrative inputs, **not measured hardware calibration**:
+  +0.01 rad/s gyro-Z bias yields 3.438° relative heading error after 6 s; seed-9
+  gyro noise std 0.005 rad/s and acceleration noise std 0.05 m/s² yield peak
+  tilt/yaw errors 0.281°/0.199°. Same-seed traces repeat exactly; generated samples
+  agree across polling cadences. Default noise/bias remains zero.
+- No live default/config/safety/gait change, v16 edit/recapture, full `verify.sh`,
+  100-seed locomotion campaign, physical test or push in this batch.
+
+### Decision and next batch
+
+Keep ideal live simulation as default, timing faults opt-in, physical/Pi tests
+deferred and shadow estimates outside control. Host implementation/fault tests
+passing does not qualify the filter. Next design a **test-local uncertainty and
+motion-aware estimator experiment**, with independently supplied motion evidence
+and explicit age/prediction limits. Compare it against these same known-truth
+cases: modest acceleration must not become confident tilt, and missing gyro
+samples must either produce bounded, labelled prediction or unavailable output.
+Do not subtract hidden simulator truth, tighten a guessed acceleration threshold,
+or activate physical input to obtain a pass. Actual sensor acquisition timing,
+mounting, heading and noise qualification remain open.
+
 ## Ideal simulated specific force — 2026-09-29
 
 Status: **implemented; targeted ideal-model and live regression screens pass**.
