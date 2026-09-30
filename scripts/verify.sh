@@ -27,6 +27,20 @@ run_client_host_tests() {
   run_in_dir "$ROOT_DIR/hexapod-client" ctest --preset host-tests --output-on-failure
 }
 
+run_esp_bridge_host_tests() {
+  section "ESP bridge protocol host tests (no ESP-IDF or hardware)"
+  run_in_dir "$ROOT_DIR" cmake -S hexapod-esp32-bridge/tests -B hexapod-esp32-bridge/build-host
+  run_in_dir "$ROOT_DIR" cmake --build hexapod-esp32-bridge/build-host -j "$BUILD_JOBS"
+  run_in_dir "$ROOT_DIR" ctest --test-dir hexapod-esp32-bridge/build-host --output-on-failure
+}
+
+run_pi_bridge_tests() {
+  section "Pi bridge TLS/USB host tests (no Pi or hardware)"
+  run_in_dir "$ROOT_DIR" cmake -S hexapod-pi-bridge -B hexapod-pi-bridge/build -DCMAKE_BUILD_TYPE=Release
+  run_in_dir "$ROOT_DIR" cmake --build hexapod-pi-bridge/build -j "$BUILD_JOBS"
+  run_in_dir "$ROOT_DIR" ctest --test-dir hexapod-pi-bridge/build --output-on-failure
+}
+
 run_server_smoke_scenario() {
   section "Scenario smoke (hexapod-server)"
 
@@ -80,6 +94,8 @@ main() {
   run_physics_sim_build
   run_server_tests
   run_client_host_tests
+  run_esp_bridge_host_tests
+  run_pi_bridge_tests
   run_server_smoke_scenario
 
   section "Verification complete"

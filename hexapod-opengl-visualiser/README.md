@@ -12,6 +12,12 @@ It can render either:
 
 - `hexapod-physics-sim` scene preview (**binary** `MPV1` wire format: `viz.scene_clear`, `viz.entity_static`, `viz.entity_frame`, `viz.terrain_patch_meta` + `viz.terrain_floats` chunks; see `hexapod-common/include/minphys_viz_protocol.hpp`)
 - `hexapod-server` telemetry packets (**JSON**: `geometry`, `joints`, nav/fusion summaries)
+- separate observe-only physical IMU packets from the server-host sensor
+  observer, shown under **Physical IMU (observe only)**. Raw sensor-frame
+  readings and ages never replace robot pose or control telemetry. Recorded
+  replay is labelled; stale/silent data expires independently. See the
+  [sensor runbook](../docs/IMU_OBSERVATION_PROTOCOL.md) for the opt-in authenticated
+  path and same-Linux-host loopback/shared-clock display requirement.
 - and can send optional reverse **command** packets to the server (UDP JSON on port 9872; scenarios / nav / motion)
 
 ## Dependencies
@@ -49,6 +55,24 @@ Prefer the repo launcher (builds on demand and raises focus under WSLg):
 # from repo root
 ./scripts/run_visualiser.sh -- --udp-port 9870
 ```
+
+For sensor-only observation, use `--observe-only --imu-panel`. Observe-only
+creates **no command socket**, including no automatic scenario-list query,
+and disables scenario/navigation/motion submissions. `--imu-panel` opens the
+separate, closable **Physical IMU (observe only)** window at startup. Reopen
+it from the Control Room's IMU section; F1 only hides the Control Room, not
+the independent sensor window. Existing command-enabled launches are unchanged.
+
+A self-contained, hardware-free preview is available from repo root:
+
+```bash
+python3 scripts/preview_imu_recording.py /path/to/EXISTING-CAPTURE.jsonl
+```
+
+The launcher uses random loopback ports, temporary test credentials, no robot
+server and no serial access. It preserves the usual saved UI layout by using
+a temporary working directory. See the [preview runbook](../docs/IMU_OBSERVATION_PROTOCOL.md#one-command-local-recorded-preview)
+for `--duration-s`, `--no-window`, `--render-dir`, cleanup and render QA.
 
 Under WSL/WSLg the launchers prefer the **X11** GLFW backend and try to raise
 the window via `scripts/raise_wslg_window.ps1`.

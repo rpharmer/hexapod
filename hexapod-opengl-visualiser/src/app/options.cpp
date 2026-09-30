@@ -32,6 +32,14 @@ Options ParseArgs(int argc, char** argv) {
   Options options;
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
+    if (arg == "--observe-only") {
+      options.observe_only = true;
+      continue;
+    }
+    if (arg == "--imu-panel") {
+      options.imu_panel = true;
+      continue;
+    }
     if (arg == "--udp-port") {
       if (i + 1 >= argc) {
         std::cerr << "Missing value for --udp-port\n";

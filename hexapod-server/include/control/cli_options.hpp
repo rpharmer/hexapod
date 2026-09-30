@@ -23,6 +23,13 @@ struct CliOptions
   std::string logFilePath;
   bool consoleOnlyLogging{false};
   bool traceControlLoop{false};
+  bool armServosAfterFirstTarget{false};
+  std::string hardwareLink{"usb"};
+  std::optional<int> hardwarePort;
+  std::string hardwareHost;
+  std::string hardwareCaFile;
+  std::string hardwareClientCertFile;
+  std::string hardwareClientKeyFile;
   std::optional<bool> telemetryEnabledOverride;
   std::optional<std::string> telemetryHostOverride;
   std::optional<int> telemetryPortOverride;

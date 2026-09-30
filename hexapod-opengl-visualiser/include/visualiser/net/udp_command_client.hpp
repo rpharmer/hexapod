@@ -14,6 +14,8 @@ struct CommandClientConfig {
   std::string host{"127.0.0.1"};
   int port{9872};
   int reply_timeout_ms{2000};
+  // Observe-only viewers must not even create a command socket.
+  bool enabled{true};
 };
 
 struct CommandClientResult {

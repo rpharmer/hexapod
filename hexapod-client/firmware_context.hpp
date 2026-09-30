@@ -2,6 +2,7 @@
 #define FIRMWARE_CONTEXT_HPP
 
 #include "hexapod-client.hpp"
+#include "client_link.hpp"
 #include "framing.hpp"
 
 #include <array>
@@ -43,6 +44,7 @@ struct FirmwareContext {
   std::array<float, kProtocolJointCount> jointTargetPositionsRad{};
   uint8_t requestedCapabilities{0};
   bool softwareAngleFeedbackEstimatorEnabled{false};
+  ClientLinkOwnership linkOwnership{};
   SerialCommsClient serial{};
   WS2812 led_bar{servo2040::NUM_LEDS, pio1, 0, servo2040::LED_DATA};
   Button user_sw{servo2040::USER_SW};
@@ -127,16 +129,42 @@ struct SerialCommsClient {
     uint16_t seq;
     uint8_t cmd;
     std::vector<uint8_t> payload;
+    ClientPort port;
   };
 
   std::vector<SentPacket> sent_packets{};
+  DualPortFramer framer{};
+  ClientPort reply_port{ClientPort::Usb};
+
+  void Open() {}
+  void Close() {}
+  void select_reply_port(ClientPort port) { reply_port = port; }
+
+  void send_packet_to(ClientPort port, uint16_t seq, uint8_t cmd,
+                      const std::vector<uint8_t>& payload)
+  {
+    sent_packets.push_back(SentPacket{seq, cmd, payload, port});
+  }
 
   void send_packet(uint16_t seq, uint8_t cmd, const std::vector<uint8_t>& payload)
   {
-    sent_packets.push_back(SentPacket{seq, cmd, payload});
+    send_packet_to(reply_port, seq, cmd, payload);
   }
 
-  bool recv_packet(DecodedPacket&) { return false; }
+  void feed_byte(ClientPort port, uint8_t byte) { framer.feed(port, byte); }
+  bool recv_packet(DecodedPacket& packet, ClientPort& source)
+  {
+    return framer.take_packet(packet, source);
+  }
+  bool recv_packet(DecodedPacket& packet)
+  {
+    ClientPort source = ClientPort::Usb;
+    if(!recv_packet(packet, source))
+      return false;
+    reply_port = source;
+    return true;
+  }
+  void clear_receive_buffers() { framer.clear(); }
 };
 
 struct WS2812 {
@@ -169,6 +197,7 @@ struct FirmwareContext {
   std::array<float, kProtocolJointCount> jointTargetPositionsRad{};
   uint8_t requestedCapabilities{0};
   bool softwareAngleFeedbackEstimatorEnabled{false};
+  ClientLinkOwnership linkOwnership{};
   SerialCommsClient serial{};
   WS2812 led_bar{};
   Button user_sw{};

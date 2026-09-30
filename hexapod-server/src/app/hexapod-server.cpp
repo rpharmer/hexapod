@@ -23,6 +23,7 @@
 #include "matrix_lidar_local_map_source.hpp"
 #include "physics_sim_local_map_source.hpp"
 #include "sim_hardware_bridge.hpp"
+#include "tcp_packet_endpoint.hpp"
 #include "toml_parser.hpp"
 
 using namespace logging;
@@ -78,8 +79,13 @@ std::shared_ptr<AsyncLogger> makeLogger(bool enableFileLogging,
 }
 
 std::unique_ptr<IHardwareBridge> makeHardwareBridge(const ParsedToml& config,
-                                                    const std::shared_ptr<AsyncLogger>& logger)
+                                                    const std::shared_ptr<AsyncLogger>& logger,
+                                                    const CliOptions& options)
 {
+  if (options.hardwareLink == "wifi" && config.runtimeMode != "serial") {
+    LOG_ERROR(logger, "--hardware-link wifi requires Runtime.Mode=serial");
+    return nullptr;
+  }
   if (config.runtimeMode == "sim") {
     SimHardwareFaultToggles sim_faults{};
     sim_faults.nominal_voltage = static_cast<float>(config.simInitialVoltageV);
@@ -109,8 +115,36 @@ std::unique_ptr<IHardwareBridge> makeHardwareBridge(const ParsedToml& config,
                                               logger);
   }
 
+  if (options.hardwareLink == "tcp-loopback") {
+    auto endpoint = TcpPacketEndpoint::connect_loopback(
+        static_cast<uint16_t>(*options.hardwarePort), config.timeout);
+    if (!endpoint) {
+      LOG_ERROR(logger, "Bench TCP link to 127.0.0.1:", *options.hardwarePort,
+                " failed or timed out");
+      return nullptr;
+    }
+    return std::make_unique<SimpleHardwareBridge>(std::move(endpoint), config.timeout,
+                                                  config.minMaxPulses, logger,
+                                                  options.armServosAfterFirstTarget);
+  }
+  if (options.hardwareLink == "wifi") {
+    auto endpoint = TcpPacketEndpoint::connect_authenticated(
+        options.hardwareHost, static_cast<uint16_t>(*options.hardwarePort),
+        config.timeout, options.hardwareCaFile, options.hardwareClientCertFile,
+        options.hardwareClientKeyFile);
+    if (!endpoint) {
+      LOG_ERROR(logger, "Authenticated Wi-Fi bridge unavailable at ",
+                options.hardwareHost, ":", *options.hardwarePort,
+                "; refusing to start control loops");
+      return nullptr;
+    }
+    return std::make_unique<SimpleHardwareBridge>(std::move(endpoint), config.timeout,
+                                                  config.minMaxPulses, logger,
+                                                  options.armServosAfterFirstTarget);
+  }
   return std::make_unique<SimpleHardwareBridge>(config.serialDevice, config.baudRate,
-                                                config.timeout, config.minMaxPulses, logger);
+                                                config.timeout, config.minMaxPulses, logger,
+                                                options.armServosAfterFirstTarget);
 }
 
 void applyTelemetryCliOverrides(ParsedToml& config,
@@ -223,6 +257,13 @@ int main(int argc, char** argv)
     bootstrapLogger->Stop();
     return 1;
   }
+  if ((options.armServosAfterFirstTarget || options.hardwareLink != "usb") &&
+      config.runtimeMode != "serial") {
+    std::cerr << "Hardware-link and servo-arm options require Runtime.Mode=serial\n";
+    bootstrapLogger->Flush();
+    bootstrapLogger->Stop();
+    return 1;
+  }
 
   const std::string effectiveLogPath =
       options.logFilePath.empty() ? config.logFilePath : options.logFilePath;
@@ -293,7 +334,21 @@ int main(int argc, char** argv)
            ", CommandTimeoutUs=",
            control_cfg.safety.command_timeout_us.value);
 
-  auto hw = makeHardwareBridge(config, logger);
+  if (options.armServosAfterFirstTarget) {
+    LOG_WARN(logger,
+             "Servo arming requested after first state/target; use only with firmware that boots servos disabled. "
+             "Legacy USB firmware may already have enabled them.");
+  }
+  LOG_INFO(logger, "Hardware.Link=", options.hardwareLink,
+           options.hardwareLink == "tcp-loopback" ? " (bench only, 127.0.0.1)" :
+           options.hardwareLink == "wifi" ? " (mutual TLS)" : "");
+  auto hw = makeHardwareBridge(config, logger, options);
+  if (!hw) {
+    LOG_ERROR(logger, "Hardware bridge unavailable; refusing to start control loops");
+    logger->Flush();
+    logger->Stop();
+    return 1;
+  }
   auto navigation_manager =
       std::make_unique<NavigationManager>(control_cfg.local_map, control_cfg.local_planner, control_cfg.nav_bridge);
   navigation_manager->addObservationSource(std::make_shared<MatrixLidarLocalMapObservationSource>());

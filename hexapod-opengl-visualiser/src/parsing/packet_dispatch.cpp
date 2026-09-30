@@ -11,6 +11,11 @@ PacketDispatchResult ParsePacket(const std::string& payload,
                                  visualiser::robot::HexapodTelemetryState& telemetry,
                                  VizTerrainReassembly* terrain_reassembly) {
   PacketDispatchResult result{};
+  if (visualiser::robot::ParseImuObservation(payload, telemetry.imu_observation)) {
+    result.accepted = true;
+    result.packet_kind = "imu_observation";
+    return result;
+  }
   if (payload.size() >= sizeof(minphys_viz::VizWireHeader)
       && minphys_viz::IsVizBinaryPayload(reinterpret_cast<const std::uint8_t*>(payload.data()), payload.size())) {
     std::string packet_kind;

@@ -90,11 +90,13 @@ public:
                                   int baud_rate = 115200,
                                   int timeout_ms = 100,
                                   std::vector<float> calibrations = {},
-                                  std::shared_ptr<logging::AsyncLogger> logger = nullptr);
+                                  std::shared_ptr<logging::AsyncLogger> logger = nullptr,
+                                  bool arm_after_first_target = false);
     explicit SimpleHardwareBridge(std::unique_ptr<IPacketEndpoint> endpoint,
                                   int timeout_ms = 100,
                                   std::vector<float> calibrations = {},
-                                  std::shared_ptr<logging::AsyncLogger> logger = nullptr);
+                                  std::shared_ptr<logging::AsyncLogger> logger = nullptr,
+                                  bool arm_after_first_target = false);
     ~SimpleHardwareBridge() override;
 
     bool init() override;
@@ -113,6 +115,8 @@ public:
     bool set_servos_enabled(const std::array<bool, kNumJoints>& enabled);
     bool get_servos_enabled(std::array<bool, kNumJoints>& enabled);
     bool set_servos_to_mid();
+    // Re-arm is never automatic after a new HELLO. An operator must request it.
+    bool request_servo_rearm();
     bool get_led_info(bool& present, uint8_t& count);
     bool set_led_colors(const std::array<uint8_t, kProtocolLedColorsPayloadBytes>& colors);
     BridgeError last_error() const;
@@ -145,6 +149,12 @@ private:
     int timeout_ms_;
     std::vector<float> calibrations_;
     bool initialized_{false};
+    bool arm_after_first_target_{false};
+    bool initial_arm_pending_{false};
+    bool rearm_required_{false};
+    std::optional<uint64_t> read_generation_{};
+    std::optional<uint64_t> armed_generation_{};
+    std::optional<uint64_t> authorized_generation_{};
 
     std::unique_ptr<IPacketEndpoint> packet_endpoint_{};
     std::shared_ptr<logging::AsyncLogger> logger_{};

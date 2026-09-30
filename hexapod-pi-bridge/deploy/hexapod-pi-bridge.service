@@ -1,0 +1,26 @@
+[Unit]
+Description=Hexapod authenticated Wi-Fi to USB bridge
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=simple
+User=hexapod
+SupplementaryGroups=dialout
+EnvironmentFile=/etc/hexapod-bridge/bridge.env
+ExecStart=/usr/local/bin/hexapod-pi-bridge --serial-device ${SERIAL_DEVICE} --client-ca ${CLIENT_CA} --bridge-cert ${BRIDGE_CERT} --bridge-key ${BRIDGE_KEY} --listen ${LISTEN_ADDRESS} --port ${LISTEN_PORT} $ACTUATION_OPTION
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+DevicePolicy=closed
+DeviceAllow=char-ttyACM rw
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

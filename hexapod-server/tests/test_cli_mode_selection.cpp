@@ -37,7 +37,62 @@ bool testDefaultInteractiveMode()
   std::string error;
   const bool ok = parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error);
   return expect(ok, "default CLI should parse") &&
-         expect(options.mode == ServerMode::Interactive, "default mode should be interactive");
+         expect(options.mode == ServerMode::Interactive, "default mode should be interactive") &&
+         expect(!options.armServosAfterFirstTarget, "servo arming must default off");
+}
+
+bool testExplicitServoArmingOption()
+{
+  std::vector<std::string> args{"hexapod-server", "--arm-servos-after-first-target"};
+  std::vector<char*> argv = argvFrom(args);
+  CliOptions options{};
+  std::string error;
+  return expect(parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error),
+                "explicit servo-arm option should parse") &&
+         expect(options.armServosAfterFirstTarget, "explicit servo-arm option should persist");
+}
+
+bool testBenchTcpLinkOptions()
+{
+  std::vector<std::string> args{"hexapod-server", "--hardware-link", "tcp-loopback",
+                                "--hardware-port", "9871"};
+  std::vector<char*> argv = argvFrom(args);
+  CliOptions options{};
+  std::string error;
+  if (!expect(parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error),
+              "bench TCP options should parse") ||
+      !expect(options.hardwareLink == "tcp-loopback" && options.hardwarePort == 9871,
+              "bench TCP options should persist")) {
+    return false;
+  }
+  args = {"hexapod-server", "--hardware-link", "tcp-loopback"};
+  argv = argvFrom(args);
+  options = {};
+  error.clear();
+  if (!expect(!parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error),
+              "bench TCP without port must fail")) {
+    return false;
+  }
+  args = {"hexapod-server", "--hardware-link", "wifi"};
+  argv = argvFrom(args);
+  options = {};
+  error.clear();
+  if (!expect(!parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error),
+              "remote Wi-Fi mode without mutual-TLS credentials must fail")) {
+    return false;
+  }
+  args = {"hexapod-server", "--hardware-link", "wifi",
+          "--hardware-host", "192.0.2.20", "--hardware-port", "9872",
+          "--hardware-ca-file", "ca.pem", "--hardware-client-cert", "client.pem",
+          "--hardware-client-key", "client.key"};
+  argv = argvFrom(args);
+  options = {};
+  error.clear();
+  return expect(parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error),
+                "fully specified mutual-TLS Wi-Fi mode should parse") &&
+         expect(options.hardwareLink == "wifi" && options.hardwareHost == "192.0.2.20" &&
+                    options.hardwarePort == 9872 && options.hardwareCaFile == "ca.pem",
+                "Wi-Fi TLS options should persist");
 }
 
 bool testScenarioModeSelection()
@@ -351,6 +406,8 @@ bool testTelemetryPortRequiresInteger()
 int main()
 {
   testDefaultInteractiveMode();
+  testExplicitServoArmingOption();
+  testBenchTcpLinkOptions();
   testScenarioModeSelection();
   testScenarioLintRequiresScenarioFile();
   testUnknownFlagFails();

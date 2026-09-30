@@ -59,6 +59,7 @@ set(VISUALISER_SOURCES
   src/net/udp_receiver.cpp
   src/net/udp_command_client.cpp
   src/parsing/json_extract.cpp
+  src/parsing/imu_observation.cpp
   src/parsing/json_packets.cpp
   src/parsing/packet_dispatch.cpp
   src/parsing/viz_binary.cpp
@@ -78,6 +79,7 @@ set(VISUALISER_SOURCES
   src/scene/ground_pick.cpp
   src/scene/ground_reference.cpp
   src/ui/overlay.cpp
+  src/ui/imu_panel.cpp
 )
 
 add_library(visualiser_core STATIC
@@ -152,6 +154,14 @@ add_executable(test_json_packets
 )
 target_link_libraries(test_json_packets PRIVATE visualiser_core)
 add_test(NAME test_json_packets COMMAND test_json_packets)
+
+add_executable(test_imu_observation tests/test_imu_observation.cpp)
+target_link_libraries(test_imu_observation PRIVATE visualiser_core)
+add_test(NAME test_imu_observation COMMAND test_imu_observation)
+
+add_executable(test_imu_panel tests/test_imu_panel.cpp)
+target_link_libraries(test_imu_panel PRIVATE visualiser_core)
+add_test(NAME test_imu_panel COMMAND test_imu_panel)
 
 add_executable(test_viz_binary
   tests/test_viz_binary.cpp

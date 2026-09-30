@@ -42,6 +42,7 @@ Testing/
 # --- Demo / local logs ---
 logs/
 *.log
+/imgui.ini
 
 # --- Tooling / IDE ---
 compile_commands.json

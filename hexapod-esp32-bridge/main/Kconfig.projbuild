@@ -1,0 +1,47 @@
+menu "Hexapod ESP32 bridge"
+
+config HEXAPOD_BRIDGE_ENABLE_INSECURE_BENCH_TCP
+    bool "Enable unauthenticated TCP listener (servo-off isolated bench ONLY)"
+    default n
+    help
+        This listener has no endpoint authentication or encryption. Never enable
+        it on a powered robot or an untrusted network. The production Wi-Fi
+        transport will require an authenticated server and client.
+
+config HEXAPOD_BRIDGE_ENABLE_PRODUCTION_TLS
+    bool "Enable mutual-TLS listener with NVS-provisioned credentials"
+    depends on !HEXAPOD_BRIDGE_ENABLE_INSECURE_BENCH_TCP
+    depends on SECURE_BOOT_V2_ENABLED && SECURE_FLASH_ENCRYPTION_MODE_RELEASE
+    depends on NVS_ENCRYPTION && NVS_SEC_KEY_PROTECT_USING_FLASH_ENC
+    depends on PARTITION_TABLE_SINGLE_APP_ENCRYPTED_NVS
+    default n
+    help
+        Requires Wi-Fi SSID/password and a bridge certificate/private key plus
+        server CA certificate in the encrypted bridge NVS namespace. No socket
+        opens if a credential is missing or secure boot/flash encryption are
+        not active in hardware. Motion commands require mutual TLS and a
+        Pico-acknowledged HELLO. Review irreversible eFuse operations and
+        complete electrical and emergency-stop tests before powered use.
+
+config HEXAPOD_BRIDGE_WIFI_SSID
+    string "Bench Wi-Fi SSID"
+    depends on HEXAPOD_BRIDGE_ENABLE_INSECURE_BENCH_TCP
+    default ""
+
+config HEXAPOD_BRIDGE_WIFI_PASSWORD
+    string "Bench Wi-Fi password"
+    depends on HEXAPOD_BRIDGE_ENABLE_INSECURE_BENCH_TCP
+    default ""
+
+config HEXAPOD_BRIDGE_TCP_PORT
+    int "Bridge TCP listener port"
+    depends on HEXAPOD_BRIDGE_ENABLE_INSECURE_BENCH_TCP || HEXAPOD_BRIDGE_ENABLE_PRODUCTION_TLS
+    range 1 65535
+    default 9872
+
+config HEXAPOD_BRIDGE_UART_BAUD
+    int "Servo 2040 UART baud (unqualified bench candidate)"
+    range 9600 2000000
+    default 1000000
+
+endmenu

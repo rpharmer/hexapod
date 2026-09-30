@@ -10,6 +10,7 @@ from collections import deque
 import heapq
 import math
 import random
+import statistics
 
 from imu_motion_shadow import MotionSettings, finite
 from imu_noise_shadow import NoiseSettings
@@ -20,10 +21,12 @@ from imu_source import ImuSourceIdentity, ImuSourceKind
 def eye(n): return [[float(i == j) for j in range(n)] for i in range(n)]
 def zeros(n, m): return [[0.]*m for _ in range(n)]
 def transpose(a): return list(map(list, zip(*a)))
+def _fallback_sumprod(a, b): return sum(x*y for x, y in zip(a, b))
+_dot = getattr(math, "sumprod", _fallback_sumprod)  # Python >=3.12 C path; older hosts retain semantics.
 def mm(a, b):
     bt = transpose(b)
-    return [[sum(x*y for x, y in zip(row, col)) for col in bt] for row in a]
-def mv(a, b): return [sum(x*y for x, y in zip(row, b)) for row in a]
+    return [[_dot(row, col) for col in bt] for row in a]
+def mv(a, b): return [_dot(row, b) for row in a]
 def plus(a, b): return [[x+y for x, y in zip(ar, br)] for ar, br in zip(a, b)]
 def scale(a, s): return [[x*s for x in row] for row in a]
 def skew(v):
@@ -68,6 +71,12 @@ class VelocityFusionSettings:
     gyro_bias_walk_radps: float = 0.0005  # per sqrt(second)
     velocity_innovation_gate: float = 25  # Assumed NIS screen, not safety policy.
     bootstrap_max_velocity_std_mps: float = 0.005  # 3-sigma 120 ms difference implies <~0.31 m/s².
+    restart_bootstrap_max_speed_mps: float = 0.05  # No moving-source rebootstrap after an epoch loss.
+    restart_bootstrap_max_gyro_radps: float = 0.1
+    restart_bootstrap_samples: int = 4
+    restart_bootstrap_window_ms: float = 120
+    source_quarantine_rejections: int = 3  # Repeated disagreement needs a new source epoch.
+    source_quarantine_window_ms: float = 250
     history_ms: float = 300
     velocity_colored_rho: float = 0  # Generator challenge; filter assumes white.
     velocity_outlier_mps: float = 0  # Generator challenge, 2.0 <= t < 2.2 s.
@@ -79,9 +88,17 @@ class VelocityFusionSettings:
             (self.initial_gyro_bias_std_radps,0,1), (self.accel_bias_walk_mps2,0,1),
             (self.gyro_bias_walk_radps,0,1), (self.velocity_innovation_gate,1,100),
             (self.bootstrap_max_velocity_std_mps,0,1), (self.history_ms,200,1000),
+            (self.restart_bootstrap_max_speed_mps,0,1),
+            (self.restart_bootstrap_max_gyro_radps,0,2),
+            (self.restart_bootstrap_window_ms,120,2000),
+            (self.source_quarantine_window_ms,1,10000),
             (self.velocity_colored_rho,0,.99),
             (self.velocity_outlier_mps,0,10), (self.velocity_drift_mps2,-10,10)):
             finite(value, low, high)
+        if type(self.source_quarantine_rejections) is not int or not 2 <= self.source_quarantine_rejections <= 20:
+            raise ValueError("invalid source quarantine rejection count")
+        if type(self.restart_bootstrap_samples) is not int or not 4 <= self.restart_bootstrap_samples <= 8:
+            raise ValueError("invalid restart bootstrap sample count")
 
 
 @dataclass(frozen=True)
@@ -107,8 +124,11 @@ class VelocityObservation:
         for triple, limit in ((self.velocity_world_mps,100),(self.point_body_m,1)):
             if type(triple) is not tuple or len(triple)!=3: raise ValueError("immutable SI triple required")
             for value in triple: finite(value,-limit,limit)
-        if self.frame != "analytic_inertial_world_assumed": raise ValueError("unsupported velocity frame")
-        if self.world_frame_id != "analytic-world-v1" or self.acquisition_clock != "simulation_time":
+        if (self.frame, self.world_frame_id) not in (
+                ("analytic_inertial_world_assumed", "analytic-world-v1"),
+                ("simulated_server_inertial_world", "physics-sim-server-world-v1")):
+            raise ValueError("unsupported velocity frame")
+        if self.acquisition_clock != "simulation_time":
             raise ValueError("unmapped velocity world frame or acquisition clock")
         if self.declared_std_mps is None:
             raise ValueError("velocity uncertainty must be declared explicitly")
@@ -205,8 +225,9 @@ class SimulatedVelocitySource:
 
 class VelocityErrorState:
     """12 physical + 6 held-input errors; exact constant-input integration."""
-    def __init__(self, settings, noise):
+    def __init__(self, settings, noise, restart_bootstrap=False):
         self.settings,self.noise=settings,noise
+        self.restart_bootstrap=restart_bootstrap
         self.q=(1.,0.,0.,0.); self.v=[0.]*3; self.ba=[0.]*3; self.bg=[0.]*3
         self.ea=[0.]*3; self.eg=[0.]*3
         variances=([1.]*3 + [math.radians(settings.initial_tilt_std_deg)**2]*2+[math.pi**2]
@@ -218,10 +239,11 @@ class VelocityErrorState:
         self.nis_count=0; self.nis_sum=0.; self.nis_over_chi2_95=0
         self.last_observation=None; self.gravity_bootstrapped=False; self.aiding_healthy=False
         self.last_aiding_issue=None
-        self.bootstrap_velocity=deque(maxlen=8); self.bootstrap_imu=deque(maxlen=12)
+        self.bootstrap_velocity=deque(maxlen=8); self.bootstrap_imu=deque(maxlen=24)
+        self.consecutive_rejections=0; self.last_rejection_ms=None; self.source_quarantined=False
 
     def copy(self):
-        other=VelocityErrorState(self.settings,self.noise)
+        other=VelocityErrorState(self.settings,self.noise,self.restart_bootstrap)
         other.q=self.q; other.v=self.v[:]; other.ba=self.ba[:]; other.bg=self.bg[:]; other.p=[r[:] for r in self.p]
         other.ea=self.ea[:]; other.eg=self.eg[:]
         other.accepted,other.rejected,other.last_velocity_ms,other.last_nis=self.accepted,self.rejected,self.last_velocity_ms,self.last_nis
@@ -230,7 +252,10 @@ class VelocityErrorState:
         other.aiding_healthy=self.aiding_healthy
         other.last_aiding_issue=self.last_aiding_issue
         other.bootstrap_velocity=deque(self.bootstrap_velocity,maxlen=8)
-        other.bootstrap_imu=deque(self.bootstrap_imu,maxlen=12)
+        other.bootstrap_imu=deque(self.bootstrap_imu,maxlen=24)
+        other.consecutive_rejections=self.consecutive_rejections
+        other.last_rejection_ms=self.last_rejection_ms
+        other.source_quarantined=self.source_quarantined
         return other
 
     def try_stationary_bootstrap(self, observation, accel):
@@ -241,25 +266,38 @@ class VelocityErrorState:
         """
         if self.gravity_bootstrapped or observation.quality != "nominal": return False
         self.bootstrap_velocity.append(observation)
-        window=list(self.bootstrap_velocity)[-4:]
-        if len(window)<4 or window[-1].acquisition_ms-window[0].acquisition_ms<120: return False
+        required=self.settings.restart_bootstrap_samples if self.restart_bootstrap else 4
+        window=list(self.bootstrap_velocity)[-required:]
+        required_span=self.settings.restart_bootstrap_window_ms if self.restart_bootstrap else 120
+        if len(window)<required or window[-1].acquisition_ms-window[0].acquisition_ms<required_span: return False
         if any(b.acquisition_ms-a.acquisition_ms>200 for a,b in zip(window,window[1:])): return False
         noise=max(self.noise.velocity_noise_assumed_mps,
                   *(item.declared_std_mps for item in window))
         if noise>self.settings.bootstrap_max_velocity_std_mps: return False
+        if self.restart_bootstrap and any(
+                math.hypot(*item.velocity_world_mps)>self.settings.restart_bootstrap_max_speed_mps
+                for item in window): return False
         threshold=self.noise.noise_tube_sigma*math.sqrt(6)*noise
         if any(math.hypot(*(a-b for a,b in zip(item.velocity_world_mps,window[0].velocity_world_mps)))>threshold
                for item in window[1:]): return False
         imu_window=[item for item in self.bootstrap_imu if item[0]>=window[0].acquisition_ms]
         if len(imu_window)<4: return False
+        if self.restart_bootstrap and any(
+                math.hypot(*item[2])>self.settings.restart_bootstrap_max_gyro_radps
+                for item in imu_window): return False
         accel_spread=self.noise.noise_tube_sigma*math.sqrt(6)*(
             self.noise.accel_noise_assumed_mps2+self.settings.initial_accel_bias_std_mps2)
         if any(math.hypot(*(a-b for a,b in zip(item[1],imu_window[0][1])))>accel_spread
                for item in imu_window[1:]): return False
-        norm=math.hypot(*accel)
+        # A single contact-vibration sample can point several degrees away
+        # from gravity even when the chassis is almost still. Re-alignment
+        # after a lost epoch uses the whole quiet window, not the last spike.
+        alignment_accel=(tuple(statistics.median(item[1][axis] for item in imu_window)
+                               for axis in range(3)) if self.restart_bootstrap else accel)
+        norm=math.hypot(*alignment_accel)
         if abs(norm-GRAVITY)>self.noise.noise_tube_sigma*math.sqrt(3)*(
                 self.noise.accel_noise_assumed_mps2+self.settings.initial_accel_bias_std_mps2): return False
-        up=tuple(a/norm for a in accel); self.q=gravity_alignment(up)
+        up=tuple(a/norm for a in alignment_accel); self.q=gravity_alignment(up)
         tiltvar=(self.settings.accel_model_std_mps2**2+self.noise.accel_noise_assumed_mps2**2
                  +self.settings.initial_accel_bias_std_mps2**2)/GRAVITY**2
         yawvar=math.pi**2
@@ -323,9 +361,12 @@ class VelocityErrorState:
             self.p[i][i]=avar if i<15 else gvar
 
     def update_velocity(self, observation):
+        if self.source_quarantined:
+            self.rejected+=1; self.aiding_healthy=False
+            self.last_aiding_issue="velocity_source_quarantined"
+            return False
         if observation.quality != "nominal":
-            self.rejected+=1; self.aiding_healthy=False; self.bootstrap_velocity.clear()
-            self.last_aiding_issue="velocity_quality_"+observation.quality
+            self.reject_velocity(observation,"velocity_quality_"+observation.quality)
             return False
         sigma=max(1e-6,self.noise.velocity_noise_assumed_mps,observation.declared_std_mps)
         variance=sigma*sigma+(self.noise.motion_accel_bound_mps2*self.noise.timestamp_uncertainty_ms/1000)**2
@@ -335,8 +376,7 @@ class VelocityErrorState:
         self.nis_count+=1; self.nis_sum+=self.last_nis
         self.nis_over_chi2_95+=self.last_nis>7.814728  # Chi-square(3) 95%; diagnostic, not calibration.
         if self.last_nis>self.settings.velocity_innovation_gate:
-            self.rejected+=1; self.aiding_healthy=False; self.bootstrap_velocity.clear()
-            self.last_aiding_issue="velocity_innovation_rejected"
+            self.reject_velocity(observation,"velocity_innovation_rejected")
             return False
         gain=[solve_spd(s,self.p[i][:3]) for i in range(18)]
         # Heading is a gauge in this unsurveyed synthetic external frame. A
@@ -365,9 +405,23 @@ class VelocityErrorState:
             for j in range(3): reset[3+i][3+j]=right[i][j]
         self.p=sym(mm(mm(reset,posterior),transpose(reset)))
         self.accepted+=1; self.last_velocity_ms=observation.acquisition_ms; self.aiding_healthy=True
+        self.consecutive_rejections=0; self.last_rejection_ms=None
         self.last_aiding_issue=None
         self.last_observation=observation
         self.validate(); return True
+
+    def reject_velocity(self, observation, issue):
+        # Before quiet-window alignment, the velocity prediction has not yet
+        # been anchored. Its early innovation cannot diagnose a bad source.
+        if self.gravity_bootstrapped:
+            if (self.last_rejection_ms is None or observation.acquisition_ms-self.last_rejection_ms
+                    > self.settings.source_quarantine_window_ms):
+                self.consecutive_rejections=0
+            self.consecutive_rejections+=1
+            self.last_rejection_ms=observation.acquisition_ms
+        self.rejected+=1; self.aiding_healthy=False; self.bootstrap_velocity.clear()
+        self.source_quarantined=(self.consecutive_rejections>=self.settings.source_quarantine_rejections)
+        self.last_aiding_issue="velocity_source_quarantined" if self.source_quarantined else issue
 
     def validate(self):
         if not all(math.isfinite(v) for v in (*self.q,*self.v,*self.ba,*self.bg,*self.ea,*self.eg,*(v for row in self.p for v in row))):
@@ -399,11 +453,13 @@ class DirectVelocityShadowEstimator:
         self.motion_seen={}; self.imu_key=None; self.sequence=self.resets=self.attitude_generation=0
         self.reason="waiting_for_imu_and_velocity"; self.replayed=self.too_old=0
         self.model=None; self.model_time=None; self.last_imu=None
+        self.rebootstrap_required=False
 
     def observe(self,*args): raise ValueError("direct velocity experiment accepts simulated input only")
 
     def _clear(self,reason):
-        if self.model is not None: self.resets+=1
+        if self.model is not None:
+            self.resets+=1; self.rebootstrap_required=True
         self.events.clear(); self.cache.clear(); self.checkpoint=self.latest=None
         self.model=self.model_time=self.last_imu=None; self.imu_key=None; self.reason=reason
 
@@ -414,7 +470,8 @@ class DirectVelocityShadowEstimator:
         for packet in motion:
             if not isinstance(packet,VelocityObservation) or packet.delivered_ms>now: raise ValueError("velocity has not arrived")
             if packet.point_body_m!=self.point: raise ValueError("velocity/IMU point mismatch")
-            context=(packet.identity.sensor_id,packet.identity.stream_id)
+            context=(packet.identity.sensor_id,packet.identity.stream_id,
+                     packet.frame,packet.world_frame_id,packet.acquisition_clock)
             if self.motion_context is not None and context!=self.motion_context: raise ValueError("unmapped velocity stream")
             self.motion_context=context
             key=(packet.identity,packet.sequence)
@@ -428,6 +485,7 @@ class DirectVelocityShadowEstimator:
             self.pending_velocity={k:v for k,v in self.pending_velocity.items() if now-v.acquisition_ms<self.fusion.history_ms}
             return self.snapshot(now)
         if sample.identity!=self.identity:
+            if self.identity is not None: self.rebootstrap_required=True
             self._clear("source_changed"); self.identity=sample.identity
         if math.hypot(*sample.gyro_radps)>self.settings.max_true_angular_rate_radps+self.settings.gyro_error_bound_radps:
             self._clear("gyro_rate_assumption_violated"); return self.snapshot(now)
@@ -463,7 +521,7 @@ class DirectVelocityShadowEstimator:
             value=self.events[key]
             if model is None:
                 if key[1]!=0: continue
-                model=VelocityErrorState(self.fusion,self.noise); t=key[0]; imu=value
+                model=VelocityErrorState(self.fusion,self.noise,self.rebootstrap_required); t=key[0]; imu=value
                 model.bootstrap_imu.append((value.acquisition_time_ms,value.accel_mps2,value.gyro_radps))
                 if self.model is None: self.attitude_generation+=1
             else:
@@ -486,7 +544,9 @@ class DirectVelocityShadowEstimator:
         result=dict(type="imu_shadow",schema_version=1,shadow_sequence=self.sequence,shadow_only=True,
             qualified_for_control=False,estimate_available=False,reason=self.reason,published_monotonic_ms=now,
             reset_count=self.resets,attitude_generation=self.attitude_generation,
-            estimator_variant="direct_point_velocity_eskf_v2",estimate_frame="analytic_inertial_world_assumed",
+            estimator_variant="direct_point_velocity_eskf_v2",
+            estimate_frame=self.motion_context[2] if self.motion_context else "unknown_until_velocity",
+            velocity_world_frame_id=self.motion_context[3] if self.motion_context else None,
             mounting_verified=False,absolute_heading_observable=False,uncertainty_qualified=False,
             tilt_valid=False,velocity_aiding_valid=False,heading_valid=False,
             heading_reason="unsurveyed_world_frame_and_unresolved_yaw_bias",
@@ -494,6 +554,7 @@ class DirectVelocityShadowEstimator:
             motion_assumptions=asdict(self.settings),fusion_assumptions=asdict(self.fusion),
             source_stream_id=self.identity.stream_id if self.identity else None,
             source_epoch=self.identity.epoch if self.identity else 0,prediction_applied=False,
+            velocity_source_quarantined=False,velocity_rejection_streak=0,
             current_tilt_error_bound_rad=None,integration_clock="simulation_acquisition_time",
             replayed_events=self.replayed,too_old_velocity_events=self.too_old,buffered_events=len(self.events))
         if self.model is None or self.guard.sample is None: return result
@@ -505,6 +566,8 @@ class DirectVelocityShadowEstimator:
             velocity_nis_over_chi2_95=self.model.nis_over_chi2_95,
             velocity_acquisition_ms=self.model.last_velocity_ms,model_acquisition_ms=self.model_time)
         result["last_aiding_issue"]=self.model.last_aiding_issue
+        result["velocity_source_quarantined"]=self.model.source_quarantined
+        result["velocity_rejection_streak"]=self.model.consecutive_rejections
         result["velocity_aiding_valid"]=(self.model.aiding_healthy and self.model.last_velocity_ms is not None
             and now-self.model.last_velocity_ms<sample.stale_after_ms)
         if not sample.recent(now): result["reason"]="stale_imu"; return result

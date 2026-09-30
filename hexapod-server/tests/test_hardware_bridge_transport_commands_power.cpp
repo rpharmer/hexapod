@@ -92,6 +92,11 @@ bool run_command_tests() {
     if (!test_servo_enable_roundtrip_success_and_failures()) {
         return false;
     }
+    if (!test_opt_in_arming_requires_fresh_read_and_target() ||
+        !test_opt_in_arming_requires_operator_after_reconnect() ||
+        !test_opt_in_arming_nack_does_not_retry()) {
+        return false;
+    }
     if (!test_send_diagnostic_success_and_nack()) {
         return false;
     }

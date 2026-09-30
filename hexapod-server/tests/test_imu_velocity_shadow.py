@@ -17,7 +17,7 @@ from imu_source import ImuSourceIdentity, ImuSourceKind, ImuSourceSample
 from imu_timing_campaign import PROFILES, Settings, SimulatedTimingSource, run_case
 from imu_velocity_shadow import (DirectVelocityShadowEstimator, PointVelocityProgram,
     SimulatedVelocitySource, VelocityErrorState, VelocityFusionSettings,
-    VelocityObservation, jacobian, solve_spd, transpose)
+    VelocityObservation, _fallback_sumprod, jacobian, mm, mv, solve_spd, transpose)
 
 
 def tangent(q):
@@ -27,6 +27,18 @@ def tangent(q):
 
 
 class DirectVelocityTests(unittest.TestCase):
+    def test_small_matrix_products_match_portable_dot_path(self):
+        left=[[math.sin(i*17+j) for j in range(18)] for i in range(18)]
+        right=[[math.cos(i+j*13) for j in range(18)] for i in range(18)]
+        product=mm(left,right)
+        for i in range(18):
+            for j in range(18):
+                expected=_fallback_sumprod(left[i],tuple(row[j] for row in right))
+                self.assertAlmostEqual(product[i][j],expected,delta=1e-12)
+        vector=tuple(math.sin(i) for i in range(18))
+        for actual,row in zip(mv(left,vector),left):
+            self.assertAlmostEqual(actual,_fallback_sumprod(row,vector),delta=1e-12)
+
     def test_trajectory_is_independent_of_imu_and_truth_reference(self):
         point=(.05,.01,0.)
         program=PointVelocityProgram("rotating_translation",point)
@@ -133,6 +145,55 @@ class DirectVelocityTests(unittest.TestCase):
         with self.assertRaises(ValueError): VelocityObservation(simulated,1,0,0,(0.,0.,0.),
             declared_std_mps=.002,acquisition_clock="server_poll")
         with self.assertRaises(ValueError): VelocityFusionSettings(velocity_colored_rho=1)
+
+    def test_repeated_post_bootstrap_disagreement_quarantines_source_epoch(self):
+        identity=ImuSourceIdentity(ImuSourceKind.PHYSICS_SIMULATION,"test","0"*31+"1",1)
+        state=VelocityErrorState(VelocityFusionSettings(),NoiseSettings())
+        state.gravity_bootstrapped=True
+        for axis in range(3): state.p[axis][axis]=1e-4
+        for i,t in enumerate((200.,240.,280.),1):
+            packet=VelocityObservation(identity,i,t,t,(2.,0.,0.),declared_std_mps=.002)
+            self.assertFalse(state.update_velocity(packet))
+        self.assertTrue(state.source_quarantined)
+        self.assertEqual(state.consecutive_rejections,3)
+        self.assertEqual(state.copy().last_aiding_issue,"velocity_source_quarantined")
+        good=VelocityObservation(identity,4,320.,320.,(0.,0.,0.),declared_std_mps=.002)
+        self.assertFalse(state.update_velocity(good))
+        self.assertFalse(state.aiding_healthy)
+        self.assertEqual(state.last_aiding_issue,"velocity_source_quarantined")
+        # A fresh epoch gets a fresh filter; a single bad packet cannot latch.
+        replacement=VelocityErrorState(VelocityFusionSettings(),NoiseSettings(),restart_bootstrap=True)
+        self.assertFalse(replacement.source_quarantined)
+        replacement.gravity_bootstrapped=True
+        for axis in range(3): replacement.p[axis][axis]=1e-4
+        new_identity=ImuSourceIdentity(ImuSourceKind.PHYSICS_SIMULATION,"test","0"*31+"1",2)
+        new_packet=VelocityObservation(new_identity,1,400.,400.,(2.,0.,0.),declared_std_mps=.002)
+        self.assertFalse(replacement.update_velocity(new_packet))
+        self.assertFalse(replacement.source_quarantined)
+
+    def test_restart_alignment_waits_for_low_gyro_and_speed(self):
+        identity=ImuSourceIdentity(ImuSourceKind.PHYSICS_SIMULATION,"test","0"*31+"1",2)
+        state=VelocityErrorState(VelocityFusionSettings(),NoiseSettings(),restart_bootstrap=True)
+        gravity=(0.,0.,9.80665)
+        for i,t in enumerate((0.,40.,80.,120.),1):
+            state.bootstrap_imu.append((t,gravity,(0.,0.,.2)))
+            packet=VelocityObservation(identity,i,t,t,(0.,0.,0.),declared_std_mps=.002)
+            self.assertFalse(state.try_stationary_bootstrap(packet,gravity))
+        for i,t in enumerate((200.,240.,280.,320.),5):
+            state.bootstrap_imu.append((t,gravity,(0.,0.,0.)))
+            packet=VelocityObservation(identity,i,t,t,(0.,0.,.08),declared_std_mps=.002)
+            self.assertFalse(state.try_stationary_bootstrap(packet,gravity))
+        for i,t in enumerate((400.,440.,480.,520.),9):
+            # A single 0.8 m/s² contact spike would create ~4.7° false tilt
+            # if restart alignment used the last IMU frame instead of median.
+            accel=(.8,0.,9.80665) if t==520. else gravity
+            state.bootstrap_imu.append((t,accel,(0.,0.,0.)))
+            packet=VelocityObservation(identity,i,t,t,(0.,0.,0.),declared_std_mps=.002)
+            result=state.try_stationary_bootstrap(packet,accel)
+        self.assertTrue(result)
+        self.assertTrue(state.gravity_bootstrapped)
+        q=state.q
+        self.assertLess(2*math.degrees(math.acos(min(1.,max(-1.,q[0])))),1.)
 
     def test_original_gates_and_capacity_are_reported_not_hidden(self):
         for case in ("stand","static_tilt","tilt_rotation","yaw_turn","acceleration_stop",

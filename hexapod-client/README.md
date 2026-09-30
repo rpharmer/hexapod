@@ -2,6 +2,14 @@
 
 Firmware for the **Pimoroni Servo 2040**. It drives 18 servos, reads analog/sensor channels, controls a relay pin, and exchanges framed packets with `hexapod-server` over USB serial.
 
+Dual USB/UART framing and single-owner arbitration are implemented in a
+**bench-only opt-in build**, not yet a working Wi-Fi bridge. The server now has
+an opt-in arm-after-first-target sequence, but physical loss-of-link behavior
+and the UART cable have not been qualified. See
+[the hardware-link architecture](../docs/HARDWARE_LINK_ARCHITECTURE.md)
+and [delivery campaign](../docs/HARDWARE_WIFI_BRIDGE_CAMPAIGN.md) before
+wiring or changing the boot/ownership behavior.
+
 ## Responsibilities
 
 - Initialize Servo 2040 peripherals and an 18-channel servo cluster.
@@ -18,7 +26,8 @@ Firmware for the **Pimoroni Servo 2040**. It drives 18 servos, reads analog/sens
 - `sensing_commands.cpp` — sensors, current, voltage, full-state handlers.
 - `power_commands.cpp` — relay and servo-enable handlers.
 - `firmware_context.cpp/.hpp` — shared firmware runtime state.
-- `serialCommsClient.cpp/.hpp` — USB serial transport.
+- `serialCommsClient.cpp/.hpp` — USB CDC transport and opt-in Qw/ST UART1 transport.
+- `client_link.hpp` — independent USB/UART framing and ownership state.
 - `../hexapod-common/`* — framed protocol implementation and command IDs.
 
 ## Runtime lifecycle
@@ -91,6 +100,19 @@ Typical artifacts under `build/`:
 - `hexapod-client.uf2`
 - `hexapod-client.hex`
 
+For a **servo-power-off bench build only**, from `hexapod-client/`:
+
+```bash
+cmake -S . -B build-aux-uart -DHEXAPOD_CLIENT_ENABLE_AUX_UART=ON
+cmake --build build-aux-uart --target hexapod-client
+```
+
+This enables Servo 2040 GPIO20/21 as UART1 on the Qw/ST connector (I2C is no
+longer available there), starts without waiting for USB, and leaves every
+servo disabled until an explicit owner command enables it. The 1 Mbaud value
+is only a bench candidate. Do not flash this build onto a powered walking
+robot or assume the cable/power arrangement is qualified.
+
 ## Host tests (native)
 
 Run host-mode command/router tests without Pico SDK or toolchain:
@@ -134,7 +156,19 @@ cmake --build build --target hexapod-client
 cmake --build build --target program-pico
 ```
 
-This uses the generated script `build/program-pico.sh`.
+This uses the generated script `build/program-pico.sh`. Its Pi GPIO adapter
+configuration is the project-owned
+[`openocd/linuxgpiod-new.cfg`](openocd/linuxgpiod-new.cfg); the OpenOCD
+executable and standard RP2040 target script must still be installed separately.
+
+The Pi's OpenOCD source checkout was copied to this development host at
+`~/pico/openocd/` on 2026-09-30. It is a **separate Git repository**, not a
+submodule of `hexapod`: Raspberry Pi's `rp2040` OpenOCD at `8e3c38f`, plus
+local commit `e78601f` preserving the original Pi 5 GPIO file. That commit
+has not been pushed to an OpenOCD fork; the equivalent configuration above is
+tracked and published with `hexapod` instead. Copied ARM build products and
+JimTcl generated files must be rebuilt for another host. No flashing was
+performed during this copy or the IMU-only Pi bench.
 
 ## Protocol highlights
 
@@ -170,4 +204,3 @@ Payload shape expectations:
 - Root overview: `../README.md`
 - Shared protocol constants: `../hexapod-common/include/hexapod-common.hpp`
 - Wire protocol details: `../docs/FIRMWARE.md`
-

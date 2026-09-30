@@ -130,6 +130,11 @@ const char* solverStatusName(const physics_sim::SolverStatus status) {
     return "unknown";
 }
 
+bool imuDynamicTraceEnabled() {
+    const char* value = std::getenv("HEXAPOD_IMU_DYNAMIC_TRACE");
+    return value != nullptr && value[0] == '1' && value[1] == '\0';
+}
+
 void appendSpeedLimitFrameHistogram(
     std::ostream& out,
     const std::array<int, kSpeedLimitFrameCount>& histogram) {
@@ -191,7 +196,11 @@ public:
                               int bus_loop_period_us,
                               PhysicsSimSolverSettings solver_settings)
         : inner_(std::move(host), port, bus_loop_period_us, solver_settings, nullptr),
-          velocity_lead_(bus_loop_period_us * 1e-6), stored_motion_(bus_loop_period_us * 1e-6) {}
+          velocity_lead_(bus_loop_period_us * 1e-6), stored_motion_(bus_loop_period_us * 1e-6),
+          trace_step_ms_(bus_loop_period_us * 1e-3),
+          imu_motion_trace_(imuDynamicTraceEnabled()) {}
+
+    void setImuTracePhase(const std::string& phase) { imu_trace_phase_ = phase; }
 
     bool init() override {
         return inner_.init();
@@ -207,6 +216,33 @@ public:
         }
         if (ok) {
             last_state_ = out;
+            if (imu_motion_trace_) {
+                ++imu_trace_index_;
+                const auto& pose = out.body_twist_state.twist_pos_rad;
+                const auto& position = out.body_twist_state.body_trans_m;
+                const auto& velocity = out.body_twist_state.body_trans_mps;
+                const auto& gyro = out.imu.gyro_radps;
+                const auto& accel = out.imu.accel_mps2;
+                std::ostringstream line;
+                line << std::setprecision(12)
+                     << "@imu_dynamic {\"phase\":\"" << imu_trace_phase_
+                     << "\",\"acquisition_ms\":" << imu_trace_index_ * trace_step_ms_
+                     << ",\"sequence\":" << out.sample_id
+                     << ",\"position_server_world_m\":["
+                     << position.x << ',' << position.y << ',' << position.z << ']'
+                     << ",\"rpy_server_rad\":[" << pose.x << ',' << pose.y << ',' << pose.z
+                     << "],\"linear_velocity_server_body_mps\":["
+                     << velocity.x << ',' << velocity.y << ',' << velocity.z
+                     << "],\"gyro_server_body_radps\":["
+                     << gyro.x << ',' << gyro.y << ',' << gyro.z
+                     << "],\"accel_server_body_mps2\":["
+                     << accel.x << ',' << accel.y << ',' << accel.z
+                     << "],\"imu_valid\":" << (out.imu.valid ? "true" : "false")
+                     << ",\"solver_status\":\""
+                     << (last_solver_telemetry_ ? solverStatusName(last_solver_telemetry_->status)
+                                                : "UnsupportedIsland") << "\"}";
+                std::cout << line.str() << '\n';
+            }
         }
         return ok;
     }
@@ -266,6 +302,10 @@ private:
     std::optional<PhysicsSimSolverTelemetry> first_failed_solver_telemetry_{};
     JointTargets pending_targets_{};
     JointTargets applied_targets_{};
+    double trace_step_ms_{0.0};
+    std::uint64_t imu_trace_index_{0};
+    bool imu_motion_trace_{false};
+    std::string imu_trace_phase_{"initial"};
 };
 
 void runControlLoopStep(RobotRuntime& runtime,
@@ -1848,6 +1888,8 @@ MotionRunResult runMotionSequence(RobotRuntime& runtime,
         return command_time;
     };
 
+    bridge.setImuTracePhase(std::string(case_label) + ":stand");
+
     for (int i = 0; i < kStandWarmupSteps; ++i) {
         runControlLoopStep(runtime, stand_motion, advance_command_time());
     }
@@ -1965,6 +2007,7 @@ MotionRunResult runMotionSequence(RobotRuntime& runtime,
         std::cerr << "{\"kind\":\"walk_capacity_window\",\"case\":\""
                   << case_label << "\",\"phase\":\"begin\"}\n";
     }
+    bridge.setImuTracePhase(std::string(case_label) + ":motion");
     for (int i = 0; i < walk_steps; ++i) {
         runControlLoopStep(runtime, motion, advance_command_time());
 
@@ -3782,6 +3825,23 @@ int main(int argc, char** argv) {
     // and walk-entry seeding misses yaw-dominant Φ=0. Same construction as
     // scenario/replay turn_in_place.
     turn_in_place_motion.cmd_yaw_radps = AngularRateRadPerSec{0.45};
+
+    if (imuDynamicTraceEnabled()) {
+        try {
+            (void)runMotionSequence(runtime, *bridge_ptr, "forward_walk", stand_motion,
+                                    walk_forward_motion, kBusLoopPeriodUs);
+            (void)runMotionSequence(runtime, *bridge_ptr, "turn_in_place", stand_motion,
+                                    turn_in_place_motion, kBusLoopPeriodUs, true);
+        } catch (const std::exception& ex) {
+            std::cerr << "IMU motion trace failed: " << ex.what() << '\n';
+            ::kill(pid, SIGTERM);
+            ::waitpid(pid, nullptr, 0);
+            return EXIT_FAILURE;
+        }
+        ::kill(pid, SIGTERM);
+        ::waitpid(pid, nullptr, 0);
+        return EXIT_SUCCESS;
+    }
 
     const char* case_filter = std::getenv("HEXAPOD_WALK_TEST_CASE");
     const std::string case_filter_str =

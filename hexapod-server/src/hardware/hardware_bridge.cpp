@@ -1,5 +1,6 @@
 #include "hardware_bridge.hpp"
 
+#include <cmath>
 #include <utility>
 
 #include "bridge_command_api.hpp"
@@ -93,25 +94,53 @@ std::shared_ptr<logging::AsyncLogger> resolveLogger(
     return logging::GetDefaultLogger();
 }
 
+bool finite_joint_positions(const RobotState& state) {
+    for (const auto& leg : state.leg_states) {
+        for (const auto& joint : leg.joint_state) {
+            if (!std::isfinite(joint.pos_rad.value)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+bool finite_joint_targets(const JointTargets& targets) {
+    for (const auto& leg : targets.leg_states) {
+        for (const auto& joint : leg.joint_state) {
+            if (!std::isfinite(joint.pos_rad.value)) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 }  // namespace
 
 SimpleHardwareBridge::SimpleHardwareBridge(std::string device,
                                            int baud_rate,
                                            int timeout_ms,
                                            std::vector<float> calibrations,
-                                           std::shared_ptr<logging::AsyncLogger> logger)
+                                           std::shared_ptr<logging::AsyncLogger> logger,
+                                           bool arm_after_first_target)
     : device_(std::move(device)),
       baud_rate_(baud_rate),
       timeout_ms_(timeout_ms),
       calibrations_(std::move(calibrations)),
+      arm_after_first_target_(arm_after_first_target),
+      initial_arm_pending_(arm_after_first_target),
       logger_(std::move(logger)) {}
 
 SimpleHardwareBridge::SimpleHardwareBridge(std::unique_ptr<IPacketEndpoint> endpoint,
                                            int timeout_ms,
                                            std::vector<float> calibrations,
-                                           std::shared_ptr<logging::AsyncLogger> logger)
+                                           std::shared_ptr<logging::AsyncLogger> logger,
+                                           bool arm_after_first_target)
     : timeout_ms_(timeout_ms),
       calibrations_(std::move(calibrations)),
+      arm_after_first_target_(arm_after_first_target),
+      initial_arm_pending_(arm_after_first_target),
       packet_endpoint_(std::move(endpoint)),
       logger_(std::move(logger)) {}
 
@@ -197,6 +226,20 @@ BridgeError SimpleHardwareBridge::withCommandApi(
         set_last_result(metadata_builder.build(BridgeError::NotReady,
                                               BridgeFailurePhase::Readiness,
                                               BridgeFailureDomain::CommandProtocol,
+                                              false,
+                                              as_u8(command_code),
+                                              link_manager_->negotiated_capabilities()));
+        return BridgeError::NotReady;
+    }
+    if (arm_after_first_target_ && command_code == CommandCode::SET_JOINT_TARGETS &&
+        (rearm_required_ || !authorized_generation_ ||
+         *authorized_generation_ != link_manager_->link_generation())) {
+        rearm_required_ = true;
+        initial_arm_pending_ = false;
+        read_generation_.reset();
+        set_last_result(metadata_builder.build(BridgeError::NotReady,
+                                              BridgeFailurePhase::Readiness,
+                                              BridgeFailureDomain::TransportLink,
                                               false,
                                               as_u8(command_code),
                                               link_manager_->negotiated_capabilities()));
@@ -299,6 +342,11 @@ bool SimpleHardwareBridge::init() {
     }
 
     initialized_ = true;
+    authorized_generation_ = link_manager_->link_generation();
+    read_generation_.reset();
+    armed_generation_.reset();
+    rearm_required_ = false;
+    initial_arm_pending_ = arm_after_first_target_;
     set_last_result(BridgeCommandResultMetadata{});
     return true;
 }
@@ -327,9 +375,26 @@ bool SimpleHardwareBridge::read(RobotState& out) {
     if (!complete_command("read", command_error, "command execution failed")) {
         return false;
     }
+    if (arm_after_first_target_ &&
+        (rearm_required_ || !authorized_generation_ ||
+         *authorized_generation_ != link_manager_->link_generation())) {
+        rearm_required_ = true;
+        initial_arm_pending_ = false;
+        read_generation_.reset();
+        return complete_command("read", BridgeError::NotReady,
+                                "link changed; explicit servo re-arm required");
+    }
+    if (arm_after_first_target_ && !finite_joint_positions(out)) {
+        read_generation_.reset();
+        return complete_command("read", BridgeError::ProtocolFailure,
+                                "non-finite joint state cannot authorize arming");
+    }
 
     feedback_estimator_->on_hardware_read(out);
     feedback_estimator_->synthesize(out);
+    if (arm_after_first_target_) {
+        read_generation_ = link_manager_->link_generation();
+    }
     return true;
 }
 
@@ -337,6 +402,10 @@ bool SimpleHardwareBridge::write(const JointTargets& in) {
     const BridgeError ready_error = requireReady("write", true);
     if (!complete_command("write", ready_error, "bridge not ready")) {
         return false;
+    }
+    if (arm_after_first_target_ && !finite_joint_targets(in)) {
+        return complete_command("write", BridgeError::ProtocolFailure,
+                                "non-finite joint target cannot be sent while arming");
     }
 
     HardwareStateCodec* codec = link_manager_->codec();
@@ -354,8 +423,40 @@ bool SimpleHardwareBridge::write(const JointTargets& in) {
     if (!complete_command("write", command_error, "command execution failed")) {
         return false;
     }
+    if (arm_after_first_target_ && initial_arm_pending_) {
+        const uint64_t generation = link_manager_->link_generation();
+        if (read_generation_ && *read_generation_ == generation &&
+            authorized_generation_ && *authorized_generation_ == generation) {
+            // No ensure_link between the target ACK and enable: a fresh HELLO would
+            // invalidate the operator's arm request and must not silently re-arm.
+            protocol::ServoEnabled enabled{};
+            enabled.fill(1);
+            const BridgeError arm_error = command_api_->request_ack_with_error(
+                CommandCode::SET_SERVOS_ENABLED, protocol::encode_servo_enabled(enabled));
+            if (arm_error != BridgeError::None) {
+                initial_arm_pending_ = false;
+                rearm_required_ = true;
+                return complete_command("arm_servos", arm_error,
+                                        "servo-enable failed; explicit re-arm required");
+            }
+            initial_arm_pending_ = false;
+            armed_generation_ = generation;
+        }
+    }
 
     feedback_estimator_->on_write(in);
+    return true;
+}
+
+bool SimpleHardwareBridge::request_servo_rearm() {
+    if (!arm_after_first_target_ || !initialized_ || !link_manager_) {
+        return false;
+    }
+    authorized_generation_ = link_manager_->link_generation();
+    read_generation_.reset();
+    armed_generation_.reset();
+    rearm_required_ = false;
+    initial_arm_pending_ = true;
     return true;
 }
 

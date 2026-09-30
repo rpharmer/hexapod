@@ -1,0 +1,6 @@
+/build/
+/build-host/
+/sdkconfig
+/sdkconfig.old
+/provisioned/
+/credentials/

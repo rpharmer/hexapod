@@ -1,6 +1,9 @@
 #include "hardware_bridge_transport_test_helpers.hpp"
 
 #include <array>
+#include <chrono>
+#include <limits>
+#include <thread>
 
 namespace hardware_bridge_transport_test {
 
@@ -207,6 +210,143 @@ bool test_servo_enable_roundtrip_success_and_failures() {
     }
     return expect(get_malformed_endpoint->sent_packets().back().cmd == GET_SERVOS_ENABLED,
                   "get_servos_enabled malformed case should send correct opcode");
+}
+
+bool test_opt_in_arming_requires_fresh_read_and_target() {
+    auto endpoint = std::make_unique<FakePacketEndpoint>([](const DecodedPacket& request) {
+        if (request.cmd == HELLO || request.cmd == HEARTBEAT) {
+            return ok_hello_ack(request);
+        }
+        if (request.cmd == GET_FULL_HARDWARE_STATE) {
+            return std::vector<DecodedPacket>{{request.seq, ACK,
+                protocol::encode_full_hardware_state(protocol::FullHardwareState{})}};
+        }
+        if (request.cmd == SET_JOINT_TARGETS || request.cmd == SET_SERVOS_ENABLED) {
+            return std::vector<DecodedPacket>{{request.seq, ACK, {}}};
+        }
+        return std::vector<DecodedPacket>{};
+    });
+    auto* sent = endpoint.get();
+    SimpleHardwareBridge bridge(std::move(endpoint), 100, {}, nullptr, true);
+    if (!expect(bridge.init(), "opt-in bridge should initialize") ||
+        !expect(sent->sent_packets().size() == 2, "init must not enable servos")) {
+        return false;
+    }
+    JointTargets targets{};
+    JointTargets invalid_targets{};
+    invalid_targets.leg_states[0].joint_state[0].pos_rad =
+        AngleRad{std::numeric_limits<double>::quiet_NaN()};
+    if (!expect(!bridge.write(invalid_targets), "non-finite target must be rejected before send") ||
+        !expect(sent->sent_packets().size() == 2, "invalid target must not reach the client")) {
+        return false;
+    }
+    if (!expect(bridge.write(targets), "unarmed target write should succeed") ||
+        !expect(sent->sent_packets().back().cmd == SET_JOINT_TARGETS,
+                "write before read must not enable servos")) {
+        return false;
+    }
+    RobotState state{};
+    if (!expect(bridge.read(state), "fresh state read should succeed") ||
+        !expect(bridge.write(targets), "first target after fresh read should arm")) {
+        return false;
+    }
+    const auto& packets = sent->sent_packets();
+    if (!expect(packets.back().cmd == SET_SERVOS_ENABLED,
+                "enable must follow acknowledged joint targets") ||
+        !expect(packets.back().payload.size() == kNumJoints,
+                "enable payload must cover every joint")) {
+        return false;
+    }
+    for (auto byte : packets.back().payload) {
+        if (!expect(byte == 1, "opt-in arm should enable every servo")) {
+            return false;
+        }
+    }
+    const auto before = packets.size();
+    return expect(bridge.write(targets), "subsequent target write should succeed") &&
+           expect(sent->sent_packets().size() == before + 1,
+                  "subsequent target write must not re-arm");
+}
+
+bool test_opt_in_arming_requires_operator_after_reconnect() {
+    auto endpoint = std::make_unique<FakePacketEndpoint>([](const DecodedPacket& request) {
+        if (request.cmd == HELLO || request.cmd == HEARTBEAT) {
+            return ok_hello_ack(request);
+        }
+        if (request.cmd == GET_FULL_HARDWARE_STATE) {
+            return std::vector<DecodedPacket>{{request.seq, ACK,
+                protocol::encode_full_hardware_state(protocol::FullHardwareState{})}};
+        }
+        if (request.cmd == SET_JOINT_TARGETS || request.cmd == SET_SERVOS_ENABLED) {
+            return std::vector<DecodedPacket>{{request.seq, ACK, {}}};
+        }
+        return std::vector<DecodedPacket>{};
+    });
+    auto* sent = endpoint.get();
+    SimpleHardwareBridge bridge(std::move(endpoint), 100, {}, nullptr, true);
+    RobotState state{};
+    JointTargets targets{};
+    if (!expect(bridge.init(), "reconnect bridge should initialize") ||
+        !expect(bridge.read(state), "initial state read should succeed") ||
+        !expect(bridge.write(targets), "initial arm should succeed")) {
+        return false;
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(550));
+    if (!expect(!bridge.write(targets), "reconnect must reject an old target") ||
+        !expect(bridge.last_error() == BridgeError::NotReady,
+                "reconnect requires an explicit re-arm") ||
+        !expect(sent->sent_packets().back().cmd == HELLO,
+                "no target or enable may follow reconnect HELLO")) {
+        return false;
+    }
+    if (!expect(!bridge.read(state), "read remains invalid until re-arm request") ||
+        !expect(bridge.request_servo_rearm(), "operator may request re-arm")) {
+        return false;
+    }
+    const auto before = sent->sent_packets().size();
+    if (!expect(bridge.write(targets), "target before fresh read is permitted while disabled") ||
+        !expect(sent->sent_packets().size() == before + 1,
+                "target before fresh read must not arm") ||
+        !expect(bridge.read(state), "fresh post-reconnect state read should succeed") ||
+        !expect(bridge.write(targets), "post-reconnect target should arm")) {
+        return false;
+    }
+    return expect(sent->sent_packets().back().cmd == SET_SERVOS_ENABLED,
+                  "only explicit re-arm may enable after reconnect");
+}
+
+bool test_opt_in_arming_nack_does_not_retry() {
+    auto endpoint = std::make_unique<FakePacketEndpoint>([](const DecodedPacket& request) {
+        if (request.cmd == HELLO || request.cmd == HEARTBEAT) {
+            return ok_hello_ack(request);
+        }
+        if (request.cmd == GET_FULL_HARDWARE_STATE) {
+            return std::vector<DecodedPacket>{{request.seq, ACK,
+                protocol::encode_full_hardware_state(protocol::FullHardwareState{})}};
+        }
+        if (request.cmd == SET_JOINT_TARGETS) {
+            return std::vector<DecodedPacket>{{request.seq, ACK, {}}};
+        }
+        if (request.cmd == SET_SERVOS_ENABLED) {
+            return std::vector<DecodedPacket>{{request.seq, NACK, {BUSY_NOT_READY}}};
+        }
+        return std::vector<DecodedPacket>{};
+    });
+    auto* sent = endpoint.get();
+    SimpleHardwareBridge bridge(std::move(endpoint), 100, {}, nullptr, true);
+    RobotState state{};
+    JointTargets targets{};
+    if (!expect(bridge.init(), "NACK bridge should initialize") ||
+        !expect(bridge.read(state), "NACK bridge should read") ||
+        !expect(!bridge.write(targets), "servo-enable NACK should fail the write")) {
+        return false;
+    }
+    const auto before = sent->sent_packets().size();
+    return expect(bridge.last_error() == BridgeError::NotReady,
+                  "servo-enable BUSY NACK should retain not-ready error") &&
+           expect(!bridge.write(targets), "subsequent target requires explicit re-arm") &&
+           expect(sent->sent_packets().size() == before,
+                  "failed enable must not be retried automatically");
 }
 
 }  // namespace hardware_bridge_transport_test

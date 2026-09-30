@@ -44,6 +44,7 @@ public:
     bool has_capability(uint8_t capability) const;
     bool is_initialized() const;
     uint8_t negotiated_capabilities() const;
+    uint64_t link_generation() const;
 
     HardwareStateCodec* codec() const;
     CommandClient* command_client() const;
@@ -55,6 +56,7 @@ private:
     DurationUs link_timeout_{};
     DurationUs heartbeat_idle_interval_{};
     bool initialized_{false};
+    uint64_t link_generation_{0};
 
     std::unique_ptr<SerialCommsServer> serial_comms_{};
     std::unique_ptr<IPacketEndpoint> packet_endpoint_{};

@@ -1,12 +1,41 @@
 # Physical IMU acquisition and qualification
 
-Started: 2026-09-26. Updated: 2026-09-29. Status: **USB bench acquisition works;
+Started: 2026-09-26. Updated: 2026-09-30. Status: **USB bench acquisition works;
 continuous read-only Linux/Pi reader and authenticated observe-only display
 implemented and host-tested, not
 Pi/USB-qualified. Deliberate magnetometer calibration acknowledged. Post-calibration heading
 agreement improved but remains unqualified. Optional isolated gyro/gravity
 shadow estimate is host-tested. Not connected to the **control estimator**,
 navigation or actuator path**.
+
+## First Pi 5 IMU-only bench — 2026-09-30
+
+The user lifted the Pi-test deferral **for the USB IMU only**. Robot power,
+servos, flashing and physical motion remain deferred. On `raspberrypi`
+(`aarch64`, Pi OS kernel `6.12.20+rpt-rpi-2712`), the IMU appeared as the
+CH340 USB serial adapter at `/dev/ttyUSB0`, with by-id link
+`usb-1a86_USB_Serial-if00-port0`. The Servo 2040 remained the separate
+`ttyACM0` device. The CH340 advertises no unique serial number; a second
+similar adapter could make that by-id name ambiguous, so this is not final
+device-identity qualification. Its observed by-path link was
+`platform-xhci-hcd.0-usb-0:1:1.0-port0`.
+
+The current read-only reader and decoder were copied to a temporary Pi bench
+directory and run for 12 s against the explicit IMU by-id path. Final status
+reported 24,518 bytes, 1,196 checksum-valid frames, all four channels fresh,
+zero dropped or epoch-discarded records, and no output error. The last
+disconnected status was the expected `reader_stopped` at the finite-duration
+end. A subsequent 60 s run reported 122,672 bytes, 5,984 checksum-valid
+frames, fresh channels immediately before stopping, and again zero dropped or
+epoch-discarded records and no output error. No sensor commands, calibration,
+rate/mode changes, network forwarding, actuator commands or robot tests were
+run.
+
+This establishes initial Pi enumeration, permissions and live read-only
+acquisition. It does **not** close sustained acquisition, USB unplug/reconnect,
+modem-line transients, adapter uniqueness, clock/latency, mounting or control
+qualification. Observe-only provenance and `qualified_for_control=false`
+remain unchanged.
 
 Intended path: IMU USB → Pi 5 independent sensor acquisition → authenticated
 sensor ingress on the off-robot server. Keep the actuator bridge separate.
@@ -185,6 +214,231 @@ frame/point/timestamp/uncertainty contract, and capture it independently of
 reference pose. Add separate scoring truth *only in evaluation*. Until then,
 no source-adapter choice, yaw promotion, physical qualification or native
 real-time migration is justified.
+
+### Temporary physics-sim velocity feed — 2026-09-29
+
+Status: **test-only software integration; not a physical velocity source**.
+The existing rigid Pinocchio simulator, server control path, wire protocol and
+physical IMU observer are unchanged. Pi testing remains deferred.
+
+- `physics_sim_imu_state_capture` starts an isolated `hexapod-physics-sim
+  --serve` instance in proximal mode at 240 Hz for two simulated seconds. It
+  captures only accepted completed-step chassis orientation, twist and
+  interval-averaged IMU kinematics. No snapshot-only or held step is made into
+  a sensor acquisition. It holds the relaxed joint targets: this is a
+  settling/stand integration trace, **not a walking or heading trial**.
+- `imu_physics_velocity_shadow.py` forms a simulated velocity observation at
+  the declared IMU body point from `v_chassis + omega x R r`. The sim Y-up to
+  server Z-up reflected basis is explicit, including the different axial
+  angular-rate sign. IMU and velocity then have separate source identities,
+  acquisition cadences (50/25 Hz), delay (5/20 ms), seeded noise, and optional
+  velocity jitter/dropout. The estimator receives only delivered observations;
+  the raw simulator frame is available only to the test's truth scorer.
+- The velocity frame is labelled `physics-sim-server-world-v1`, not the earlier
+  analytic world frame. Changing a source's frame mid-stream is rejected.
+  All output remains shadow-only, heading-invalid and unqualified for control.
+  A 280 ms velocity dropout withholds tilt after aiding expires and recovers
+  when valid samples return. An invalid physics step clears pending packets and
+  the latest IMU immediately, then advances the synthetic source epoch so
+  recovery needs a fresh quiet-window bootstrap.
+- Live CTest result (proximal 24, current checkout): 480/480 accepted states,
+  48 delivered velocity packets, tilt valid on 325/480 polls, peak conditional
+  tilt error **0.271°**, heading valid 0, control-qualified 0. Chassis motion
+  here is essentially a brief vertical settling transient (peak speed about
+  0.245 m/s), not horizontal gait excitation. The 10° test bound is an
+  integration sanity screen, not an uncertainty calibration or navigation gate.
+
+From repo root, with the simulator already built:
+
+```sh
+source scripts/lib/pinocchio_env.sh
+export HEXAPOD_PHYSICS_SIM_EXE="$PWD/hexapod-physics-sim/build/hexapod-physics-sim"
+cd hexapod-server
+cmake --preset tests
+cmake --build --preset tests --target physics_sim_imu_state_capture -j2
+ctest --preset tests -R '^imu_physics_velocity_shadow$' --output-on-failure -V
+```
+
+Without `HEXAPOD_PHYSICS_SIM_EXE`, the same CTest runs the pure frame/timing
+tests and explicitly skips its live-simulator case. Commanded horizontal
+travel, turns and a source restart are covered below. This is still an
+oracle-derived synthetic aid. Actual
+velocity provenance, mount/time calibration, covariance calibration and any
+control use remain deferred until a physical source is selected.
+
+#### Production-gait motion follow-up — 2026-09-29
+
+The temporary feed now also has an opt-in trace in the **existing walk-distance
+test harness**. It drives RobotRuntime and PhysicsSimBridge with forward WALK,
+STAND/stop, and turn-in-place WALK, without changing their normal CTest gate or
+the production bridge. The special trace mode records server-frame body pose,
+twist and ideal IMU from each accepted bus read. Test scoring may inspect pose;
+the shadow estimator receives only separately sampled IMU/velocity packets.
+There are 400 stand and 800 motion reads per segment at 5 ms, 2,400 reads or
+12 simulated seconds total. Trace acquisition times are the counted fixed
+`StepCommand` periods, not host receipt times or physical sensor timestamps.
+
+The bridge trace has **ideal IMU at chassis COM**. It does not expose angular
+acceleration at a displaced mount, so this dynamic trial keeps the IMU point at
+COM; the raw-state test above covers nonzero point-offset conversion. Do not
+infer that the real Yahboom module's mount or a physical velocity device is
+surveyed. No physical frame or clock is created by this test.
+
+One live run (proximal 24, no held states) travelled 0.394 m forward and
+turned 0.754 rad. Baseline tilt was valid on 792/800 forward, 400/400
+stop/stand, and 800/800 turn polls, with maximum conditional tilt error
+1.13°. Dropping eight 25 Hz velocity acquisitions over a 350 ms window during
+forward WALK reduced valid forward polls to 755/800; after the aid became stale
+tilt was withheld, then it recovered on later valid packets. Heading stayed
+invalid and control qualification false. The Python shadow implementation's
+observed p99 was 4.48 ms on this run at the 5 ms bus cadence: **not** a
+production real-time pass, particularly given interpreter and machine jitter.
+These are conditional synthetic-integration results, not calibrated covariance
+or physical IMU accuracy.
+An unflagged +2 m/s velocity packet during forward motion is innovation-
+rejected, immediately withholds tilt, and recovers on the next good packet.
+One dynamic run reported mean velocity NIS 3.07; this near-ideal number in a
+single simulator trajectory does **not** repair the previously low stand NIS
+or calibrate the uncertainty model. Both distributions need multi-seed work.
+The test-local screens require at least 95% baseline tilt availability in
+forward and turn phases and less than 3° conditional tilt error in every phase,
+including after dropout. They are not thresholds for the physical robot.
+
+Run from `hexapod-server/` after building its test targets and the simulator:
+
+```sh
+source ../scripts/lib/pinocchio_env.sh
+cmake --preset tests
+cmake --build --preset tests --target test_physics_sim_walk_distance -j2
+ctest --preset tests -R '^imu_physics_velocity_motion$' --output-on-failure -V
+```
+
+The CTest uses the configured simulator executable. `HEXAPOD_IMU_DYNAMIC_TRACE`
+is consumed only by the test binary; normal walk-distance scoring is unchanged.
+The three-run fault campaign below adds multi-seed repeatability and timing,
+frame-direction, persistent-velocity-error and source-epoch challenges. It
+cannot replace choosing and characterising a real velocity source.
+
+#### Repeated motion and fault campaign — 2026-09-29
+
+Status: **test-only diagnostics, not estimator qualification**. The longer
+`imu_physics_velocity_fault_campaign` CTest launches three independent
+forward/stop/turn simulations. Each completed-state trace is replayed through
+five independent synthetic observation feeds, with seeds 19, 37 and 71 across
+the runs. Every replay sees the same plant inputs for its run; only the
+observation fault differs. Simulator truth stays in the test's scorer, not the
+estimator. Output is one machine-readable `IMU velocity fault campaign:` JSON
+record per run.
+
+The challenges start 500 ms into forward WALK:
+
+- A persistent unflagged +0.12 m/s world-forward velocity bias.
+- A forward-velocity sign reversal with the metadata still claiming the
+  server world frame. This models a silently wrong frame mapping.
+- A +15 ms acquisition-clock offset, within the simulated source's 17–23 ms
+  delivery delay. Receipt time is left unchanged, so no future packet is used.
+- A source restart that discards queued old-epoch packets and forces fresh
+  IMU/velocity identities while the simulator itself stays healthy.
+
+The scorer records validity and **conditional** tilt and point-velocity
+errors against plant truth for every phase, plus injected packet counts,
+innovation rejections, NIS, withholding reasons, epoch changes, and the count
+of published errors above diagnostic 3° / 0.05 m/s screens. Those screens are
+not calibrated confidence or physical safety thresholds. The campaign asserts
+the baseline's existing motion screens, the explicit restart/withholding and
+later stand-to-turn recovery, rejection of the reversed direction, and the
+unchanged heading/control boundary. It deliberately does not assert that
+every subtle bad packet is detected; that is what the census is intended to
+reveal.
+
+A separate estimator-only timing pass replays already prepared observations
+three times after the simulator has exited. It excludes feed generation and
+truth scoring, and reports p50, p99, maximum, and calls over the 5 ms bus
+period. These are Python host measurements, not a Pi or production real-time
+benchmark.
+
+Pre-hardening three-run census on the dirty 2026-09-29 checkout (proximal mode, virtual COM
+IMU): forward travel was 0.386–0.389 m and turn yaw 0.743–0.764 rad. Baseline
+forward tilt was valid for 792/800 polls in each run; turn tilt was valid for
+800/800. Conditional baseline peak tilt error was below 1.7°. The per-run
+synthetic seed changes noise/delay; the three live plant captures are separate,
+but this is **not** a physical or statistically representative campaign.
+
+| Challenge | Observation across three runs |
+| --- | --- |
+| +0.12 m/s persistent forward bias | 237 packets altered per run. Forward tilt stayed valid for 783–784/800 polls, and the estimate remained above 0.05 m/s point-velocity error on every exposed valid forward poll. The bad source can look usable; innovation rejection is not a systematic-bias detector. |
+| Forward sign reversed | Extra innovation rejections reduced forward valid polls to 465–591/800, but 356–483 exposed forward polls still published an estimate with >0.05 m/s velocity error. One run published 33 forward tilt estimates above the diagnostic 3° error screen (peak 4.27°). Rejection is partial, not a fail-closed frame check. |
+| Acquisition timestamp +15 ms | Accepted in all runs; NIS sometimes improved. This does **not** validate the shifted clock. A physically surveyed clock relation is still required. |
+| Source restart during forward WALK | Old pending packets were discarded, epoch advanced, and forward valid polls fell to 100/800. A quiet stand allowed 783–800/800 valid turn polls later. One run nevertheless published seven later stop/stand tilt estimates above 3° (peak 3.35°). Recovery requires its own truth screen. |
+
+The isolated Python estimator replay had p99 roughly 4.5–4.9 ms in this
+remesure and 18–57 of 7,200 calls exceeded the 5 ms bus period per run;
+earlier host timing reached 5.9 ms p99. That is **not** a real-time pass. The
+conditioning, timestamp and bias results are reasons to keep all outputs
+shadow-only, heading-invalid and unqualified for control. In particular,
+`tilt_valid` only means the prototype's internal prerequisites hold; it is not
+proof that the injected velocity or the resulting tilt is correct.
+
+Source-health hardening remesure (same test-only candidate, 2026-09-29):
+
+- Three consecutive **post-bootstrap** velocity disagreements within 250 ms
+  quarantine the source until a new epoch. Pre-bootstrap innovations are not
+  evidence against a source, and isolated rejections still recover on a good
+  packet. This is an internal test-only policy, not a calibrated fault rate.
+- After any source loss/change, gravity rebootstrap additionally requires a
+  four-packet/120 ms window below 0.05 m/s point speed and 0.1 rad/s gyro
+  magnitude. It aligns to the **median acceleration across the window**, not
+  the last contact-vibration spike. A deterministic test injects a final
+  0.8 m/s² spike: last-sample alignment would be wrong by ~4.7°, while the
+  median stays below 1°. None of this proves true rest if the velocity source
+  itself is biased or stalled.
+- In a new three-run live census, ordinary forward and turn retained 792/800
+  and 800/800 valid polls; no baseline source was quarantined. Reversing the
+  forward velocity now quarantined all three source epochs: no estimates were
+  published after the 100 ms diagnostic exposure window, including the turn.
+  Neither restart nor reversed-frame trials published a tilt above 3° in
+  those three runs. Withholding is intentional, not a recovered velocity.
+- A paired restart-window sweep on 20 further live captures compared
+  4/120 ms, 6/200 ms and 8/280 ms against the **same** plant traces. All had
+  zero >3° publications, but the 8/280 rule missed the ≥95%-valid turn
+  recovery screen in four captures, versus two for 6/200 and one for 4/120.
+  The shorter median-based 4/120 rule is retained. Another 30 live captures
+  produced zero >3° restart publications and one poor turn recovery
+  (16/800 valid polls). Across the 50 paired/additional captures, the
+  selected rule had zero observed >3° restart publications but two availability
+  shortfalls. This is a bounded synthetic census, **not** a statistical or
+  physical safety guarantee. If no quiet window exists, the estimate remains
+  withheld; the live fault CTest reports recovery availability rather than
+  forcing it green. Clean-quiet epoch recovery has a separate deterministic
+  replay test.
+- A steady +0.12 m/s bias still escaped: all 672 exposed valid forward polls
+  per run had >0.05 m/s velocity error against simulator truth. The +15 ms
+  timestamp offset still looked plausible. Neither can be certified from IMU
+  plus that same single velocity stream; source-level frame/clock survey and
+  independent velocity evidence remain prerequisites.
+- Profiling traced most Python time to 18×18 matrix dot products. On this WSL
+  Python 3.14 host, `math.sumprod` reduced isolated estimator p99 to
+  1.96–2.05 ms, with 0–2 of 7,200 calls exceeding 5 ms per run. Older Python
+  retains the original arithmetic fallback. This is a useful host improvement,
+  **not** a Pi deadline or native production qualification.
+
+The `imu_physics_velocity_fault_campaign` CTest now asserts that sustained
+reversed-frame input enters quarantine and that reversed-frame/restart trials
+publish no >3° diagnostic tilt in the three live runs. These synthetic screens
+do not license physical IMU or velocity-based robot control.
+
+Run from `hexapod-server/` after building `test_physics_sim_walk_distance`:
+
+```sh
+source ../scripts/lib/pinocchio_env.sh
+cmake --preset tests
+cmake --build --preset tests --target test_physics_sim_walk_distance -j2
+ctest --preset tests -R '^imu_physics_velocity_fault_campaign$' --output-on-failure -V
+```
+
+Physical velocity provenance, timestamp/frame survey, real IMU noise,
+uncertainty calibration and Pi execution remain open. No control, solver,
+gait, physical IMU or protocol path is changed by this campaign.
 
 ## Noise-aware sampled-velocity experiment — 2026-09-29
 
@@ -992,6 +1246,8 @@ independent authenticated sensor ingress and observe-only display (batch 4),
 tested on the host with recorded data and simulated serial/network connections.
 Such tests are not physical USB, clock, latency or control qualification.
 Resume actual Pi/USB tests when the user is ready, before qualified deployment.
+The 2026-09-30 IMU-only bench above supersedes this deferral for that limited
+read-only test; robot hardware trials remain deferred.
 Deliberate rate/mode experiments (batch 3) require separate operator readiness
 and settings approval; they are not a dependency for read-only ingress design.
 Six-face/mounting tests and the unresolved last stationary-hold context remain

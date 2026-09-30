@@ -31,6 +31,8 @@ void transitionToHostDisconnectedSafeState(FirmwareContext& ctx)
 {
   ctx.servos.disable_all();
   gpio_put_masked(A0_GPIO_MASK, GPIO_LOW_MASK);
+  ctx.linkOwnership.release();
+  ctx.serial.clear_receive_buffers();
   ctx.state = HexapodState::WAITING_FOR_HOST;
 }
 
@@ -158,20 +160,36 @@ static_assert(routesMatchSharedCommandMetadata(),
 
 } // namespace
 
-bool handleWaitingForHostPacket(FirmwareContext& ctx, const DecodedPacket& packet)
+bool handleWaitingForHostPacket(FirmwareContext& ctx, const DecodedPacket& packet,
+                                ClientPort source)
 {
+  ctx.serial.select_reply_port(source);
   CommandCode command = CommandCode::HELLO;
   const bool has_known_command = try_parse_command_code(packet.cmd, command);
   if(!has_known_command || command != CommandCode::HELLO)
     return true;
 
-  if(handleHandshake(ctx, packet.seq, packet.payload))
+  if(ctx.linkOwnership.has_owner())
+  {
+    ctx.serial.send_packet(packet.seq, as_u8(CommandCode::NACK), {ALREADY_PAIRED});
+    return true;
+  }
+
+  if(handleHandshake(ctx, packet.seq, packet.payload) && ctx.linkOwnership.claim(source))
     ctx.state = HexapodState::ACTIVE;
   return true;
 }
 
-bool handleActivePacket(FirmwareContext& ctx, const DecodedPacket& packet)
+bool handleActivePacket(FirmwareContext& ctx, const DecodedPacket& packet,
+                        ClientPort source)
 {
+  ctx.serial.select_reply_port(source);
+  if(!ctx.linkOwnership.is_owner(source))
+  {
+    ctx.serial.send_packet(packet.seq, as_u8(CommandCode::NACK), {ALREADY_PAIRED});
+    return true;
+  }
+
   CommandCode command = CommandCode::HELLO;
   const bool has_known_command = try_parse_command_code(packet.cmd, command);
   if(!has_known_command)
@@ -181,6 +199,26 @@ bool handleActivePacket(FirmwareContext& ctx, const DecodedPacket& packet)
   }
 
   return handleKnownActiveCommand(ctx, packet, command);
+}
+
+bool processIncomingPacket(FirmwareContext& ctx, const DecodedPacket& packet, ClientPort source,
+                           int64_t now_us, int64_t& last_host_activity_us)
+{
+  if(ctx.state != HexapodState::ACTIVE)
+  {
+    handleWaitingForHostPacket(ctx, packet, source);
+    if(ctx.linkOwnership.is_owner(source))
+      last_host_activity_us = now_us;
+    return true;
+  }
+
+  const bool from_owner = ctx.linkOwnership.is_owner(source);
+  CommandCode command = CommandCode::HELLO;
+  const bool known_command = try_parse_command_code(packet.cmd, command);
+  const bool keep_running = handleActivePacket(ctx, packet, source);
+  if(from_owner && known_command && command != CommandCode::HELLO)
+    last_host_activity_us = now_us;
+  return keep_running;
 }
 
 void enforceHostLivenessTimeout(FirmwareContext& ctx, int64_t now_us, int64_t& last_host_activity_us)
@@ -203,22 +241,19 @@ void runCommandLoop()
   while(1)
   {
     FirmwareContext& ctx = firmware();
+    // A frame arriving after the deadline must not be applied just because
+    // it was read before the timeout check.
+    enforceHostLivenessTimeout(ctx, readCurrentTimeUs(), last_host_activity_us);
     DecodedPacket packet;
-    if(ctx.serial.recv_packet(packet))
+    ClientPort source = ClientPort::Usb;
+    if(ctx.serial.recv_packet(packet, source))
     {
-      last_host_activity_us = readCurrentTimeUs();
-
-      if(ctx.state != HexapodState::ACTIVE)
-      {
-        handleWaitingForHostPacket(ctx, packet);
-      }
-      else
-      {
-        if(!handleActivePacket(ctx, packet))
-          return;
-      }
+      if(!processIncomingPacket(ctx, packet, source, readCurrentTimeUs(), last_host_activity_us))
+        return;
     }
 
-    enforceHostLivenessTimeout(ctx, readCurrentTimeUs(), last_host_activity_us);
+#ifndef HEXAPOD_CLIENT_HOST_TEST
+    sleep_us(100);
+#endif
   }
 }

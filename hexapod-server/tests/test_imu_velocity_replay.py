@@ -125,7 +125,7 @@ class ReplayTests(unittest.TestCase):
 
     def test_epoch_restart_requires_new_bootstrap(self):
         data = payload()
-        for t in range(400, 561, 40):
+        for t in range(400, 761, 40):
             data["events"].append({"kind": "imu", "epoch": 2, "sequence": 1 + (t-400)//40,
                 "acquisition_ms": t, "delivery_ms": t, "accel_mps2": [0,0,9.80665],
                 "gyro_radps": [0,0,0]})
@@ -134,13 +134,14 @@ class ReplayTests(unittest.TestCase):
                     "sequence": (t-400)//40, "acquisition_ms": t-40, "delivery_ms": t,
                     "velocity_world_mps": [0,0,0], "declared_std_mps": .002,
                     "quality": "nominal", "quality_detail": ""})
-        _, snapshots = run_replay(MeasuredVelocityReplay(data), duration_ms=600, capture=True)
+        _, snapshots = run_replay(MeasuredVelocityReplay(data), duration_ms=800, capture=True)
         self.assertTrue(at(snapshots, 360)["tilt_valid"])
         self.assertFalse(at(snapshots, 400)["tilt_valid"])
         self.assertFalse(at(snapshots, 520)["tilt_valid"])
         self.assertTrue(at(snapshots, 560)["tilt_valid"])
-        self.assertEqual(at(snapshots, 560)["source_epoch"], 2)
-        self.assertFalse(at(snapshots, 560)["heading_valid"])
+        self.assertTrue(at(snapshots, 760)["tilt_valid"])
+        self.assertEqual(at(snapshots, 760)["source_epoch"], 2)
+        self.assertFalse(at(snapshots, 760)["heading_valid"])
 
     def test_low_quality_precision_claim_cannot_bootstrap(self):
         data = payload()

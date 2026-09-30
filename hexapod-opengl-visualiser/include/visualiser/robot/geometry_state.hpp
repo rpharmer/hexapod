@@ -6,6 +6,7 @@
 #include <string>
 
 #include "visualiser/math/vec3.hpp"
+#include "visualiser/robot/imu_observation.hpp"
 
 namespace visualiser::robot {
 
@@ -69,6 +70,7 @@ struct HexapodBodyPoseState {
 };
 
 struct HexapodTelemetryState {
+  ImuObservationState imu_observation{};
   bool has_geometry = false;
   bool has_joints = false;
   HexapodGeometryState geometry{};

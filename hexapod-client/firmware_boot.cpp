@@ -67,12 +67,21 @@ void initializeHardware(FirmwareContext& ctx)
   configureSensorAddressPulls(ctx);
 
   ctx.servos.init();
+  ctx.servos.disable_all();
   initializeRelayAddressLines();
   calibServos(ctx, ctx.minmaxCalibrations);
 
+  ctx.serial.Open();
   ctx.led_bar.start();
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+  // Bench-only dual-port build: actuator arming requires the server's explicit
+  // --arm-servos-after-first-target option after state and targets are ready.
+  for(auto i = 0u; i < servo2040::NUM_LEDS; ++i)
+    ctx.led_bar.set_rgb(i, 0.0f, 0.0f, 40.0f);
+#else
   showWaitForUsbAnimation(ctx);
   ctx.servos.enable_all();
+#endif
 }
 
 void shutdownHardware(FirmwareContext& ctx)
@@ -80,6 +89,7 @@ void shutdownHardware(FirmwareContext& ctx)
   ctx.state = HexapodState::STOPPING;
   ctx.servos.disable_all();
   gpio_put_masked(A0_GPIO_MASK, GPIO_LOW_MASK);
+  ctx.serial.Close();
   ctx.led_bar.clear();
   sleep_ms(100);
   ctx.state = HexapodState::OFF;

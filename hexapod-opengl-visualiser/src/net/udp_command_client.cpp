@@ -65,6 +65,9 @@ CommandClientResult ParseResult(const std::string& payload) {
 }  // namespace
 
 CommandClient::CommandClient(CommandClientConfig config) : config_(std::move(config)) {
+  if (!config_.enabled) {
+    return;
+  }
 #ifndef _WIN32
   socket_fd_ = ::socket(AF_INET, SOCK_DGRAM, 0);
   if (socket_fd_ < 0) {

@@ -3,20 +3,24 @@
 
 #include <cstddef>
 
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+#include "hardware/uart.h"
+#include "servo2040.hpp"
+#endif
+
 namespace {
 
-int recv_bytes(char *buffer, size_t len) {
-  for(size_t i = 0; i < len; ++i) {
-    const int ch = getchar_timeout_us(1000);
-    if(ch < 0) {
-      return ch;
-    }
-    buffer[i] = static_cast<char>(ch);
-  }
-  return static_cast<int>(len);
-}
+constexpr std::size_t kMaxBytesPerPortPoll = 64;
 
-void write_bytes(const uint8_t* bytes, std::size_t size) {
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+// Servo 2040's otherwise unused Qw/ST GPIO20/21 can be muxed to UART1.
+// The 1 Mbaud setting is a bench candidate, not a qualified cable speed.
+constexpr uint kUartBaud = 1000000;
+static_assert(servo::servo2040::I2C_SDA == 20 && servo::servo2040::I2C_SCL == 21,
+              "Servo 2040 auxiliary UART requires GPIO20 TX and GPIO21 RX");
+#endif
+
+void write_usb_bytes(const uint8_t* bytes, std::size_t size) {
   for (std::size_t i = 0; i < size; ++i) {
     putchar_raw(static_cast<char>(bytes[i]));
   }
@@ -31,38 +35,92 @@ SerialCommsClient::SerialCommsClient()
   _timeout_ms = 100;
 }
 // opens COM port for use, must be called before you configure port
-void SerialCommsClient::Open(){}
+void SerialCommsClient::Open()
+{
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+  gpio_set_function(servo::servo2040::I2C_SDA, GPIO_FUNC_UART);
+  gpio_set_function(servo::servo2040::I2C_SCL, GPIO_FUNC_UART);
+  uart_init(uart1, kUartBaud);
+  uart_set_fifo_enabled(uart1, true);
+#endif
+}
 // closes COM port
-void SerialCommsClient::Close(){}
-/// \brief      Sets the read timeout (in milliseconds)/blocking mode.
-/// \details    Only call when state != OPEN. This method manipulates VMIN and VTIME.
-/// \param      timeout_ms  Set to -1 to infinite timeout, 0 to return immediately with any data (non
-///             blocking, or >0 to wait for data for a specified number of milliseconds). Timeout will
-///             be rounded to the nearest 100ms (a Linux API restriction). Maximum value limited to
-///             25500ms (another Linux API restriction).
+void SerialCommsClient::Close()
+{
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+  uart_deinit(uart1);
+#endif
+}
+// Retained for API compatibility; receive polling is deliberately nonblocking.
 void SerialCommsClient::SetTimeout(int32_t timeout_ms){_timeout_ms = timeout_ms;}
 
 
-void SerialCommsClient::send_packet(uint16_t seq, uint8_t cmd, const std::vector<uint8_t>& payload)
+void SerialCommsClient::send_packet_to(ClientPort port, uint16_t seq, uint8_t cmd,
+                                       const std::vector<uint8_t>& payload)
 {
   const std::vector<uint8_t> frame = encodePacket(seq, cmd, payload);
-  if (!frame.empty()) {
-    write_bytes(frame.data(), frame.size());
+  if(frame.empty())
+    return;
+
+  if(port == ClientPort::Usb)
+  {
+    if(stdio_usb_connected())
+      write_usb_bytes(frame.data(), frame.size());
+    return;
   }
+
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+  uart_write_blocking(uart1, frame.data(), frame.size());
+#endif
+}
+
+void SerialCommsClient::send_packet(uint16_t seq, uint8_t cmd, const std::vector<uint8_t>& payload)
+{
+  send_packet_to(reply_port_, seq, cmd, payload);
 }
 
 bool SerialCommsClient::recv_packet(DecodedPacket& packet)
 {
-  while(true)
-  {
-    if(tryDecodePacket(rxBuffer, packet))
-      return true;
+  ClientPort source = ClientPort::Usb;
+  if(!recv_packet(packet, source))
+    return false;
+  reply_port_ = source;
+  return true;
+}
 
-    uint8_t byte = 0;
-    const int bytes_read = recv_bytes(reinterpret_cast<char*>(&byte), sizeof(byte));
-    if(bytes_read <= 0)
-      return false;
-    rxBuffer.push_back(byte);
-    trim_rx_buffer(rxBuffer, MAX_TRANSPORT_RX_BUFFER_BYTES);
+bool SerialCommsClient::recv_packet(DecodedPacket& packet, ClientPort& source)
+{
+  if(framer_.take_packet(packet, source))
+    return true;
+
+  for(std::size_t i = 0; i < kMaxBytesPerPortPoll; ++i)
+  {
+    const int ch = getchar_timeout_us(0);
+    if(ch < 0)
+      break;
+    framer_.feed(ClientPort::Usb, static_cast<uint8_t>(ch));
   }
+
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+  for(std::size_t i = 0; i < kMaxBytesPerPortPoll && uart_is_readable(uart1); ++i)
+  {
+    framer_.feed(ClientPort::Uart, uart_getc(uart1));
+  }
+#endif
+
+  return framer_.take_packet(packet, source);
+}
+
+void SerialCommsClient::clear_receive_buffers()
+{
+  framer_.clear();
+  for(std::size_t i = 0; i < MAX_TRANSPORT_RX_BUFFER_BYTES; ++i)
+  {
+    if(getchar_timeout_us(0) < 0)
+      break;
+  }
+#if HEXAPOD_CLIENT_ENABLE_AUX_UART
+  for(std::size_t i = 0; i < MAX_TRANSPORT_RX_BUFFER_BYTES && uart_is_readable(uart1); ++i)
+    (void)uart_getc(uart1);
+#endif
 }

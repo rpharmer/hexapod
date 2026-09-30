@@ -8,6 +8,7 @@ Monorepo for a serial-controlled hexapod robot, containing Linux host control so
 - `docs/REFERENCE_FRAMES.md` — frame conventions and transforms across sim/server/visualisers.
 - `docs/VISUALISER.md` — OpenGL visualiser overview (observe + command); grows with UI work.
 - `docs/VISUALISER_COMMAND_CHANNEL.md` — reverse UDP command protocol and authority model.
+- `docs/HARDWARE_LINK_ARCHITECTURE.md` and `docs/HARDWARE_WIFI_BRIDGE_CAMPAIGN.md` — off-robot server and Pi 5 Wi-Fi/USB bridge campaign; physical use is not yet qualified. ESP alternative retained.
 - `docs/HARDWARE_IMU_CAMPAIGN.md` — observe-only IMU qualification, ideal physics model and host-only timing/estimator experiments.
 - `docs/SERVER_CONFIG_REFERENCE.md` and `docs/PHYSICS_SIM_CONFIG_REFERENCE.md` — complete configuration references.
 
@@ -15,6 +16,8 @@ Monorepo for a serial-controlled hexapod robot, containing Linux host control so
 
 - `**hexapod-server/**` — Linux host application that loads calibration/configuration, runs real-time control loops, and communicates with firmware over framed serial packets.
 - `**hexapod-client/**` — Pimoroni Servo 2040 (RP2040) firmware that drives 18 servos, handles handshake/lifecycle state, and serves sensing + power commands.
+- `hexapod-esp32-bridge/` — standalone FNK0104N ESP-IDF bridge project; listener disabled by default, separate secure mutual-TLS profile awaiting board tests.
+- `hexapod-pi-bridge/` — selected Pi 5 Linux TLS/USB bridge, diagnostics-only by default; sensor drivers are a follow-on.
 - `**hexapod-common/**` — shared protocol constants, IDs, and framing helpers used by both host and firmware.
 - `**hexapod-physics-sim/**` — headless rigid-body simulation engine/demo used for offline control testing and serve-mode state exchange.
 - `**hexapod-opengl-visualiser/**` — native OpenGL visualiser for sim scene packets and server telemetry overlays.
@@ -30,6 +33,8 @@ hexapod/
 ├── hexapod-common/              # shared protocol and framing
 ├── hexapod-server/              # host runtime and control loops
 ├── hexapod-client/              # firmware (RP2040 Servo 2040)
+├── hexapod-esp32-bridge/        # FNK0104N ESP32-S3 firmware; default listener off
+├── hexapod-pi-bridge/           # selected Pi 5 TLS/USB bridge; diagnostics default
 ├── hexapod-physics-sim/         # rigid-body simulation + serve mode
 ├── hexapod-opengl-visualiser/   # native visualiser
 ├── hexapod-visualiser/          # additional visualiser tooling
@@ -38,13 +43,67 @@ hexapod/
 
 ## End-to-end communication flow
 
-### Hardware path (serial)
+### Current hardware path (USB serial)
 
 1. Server parses `hexapod-server/config.txt`.
 2. Server opens serial transport (commonly `/dev/ttyACM0`).
 3. Server performs protocol handshake and uploads calibrations.
 4. Runtime loop exchanges heartbeat, motion, power, and sensing commands with firmware.
 
+The selected physical deployment keeps the server off the robot and adds a
+Pi 5 Wi-Fi-to-USB bridge/sensor hub, retaining direct USB for development.
+The client has an opt-in dual-port build. Both bridge implementations and the
+server have an authenticated, explicitly selected Wi-Fi software path, but
+neither robot bridge has been deployed or physically qualified; it is **not approved for powered
+robot use**. See
+[the link architecture](docs/HARDWARE_LINK_ARCHITECTURE.md).
+
+The server selects USB by default. For a future qualified Wi-Fi installation,
+launch from `hexapod-server/` with `Runtime.Mode = "serial"` and explicitly
+provide `--hardware-link wifi --hardware-host <Pi IPv4> --hardware-port 9872`
+plus `--hardware-ca-file`, `--hardware-client-cert` and
+`--hardware-client-key`. See [the server's full command example](hexapod-server/README.md)
+and [Pi bridge runbook](hexapod-pi-bridge/README.md). From the repository root,
+build/test the service with `cmake -S hexapod-pi-bridge -B hexapod-pi-bridge/build`,
+`cmake --build hexapod-pi-bridge/build`, and
+`ctest --test-dir hexapod-pi-bridge/build --output-on-failure`. Do not use this
+path with motor power until the hardware campaign's safety gates pass.
+
+For the connected IMU, the [read-only bench runbook](hexapod-pi-bridge/README.md#read-only-imu-bench-not-estimator-integration)
+captures Windows COM-port bytes without sending module commands, then replays
+them with `python3 hexapod-pi-bridge/tools/yahboom_imu.py <capture.jsonl>` from
+the repo root. This is not estimator or actuator integration.
+The [separate identification/calibration helpers](hexapod-pi-bridge/README.md#deliberate-imu-identification-and-calibration)
+offer a firmware-only query and an explicitly enabled magnetometer calibration.
+Both have a no-port `-DryRun` preview; calibration changes stored corrections
+and must wait for an operator ready to rotate the module. Neither runs as
+part of capture or bridge startup.
+Offline rate/mode previews are available without opening a port:
+`python3 hexapod-pi-bridge/tools/yahboom_imu.py --preview-report-rate-hz 50` or
+`--preview-algorithm 6`. See the [preview and evidence rules](hexapod-pi-bridge/README.md#offline-ratemode-previews).
+These encode requests only; live configuration and device confirmation are
+not implemented yet. A [separate continuous Linux/Pi reader](hexapod-pi-bridge/README.md#continuous-linuxpi-imu-reader)
+now produces local, read-only JSONL with per-channel freshness, reconnect
+epochs and bounded output. From repo root:
+`python3 hexapod-pi-bridge/tools/read_imu_linux.py --serial-device /dev/serial/by-id/REPLACE_WITH_YOUR_IMU`.
+It does not change module settings or qualify the IMU for control. An opt-in
+[observe-only sensor path](docs/IMU_OBSERVATION_PROTOCOL.md) now connects a
+separate mutual-TLS sender to the off-robot observer and visualiser panel.
+Recorded captures can exercise it without hardware; actual Pi tests are
+deferred. No sensor data enters robot control and neither service starts automatically.
+
+For a hardware-free IMU display review, build the visualiser and run from repo root:
+`python3 scripts/preview_imu_recording.py /path/to/EXISTING-CAPTURE.jsonl`.
+It uses disposable test credentials and isolated loopback ports, labels the
+recorded source, and closes after 30 seconds (or window close/Ctrl+C). The
+visualiser's new `--observe-only` disables all command traffic; `--imu-panel`
+opens the separate sensor window. [Preview options and QA](docs/IMU_OBSERVATION_PROTOCOL.md#one-command-local-recorded-preview).
+
+Add `--shadow-output /path/to/NEW-SHADOW.jsonl` for an opt-in, hardware-free
+gyro/gravity estimate log (new private file, no overwrite). It stays outside
+robot control; mounting and relative yaw remain unqualified. The separate
+observer's `--shadow-jsonl` and mounting/filter options are documented in the
+[shared source/shadow contract](docs/IMU_OBSERVATION_PROTOCOL.md#shared-source-contract-and-optional-shadow-estimator).
 The simulated IMU's gyro/body-rate and angular correction now agree with the
 [orientation frame derivative](docs/REFERENCE_FRAMES.md#33-server-worldbody-velocity-conversion);
 the ideal synthetic accelerometer now includes net physical acceleration minus
@@ -87,6 +146,18 @@ strict, truth-free synthetic packet replay is available with
 It checks measurement quality, timestamps, source epochs and fail-closed
 validity without claiming that a physical velocity source exists.
 [Reproducer and limits](docs/IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
+
+The direct-fusion prototype also has a **test-only physics-sim velocity feed**:
+it samples chassis twist at the IMU point with its own timing/noise and scores
+against simulator truth only in the test. It changes no physical or control
+path. [Live CTest command and limitations](docs/HARDWARE_IMU_CAMPAIGN.md#temporary-physics-sim-velocity-feed--2026-09-29).
+The follow-up `imu_physics_velocity_motion` CTest exercises forward walking,
+stopping and turning through the existing gait harness with a virtual COM
+IMU; it does not enable real-robot velocity aiding. The longer
+`imu_physics_velocity_fault_campaign` CTest repeats that gait three times
+with separate synthetic noise seeds and challenges velocity bias, frame
+direction, timestamp offset and a source restart. It reports both withheld
+estimates and wrong estimates that remain published.
 
 ### Simulation path (`sim` / `physics-sim`)
 
@@ -148,9 +219,12 @@ cd <repo-root>
 
 This single command runs, in order (fail-fast):
 
-1. `hexapod-server` CMake test preset (`tests`)
-2. `hexapod-client` firmware host-test preset (`host-tests`)
-3. Lightweight server scenario smoke (`scenarios/01_nominal_stand_walk.toml`) when available
+1. Physics simulator build
+2. `hexapod-server` CMake test preset (`tests`)
+3. `hexapod-client` firmware host-test preset (`host-tests`)
+4. Shared bridge policy tests through the ESP host-test project (no ESP-IDF or board required)
+5. Pi bridge build and mutual-TLS/pseudo-USB integration tests (Linux, Python and OpenSSL required)
+6. Lightweight server scenario smoke (`scenarios/01_nominal_stand_walk.toml`) when available
 
 Each section prints clear markers so CI and local runs can quickly identify where failures occur.
 

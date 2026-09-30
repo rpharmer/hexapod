@@ -4,6 +4,7 @@ set(NAME hexapod-client)
 set(FLASH_SCRIPT program-pico.sh)
 option(HEXAPOD_CLIENT_SETUP_SDKS_ONLY "Populate/prebuild SDK and Pimoroni dependency objects without compiling project firmware sources" OFF)
 option(HEXAPOD_CLIENT_ENABLE_HOST_TESTS "Build native host tests under hexapod-client/tests and register them with CTest" OFF)
+option(HEXAPOD_CLIENT_ENABLE_AUX_UART "Bench-only Servo 2040 Qw/ST UART1 link; requires explicit host arming" OFF)
 
 if (NOT HEXAPOD_CLIENT_ENABLE_HOST_TESTS)
     include(pico_sdk_import.cmake)
@@ -117,7 +118,12 @@ target_link_libraries(${NAME}
     servo2040
     button
     analogmux
-    analog # <-- List libraries here!
+    analog
+    hardware_uart
+)
+
+target_compile_definitions(${NAME} PRIVATE
+    HEXAPOD_CLIENT_ENABLE_AUX_UART=$<BOOL:${HEXAPOD_CLIENT_ENABLE_AUX_UART}>
 )
 
 # create map/bin/hex file etc.
@@ -132,7 +138,7 @@ install(FILES
 
 # Write Shell script to flash pico and give it execute permissions
 set(FLASH_SCRIPT_PATH "${CMAKE_CURRENT_BINARY_DIR}/${FLASH_SCRIPT}")
-file(WRITE "${FLASH_SCRIPT_PATH}" "#!/bin/bash\n\nopenocd -f interface/linuxgpiod-new.cfg -f target/rp2040.cfg -c \"program ${CMAKE_CURRENT_BINARY_DIR}/${NAME}.elf verify reset exit\"\n")
+file(WRITE "${FLASH_SCRIPT_PATH}" "#!/bin/bash\n\nopenocd -f \"${CMAKE_CURRENT_LIST_DIR}/openocd/linuxgpiod-new.cfg\" -f target/rp2040.cfg -c \"program ${CMAKE_CURRENT_BINARY_DIR}/${NAME}.elf verify reset exit\"\n")
 file(CHMOD "${FLASH_SCRIPT_PATH}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
 
 # upload executable to pico

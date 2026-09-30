@@ -73,6 +73,9 @@ bool test_init_sends_handshake_and_heartbeat() {
     if (!expect(manager.init(CAPABILITY_ANGULAR_FEEDBACK), "init should succeed with valid hello and heartbeat")) {
         return false;
     }
+    if (!expect(manager.link_generation() == 1, "initial successful link should be generation one")) {
+        return false;
+    }
 
     const auto& sent = endpoint_view->sent_packets();
     if (!expect(sent.size() == 2, "init should emit HELLO followed by HEARTBEAT")) {
@@ -105,6 +108,9 @@ bool test_ensure_link_reestablishes_after_timeout() {
 
     std::this_thread::sleep_for(std::chrono::milliseconds(3));
     if (!expect(manager.ensure_link(CAPABILITY_ANGULAR_FEEDBACK), "ensure_link should re-establish after timeout")) {
+        return false;
+    }
+    if (!expect(manager.link_generation() == 2, "re-established link should advance generation")) {
         return false;
     }
 

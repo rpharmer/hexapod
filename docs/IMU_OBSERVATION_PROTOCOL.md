@@ -536,9 +536,11 @@ python3 hexapod-server/tools/imu_timing_campaign.py \
   --seed 9 --require-accuracy
 ```
 
-This branch is explicit and synthetic-only. The baseline remains the runner
-default. It has no physical observer, Pi, simulator runtime, navigation or
-actuator entry point. `--case all` still selects the original five cases;
+This analytic-runner branch is explicit and synthetic-only. The baseline remains
+the runner default. It has no physical observer, Pi, navigation or actuator
+entry point. A **separate test-only** physics-sim state capture now exercises
+the same shadow filter with simulated chassis kinematics; it is not selected by
+this CLI. `--case all` still selects the original five cases;
 `rotating_translation`, `smooth_acceleration` and `accelerated_start` must be
 requested by name. `--output NEW_PATH` and `--trace-output NEW_PATH` retain the
 existing private, non-overwriting JSONL behaviour. Run the focused host test
@@ -572,7 +574,15 @@ local linearisation is not a large-heading solution.
 Each velocity packet now requires an explicit uncertainty declaration and has
 a source quality state; replay requires that state explicitly too.
 Non-nominal quality or an innovation rejection immediately withholds aiding and
-tilt until a fresh accepted packet. A new epoch requires a new bootstrap.
+tilt. One isolated rejection may recover on a fresh accepted packet; three
+consecutive post-bootstrap rejections within 250 ms quarantine that source
+epoch until it changes. Initial unaligned innovations cannot quarantine a
+source. A new epoch requires a new bootstrap, and after a source loss/change
+that bootstrap also requires a four-sample window under 0.05 m/s point speed
+and 0.1 rad/s gyro magnitude; gravity alignment uses the window's per-axis
+median acceleration instead of a possibly vibrated final frame. These are
+conservative **test-only** assumptions,
+not proof of true rest or sensor calibration.
 `velocity_aiding_valid`, `tilt_valid`, and `heading_valid` are separate snapshot
 flags; heading remains false throughout this candidate. A producer cannot
 claim better precision than the configured velocity-noise floor. These checks
@@ -585,6 +595,29 @@ equivalent to roughly 0.31 m/s². It is not a calibration of an actual source.
 not a calibrated confidence claim. On the present ten-seed stand fixture, NIS
 mean is only 0.075–0.092 against a chi-square(3) ideal mean of 3; the covariance
 model remains unqualified despite the angle screen passing.
+
+The physics-sim integration case uses a second declared velocity frame,
+`simulated_server_inertial_world` / `physics-sim-server-world-v1`. Its input is
+the simulator's completed-step chassis twist and orientation; a test-only
+sampler applies the reflected sim-to-server basis and the IMU-point lever arm,
+then delays/noises the velocity observation on its own 25 Hz stream. The
+simulator pose is accessible only to the test scorer, not to the estimator.
+The original analytic fixture remains `analytic_inertial_world_assumed` /
+`analytic-world-v1`; a stream cannot switch between those frame contracts.
+Neither frame asserts an independently measured physical world velocity.
+[Capture, focused CTest and remaining gates](HARDWARE_IMU_CAMPAIGN.md#temporary-physics-sim-velocity-feed--2026-09-29).
+The live motion case uses RobotRuntime's production gait through the existing
+walk-distance test harness, then reconstructs those simulator states from its
+server-frame body pose/twist and ideal COM IMU for test-only sampling. Its
+forward/stop/turn sequence is scored at the 5 ms bus cadence; nonzero mount
+offset is excluded from this bridge-derived trace because angular acceleration
+at that displaced point was not exported. No state position or true attitude
+enters the filter; those fields remain solely in the test scorer. The earlier
+raw-state capture separately checks the offset-point terms. The Python shadow
+p99 was near the 5 ms period before the standard-library matrix-dot fast path.
+On WSL Python 3.14, the isolated three-run p99 is now about 2.0 ms; older
+Python uses the portable slower path. Neither result is Pi or native real-time
+qualification.
 
 | Additional flag | Default / meaning |
 |---|---|

@@ -44,6 +44,7 @@ if(NOT TARGET CppLinuxSerial::CppLinuxSerial)
 endif()
 
 find_package(toml11 REQUIRED)
+find_package(OpenSSL REQUIRED COMPONENTS SSL Crypto)
 
 # Some CppLinuxSerial packages export a non-existent "/CppLinuxSerial" include
 # directory in INTERFACE_INCLUDE_DIRECTORIES, which causes configuration to fail
@@ -153,6 +154,7 @@ set(HEXAPOD_SERVER_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/joint_feedback_estimator.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/physics_sim_bridge.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/serialCommsServer.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/tcp_packet_endpoint.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/sim_hardware_bridge.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/transport_session.cpp"
 
@@ -205,6 +207,7 @@ endif()
 target_link_libraries(hexapod_server_core
     PUBLIC
         CppLinuxSerial::CppLinuxSerial
+        OpenSSL::SSL
         toml11::toml11
 )
 
@@ -291,6 +294,14 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
         add_test(NAME imu_velocity_replay
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_velocity_replay.py)
         set_tests_properties(imu_velocity_replay PROPERTIES TIMEOUT 30)
+        add_executable(physics_sim_imu_state_capture tests/physics_sim_imu_state_capture.cpp)
+        target_include_directories(physics_sim_imu_state_capture PRIVATE
+            ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-common/include)
+        add_test(NAME imu_physics_velocity_shadow
+            COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_physics_velocity_shadow.py
+                $<TARGET_FILE:physics_sim_imu_state_capture>)
+        set_tests_properties(imu_physics_velocity_shadow PROPERTIES TIMEOUT 90)
     endif()
 
     add_executable(test_joint_angle_gravity_feedforward tests/test_joint_angle_gravity_feedforward.cpp)
@@ -322,6 +333,21 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     )
     target_link_libraries(test_hardware_bridge_transport PRIVATE hexapod_server_core)
     add_test(NAME hardware_bridge_transport_behavior COMMAND test_hardware_bridge_transport)
+
+    add_executable(test_tcp_packet_endpoint tests/test_tcp_packet_endpoint.cpp)
+    target_link_libraries(test_tcp_packet_endpoint PRIVATE hexapod_server_core)
+    add_test(NAME tcp_packet_endpoint_loopback COMMAND test_tcp_packet_endpoint)
+    find_package(Python3 COMPONENTS Interpreter QUIET)
+    find_program(HEXAPOD_OPENSSL_EXECUTABLE openssl)
+    if(Python3_Interpreter_FOUND AND HEXAPOD_OPENSSL_EXECUTABLE)
+        add_executable(test_tls_packet_endpoint tests/test_tls_packet_endpoint.cpp)
+        target_link_libraries(test_tls_packet_endpoint PRIVATE hexapod_server_core)
+        add_test(NAME tls_packet_endpoint_mutual_auth
+            COMMAND ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_tls_packet_endpoint.py
+                $<TARGET_FILE:test_tls_packet_endpoint>)
+        set_tests_properties(tls_packet_endpoint_mutual_auth PROPERTIES TIMEOUT 20)
+    endif()
 
     add_executable(test_servo_calibration_unified_conversion tests/test_servo_calibration_unified_conversion.cpp)
     target_link_libraries(test_servo_calibration_unified_conversion PRIVATE hexapod_server_core)
@@ -520,6 +546,22 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     add_test(NAME swing_clearance_census COMMAND test_swing_clearance_census)
     target_link_libraries(test_physics_sim_walk_distance PRIVATE hexapod_server_core)
     hexapod_add_live_physics_sim_test(physics_sim_walk_distance test_physics_sim_walk_distance)
+    if(Python3_Interpreter_FOUND AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_test(NAME imu_physics_velocity_motion
+            COMMAND ${CMAKE_COMMAND} -E env
+                HEXAPOD_PHYSICS_SIM_EXE=${_HEXAPOD_PHYSICS_SIM_EXE}
+                ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_physics_velocity_motion.py
+                $<TARGET_FILE:test_physics_sim_walk_distance>)
+        set_tests_properties(imu_physics_velocity_motion PROPERTIES TIMEOUT 180)
+        add_test(NAME imu_physics_velocity_fault_campaign
+            COMMAND ${CMAKE_COMMAND} -E env
+                HEXAPOD_PHYSICS_SIM_EXE=${_HEXAPOD_PHYSICS_SIM_EXE}
+                ${Python3_EXECUTABLE}
+                ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_physics_velocity_fault_campaign.py
+                $<TARGET_FILE:test_physics_sim_walk_distance>)
+        set_tests_properties(imu_physics_velocity_fault_campaign PROPERTIES TIMEOUT 300)
+    endif()
 
     add_executable(test_physics_sim_exact_command_replay
         tests/test_physics_sim_exact_command_replay.cpp)

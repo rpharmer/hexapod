@@ -15,6 +15,8 @@
 #include "visualiser/render/shader_sources.hpp"
 #include "visualiser/robot/enum_names.hpp"
 #include "visualiser/robot/kinematics.hpp"
+#include "visualiser/robot/imu_observation.hpp"
+#include "visualiser/ui/imu_panel.hpp"
 #include "visualiser/scene/visibility.hpp"
 #include "visualiser/scene/ground_pick.hpp"
 #include "visualiser/scene/ground_reference.hpp"
@@ -320,6 +322,7 @@ struct HexapodBodyPoseState {
 };
 
 struct HexapodTelemetryState {
+  visualiser::robot::ImuObservationState imu_observation{};
   bool has_geometry = false;
   bool has_joints = false;
   HexapodGeometryState geometry{};
@@ -344,6 +347,8 @@ struct AppUiState {
   bool rotate_scene = false;
   bool show_overlay = true;
   bool show_debug = false;
+  bool show_imu_panel = false;
+  bool observe_only = false;
 };
 
 struct CameraState {
@@ -358,6 +363,8 @@ struct CameraState {
 struct Options {
   int udp_port = kDefaultUdpPort;
   bool log_joint_positions = false;
+  bool observe_only = false;
+  bool imu_panel = false;
   std::string command_host = "127.0.0.1";
   int command_port = 9872;
 };
@@ -2329,6 +2336,10 @@ bool ParsePacket(const std::string& payload,
                  HexapodTelemetryState& telemetry,
                  std::string& packet_kind,
                  VizTerrainReassembly* terrain_asm_reset = nullptr) {
+  if (visualiser::robot::ParseImuObservation(payload, telemetry.imu_observation)) {
+    packet_kind = "imu_observation";
+    return true;
+  }
   if (ParseHexapodTelemetryPacket(payload, telemetry)) {
     const auto type = ExtractStringField(payload, "type");
     packet_kind = type.has_value() ? *type : "telemetry";
@@ -2513,6 +2524,14 @@ Options ParseArgs(int argc, char** argv) {
   Options options;
   for (int i = 1; i < argc; ++i) {
     const std::string arg = argv[i];
+    if (arg == "--observe-only") {
+      options.observe_only = true;
+      continue;
+    }
+    if (arg == "--imu-panel") {
+      options.imu_panel = true;
+      continue;
+    }
     if (arg == "--udp-port") {
       if (i + 1 >= argc) {
         std::cerr << "Missing value for --udp-port\n";
@@ -2552,10 +2571,13 @@ Options ParseArgs(int argc, char** argv) {
 
     if (arg == "-h" || arg == "--help") {
       std::cout << "Usage: hexapod-opengl-visualiser [--udp-port <port>] "
-                   "[--command-host <host>] [--command-port <port>] [--log-joint-positions]\n"
+                   "[--command-host <host>] [--command-port <port>] [--log-joint-positions] "
+                   "[--observe-only] [--imu-panel]\n"
                 << "  --udp-port              Telemetry/MPV1 listen port (default 9870).\n"
                 << "  --command-host/port     Server command channel (default 127.0.0.1:9872).\n"
                 << "  --log-joint-positions   Print per-joint (x,y,z) once per second to stdout.\n"
+                << "  --observe-only          Disable ALL outgoing command traffic (no command socket).\n"
+                << "  --imu-panel             Open the separate observation-only IMU window at launch.\n"
                 << "Press F1 while running to toggle the overlay panel.\n";
       std::exit(0);
     }
@@ -2915,6 +2937,7 @@ void DrawUi(AppUiState& ui,
             bool terrain_available,
             visualiser::net::CommandClient* command_client,
             CommandUiState& command_ui) {
+  visualiser::ui::DrawImuPanel(telemetry.imu_observation, ui.show_imu_panel);
   if (!ui.show_overlay) {
     return;
   }
@@ -2986,7 +3009,8 @@ void DrawUi(AppUiState& ui,
       ShowCommandSubmission(command_ui, command_client->navCancel());
     }
   } else {
-    ImGui::TextDisabled("Command client unavailable");
+    ImGui::TextDisabled(ui.observe_only ? "Observe-only viewer: ALL commands disabled"
+                                      : "Command client unavailable");
   }
   if (!command_ui.last_result.empty()) {
     ImGui::TextWrapped("Last command: %s", command_ui.last_result.c_str());
@@ -3295,6 +3319,11 @@ void DrawUi(AppUiState& ui,
     }
   }
 
+  if (ImGui::CollapsingHeader("Physical IMU (observe only)")) {
+    ImGui::Checkbox("Show IMU observation window", &ui.show_imu_panel);
+    ImGui::TextWrapped("Separate sensor-frame readings only; not robot pose or control.");
+  }
+
   if (ImGui::CollapsingHeader("Fusion diagnostics") &&
       (telemetry.status.fusion_model_trust.has_value() ||
        telemetry.status.fusion_contact_mismatch_ratio.has_value())) {
@@ -3439,7 +3468,8 @@ int RunApplication(int argc, char** argv) {
     return 1;
   }
   visualiser::net::CommandClient command_client(
-      visualiser::net::CommandClientConfig{options.command_host, options.command_port});
+      visualiser::net::CommandClientConfig{options.command_host, options.command_port, 2000,
+                                           !options.observe_only});
   CommandUiState command_ui{};
   if (command_client.valid()) {
     const auto listed = command_client.scenarioList();
@@ -3459,6 +3489,8 @@ int RunApplication(int argc, char** argv) {
   TerrainPatchState terrain_patch;
   HexapodTelemetryState telemetry;
   AppUiState ui;
+  ui.observe_only = options.observe_only;
+  ui.show_imu_panel = options.imu_panel;
   CameraState camera;
   uint64_t accepted_packets = 0;
   uint64_t rejected_packets = 0;

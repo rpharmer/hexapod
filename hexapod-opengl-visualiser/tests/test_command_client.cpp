@@ -75,6 +75,16 @@ int main() {
                      sizeof(receive_timeout));
 
   visualiser::net::CommandClient client({"127.0.0.1", ntohs(server_address.sin_port), 60});
+  visualiser::net::CommandClient disabled({"127.0.0.1", ntohs(server_address.sin_port), 60, false});
+  if (!Expect(!disabled.valid() && !disabled.scenarioList().ok &&
+              !disabled.scenarioStop().ok && !disabled.navCancel().ok &&
+              !disabled.motionSet({}).ok && disabled.pendingCount() == 0 &&
+              disabled.poll().empty(), "disabled command client has no socket or pending traffic") ||
+      !Expect(::recv(server, nullptr, 0, MSG_DONTWAIT) < 0,
+              "observe-only commands emit no UDP packets")) {
+    ::close(server);
+    return 1;
+  }
   const auto begin = std::chrono::steady_clock::now();
   const auto submitted = client.scenarioList();
   const auto send_ms = std::chrono::duration_cast<std::chrono::milliseconds>(

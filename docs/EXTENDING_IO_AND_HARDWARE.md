@@ -92,6 +92,11 @@ Recommended:
 
 A hardware backend is any implementation of `IHardwareBridge`.
 
+For the proposed ESP32-S3 Wi-Fi-to-UART hardware link, first consult
+[HARDWARE_LINK_ARCHITECTURE.md](HARDWARE_LINK_ARCHITECTURE.md). It aims to
+reuse the existing packet protocol and `SimpleHardwareBridge` through a new
+packet endpoint, rather than duplicating the entire hardware backend.
+
 Current backends:
 
 - `SimpleHardwareBridge` (`serial` runtime)

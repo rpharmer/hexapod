@@ -4,6 +4,34 @@ Linux host-side control process for the hexapod robot. It runs multi-loop contro
 
 ## Responsibilities
 
+Physical IMU observation is a **separate opt-in process**,
+`tools/observe_imu_server.py`, not a `RobotRuntime` input. It accepts mutually
+authenticated, certificate-pinned sensor snapshots on TCP 9874 and publishes
+local-only diagnostic packets to the visualiser. Run from repo root with
+Python's standard library; all credential/CLI examples and age/clock semantics
+are in [IMU_OBSERVATION_PROTOCOL.md](../docs/IMU_OBSERVATION_PROTOCOL.md).
+The same doc includes hardware-free capture replay and optional `--shadow-jsonl`
+gyro/gravity estimates in this separate process. `--shadow-mounting-quaternion
+W X Y Z` supplies an assumed unit sensor-to-body rotation;
+`--shadow-tilt-tau-s` defaults to 0.5 (0.01–60 s); both require shadow mode.
+These estimates cannot enter the control estimator, gait, safety or navigation.
+Actuator transport and `config.txt` defaults are unchanged. Pi tests are deferred;
+recent readings remain unqualified for control.
+
+Synthetic physics IMU gyro and bridge body angular rate now share a body-axis
+contract, including the axial sign of the reflected sim/server mapping. Outbound
+angular corrections use its inverse. The ideal acceleration model now includes
+net chassis acceleration minus configured gravity, with tested rotational
+sensor-offset support. The built-in sensor is at chassis COM; no physical
+mounting is assumed. Measurements average a completed simulated command
+interval, not network timing; snapshots and rejected steps cannot supply fresh
+acceleration. Noise/bias/delay/independent cadence in live simulation remain
+future work.
+Physics protocol revision **2** requires rebuilding server and simulator
+together; mixed handshake revisions are rejected. No sensor/control config
+keys or physical-input activation were added.
+[Frame equations and tests](../docs/REFERENCE_FRAMES.md#33-server-worldbody-velocity-conversion).
+
 The new **host-only** timing harness models independently acquired 25 Hz samples
 without changing the ideal live physics sensor. From repo root:
 `python3 hexapod-server/tools/imu_timing_campaign.py --case stand --require-accuracy`.
@@ -47,6 +75,20 @@ measurement replay, run from repo root:
 It requires an explicit frame, clock, IMU point, per-packet uncertainty and
 quality; it does not accept physical USB samples as qualified measurements.
 [Settings, negatives and host-only qualification boundary](../docs/IMU_OBSERVATION_PROTOCOL.md#direct-velocity-candidate-test-local-error-state-fusion).
+
+For temporary physics-sim velocity integration (no physical sensor or control
+activation), run from the repo root after building the simulator:
+`source scripts/lib/pinocchio_env.sh; export HEXAPOD_PHYSICS_SIM_EXE="$PWD/hexapod-physics-sim/build/hexapod-physics-sim"; cd hexapod-server; cmake --preset tests; cmake --build --preset tests --target physics_sim_imu_state_capture -j2; ctest --preset tests -R '^imu_physics_velocity_shadow$' --output-on-failure -V`.
+This separately samples synthetic IMU-point velocity from completed simulator
+states; it does not qualify a real velocity source. [Run and limits](../docs/HARDWARE_IMU_CAMPAIGN.md#temporary-physics-sim-velocity-feed--2026-09-29).
+For a forward-walk, stop and turn trial through the production gait harness,
+build `test_physics_sim_walk_distance` and run from `hexapod-server/`:
+`ctest --preset tests -R '^imu_physics_velocity_motion$' --output-on-failure -V`.
+This second trial uses a virtual COM-mounted IMU and remains test-only.
+For the three-run fault campaign, run
+`ctest --preset tests -R '^imu_physics_velocity_fault_campaign$' --output-on-failure -V`.
+It includes deliberately wrong synthetic velocity, timing and source-epoch
+inputs, and does not qualify the estimator for physical control.
 
 - Load runtime, transport, and calibration settings from `config.txt`.
 - Construct the selected runtime hardware bridge (`SimpleHardwareBridge`, `SimHardwareBridge`, or `PhysicsSimBridge`) from config mode.
@@ -125,6 +167,49 @@ Run from `hexapod-server/`:
 cd hexapod-server
 ./build/hexapod-server --config config.txt
 ```
+
+For the **bench-only** disabled-at-boot Servo 2040 UART firmware, serial mode
+can explicitly arm after the first successful state read and acknowledged
+joint-target write:
+
+```bash
+./build/hexapod-server --config config.txt --arm-servos-after-first-target
+```
+
+The flag defaults off and does not make legacy USB firmware safe at startup:
+that firmware may enable servos before the server connects. A new protocol
+handshake after link loss invalidates arming, and the server will not silently
+enable servos again. This is not approval for powered
+floor operation; see [the wireless hardware campaign](../docs/HARDWARE_WIFI_BRIDGE_CAMPAIGN.md).
+
+The bench socket variant uses the same bridge and framing, but connects only
+to a local test peer; it cannot connect to an ESP on the LAN:
+
+```bash
+./build/hexapod-server --config config.txt --hardware-link tcp-loopback --hardware-port 9872
+```
+
+`--hardware-link usb` remains the default. The remote Wi-Fi software path
+requires the authenticated robot bridge and physical safety qualification
+before use. Select it explicitly in `Runtime.Mode = "serial"`:
+
+```bash
+./build/hexapod-server --config config.txt \
+  --hardware-link wifi --hardware-host 192.0.2.20 --hardware-port 9872 \
+  --hardware-ca-file /secure/esp-ca.pem \
+  --hardware-client-cert /secure/linux-client.pem \
+  --hardware-client-key /secure/linux-client-key.pem
+```
+
+Pi 5 with `hexapod-pi-bridge` is the selected deployment; ESP firmware remains
+an alternative. See [Pi bridge setup](../hexapod-pi-bridge/README.md).
+Use the bridge's actual numeric IPv4 address; its certificate needs the
+matching IP subjectAltName. The Linux private key must be owner-only, and the
+robot bridge must trust the issuing CA for the Linux client certificate. A disconnect
+invalidates the bridge epoch; only a new HELLO can reopen it, without silently
+re-arming actuators. Both bridges reject authenticated requests older than 100 ms.
+Missing options, invalid certificates or an unreachable bridge fail closed.
+This does not replace a physical emergency stop or servo-off fault testing.
 
 Log file behavior:
 

@@ -1,0 +1,44 @@
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include <openssl/ssl.h>
+
+#include "hardware_bridge.hpp"
+
+// Bench transport only: connects to 127.0.0.1, never to a LAN address.
+// A remote hardware path needs endpoint authentication before it can use TCP.
+class TcpPacketEndpoint final : public IPacketEndpoint {
+public:
+    static std::unique_ptr<TcpPacketEndpoint> connect_loopback(uint16_t port,
+                                                                int timeout_ms);
+    static std::unique_ptr<TcpPacketEndpoint> connect_authenticated(
+        const std::string& ipv4_host, uint16_t port, int timeout_ms,
+        const std::string& ca_file, const std::string& client_cert_file,
+        const std::string& client_key_file);
+    ~TcpPacketEndpoint() override;
+
+    TcpPacketEndpoint(const TcpPacketEndpoint&) = delete;
+    TcpPacketEndpoint& operator=(const TcpPacketEndpoint&) = delete;
+
+    void send_packet(uint16_t seq, uint8_t cmd,
+                     const std::vector<uint8_t>& payload) override;
+    bool recv_packet(DecodedPacket& packet) override;
+
+private:
+    TcpPacketEndpoint(int fd, int timeout_ms);
+    bool connect_tls();
+    void disconnect();
+
+    int fd_{-1};
+    int timeout_ms_{100};
+    bool tls_mode_{false};
+    std::string ipv4_host_{};
+    uint16_t port_{0};
+    SSL_CTX* tls_context_{nullptr};
+    SSL* tls_session_{nullptr};
+    std::vector<uint8_t> rx_buffer_{};
+};

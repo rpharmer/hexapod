@@ -74,11 +74,11 @@ bool BridgeLinkManager::init(uint8_t requested_capabilities) {
     if (!handshake_->establish_link(requested_capabilities)) {
         return false;
     }
-
     if (!handshake_->send_heartbeat()) {
         return false;
     }
 
+    ++link_generation_;
     initialized_ = true;
     return true;
 }
@@ -96,6 +96,9 @@ BridgeLinkManager::EnsureLinkResult BridgeLinkManager::ensure_link_with_status(u
     const bool timed_out = transport_->has_link_timed_out(now);
     if (timed_out) {
         const bool ok = handshake_->establish_link(requested_capabilities);
+        if (ok) {
+            ++link_generation_;
+        }
         return EnsureLinkResult{ok,
                                 ok ? EnsureLinkFailure::None : EnsureLinkFailure::CapabilityNegotiation,
                                 true,
@@ -126,6 +129,10 @@ bool BridgeLinkManager::is_initialized() const {
 
 uint8_t BridgeLinkManager::negotiated_capabilities() const {
     return handshake_ ? handshake_->negotiated_capabilities() : 0;
+}
+
+uint64_t BridgeLinkManager::link_generation() const {
+    return link_generation_;
 }
 
 HardwareStateCodec* BridgeLinkManager::codec() const {

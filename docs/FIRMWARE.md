@@ -2,6 +2,14 @@
 
 This document defines the wire protocol used between `hexapod-server` (host) and `hexapod-client` (firmware).
 
+The current physical transport is direct USB CDC. A separate deployment is
+planned to carry these same frames from an off-robot server over Wi-Fi to an
+FNK0104N ESP32-S3 and then UART to the Servo 2040. Dual-port firmware is
+available only as an opt-in bench build; server/ESP transport and physical
+safety qualification remain open. See
+[HARDWARE_LINK_ARCHITECTURE.md](HARDWARE_LINK_ARCHITECTURE.md) and
+[HARDWARE_WIFI_BRIDGE_CAMPAIGN.md](HARDWARE_WIFI_BRIDGE_CAMPAIGN.md).
+
 ## Transport framing
 
 All messages use a framed packet format:
@@ -101,4 +109,3 @@ Short version: **typed internally, raw at the protocol edges**.
 - Route matching and command switches must be typed (`CommandCode`), not raw integers.
 - Host command APIs (`CommandClient`, `BridgeCommandApi`) accept `CommandCode` parameters only.
 - Prefer enum names (`CommandCode::ACK`, `ErrorCode::INVALID_PAYLOAD_LENGTH`, etc.) over raw/legacy aliases in new internal logic.
-

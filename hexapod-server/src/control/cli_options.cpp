@@ -82,6 +82,36 @@ bool parseCliOptions(int argc, char** argv, CliOptions& out, std::string& error)
       out.consoleOnlyLogging = true;
     } else if (arg == "--trace-control-loop") {
       out.traceControlLoop = true;
+    } else if (arg == "--arm-servos-after-first-target") {
+      out.armServosAfterFirstTarget = true;
+    } else if (arg == "--hardware-link") {
+      const char* value = consumeRequiredValue(i, arg, "usb, tcp-loopback, or wifi");
+      if (value == nullptr) {
+        return false;
+      }
+      out.hardwareLink = value;
+    } else if (arg == "--hardware-port") {
+      int value = 0;
+      if (!consumeIntValue(i, arg, "an integer TCP port", value)) {
+        return false;
+      }
+      out.hardwarePort = value;
+    } else if (arg == "--hardware-host") {
+      const char* value = consumeRequiredValue(i, arg, "the bridge IPv4 address");
+      if (value == nullptr) return false;
+      out.hardwareHost = value;
+    } else if (arg == "--hardware-ca-file") {
+      const char* value = consumeRequiredValue(i, arg, "a CA PEM file");
+      if (value == nullptr) return false;
+      out.hardwareCaFile = value;
+    } else if (arg == "--hardware-client-cert") {
+      const char* value = consumeRequiredValue(i, arg, "a client certificate PEM file");
+      if (value == nullptr) return false;
+      out.hardwareClientCertFile = value;
+    } else if (arg == "--hardware-client-key") {
+      const char* value = consumeRequiredValue(i, arg, "a client private key PEM file");
+      if (value == nullptr) return false;
+      out.hardwareClientKeyFile = value;
     } else if (arg == "--telemetry-enable") {
       out.telemetryEnabledOverride = true;
     } else if (arg == "--telemetry-disable") {
@@ -158,6 +188,32 @@ bool parseCliOptions(int argc, char** argv, CliOptions& out, std::string& error)
 
   if (out.mode == ServerMode::Scenario && out.scenarioFile.empty()) {
     error = "scenario mode selected but no --scenario <file> provided";
+    return false;
+  }
+
+  if (out.hardwareLink != "usb" && out.hardwareLink != "tcp-loopback" &&
+      out.hardwareLink != "wifi") {
+    error = "--hardware-link must be usb, tcp-loopback, or wifi";
+    return false;
+  }
+  const bool wifi_options = !out.hardwareHost.empty() || !out.hardwareCaFile.empty() ||
+      !out.hardwareClientCertFile.empty() || !out.hardwareClientKeyFile.empty();
+  if (out.hardwareLink == "usb" && (out.hardwarePort.has_value() || wifi_options)) {
+    error = "hardware network options require --hardware-link wifi or tcp-loopback";
+    return false;
+  }
+  if (out.hardwareLink == "tcp-loopback" &&
+      (!out.hardwarePort.has_value() || *out.hardwarePort < 1 || *out.hardwarePort > 65535 ||
+       wifi_options)) {
+    error = "--hardware-link tcp-loopback requires --hardware-port in 1..65535";
+    return false;
+  }
+  if (out.hardwareLink == "wifi" &&
+      (!out.hardwarePort.has_value() || *out.hardwarePort < 1 || *out.hardwarePort > 65535 ||
+       out.hardwareHost.empty() || out.hardwareCaFile.empty() ||
+       out.hardwareClientCertFile.empty() || out.hardwareClientKeyFile.empty())) {
+    error = "--hardware-link wifi requires --hardware-host, --hardware-port, "
+            "--hardware-ca-file, --hardware-client-cert, and --hardware-client-key";
     return false;
   }
 
