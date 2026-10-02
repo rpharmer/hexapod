@@ -31,6 +31,10 @@ void transitionToHostDisconnectedSafeState(FirmwareContext& ctx)
 {
   ctx.servos.disable_all();
   gpio_put_masked(A0_GPIO_MASK, GPIO_LOW_MASK);
+  if(ctx.targetWatchdog.enabled)
+    ctx.targetWatchdog.faultLatched = true;
+  ctx.targetWatchdog.enabled = false;
+  ctx.targetWatchdog.hasTarget = false;
   ctx.linkOwnership.release();
   ctx.serial.clear_receive_buffers();
   ctx.state = HexapodState::WAITING_FOR_HOST;
@@ -204,6 +208,8 @@ bool handleActivePacket(FirmwareContext& ctx, const DecodedPacket& packet,
 bool processIncomingPacket(FirmwareContext& ctx, const DecodedPacket& packet, ClientPort source,
                            int64_t now_us, int64_t& last_host_activity_us)
 {
+  // A target arriving at/after expiry cannot revive an already stale owner.
+  enforceTargetWatchdogTimeout(ctx, now_us);
   if(ctx.state != HexapodState::ACTIVE)
   {
     handleWaitingForHostPacket(ctx, packet, source);
@@ -213,12 +219,24 @@ bool processIncomingPacket(FirmwareContext& ctx, const DecodedPacket& packet, Cl
   }
 
   const bool from_owner = ctx.linkOwnership.is_owner(source);
+  if(from_owner)
+    ctx.targetWatchdog.commandReceivedUs = now_us;
   CommandCode command = CommandCode::HELLO;
   const bool known_command = try_parse_command_code(packet.cmd, command);
   const bool keep_running = handleActivePacket(ctx, packet, source);
   if(from_owner && known_command && command != CommandCode::HELLO)
     last_host_activity_us = now_us;
   return keep_running;
+}
+
+void enforceTargetWatchdogTimeout(FirmwareContext& ctx, int64_t now_us)
+{
+  if(ctx.state != HexapodState::ACTIVE || !ctx.targetWatchdog.enabled ||
+     !ctx.targetWatchdog.hasTarget)
+    return;
+  if(now_us < ctx.targetWatchdog.lastTargetUs ||
+     now_us - ctx.targetWatchdog.lastTargetUs >= kTargetWatchdogTimeoutUs)
+    transitionToHostDisconnectedSafeState(ctx);
 }
 
 void enforceHostLivenessTimeout(FirmwareContext& ctx, int64_t now_us, int64_t& last_host_activity_us)
@@ -243,6 +261,7 @@ void runCommandLoop()
     FirmwareContext& ctx = firmware();
     // A frame arriving after the deadline must not be applied just because
     // it was read before the timeout check.
+    enforceTargetWatchdogTimeout(ctx, readCurrentTimeUs());
     enforceHostLivenessTimeout(ctx, readCurrentTimeUs(), last_host_activity_us);
     DecodedPacket packet;
     ClientPort source = ClientPort::Usb;

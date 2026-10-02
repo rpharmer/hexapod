@@ -615,6 +615,7 @@ CommandResult CommandIngress::runScenario(RobotControl& robot, const ParsedComma
         result.reason = error;
         return result;
     }
+    motion_override_until_ = {};
     result.ok = true;
     result.reason = "scenario started";
     return result;
@@ -714,6 +715,12 @@ CommandResult CommandIngress::applyMotionSet(RobotControl& robot, const ParsedCo
     MotionIntent intent = makeMotionIntent(command.motion);
     stampIntentStreamMotionFields(intent);
     robot.setMotionIntent(intent);
+    // The interactive runner must not immediately replace an accepted
+    // motion.set with its no-controller SAFE_IDLE fallback. Keep this
+    // authority shorter than the 300 ms intent safety timeout; the sender
+    // must refresh it continuously, or the runner resumes SAFE_IDLE.
+    motion_override_until_ = std::chrono::steady_clock::now() +
+                             std::chrono::milliseconds(250);
     result.ok = true;
     result.reason = "motion.set accepted";
     return result;

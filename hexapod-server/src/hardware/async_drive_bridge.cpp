@@ -1,0 +1,233 @@
+#include "async_drive_bridge.hpp"
+
+#include <openssl/rand.h>
+
+#include <chrono>
+#include <cmath>
+#include <iostream>
+#include <utility>
+
+#include "async_observe_only_bridge.hpp"
+#include "hardware_state_codec.hpp"
+#include "protocol_ids.hpp"
+
+namespace wire = hexapod_bridge::async_link;
+
+namespace {
+constexpr uint32_t kTargetLeaseUs = 100'000;
+constexpr int64_t kTargetCadenceUs = 20'000;
+constexpr int64_t kHelloDeadlineUs = 1'000'000;
+}  // namespace
+
+AsyncDriveBridge::AsyncDriveBridge(std::unique_ptr<TcpPacketEndpoint> endpoint,
+                                   uint32_t clock_uncertainty_us)
+    : endpoint_(std::move(endpoint)), clock_uncertainty_us_(clock_uncertainty_us) {}
+
+AsyncDriveBridge::~AsyncDriveBridge() {
+    stopping_ = true;
+    if (worker_.joinable()) worker_.join();
+}
+
+uint64_t AsyncDriveBridge::unixUs() {
+    return static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count());
+}
+
+int64_t AsyncDriveBridge::monotonicUs() {
+    return std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+
+bool AsyncDriveBridge::init() {
+    if (!endpoint_ || worker_.joinable() || clock_uncertainty_us_ == 0 ||
+        clock_uncertainty_us_ > 50'000 ||
+        RAND_bytes(reinterpret_cast<unsigned char*>(&epoch_), sizeof(epoch_)) != 1)
+        return false;
+    if (epoch_ == 0) epoch_ = 1;
+    mailbox_.begin_epoch(epoch_);
+    worker_ = std::thread(&AsyncDriveBridge::run, this);
+    return true;
+}
+
+void AsyncDriveBridge::fault(const char* reason) {
+    std::cerr << "async-drive-server fault=" << reason << '\n';
+    // The worker is the sole endpoint owner; destruction closes TLS promptly.
+    endpoint_.reset();
+    std::lock_guard<std::mutex> lock(mutex_);
+    faulted_ = true;
+    ready_ = false;
+    pending_target_.reset();
+    pending_sample_.reset();
+    last_state_expires_us_ = 0;
+    mailbox_.disconnect();
+}
+
+bool AsyncDriveBridge::receive(const wire::Message& message, int64_t now_us) {
+    if (message.epoch != epoch_) return false;
+    if (!ready_) {
+        const uint64_t wall = unixUs();
+        if (message.kind != wire::Kind::DriveHello ||
+            message.payload != std::vector<uint8_t>{uint8_t(
+                CAPABILITY_TARGET_WATCHDOG | CAPABILITY_SAFE_BOOT_OUTPUTS_OFF)} ||
+            message.created_unix_us > wall + clock_uncertainty_us_ ||
+            (wall > message.created_unix_us &&
+             wall - message.created_unix_us > 100'000)) return false;
+        std::lock_guard<std::mutex> lock(mutex_);
+        ready_ = true;
+        return true;
+    }
+    if (message.kind == wire::Kind::State) {
+        const auto published = mailbox_.publish(message, unixUs(), now_us,
+                                                clock_uncertainty_us_);
+        if (published == wire::StatePublishResult::Stale) return true;
+        if (published != wire::StatePublishResult::Accepted) return false;
+        const auto sample = mailbox_.consume(now_us);
+        if (!sample) return false;
+        const auto decoded = AsyncObserveOnlyBridge::decodeSample(*sample);
+        if (decoded.status != AsyncStatePollStatus::NewSample) return false;
+        std::lock_guard<std::mutex> lock(mutex_);
+        pending_sample_ = decoded;
+        last_state_expires_us_ = static_cast<int64_t>(decoded.expires_at_us.value);
+        return true;
+    }
+    if (message.kind == wire::Kind::TargetAck &&
+        message.sequence == pending_ack_sequence_ && pending_ack_sequence_ != 0 &&
+        now_us < ack_deadline_us_) {
+        const auto code = static_cast<wire::TargetAckCode>(message.payload[0]);
+        if (code == wire::TargetAckCode::Accepted && !accepted_by_pi_) {
+            accepted_by_pi_ = true;
+            return true;
+        }
+        if (code == wire::TargetAckCode::AppliedByPico && accepted_by_pi_) {
+            std::lock_guard<std::mutex> lock(mutex_);
+            last_applied_sequence_ = pending_ack_sequence_;
+            pending_ack_sequence_ = 0;
+            accepted_by_pi_ = false;
+            return true;
+        }
+    }
+    return false;
+}
+
+void AsyncDriveBridge::run() {
+    try {
+        const wire::Message hello{wire::Kind::DriveHello, epoch_, 0,
+                                  unixUs(), 0, {}};
+        if (!endpoint_->send_raw_tls(wire::encode(hello))) {
+            fault("hello-send");
+            return;
+        }
+        const int64_t hello_deadline = monotonicUs() + kHelloDeadlineUs;
+        HardwareStateCodec codec;
+        while (!stopping_) {
+            const int64_t now = monotonicUs();
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                if (faulted_) return;
+                if ((!ready_ && now >= hello_deadline) ||
+                    (ready_ && last_state_expires_us_ != 0 &&
+                     now >= last_state_expires_us_)) {
+                    faulted_ = true;
+                    break;
+                }
+            }
+            if (pending_ack_sequence_ != 0 && now >= ack_deadline_us_) {
+                fault("ack-timeout");
+                return;
+            }
+            const auto bytes = endpoint_->recv_raw_tls(5);
+            if (!bytes) {
+                fault("tls-read");
+                return;
+            }
+            for (uint8_t byte : *bytes) {
+                wire::Message message{};
+                const auto result = decoder_.byte(byte, message);
+                if (result == wire::Decoder::Result::Reject ||
+                    (result == wire::Decoder::Result::Complete &&
+                     !receive(message, monotonicUs()))) {
+                    fault("message-decode-or-order");
+                    return;
+                }
+            }
+            std::optional<PendingTarget> target;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                if (ready_ && pending_target_ && pending_ack_sequence_ == 0 &&
+                    last_state_expires_us_ > monotonicUs() &&
+                    monotonicUs() >= next_target_send_us_) {
+                    target = std::move(pending_target_);
+                    pending_target_.reset();
+                }
+            }
+            if (target) {
+                // A safety stop may arrive after the queue was drained. Never
+                // start another network write after observing that stop.
+                if (stopping_) {
+                    fault("operator-or-safety-stop");
+                    return;
+                }
+                const int64_t deadline = target->expires_monotonic_us;
+                if (monotonicUs() >= deadline ||
+                    deadline - monotonicUs() < kTargetLeaseUs - kTargetCadenceUs) {
+                    fault("target-queued-too-long");
+                    return;
+                }
+                const uint64_t sequence = next_target_sequence_++;
+                const wire::Message command{wire::Kind::Target, epoch_, sequence,
+                                            target->created_unix_us, kTargetLeaseUs,
+                                            codec.encode_joint_targets(target->value)};
+                if (!wire::valid_message(command) ||
+                    !endpoint_->send_raw_tls(wire::encode(command)) ||
+                    monotonicUs() >= deadline) {
+                    fault("target-send-or-expiry");
+                    return;
+                }
+                pending_ack_sequence_ = sequence;
+                ack_deadline_us_ = deadline;
+                accepted_by_pi_ = false;
+                next_target_send_us_ = monotonicUs() + kTargetCadenceUs;
+            }
+        }
+    } catch (...) {
+        fault("exception");
+    }
+    fault(stopping_ ? "operator-or-safety-stop" : "hello-or-state-lease");
+}
+
+AsyncStatePollResult AsyncDriveBridge::pollAsyncDrivingState() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (faulted_ || (last_state_expires_us_ != 0 &&
+                     monotonicUs() >= last_state_expires_us_)) return {};
+    if (!pending_sample_) return {AsyncStatePollStatus::Waiting, {}, {}};
+    const auto sample = *pending_sample_;
+    pending_sample_.reset();
+    return sample;
+}
+
+bool AsyncDriveBridge::submitAsyncJointTargets(const JointTargets& target) {
+    for (const auto& leg : target.leg_states)
+        for (const auto& joint : leg.joint_state)
+            if (!std::isfinite(joint.pos_rad.value)) return false;
+    std::lock_guard<std::mutex> lock(mutex_);
+    if (!ready_ || faulted_ || stopping_ ||
+        last_state_expires_us_ <= monotonicUs()) return false;
+    pending_target_ = PendingTarget{target, unixUs(), monotonicUs() + kTargetLeaseUs};
+    return true;
+}
+
+void AsyncDriveBridge::stopAsyncDriving() {
+    stopping_ = true;
+    std::lock_guard<std::mutex> lock(mutex_);
+    pending_target_.reset();
+}
+
+uint64_t AsyncDriveBridge::lastAppliedSequence() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return last_applied_sequence_;
+}
+
+bool AsyncDriveBridge::faulted() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return faulted_;
+}

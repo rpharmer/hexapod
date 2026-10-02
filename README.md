@@ -68,6 +68,12 @@ build/test the service with `cmake -S hexapod-pi-bridge -B hexapod-pi-bridge/bui
 `cmake --build hexapod-pi-bridge/build`, and
 `ctest --test-dir hexapod-pi-bridge/build --output-on-failure`. Do not use this
 path with motor power until the hardware campaign's safety gates pass.
+An explicit `wifi-async` path is host-tested end to end with a pseudo-USB Pico
+and a one-use re-arm gate. Short Pi-local and cross-host tests also passed on
+the actual Pi/Servo 2040 pair with the servo power rail disconnected. It is
+**not approved for powered driving**; loaded Wi-Fi timing and physical safe
+state remain open. The Servo 2040 needs the safe-boot/watchdog firmware for
+this path to negotiate. See the [campaign](docs/HARDWARE_WIFI_BRIDGE_CAMPAIGN.md).
 
 For the connected IMU, the [read-only bench runbook](hexapod-pi-bridge/README.md#read-only-imu-bench-not-estimator-integration)
 captures Windows COM-port bytes without sending module commands, then replays

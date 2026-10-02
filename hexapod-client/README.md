@@ -2,9 +2,18 @@
 
 Firmware for the **Pimoroni Servo 2040**. It drives 18 servos, reads analog/sensor channels, controls a relay pin, and exchanges framed packets with `hexapod-server` over USB serial.
 
+Both USB-only and optional dual-port firmware now leave all servo outputs
+disabled at boot. The host must send a complete joint target and explicitly
+enable outputs; a plain USB connection or HELLO is never an arm command. For
+the synchronous server, the opt-in `--arm-servos-after-first-target` path
+provides that sequence. The async Wi-Fi driving path is still under
+development and must not be used to power the robot yet.
+
 Dual USB/UART framing and single-owner arbitration are implemented in a
-**bench-only opt-in build**, not yet a working Wi-Fi bridge. The server now has
-an opt-in arm-after-first-target sequence, but physical loss-of-link behavior
+**bench-only opt-in build**. The selected Pi bridge uses USB CDC; its Wi-Fi
+side is a separate, opt-in async path, not the Servo 2040 UART build. The
+server also has an opt-in arm-after-first-target sequence, but physical
+loss-of-link behavior
 and the UART cable have not been qualified. See
 [the hardware-link architecture](../docs/HARDWARE_LINK_ARCHITECTURE.md)
 and [delivery campaign](../docs/HARDWARE_WIFI_BRIDGE_CAMPAIGN.md) before
@@ -160,6 +169,11 @@ This uses the generated script `build/program-pico.sh`. Its Pi GPIO adapter
 configuration is the project-owned
 [`openocd/linuxgpiod-new.cfg`](openocd/linuxgpiod-new.cfg); the OpenOCD
 executable and standard RP2040 target script must still be installed separately.
+The tracked GPIO commands match the project's Pi-installed RP2040 OpenOCD fork
+(`0.11.0-g8e3c38f`). The newer `adapter gpio ... -chip` syntax does not work
+with that fork. On 2026-09-30, a rail-disconnected Servo 2040 was detected,
+backed up, programmed and verified over these Pi GPIO pins; this is a bench
+flash result, not a powered-robot approval.
 
 The Pi's OpenOCD source checkout was copied to this development host at
 `~/pico/openocd/` on 2026-09-30. It is a **separate Git repository**, not a
@@ -180,6 +194,17 @@ Common commands:
 - `SET_ANGLE_CALIBRATIONS`, `SET_TARGET_ANGLE`, `SET_JOINT_TARGETS`
 - `SET_POWER_RELAY`, `SET_SERVOS_ENABLED`, `GET_SERVOS_ENABLED`, `SET_SERVOS_TO_MID`
 - `GET_ANGLE_CALIBRATIONS`, `GET_CURRENT`, `GET_VOLTAGE`, `GET_SENSOR`, `GET_FULL_HARDWARE_STATE`
+
+An opt-in `HELLO` capability bit (`TARGET_WATCHDOG`, bit 1) is host-tested and
+required by the Pi bridge's `--async-drive` path. Negotiating it disables all
+servo outputs and the relay until a valid complete `SET_JOINT_TARGETS` arrives.
+Only that command refreshes a separate 250 ms Pico-local timer; state reads,
+heartbeats, malformed targets and single-angle commands cannot refresh it.
+Expiry disables outputs, deasserts the relay, releases ownership and latches
+a fault until firmware reset. Existing links that do not request the bit keep
+their prior behavior. This torque-off response is a software candidate, **not
+yet qualified as safe for a standing physical robot**. Rail-disconnected
+Pi/Servo 2040 tests passed, but they do not authorize connecting motor power.
 
 Payload shape expectations:
 

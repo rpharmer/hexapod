@@ -300,3 +300,43 @@ bool TcpPacketEndpoint::recv_packet(DecodedPacket& packet) {
     }
     return true;
 }
+
+bool TcpPacketEndpoint::send_raw_tls(const std::vector<uint8_t>& bytes) {
+    if (!tls_mode_ || fd_ < 0 || bytes.empty()) return false;
+    const auto deadline = Clock::now() + std::chrono::milliseconds(timeout_ms_);
+    std::size_t offset = 0;
+    while (offset < bytes.size()) {
+        if (!wait_for(fd_, POLLOUT, deadline)) break;
+        const int count = SSL_write(tls_session_, bytes.data() + offset,
+                                    static_cast<int>(bytes.size() - offset));
+        if (count > 0) {
+            offset += static_cast<std::size_t>(count);
+            continue;
+        }
+        const int error = SSL_get_error(tls_session_, count);
+        if ((error != SSL_ERROR_WANT_READ && error != SSL_ERROR_WANT_WRITE) ||
+            !wait_for(fd_, error == SSL_ERROR_WANT_READ ? POLLIN : POLLOUT,
+                      deadline)) break;
+    }
+    if (offset == bytes.size()) return true;
+    disconnect();
+    return false;
+}
+
+std::optional<std::vector<uint8_t>> TcpPacketEndpoint::recv_raw_tls(int timeout_ms) {
+    if (!tls_mode_ || fd_ < 0 || timeout_ms < 0) return std::nullopt;
+    const auto deadline = Clock::now() + std::chrono::milliseconds(timeout_ms);
+    while (true) {
+        if (SSL_pending(tls_session_) == 0 && !wait_for(fd_, POLLIN, deadline))
+            return std::vector<uint8_t>{};  // No new bytes; not a fresh state.
+        uint8_t bytes[256]{};
+        const int count = SSL_read(tls_session_, bytes, sizeof(bytes));
+        if (count > 0) return std::vector<uint8_t>(bytes, bytes + count);
+        const int error = SSL_get_error(tls_session_, count);
+        if (error != SSL_ERROR_WANT_READ && error != SSL_ERROR_WANT_WRITE) break;
+        if (!wait_for(fd_, error == SSL_ERROR_WANT_READ ? POLLIN : POLLOUT,
+                      deadline)) return std::vector<uint8_t>{};
+    }
+    disconnect();
+    return std::nullopt;
+}

@@ -55,6 +55,7 @@ public:
 
     /** Latest estimated state (for navigation / tests; same buffer the control step reads). */
     [[nodiscard]] RobotState estimatedSnapshot() const { return estimated_state_.read(); }
+    [[nodiscard]] RobotState rawSnapshot() const { return raw_state_.read(); }
     /** Latest gait state (for tests and targeted stability diagnostics). */
     [[nodiscard]] GaitState gaitSnapshot() const { return gait_state_.read(); }
     /** Latest command-governor snapshot from the control pipeline. */
@@ -133,6 +134,12 @@ private:
     std::atomic<uint64_t> stale_intent_count_{0};
     std::atomic<uint64_t> stale_estimator_count_{0};
     std::atomic<uint64_t> raw_sample_seq_{0};
+    uint64_t last_async_raw_sample_id_{0};
+    uint64_t last_async_estimator_sample_id_{0};
+    uint64_t last_async_submitted_control_loop_{0};
+    TimePointUs async_raw_expires_at_us_{};
+    TimePointUs async_startup_deadline_us_{};
+    std::atomic<bool> async_startup_faulted_{false};
     std::atomic<uint64_t> intent_sample_seq_{0};
     RuntimeFreshnessGate freshness_gate_;
     RuntimeTimingMetrics timing_metrics_;

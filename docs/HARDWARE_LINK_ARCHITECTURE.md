@@ -1,14 +1,14 @@
 # Physical robot link architecture
 
-Status: **Pi 5 TLS/USB bridge selected and host-tested, awaiting physical qualification**. Updated 2026-09-26. The current
+Status: **Pi 5 TLS/USB bridge selected; rail-off Pi-local and cross-host async benches passed, powered qualification open**. Updated 2026-10-02. The current
 production hardware path is still Linux USB serial directly to the Pimoroni
 Servo 2040. Dual-port framing and ownership now have native tests, and an
 opt-in Servo 2040 UART build exists; an opt-in server arming sequence,
 loopback TCP test transport and authenticated Wi-Fi transport exist. A
 standalone Linux bridge now runs the shared session policy over mutual TLS
 and USB CDC. WSL tests exercise the actual daemon with a pseudo-USB device.
-ESP-IDF firmware remains an alternative. Neither robot bridge nor power
-arrangement has been physically qualified.
+ESP-IDF firmware remains an alternative. Rail-disconnected bridge tests do
+not qualify the robot's powered safety or power arrangement.
 This document is not a wiring diagram or a claim of hardware readiness. Track delivery in
 [HARDWARE_WIFI_BRIDGE_CAMPAIGN.md](HARDWARE_WIFI_BRIDGE_CAMPAIGN.md).
 
@@ -41,6 +41,13 @@ policy. Startup and reconnect quarantine prevent inheriting a previous Pico
 owner; USB loss exits the service, and no cached targets/heartbeats are replayed.
 The service defaults to diagnostics-only, with explicit actuator permission
 and server/client arming requirements. See [its runbook](../hexapod-pi-bridge/README.md).
+Opt-in async-v1 read-only and driving paths are host-tested. The driving
+server adapter has a separate TLS worker, fresh-sample identity, target lease
+and Pico-applied ACK; a Pi one-use re-arm file and Pico watchdog/safe-boot
+grant are mandatory. The synchronous `wifi` path and read-only observer stay
+separate. One hundred Pi-local and 120 cross-host rail-disconnected,
+unchanged-angle Pi/Pico async targets passed; **no powered robot or sustained
+loaded/interfered Wi-Fi driving path has been qualified.**
 
 The Pi's USB power may supply Servo 2040 logic only after the board's
 logic/servo-power separation and backfeed paths are verified. Keep motor power
@@ -107,9 +114,9 @@ also distinguishes the onboard USB serial interface from the external UART.
 | Layer | Current implementation | Intended extension |
 |---|---|---|
 | Wire protocol | `hexapod-common` frames `STX/LEN/SEQ/CMD/PAYLOAD/CRC16/ETX`; `HELLO`, ACK/NACK, heartbeat, joint targets and state reads are shared. | Preserve the framed protocol and version check end to end. A Wi-Fi socket is a transport, not a new command namespace. |
-| Servo 2040 | Default build remains USB-only and waits for USB before its legacy servo enable. The opt-in UART build polls independent USB/UART frame buffers, keeps servos disabled at boot, and gives the first valid `HELLO` exclusive ownership. | Qualify the UART cable and baud rate, and test host arming and loss-of-link behavior with motors isolated. |
+| Servo 2040 | Both USB-only and opt-in UART builds now keep servos disabled at boot. The UART build polls independent USB/UART frame buffers and gives the first valid `HELLO` exclusive ownership. An acknowledged complete target and explicit enable are needed before output. | Qualify the UART cable and baud rate, and test host arming and loss-of-link behavior with motors isolated. |
 | Server | `Runtime.Mode = "serial"` constructs `SimpleHardwareBridge`; `BridgeLinkManager` creates `SerialCommsServer` unless an `IPacketEndpoint` is injected. `--arm-servos-after-first-target` is opt-in. `tcp-loopback` is local-only; `wifi` uses mutual TLS, CA and numeric IP SAN validation. A new `HELLO` invalidates arming and requires explicit re-arm. | Qualify RTT, failures and command-age behavior on the actual robot. |
-| Pi 5 (selected) | `hexapod-pi-bridge/` serves mutual TLS to exclusive USB CDC, with shared age/framing/owner policy, startup quarantine and diagnostics-only default. Supervised-service templates exist; no Pi deployment yet. | Pi-native build, credential/firewall/clock setup, actual USB/power and fault-injection tests. |
+| Pi 5 (selected) | `hexapod-pi-bridge/` serves mutual TLS to exclusive USB CDC, with shared age/framing/owner policy, startup quarantine and diagnostics-only default. Pi-native build and rail-off USB/Wi-Fi benches passed; no supervised service is installed. | Robot-specific credential/firewall/clock setup, powered safety and physical fault-injection tests. |
 | ESP32-S3 (alternative) | ESP-IDF mutual-TLS listener, encrypted-NVS provisioning, reconnect quarantine and age gate. Shared policy matches Pi; default listener off. | Optional only; ESP secure provisioning and UART qualification are not Pi deployment requirements. |
 
 The operator interface has `--hardware-link usb` (default),
@@ -149,10 +156,16 @@ behavior is:
    robot bridge. It is not the visualiser's ordinary “Stand & hold” command.
 
 The **opt-in firmware and host arming path only partially implement this
-contract**. Legacy USB firmware still waits for USB and enables servos before
-entering the command loop. The opt-in dual-port firmware instead boots with
-servos disabled and refreshes owner liveness only on valid owner commands.
+contract**. Both USB-only and dual-port builds now boot with servo outputs
+disabled; the new firmware advertises this separately from its watchdog.
+The dual-port firmware refreshes owner liveness only on valid owner commands.
 Its two-second no-packet timeout disables all servos and deasserts the relay.
+An additional host-tested `TARGET_WATCHDOG` HELLO capability is opt-in and
+required by the Pi's `--async-drive` path: it starts with outputs disabled,
+refreshes only on a complete joint target, and faults after 250 ms without
+one, independent of owner reads or heartbeats. It latches until firmware
+reset. This is a candidate firmware fail-closed behavior, not powered-robot
+qualification.
 On a standing robot, removing servo torque may cause a fall.
 Safe-state behavior and the shorter physical link-loss deadline must be
 chosen and tested with the actual power/relay/servo mechanics before a floor

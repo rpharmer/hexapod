@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,11 @@ public:
     void send_packet(uint16_t seq, uint8_t cmd,
                      const std::vector<uint8_t>& payload) override;
     bool recv_packet(DecodedPacket& packet) override;
+
+    // Separate async-v1 diagnostic consumer only. These methods do not add
+    // legacy Pico framing or replay bytes across a TLS reconnect.
+    bool send_raw_tls(const std::vector<uint8_t>& bytes);
+    std::optional<std::vector<uint8_t>> recv_raw_tls(int timeout_ms);
 
 private:
     TcpPacketEndpoint(int fd, int timeout_ms);

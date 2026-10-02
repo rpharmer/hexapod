@@ -10,6 +10,16 @@
 #include <cstdint>
 #include <vector>
 
+inline constexpr int64_t kTargetWatchdogTimeoutUs = 250'000;
+
+struct TargetWatchdogState {
+  bool enabled{false};
+  bool hasTarget{false};
+  bool faultLatched{false};
+  int64_t lastTargetUs{0};
+  int64_t commandReceivedUs{0};
+};
+
 #ifndef HEXAPOD_CLIENT_HOST_TEST
 
 #include "servo2040.hpp"
@@ -45,6 +55,7 @@ struct FirmwareContext {
   uint8_t requestedCapabilities{0};
   bool softwareAngleFeedbackEstimatorEnabled{false};
   ClientLinkOwnership linkOwnership{};
+  TargetWatchdogState targetWatchdog{};
   SerialCommsClient serial{};
   WS2812 led_bar{servo2040::NUM_LEDS, pio1, 0, servo2040::LED_DATA};
   Button user_sw{servo2040::USER_SW};
@@ -198,6 +209,7 @@ struct FirmwareContext {
   uint8_t requestedCapabilities{0};
   bool softwareAngleFeedbackEstimatorEnabled{false};
   ClientLinkOwnership linkOwnership{};
+  TargetWatchdogState targetWatchdog{};
   SerialCommsClient serial{};
   WS2812 led_bar{};
   Button user_sw{};
@@ -205,6 +217,16 @@ struct FirmwareContext {
 };
 
 #endif
+
+inline bool targetWatchdogAllowsOutput(const FirmwareContext& ctx)
+{
+  if(!ctx.targetWatchdog.enabled)
+    return true;
+  return ctx.targetWatchdog.hasTarget &&
+         ctx.targetWatchdog.commandReceivedUs >= ctx.targetWatchdog.lastTargetUs &&
+         ctx.targetWatchdog.commandReceivedUs - ctx.targetWatchdog.lastTargetUs <
+           kTargetWatchdogTimeoutUs;
+}
 
 FirmwareContext& firmware();
 

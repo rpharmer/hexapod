@@ -56,7 +56,10 @@ enum class ErrorCode : uint8_t {
 };
 
 enum class CapabilityFlag : uint8_t {
-  ANGULAR_FEEDBACK = (1u << 0)
+  ANGULAR_FEEDBACK = (1u << 0),
+  // Opt-in firmware-local target freshness guard. Existing links request 0.
+  TARGET_WATCHDOG = (1u << 1),
+  SAFE_BOOT_OUTPUTS_OFF = (1u << 2)
 };
 
 constexpr uint8_t as_u8(CommandCode code) { return static_cast<uint8_t>(code); }
@@ -98,6 +101,8 @@ inline constexpr uint8_t UNSUPPORTED_COMMAND = as_u8(ErrorCode::UNSUPPORTED_COMM
 inline constexpr uint8_t BUSY_NOT_READY = as_u8(ErrorCode::BUSY_NOT_READY);
 inline constexpr uint8_t ALREADY_PAIRED = as_u8(ErrorCode::ALREADY_PAIRED);
 inline constexpr uint8_t CAPABILITY_ANGULAR_FEEDBACK = as_u8(CapabilityFlag::ANGULAR_FEEDBACK);
+inline constexpr uint8_t CAPABILITY_TARGET_WATCHDOG = as_u8(CapabilityFlag::TARGET_WATCHDOG);
+inline constexpr uint8_t CAPABILITY_SAFE_BOOT_OUTPUTS_OFF = as_u8(CapabilityFlag::SAFE_BOOT_OUTPUTS_OFF);
 
 struct CommandMetadata {
   uint8_t id{0};

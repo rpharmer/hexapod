@@ -7,6 +7,7 @@
 #include "scenario_session.hpp"
 
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <deque>
 #include <memory>
@@ -133,7 +134,9 @@ public:
 
     [[nodiscard]] AuthoritySnapshot authority(const RobotControl& robot) const;
     [[nodiscard]] bool scenarioActive() const { return session_.active(); }
-    [[nodiscard]] bool allowGamepadMotion() const { return !session_.active(); }
+    [[nodiscard]] bool allowGamepadMotion() const {
+        return !session_.active() && std::chrono::steady_clock::now() >= motion_override_until_;
+    }
 
 private:
     CommandResult apply(RobotControl& robot, const ParsedCommand& command);
@@ -145,6 +148,7 @@ private:
     CommandChannelConfig config_{};
     std::shared_ptr<logging::AsyncLogger> logger_;
     ScenarioSession session_{};
+    std::chrono::steady_clock::time_point motion_override_until_{};
     mutable std::mutex queue_mutex_;
     std::deque<PendingCommand> queue_{};
     std::deque<PendingReply> replies_{};

@@ -1317,6 +1317,12 @@ bool RobotRuntime::init() {
     stale_intent_count_.store(0);
     stale_estimator_count_.store(0);
     raw_sample_seq_.store(0);
+    last_async_raw_sample_id_ = 0;
+    last_async_estimator_sample_id_ = 0;
+    last_async_submitted_control_loop_ = 0;
+    async_raw_expires_at_us_ = {};
+    async_startup_deadline_us_ = TimePointUs{initial.timestamp_us.value + 1'000'000ULL};
+    async_startup_faulted_.store(false);
     intent_sample_seq_.store(1);
     freshness_gate_.reset();
     timing_metrics_.reset();
@@ -1379,6 +1385,11 @@ bool RobotRuntime::init() {
     startup_estimate.has_power_state = true;
     startup_estimate.bus_ok = true;
     startup_estimate.foot_contacts.fill(true);
+    if (hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource()) {
+        // No synthetic physical observation may become a valid async estimate.
+        startup_estimate.valid = false;
+        startup_estimate.bus_ok = false;
+    }
     estimated_state_.write(startup_estimate);
 
     // Parallel bus/estimator threads can run estimatorStep() before the first busStep().
@@ -1406,6 +1417,77 @@ void RobotRuntime::startTelemetry() {
 }
 
 void RobotRuntime::busStep() {
+    if (hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource()) {
+        const TimePointUs now = now_us();
+        const AsyncStatePollResult result = hw_->isAsyncDrivingStateSource()
+            ? hw_->pollAsyncDrivingState() : hw_->pollReadOnlyAsyncState();
+        if (hw_->isAsyncDrivingStateSource() && result.status == AsyncStatePollStatus::Fault) {
+            async_startup_faulted_.store(true);
+        }
+        const RobotState previous = raw_state_.read();
+        if (result.status == AsyncStatePollStatus::NewSample) {
+            const RobotState& sample = result.state;
+            const bool valid_sample = sample.bus_ok && sample.sample_id != 0 &&
+                sample.sample_id > last_async_raw_sample_id_ &&
+                !sample.timestamp_us.isZero() && sample.timestamp_us.value <= now.value &&
+                result.expires_at_us.value > now.value &&
+                result.expires_at_us.value > sample.timestamp_us.value &&
+                now.value - sample.timestamp_us.value <=
+                    config_.freshness.estimator.max_allowed_age_us.value;
+            if (valid_sample) {
+                last_async_raw_sample_id_ = sample.sample_id;
+                async_raw_expires_at_us_ = result.expires_at_us;
+                raw_state_.write(sample);
+            } else {
+                if (hw_->isAsyncDrivingStateSource()) async_startup_faulted_.store(true);
+                RobotState stale = previous;
+                stale.bus_ok = false;
+                raw_state_.write(stale);
+                async_raw_expires_at_us_ = {};
+            }
+        } else if (result.status == AsyncStatePollStatus::Fault ||
+                   async_raw_expires_at_us_.isZero() ||
+                   now.value >= async_raw_expires_at_us_.value ||
+                   (previous.timestamp_us.value <= now.value &&
+                    now.value - previous.timestamp_us.value >=
+                        config_.freshness.estimator.max_allowed_age_us.value)) {
+            RobotState stale = previous;
+            stale.bus_ok = false;
+            raw_state_.write(stale);
+            async_raw_expires_at_us_ = {};
+        }
+        const ControlStatus control_status = status_.read();
+        const SafetyState safety = safety_state_.read();
+        const bool may_submit_target =
+            control_status.loop_counter != 0 &&
+            (control_status.active_mode == RobotMode::STAND ||
+             control_status.active_mode == RobotMode::WALK) &&
+            control_status.active_fault == FaultCode::NONE &&
+            !safety.torque_cut;
+        if (hw_->isAsyncDrivingStateSource() && may_submit_target &&
+            control_status.loop_counter > last_async_submitted_control_loop_ &&
+            raw_state_.read().bus_ok) {
+            if (hw_->submitAsyncJointTargets(joint_targets_.read())) {
+                last_async_submitted_control_loop_ = control_status.loop_counter;
+            } else {
+                RobotState failed = raw_state_.read();
+                failed.bus_ok = false;
+                raw_state_.write(failed);
+                async_raw_expires_at_us_ = {};
+            }
+        } else if (hw_->isAsyncDrivingStateSource() &&
+                   ((last_async_submitted_control_loop_ != 0 &&
+                     (!may_submit_target || !raw_state_.read().bus_ok)) ||
+                    safety.active_fault != FaultCode::NONE || safety.torque_cut)) {
+            // A queued target must not outlive the control generation or a
+            // newly observed fault. Even before the first target, a failed
+            // startup handshake must release the one-use Pi session rather
+            // than leave a live owner waiting for its Pico watchdog.
+            hw_->stopAsyncDriving();
+        }
+        // Async sources never block this bus step on a network round trip.
+        return;
+    }
     RobotState raw{};
     {
         const auto read_scope = resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::BusRead));
@@ -1436,6 +1518,12 @@ void RobotRuntime::estimatorStep() {
         (void)scope;
         return;
     }
+    if ((hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource()) &&
+        raw.sample_id == last_async_estimator_sample_id_) {
+        // Waiting for the next wire sample is not another measurement.
+        (void)scope;
+        return;
+    }
     if (raw.sample_id == 0) {
         raw.sample_id = raw_sample_seq_.fetch_add(1) + 1;
     }
@@ -1443,6 +1531,9 @@ void RobotRuntime::estimatorStep() {
         raw.timestamp_us = now;
     }
     const RobotState est = estimator_->update(raw);
+    if (hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource()) {
+        last_async_estimator_sample_id_ = raw.sample_id;
+    }
     if (logger_ && (last_estimator_snapshot_log_us_.isZero() ||
                     (now.value > last_estimator_snapshot_log_us_.value &&
                      now.value - last_estimator_snapshot_log_us_.value >= 1'000'000ULL))) {
@@ -2141,6 +2232,14 @@ void RobotRuntime::safetyStep() {
     const RobotState raw = raw_state_.read();
     const RobotState est = estimated_state_.read();
     const TimePointUs now = now_us();
+    if (hw_->isAsyncDrivingStateSource() && raw.sample_id == 0 &&
+        !async_startup_faulted_.load() && now.value < async_startup_deadline_us_.value) {
+        // An async connection has no real bus sample at process start. Keep
+        // the initial inhibit state without latching BUS_TIMEOUT during the
+        // bounded first-sample handshake. A fault or elapsed deadline still
+        // enters the ordinary latched safety path below.
+        return;
+    }
     const MotionIntent intent = resolveEffectiveIntent(est, now);
     const FreshnessPolicy::Evaluation freshness = freshness_gate_.evaluate(
         RuntimeFreshnessGate::EvaluationMode::SafetyLenient, now, est, intent);
@@ -2664,6 +2763,18 @@ void RobotRuntime::debugRestoreTurnEntryController(const GaitState& gait,
 MotionIntent RobotRuntime::resolveEffectiveIntent(const RobotState& est, const TimePointUs now) {
     const auto scope =
         resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlResolveIntent));
+    if (hw_->isReadOnlyAsyncStateSource()) {
+        // An observation stream cannot authorize motion, even if another input
+        // requests WALK. Driving over async Wi-Fi needs a separately reviewed path.
+        const MotionIntent requested = motion_intent_.read();
+        MotionIntent effective{};
+        effective.requested_mode = RobotMode::SAFE_IDLE;
+        effective.sample_id = requested.sample_id;
+        effective.timestamp_us = requested.timestamp_us;
+        effective_motion_intent_.write(effective);
+        (void)scope;
+        return effective;
+    }
     if (!navigation_manager_) {
         const MotionIntent intent = motion_intent_.read();
         effective_motion_intent_.write(intent);

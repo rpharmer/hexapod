@@ -20,12 +20,31 @@ namespace logging {
 class AsyncLogger;
 }
 
+enum class AsyncStatePollStatus : uint8_t { NewSample, Waiting, Fault };
+
+struct AsyncStatePollResult {
+    AsyncStatePollStatus status{AsyncStatePollStatus::Fault};
+    RobotState state{};
+    // Server monotonic time, derived conservatively from the wire lease.
+    TimePointUs expires_at_us{};
+};
+
 class IHardwareBridge {
 public:
     virtual ~IHardwareBridge() = default;
     virtual bool init() = 0;
     virtual bool read(RobotState& out) = 0;
     virtual bool write(const JointTargets& in) = 0;
+    // Explicit observe-only async source. The runtime never calls read/write for
+    // this mode. A future driving link requires a separate safety-reviewed path.
+    [[nodiscard]] virtual bool isReadOnlyAsyncStateSource() const { return false; }
+    virtual AsyncStatePollResult pollReadOnlyAsyncState() { return {}; }
+    // Opt-in driving source: fresh observations and target submissions are
+    // separate; neither method may wait for a network/USB round trip.
+    [[nodiscard]] virtual bool isAsyncDrivingStateSource() const { return false; }
+    virtual AsyncStatePollResult pollAsyncDrivingState() { return {}; }
+    virtual bool submitAsyncJointTargets(const JointTargets&) { return false; }
+    virtual void stopAsyncDriving() {}
     /** Body angular vectors use PhysicsSimBridge's C=(-z,x,y), det(C)=-1 convention.
      * Decorators must forward this capability; simulated provenance alone is not sufficient. */
     [[nodiscard]] virtual bool usesPhysicsSimBodyAngularConvention() const { return false; }

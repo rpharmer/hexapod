@@ -24,6 +24,8 @@ struct CliOptions
   bool consoleOnlyLogging{false};
   bool traceControlLoop{false};
   bool armServosAfterFirstTarget{false};
+  bool operatorArmAsync{false};
+  int hardwareClockBoundUs{0};
   std::string hardwareLink{"usb"};
   std::optional<int> hardwarePort;
   std::string hardwareHost;

@@ -1,10 +1,15 @@
 #include "cli_options.hpp"
 #include "command_channel.hpp"
+#include "estimator.hpp"
+#include "hardware_bridge.hpp"
 #include "motion_intent_utils.hpp"
 
+#include <chrono>
 #include <cmath>
 #include <iostream>
+#include <memory>
 #include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -116,6 +121,28 @@ bool testParseStandHold() {
            expect(command.motion.yaw_rate_radps == 0.0, "stand yaw rate zero");
 }
 
+bool testMotionSetOwnsShortInteractiveLease() {
+    RobotControl robot(std::make_unique<SimHardwareBridge>(),
+                       std::make_unique<SimpleEstimator>(), nullptr);
+    if (!expect(robot.init(), "motion authority robot initializes")) return false;
+    command_channel::CommandIngress ingress({});
+    command_channel::ParsedCommand parsed{};
+    std::string error;
+    if (!expect(command_channel::parseCommandJson(
+            R"({"type":"motion.set","mode":"STAND","body_height_m":0.14})",
+            parsed, error), "motion authority command parses")) return false;
+    ingress.enqueue({parsed});
+    ingress.poll(robot);
+    const auto replies = ingress.takeReplies();
+    if (!expect(replies.size() == 1 && replies[0].result.ok,
+                "motion command accepted")) return false;
+    if (!expect(!ingress.allowGamepadMotion(),
+                "fallback cannot erase a fresh remote motion command")) return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds(270));
+    return expect(ingress.allowGamepadMotion(),
+                  "fallback resumes promptly when remote motion stream stops");
+}
+
 bool testUnknownTypeRejected() {
     command_channel::ParsedCommand command{};
     std::string error;
@@ -196,15 +223,47 @@ bool testCliCommandFlags() {
            expect(options.commandScenariosDirOverride == std::string("scenarios"), "scenarios dir");
 }
 
+bool testAsyncDriveCliRequiresOperatorDecision() {
+    auto parse = [](std::vector<std::string> args, CliOptions& options,
+                    std::string& error) {
+        std::vector<char*> argv;
+        for (auto& arg : args) argv.push_back(arg.data());
+        return parseCliOptions(static_cast<int>(argv.size()), argv.data(),
+                               options, error);
+    };
+    const std::vector<std::string> base{
+        "hexapod-server", "--hardware-link", "wifi-async",
+        "--hardware-host", "127.0.0.1", "--hardware-port", "9872",
+        "--hardware-ca-file", "ca.pem", "--hardware-client-cert", "client.pem",
+        "--hardware-client-key", "client.key"};
+    CliOptions options{};
+    std::string error;
+    if (!expect(!parse(base, options, error),
+                "async drive without operator arm and measured clock bound rejects")) return false;
+    auto allowed = base;
+    allowed.insert(allowed.end(), {"--operator-arm-async", "--hardware-clock-bound-us", "2000"});
+    options = {};
+    error.clear();
+    if (!expect(parse(allowed, options, error), "explicit async drive CLI accepts")) return false;
+    if (!expect(options.operatorArmAsync && options.hardwareClockBoundUs == 2000,
+                "async drive authorization options retained")) return false;
+    allowed.push_back("--arm-servos-after-first-target");
+    options = {};
+    error.clear();
+    return expect(!parse(allowed, options, error),
+                  "legacy arming cannot be combined with async drive");
+}
+
 } // namespace
 
 int main() {
     const bool ok = testParseScenarioList() && testParseScenarioRun() && testParseNavGoto() &&
                     testInteractiveNavigationProfile() &&
                     testParseMotionSetRejectedFields() && testParseStandHold() &&
+                    testMotionSetOwnsShortInteractiveLease() &&
                     testUnknownTypeRejected() &&
                     testAuthorityOrdering() && testSerializeResult() && testResolveScenarioPath() &&
-                    testCliCommandFlags();
+                    testCliCommandFlags() && testAsyncDriveCliRequiresOperatorDecision();
     if (!ok || g_failures != 0) {
         std::cerr << g_failures << " failure(s)\n";
         return 1;

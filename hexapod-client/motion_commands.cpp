@@ -6,6 +6,7 @@
 #include "payload_decode.hpp"
 
 #include <cstring>
+#include <cmath>
 
 namespace {
 
@@ -18,6 +19,11 @@ void nackInvalidPayloadLength(FirmwareContext& ctx, uint16_t seq, payload::Decod
 
 void handleSetAngleCommand(FirmwareContext& ctx, uint16_t seq, const std::vector<uint8_t>& payload)
 {
+  if(ctx.targetWatchdog.enabled)
+  {
+    ctx.serial.send_packet(seq, NACK, {BUSY_NOT_READY});
+    return;
+  }
   uint8_t servo = 0;
   float angle = 0.0f;
   if(!payload::decode_two_scalars_exact_or_report(payload,
@@ -93,10 +99,25 @@ void handleSetJointTargetsCommand(FirmwareContext& ctx, uint16_t seq, const std:
     return;
   }
 
+  for(float angle : target_positions)
+  {
+    if(!std::isfinite(angle))
+    {
+      ctx.serial.send_packet(seq, NACK, {INVALID_ARGUMENT});
+      return;
+    }
+  }
+
   for (std::size_t s = 0; s < kProtocolJointCount; ++s)
   {
     ctx.servos.value(static_cast<int>(s), target_positions[s]);
     ctx.jointTargetPositionsRad[s] = target_positions[s];
+  }
+
+  if(ctx.targetWatchdog.enabled)
+  {
+    ctx.targetWatchdog.lastTargetUs = ctx.targetWatchdog.commandReceivedUs;
+    ctx.targetWatchdog.hasTarget = true;
   }
 
   ctx.serial.send_packet(seq, ACK, {});

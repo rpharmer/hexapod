@@ -12,6 +12,7 @@
 #include <unistd.h>
 
 #include <cerrno>
+#include <algorithm>
 #include <chrono>
 #include <csignal>
 #include <cstring>
@@ -19,8 +20,14 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
+#include "async_link_protocol.hpp"
+#include "async_outbound_queue.hpp"
+#include "async_state_timing.hpp"
+#include "async_usb_work_coordinator.hpp"
 #include "bridge_session.hpp"
+#include "protocol_codec.hpp"
 
 namespace {
 volatile std::sig_atomic_t stopping = 0;
@@ -29,8 +36,16 @@ int64_t monotonic_ms() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
 }
+int64_t monotonic_us() {
+    return std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
 uint64_t unix_ms() {
     return std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+}
+uint64_t unix_us() {
+    return std::chrono::duration_cast<std::chrono::microseconds>(
         std::chrono::system_clock::now().time_since_epoch()).count();
 }
 bool wait_for(int fd, short events, int64_t deadline) {
@@ -64,6 +79,7 @@ struct Peer {
     Fd fd;
     std::unique_ptr<SSL, decltype(&SSL_free)> ssl;
     hexapod_bridge::TlsRecordDecoder decoder;
+    hexapod_bridge::async_link::Decoder async_decoder;
     int64_t last_record_ms{monotonic_ms()};
     Peer(int socket, SSL_CTX* context)
         : fd(socket), ssl(SSL_new(context), SSL_free) {
@@ -75,9 +91,12 @@ struct Peer {
     }
 };
 struct Options {
-    std::string serial, ca, cert, key, listen{"0.0.0.0"};
+    std::string serial, ca, cert, key, listen{"0.0.0.0"}, rearm_file;
     int port{9872};
     bool allow_actuation{false};
+    bool async_readonly{false};
+    bool async_drive{false};
+    uint32_t clock_uncertainty_us{0};
 };
 Options options(int argc, char** argv) {
     Options result;
@@ -86,11 +105,14 @@ Options options(int argc, char** argv) {
         if (arg == "--help") {
             std::cout << "hexapod-pi-bridge --serial-device PATH --client-ca PEM "
                          "--bridge-cert PEM --bridge-key PEM [--listen IPv4] "
-                         "[--port 9872] [--allow-actuation]\n"
+                         "[--port 9872] [--allow-actuation] [--async-readonly | "
+                         "--async-drive --rearm-file PATH --clock-uncertainty-us N]\n"
                          "Default: authenticated diagnostics only. No sensor drivers yet.\n";
             std::exit(0);
         }
         if (arg == "--allow-actuation") { result.allow_actuation = true; continue; }
+        if (arg == "--async-readonly") { result.async_readonly = true; continue; }
+        if (arg == "--async-drive") { result.async_drive = true; continue; }
         if (++i >= argc) throw std::runtime_error("missing option value");
         const std::string value = argv[i];
         if (arg == "--serial-device") result.serial = value;
@@ -98,6 +120,14 @@ Options options(int argc, char** argv) {
         else if (arg == "--bridge-cert") result.cert = value;
         else if (arg == "--bridge-key") result.key = value;
         else if (arg == "--listen") result.listen = value;
+        else if (arg == "--rearm-file") result.rearm_file = value;
+        else if (arg == "--clock-uncertainty-us") {
+            std::size_t end = 0;
+            const auto parsed = std::stoull(value, &end);
+            if (end != value.size() || parsed > 50'000)
+                throw std::runtime_error("clock uncertainty must be 0..50000 us");
+            result.clock_uncertainty_us = static_cast<uint32_t>(parsed);
+        }
         else if (arg == "--port") {
             std::size_t end = 0;
             result.port = std::stoi(value, &end);
@@ -105,6 +135,13 @@ Options options(int argc, char** argv) {
         } else throw std::runtime_error("unknown option: " + arg);
     }
     in_addr address{};
+    if (result.async_readonly && (result.allow_actuation || result.async_drive))
+        throw std::runtime_error("--async-readonly cannot be combined with --allow-actuation");
+    if (result.async_drive && (!result.allow_actuation || result.rearm_file.empty() ||
+                               result.clock_uncertainty_us == 0))
+        throw std::runtime_error("--async-drive requires --allow-actuation, --rearm-file and a measured clock bound");
+    if (!result.async_drive && !result.rearm_file.empty())
+        throw std::runtime_error("--rearm-file is only valid with --async-drive");
     if (result.serial.empty() || result.ca.empty() || result.cert.empty() ||
         result.key.empty() || result.port < 1 || result.port > 65535 ||
         inet_pton(AF_INET, result.listen.c_str(), &address) != 1)
@@ -152,8 +189,11 @@ bool handshake(Peer& peer) {
     }
     return false;
 }
-bool send_frame(int serial, Peer& peer, const hexapod_bridge::Action& action) {
-    const int64_t deadline = monotonic_ms() + 100;
+bool send_frame(int serial, Peer& peer, const hexapod_bridge::Action& action,
+                int64_t earlier_deadline_ms = 0) {
+    const int64_t deadline = earlier_deadline_ms > 0
+        ? std::min(monotonic_ms() + 100, earlier_deadline_ms)
+        : monotonic_ms() + 100;
     std::size_t offset = 0;
     while (offset < action.frame.size()) {
         if (stopping || monotonic_ms() >= deadline) return false;
@@ -176,6 +216,444 @@ bool send_frame(int serial, Peer& peer, const hexapod_bridge::Action& action) {
     }
     return !action.close_connection;
 }
+
+// An operator provisions this owner-only file for one session. Consuming it
+// prevents a supervised daemon restart or reconnect from silently re-arming.
+bool consume_rearm_file(const std::string& path) {
+    if (path.empty() || path.front() != '/') return false;
+    const auto separator = path.find_last_of('/');
+    const std::string directory = separator == 0 ? "/" : path.substr(0, separator);
+    struct stat parent{};
+    if (stat(directory.c_str(), &parent) != 0 || !S_ISDIR(parent.st_mode) ||
+        parent.st_uid != geteuid() || (parent.st_mode & 0022) != 0) return false;
+    Fd token(open(path.c_str(), O_RDONLY | O_CLOEXEC | O_NOFOLLOW));
+    if (token.value < 0) return false;
+    struct stat opened{}, named{};
+    if (fstat(token.value, &opened) != 0 || lstat(path.c_str(), &named) != 0 ||
+        !S_ISREG(opened.st_mode) || !S_ISREG(named.st_mode) ||
+        opened.st_uid != geteuid() || (opened.st_mode & 0077) != 0 ||
+        opened.st_dev != named.st_dev || opened.st_ino != named.st_ino ||
+        opened.st_size != 15) return false;
+    const uint64_t modified_us =
+        static_cast<uint64_t>(opened.st_mtim.tv_sec) * 1'000'000ULL +
+        static_cast<uint64_t>(opened.st_mtim.tv_nsec) / 1000ULL;
+    const uint64_t now_us = unix_us();
+    if (now_us < modified_us || now_us - modified_us > 60'000'000ULL)
+        return false;
+    char contents[16]{};
+    if (read(token.value, contents, 15) != 15 ||
+        std::memcmp(contents, "REARM_ASYNC_V1\n", 15) != 0) return false;
+    return unlink(path.c_str()) == 0;
+}
+
+// Separate async-v1 path; read-only mode never sends a target or enable.
+void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* context) {
+    namespace link = hexapod_bridge::async_link;
+    const bool drive = opts.async_drive;
+    constexpr int64_t kOwnerQuarantineMs = 2200;
+    constexpr int64_t kResponseDeadlineMs = 150;
+    constexpr int64_t kStatePeriodMs = 20;
+    constexpr uint32_t kStateValidityUs = 100'000;
+    constexpr int64_t kMaximumTargetLeaseUs = 100'000;
+    // Leave margin inside the async-v1 100 ms state validity window.
+    constexpr int64_t kNetworkSendBudgetMs = 90;
+    std::unique_ptr<Peer> peer;
+    hexapod_bridge::AsyncOutboundQueue outbound;
+    hexapod_bridge::AsyncUsbWorkCoordinator coordinator(
+        20'000, 180'000, 100'000, kStateValidityUs,
+        2'000, kMaximumTargetLeaseUs);
+    std::vector<uint8_t> usb_rx;
+    int64_t next_connect_ms = monotonic_ms() + kOwnerQuarantineMs;
+    int64_t hello_deadline_ms = 0;
+    int64_t next_state_ms = 0;
+    int64_t response_deadline_ms = 0;
+    uint16_t pico_sequence = 0;
+    uint16_t pending_sequence = 0;
+    uint8_t pending_command = 0;
+    uint64_t pending_started_unix_us = 0;
+    int64_t pending_started_monotonic_us = 0;
+    uint64_t epoch = 0;
+    uint64_t state_sequence = 0;
+    uint64_t pending_work_id = 0;
+    uint64_t pending_target_ack_sequence = 0;
+    int64_t pending_target_expires_us = 0;
+    bool rearm_consumed = false;
+    bool servo_armed = false;
+    bool ready = false;
+    bool tls_write_wants_read = false;
+    auto disconnect = [&](const char* reason) {
+        if (!peer) return;
+        shutdown(peer->fd.value, SHUT_RDWR);
+        peer.reset();
+        outbound.clear();
+        coordinator.disconnect();
+        tls_write_wants_read = false;
+        tcflush(serial, TCIOFLUSH);
+        usb_rx.clear();
+        pending_command = 0;
+        pending_started_unix_us = 0;
+        pending_started_monotonic_us = 0;
+        ready = false;
+        epoch = 0;
+        state_sequence = 0;
+        pending_work_id = 0;
+        pending_target_ack_sequence = 0;
+        pending_target_expires_us = 0;
+        servo_armed = false;
+        next_connect_ms = monotonic_ms() + kOwnerQuarantineMs;
+        std::cerr << (drive ? "async-drive" : "async-readonly")
+                  << " closed=" << reason << '\n';
+        if (drive && rearm_consumed) stopping = 1;
+    };
+    auto send = [&](hexapod_bridge::Destination destination,
+                    const std::vector<uint8_t>& bytes,
+                    int64_t state_deadline_ms) {
+        if (!peer) return false;
+        if (destination == hexapod_bridge::Destination::Network) {
+            const int64_t now_ms = monotonic_ms();
+            const bool queued = bytes.size() > 6 &&
+                ((bytes[6] == static_cast<uint8_t>(link::Kind::Hello) ||
+                  bytes[6] == static_cast<uint8_t>(link::Kind::DriveHello))
+                    ? outbound.enqueue_hello(bytes, now_ms + kNetworkSendBudgetMs)
+                    : bytes[6] == static_cast<uint8_t>(link::Kind::State) &&
+                      state_deadline_ms > now_ms &&
+                      outbound.enqueue_state(bytes,
+                          std::min(now_ms + kNetworkSendBudgetMs, state_deadline_ms)));
+            if (!queued && drive && bytes.size() > 6 &&
+                bytes[6] == static_cast<uint8_t>(link::Kind::TargetAck) &&
+                outbound.enqueue_control(bytes, now_ms + kNetworkSendBudgetMs))
+                return true;
+            if (queued) return true;
+        } else if (destination == hexapod_bridge::Destination::Uart &&
+                   send_frame(serial, *peer, {destination, bytes, false},
+                              state_deadline_ms)) {
+            return true;
+        }
+        disconnect("write-failed");
+        return false;
+    };
+    auto request = [&](uint8_t command, const std::vector<uint8_t>& payload,
+                       int64_t serial_deadline_ms = 0) {
+        if (!peer || pending_command != 0) return false;
+        // Begin the acquisition bound before any potentially blocking USB write.
+        const uint64_t request_unix_us = unix_us();
+        const int64_t request_monotonic_us = monotonic_us();
+        const int64_t request_monotonic_ms = monotonic_ms();
+        if (++pico_sequence == 0) ++pico_sequence;
+        const auto bytes = encodePacket(pico_sequence, command, payload);
+        if (!send(hexapod_bridge::Destination::Uart, bytes,
+                  serial_deadline_ms)) return false;
+        pending_sequence = pico_sequence;
+        pending_command = command;
+        pending_started_unix_us = request_unix_us;
+        pending_started_monotonic_us = request_monotonic_us;
+        response_deadline_ms = request_monotonic_ms + kResponseDeadlineMs;
+        return true;
+    };
+    auto send_target_ack = [&](uint64_t sequence, link::TargetAckCode code) {
+        return send(hexapod_bridge::Destination::Network,
+                    link::encode({link::Kind::TargetAck, epoch, sequence,
+                                  unix_us(), 0, {static_cast<uint8_t>(code)}}), 0);
+    };
+    std::cerr << "listening=" << opts.listen << ':' << opts.port
+              << " mutual-tls mode=" << (drive ? "async-drive" : "async-readonly")
+              << " startup-quarantine-ms="
+              << kOwnerQuarantineMs << std::endl;
+    while (!stopping) {
+        pollfd fds[]{{listener, POLLIN, 0}, {serial, POLLIN, 0},
+                     {peer ? peer->fd.value : -1,
+                      static_cast<short>(POLLIN |
+                          (outbound.front() && !tls_write_wants_read ? POLLOUT : 0)), 0}};
+        const int result = poll(fds, 3, 2);
+        if (result < 0 && errno == EINTR) continue;
+        if (result < 0) throw std::runtime_error("async-readonly poll failed");
+        if (fds[1].revents & (POLLERR | POLLHUP | POLLNVAL)) {
+            disconnect("usb-lost");
+            throw std::runtime_error("USB serial device disconnected; restarting required");
+        }
+        if (fds[2].revents & (POLLERR | POLLHUP | POLLNVAL))
+            disconnect("network-lost");
+        if (fds[0].revents & POLLIN) {
+            const int incoming = accept4(listener, nullptr, nullptr,
+                                         SOCK_CLOEXEC | SOCK_NONBLOCK);
+            if (incoming >= 0) {
+                if (peer || monotonic_ms() < next_connect_ms) close(incoming);
+                else {
+                    auto candidate = std::make_unique<Peer>(incoming, context);
+                    if (handshake(*candidate)) {
+                        tcflush(serial, TCIOFLUSH);
+                        usb_rx.clear();
+                        peer = std::move(candidate);
+                        hello_deadline_ms = monotonic_ms() + 1000;
+                        std::cerr << (drive ? "async-drive" : "async-readonly")
+                                  << " authenticated\n";
+                    } else std::cerr << (drive ? "async-drive" : "async-readonly")
+                                     << " authentication rejected\n";
+                }
+            }
+        }
+        if (peer && ((fds[2].revents & POLLIN) || SSL_pending(peer->ssl.get()) > 0)) {
+            uint8_t bytes[512];
+            const int count = SSL_read(peer->ssl.get(), bytes, sizeof(bytes));
+            if (count <= 0) {
+                const int error = SSL_get_error(peer->ssl.get(), count);
+                if (error != SSL_ERROR_WANT_READ && error != SSL_ERROR_WANT_WRITE)
+                    disconnect("tls-read");
+            } else {
+                for (int i = 0; i < count && peer; ++i) {
+                    link::Message message{};
+                    const auto decoded = peer->async_decoder.byte(bytes[i], message);
+                    if (decoded == link::Decoder::Result::Reject) {
+                        disconnect("invalid-async-frame");
+                    } else if (decoded == link::Decoder::Result::Complete) {
+                        const uint64_t now_us = unix_ms() * 1000;
+                        if (epoch == 0) {
+                            if (message.kind != (drive ? link::Kind::DriveHello
+                                                       : link::Kind::Hello) ||
+                                !message.payload.empty() ||
+                                message.created_unix_us > now_us + 20'000 ||
+                                (now_us > message.created_unix_us &&
+                                 now_us - message.created_unix_us > 100'000)) {
+                                disconnect("unexpected-or-stale-async-hello");
+                            } else {
+                                epoch = message.epoch;
+                                request(HELLO, protocol::encode_hello_request(
+                                    {PROTOCOL_VERSION,
+                                     drive ? uint8_t(CAPABILITY_TARGET_WATCHDOG |
+                                                     CAPABILITY_SAFE_BOOT_OUTPUTS_OFF)
+                                           : uint8_t{0}}));
+                            }
+                        } else if (drive && ready &&
+                                   coordinator.state_sample_fresh(monotonic_us()) &&
+                                   message.kind == link::Kind::Target &&
+                                   message.epoch == epoch) {
+                            const auto lease = link::remaining_validity_us(
+                                message, unix_us(), opts.clock_uncertainty_us);
+                            std::array<float, kProtocolJointCount> positions{};
+                            if (!lease || !link::decode_target_payload(message.payload, positions)) {
+                                disconnect("invalid-or-expired-target");
+                            } else {
+                                const auto offered = coordinator.offer_target(
+                                    epoch, message.sequence, positions, *lease,
+                                    monotonic_us());
+                                if (offered != hexapod_bridge::TargetOfferResult::Accepted &&
+                                    offered != hexapod_bridge::TargetOfferResult::ReplacedPending)
+                                    disconnect("invalid-or-expired-target");
+                                else send_target_ack(message.sequence,
+                                                     link::TargetAckCode::Accepted);
+                            }
+                        } else {
+                            disconnect("unexpected-async-message");
+                        }
+                    }
+                }
+            }
+        }
+        if (fds[1].revents & POLLIN) {
+            uint8_t bytes[512];
+            const int count = static_cast<int>(read(serial, bytes, sizeof(bytes)));
+            if (count < 0 && errno != EAGAIN && errno != EINTR) {
+                disconnect("usb-read");
+                throw std::runtime_error("USB serial read failed");
+            }
+            if (count > 0 && peer) {
+                usb_rx.insert(usb_rx.end(), bytes, bytes + count);
+                trim_rx_buffer(usb_rx, MAX_TRANSPORT_RX_BUFFER_BYTES);
+                DecodedPacket packet{};
+                while (peer && tryDecodePacket(usb_rx, packet)) {
+                    if (pending_command == 0 || packet.seq != pending_sequence)
+                        continue;  // Old response, never forwarded as a new sample.
+                    const uint8_t completed = pending_command;
+                    const uint64_t completed_work_id = pending_work_id;
+                    const uint64_t completed_started_unix_us = pending_started_unix_us;
+                    const int64_t completed_started_monotonic_us = pending_started_monotonic_us;
+                    pending_command = 0;
+                    pending_work_id = 0;
+                    pending_started_unix_us = 0;
+                    pending_started_monotonic_us = 0;
+                    if (packet.cmd != ACK || monotonic_ms() >= response_deadline_ms) {
+                        disconnect("pico-nack-or-timeout");
+                        break;
+                    }
+                    if (completed == HELLO) {
+                        protocol::HelloAck hello{};
+                        if (!protocol::decode_hello_ack(packet.payload, hello) ||
+                            hello.version != PROTOCOL_VERSION ||
+                            hello.status != STATUS_OK ||
+                            (drive && (hello.capabilities &
+                                (CAPABILITY_TARGET_WATCHDOG | CAPABILITY_SAFE_BOOT_OUTPUTS_OFF)) !=
+                                (CAPABILITY_TARGET_WATCHDOG | CAPABILITY_SAFE_BOOT_OUTPUTS_OFF))) {
+                            disconnect("pico-version-or-status");
+                            break;
+                        }
+                        request(GET_SERVOS_ENABLED, {});
+                    } else if (completed == GET_SERVOS_ENABLED) {
+                        protocol::ServoEnabled enabled{};
+                        if (!protocol::decode_servo_enabled(packet.payload, enabled)) {
+                            disconnect("invalid-servo-output-readback");
+                            break;
+                        }
+                        if (ready && drive && pending_target_ack_sequence != 0) {
+                            if (!std::all_of(enabled.begin(), enabled.end(),
+                                             [](uint8_t bit) { return bit == 1; }) ||
+                                monotonic_us() >= pending_target_expires_us ||
+                                !coordinator.check_deadlines(monotonic_us())) {
+                                disconnect("servo-enable-readback-or-target-expired");
+                                break;
+                            }
+                            servo_armed = true;
+                            if (!send_target_ack(pending_target_ack_sequence,
+                                                 link::TargetAckCode::AppliedByPico)) break;
+                            pending_target_ack_sequence = 0;
+                        } else {
+                            const bool all_disabled = std::all_of(
+                                enabled.begin(), enabled.end(),
+                                [](uint8_t bit) { return bit == 0; });
+                            if (!all_disabled) {
+                                disconnect("servo-output-not-disabled");
+                                break;
+                            }
+                            if (drive && !consume_rearm_file(opts.rearm_file)) {
+                                disconnect("servo-output-or-operator-rearm-failed");
+                                break;
+                            }
+                            if (drive) {
+                                rearm_consumed = true;
+                                coordinator.begin_epoch(epoch, monotonic_us());
+                                if (coordinator.faulted() ||
+                                    !coordinator.authorize_epoch(epoch, {
+                                        uint8_t(CAPABILITY_TARGET_WATCHDOG |
+                                                CAPABILITY_SAFE_BOOT_OUTPUTS_OFF),
+                                        true, true})) {
+                                    disconnect("drive-authorization-failed");
+                                    break;
+                                }
+                            }
+                            const link::Message hello{
+                                drive ? link::Kind::DriveHello : link::Kind::Hello,
+                                epoch, 0, unix_us(), 0,
+                                drive ? std::vector<uint8_t>{uint8_t(
+                                    CAPABILITY_TARGET_WATCHDOG |
+                                    CAPABILITY_SAFE_BOOT_OUTPUTS_OFF)}
+                                      : std::vector<uint8_t>{}};
+                            if (!send(hexapod_bridge::Destination::Network,
+                                      link::encode(hello), 0)) break;
+                            ready = true;
+                            next_state_ms = monotonic_ms();
+                        }
+                    } else if (completed == GET_FULL_HARDWARE_STATE) {
+                        if (drive) {
+                            const auto result = coordinator.complete(
+                                completed_work_id, true, monotonic_us());
+                            if (!result || result->kind !=
+                                               hexapod_bridge::AsyncUsbWorkKind::ReadState) {
+                                disconnect("state-work-mismatch");
+                                break;
+                            }
+                            state_sequence = result->state_sequence - 1;
+                        }
+                        if (!hexapod_bridge::state_reply_within_lease(
+                                completed_started_monotonic_us, monotonic_us(),
+                                kStateValidityUs)) {
+                            disconnect("stale-pico-state");
+                            break;
+                        }
+                        const link::Message sample{link::Kind::State, epoch,
+                                                   ++state_sequence,
+                                                   completed_started_unix_us,
+                                                   kStateValidityUs,
+                                                   packet.payload};
+                        if (!link::valid_message(sample)) {
+                            disconnect("invalid-pico-state");
+                            break;
+                        }
+                        if (!send(hexapod_bridge::Destination::Network,
+                                  link::encode(sample),
+                                  (completed_started_monotonic_us + kStateValidityUs) /
+                                      1000)) break;
+                        next_state_ms = monotonic_ms() + kStatePeriodMs;
+                    } else if (drive && completed == SET_JOINT_TARGETS) {
+                        const auto result = coordinator.complete(
+                            completed_work_id, true, monotonic_us());
+                        if (!result || result->kind !=
+                                           hexapod_bridge::AsyncUsbWorkKind::ApplyTarget ||
+                            result->applied_target_sequence == 0) {
+                            disconnect("target-work-mismatch");
+                            break;
+                        }
+                        pending_target_ack_sequence = result->applied_target_sequence;
+                        if (!servo_armed) {
+                            if (monotonic_us() + 20'000 >= pending_target_expires_us) {
+                                disconnect("target-too-old-to-arm");
+                                break;
+                            }
+                            protocol::ServoEnabled enable{};
+                            enable.fill(1);
+                            request(SET_SERVOS_ENABLED,
+                                    protocol::encode_servo_enabled(enable));
+                        } else {
+                            if (!send_target_ack(pending_target_ack_sequence,
+                                                 link::TargetAckCode::AppliedByPico)) break;
+                            pending_target_ack_sequence = 0;
+                        }
+                    } else if (drive && completed == SET_SERVOS_ENABLED) {
+                        request(GET_SERVOS_ENABLED, {});
+                    } else {
+                        disconnect("unexpected-pico-reply");
+                        break;
+                    }
+                }
+            }
+        }
+        if (peer && pending_command != 0 && monotonic_ms() >= response_deadline_ms)
+            disconnect("pico-timeout");
+        if (peer && epoch == 0 && monotonic_ms() >= hello_deadline_ms)
+            disconnect("async-hello-timeout");
+        if (peer && ready && drive && !coordinator.check_deadlines(monotonic_us()))
+            disconnect("async-work-or-target-deadline");
+        if (peer && ready && pending_command == 0) {
+            if (drive) {
+                const auto work = coordinator.next(monotonic_us());
+                if (work && work->kind == hexapod_bridge::AsyncUsbWorkKind::ApplyTarget &&
+                    work->target) {
+                    if (request(SET_JOINT_TARGETS,
+                                protocol::encode_joint_targets(work->target->positions_rad),
+                                work->target->expires_at_us / 1000)) {
+                        pending_work_id = work->id;
+                        pending_target_expires_us = work->target->expires_at_us;
+                    }
+                } else if (work && work->kind ==
+                                     hexapod_bridge::AsyncUsbWorkKind::ReadState) {
+                    if (request(GET_FULL_HARDWARE_STATE, {})) pending_work_id = work->id;
+                }
+                if (peer && coordinator.faulted()) disconnect("async-work-fault");
+            } else if (monotonic_ms() >= next_state_ms) {
+                request(GET_FULL_HARDWARE_STATE, {});
+            }
+        }
+        if (peer && !outbound.prune(monotonic_ms()))
+            disconnect("stale-network-output");
+        if (peer && outbound.front() &&
+            ((fds[2].revents & POLLOUT) ||
+             (tls_write_wants_read && (fds[2].revents & POLLIN)))) {
+            const auto* frame = outbound.front();
+            outbound.mark_attempted();
+            const int count = SSL_write(peer->ssl.get(),
+                                        frame->bytes.data() + frame->offset,
+                                        static_cast<int>(frame->bytes.size() - frame->offset));
+            if (count > 0) {
+                outbound.advance(static_cast<std::size_t>(count));
+                tls_write_wants_read = false;
+            } else {
+                const int error = SSL_get_error(peer->ssl.get(), count);
+                if (error == SSL_ERROR_WANT_READ) tls_write_wants_read = true;
+                else if (error != SSL_ERROR_WANT_WRITE) disconnect("tls-write");
+            }
+        }
+    }
+    disconnect("service-stop");
+}
+
 void run(const Options& opts) {
     if (unix_ms() < 1704067200000ULL)
         throw std::runtime_error("valid wall clock required for certificates and command age");
@@ -205,6 +683,10 @@ void run(const Options& opts) {
     if (listener.value < 0 || bind(listener.value, reinterpret_cast<sockaddr*>(&address),
                                    sizeof(address)) != 0 || listen(listener.value, 4) != 0)
         throw std::runtime_error("cannot open listener");
+    if (opts.async_readonly || opts.async_drive) {
+        run_async_link(opts, serial.value, listener.value, context.get());
+        return;
+    }
     hexapod_bridge::BridgeSession session(opts.allow_actuation);
     std::unique_ptr<Peer> peer;
     // A restarted daemon must not inherit a still-live Pico USB owner.

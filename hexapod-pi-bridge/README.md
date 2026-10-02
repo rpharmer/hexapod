@@ -5,9 +5,16 @@ off-robot. It is a standalone Linux C++17 service; it does not run gait,
 invent Pico acknowledgements/heartbeats, replay targets, or auto-arm motors.
 The FNK0104N ESP implementation is retained as an alternative.
 
-Status (2026-09-26): Release build and TLS/pseudo-USB tests pass in WSL.
-No Raspberry Pi, real USB device, power arrangement or powered robot has been
-qualified. The program defaults to **authenticated diagnostics only**.
+Status (2026-10-02): Pi-native tests and a physical, diagnostics-only
+mutual-TLS Wi-Fi → Pi → Servo 2040 read path pass with the servo rail
+disconnected. Power isolation, the 2 ms control cadence and powered operation
+are **not** qualified. Opt-in async modes passed Pi-native pseudo-USB tests;
+100 Pi-local and 120 cross-host rail-disconnected unchanged-angle async targets
+also passed against the actual Pico, followed by the expected latched watchdog
+rejection. Sustained loaded/interfered Wi-Fi and a powered safe state remain
+untested.
+The program defaults
+to **authenticated synchronous diagnostics only**.
 
 ## Build and test
 
@@ -77,6 +84,180 @@ explicitly enable bridge `--allow-actuation`, and separately request the
 server's `--arm-servos-after-first-target`. The bridge flag only permits
 commands: it does not enable servos. The legacy USB client can enable output
 at boot; this service cannot make that legacy firmware safe.
+
+## Read-only link probe
+
+On a servo-off bench, with the bridge running **without** `--allow-actuation`,
+the off-robot host can check TLS, the Pico handshake, all 18 output-disable
+bits, state validity and read RTT without launching the control server:
+
+```bash
+python3 hexapod-pi-bridge/tools/probe_bridge_readonly.py \
+  --host 192.0.2.20 --port 9872 \
+  --ca /secure/pi-ca.pem \
+  --cert /secure/linux-client.pem --key /secure/linux-client-key.pem \
+  --samples 100 --period-ms 50
+```
+
+The tool sends only `HELLO`, `GET_SERVOS_ENABLED` and
+`GET_FULL_HARDWARE_STATE`; it fails if an output is enabled or the reported
+rail voltage exceeds 0.5 V. It checks the Pi certificate's numeric IP SAN
+and emits JSON with RTT p50/p95/p99/max. This is a **diagnostic read RTT**, not
+target-application age or a control-loop qualification. Wait at least 2.2 s
+between sessions for the bridge's owner-release quarantine.
+
+The September 2026 bench exposed 830 ms of Pi-versus-WSL clock skew: the
+bridge correctly rejected the first request before USB forwarding. The tool's
+optional `--timestamp-offset-ms` is for a *measured, temporary, read-only*
+bench comparison; it is not a production clock fix and does not change the
+bridge or server freshness rules. Synchronise the off-robot host and Pi before
+connecting the real server. In that bench, Wi-Fi read RTT p50/p99 was
+8.21/10.23 ms versus direct Pi USB 1.94/1.96 ms; the configured hardware bus
+period is 2 ms. See the [campaign](../docs/HARDWARE_WIFI_BRIDGE_CAMPAIGN.md)
+before any powered trial.
+
+## Asynchronous boundary: read-only prototype
+
+The first asynchronous slice is `AsyncTargetScheduler`, a Pi-local policy
+component with a deterministic CTest. It keeps only the newest authenticated
+target per ownership epoch, bounds its lease, admits at most one Pico command
+in flight, and distinguishes a queued or dispatched target from one actually
+ACKed by the Pico. A local deadline check faults on a missing ACK or expired
+applied target even if network traffic stops. Disconnect, late/NACKed ACK,
+and a new epoch clear cached work; a new epoch starts disarmed and requires
+an external authorization decision. Its authorization API now requires
+evidence of a negotiated Pico target watchdog, disabled-output readback and
+an explicit operator re-arm. The bridge now assembles that evidence only in
+the separate opt-in `--async-drive` mode; normal and read-only modes cannot.
+
+An additional test-only `AsyncUsbWorkCoordinator` composes that target policy
+with periodic state acquisition. It admits one Pico USB request at a time,
+gives an unexpired target priority only while the last state acquisition is
+still fresh, and refuses to dispatch a
+target whose original lease elapsed while a state read was in flight, and
+requires a matching Pico reply before recording application. Missing, late,
+invalid and mismatched replies fault the epoch; a maximum state-read gap
+prevents silent starvation under sustained targets. State sample time is the
+USB request start, never the delayed reply. Its deterministic CTest covers
+these boundaries and epoch changes. The opt-in drive loop now uses this
+coordinator for USB work. The policy itself remains deterministic and I/O-free;
+powered safe-state qualification remains open.
+
+An additional virtual-USB cross-binary test launches the actual interactive
+`hexapod-server` and Pi daemon, sends refreshed local STAND commands, checks
+multiple Pico-applied targets, then requires SAFE_IDLE to close the one-use
+session. Its optional 30-second software soak applied 1,404 virtual targets
+without a hold or reconnect; it is not a loaded Wi-Fi or powered test.
+
+`hexapod-common` now contains a distinct, version-1 asynchronous frame codec.
+Its little-endian frame is `HXA1 | version:u16 | kind:u8 | flags:u8 |
+payload_length:u16 | epoch:u64 | sequence:u64 | created_unix_us:u64 |
+valid_for_us:u32 | payload | CRC16:u16`, with a 128-byte payload ceiling.
+The five kinds are `Hello`, `Target`, `TargetAck`, `State`, and `Fault`.
+`TargetAck` distinguishes Pi acceptance from a real Pico-applied ACK. A target
+contains 18 finite float angles in protocol wire order. A state contains the
+existing full-hardware-state payload, marked by acquisition time and sample
+sequence; its angles remain **command echoes**, not measured servo positions.
+Unsupported versions, flags, lengths, non-finite values and malformed frames
+are rejected. No old synchronous frame is reinterpreted as an async frame.
+
+The target ingress helper deducts transit age and a caller-established bound
+on host/Pi clock disagreement from the lease *before* queueing. The server-side
+`AsyncStateMailbox` accepts only increasing sample IDs from the current epoch,
+keeps one unread sample, rejects an aged sample and lets a consumer take each
+sample at most once. This does not yet decide how the server should schedule
+its estimator and bus fault rules when fresh state arrives slower than 2 ms.
+
+The bridge executable now has an **opt-in diagnostic** `--async-readonly` mode.
+It uses a distinct async-v1 HELLO over mutual TLS, obtains Pico protocol
+ownership, verifies all 18 reported servo outputs are disabled, then asks the
+Pico for full state locally every approximately 20 ms and pushes a timestamped
+sample without waiting for a server read request. It never sends a target,
+enable command or heartbeat. `--async-readonly` and `--allow-actuation` are
+mutually exclusive. Invalid/mixed wire formats, stale HELLO, target input,
+Pico NACK/timeout and enabled outputs close the connection; reconnect has the
+existing 2.2 s owner-release quarantine. The USB/TLS integration test uses a
+pseudo-USB Pico. A separate off-robot diagnostic observer consumes the
+async-v1 state stream; a library-only observe-only adapter can feed
+`RobotRuntime`, but the diagnostic executable does not use it. A real-Pi
+diagnostics-only read path passed with the servo rail disconnected; it is not
+powered qualification. The existing `--hardware-link wifi` server does not
+speak async-v1 and must not be connected to this mode. Normal Wi-Fi mode
+remains synchronous.
+
+The Pico state format has no acquisition timestamp. The Pi therefore stamps
+the outgoing state with the start of its USB read, a conservative lower bound,
+not the reply time. A reply arriving at or after the 100 ms state lease is
+rejected; the TLS output deadline is also capped at that original expiry.
+The pseudo-USB test delays a reply to verify its USB wait remains visible in
+the sample age, and rejects a reply beyond the lease.
+
+State delivery in this read-only mode is non-blocking: a slow TLS receiver
+cannot make the Pi wait through a network-write timeout before its next USB
+poll. The output queue holds one immutable in-flight frame and at most one
+replaceable latest state. An expired in-flight frame closes the link; old
+pending states are dropped. USB writes still have their own bounded deadline,
+and TLS authentication precedes polling. This is not a real-time guarantee or
+an actuation-capable scheduling design.
+
+On a rail-disconnected diagnostic bench only, the existing bridge command
+above may be extended with `--async-readonly`; use the separate
+[`hexapod-async-state-observer`](../hexapod-server/README.md#asynchronous-state-observer)
+to consume its state stream. Do not enable servo power to test this mode.
+
+### Opt-in asynchronous driving software — not powered qualified
+
+`--async-drive --allow-actuation` is a separate software path, not an upgrade
+of `--async-readonly`. It requires `--rearm-file PATH` and a measured
+`--clock-uncertainty-us N` (1–50000). The re-arm file must have an absolute
+path in a directory owned by the bridge user and not writable by others. It
+must be a regular, owner-only file created within the last 60 seconds,
+containing exactly `REARM_ASYNC_V1` followed by a newline.
+The bridge consumes it after mutual TLS, a fresh `DriveHello`, Pico watchdog
+**and safe-boot** grants, and an all-outputs-disabled readback. No reconnect
+can reuse it; after that session closes, the bridge process exits. Never
+pre-provision the token in an automatically restarting service.
+
+Fresh targets retain their server creation time and expire while queued; the
+Pi never converts Wi-Fi arrival into a new full lease. It reports separate
+Pi-accepted and Pico-applied ACKs, serializes Pico state/target work, gives
+due state reads priority over continuing target traffic, and
+enables outputs only after the first target ACK and an enabled-output readback.
+The host-tested Pico watchdog cuts outputs and relay after 250 ms without a
+complete target. USB-only firmware now also boots with outputs disabled;
+older watchdog-only firmware is rejected by the safe-boot capability check.
+Do not request the Pico watchdog grant in a separate preflight and then wait
+through the Pi's 2.2 s startup quarantine: the Pico's 2 s host-liveness
+timeout will correctly latch it off before the drive session starts. The
+rail-off bench preflight requests only safe-boot capability; the Pi negotiates
+watchdog capability after quarantine.
+
+This is **software validation, not permission to power the robot**. The new
+USB-only firmware was flashed; 100 Pi-local and 120 cross-host Wi-Fi
+unchanged-angle targets passed with the servo rail physically disconnected.
+Torque-off may make a standing robot fall. Short-run clock offset and
+state/target ages are recorded in the campaign, but sustained drift and
+loaded/interfered Wi-Fi behavior are not qualified. A 123 ms round-trip
+outlier exceeded the 100 ms target lease; stale commands must fail closed.
+The earlier 830 ms host/Pi skew would reject short targets.
+Servo angles in state packets remain command echoes, not measured positions.
+
+For a supervised **rail-disconnected** bench only,
+`tools/probe_pico_rail_off.py` sends HELLO and two read-only requests, checks
+all outputs disabled and rail voltage below 0.5 V. The separate
+`tools/bench_async_drive_rail_off.py` requires an explicit confirmation flag,
+performs that preflight, sends only the already-commanded angles, and checks
+the Pi/Pico ACK chain and watchdog latch. Its optional `--target-count` is
+bounded to 100 at 20 ms spacing for local timing measurements. Neither script
+qualifies the powered robot or measures true servo position.
+For a supervised cross-host rail-off test, `tools/measure_clock_pair.py`
+estimates short-run offset bounds, then
+`tools/bench_async_drive_wifi_server_rail_off.py` and
+`tools/bench_async_drive_wifi_rail_off.py` exercise one-use Pi ownership and
+mutual TLS over the LAN. Both require the rail-disconnected confirmation;
+the target payload is still only the Pico's existing command echo. The
+measured clock bound must be supplied explicitly and refreshed for every
+bench, never copied into a deployed service from a previous run.
 
 ## Supervised deployment
 

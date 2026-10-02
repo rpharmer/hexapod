@@ -1,4 +1,6 @@
+#include "async_observe_only_bridge.hpp"
 #include "estimator.hpp"
+#include "protocol_codec.hpp"
 #include "robot_runtime.hpp"
 #include "sim_hardware_bridge.hpp"
 
@@ -8,6 +10,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -51,6 +54,64 @@ public:
 private:
     std::vector<RobotState> queue_{};
     RobotState last_{};
+};
+
+class CountingEstimator final : public IEstimator {
+public:
+    RobotState update(const RobotState& raw) override {
+        ++updates;
+        return raw;
+    }
+    int updates{0};
+};
+
+class FakeReadOnlyAsyncBridge final : public IHardwareBridge {
+public:
+    bool init() override { return true; }
+    bool read(RobotState&) override { ++sync_reads; return false; }
+    bool write(const JointTargets&) override { ++writes; return false; }
+    bool isReadOnlyAsyncStateSource() const override { return true; }
+    AsyncStatePollResult pollReadOnlyAsyncState() override {
+        if (pending.empty()) return {};
+        const auto result = pending.front();
+        pending.erase(pending.begin());
+        return result;
+    }
+    void enqueue(const RobotState& state, TimePointUs expires_at_us) {
+        pending.push_back({AsyncStatePollStatus::NewSample, state, expires_at_us});
+    }
+    void wait() { pending.push_back({AsyncStatePollStatus::Waiting, {}, {}}); }
+    void fault() { pending.push_back({AsyncStatePollStatus::Fault, {}, {}}); }
+    std::vector<AsyncStatePollResult> pending{};
+    int sync_reads{0};
+    int writes{0};
+};
+
+class FakeDrivingAsyncBridge final : public IHardwareBridge {
+public:
+    bool init() override { return true; }
+    bool read(RobotState&) override { ++sync_reads; return false; }
+    bool write(const JointTargets&) override { ++sync_writes; return false; }
+    bool isAsyncDrivingStateSource() const override { return true; }
+    AsyncStatePollResult pollAsyncDrivingState() override {
+        if (pending.empty()) return {AsyncStatePollStatus::Waiting, {}, {}};
+        const auto result = pending.front();
+        pending.erase(pending.begin());
+        return result;
+    }
+    bool submitAsyncJointTargets(const JointTargets&) override {
+        ++submissions;
+        return true;
+    }
+    void stopAsyncDriving() override { ++stops; }
+    void enqueue(const RobotState& state, TimePointUs expiry) {
+        pending.push_back({AsyncStatePollStatus::NewSample, state, expiry});
+    }
+    std::vector<AsyncStatePollResult> pending{};
+    int submissions{0};
+    int sync_reads{0};
+    int sync_writes{0};
+    int stops{0};
 };
 
 class CountingTelemetryPublisher final : public telemetry::ITelemetryPublisher {
@@ -340,6 +401,206 @@ bool runReplayLoggingCase() {
                   "replay record should still serialize an empty terrain snapshot");
 }
 
+bool runReadOnlyAsyncCadenceCase() {
+    auto bridge = std::make_unique<FakeReadOnlyAsyncBridge>();
+    auto* source = bridge.get();
+    auto estimator = std::make_unique<CountingEstimator>();
+    auto* counting = estimator.get();
+    RobotRuntime runtime(std::move(bridge), std::move(estimator), nullptr);
+    if (!expect(runtime.init(), "async observe-only init should succeed") ||
+        !expect(!runtime.estimatedSnapshot().bus_ok,
+                "async startup must not invent a healthy observation")) return false;
+
+    source->wait();
+    runtime.busStep();
+    runtime.estimatorStep();
+    if (!expect(counting->updates == 0 && !runtime.rawSnapshot().bus_ok,
+                "waiting before the first sample is not a measurement")) return false;
+
+    RobotState sample{};
+    sample.bus_ok = true;
+    sample.valid = true;
+    sample.has_valid_flag = true;
+    sample.sample_id = 42;
+    sample.timestamp_us = TimePointUs{now_us().value - 10'000};
+    source->enqueue(sample, TimePointUs{now_us().value + 100'000});
+    runtime.busStep();
+    runtime.estimatorStep();
+    if (!expect(counting->updates == 1 && runtime.estimatedSnapshot().sample_id == 42 &&
+                runtime.estimatedSnapshot().timestamp_us.value == sample.timestamp_us.value,
+                "async sample id and acquisition age must survive estimator handoff")) return false;
+
+    for (int i = 0; i < 12; ++i) {
+        source->wait();
+        runtime.busStep();
+        runtime.estimatorStep();
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds{25});
+    source->wait();
+    runtime.busStep();
+    runtime.estimatorStep();
+    if (!expect(counting->updates == 1 && runtime.rawSnapshot().bus_ok,
+                "a 20 ms state interval must neither re-estimate nor report a bus failure")) return false;
+
+    source->enqueue(sample, TimePointUs{now_us().value + 100'000});
+    runtime.busStep();
+    runtime.estimatorStep();
+    if (!expect(counting->updates == 1 && !runtime.rawSnapshot().bus_ok,
+                "duplicate sample id must fail closed")) return false;
+
+    sample.sample_id = 43;
+    sample.timestamp_us = now_us();
+    source->enqueue(sample, TimePointUs{now_us().value + 20'000});
+    runtime.busStep();
+    runtime.estimatorStep();
+    if (!expect(counting->updates == 2 && runtime.rawSnapshot().bus_ok,
+                "newer sample may recover after a rejected duplicate")) return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds{25});
+    source->wait();
+    runtime.busStep();
+    runtime.estimatorStep();
+    if (!expect(!runtime.rawSnapshot().bus_ok && counting->updates == 2,
+                "expired lease must mark bus unhealthy without re-estimation")) return false;
+
+    sample.sample_id = 44;
+    sample.timestamp_us = now_us();
+    source->enqueue(sample, TimePointUs{now_us().value + 100'000});
+    runtime.busStep();
+    runtime.estimatorStep();
+    source->fault();
+    runtime.busStep();
+    if (!expect(!runtime.rawSnapshot().bus_ok, "source fault must invalidate the cached sample")) return false;
+
+    sample.sample_id = 45;
+    sample.timestamp_us = TimePointUs{now_us().value - 290'000};
+    source->enqueue(sample, TimePointUs{now_us().value + 100'000});
+    runtime.busStep();
+    if (!expect(runtime.rawSnapshot().bus_ok, "valid but old sample should initially be accepted"))
+        return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds{20});
+    source->wait();
+    runtime.busStep();
+    if (!expect(!runtime.rawSnapshot().bus_ok,
+                "estimator age limit must fault before a longer wire lease ends")) return false;
+
+    runtime.setMotionIntent(makeIntentSample(90, now_us()));
+    runtime.safetyStep();
+    runtime.controlStep();
+    return expect(runtime.effectiveMotionIntentSnapshot().requested_mode == RobotMode::SAFE_IDLE,
+                  "observe-only source must suppress motion requests") &&
+           expect(source->sync_reads == 0 && source->writes == 0,
+                  "observe-only source must never use synchronous reads or writes");
+}
+
+bool runDrivingAsyncControlGenerationCase() {
+    SimHardwareBridge seed;
+    if (!seed.init()) return false;
+    RobotState sample{};
+    if (!seed.read(sample)) return false;
+    sample.sample_id = 1;
+    sample.timestamp_us = now_us();
+
+    auto bridge = std::make_unique<FakeDrivingAsyncBridge>();
+    auto* source = bridge.get();
+    auto estimator = std::make_unique<CountingEstimator>();
+    RobotRuntime runtime(std::move(bridge), std::move(estimator), nullptr);
+    if (!expect(runtime.init(), "async driving runtime initializes")) return false;
+    runtime.busStep();
+    if (!expect(source->submissions == 0,
+                "async driving must not send default zero targets before state/control")) return false;
+    source->enqueue(sample, TimePointUs{now_us().value + 100'000});
+    runtime.busStep();
+    if (!expect(source->submissions == 0,
+                "first state alone cannot arm default targets")) return false;
+    runtime.estimatorStep();
+    runtime.setMotionIntent(makeIntentSample(1, now_us()));
+    runtime.safetyStep();
+    runtime.controlStep();
+    runtime.busStep();
+    const int after_control = source->submissions;
+    for (int i = 0; i < 5; ++i) runtime.busStep();
+    if (!expect(after_control == 1,
+                "one fresh control generation submits one async target") ||
+        !expect(source->submissions == 1,
+                "bus polling must not replay a stalled control target") ||
+        !expect(source->sync_reads == 0 && source->sync_writes == 0,
+                "async driving never uses blocking synchronous bridge methods")) return false;
+    source->pending.push_back({AsyncStatePollStatus::Fault, {}, {}});
+    runtime.busStep();
+    return expect(source->stops >= 1 && !runtime.rawSnapshot().bus_ok,
+                  "async source fault stops queued driving and invalidates bus");
+}
+
+bool runDrivingAsyncStartupSafetyCase() {
+    auto bridge = std::make_unique<FakeDrivingAsyncBridge>();
+    auto* source = bridge.get();
+    RobotRuntime runtime(std::move(bridge), std::make_unique<CountingEstimator>(), nullptr);
+    if (!expect(runtime.init(), "async startup runtime initializes")) return false;
+    runtime.safetyStep();
+    if (!expect(runtime.getSafetyState().active_fault == FaultCode::NONE &&
+                runtime.getSafetyState().inhibit_motion,
+                "before first sample, startup stays inhibited without a false bus latch")) return false;
+    source->pending.push_back({AsyncStatePollStatus::Fault, {}, {}});
+    runtime.busStep();
+    runtime.safetyStep();
+    if (!expect(runtime.getSafetyState().active_fault == FaultCode::BUS_TIMEOUT &&
+                runtime.getSafetyState().torque_cut,
+                "actual async transport fault immediately latches BUS_TIMEOUT")) return false;
+    runtime.busStep();
+    if (!expect(source->stops >= 1,
+                "first-sample transport fault releases the async Pi session")) return false;
+
+    auto silent_bridge = std::make_unique<FakeDrivingAsyncBridge>();
+    auto* silent_source = silent_bridge.get();
+    RobotRuntime silent(std::move(silent_bridge), std::make_unique<CountingEstimator>(), nullptr);
+    if (!expect(silent.init(), "silent async startup initializes")) return false;
+    std::this_thread::sleep_for(std::chrono::milliseconds(1050));
+    silent.safetyStep();
+    if (!expect(silent.getSafetyState().active_fault == FaultCode::BUS_TIMEOUT &&
+                silent.getSafetyState().torque_cut,
+                "missing first sample latches BUS_TIMEOUT after one-second deadline")) return false;
+    silent.busStep();
+    return expect(silent_source->stops >= 1,
+                  "first-sample timeout releases the async Pi session");
+}
+
+bool runAsyncSampleDecodeCase() {
+    protocol::FullHardwareState payload{};
+    payload.joint_positions_rad[0] = 0.42f;
+    payload.foot_contacts[1] = 1;
+    payload.voltage = 5.0f;
+    hexapod_bridge::async_link::StateSample sample{};
+    sample.message.kind = hexapod_bridge::async_link::Kind::State;
+    sample.message.epoch = 1;
+    sample.message.sequence = 77;
+    sample.message.created_unix_us = 1;
+    sample.message.valid_for_us = 100'000;
+    sample.message.payload = protocol::encode_full_hardware_state(payload);
+    sample.received_monotonic_us = 1'000'000;
+    sample.expires_monotonic_us = 1'080'000;
+
+    const auto decoded = AsyncObserveOnlyBridge::decodeSample(sample);
+    if (!expect(decoded.status == AsyncStatePollStatus::NewSample &&
+                decoded.state.sample_id == 77 &&
+                decoded.state.timestamp_us.value == 980'000 &&
+                decoded.expires_at_us.value == 1'080'000 &&
+                decoded.state.joint_state_quality[0].source == JointStateSource::CommandEcho &&
+                decoded.state.joint_state_quality[0].age_us == 20'000 &&
+                decoded.state.foot_contacts[1],
+                "wire state must retain conservative acquisition age and command-echo label"))
+        return false;
+
+    sample.message.payload.pop_back();
+    if (!expect(AsyncObserveOnlyBridge::decodeSample(sample).status ==
+                    AsyncStatePollStatus::Fault,
+                "malformed wire payload must fail closed")) return false;
+    sample.message.payload = protocol::encode_full_hardware_state(payload);
+    sample.expires_monotonic_us = 1'100'001;
+    return expect(AsyncObserveOnlyBridge::decodeSample(sample).status ==
+                      AsyncStatePollStatus::Fault,
+                  "a lease longer than the wire validity must fail closed");
+}
+
 } // namespace
 
 int main() {
@@ -411,6 +672,19 @@ int main() {
     }
 
     if (!runReplayLoggingCase()) {
+        return EXIT_FAILURE;
+    }
+
+    if (!runReadOnlyAsyncCadenceCase()) {
+        return EXIT_FAILURE;
+    }
+    if (!runDrivingAsyncControlGenerationCase()) {
+        return EXIT_FAILURE;
+    }
+    if (!runDrivingAsyncStartupSafetyCase()) {
+        return EXIT_FAILURE;
+    }
+    if (!runAsyncSampleDecodeCase()) {
         return EXIT_FAILURE;
     }
 

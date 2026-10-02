@@ -196,7 +196,7 @@ before use. Select it explicitly in `Runtime.Mode = "serial"`:
 ```bash
 ./build/hexapod-server --config config.txt \
   --hardware-link wifi --hardware-host 192.0.2.20 --hardware-port 9872 \
-  --hardware-ca-file /secure/esp-ca.pem \
+  --hardware-ca-file /secure/pi-ca.pem \
   --hardware-client-cert /secure/linux-client.pem \
   --hardware-client-key /secure/linux-client-key.pem
 ```
@@ -209,7 +209,69 @@ robot bridge must trust the issuing CA for the Linux client certificate. A disco
 invalidates the bridge epoch; only a new HELLO can reopen it, without silently
 re-arming actuators. Both bridges reject authenticated requests older than 100 ms.
 Missing options, invalid certificates or an unreachable bridge fail closed.
+
+The separate `--hardware-link wifi-async` option is host-tested for target
+scheduling but **not qualified for a powered robot**. It requires
+`--operator-arm-async` and `--hardware-clock-bound-us N` (a measured 1–50000 µs
+bound) in addition to the same Wi-Fi host, port and TLS credential options.
+It must connect to a Pi explicitly running `--async-drive`, never
+`--async-readonly` or the synchronous Wi-Fi listener. The Pi independently
+requires a one-use local re-arm file, a Pico watchdog and safe-boot grant,
+and disabled-output readback. The server's TLS worker consumes each state
+sample once, coalesces fresh control targets, and waits for distinct Pi
+acceptance and Pico application acknowledgements without blocking the 2 ms
+bus loop. A cached state or stopped control loop cannot refresh the target
+lease. The new firmware passed a rail-disconnected Pi/Pico test, but its
+powered safe state and loaded cross-host timing remain unqualified; do not
+power servos using this mode yet.
+
+The software-only full-process test now runs the interactive server through
+the Pi daemon and a virtual Pico. A refreshed local `motion.set` has a 250 ms
+interactive authority lease; without refresh, the no-controller fallback
+returns to SAFE_IDLE before the 300 ms intent safety timeout. Async startup
+remains inhibited until the first real Pi state arrives; a transport fault,
+invalid sample or one-second first-sample timeout latches BUS_TIMEOUT and
+closes the one-use session. These are software guards, not a powered safe-state
+claim. See the [deployment preparation](../docs/PI_ASYNC_DEPLOYMENT_PREPARATION.md).
+
+### Asynchronous state observer
+
+An observe-only async-v1 client is available separately from the running
+control server. From `hexapod-server/`, with a Pi bridge launched using
+`--async-readonly` on a **servo-rail-disconnected bench**:
+
+```bash
+./build-tests/hexapod-async-state-observer \
+  --host 192.0.2.20 --port 9872 \
+  --ca /secure/pi-ca.pem --cert /secure/linux-client.pem \
+  --key /secure/linux-client-key.pem --samples 10
+```
+
+Replace the documentation address with the Pi's numeric address. This tool
+sends only an async HELLO, validates the Pi's certificate/IP and the stream's
+epoch, sequence and sample age, and prints one JSON line per fresh state,
+including a conservative `max_sample_age_us` bound.
+`joint_source` is explicitly `command_echo`: available servos provide no
+measured joint positions. It never sends a target, enable or relay command,
+and it does **not** supply `RobotRuntime` or change the 2 ms hardware bus.
+An internal `AsyncObserveOnlyBridge` adapter now lets runtime tests consume
+the same stream at its actual sample cadence: repeated bus ticks do not
+re-run fusion, and an expired sample invalidates the state. It is not exposed
+as a driving server mode; synchronous hardware and simulator modes are
+unchanged, and async target output is still disabled.
+The two host clocks must be synchronised; the observed ~830 ms bench skew
+would make the short-lived state samples stale. The Pi's read-only stream can
+still be delayed by TLS writes, so this is diagnostic, not locomotion-ready.
 This does not replace a physical emergency stop or servo-off fault testing.
+
+The two real binaries also pass a pseudo-USB cross-check. From the repository
+root after building both components:
+
+```bash
+python3 hexapod-pi-bridge/tests/test_async_end_to_end.py \
+  hexapod-pi-bridge/build/hexapod-pi-bridge \
+  hexapod-server/build-tests/hexapod-async-state-observer openssl
+```
 
 Log file behavior:
 

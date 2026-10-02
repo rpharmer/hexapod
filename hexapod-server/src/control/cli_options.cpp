@@ -84,8 +84,13 @@ bool parseCliOptions(int argc, char** argv, CliOptions& out, std::string& error)
       out.traceControlLoop = true;
     } else if (arg == "--arm-servos-after-first-target") {
       out.armServosAfterFirstTarget = true;
+    } else if (arg == "--operator-arm-async") {
+      out.operatorArmAsync = true;
+    } else if (arg == "--hardware-clock-bound-us") {
+      if (!consumeIntValue(i, arg, "a measured clock-error bound in microseconds",
+                           out.hardwareClockBoundUs)) return false;
     } else if (arg == "--hardware-link") {
-      const char* value = consumeRequiredValue(i, arg, "usb, tcp-loopback, or wifi");
+      const char* value = consumeRequiredValue(i, arg, "usb, tcp-loopback, wifi, or wifi-async");
       if (value == nullptr) {
         return false;
       }
@@ -192,8 +197,8 @@ bool parseCliOptions(int argc, char** argv, CliOptions& out, std::string& error)
   }
 
   if (out.hardwareLink != "usb" && out.hardwareLink != "tcp-loopback" &&
-      out.hardwareLink != "wifi") {
-    error = "--hardware-link must be usb, tcp-loopback, or wifi";
+      out.hardwareLink != "wifi" && out.hardwareLink != "wifi-async") {
+    error = "--hardware-link must be usb, tcp-loopback, wifi, or wifi-async";
     return false;
   }
   const bool wifi_options = !out.hardwareHost.empty() || !out.hardwareCaFile.empty() ||
@@ -208,12 +213,24 @@ bool parseCliOptions(int argc, char** argv, CliOptions& out, std::string& error)
     error = "--hardware-link tcp-loopback requires --hardware-port in 1..65535";
     return false;
   }
-  if (out.hardwareLink == "wifi" &&
+  if ((out.hardwareLink == "wifi" || out.hardwareLink == "wifi-async") &&
       (!out.hardwarePort.has_value() || *out.hardwarePort < 1 || *out.hardwarePort > 65535 ||
        out.hardwareHost.empty() || out.hardwareCaFile.empty() ||
        out.hardwareClientCertFile.empty() || out.hardwareClientKeyFile.empty())) {
-    error = "--hardware-link wifi requires --hardware-host, --hardware-port, "
+    error = "Wi-Fi hardware link requires --hardware-host, --hardware-port, "
             "--hardware-ca-file, --hardware-client-cert, and --hardware-client-key";
+    return false;
+  }
+  if (out.hardwareLink == "wifi-async" &&
+      (!out.operatorArmAsync || out.armServosAfterFirstTarget ||
+       out.hardwareClockBoundUs < 1 || out.hardwareClockBoundUs > 50'000)) {
+    error = "wifi-async requires --operator-arm-async and a measured "
+            "--hardware-clock-bound-us in 1..50000; do not combine legacy arming";
+    return false;
+  }
+  if (out.hardwareLink != "wifi-async" &&
+      (out.operatorArmAsync || out.hardwareClockBoundUs != 0)) {
+    error = "async operator-arm and clock-bound options require wifi-async";
     return false;
   }
 

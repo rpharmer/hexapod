@@ -80,7 +80,9 @@ void initializeHardware(FirmwareContext& ctx)
     ctx.led_bar.set_rgb(i, 0.0f, 0.0f, 40.0f);
 #else
   showWaitForUsbAnimation(ctx);
-  ctx.servos.enable_all();
+  // USB-only builds must also boot with outputs disabled.  A future HELLO
+  // cannot retroactively make an earlier auto-enable safe; the host must
+  // explicitly arm after a complete, acknowledged target.
 #endif
 }
 
@@ -115,6 +117,11 @@ bool handleHandshake(uint16_t seq, const std::vector<uint8_t>& payload)
 
 bool handleHandshake(FirmwareContext& ctx, uint16_t seq, const std::vector<uint8_t>& payload)
 {
+  if(ctx.targetWatchdog.faultLatched)
+  {
+    ctx.serial.send_packet(seq, NACK, {BUSY_NOT_READY});
+    return false;
+  }
   protocol::HelloRequest request{};
   if(!protocol::decode_hello_request(payload, request))
   {
@@ -125,7 +132,21 @@ bool handleHandshake(FirmwareContext& ctx, uint16_t seq, const std::vector<uint8
   if(request.version == PROTOCOL_VERSION)
   {
     ctx.requestedCapabilities = request.capabilities;
-    const uint8_t granted_caps = kHardwareAngleFeedbackAvailable ? CAPABILITY_ANGULAR_FEEDBACK : 0;
+    ctx.targetWatchdog.enabled =
+      (request.capabilities & CAPABILITY_TARGET_WATCHDOG) != 0;
+    ctx.targetWatchdog.hasTarget = false;
+    ctx.targetWatchdog.lastTargetUs = 0;
+    ctx.targetWatchdog.commandReceivedUs = 0;
+    if(ctx.targetWatchdog.enabled)
+    {
+      // No output may be armed until a fresh, complete joint-target packet.
+      ctx.servos.disable_all();
+      gpio_put_masked(A0_GPIO_MASK, GPIO_LOW_MASK);
+    }
+    const uint8_t granted_caps =
+      (kHardwareAngleFeedbackAvailable ? CAPABILITY_ANGULAR_FEEDBACK : 0) |
+      (ctx.targetWatchdog.enabled ? CAPABILITY_TARGET_WATCHDOG : 0) |
+      CAPABILITY_SAFE_BOOT_OUTPUTS_OFF;
     ctx.softwareAngleFeedbackEstimatorEnabled =
       ((request.capabilities & CAPABILITY_ANGULAR_FEEDBACK) != 0) && !kHardwareAngleFeedbackAvailable;
     const protocol::HelloAck ack{PROTOCOL_VERSION, STATUS_OK, DEVICE_ID, granted_caps};

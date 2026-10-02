@@ -145,6 +145,9 @@ set(HEXAPOD_SERVER_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/visualiser_telemetry.cpp"
 
     # hardware
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/async_drive_bridge.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/async_observe_only_bridge.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/async_state_observer.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/bridge_command_api.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/bridge_link_manager.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/hardware/command_client.cpp"
@@ -180,6 +183,8 @@ set(HEXAPOD_SERVER_SOURCES
 
 add_library(hexapod_server_core
     ${HEXAPOD_SERVER_SOURCES}
+    ../hexapod-common/async_link_protocol.cpp
+    ../hexapod-common/async_state_mailbox.cpp
     ../hexapod-common/framing.cpp
 )
 
@@ -219,6 +224,10 @@ target_link_libraries(hexapod-server
     PRIVATE
         hexapod_server_core
 )
+
+add_executable(hexapod-async-state-observer
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/app/hexapod-async-state-observer.cpp")
+target_link_libraries(hexapod-async-state-observer PRIVATE hexapod_server_core)
 
 add_executable(hexapod-tripod-support-baseline
     "${CMAKE_CURRENT_SOURCE_DIR}/src/app/hexapod-tripod-support-baseline.cpp"
@@ -274,6 +283,20 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     find_program(HEXAPOD_IMU_OPENSSL_EXECUTABLE openssl)
     if(Python3_Interpreter_FOUND AND HEXAPOD_IMU_OPENSSL_EXECUTABLE AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        add_executable(test_async_drive_bridge tests/test_async_drive_bridge.cpp)
+        target_link_libraries(test_async_drive_bridge PRIVATE hexapod_server_core)
+        add_test(NAME async_drive_bridge
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_async_drive_bridge.py
+                $<TARGET_FILE:test_async_drive_bridge> ${HEXAPOD_IMU_OPENSSL_EXECUTABLE})
+        set_tests_properties(async_drive_bridge PROPERTIES TIMEOUT 30)
+        add_test(NAME async_drive_bridge_faults
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_async_drive_bridge_faults.py
+                $<TARGET_FILE:test_async_drive_bridge> ${HEXAPOD_IMU_OPENSSL_EXECUTABLE})
+        set_tests_properties(async_drive_bridge_faults PROPERTIES TIMEOUT 30)
+        add_test(NAME async_state_observer
+            COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_async_state_observer.py
+                $<TARGET_FILE:hexapod-async-state-observer> ${HEXAPOD_IMU_OPENSSL_EXECUTABLE})
+        set_tests_properties(async_state_observer PROPERTIES TIMEOUT 30)
         add_test(NAME imu_shadow
             COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_imu_shadow.py)
         set_tests_properties(imu_shadow PROPERTIES TIMEOUT 30)

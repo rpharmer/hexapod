@@ -30,6 +30,11 @@ void handleSetPowerRelayCommand(FirmwareContext& ctx, uint16_t seq, const std::v
     return;
   }
 
+  if(relayOpen == 1 && !targetWatchdogAllowsOutput(ctx))
+  {
+    ctx.serial.send_packet(seq, NACK, {BUSY_NOT_READY});
+    return;
+  }
   if(relayOpen == 1)
     gpio_put_masked(A0_GPIO_MASK, GPIO_HIGH_MASK);
   else if(relayOpen == 0)
@@ -55,6 +60,15 @@ void handleSetServosEnabledCommand(FirmwareContext& ctx, uint16_t seq, const std
                                         }))
   {
     return;
+  }
+
+  for(uint8_t bit : enabled)
+  {
+    if(bit != 0 && !targetWatchdogAllowsOutput(ctx))
+    {
+      ctx.serial.send_packet(seq, NACK, {BUSY_NOT_READY});
+      return;
+    }
   }
 
   for(int s = 0; s < FirmwareContext::NUM_SERVOS; s++)
@@ -84,6 +98,11 @@ void handleGetServosEnabledCommand(FirmwareContext& ctx, uint16_t seq)
 
 void handleSetServosToMidCommand(FirmwareContext& ctx, uint16_t seq)
 {
+  if(ctx.targetWatchdog.enabled)
+  {
+    ctx.serial.send_packet(seq, NACK, {BUSY_NOT_READY});
+    return;
+  }
   ctx.servos.all_to_mid();
   for (float& position_rad : ctx.jointTargetPositionsRad) {
     position_rad = 0.0f;
@@ -127,7 +146,10 @@ void handleSetLedColorsCommand(FirmwareContext& ctx, uint16_t seq, const std::ve
 
 void handleHeartbeatCommand(FirmwareContext& ctx, uint16_t seq)
 {
-  const uint8_t granted_caps = kHardwareAngleFeedbackAvailable ? CAPABILITY_ANGULAR_FEEDBACK : 0;
+  const uint8_t granted_caps =
+    (kHardwareAngleFeedbackAvailable ? CAPABILITY_ANGULAR_FEEDBACK : 0) |
+    (ctx.targetWatchdog.enabled ? CAPABILITY_TARGET_WATCHDOG : 0) |
+    CAPABILITY_SAFE_BOOT_OUTPUTS_OFF;
   const protocol::HelloAck heartbeat{PROTOCOL_VERSION, STATUS_OK, DEVICE_ID, granted_caps};
   ctx.serial.send_packet(seq, ACK, protocol::encode_hello_ack(heartbeat));
 }

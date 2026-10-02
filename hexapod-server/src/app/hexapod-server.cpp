@@ -11,6 +11,7 @@
 #include "estimator.hpp"
 #include "geometry_config.hpp"
 #include "hardware_bridge.hpp"
+#include "async_drive_bridge.hpp"
 #include "hexapod-server.hpp"
 #include "logger.hpp"
 #include "mode_runners.hpp"
@@ -82,8 +83,9 @@ std::unique_ptr<IHardwareBridge> makeHardwareBridge(const ParsedToml& config,
                                                     const std::shared_ptr<AsyncLogger>& logger,
                                                     const CliOptions& options)
 {
-  if (options.hardwareLink == "wifi" && config.runtimeMode != "serial") {
-    LOG_ERROR(logger, "--hardware-link wifi requires Runtime.Mode=serial");
+  if ((options.hardwareLink == "wifi" || options.hardwareLink == "wifi-async") &&
+      config.runtimeMode != "serial") {
+    LOG_ERROR(logger, "Wi-Fi hardware link requires Runtime.Mode=serial");
     return nullptr;
   }
   if (config.runtimeMode == "sim") {
@@ -127,7 +129,7 @@ std::unique_ptr<IHardwareBridge> makeHardwareBridge(const ParsedToml& config,
                                                   config.minMaxPulses, logger,
                                                   options.armServosAfterFirstTarget);
   }
-  if (options.hardwareLink == "wifi") {
+  if (options.hardwareLink == "wifi" || options.hardwareLink == "wifi-async") {
     auto endpoint = TcpPacketEndpoint::connect_authenticated(
         options.hardwareHost, static_cast<uint16_t>(*options.hardwarePort),
         config.timeout, options.hardwareCaFile, options.hardwareClientCertFile,
@@ -138,6 +140,9 @@ std::unique_ptr<IHardwareBridge> makeHardwareBridge(const ParsedToml& config,
                 "; refusing to start control loops");
       return nullptr;
     }
+    if (options.hardwareLink == "wifi-async")
+      return std::make_unique<AsyncDriveBridge>(
+          std::move(endpoint), static_cast<uint32_t>(options.hardwareClockBoundUs));
     return std::make_unique<SimpleHardwareBridge>(std::move(endpoint), config.timeout,
                                                   config.minMaxPulses, logger,
                                                   options.armServosAfterFirstTarget);
@@ -341,7 +346,8 @@ int main(int argc, char** argv)
   }
   LOG_INFO(logger, "Hardware.Link=", options.hardwareLink,
            options.hardwareLink == "tcp-loopback" ? " (bench only, 127.0.0.1)" :
-           options.hardwareLink == "wifi" ? " (mutual TLS)" : "");
+           (options.hardwareLink == "wifi" || options.hardwareLink == "wifi-async")
+               ? " (mutual TLS)" : "");
   auto hw = makeHardwareBridge(config, logger, options);
   if (!hw) {
     LOG_ERROR(logger, "Hardware bridge unavailable; refusing to start control loops");
