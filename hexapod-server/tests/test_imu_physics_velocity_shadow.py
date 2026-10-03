@@ -93,6 +93,43 @@ class PhysicsVelocityTests(unittest.TestCase):
         self.assertEqual(source.counts["velocity_acquired"], 11)
         self.assertEqual(source.counts["imu_acquired"], 21)
 
+    def test_interval_imu_report_integrates_substeps_before_delivery(self):
+        source = PhysicsSimObservationFeed(PhysicsVelocitySettings(
+            imu_interval_average=True, imu_delay_ms=5.,
+            velocity_noise_std_mps=0.))
+        for t in (0, 5, 10, 15, 20):
+            sample = frame(t, linear_acceleration_sim_world_mps2=
+                           (4., 0., 0.) if t == 5 else (0., 0., 0.))
+            source.push(sample)
+            imu, _ = source.poll(t)
+            self.assertIsNone(imu)
+        imu, _ = source.poll(25)
+        self.assertEqual(imu.acquisition_time_ms, 0.)
+        self.assertEqual(imu.observed_monotonic_ms, 25.)
+        self.assertAlmostEqual(imu.accel_mps2[1], 1.)
+        self.assertAlmostEqual(imu.accel_mps2[2], 9.80665)
+        self.assertEqual(source.counts["imu_acquired"], 1)
+
+    def test_interval_imu_report_splits_irregular_frames_and_restart_discards_partial(self):
+        source = PhysicsSimObservationFeed(PhysicsVelocitySettings(
+            imu_interval_average=True, imu_delay_ms=0., velocity_noise_std_mps=0.))
+        for t in (0, 12, 28, 40):
+            source.push(frame(t, linear_acceleration_sim_world_mps2=(2., 0., 0.)))
+            imu, _ = source.poll(t)
+        self.assertEqual(source.counts["imu_acquired"], 2)
+        self.assertEqual(imu.acquisition_time_ms, 20.)
+        self.assertAlmostEqual(imu.accel_mps2[1], 2.)
+        source.push(frame(47, linear_acceleration_sim_world_mps2=(6., 0., 0.)))
+        source.poll(47)
+        source.restart(47.)
+        source.push(frame(50, linear_acceleration_sim_world_mps2=(0., 0., 0.)))
+        source.poll(50)
+        source.push(frame(70, linear_acceleration_sim_world_mps2=(4., 0., 0.)))
+        imu, _ = source.poll(70)
+        self.assertEqual(imu.identity.epoch, 2)
+        self.assertEqual(imu.acquisition_time_ms, 50.)
+        self.assertAlmostEqual(imu.accel_mps2[1], 4.)
+
     def test_estimator_sees_only_observations_and_never_promotes_heading(self):
         source = PhysicsSimObservationFeed(PhysicsVelocitySettings(velocity_noise_std_mps=0.))
         estimator = DirectVelocityShadowEstimator()

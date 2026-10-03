@@ -273,8 +273,11 @@
     },
     "gravity_feedforward_stand": {
       "stand_compare": {
-        "quiet_primary_score": 0.0075,
-        "min_primary_improve_frac": 0.0008
+        "max_tracking_rms_rad": 0.08,
+        "max_tracking_regression_frac": 0.05,
+        "max_joint_velocity_rms_radps": 0.004,
+        "max_vertical_drift_m": 0.0001,
+        "min_body_height_m": 0.12
       }
     }
   }

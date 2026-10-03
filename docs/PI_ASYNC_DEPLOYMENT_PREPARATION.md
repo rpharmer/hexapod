@@ -87,13 +87,15 @@ credentials' public fingerprints for each qualification run.
 3. Robot-specific credentials, service identity, firewall and packaging,
    prepared without enabling actuation.
 4. The async link implementation has a local source checkpoint, but the full
-   software gate remains red. The first full verification attempt passed
-   115/117 server tests; the two failures passed in isolation. Firmware host tests
-   (3/3), ESP host test (1/1), Pi bridge tests (15/15), and the scenario smoke
-   passed separately. A second root attempt passed 116/117 server tests, with
-   the feedforward stand comparison still red. Audit that separate stand
-   metric and obtain a clean root run before claiming a full green software
-   gate.
+   software gate was red in the earlier attempts: 115/117, then 116/117 server
+   tests. The separate feedforward stand test had accidentally selected legacy
+   PGS instead of the production proximal solver; the synthetic 50 Hz IMU in
+   the velocity-shadow test also aliased a single 5 ms acceleration sample at
+   contact transitions. Both test facilities are now corrected without changing
+   production control or fault thresholds. On 2026-10-03, `scripts/verify.sh`
+   passed in full: server 117/117, Servo 2040 firmware host 3/3, ESP bridge host
+   1/1, Pi bridge 15/15 and the scenario smoke. This is a software gate, not
+   powered-robot qualification.
 
 Power, emergency stop, foot switches, controlled fall/torque-off behavior and
 physical disconnect tests remain separate hands-on gates.

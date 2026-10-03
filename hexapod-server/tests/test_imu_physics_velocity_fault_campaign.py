@@ -30,7 +30,8 @@ def replay(records, seed, challenge="baseline", collect_stream=False, fusion_set
                          "clock_ahead_15ms", "source_restart"):
         raise ValueError("unknown shadow challenge")
     source = PhysicsSimObservationFeed(PhysicsVelocitySettings(
-        point_server_body_m=(0., 0., 0.), velocity_jitter_ms=3., seed=seed))
+        point_server_body_m=(0., 0., 0.), imu_interval_average=True,
+        velocity_jitter_ms=3., seed=seed))
     estimator = DirectVelocityShadowEstimator(fusion=fusion_settings)
     forward = next(raw["acquisition_ms"] for raw in records
                    if raw["phase"] == "forward_walk:motion")

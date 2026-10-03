@@ -137,6 +137,10 @@ class PhysicsKinematicsFrame:
 class PhysicsVelocitySettings:
     point_server_body_m: tuple = (0., 0., 0.)
     imu_hz: float = 50.
+    # An integrated IMU report covers the preceding acquisition interval and
+    # is delivered after that interval. The timestamp marks its start so the
+    # fixed-lag estimator applies the average input over the matching span.
+    imu_interval_average: bool = False
     velocity_hz: float = 25.
     imu_delay_ms: float = 5.
     velocity_delay_ms: float = 20.
@@ -165,6 +169,8 @@ class PhysicsVelocitySettings:
             raise ValueError("invalid simulated observation seed")
         if type(self.velocity_drop_windows_ms) is not tuple:
             raise ValueError("invalid velocity dropout windows")
+        if type(self.imu_interval_average) is not bool:
+            raise ValueError("invalid IMU interval-average setting")
         for window in self.velocity_drop_windows_ms:
             if (type(window) is not tuple or len(window) != 2
                 or any(type(v) not in (float, int) or not math.isfinite(v) for v in window)
@@ -185,6 +191,9 @@ class PhysicsSimObservationFeed:
         self.velocity_identity = ImuSourceIdentity(ImuSourceKind.PHYSICS_SIMULATION,
             "physics-sim-point-velocity", "0"*31+"4", self.epoch)
         self.next_imu_ms = self.next_velocity_ms = 0.
+        self.imu_window_start_ms = None
+        self.imu_accel_integral = [0., 0., 0.]
+        self.imu_gyro_integral = [0., 0., 0.]
         self.imu_sequence = self.velocity_sequence = 0
         self.last_frame_ms = self.last_poll_ms = None
         self.pending = []
@@ -215,6 +224,9 @@ class PhysicsSimObservationFeed:
             "physics-sim-point-velocity", "0"*31+"4", self.epoch)
         self.imu_sequence = self.velocity_sequence = 0
         self.next_imu_ms = self.next_velocity_ms = acquisition_ms
+        self.imu_window_start_ms = None
+        self.imu_accel_integral = [0., 0., 0.]
+        self.imu_gyro_integral = [0., 0., 0.]
         self.counts["source_restarts"] += 1
 
     def push(self, frame):
@@ -224,6 +236,7 @@ class PhysicsSimObservationFeed:
             raise ValueError("simulator frame clock regression")
         if self.last_poll_ms is not None and frame.acquisition_ms < self.last_poll_ms:
             raise ValueError("cannot insert an already-passed simulator frame")
+        previous_frame_ms = self.last_frame_ms
         self.last_frame_ms = frame.acquisition_ms
         if not frame.accepted:
             self.counts["invalid_frames"] += 1
@@ -234,16 +247,35 @@ class PhysicsSimObservationFeed:
         self.invalid_latched = False
         settings = self.settings
         point = settings.point_server_body_m
-        if frame.acquisition_ms + 1e-9 >= self.next_imu_ms:
+        if settings.imu_interval_average:
+            if self.imu_window_start_ms is None:
+                self.imu_window_start_ms = frame.acquisition_ms
+            elif previous_frame_ms is not None:
+                accel, gyro = frame.imu_server_body(point)
+                period_ms = 1000 / settings.imu_hz
+                segment_start = previous_frame_ms
+                while segment_start + 1e-9 < frame.acquisition_ms:
+                    boundary = self.imu_window_start_ms + period_ms
+                    segment_end = min(frame.acquisition_ms, boundary)
+                    duration = segment_end - segment_start
+                    for axis in range(3):
+                        self.imu_accel_integral[axis] += accel[axis] * duration
+                        self.imu_gyro_integral[axis] += gyro[axis] * duration
+                    segment_start = segment_end
+                    if segment_start + 1e-9 >= boundary:
+                        averaged_accel = tuple(value / period_ms for value in self.imu_accel_integral)
+                        averaged_gyro = tuple(value / period_ms for value in self.imu_gyro_integral)
+                        self._queue_imu(self.imu_window_start_ms,
+                                        boundary + settings.imu_delay_ms,
+                                        averaged_accel, averaged_gyro)
+                        self.imu_window_start_ms = boundary
+                        self.imu_accel_integral = [0., 0., 0.]
+                        self.imu_gyro_integral = [0., 0., 0.]
+        elif frame.acquisition_ms + 1e-9 >= self.next_imu_ms:
             self.next_imu_ms = frame.acquisition_ms + 1000/settings.imu_hz
-            self.imu_sequence += 1
             accel, gyro = frame.imu_server_body(point)
-            accel = tuple(v+self.imu_rng.gauss(0, settings.accel_noise_std_mps2) for v in accel)
-            gyro = tuple(v+self.imu_rng.gauss(0, settings.gyro_noise_std_radps) for v in gyro)
-            due = frame.acquisition_ms + settings.imu_delay_ms
-            heapq.heappush(self.pending, (due, 0, self.imu_sequence, frame.acquisition_ms,
-                                          (accel, gyro)))
-            self.counts["imu_acquired"] += 1
+            self._queue_imu(frame.acquisition_ms,
+                            frame.acquisition_ms + settings.imu_delay_ms, accel, gyro)
         if frame.acquisition_ms + 1e-9 >= self.next_velocity_ms:
             self.next_velocity_ms = frame.acquisition_ms + 1000/settings.velocity_hz
             self.velocity_sequence += 1
@@ -257,6 +289,15 @@ class PhysicsSimObservationFeed:
             heapq.heappush(self.pending, (due, 1, self.velocity_sequence, frame.acquisition_ms,
                                           velocity))
             self.counts["velocity_acquired"] += 1
+
+    def _queue_imu(self, acquisition_ms, due_ms, accel, gyro):
+        self.imu_sequence += 1
+        settings = self.settings
+        accel = tuple(v+self.imu_rng.gauss(0, settings.accel_noise_std_mps2) for v in accel)
+        gyro = tuple(v+self.imu_rng.gauss(0, settings.gyro_noise_std_radps) for v in gyro)
+        heapq.heappush(self.pending, (due_ms, 0, self.imu_sequence, acquisition_ms,
+                                      (accel, gyro)))
+        self.counts["imu_acquired"] += 1
 
     def poll(self, now_ms):
         if type(now_ms) not in (int, float) or not math.isfinite(now_ms) or now_ms < 0:

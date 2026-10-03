@@ -395,6 +395,17 @@ that stand feedforward path. The two root attempts therefore remain red even
 though every async-specific test passed; the feedforward gate needs its own
 measurement audit before this campaign can claim a clean root run.
 
+**2026-10-03 software follow-up:** that audit found the feedforward test's
+iterations-only bridge constructor was selecting legacy PGS, which collapsed
+the standing robot and created the apparent large joint bias. The test now
+selects the production proximal solver and checks bounded standing behaviour;
+feedforward remains default-off because it did not improve steady tracking.
+The synthetic IMU live campaign now averages acceleration across each 50 Hz
+acquisition interval instead of aliasing one 5 ms physics frame. Fault
+thresholds were not relaxed. A full `scripts/verify.sh` then passed: 117/117
+server, 3/3 Servo 2040 host, 1/1 ESP host, 15/15 Pi bridge host, plus scenario
+smoke. This does not qualify powered driving or replace physical safety checks.
+
 No powered actuator test or qualification is implied by the rail-off tests.
 In particular, clearing a software queue cannot recall a USB command already
 in flight; reconnect must wait for the previous Pico owner to expire, drain

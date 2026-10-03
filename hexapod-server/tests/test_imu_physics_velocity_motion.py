@@ -47,7 +47,7 @@ def body_up(rpy):
 def score(records, dropout=(), outlier_after_ms=None):
     source = PhysicsSimObservationFeed(PhysicsVelocitySettings(
         point_server_body_m=(0., 0., 0.), velocity_drop_windows_ms=dropout,
-        velocity_jitter_ms=3., seed=19))
+        imu_interval_average=True, velocity_jitter_ms=3., seed=19))
     estimator = DirectVelocityShadowEstimator()
     counts = {phase: dict(polls=0, tilt_valid=0, max_tilt_error_deg=0.) for phase in PHASES}
     snapshots = []

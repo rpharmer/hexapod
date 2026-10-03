@@ -308,7 +308,7 @@ Existing enabled
 reaction-feedforward configurations can therefore behave differently after this
 correctness fix and must be requalified; default feedforward remains disabled.
 
-**Harness tuning (physics sim):** [`scripts/sweep_gravity_feedforward_stand.sh`](scripts/sweep_gravity_feedforward_stand.sh) runs `test_gravity_feedforward_stand_quiescence` over a small scale grid with `HEXAPOD_FF_CSV=1`. Optional env overrides: `HEXAPOD_FF_SCALE_FEMUR`, `HEXAPOD_FF_SCALE_TIBIA` (harness defaults `0.30`), `HEXAPOD_FF_STIFFNESS_GAIN_SCALE` (default `0.62`), `HEXAPOD_FF_DELTA_LPF_TAU_S` (default `0.08`), `HEXAPOD_FF_USE_CODE_DEFAULTS`.
+**Harness tuning (physics sim):** [`scripts/sweep_gravity_feedforward_stand.sh`](scripts/sweep_gravity_feedforward_stand.sh) runs `test_gravity_feedforward_stand_quiescence` on the production proximal plant over a small scale grid with `HEXAPOD_FF_CSV=1`. Optional env overrides: `HEXAPOD_FF_SCALE_FEMUR`, `HEXAPOD_FF_SCALE_TIBIA` (harness defaults `0.30`), `HEXAPOD_FF_STIFFNESS_GAIN_SCALE` (default `0.62`), `HEXAPOD_FF_DELTA_LPF_TAU_S` (default `0.08`), `HEXAPOD_FF_USE_CODE_DEFAULTS`. This is a bounded-quiescence/nonregression screen; passing it does not demonstrate that feedforward improves standing or qualify the default-off feature for hardware.
 
 ## Consumer mapping summary
 

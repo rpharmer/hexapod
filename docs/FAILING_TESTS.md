@@ -2,6 +2,28 @@
 
 Working list of tests that were **red** on a full local sweep (**2026-05-09**). Use this file to triage and tick items off as fixes land.
 
+## Software-gate follow-up (2026-10-03)
+
+The feedforward stand test's iterations-only bridge constructor selected legacy
+PGS even while the WSL plant default was proximal. PGS collapsed the 0.14 m
+stand to about 0.033 m and introduced the apparent 1.5 rad joint bias below.
+The test now selects the production proximal solver explicitly. On that plant,
+six repeated comparisons measured roughly 0.0665 rad tracking with feedforward
+off and 0.0683–0.0687 rad with it on. Both stands were quiet; feedforward did
+**not** improve tracking. Its gate now checks actual stand height, support,
+velocity, drift, absolute tracking and at most 5% tracking regression, rather
+than asserting an improvement from a weighted score dominated by the wrong
+plant's joint offset. Gravity feedforward remains disabled by default.
+
+The synthetic 50 Hz IMU in the velocity-shadow live tests now averages the
+completed physics accelerations over each acquisition interval instead of
+selecting a single 5 ms sample from it. This addresses contact-transition
+aliasing without relaxing NIS or fault thresholds. Twenty-four repeated
+motion captures with seeds 19/37/71 had zero IMU rejection streaks or source
+quarantines. A full `scripts/verify.sh` passed afterward (117/117 server,
+3/3 Servo 2040 host, 1/1 ESP host, 15/15 Pi bridge host, plus scenario smoke).
+Neither correction qualifies a physical sensor or powered robot.
+
 ## Latest walking follow-up (2026-09-22)
 
 **Support/clearance correction (§3.26):** full rebuilt server suite **102/102**
@@ -113,7 +135,7 @@ leftover experiments and were triaged separately.
 | --- | --- | --- |
 | `motion_performance_suite` (`stand_settle`) | **Fixed** | Gate measured the spawn transient. The robot spawns with a stance ~100 mm wider than the commanded nominal, and the controller closes it: commanded-vs-measured foot error is **0.0996 m at the first sample and 0.0070 m by the end** of an 0.8 s stand, against a 0.06 m limit. The gate asserts settled standing, so it now skips a `settle_warmup_s` (default 0.3 s), matching the existing `stride_kinematics_walk_warmup_samples` precedent. Limit unchanged. Failure text now names the worst leg, the body pose, body-relative commanded/measured foot, and first/last error. |
 | `motion_performance_suite_long` | **Open — not a test bug** | Fails `stride kinematics: swing vertical lift too low` on seven cases: measured 20th-percentile swing lift **0.0002-0.0012 m** against a need of 0.0012-0.0016 m, while commanded `swing_height_m` is **0.024-0.031 m**. That is the leftover §3.15 root cause (planned-swing feet never leave the ground) measured by an independent metric. Do not retune this gate; it is tracking the real defect. |
-| `physics_feedforward_stand_quiescence` | **Open — measurement suspect** | `primaryScore` is 97% `0.28 · rms_femur_tibia_tracking_rad`, and that RMS (0.944) is dominated by a **constant** bias, not tracking: on leg 0 the femur reads cmd −0.385 / meas +1.111 while successive samples move cmd by −0.0699 and meas by −0.0694, so the loop tracks the shape at a fixed ~1.496 rad offset. Feedforward cannot move a constant, so the "12% primary improvement" assertion cannot pass (off 0.2723 vs on 0.2723). 1.496 rad is close to the **83° tibia** attach offset rather than the 35° femur one, and applying `jointMechanicalFromServoLeg` to the command makes it worse (2.11 rad), so this is a convention/index mismatch to audit rather than a servo-space conversion. Dump with `HEXAPOD_FF_TRACK_DUMP=1`. No guess-patch applied; the comparison is unchanged. |
+| `physics_feedforward_stand_quiescence` | **Resolved as wrong test plant; see 2026-10-03 follow-up above** | The historical ~1.496 rad offset came from legacy PGS collapse, not a server joint-convention defect. The proximal A/B test now checks bounded quiescence and honestly records that feedforward does not improve steady tracking. |
 - **Artifacts:** test prints a bundle path under `/tmp/hexapod_locomotion_regression/...` for replay (see test output for `replay_locomotion_bundle.py` example).
 
 ---

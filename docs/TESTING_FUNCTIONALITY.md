@@ -1451,6 +1451,16 @@ The corrected walking candidate is still **not qualified**: the latest repeated
 screen remains sequential 2/5 in both arms. Stand/WAVE/tripod/frozen replay checks
 refer to the default FF-off path, not qualification of the FF-on candidate.
 
+The `physics_feedforward_stand_quiescence` comparison now explicitly selects
+the production proximal solver. Its former iterations-only bridge constructor
+selected legacy PGS, which collapsed the stand and produced a misleading
+~1.5 rad command/measurement bias. In a quiet proximal stand, tuned FF-on
+does not improve the steady tracking error (~0.068 rad on vs ~0.066 rad off),
+so the test checks bounded stand height, support, joint speed, vertical drift,
+absolute tracking and at most 5% tracking regression instead of requiring an
+unobserved benefit. FF remains default-off; this test is a safety/nonregression
+screen, not a qualification to enable it during walking or on hardware.
+
 The §3.23 moving-lift CTests (`liftoff_moving_balance`, `liftoff_moving_gravity`,
 `liftoff_moving_lead`, each prefixed `test_pinocchio_`) shorten the same lift to
 250 ms and partition moving error. They retain motor-law and gravity checks;
