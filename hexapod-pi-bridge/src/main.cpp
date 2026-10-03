@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "async_link_protocol.hpp"
+#include "async_clock_health.hpp"
 #include "async_outbound_queue.hpp"
 #include "async_state_timing.hpp"
 #include "async_usb_work_coordinator.hpp"
@@ -281,6 +282,9 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
     bool servo_armed = false;
     bool ready = false;
     bool tls_write_wants_read = false;
+    uint64_t previous_clock_wall_us = 0;
+    int64_t previous_clock_monotonic_us = 0;
+    int64_t last_health_log_ms = 0;
     auto disconnect = [&](const char* reason) {
         if (!peer) return;
         shutdown(peer->fd.value, SHUT_RDWR);
@@ -360,6 +364,19 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
               << " startup-quarantine-ms="
               << kOwnerQuarantineMs << std::endl;
     while (!stopping) {
+        if (drive) {
+            const int64_t now_mono_us = monotonic_us();
+            const uint64_t now_wall_us = unix_us();
+            if (previous_clock_monotonic_us != 0 &&
+                !hexapod_bridge::async_clock_health::wall_clock_continuous(
+                    previous_clock_wall_us, previous_clock_monotonic_us,
+                    now_wall_us, now_mono_us, opts.clock_uncertainty_us)) {
+                disconnect("local-clock-step");
+                throw std::runtime_error("async drive clock changed beyond measured bound");
+            }
+            previous_clock_wall_us = now_wall_us;
+            previous_clock_monotonic_us = now_mono_us;
+        }
         pollfd fds[]{{listener, POLLIN, 0}, {serial, POLLIN, 0},
                      {peer ? peer->fd.value : -1,
                       static_cast<short>(POLLIN |
@@ -649,6 +666,20 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
                 if (error == SSL_ERROR_WANT_READ) tls_write_wants_read = true;
                 else if (error != SSL_ERROR_WANT_WRITE) disconnect("tls-write");
             }
+        }
+        if (drive && peer && ready &&
+            (last_health_log_ms == 0 || monotonic_ms() - last_health_log_ms >= 1000)) {
+            last_health_log_ms = monotonic_ms();
+            std::cerr << "async-drive-pi health clock-budget-us="
+                      << opts.clock_uncertainty_us << " states="
+                      << coordinator.state_sequence() << " applied-target-seq="
+                      << coordinator.last_applied_target_sequence()
+                      << " expired-targets=" << coordinator.expired_target_count()
+                      << " replaced-states=" << outbound.replaced_states()
+                      << " pending-target-lease-left-us="
+                      << (pending_target_expires_us > monotonic_us()
+                              ? pending_target_expires_us - monotonic_us() : 0)
+                      << '\n';
         }
     }
     disconnect("service-stop");

@@ -1,4 +1,5 @@
 #include "async_link_protocol.hpp"
+#include "async_clock_health.hpp"
 #include "async_state_mailbox.hpp"
 #include "async_target_scheduler.hpp"
 
@@ -26,7 +27,40 @@ bool expect(bool condition, const char* name) {
     return condition;
 }
 
-link::Message target(uint64_t epoch = 7, uint64_t sequence = 1) {
+link::Message target(uint64_t epoch = 7, uint64_t sequence = 1);
+
+bool clock_health_bounds() {
+    namespace clock = hexapod_bridge::async_clock_health;
+    bool ok = true;
+    const auto symmetric = clock::round_trip_offset_bound_us(1'000'000, 1'003'000, 1'006'000);
+    ok &= expect(symmetric && *symmetric == 3'000,
+                 "round-trip bound does not assume symmetric one-way latency");
+    const auto skewed = clock::round_trip_offset_bound_us(1'000'000, 1'021'000, 1'006'000);
+    ok &= expect(skewed && *skewed == 21'000,
+                 "peer clock offset contributes to conservative bound");
+    ok &= expect(!clock::round_trip_offset_bound_us(1'006'000, 1'003'000, 1'000'000),
+                 "backward local clock rejects preflight");
+    ok &= expect(clock::wall_clock_continuous(1'000'000, 5'000, 1'006'100, 11'000, 200),
+                 "small wall-clock slew remains within bound");
+    ok &= expect(!clock::wall_clock_continuous(1'000'000, 5'000, 1'011'000, 11'000, 200),
+                 "forward wall-clock step invalidates bound");
+    ok &= expect(!clock::wall_clock_continuous(1'000'000, 5'000, 999'000, 11'000, 200),
+                 "backward wall-clock step invalidates bound");
+    ok &= expect(clock::probe_fresh(10'000, 1'010'000, 1'000'000) &&
+                 !clock::probe_fresh(10'000, 1'010'001, 1'000'000) &&
+                 !clock::probe_fresh(0, 100, 1'000'000),
+                 "stale or absent clock probe cannot authorize target send");
+    const auto short_lease = clock::conservative_target_lease_us(100'000, 20'000);
+    auto skewed_target = target();
+    skewed_target.valid_for_us = short_lease.value_or(0);
+    ok &= expect(short_lease && *short_lease == 80'000 &&
+                 !link::remaining_validity_us(skewed_target, 1'081'000, 2'000) &&
+                 !clock::conservative_target_lease_us(100'000, 100'000),
+                 "receiver underestimating clock error cannot extend target lifetime");
+    return ok;
+}
+
+link::Message target(uint64_t epoch, uint64_t sequence) {
     std::array<float, kProtocolJointCount> positions{};
     for (std::size_t i = 0; i < positions.size(); ++i)
         positions[i] = static_cast<float>(i) * 0.125f;
@@ -209,5 +243,6 @@ int main() {
     bool ok = true;
     ok &= codec_roundtrip_and_rejections();
     ok &= age_and_state_handoff();
+    ok &= clock_health_bounds();
     return ok ? 0 : 1;
 }

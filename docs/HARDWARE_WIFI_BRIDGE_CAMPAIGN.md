@@ -1,6 +1,6 @@
 # Off-robot server and Wi-Fi bridge campaign
 
-Started: 2026-09-24. Updated: 2026-10-02. Status: **Pi 5 selected; opt-in async targets passed Pi-local and cross-host Wi-Fi/USB tests with the actual Pico and the servo rail disconnected. Powered safe-state choice, sustained loaded-Wi-Fi timing and physical fault qualification remain open. Do not use for powered driving yet.**
+Started: 2026-09-24. Updated: 2026-10-03. Status: **Pi 5 selected; opt-in async targets passed Pi-local and cross-host Wi-Fi/USB tests with the actual Pico and the servo rail disconnected. Relative-clock/lease preflight and a virtual-Pico fault soak are now software-tested. Powered safe-state choice, sustained loaded-Wi-Fi timing and physical fault qualification remain open. Do not use for powered driving yet.**
 Architecture and current-code audit: [HARDWARE_LINK_ARCHITECTURE.md](HARDWARE_LINK_ARCHITECTURE.md).
 Base checkpoint: `49c5c80` on `main`. This campaign does not certify the
 physical robot for walking.
@@ -405,6 +405,24 @@ acquisition interval instead of aliasing one 5 ms physics frame. Fault
 thresholds were not relaxed. A full `scripts/verify.sh` then passed: 117/117
 server, 3/3 Servo 2040 host, 1/1 ESP host, 15/15 Pi bridge host, plus scenario
 smoke. This does not qualify powered driving or replace physical safety checks.
+
+**2026-10-03 clock/lease batch:** the authenticated async-driving server now
+derives a conservative relative-clock bound from the DriveHello round trip and
+refreshes it on `Accepted` target ACKs. It refuses a target when the bound
+exceeds the operator budget or its last measurement is over one second old.
+Both ends close their one-use session on a local wall-clock step beyond the
+configured allowance. Every transmitted target lease is shortened by the
+server's full measured bound, even if the Pi was configured optimistically;
+the 100 ms nominal lease is not extended. Periodic link-health logs expose
+clock, state, target queue and ACK ages and counters. A new software-only
+virtual-Pico test drops the 60th target reply: the Pi closes at the original
+work/target deadline, no later target reaches the virtual Pico, and the server
+enters its safety fault. A separate uninterrupted 30-second virtual-Pico run
+applied 1,411 targets with a 22.35 ms maximum gap. These are not representative
+interfered Wi-Fi or powered-robot tests. See
+[PI_ASYNC_DEPLOYMENT_PREPARATION.md](PI_ASYNC_DEPLOYMENT_PREPARATION.md).
+The full `scripts/verify.sh` for this batch passed 117/117 server, 3/3 Servo
+2040 host, 1/1 ESP host, 16/16 Pi bridge and scenario smoke.
 
 No powered actuator test or qualification is implied by the rail-off tests.
 In particular, clearing a software queue cannot recall a USB command already

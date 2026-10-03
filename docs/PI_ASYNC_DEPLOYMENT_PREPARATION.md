@@ -74,28 +74,58 @@ other project suites; do not report the system green from the focused link
 tests alone. Record binary revision, test output, measured clock status and
 credentials' public fingerprints for each qualification run.
 
+## Runtime clock and lease preflight — 2026-10-03
+
+The opt-in async-driving server now measures a conservative server–Pi clock
+offset bound from the authenticated `DriveHello` round trip. It makes no
+assumption that the two network directions have equal latency: the Pi reply
+timestamp must lie within the server's send/receive interval after accounting
+for clock offset. If the resulting worst-case absolute bound exceeds the
+operator's `--hardware-clock-bound-us`, no target is sent. Each Pi `Accepted`
+target ACK refreshes the bound; a target cannot be sent after a one-second
+measurement gap. Both processes compare wall-clock elapsed time with monotonic
+elapsed time and close the one-use session on a step beyond their configured
+bound. This measures **relative** clock safety for the link; it is not a time
+service or an assertion that either clock has accurate UTC.
+
+The server subtracts its entire measured bound from every 100 ms target lease
+on the wire. This keeps target expiry conservative even if the Pi was given an
+optimistic `--clock-uncertainty-us`; the Pi still subtracts its own allowance.
+Neither side extends a lease or reconnects after a fault. Server health logs
+report measured clock bound, probe age, state age/lease, target queue age,
+accepted-ACK round trip and counts; Pi logs state, applied-target and expired
+target counters. These are operator diagnostics, not authorization to power
+the robot.
+
+The software-only virtual-Pico fault test drops the 60th target's USB reply
+after sustained traffic. It requires one-use Pi closure, no later Pico target
+and a server safety fault. An uninterrupted 30-second virtual-Pico STAND run
+applied 1,411 targets with a 22.35 ms maximum target gap. Neither test measures
+cross-host Wi-Fi interference, Pi power, real servo current or a physical
+watchdog/fall outcome. A high measured network-delay bound may make a session
+refuse to start; do not raise the 50 ms configuration ceiling or the target
+lease to force it through.
+
 ## Still software-open
 
-1. Sustained/loaded delay and fault-injection soak, including clock steps,
-   state staleness, dropped/late ACKs and server/Pi process restart. A short
-   network-owner disconnect test already verifies one-use closure, but longer
-   interruptions under target load remain open. A target older than its
-   original lease must be rejected; it must never receive a fresh lease on
-   arrival.
-2. A production clock-health/preflight mechanism and operator diagnostics
-   for target age, state age, applied ACKs, lease expiry and owner status.
+1. Repeat the sustained and fault-injection soak under representative,
+   interfered cross-host Wi-Fi conditions. Software tests now cover a missing
+   target ACK after 60 virtual-Pico targets, bad peer timestamps, local clock
+   continuity policy, stale leases and network-owner loss. Live clock steps,
+   late ACK bursts, state staleness and server/Pi restarts under loaded Wi-Fi
+   remain open. A target older than its original lease must never receive a
+   fresh lease on arrival.
+2. Record live server–Pi clock bounds and host time-service health together
+   with target age, state age, applied ACKs, lease expiry and owner status
+   during representative Wi-Fi trials. The runtime preflight is implemented,
+   but the previous bench's clock/service and network outliers do not qualify
+   a persistent 2 ms bound.
 3. Robot-specific credentials, service identity, firewall and packaging,
    prepared without enabling actuation.
-4. The async link implementation has a local source checkpoint, but the full
-   software gate was red in the earlier attempts: 115/117, then 116/117 server
-   tests. The separate feedforward stand test had accidentally selected legacy
-   PGS instead of the production proximal solver; the synthetic 50 Hz IMU in
-   the velocity-shadow test also aliased a single 5 ms acceleration sample at
-   contact transitions. Both test facilities are now corrected without changing
-   production control or fault thresholds. On 2026-10-03, `scripts/verify.sh`
-   passed in full: server 117/117, Servo 2040 firmware host 3/3, ESP bridge host
-   1/1, Pi bridge 15/15 and the scenario smoke. This is a software gate, not
-   powered-robot qualification.
+4. Keep the complete `scripts/verify.sh` green after each link change. The
+   2026-10-03 clock/fault batch passed 117/117 server, 3/3 Servo 2040 host,
+   1/1 ESP host, 16/16 Pi bridge (including the new fault soak), and the
+   scenario smoke. This is still software-only qualification.
 
 Power, emergency stop, foot switches, controlled fall/torque-off behavior and
 physical disconnect tests remain separate hands-on gates.

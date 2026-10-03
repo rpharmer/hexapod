@@ -36,9 +36,15 @@ def main():
     parser.add_argument("openssl")
     parser.add_argument("--soak-seconds", type=float, default=0.0,
                         help="optional software-only sustained STAND stream, 0..60 s")
+    parser.add_argument("--drop-pico-target-reply-after", type=int, default=0,
+                        help="after N virtual-Pico targets, drop one reply and require fail-closed shutdown")
     args = parser.parse_args()
     if not 0 <= args.soak_seconds <= 60:
         parser.error("soak must be 0..60 seconds")
+    if args.drop_pico_target_reply_after < 0:
+        parser.error("drop target count must be non-negative")
+    if args.soak_seconds and args.drop_pico_target_reply_after:
+        parser.error("choose a duration soak or fault injection, not both")
     bridge_exe, server_exe, openssl = args.bridge_exe, args.server_exe, args.openssl
     bridge_exe = str(Path(bridge_exe).resolve())
     server_exe = str(Path(server_exe).resolve())
@@ -73,6 +79,7 @@ def main():
             target_times = []
             read_count = 0
             enabled = False
+            fault_triggered = False
             angles = bytes(72)
             try:
                 deadline = time.monotonic() + 3
@@ -111,6 +118,7 @@ def main():
                         if target_count >= 3 and sustained_at is None:
                             sustained_at = now
                         if sustained_at is not None and not sent_stop and \
+                                not args.drop_pico_target_reply_after and \
                                 now - sustained_at >= args.soak_seconds:
                             command_socket.sendto(
                                 b'{"schema_version":1,"type":"motion.set","mode":"SAFE_IDLE"}',
@@ -139,6 +147,10 @@ def main():
                             target_times.append(time.monotonic())
                             angles = payload
                             reply = b""
+                            if args.drop_pico_target_reply_after and \
+                                    target_count == args.drop_pico_target_reply_after:
+                                fault_triggered = True
+                                continue  # Target may apply; its USB ACK never arrives.
                         elif command == 0x15:  # First-target output enable
                             assert payload == bytes([1] * 18) and target_count > 0
                             enabled = True
@@ -146,6 +158,17 @@ def main():
                         else:
                             raise AssertionError(f"unexpected Pico command 0x{command:02x}")
                         os.write(master, frame(sequence, 0x11, reply))
+                if args.drop_pico_target_reply_after:
+                    assert fault_triggered, "fault injection was never reached"
+                    deadline = time.monotonic() + 1
+                    while time.monotonic() < deadline:
+                        server_log.flush()
+                        server_log.seek(0)
+                        if "async-drive-server fault=" in server_log.read():
+                            break
+                        time.sleep(0.02)
+                    else:
+                        raise AssertionError("server did not fault after missing Pico ACK")
                 server.send_signal(signal.SIGTERM)
                 server.wait(timeout=3)
                 assert server.returncode == 0, "full server did not shut down cleanly"
@@ -154,15 +177,27 @@ def main():
                     "Pi did not consume and close the one-use session"
                 pi_log.flush()
                 pi_log.seek(0)
-                assert "closed=tls-read" in pi_log.read(), \
-                    "SAFE_IDLE should close TLS before the Pi target watchdog deadline"
+                pi_record = pi_log.read()
+                if fault_triggered:
+                    assert ("closed=async-work-or-target-deadline" in pi_record or
+                            "closed=pico-timeout" in pi_record), \
+                        "Pi did not close on the missing Pico reply or original target deadline"
+                    assert target_count == args.drop_pico_target_reply_after, \
+                        "a later target reached the virtual Pico after the dropped reply"
+                    server_log.flush()
+                    server_log.seek(0)
+                    assert "safety_fault_transition fault=1" in server_log.read(), \
+                        "server did not enter its latched safety fault"
+                else:
+                    assert "closed=tls-read" in pi_record, \
+                        "SAFE_IDLE should close TLS before the Pi target watchdog deadline"
                 assert target_count >= 2 and read_count >= 2 and enabled, \
                     ("no sustained full-runtime targets", target_count, read_count, enabled)
                 if args.soak_seconds:
                     assert target_count >= args.soak_seconds * 20, \
                         ("target cadence fell below 20 Hz", target_count)
                 gaps_ms = [(b - a) * 1000 for a, b in zip(target_times, target_times[1:])]
-                print(f"Full async app: state_reads={read_count} "
+                print(f"Full async app: fault_triggered={int(fault_triggered)} state_reads={read_count} "
                       f"pico_applied_targets={target_count} one_use_session_closed=1 "
                       f"target_gap_ms_max={max(gaps_ms, default=0):.2f} "
                       f"target_gap_ms_p50={statistics.median(gaps_ms) if gaps_ms else 0:.2f}")

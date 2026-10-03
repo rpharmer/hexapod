@@ -103,5 +103,10 @@ if(BUILD_TESTING)
             $<TARGET_FILE:hexapod-pi-bridge> ${HEXAPOD_SERVER_TEST_BIN}
             ${OPENSSL_EXECUTABLE})
         set_tests_properties(pi_bridge_async_app_end_to_end PROPERTIES TIMEOUT 30)
+        add_test(NAME pi_bridge_async_app_fault_soak COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_async_drive_app_end_to_end.py
+            $<TARGET_FILE:hexapod-pi-bridge> ${HEXAPOD_SERVER_TEST_BIN}
+            ${OPENSSL_EXECUTABLE} --drop-pico-target-reply-after 60)
+        set_tests_properties(pi_bridge_async_app_fault_soak PROPERTIES TIMEOUT 30)
     endif()
 endif()

@@ -30,6 +30,7 @@ def main():
                 listener.settimeout(2)
                 raw, _ = listener.accept()
                 with context.wrap_socket(raw, server_side=True) as peer:
+                    peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
                     peer.settimeout(2)
                     hello, payload = receive_frame(peer)
                     assert hello[2] == 6 and payload == b"" and hello[6] == 0
@@ -42,7 +43,8 @@ def main():
                     peer.sendall(frame(4, epoch, 1, state, 100_000))
                     target, target_payload = receive_frame(peer)
                     assert target[2] == 2 and target[5] == epoch and target[6] == 1
-                    assert target[8] == 100_000 and len(target_payload) == 72
+                    assert 98_000 <= target[8] < 100_000 and len(target_payload) == 72, \
+                        "measured clock bound must shorten the wire target lease"
                     assert struct.unpack("<18f", target_payload) == \
                         tuple([struct.unpack("<f", struct.pack("<f", 0.1))[0]] * 18)
                     peer.sendall(frame(3, epoch, 1, b"\x01"))
@@ -50,6 +52,12 @@ def main():
                     stdout, stderr = child.communicate(timeout=2)
                     assert child.returncode == 0 and "applied=1" in stdout, \
                         (child.returncode, stdout, stderr)
+            except Exception:
+                if child.poll() is None:
+                    child.terminate()
+                _, stderr = child.communicate(timeout=2)
+                print(stderr, file=sys.stderr)
+                raise
             finally:
                 if child.poll() is None:
                     child.terminate()
