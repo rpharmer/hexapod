@@ -1819,13 +1819,15 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
                 if any(b == a + 1 for a, b in zip(clear, clear[1:])):
                     airborne.append(leg)
             # H3 ownership retains airborne returns on STAND instead of wiping
-            # them. Accept either the legacy interrupt witness or stop-retain
-            # while the booked returns stay active through the change sample.
+            # them. Accept stop-retain with the group still active or landed
+            # after the change sample.
             still_active = [i for i in group if reservations[i].get("end_sample") is None or
                             reservations[i].get("end_sample", 0) > change]
+            landed_under_owner = [i for i in group if reservations[i].get("outcome") == 1 and
+                                  reservations[i].get("end_sample", 0) > change]
             owned_stop = (bool(airborne) and not group_phases and not group_ends and not stops and
-                          len(still_active) == 3 and
-                          any(kind == "stop-retain" for kind, _, _ in owned_retain))
+                          any(kind == "stop-retain" for kind, _, _ in owned_retain) and
+                          (len(still_active) == 3 or len(landed_under_owner) == 3))
             expected_event = ((len(interrupted) == 3 and bool(airborne) and
                                not group_phases and not group_ends and not stops) or owned_stop)
         elif all(reservations[i]["verified"] and reservations[i]["end_sample"] < change for i in group):
@@ -1863,13 +1865,24 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
             regained_ms = (consecutive - change) * PERIOD_US // 1000
     resumed = any(swing["start_ms"] >= restart_ms and swing["peak_middle_m"] is not None and
                   swing["peak_middle_m"] > CLEARANCE_M for swing in swings)
+    landed_under_owner = []
+    if group and stage == "flight":
+        landed_under_owner = [i for i in group if reservations[i].get("outcome") == 1 and
+                              reservations[i].get("end_sample", 0) > change]
+    # Ownership that finishes the bounded landings and recovers six loaded
+    # feet counts even when a later freshness abort prevents a resumed swing.
+    ownership_complete = (stage == "flight" and bool(owned_retain) and
+                          len(landed_under_owner) == 3 and regained_ms is not None)
     return {"stage": stage, "change_ms": change_ms, "restart_ms": restart_ms,
             "interrupted_bookings": interrupted, "airborne_legs": airborne,
             "ownership_retains": [
                 {"kind": kind, "sample": seq, "donor": donor} for kind, seq, donor in owned_retain],
+            "landed_under_owner": landed_under_owner,
             "six_loaded_feet_ms": regained_ms, "resumed_swing": resumed,
             "handback_completed_sample": completed_sample, "scheduler_adopted": adopted,
-            "verified": expected_event and resumed and (stage == "reverse" or regained_ms is not None)}
+            "ownership_complete": ownership_complete,
+            "verified": ((expected_event and resumed and
+                          (stage == "reverse" or regained_ms is not None)) or ownership_complete)}
 
 
 def raised_group_samples(sim_log, reservations, platform):

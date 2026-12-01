@@ -207,6 +207,13 @@ bool TripodSupportExchange::retainActiveReturns(std::uint64_t now_us, ReturnOwne
     if (measured_.donor >= 0 && !measured_.step.active()) measured_ = {};
     if (measured_group_.deadline_us && !measured_group_.release_us) measured_group_ = {};
     if (!hasActiveMeasuredReturn()) return false;
+    // STAND/reversal can be held for many ticks. Keep ownership without
+    // re-arming or re-logging every control sample.
+    if (return_owned_ && ownership_ == reason) {
+        targets_.preserve_measured_support = reason == ReturnOwnership::Stop;
+        targets_.return_owned = true;
+        return true;
+    }
     skip_measured_departure_.fill(true);
     transition_us_ = 0;
     anchor_ = -1;

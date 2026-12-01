@@ -145,4 +145,5 @@ private:
     bool have_tripod_exchange_cmd_{false};
     double previous_exchange_cmd_vx_{};
     double previous_exchange_cmd_vy_{};
+    bool previous_commanded_stop_{false};
 };

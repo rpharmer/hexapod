@@ -99,6 +99,7 @@ void ControlPipeline::reset() {
     have_tripod_exchange_cmd_ = false;
     previous_exchange_cmd_vx_ = 0.0;
     previous_exchange_cmd_vy_ = 0.0;
+    previous_commanded_stop_ = false;
 }
 
 namespace {
@@ -1003,14 +1004,16 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
     if (exchange_requested && commanded_stop) {
         // STAND drops coordinate_gait / exchange_enabled. Hand the airborne
-        // measured returns to the stop owner instead of wiping them.
-        tripod_exchange_.reset(command_clock.value);
+        // measured returns to the stop owner once on entry, then keep prepare
+        // live while ownsActiveReturn() remains true.
+        if (!previous_commanded_stop_) tripod_exchange_.reset(command_clock.value);
     } else if (command_reversed) {
         tripod_exchange_.retainActiveReturns(
             command_clock.value, TripodSupportExchange::ReturnOwnership::CommandChange);
     } else if (exchange_requested && !exchange_enabled && !tripod_exchange_.ownsActiveReturn()) {
         tripod_exchange_.reset();
     }
+    previous_commanded_stop_ = commanded_stop;
     const bool run_tripod_exchange = !wave_step_.active() &&
         (exchange_enabled || tripod_exchange_.ownsActiveReturn());
     if (run_tripod_exchange) {

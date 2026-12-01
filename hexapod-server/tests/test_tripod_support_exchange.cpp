@@ -675,6 +675,14 @@ void checkPairedStopAndReversalTimingComparison() {
             "Paired stop and reverse must preserve the same return start as the uninterrupted branch");
     require(stopped.exchange.ownsActiveReturn() && reversed.exchange.ownsActiveReturn(),
             "Ownership must survive the short restored timing window");
+
+    // Holding STAND for many ticks must not re-arm or drop ownership.
+    require(stopped.exchange.retainActiveReturns(
+                fork_us + 50'000, TripodSupportExchange::ReturnOwnership::Stop),
+            "A repeated Stop retain must stay armed while the return is active");
+    require(stopped.exchange.returnOwnership() == TripodSupportExchange::ReturnOwnership::Stop &&
+                stopped.exchange.targets().returns[donor].start_us == start_us,
+            "Idempotent Stop retain must keep the same bounded descent");
 }
 }
 

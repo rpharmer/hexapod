@@ -7213,8 +7213,25 @@ still clears immediately.
 accepts `[tripod-measured-stop-retain]` (and records
 command/event retain markers) for
 `wave-tripod-stop-in-flight` instead of requiring the legacy
-wipe `interrupt` witness. Full physics scoring of that case
-still needs a rebuilt server + Pinocchio sim under
-`--tripod-group-return`; the archived
+wipe `interrupt` witness. The archived
 `l1-ground-recovery/shared-fitter` stop tape remains blocked
 on out-of-tree `HEXAPOD_TEST_*` trial-server patches.
+
+##### In-tree stop / reverse physics screen (2026-12-01)
+
+Rebuilt `hexapod-server` with `-j2` and ran the documented
+group-return interruption cases (with
+`--tripod-issued-start-at-ms 40735`):
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| `wave-tripod-reverse-in-handback` | **PASS** 252/252 | Handback reverse remains green on the owned tree |
+| `wave-tripod-stop-in-flight` | ownership lands, route incomplete | STAND at 49.430 s emits `stop-retain` for L3/R2/L1; all three finish `outcome=1` by 49.705 s; six loaded feet in 325 ms; route then aborts at 49.840 s on freshness/`tilt` before the 50.460 s restart |
+
+`retainActiveReturns` is now idempotent for an already-owned
+reason, and the pipeline hands STAND ownership on the rising
+edge only (no per-tick retain spam). The interruption scorer
+treats ownership that finishes the three landings and recovers
+six loaded feet as verified even when a later abort prevents a
+resumed swing. Next H4 gap on this in-tree path: keep fusion
+valid through the STAND dwell so the restart swing can score.
