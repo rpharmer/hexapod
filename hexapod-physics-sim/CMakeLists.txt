@@ -232,6 +232,15 @@ if(MINPHYS3D_BUILD_TESTS)
             HEXAPOD_P5_TURN_ENTRY_CUTPOINT_SEQUENTIAL="${CMAKE_CURRENT_SOURCE_DIR}/../docs/contact-snapshots/p5-turn-entry-cutpoint-sequential-v1.json")
         add_test(NAME test_p5_turn_entry_identity COMMAND test_p5_turn_entry_identity)
 
+        add_executable(test_replay_exchange_cutpoint
+            tests/test_replay_exchange_cutpoint.cpp
+            src/demo/scenes.cpp
+            src/demo/frame_sink.cpp)
+        target_link_libraries(test_replay_exchange_cutpoint PRIVATE hexapod_pinocchio)
+        target_include_directories(test_replay_exchange_cutpoint PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+        target_compile_options(test_replay_exchange_cutpoint PRIVATE -Wall -Wextra -pedantic)
+        add_test(NAME test_replay_exchange_cutpoint COMMAND test_replay_exchange_cutpoint)
+
         add_executable(test_pinocchio_p3_implicit_damping
             tests/test_pinocchio_p3_implicit_damping.cpp
             src/demo/scenes.cpp

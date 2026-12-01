@@ -341,7 +341,9 @@ public:
     bool dumpDiagnosticCutpoint(const char* path) const;
 
     /// Test-only load of schema-1 `stand_cutpoint`. Frozen files that omit the
-    /// warm-start `frame` 3×3 restore with `have_frame=false`.
+    /// warm-start `frame` 3×3 restore with `have_frame=false`. Optional fields
+    /// `admm_rho` / `spectral_rho_power`, `contact_order_seed`, and
+    /// `contact_set_signature` restore solver warm-start continuity when present.
     bool restoreDiagnosticCutpoint(World& world, const char* path);
 
     /// Write the 18 wire `targetAngle` values without advancing time.

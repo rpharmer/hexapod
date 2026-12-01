@@ -928,6 +928,13 @@ struct PinocchioHexapodModel::Impl {
     bool contactPrecondition = false;
     bool implicitDamping = false;
     std::uint64_t contactOrderSeed = 0;
+    /// Survives `contactSolverResult.reset()` so a cutpoint restore can re-seed
+    /// Pinocchio via `rho_init` when `res.isValid()` is false. Live topology
+    /// rebuilds must not use this path — that changes gait vs spectral init.
+    double lastAdmmRho = 0.0;
+    double lastSpectralRhoPower = 0.0;
+    bool haveLastAdmmRho = false;
+    bool seedAdmmRhoFromStash = false;
 
     struct WarmContact {
         Eigen::Vector3d impulse = Eigen::Vector3d::Zero();
@@ -1441,6 +1448,10 @@ void PinocchioHexapodModel::resetWarmStarts() {
     impl_->contactWarmStarts.clear();
     impl_->lastContactSetSignature = 0;
     impl_->haveLastContactSetSignature = false;
+    impl_->lastAdmmRho = 0.0;
+    impl_->lastSpectralRhoPower = 0.0;
+    impl_->haveLastAdmmRho = false;
+    impl_->seedAdmmRhoFromStash = false;
     impl_->contactSolverResult.reset();
     impl_->contactSolver.reset();
 }
@@ -1730,6 +1741,13 @@ bool PinocchioHexapodModel::dumpDiagnosticCutpoint(const char* path) const {
     fixture << ",\"reduced_support_dwell_s\":" << impl_->staticReducedSupportDwellS;
     fixture << ",\"reduced_support_blend\":" << impl_->staticReducedSupportGainBlend;
     fixture << ",\"command_interval_s\":" << impl_->commandIntervalS;
+    fixture << ",\"contact_order_seed\":" << impl_->contactOrderSeed;
+    fixture << ",\"have_contact_set_signature\":"
+            << (impl_->haveLastContactSetSignature ? "true" : "false");
+    fixture << ",\"contact_set_signature\":" << impl_->lastContactSetSignature;
+    fixture << ",\"have_admm_rho\":" << (impl_->haveLastAdmmRho ? "true" : "false");
+    fixture << ",\"admm_rho\":" << impl_->lastAdmmRho;
+    fixture << ",\"spectral_rho_power\":" << impl_->lastSpectralRhoPower;
     fixture << ",\"q\":";
     WriteJsonNumberArray(fixture, impl_->lastGoodQ);
     fixture << ",\"v\":";
@@ -1995,6 +2013,33 @@ bool PinocchioHexapodModel::restoreDiagnosticCutpoint(World& world, const char* 
     }
     (void)extractNumber("command_interval_s", commandInterval);
 
+    // Optional fields: frozen stand_cutpoint fixtures omit them.
+    double contactOrderSeedValue = static_cast<double>(impl_->contactOrderSeed);
+    double contactSetSignatureValue = 0.0;
+    double admmRhoValue = 0.0;
+    double spectralRhoPowerValue = 0.0;
+    bool haveContactSetSignature = false;
+    bool haveAdmmRho = false;
+    std::size_t optionalPos = 0;
+    (void)extractNumber("contact_order_seed", contactOrderSeedValue);
+    if (FindJsonKeyInRange(text, "have_contact_set_signature", 0, nposTo, optionalPos)
+        && ParseJsonBool(text, optionalPos, haveContactSetSignature)
+        && haveContactSetSignature) {
+        (void)extractNumber("contact_set_signature", contactSetSignatureValue);
+    } else if (extractNumber("contact_set_signature", contactSetSignatureValue)) {
+        haveContactSetSignature = true;
+    }
+    if (FindJsonKeyInRange(text, "have_admm_rho", 0, nposTo, optionalPos)
+        && ParseJsonBool(text, optionalPos, haveAdmmRho)
+        && haveAdmmRho) {
+        (void)extractNumber("admm_rho", admmRhoValue);
+        (void)extractNumber("spectral_rho_power", spectralRhoPowerValue);
+    } else if (extractNumber("admm_rho", admmRhoValue) && std::isfinite(admmRhoValue)
+               && admmRhoValue > 0.0) {
+        haveAdmmRho = true;
+        (void)extractNumber("spectral_rho_power", spectralRhoPowerValue);
+    }
+
     std::unordered_map<std::uint64_t, Impl::WarmContact> warmStarts;
     std::size_t warmPos = 0;
     if (FindJsonKeyInRange(text, "warm_starts", 0, nposTo, warmPos)) {
@@ -2101,6 +2146,29 @@ bool PinocchioHexapodModel::restoreDiagnosticCutpoint(World& world, const char* 
     impl_->haveLegNormalImpulseHistory = true;
     impl_->contactWarmStarts = std::move(warmStarts);
     impl_->standCutpointCaptured = true;
+    if (std::isfinite(contactOrderSeedValue) && contactOrderSeedValue >= 0.0) {
+        impl_->contactOrderSeed = static_cast<std::uint64_t>(contactOrderSeedValue);
+    }
+    impl_->haveLastContactSetSignature = haveContactSetSignature;
+    impl_->lastContactSetSignature =
+        haveContactSetSignature ? static_cast<std::uint64_t>(contactSetSignatureValue) : 0;
+    if (haveAdmmRho && std::isfinite(admmRhoValue) && admmRhoValue > 0.0) {
+        impl_->lastAdmmRho = admmRhoValue;
+        impl_->lastSpectralRhoPower =
+            (std::isfinite(spectralRhoPowerValue) ? spectralRhoPowerValue
+                                                  : impl_->spectralRhoPowerInit);
+        impl_->haveLastAdmmRho = true;
+        // One-shot: next proximal solve re-seeds via rho_init after topology
+        // rebuild clears result.isValid(). Do not leave this armed for live gait.
+        impl_->seedAdmmRhoFromStash = true;
+        impl_->contactSolverResult.rho = impl_->lastAdmmRho;
+        impl_->contactSolverResult.spectral_rho_power = impl_->lastSpectralRhoPower;
+    } else {
+        impl_->lastAdmmRho = 0.0;
+        impl_->lastSpectralRhoPower = 0.0;
+        impl_->haveLastAdmmRho = false;
+        impl_->seedAdmmRhoFromStash = false;
+    }
     if (!applyServoTargets(world, impl_->lastServoTargets)) {
         return false;
     }
@@ -3348,6 +3416,18 @@ bool PinocchioHexapodModel::stepProximal(
             solverSettings.tau = impl_->admmTau;
             solverSettings.spectral_rho_power_init = impl_->spectralRhoPowerInit;
             solverSettings.warmstart_rho_with_previous_result = impl_->warmstartRho;
+            // Cutpoint restore only: topology rebuild resets ADMMSolverResult
+            // (isValid=false), so warmstart_rho_with_previous_result is ignored.
+            // Armed by restoreDiagnosticCutpoint; cleared after one apply so live
+            // contact-count changes keep spectral rho init.
+            if (impl_->seedAdmmRhoFromStash && impl_->haveLastAdmmRho && impl_->warmstartRho
+                && std::isfinite(impl_->lastAdmmRho) && impl_->lastAdmmRho > 0.0) {
+                solverSettings.rho_init = impl_->lastAdmmRho;
+                if (std::isfinite(impl_->lastSpectralRhoPower)) {
+                    solverSettings.spectral_rho_power_init = impl_->lastSpectralRhoPower;
+                }
+                impl_->seedAdmmRhoFromStash = false;
+            }
             solverSettings.solve_ncp = true;
             solverSettings.stat_record = false;
             pinocchio::ADMMSolverResult& result = impl_->contactSolverResult;
@@ -3389,6 +3469,11 @@ bool PinocchioHexapodModel::stepProximal(
                     result);
             out.admmTimeMs += elapsedMs(admmStart);
             out.admmRho = result.rho;
+            if (std::isfinite(result.rho) && result.rho > 0.0) {
+                impl_->lastAdmmRho = result.rho;
+                impl_->lastSpectralRhoPower = result.spectral_rho_power;
+                impl_->haveLastAdmmRho = true;
+            }
             out.iterations = std::max(out.iterations, static_cast<int>(result.iterations));
             out.primalResidual = std::max(out.primalResidual, result.primal_feasibility);
             out.dualResidual = std::max(out.dualResidual, result.dual_feasibility);

@@ -12,7 +12,10 @@ on:
 
 jobs:
   quality-gates:
-    runs-on: ubuntu-latest
+    # Pin to 24.04: ubuntu-latest is 26.04 (GCC 15 / Python 3.14). Pip
+    # pin==4.1.0 wheels there link the sim, but hexapod-physics-sim --serve
+    # exits before ConfigAck and every live PhysicsSimBridge CTest fails.
+    runs-on: ubuntu-24.04
     env:
       DEPS_PREFIX: ${{ github.workspace }}/.deps/install
       DEPS_SRC: ${{ github.workspace }}/.deps/src
@@ -34,7 +37,7 @@ jobs:
             hexapod-physics-sim/build
             hexapod-server/build-tests
             hexapod-client/build-host-tests
-          key: ${{ runner.os }}-quality-gates-${{ hashFiles('.github/workflows/ci.yml', 'scripts/verify.sh', '**/CMakeLists.txt', '**/CMakePresets.json') }}
+          key: ${{ runner.os }}-quality-gates-24.04-${{ hashFiles('.github/workflows/ci.yml', 'scripts/verify.sh', 'scripts/setup_pinocchio.sh', 'scripts/lib/pinocchio_env.sh', '**/CMakeLists.txt', '**/CMakePresets.json') }}
 
       - name: Install dependencies
         run: |
@@ -66,10 +69,18 @@ jobs:
             cmake --install "$DEPS_SRC/CppLinuxSerial/build"
           fi
 
+          # Supported Ubuntu 24.04 path: robotpkg Pinocchio 4.1 under
+          # /opt/openrobots (see scripts/setup_pinocchio.sh).
+          ./scripts/setup_pinocchio.sh
+
           ccache --show-stats || true
 
       - name: Run root quality gates
-        run: ./scripts/verify.sh
+        run: |
+          set -euo pipefail
+          # shellcheck disable=SC1091
+          source scripts/lib/pinocchio_env.sh
+          ./scripts/verify.sh
 
       - name: Show compiler cache stats
         if: always()
