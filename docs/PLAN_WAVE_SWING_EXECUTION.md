@@ -7255,3 +7255,22 @@ H4 nearby timing on the in-flight stop path:
 | Exchange-layer ±5 ms stop forks | `checkPairedStopAndReversalTimingComparison` |
 
 Repeated-diagonal ±5 ms neighbors remain **PASS** 294/294.
+
+##### H4 retain-gate / noninterference comparison (2026-12-01)
+
+Short restored-window paired comparison (handoff engages vs never
+triggers), checking held states and command progress together:
+
+| Branch | Evidence |
+| --- | --- |
+| Paired target (`MeasuredHandoffCoordinator`) | Books the archived R1 window; measured-support retain gate holds every recorded approach (`SupportHorizon`); consecutive adequate proof opens `Release` |
+| Passing comparison (coordinator) | Same feedback samples with no booking → stays `Idle`, `Action::None`, no active request |
+| Paired target (`TripodSupportExchange`) | `reserve_measured_support` plants the donor until two unload samples, then starts the compact measured return without inventing stop/reversal ownership |
+| Passing comparison (exchange) | Identical schedule without measured reservation leaves stance immediately with no plant / preserve / return ownership and does not inhibit a competing departure |
+
+Focused CTests:
+`testPairedRetainGateNoninterferenceComparison` in
+`test_measured_handoff_coordinator` and
+`checkPairedRetainGateNoninterferenceComparison` in
+`test_tripod_support_exchange`. Full-route clearance retain for a
+promotion candidate remains outside this short window.

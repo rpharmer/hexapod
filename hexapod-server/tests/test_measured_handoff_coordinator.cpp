@@ -199,6 +199,69 @@ void testRecordedApproachHorizon() {
     }
 }
 
+// H4 retain-gate / noninterference: paired target books the R1 window and the
+// measured-support retain gate holds every departure; the passing comparison
+// sees the same samples without ever booking, so the handoff never triggers.
+void testPairedRetainGateNoninterferenceComparison() {
+    struct RecordedFit {
+        std::uint64_t time_us;
+        double fit_s;
+        double max_measured_support_s;
+    };
+    constexpr RecordedFit fits[]{
+        {57'242'000, .211550, .080},
+        {57'247'000, .206315, .100},
+        {57'252'000, .206957, .100},
+        {57'257'000, .207792, .100},
+    };
+    constexpr unsigned kEligible = 46;
+    constexpr unsigned kCandidate = (1u << 1) | (1u << 2) | (1u << 3);
+    constexpr auto kReady = fits[0].time_us;
+    const auto window = WaveExchangeWindow::book(kReady, 0.0, fits[0].fit_s, .080, .355);
+    check(static_cast<bool>(window), "paired retain-gate comparison needs the R1 window");
+
+    Handoff target;
+    Handoff comparison;
+    check(target.book({4, kCandidate, *window, 5'000}),
+        "paired target books the named observation window");
+    check(!comparison.activeRequest(),
+        "passing comparison never books, so the handoff never triggers");
+
+    std::uint64_t id = 0;
+    for (const auto& fit : fits) {
+        const Handoff::Feedback feedback{++id, fit.time_us, kEligible, true, true,
+            Handoff::SupportProof{kCandidate, {fit.max_measured_support_s, WaveSupportForecast::Limit::None}},
+            fit.fit_s, false};
+        const auto held = observe(target, feedback);
+        const auto idle = observe(comparison, feedback);
+        check(held.state == State::Preparing && held.action == Action::None &&
+              held.reason == Reason::SupportHorizon,
+            "paired target retain gate holds release on insufficient measured horizon");
+        check(target.activeRequest() && target.activeRequest()->donor == 4,
+            "paired target keeps the booked donor while the retain gate holds");
+        check(idle.state == State::Idle && idle.action == Action::None && idle.reason == Reason::None &&
+              !comparison.activeRequest(),
+            "passing comparison stays Idle with no release or return actions");
+    }
+
+    // Adequate horizon would open the retain gate only on the booked target.
+    Handoff open_target;
+    Handoff open_comparison;
+    check(open_target.book({4, kCandidate, *window, 5'000}),
+        "opening retain-gate fork needs the same booked window");
+    const Handoff::Feedback first{100, kReady + 10'000, kEligible, true, true,
+        Handoff::SupportProof{kCandidate, {.400, WaveSupportForecast::Limit::None}}, .200, false};
+    const Handoff::Feedback second{101, kReady + 15'000, kEligible, true, true,
+        Handoff::SupportProof{kCandidate, {.400, WaveSupportForecast::Limit::None}}, .200, false};
+    check(observe(open_target, first).state == State::Preparing &&
+          observe(open_target, second).action == Action::Release,
+        "paired target releases once consecutive measured proof clears the retain gate");
+    check(observe(open_comparison, first).state == State::Idle &&
+          observe(open_comparison, second).state == State::Idle &&
+          !open_comparison.activeRequest(),
+        "identical proof cannot invent a handoff on the unbooked comparison");
+}
+
 } // namespace
 
 int main() {
@@ -206,4 +269,5 @@ int main() {
     testFeedbackAndExpiry();
     testRecovery();
     testRecordedApproachHorizon();
+    testPairedRetainGateNoninterferenceComparison();
 }

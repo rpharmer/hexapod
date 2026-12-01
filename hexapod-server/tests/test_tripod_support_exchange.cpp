@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <utility>
 
 namespace {
 constexpr double kDt = .005;
@@ -709,6 +710,105 @@ void checkPairedStopAndReversalTimingComparison() {
                 "Nearby stop ownership must survive the short restored window");
     }
 }
+
+// H4 retain-gate / noninterference at the exchange layer: same WAVE→TRIPOD
+// departure schedule with and without measured reservation. The paired target
+// holds the donor until consecutive unload proof; the passing comparison never
+// engages reservation ownership and progresses the ordinary swing.
+void checkPairedRetainGateNoninterferenceComparison() {
+    const int donor = 4;
+    constexpr int kWindowTicks = 8;
+    auto launch = [&](bool reserve_measured) {
+        Replay replay;
+        replay.init(1, donor, 2);
+        replay.reserve_measured_support = reserve_measured;
+        replay.retain_receiver_request = true;
+        replay.robot.valid = true;
+        replay.robot.has_body_twist_state = true;
+        replay.robot.has_foot_contact_observation = true;
+        replay.robot.has_foot_normal_impulse = true;
+        replay.robot.foot_normal_impulse_ns.fill(3.0 * kDt);
+        replay.slot_s = .500;
+        auto gait = replay.stance();
+        gait.phase[0] = .490;
+        gait.phase[3] = .495;
+        replay.tick(GaitType::WAVE, gait);
+        Replay::planSwing(gait, donor, .501);
+        return std::pair{std::move(replay), gait};
+    };
+
+    auto target_pair = launch(true);
+    auto comparison_pair = launch(false);
+    auto& target = target_pair.first;
+    auto& comparison = comparison_pair.first;
+    auto target_gait = target_pair.second;
+    auto comparison_gait = comparison_pair.second;
+
+    const auto held = target.tick(GaitType::TRIPOD, target_gait);
+    const auto free = comparison.tick(GaitType::TRIPOD, comparison_gait);
+    require(held.in_stance[donor] && target.exchange.targets().preserve_measured_support &&
+                target.exchange.targets().measured_plants_world[donor] &&
+                !target.exchange.targets().returns[donor].start_us &&
+                !target.exchange.ownsActiveReturn(),
+            "Paired target retain gate must plant the donor before measured unload proof");
+    // Without measured reservation the schedule is free to leave stance. That is
+    // noninterference: no plant, no preserve flag, no owned return, no compact
+    // measured descent — the handoff path never triggers.
+    require(!free.in_stance[donor] && !comparison.exchange.targets().preserve_measured_support &&
+                !comparison.exchange.targets().measured_plants_world[donor] &&
+                !comparison.exchange.targets().returns[donor].start_us &&
+                !comparison.exchange.targets().returns[donor].compact &&
+                !comparison.exchange.ownsActiveReturn(),
+            "Passing comparison must leave stance without engaging measured handoff");
+
+    // One unload sample is insufficient on the target; comparison stays free.
+    target.robot.foot_normal_impulse_ns[donor] = .5 * kDt;
+    comparison.robot.foot_contacts[donor] = false;
+    comparison.robot.foot_normal_impulse_ns[donor] = 0.0;
+    comparison.robot.body_twist_state.body_trans_m.z = .144;
+    require(target.tick(GaitType::TRIPOD, target_gait).in_stance[donor] &&
+                !target.exchange.targets().returns[donor].start_us,
+            "Paired target retain gate still holds after one unload sample");
+    require(!comparison.tick(GaitType::TRIPOD, comparison_gait).in_stance[donor] &&
+                !comparison.exchange.targets().returns[donor].start_us &&
+                !comparison.exchange.ownsActiveReturn(),
+            "Passing comparison must remain free of measured-return ownership");
+
+    // Fresh second unload opens the retain gate on the target only.
+    const auto released = target.tick(GaitType::TRIPOD, target_gait);
+    require(!released.in_stance[donor] && target.exchange.targets().returns[donor].compact &&
+                target.exchange.targets().returns[donor].start_us != 0 &&
+                !target.exchange.ownsActiveReturn(),
+            "Paired target must release once consecutive unload proof clears the retain gate");
+    const auto target_start = target.exchange.targets().returns[donor].start_us;
+    require(target_start > comparison.time_us - 5'000 * 2,
+            "Paired target release must lag the comparison that never waited on retain");
+
+    for (int tick = 0; tick < kWindowTicks; ++tick) {
+        target.robot.foot_contacts[donor] = false;
+        target.robot.foot_normal_impulse_ns[donor] = 0.0;
+        target.robot.body_twist_state.body_trans_m.z = .144;
+        comparison.robot.foot_contacts[donor] = false;
+        comparison.robot.foot_normal_impulse_ns[donor] = 0.0;
+        comparison.robot.body_twist_state.body_trans_m.z = .144;
+        Replay::planSwing(target_gait, 0, .55);
+        Replay::planSwing(comparison_gait, 0, .55);
+        const auto target_flight = target.tick(GaitType::TRIPOD, target_gait);
+        const auto comparison_flight = comparison.tick(GaitType::TRIPOD, comparison_gait);
+        require(!target_flight.in_stance[donor] &&
+                    target.exchange.targets().returns[donor].start_us == target_start &&
+                    !target.exchange.ownsActiveReturn(),
+                "Paired target must keep the released return without inventing ownership");
+        require(!comparison_flight.in_stance[donor] &&
+                    !comparison.exchange.targets().returns[donor].start_us &&
+                    !comparison.exchange.ownsActiveReturn() &&
+                    !comparison.exchange.targets().preserve_measured_support,
+                "Passing comparison must stay free of measured-handoff ownership");
+        require(!comparison_flight.in_stance[0],
+                "Noninterference comparison must not inhibit ordinary competing departures");
+    }
+}
+
 }
 
 int main() {
@@ -717,6 +817,7 @@ int main() {
     checkCommandedStopRetainsActiveReturn();
     checkCommandChangeAndEventRetainActiveReturn();
     checkPairedStopAndReversalTimingComparison();
+    checkPairedRetainGateNoninterferenceComparison();
     Replay replay;
     replay.init(2, 0, 4);
     replay.finishAndCheckFollowingRelease();
