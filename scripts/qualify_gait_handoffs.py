@@ -1616,7 +1616,11 @@ def assess(server_log, sim_log, exit_code, duration_ms, events, motion, timings,
             evidence = audit_tripod_interruption(server_log, frames, swings, measured, interruption)
             return_evidence["tripod_interruption"] = evidence
             if evidence["verified"]:
-                interrupted = evidence["interrupted_bookings"]
+                interrupted = list(evidence["interrupted_bookings"])
+                # Stop-owned landings finish with outcome=1 rather than
+                # "interrupted". Exempt those bookings once ownership_complete.
+                if evidence.get("ownership_complete"):
+                    interrupted.extend(evidence.get("landed_under_owner") or [])
             else:
                 failures.append("tripod_interruption_unverified")
         if (require_measured_tripod and not measured) or any(

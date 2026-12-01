@@ -141,6 +141,24 @@ int main() {
                     "STAND untilt should fade back to identity before WALK")) {
             return EXIT_FAILURE;
         }
+
+        // Chassis-accel slew leaves residual planar demand on STAND entry. Untilt
+        // must still arm from commanded identity orientation, not lean-augmented pose.
+        BodyController residual_controller{};
+        BodyTwist residual_twist = untilt_twist;
+        residual_twist.linear_mps.x = 0.05;
+        const LegTargets residual_targets = residual_controller.update(
+            untilt_est, untilt_intent, untilt_gait, safety, residual_twist);
+        double residual_peak_dz = 0.0;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            residual_peak_dz = std::max(
+                residual_peak_dz,
+                std::abs(residual_targets.feet[leg].pos_body_m.z - level_targets.feet[leg].pos_body_m.z));
+        }
+        if (!expect(residual_peak_dz > 0.012,
+                    "STAND untilt must arm through residual stop-entry planar lean")) {
+            return EXIT_FAILURE;
+        }
     }
 
     MotionIntent walk_intent{};

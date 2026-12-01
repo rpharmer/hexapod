@@ -105,6 +105,9 @@ void BodyController::reset() {
     have_support_contact_world_xy_.fill(false);
     last_r2_swing_decomp_ = {};
     stand_untilt_ticks_ = 0;
+    stand_untilt_latch_ = false;
+    stand_untilt_roll_rad_ = 0.0;
+    stand_untilt_pitch_rad_ = 0.0;
     wave_receiver_squat_m_ = 0.0;
     wave_body_overshoot_bleed_m_ = 0.0;
 }
@@ -943,8 +946,11 @@ LegTargets BodyController::update(const RobotState& est,
         pose.pitch_rad += reversePitchLeanSignFlipRad(
             cmd, gait.static_stability_margin_m, gait.stride_phase_rate_hz.value);
     }
+    // Gate on commanded orientation, not lean-augmented pose. Chassis-accel
+    // slew leaves residual vx/vy on STAND entry; that lean is >> 1e-6 and would
+    // otherwise reset untilt every tick while the plant tips through a stop dwell.
     if (!walking && intent.requested_mode == RobotMode::STAND && est.has_body_twist_state
-        && std::abs(pose.roll_rad) + std::abs(pose.pitch_rad) < 1.0e-6) {
+        && std::abs(intent.twist.twist_pos_rad.x) + std::abs(intent.twist.twist_pos_rad.y) < 1.0e-6) {
         const double roll_meas = est.body_twist_state.twist_pos_rad.x;
         const double pitch_meas = est.body_twist_state.twist_pos_rad.y;
         if (std::isfinite(roll_meas) && std::isfinite(pitch_meas)) {
@@ -953,7 +959,18 @@ LegTargets BodyController::update(const RobotState& est,
             // reach the floor, then fade to identity so the chassis can untilt onto that
             // plane — the live analog of the P5 yaw-only plant. Holding pose=+meas into
             // WALK is the mixed-q SpeedLimit plant. Same 2 s settle; no STAND lengthen.
+            //
+            // When STAND begins already tipped (stop-in-flight dwell), latch that tip for
+            // the hold. Live tracking of the delayed completed estimate chases tip growth
+            // and keeps fusion from holding height/velocity through the restart gap.
+            // Near-level STAND (ordinary settle) keeps live tracking.
             ++stand_untilt_ticks_;
+            constexpr double kLatchTipRad = 0.04;
+            if (stand_untilt_ticks_ == 1) {
+                stand_untilt_latch_ = std::hypot(roll_meas, pitch_meas) >= kLatchTipRad;
+                stand_untilt_roll_rad_ = roll_meas;
+                stand_untilt_pitch_rad_ = pitch_meas;
+            }
             constexpr int kHoldTicks = 80;
             constexpr int kFadeTicks = 240;
             double fade = 0.0;
@@ -964,11 +981,16 @@ LegTargets BodyController::update(const RobotState& est,
                                  static_cast<double>(kFadeTicks);
                 fade = 0.5 * (1.0 + std::cos(3.141592653589793 * u));
             }
-            pose.roll_rad = fade * roll_meas;
-            pose.pitch_rad = fade * pitch_meas;
+            const double roll_ref = stand_untilt_latch_ ? stand_untilt_roll_rad_ : roll_meas;
+            const double pitch_ref = stand_untilt_latch_ ? stand_untilt_pitch_rad_ : pitch_meas;
+            pose.roll_rad = fade * roll_ref;
+            pose.pitch_rad = fade * pitch_ref;
         }
     } else {
         stand_untilt_ticks_ = 0;
+        stand_untilt_latch_ = false;
+        stand_untilt_roll_rad_ = 0.0;
+        stand_untilt_pitch_rad_ = 0.0;
     }
     if (walking && est.has_body_twist_state) {
         const double roll_meas = est.body_twist_state.twist_pos_rad.x;
