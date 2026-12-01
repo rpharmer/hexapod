@@ -30,6 +30,14 @@ Side-by-side numbers vs the 2026-05-06 reference: [`COMPARISON-2026-05-09.md`](C
 
 Canonical runs: **exit code 0** every repetition; `pass_rate` **1.0** on all aggregated cases.
 
+## Hardware replay evidence
+
+The hardware directory contains versioned gate inputs, manifests, and text
+results. Full compressed captures and their split archive parts are kept on
+the capture workstation. To rerun a campaign that requires an archive,
+restore the files at the paths recorded by that campaign and check their
+recorded hashes before replaying.
+
 ## File conventions
 
 - `baseline-<date>-<shortSHA>.json`

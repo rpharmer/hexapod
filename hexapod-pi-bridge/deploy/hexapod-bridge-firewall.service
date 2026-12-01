@@ -1,0 +1,12 @@
+[Unit]
+Description=Restrict Hexapod diagnostics bridge to the selected control host
+Before=hexapod-pi-bridge.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/hexapod-bridge/diagnostics-firewall.nft
+ExecStop=/usr/sbin/nft delete table inet hexapod_bridge
+
+[Install]
+WantedBy=multi-user.target

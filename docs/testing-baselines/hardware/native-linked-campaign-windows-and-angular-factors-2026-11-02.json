@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-02",
+  "kind": "native_linked_campaign_windows_and_angular_factors_not_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_work_preserved": true
+  },
+  "progression": [
+    "W2 simulator-only full-state time-window capture and integrity checks",
+    "W2 cadence, corruption and uninstrumented-twin controls",
+    "C2 separate mounting-angle sensitivity and forward-449 attitude extension"
+  ],
+  "W2": {
+    "status": "numerical_simulated_positive_controls_pass_E36_unresolved",
+    "scenarios": {
+      "freefall_duration_s": 0.08,
+      "stand_duration_s": 0.4,
+      "small_single_joint_motion_duration_s": 0.4
+    },
+    "cadence_us": [
+      1000,
+      2000,
+      5000
+    ],
+    "windows": 9,
+    "transitions": 1496,
+    "unresolved_captured_transitions": 0,
+    "numerical_impulse_witnesses": 1496,
+    "exact_uninstrumented_twin_agreement": true,
+    "malformed_window_rejections": 21,
+    "retries_and_unrepresented_contacts_preserved_as_unresolved": true,
+    "independent_nonzero_SE3_exponential_composition_check": true,
+    "scope": "discrete simulated mechanical positive controls; not a walking campaign or continuous physical feasibility proof",
+    "physical_initial_joint_state": "unmeasured; no physical encoder or guessed joint bound",
+    "physical_model_discrepancy_bounded": false,
+    "sensor_equations_joined": false,
+    "original_E36_history_reconstructed": false,
+    "E36_classification": "unresolved_no_E36_joint_contact_actuator_history",
+    "nominal_actuator_voltage_v": 6,
+    "rail_observed": false,
+    "energy": {
+      "retained_not_zeroed": true,
+      "freefall_semi_implicit_dt_squared_defect_checked": true,
+      "max_stand_or_motion_absolute_discrete_defect_j": 0.0055172225802942315,
+      "physical_energy_creation_excluded": false
+    }
+  },
+  "C2": {
+    "scope": "partial necessary-constraint sensitivity with original broad projections retained; not full reprojection",
+    "changed_families": [
+      "attitude_base_error_rad",
+      "imu_mount_angle_error_rad",
+      "camera_mount_angle_error_rad"
+    ],
+    "factors": [
+      "1",
+      "3/4",
+      "1/2",
+      "1/4"
+    ],
+    "analysis_profile_ranges": [
+      2300,
+      2400,
+      2500
+    ],
+    "baseline_full_width_limit_mps": 0.12,
+    "quarter_factor_widths_mps": {
+      "forward444": {
+        "attitude": 0.1306409252937274,
+        "imu_mount": 0.16909442382186046,
+        "camera_mount": 0.16882721556557462
+      },
+      "forward449": {
+        "attitude": 0.13069528281476
+      },
+      "turn314": {
+        "attitude_historical_section10": 0.2211290348355618,
+        "imu_mount": 0.2765557136014014,
+        "camera_mount": 0.2758213518657261
+      }
+    },
+    "pilot_sweeps_scored_this_continuation": 6,
+    "independent_selected_query_interval_reference_checks": 24,
+    "compatible_continuous_source_and_fixed_state_checks": 22,
+    "incompatible_tighter_attitude_cases_unscored": 2,
+    "nonzero_actual_mount_error_coverage_proved": false,
+    "physical_calibration_proved": false,
+    "height_or_full_campaign_rescored": false,
+    "decision": "do_not_expand_mount_only_levers_as_primary_unblock; attitude still more influential and still over gate"
+  },
+  "verification": {
+    "selected_server_regressions": 103,
+    "selected_server_elapsed_s": 352.18,
+    "focused_physics_tests": 6,
+    "normal_server_build_passed": true,
+    "full_repository_suite_run": false,
+    "new_sanitizer_run": false,
+    "source_and_input_guards_verified": true
+  },
+  "authority": {
+    "production_solver_or_protocol_changed": false,
+    "worker_selection_changed": false,
+    "control_admission": false,
+    "physical_operations": false,
+    "P7": "deferred",
+    "v16_modified": false,
+    "v16_matches_HEAD": true,
+    "research_F_opened": false
+  },
+  "evidence": {
+    "archive": "/home/volly/pico/hexapod-evidence/native-linked-campaign-windows-and-angular-factors-2026-11-02.tar.gz",
+    "checksum": "adjacent .sha256; no self-referential digest",
+    "scope": "selected sources, reports, data, logs and binary hashes; not a complete rebuild capsule",
+    "prior_foundation_archive": {
+      "path": "/home/volly/pico/hexapod-evidence/native-linked-campaign-foundation-2026-11-02.tar.gz",
+      "sha256": "14b8ee99e4eb2aa3152b4e7d9fb2878a17a2a1b94a183db7ad7c02d1e1a6f896"
+    }
+  },
+  "file_sha256": {
+    "/home/volly/pico/hexapod/hexapod-physics-sim/src/demo/pinocchio_hexapod.cpp": "035ed0590aebc87c7039e8f764854679e363f4316078f7e1e918fb3c1951a989",
+    "/home/volly/pico/hexapod/hexapod-physics-sim/tools/capture_native_dynamics_window.cpp": "a42c7741b914aa39f6d8eccc2e197e2a6b4d1ac502704d9676dad433b14e2bc0",
+    "/home/volly/pico/hexapod/hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "/home/volly/pico/hexapod/hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_calibration_sensitivity.py": "9aa184e175f55eb1a2cba25689fc3882cd6145ed3814cf27d8880777dde11b3b",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_dynamics_window.py": "fbdb01ba2e83f4358e35efebbd389f77898b8fd3b83eb933dc5441b4eb981ad9",
+    "/home/volly/pico/hexapod/hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "/var/tmp/native-C2-attitude-source-challenges-v3-20261102.json": "00a8070309824b5b7731f7829a674a1665b340ab130b2c5ea116e6b4ed21b285",
+    "/var/tmp/native-C2-camera-mount-source-challenges-v3-20261102.json": "77fe37f2e9e4a80f41ef7663e7d33faf6e372e340f56fc677a2c85450aa8b0eb",
+    "/var/tmp/native-C2-expanded-reference-checks-v3-20261102.json": "2efdddaf2a8e8ad0d5aefe5a0e19993efe31b2c21e7f2f4ebb0d2d9c2d72fc82",
+    "/var/tmp/native-C2-forward-444-attitude-pilot-v3-20261102.json": "4d08555a2a69eb06b063970b4d196665da8ef098cf38c034ac9ccd34cc756281",
+    "/var/tmp/native-C2-forward-444-camera-mount-pilot-v3-20261102.json": "dc34815249f05b49d19bc7e3daf85519c0fdc1b4f6951f09fd9bc6e43c918a6b",
+    "/var/tmp/native-C2-forward-444-imu-mount-pilot-v3-20261102.json": "2bd6c6cc43e25dd11fc42df05d0506e092ec80d074e32bf229021fea00bba57d",
+    "/var/tmp/native-C2-forward-449-attitude-pilot-v3-20261102.json": "b07b451c540adf7cb6d58c7b9034815a9edfb546c35f10c9665abed8bda2a0bf",
+    "/var/tmp/native-C2-imu-mount-source-challenges-v3-20261102.json": "73467d5c38b3efe771ed9feeb2e382dc59bf59c6fd78e999abf655266381da6c",
+    "/var/tmp/native-C2-turn-314-camera-mount-pilot-v3-20261102.json": "100d09a870808d510850bc0118116b02e9cc23baaf5bd749b50cc013ac3d67ca",
+    "/var/tmp/native-C2-turn-314-imu-mount-pilot-v3-20261102.json": "0bc38f7fca683b15b591f4436894b1ff808f7f5cb52cf95fd2b3b245f082158d",
+    "/var/tmp/native-W2-C2-normal-build-final-20261102.log": "bc53bf7571bfcb05b54ed5b24c36d18b5fc30d75364769a0f7cec191b70756e4",
+    "/var/tmp/native-W2-C2-server-regression-v1-20261102.log": "9d7e6138b273e64ad6f8b9aec72ac7b82e625f4035cd58511a6ac5400394033e",
+    "/var/tmp/native-W2-C2-server-regression-v1-20261102.xml": "67c421c30da3629a0fd53900509a72cafcf90d86e6003e2fbf3ea03e5d22d616",
+    "/var/tmp/native-W2-cadence-summary-final-v4-20261102.json": "173cd8753c35b7934335bb4c55bae9a91885c3edf1713745999e0158e82ba52e",
+    "/var/tmp/native-W2-freefall-1000us-window-v3-20261102-audit-final-v4.json": "695000d559e23de9da1b809d305afe3226818e0cd524f6723b4efe84f13fe51e",
+    "/var/tmp/native-W2-freefall-1000us-window-v3-20261102.jsonl": "0de8aa0a46fe4d154bf3869b0d9b6aa18a67efc9ccfbebb79b9353514fc9a06e",
+    "/var/tmp/native-W2-freefall-2000us-window-v3-20261102-audit-final-v4.json": "e656b3c076ab0fcaa258d1c01cc564d7389e02af3ee77ca8a0d0ebf5ba641c27",
+    "/var/tmp/native-W2-freefall-2000us-window-v3-20261102.jsonl": "ba7480311c11bf59cbe75fcfa67f86e09454495be151767520bb3c7c6b19707b",
+    "/var/tmp/native-W2-freefall-5000us-window-v3-20261102-audit-final-v4.json": "4ea40f441315909b6797c5b3b34822ac65f075204fa162ade8920213ffeb223c",
+    "/var/tmp/native-W2-freefall-5000us-window-v3-20261102.jsonl": "db61dd748fd7d70d3b48e2b7935654cc390af8d43d77a4036730ad3a77a58772",
+    "/var/tmp/native-W2-freefall-energy-check-final-20261102.json": "f33331bc0e98d6f8a14a2369091fd6c6762c672fc57d967fc3d9a678034a14c3",
+    "/var/tmp/native-W2-joint-motion-1000us-window-v3-20261102-audit-final-v4.json": "6d025a79267ecfca537d23eb6e0cbccb2eeb09415579779b4fca06c8c7e5d31d",
+    "/var/tmp/native-W2-joint-motion-1000us-window-v3-20261102.jsonl": "89cea0d9f72eb5b4b63bf8a9cb6862da8f704e8dae43b052d97ac22070869299",
+    "/var/tmp/native-W2-joint-motion-2000us-window-v3-20261102-audit-final-v4.json": "8680c984982baa83bccc73c122710ad1ecf1743744b7731642d67133f6eb45b2",
+    "/var/tmp/native-W2-joint-motion-2000us-window-v3-20261102.jsonl": "b20635a236431607c3430d4406202657bf048f5835d84e25da5004d0df8c7de9",
+    "/var/tmp/native-W2-joint-motion-5000us-window-v3-20261102-audit-final-v4.json": "7e15e83f6e4418c47efa8967dbe70f5bdef3cde14ee3093abce901c1ee407597",
+    "/var/tmp/native-W2-joint-motion-5000us-window-v3-20261102.jsonl": "0996263af3d7747695d555ef8ed6a8c382c151157b6cdf46a043494cead2ffb4",
+    "/var/tmp/native-W2-physics-tests-final-20261102.log": "1c1d748ce696d2aa336f551a872c70fd5f46cdece9447676eba43960a0ca2614",
+    "/var/tmp/native-W2-stand-1000us-window-v3-20261102-audit-final-v4.json": "13f81c63b9b06a41cdd717b057dbf425274700cbec4545a9f3e55c3d74fffae0",
+    "/var/tmp/native-W2-stand-1000us-window-v3-20261102.jsonl": "af4b5fcda53565b8008e2069fc41d6066ce069bb20fb69dbc0a6bb2705ef1aca",
+    "/var/tmp/native-W2-stand-2000us-window-v3-20261102-audit-final-v4.json": "c2cd63313bbd138cbbe418e4a4701fe55d4830e655a149b8172d30f2de0d2341",
+    "/var/tmp/native-W2-stand-2000us-window-v3-20261102.jsonl": "454233bb78444875c319d9c1c02dfc2f3ec049629079dfaf1092f752949612b2",
+    "/var/tmp/native-W2-stand-5000us-window-v3-20261102-audit-final-v4.json": "9f2764ace5150dce9ac6b3b194d1b148dacf61db742f8eeb0e3d45541694966c",
+    "/var/tmp/native-W2-stand-5000us-window-v3-20261102.jsonl": "b32740522870a5839fff6da04d35178d5b2d20d8b8eeb812a7b440c4cfe71889",
+    "/var/tmp/native-W2-window-schema-final-20261102.json": "5ac7aa33276f9d042354d22b03376db32a4093ac207b2d59e547115dfcd04a24"
+  },
+  "next": [
+    "New moving-support full-joint histories paired with native sensor packets and timing, preserving impulse transitions.",
+    "Declare and check initial-state and discrepancy assumptions before model-conditioned narrowing.",
+    "Exact acquisition/product attribution, then only promising full-reprojection or complete-cover partition pilots."
+  ]
+}

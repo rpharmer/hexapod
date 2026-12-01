@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "case": "eight_replica_evidence_resolution_v1",
+  "replicas_per_node": 8,
+  "analytic_recent_fault_bits": 1,
+  "streams": 8,
+  "completed": "16/16",
+  "baseline_f512_model_weight_sd": {
+    "stochastic_drift": 0.26,
+    "stochastic_drift_gaps": 0.307
+  },
+  "required_f512_model_weight_sd": {
+    "stochastic_drift": 0.13,
+    "stochastic_drift_gaps": 0.1535
+  },
+  "measured_f512_model_weight_sd": {
+    "stochastic_drift": 0.2072,
+    "stochastic_drift_gaps": 0.1635
+  },
+  "measured_f512_cdf_sd": {
+    "stochastic_drift": 0.2058,
+    "stochastic_drift_gaps": 0.1907
+  },
+  "minimum_original_ancestors_f512": 1,
+  "decision": "stop_buying_replicas",
+  "reason": "neither profile met the predeclared fourfold reduction",
+  "reference_resolved": false,
+  "accuracy_qualified": false,
+  "deadline_qualified": false,
+  "held_out_opened": false,
+  "production_changed": false
+}

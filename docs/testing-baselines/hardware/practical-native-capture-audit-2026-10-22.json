@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "format": "practical_native_capture_audit",
+  "inventory_file_sha256": "07d79f403b1b247c6dbc3410a1ef6123e28414ba37208ce48ec54e61a500e86b",
+  "captures": [
+    {
+      "role": "imu",
+      "path": "hexapod-pi-bridge/captures/mounted-stationary-20261010-03/imu.jsonl",
+      "sha256": "0d7d270398fdde77703b3d3435f643a93d0b358250956e281035351c9b219fd3",
+      "bytes": 2049730,
+      "sample_count": 2992,
+      "samples_by_channel": {
+        "0x04": 748,
+        "0x16": 748,
+        "0x26": 748,
+        "0x32": 748
+      },
+      "stream_ids": [
+        "0059e26bb62342aca987abda0dc60200"
+      ],
+      "epochs": [
+        1
+      ],
+      "receipt_span_s": 29.968321604,
+      "frames": [
+        "sensor_unmapped"
+      ],
+      "wire_checks": 2992,
+      "kernel_pulses_checked": 0,
+      "flow_nonzero_samples": 0,
+      "flow_quality": null,
+      "receipt_cadence_by_channel_not_acquisition_timing": {
+        "0x04": {
+          "observed_hz": 24.931453773056724,
+          "max_gap_ms": 40.976389
+        },
+        "0x16": {
+          "observed_hz": 24.93147109069738,
+          "max_gap_ms": 41.001691
+        },
+        "0x26": {
+          "observed_hz": 24.93147109069738,
+          "max_gap_ms": 41.001691
+        },
+        "0x32": {
+          "observed_hz": 24.931559241955146,
+          "max_gap_ms": 40.998135
+        }
+      },
+      "descriptive_statistics_not_error_covariance": {
+        "accel_m_s2_x": {
+          "count": 748,
+          "mean": 0.093959278548964,
+          "population_stddev": 0.004309869291023094,
+          "min": 0.07661679128391369,
+          "max": 0.10534808801538131
+        },
+        "accel_m_s2_y": {
+          "count": 748,
+          "mean": -0.5883065899580394,
+          "population_stddev": 0.004280480981992123,
+          "min": -0.5985686819055757,
+          "max": -0.5746259346293526
+        },
+        "accel_m_s2_z": {
+          "count": 748,
+          "mean": 9.764262054705162,
+          "population_stddev": 0.006294663186376099,
+          "min": 9.725543943601794,
+          "max": 9.787795086519974
+        },
+        "gyro_rad_s_x": {
+          "count": 748,
+          "mean": 0.011809414811282988,
+          "population_stddev": 0.00043813348904895774,
+          "min": 0.010652969463144809,
+          "max": 0.01278356335577377
+        },
+        "gyro_rad_s_y": {
+          "count": 748,
+          "mean": 0.0,
+          "population_stddev": 0.0,
+          "min": 0.0,
+          "max": 0.0
+        },
+        "gyro_rad_s_z": {
+          "count": 748,
+          "mean": 0.011869230949979789,
+          "population_stddev": 0.0005382849615610716,
+          "min": 0.010652969463144809,
+          "max": 0.01278356335577377
+        }
+      },
+      "acquisition_timing": "host_chunk_receipt_only",
+      "dynamic_truth_available": false,
+      "native_qualified": false
+    },
+    {
+      "role": "flow_msp_v2",
+      "path": "hexapod-pi-bridge/captures/mounted-stationary-20261010-03/mtf02p.jsonl",
+      "sha256": "a28a43b2a0a397776c68f83a294a7c8460cd57868ccdf6df5d8c2dce5ab3f45b",
+      "bytes": 2877083,
+      "sample_count": 2890,
+      "samples_by_channel": {
+        "flow": 1445,
+        "range": 1445
+      },
+      "stream_ids": [
+        "da0c7ca884e140ab89f05491fa18ddc1"
+      ],
+      "epochs": [
+        1
+      ],
+      "receipt_span_s": 29.982700624,
+      "frames": [
+        "sensor_unmapped"
+      ],
+      "wire_checks": 2890,
+      "kernel_pulses_checked": 0,
+      "flow_nonzero_samples": 0,
+      "flow_quality": {
+        "count": 1445,
+        "mean": 12.373702422145328,
+        "population_stddev": 0.7910400897287995,
+        "min": 9,
+        "max": 15
+      },
+      "receipt_cadence_by_channel_not_acquisition_timing": {
+        "flow": {
+          "observed_hz": 48.16110523560154,
+          "max_gap_ms": 21.986049
+        },
+        "range": {
+          "observed_hz": 48.16110523560154,
+          "max_gap_ms": 21.986049
+        }
+      },
+      "descriptive_statistics_not_error_covariance": {
+        "uncalibrated_distance_mm": {
+          "count": 1445,
+          "mean": 107.82837370242214,
+          "population_stddev": 0.5231238866950435,
+          "min": 107,
+          "max": 109
+        }
+      },
+      "acquisition_timing": "host_chunk_receipt_only",
+      "dynamic_truth_available": false,
+      "native_qualified": false
+    },
+    {
+      "role": "sonar",
+      "path": "hexapod-pi-bridge/captures/sonar-floor-support-clearance-20261012-01/sonar.jsonl",
+      "sha256": "d9555ead5329c23f24c8e9cef12d2a573179be6dff2bdd4f25c436dbc780d994",
+      "bytes": 276299,
+      "sample_count": 299,
+      "samples_by_channel": {
+        "range": 299
+      },
+      "stream_ids": [
+        "b669f04a05802a1b3b024f0f903b3267"
+      ],
+      "epochs": [
+        1
+      ],
+      "receipt_span_s": 29.816356952,
+      "frames": [
+        "sensor_unmapped"
+      ],
+      "wire_checks": 0,
+      "kernel_pulses_checked": 299,
+      "flow_nonzero_samples": 0,
+      "flow_quality": null,
+      "receipt_cadence_by_channel_not_acquisition_timing": {
+        "range": {
+          "observed_hz": 9.99451410109346,
+          "max_gap_ms": 100.089065
+        }
+      },
+      "descriptive_statistics_not_error_covariance": {
+        "uncalibrated_beam_distance_m": {
+          "count": 299,
+          "mean": 0.17672778402508363,
+          "population_stddev": 0.0012371258671160985,
+          "min": 0.1756669355,
+          "max": 0.180710236
+        }
+      },
+      "acquisition_timing": "kernel_edges_unqualified",
+      "dynamic_truth_available": false,
+      "native_qualified": false
+    }
+  ],
+  "premises": {
+    "capture_integrity": {
+      "state": "supported",
+      "artifact_sha256": "07d79f403b1b247c6dbc3410a1ef6123e28414ba37208ce48ec54e61a500e86b"
+    },
+    "mounting": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "acquisition_timing": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "exposure_registration": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "attitude_error_model": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "gyro_accel_error_model": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "temporal_error_model": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "relative_heading_registration": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "range_datum_bias": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "flow_units_scale": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "motion_reference": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "continuous_session_model": {
+      "state": "unknown",
+      "artifact_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "blocked_premises": [
+    "mounting",
+    "acquisition_timing",
+    "exposure_registration",
+    "attitude_error_model",
+    "gyro_accel_error_model",
+    "temporal_error_model",
+    "relative_heading_registration",
+    "range_datum_bias",
+    "flow_units_scale",
+    "motion_reference",
+    "continuous_session_model"
+  ],
+  "finding": "file/wire integrity supported; no common acquisition clock, mounted error law or independent dynamic truth established",
+  "cross_capture_chronological_join_performed": false,
+  "stationary_scatter_used_as_dynamic_covariance": false,
+  "calibration_fitted_or_applied": false,
+  "native_estimator_admitted": false,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "control_authority": false,
+  "physical_access": false
+}

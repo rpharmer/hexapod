@@ -1,0 +1,41 @@
+{
+  "event": "failed_combined_qualification_followup_not_regrading",
+  "date": "2026-11-04",
+  "diagnosis": {
+    "summary_path": "/var/tmp/practical-tilt99-height-audit-20261104-01/summary.json",
+    "summary_sha256": "69aefbabeed2d6a2aef061ab4d476ca558180912954635b04085481adb59e3d5",
+    "exposed_development_trajectories_replayed": 12,
+    "old_binary_height_velocity_queries_exact": 28812,
+    "filter_source_identical_across_v2_v3_v4": true,
+    "pooled_counts_are_diagnostic_not_new_admission": true,
+    "pooled_twice_variance_range_height_coverage": {"successes": 195, "total": 201, "wilson_lower_diagnostic_only": 0.9433227744660629},
+    "probability_at_least_four_misses_if_coverage_95_n67": 0.4326350151279229,
+    "does_not_prove_calibration_or_model_error": true
+  },
+  "resource_screen": {
+    "summary_path": "/var/tmp/practical-tilt99-resource-20261104-01/summary.json",
+    "summary_sha256": "e93ab64ec2c43119bbc5e8ed8eddfdd080d90a04bf21d6cf60514845c5019b40",
+    "source": "stationary_synthetic_real_clock_200Hz_reference_WSL_host",
+    "projection_included_in_deadline": true,
+    "cases": [
+      {"duration_s": 60, "load_threads": 0, "queries": 12001, "p99_us": 914, "deadline_misses": 0, "worker_cpu_percent_one_core": 3.0273891103849473, "projection_cpu_percent_one_core": 0.2882127421698275, "process_peak_rss_bytes": 23236608},
+      {"duration_s": 60, "load_threads": 2, "queries": 12001, "p99_us": 664, "deadline_misses": 0, "worker_cpu_percent_one_core": 2.5216452386341612, "projection_cpu_percent_one_core": 0.2957439981984183, "process_peak_rss_bytes": 33112064}
+    ],
+    "all_fixed_screen_checks_pass": true,
+    "not_measured": ["Pi", "network_or_driver_timing", "actual_sim_walk_integration", "ten_minute_soak", "isolated_worker_heap"]
+  },
+  "prospective_modular_policy": {
+    "contract": "docs/testing-baselines/gates/practical-probabilistic-tilt-only-v5.json",
+    "reuses_unchanged_v3_height_velocity_certificate": true,
+    "fresh_height_velocity_accuracy_availability_integrity_still_gate": true,
+    "fresh_height_velocity_coverage_recorded_not_readmitted": true,
+    "new_tilt_qualification_requires_fresh_200_total": true,
+    "v4_combined_result_stays_failed": true
+  },
+  "focused_tests": {"passed": 13, "total": 13, "seconds": 19.06},
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "tilt_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false
+}

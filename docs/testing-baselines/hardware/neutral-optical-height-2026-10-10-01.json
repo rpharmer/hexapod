@@ -1,0 +1,3036 @@
+{
+  "schema_version": 1,
+  "settings": {
+    "joint_indices": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12
+    ],
+    "joint_names": [
+      "L33",
+      "L32",
+      "L31",
+      "R33",
+      "R32",
+      "R31",
+      "L23",
+      "L22",
+      "L21",
+      "R23",
+      "R22",
+      "R21",
+      "L13",
+      "L12",
+      "L11",
+      "R13",
+      "R12",
+      "R11"
+    ],
+    "target_rad": 0.0,
+    "hold_ms": 10000,
+    "max_current_a": 3.0,
+    "sample_interval_ms": 10,
+    "min_voltage_v": 4.5,
+    "max_voltage_v": 5.5,
+    "minimum_stage_dwell_ms": 500,
+    "maximum_stage_ms": 3000,
+    "settling_window_ms": 150,
+    "settling_increment_a": 0.2,
+    "settling_spread_a": 0.15,
+    "maximum_host_session_ms": 50000,
+    "firmware_target_watchdog_ms": 250,
+    "firmware_maximum_session_ms": 60000,
+    "operator_guided_transfer": false,
+    "local_led_cues": false,
+    "raise_cue_after_ms": null
+  },
+  "capture": {
+    "status": "bench_neutral_stopped",
+    "error": "supply outside envelope at stage 6: 4.408 V, 1.624 A",
+    "joint_indices": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0
+    ],
+    "enabled_channels_during_trial": 6,
+    "last_requested_stage": 6,
+    "last_observed_stage": 6,
+    "granted_capabilities": 134,
+    "stage_events": [
+      {
+        "stage": 1,
+        "joint_index": 5,
+        "joint_name": "L33",
+        "elapsed_s": 0.5340509339998789,
+        "previous_steady_current_a": 0.045118839014321566,
+        "settled_at_elapsed_s": 1.042112614999951,
+        "steady_current_a": 0.055822103284299374
+      },
+      {
+        "stage": 2,
+        "joint_index": 4,
+        "joint_name": "L32",
+        "elapsed_s": 1.0430953979998776,
+        "previous_steady_current_a": 0.055822103284299374,
+        "settled_at_elapsed_s": 1.55216421599971,
+        "steady_current_a": 0.10285160814722379
+      },
+      {
+        "stage": 3,
+        "joint_index": 3,
+        "joint_name": "L31",
+        "elapsed_s": 1.5531289989999095,
+        "previous_steady_current_a": 0.10285160814722379,
+        "settled_at_elapsed_s": 2.0612048869998034,
+        "steady_current_a": 0.09960819780826569
+      },
+      {
+        "stage": 4,
+        "joint_index": 2,
+        "joint_name": "R33",
+        "elapsed_s": 2.062174539999887,
+        "previous_steady_current_a": 0.09960819780826569,
+        "settled_at_elapsed_s": 2.5702248919997146,
+        "steady_current_a": 0.12133906595408916
+      },
+      {
+        "stage": 5,
+        "joint_index": 1,
+        "joint_name": "R32",
+        "elapsed_s": 2.571215768000002,
+        "previous_steady_current_a": 0.12133906595408916,
+        "settled_at_elapsed_s": 3.079273899999862,
+        "steady_current_a": 0.14890808736284575
+      },
+      {
+        "stage": 6,
+        "joint_index": 0,
+        "joint_name": "R31",
+        "elapsed_s": 3.080248737999682,
+        "previous_steady_current_a": 0.14890808736284575
+      }
+    ],
+    "operator_events": [],
+    "sample_history": [
+      {
+        "phase": "neutral_rail_startup",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.010033647999989626,
+        "voltage_v": 0.06317232549190521,
+        "current_a": 0.0
+      },
+      {
+        "phase": "neutral_rail_startup",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.024045873999966716,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.02802959899963753,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.04204573199967854,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.056047696999939944,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.07004777399970408,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.008468260057270527
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.08404942499964818,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.06684970110654831
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.0980500209998354,
+        "voltage_v": 5.197359561920166,
+        "current_a": 0.008468260057270527
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.11205317199983256,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.07074180245399475
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.12606491499991535,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.020144551992416382
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.1400502139999844,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.15403317999971478,
+        "voltage_v": 5.197359561920166,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.16804331199955413,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.05128132551908493
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.18205825999984881,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.05906552076339722
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.19605746599972917,
+        "voltage_v": 5.237559795379639,
+        "current_a": 0.05906552076339722
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.21005820999971547,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.2240603979998923,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.06684970110654831
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.23805389999961335,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.07852600514888763
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.2520620139998755,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.01625245250761509
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.2660643879999043,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.06684970110654831
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.28006276099995375,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.043497130274772644
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.2940652079996653,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.06684970110654831
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.30806758099970466,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.07074180245399475
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.32206747299960625,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.33607630899996366,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.07852600514888763
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.3500658489997477,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.012360360473394394
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.3640657029995964,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.37806616899979417,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.055173419415950775
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.3920832099997824,
+        "voltage_v": 5.237559795379639,
+        "current_a": 0.0396050363779068
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.4060710459998518,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.05906552076339722
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.420075696999902,
+        "voltage_v": 5.188745021820068,
+        "current_a": 0.012360360473394394
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.43405558799986466,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.043497130274772644
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.4480631089995768,
+        "voltage_v": 5.194487571716309,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.4620727609999449,
+        "voltage_v": 5.220331192016602,
+        "current_a": 0.01625245250761509
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.4760793929999636,
+        "voltage_v": 5.2031025886535645,
+        "current_a": 0.09409438818693161
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.4900815259998126,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.043497130274772644
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.5040713249995861,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.5180795319997742,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.012360360473394394
+      },
+      {
+        "phase": "neutral_baseline",
+        "stage": 0,
+        "joint_indices": [],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.532086182999592,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.012360360473394394
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.5380879929998628,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.0045761591754853725
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.5520893299999443,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.04738922789692879
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.5660977029997412,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.0
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.580089279999811,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.08241810649633408
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.594088893999924,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.02792874351143837
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.6080920999997943,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.07074180245399475
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.6221003809996546,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.6360908469996502,
+        "voltage_v": 5.208845138549805,
+        "current_a": 0.04738922789692879
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.6500992019996374,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.12523116171360016
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.6640961669995704,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.6780906699996194,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.6920833949998269,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.10966277867555618
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.7061040649996357,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.7201006789996427,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.7341051449998304,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.7480994809998265,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.07852600514888763
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.7620990389996223,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.7761039129995879,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.7900923409997631,
+        "voltage_v": 5.217459678649902,
+        "current_a": 0.08241810649633408
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.8040905849998126,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.8181062729995574,
+        "voltage_v": 5.2031025886535645,
+        "current_a": 0.08631019294261932
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.8321116649999567,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.8461066119998577,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.0
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.860109688999728,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.8740972099999453,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.055173419415950775
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.8881130649997431,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.902113382999687,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.05906552076339722
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.9161246639996534,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.0396050363779068
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.9301211479996709,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.06684970110654831
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.9441273179995733,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.06684970110654831
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.9581200799998442,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.05906552076339722
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.972125971999958,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 0.9861066779999419,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.04738922789692879
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.0001278289996662,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.055173419415950775
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.014111646999936,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.0396050363779068
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.0281258899999557,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.06684970110654831
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 1,
+        "joint_indices": [
+          5
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.0421118189997287,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.043497130274772644
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.0471325879998403,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.061128071999974,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.0751135739997153,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.0891184659999453,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.06295762211084366
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.1031185249998998,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.05128132551908493
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.1171294539999508,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.07074180245399475
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.1311255299997356,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.04738922789692879
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.1451191999999537,
+        "voltage_v": 5.137058258056641,
+        "current_a": 0.02792874351143837
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.1591167399997175,
+        "voltage_v": 5.185873508453369,
+        "current_a": 0.25756245851516724
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.1731324099996527,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.45605939626693726
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.1871185969998805,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.10966277867555618
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.2011390079997,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.2151180289997683,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.2291390509999474,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.243135701999563,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.2571393709999938,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.271142633999716,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.08241810649633408
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.285154173999672,
+        "voltage_v": 5.237559795379639,
+        "current_a": 0.04738922789692879
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.2991433239999424,
+        "voltage_v": 5.208845138549805,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.3131257159998313,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.3271534599998631,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.3411477779995948,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.10966277867555618
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.3551511509999727,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.3691371719996823,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.08631019294261932
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.3831437859998914,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.08241810649633408
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.3971419369995601,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.4111536439995689,
+        "voltage_v": 5.2031025886535645,
+        "current_a": 0.10966277867555618
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.4251518509995549,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.4391505759999745,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.4531532639998659,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.07463390380144119
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.4671453409996502,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.4811610479996489,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.4951645319997624,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.5101582809998035,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.5241465619997143,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.5381627319998188,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 2,
+        "joint_indices": [
+          5,
+          4
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.5521633639996253,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.5571540949999871,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.5711533579997194,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.08241810649633408
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.58516430499958,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.599170992999916,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.6131562179998582,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.627171554999677,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.6411596499997358,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.655172226999639,
+        "voltage_v": 5.165772914886475,
+        "current_a": 0.19918100535869598
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.669173433999731,
+        "voltage_v": 5.180130481719971,
+        "current_a": 0.23031775653362274
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.6831761779999397,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.17193633317947388
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.697180532999937,
+        "voltage_v": 5.185873508453369,
+        "current_a": 0.17193633317947388
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.7111764609999227,
+        "voltage_v": 5.191616535186768,
+        "current_a": 0.1836126148700714
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.7251776309999514,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.13301536440849304
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.7391673929996614,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.11744697391986847
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.7531800439996914,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.14469164609909058
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.7671816769998259,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.1369074583053589
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.7811782909998328,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09409438818693161
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.7951796089996606,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.8091912969998702,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.08241810649633408
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.8231841519996124,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.1369074583053589
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.8371738209998512,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.10966277867555618
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.8511919729999136,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.11744697391986847
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.8651767529995595,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.87917618199981,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.07852600514888763
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.8931960559998515,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09409438818693161
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.9071933549998903,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.12133907526731491
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.9211962099998345,
+        "voltage_v": 5.220331192016602,
+        "current_a": 0.09409438818693161
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.9351910639998096,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.10966277867555618
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.949199715999839,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.9631977549997828,
+        "voltage_v": 5.217459678649902,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.9771982029997162,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 1.991194668999924,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.005201319999742,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09409438818693161
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.0192029339996225,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.033202417999746,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.047197087999848,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 3,
+        "joint_indices": [
+          5,
+          4,
+          3
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.0612040539999725,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.0661928029999217,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.08241810649633408
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.0801896579996537,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.0941985319996093,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.10577066987752914
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.1082192389999364,
+        "voltage_v": 5.2346882820129395,
+        "current_a": 0.12133907526731491
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.1222074079996673,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.136210743999982,
+        "voltage_v": 5.231817245483398,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.150188820999574,
+        "voltage_v": 5.2031025886535645,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.164213453999764,
+        "voltage_v": 5.191616535186768,
+        "current_a": 0.18750470876693726
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.1781930859997374,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.14469164609909058
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.1922059409998838,
+        "voltage_v": 5.188745021820068,
+        "current_a": 0.17582842707633972
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.2062222409999777,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.2202131879998888,
+        "voltage_v": 5.1772589683532715,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.2342080049998003,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.16804423928260803
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.248220026999661,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.16026005148887634
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.26220919699972,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.129123255610466
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.276222754999708,
+        "voltage_v": 5.188745021820068,
+        "current_a": 0.17582842707633972
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.2902228879997892,
+        "voltage_v": 5.191616535186768,
+        "current_a": 0.1836126148700714
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.3042029829998683,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.14079955220222473
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.3182245609996244,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.332226377999632,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.1563679426908493
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.3462273069999355,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.13301536440849304
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.3602265509998688,
+        "voltage_v": 5.188745021820068,
+        "current_a": 0.14858373999595642
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.374215682999875,
+        "voltage_v": 5.191616535186768,
+        "current_a": 0.16804423928260803
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.3882279269996616,
+        "voltage_v": 5.2059736251831055,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.402233855999839,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.14079955220222473
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.416214284999569,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.13301536440849304
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.430244677999781,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.129123255610466
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.4442383659998086,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.1369074583053589
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.458235775999583,
+        "voltage_v": 5.2031025886535645,
+        "current_a": 0.1641521155834198
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.4722362229999817,
+        "voltage_v": 5.217459678649902,
+        "current_a": 0.129123255610466
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.4862182819997543,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.500235877999785,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.5142508249996354,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.09409438818693161
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.5282213649998084,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.1369074583053589
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.54224536799984,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.5562390749996666,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 4,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.5702240589998837,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.5752467719999004,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.12523116171360016
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.589235737999843,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.1018785908818245
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.603249518999746,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.10966277867555618
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.617248410999764,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.631244468999739,
+        "voltage_v": 5.220331192016602,
+        "current_a": 0.09020228683948517
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.6452443609996408,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.6592338269997526,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.09409438818693161
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.6732501819997196,
+        "voltage_v": 4.631680011749268,
+        "current_a": 1.6003358364105225
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.6872551109995584,
+        "voltage_v": 4.984870433807373,
+        "current_a": 1.117715835571289
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.701256965999619,
+        "voltage_v": 4.913084030151367,
+        "current_a": 1.242262840270996
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.7152541909999854,
+        "voltage_v": 4.993484973907471,
+        "current_a": 0.8608375191688538
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.7292521569997916,
+        "voltage_v": 5.0394287109375,
+        "current_a": 0.790779709815979
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.7432528829999683,
+        "voltage_v": 5.068143367767334,
+        "current_a": 0.720721960067749
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.7572614599998815,
+        "voltage_v": 5.1456732749938965,
+        "current_a": 0.3782174587249756
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.7712602039996455,
+        "voltage_v": 5.22607421875,
+        "current_a": 0.12133907526731491
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.7852717069999926,
+        "voltage_v": 5.220331192016602,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.799266209999587,
+        "voltage_v": 5.197359561920166,
+        "current_a": 0.16026005148887634
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.813266989999647,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.827247881999938,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.129123255610466
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.8412642189996404,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.12523116171360016
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.8552504619997308,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.14079955220222473
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.8692559469996013,
+        "voltage_v": 5.220331192016602,
+        "current_a": 0.1563679426908493
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.8832686539999486,
+        "voltage_v": 5.194487571716309,
+        "current_a": 0.16026005148887634
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.897269674999734,
+        "voltage_v": 5.194487571716309,
+        "current_a": 0.1563679426908493
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.9112591039997824,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.17193633317947388
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.925273162999929,
+        "voltage_v": 5.191616535186768,
+        "current_a": 0.18750470876693726
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.939259535999554,
+        "voltage_v": 5.220331192016602,
+        "current_a": 0.1836126148700714
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.9532794839997223,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.09798649698495865
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.9672768939999514,
+        "voltage_v": 5.228945255279541,
+        "current_a": 0.11355487257242203
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.981276471000001,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.129123255610466
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 2.9952597699998478,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.009276736999709,
+        "voltage_v": 5.200230598449707,
+        "current_a": 0.16026005148887634
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.0232674249996307,
+        "voltage_v": 5.191616535186768,
+        "current_a": 0.13301536440849304
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.0372743909997553,
+        "voltage_v": 5.188745021820068,
+        "current_a": 0.1369074583053589
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.051278930999615,
+        "voltage_v": 5.188745021820068,
+        "current_a": 0.19528891146183014
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.0652782859997387,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.13301536440849304
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 5,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.0792731029996503,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.1641521155834198
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.0842882419997295,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.098287022999557,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.1836126148700714
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.1122984889998406,
+        "voltage_v": 5.211716651916504,
+        "current_a": 0.1563679426908493
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.1262892879999526,
+        "voltage_v": 5.188745021820068,
+        "current_a": 0.19528891146183014
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.140297976999591,
+        "voltage_v": 5.223202228546143,
+        "current_a": 0.14858373999595642
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.1542902199998935,
+        "voltage_v": 5.194487571716309,
+        "current_a": 0.15247583389282227
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.1682975569997325,
+        "voltage_v": 5.214588165283203,
+        "current_a": 0.1369074583053589
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.1822869299999184,
+        "voltage_v": 4.534049987792969,
+        "current_a": 2.4059998989105225
+      },
+      {
+        "phase": "neutral_stage",
+        "stage": 6,
+        "joint_indices": [
+          5,
+          4,
+          3,
+          2,
+          1,
+          0
+        ],
+        "commanded_angle_rad": 0.0,
+        "elapsed_s": 3.1962869519998094,
+        "voltage_v": 4.407705307006836,
+        "current_a": 1.6236884593963623
+      }
+    ],
+    "shutdown_confirmed": true
+  }
+}

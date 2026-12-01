@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_mtf02p_range_calibration",
+  "profile_id": "mtf-mounted-20261011-offset35-shadow-v1",
+  "state": "experimental_shadow_only",
+  "qualified_for_control": false,
+  "sensor_label": "mtf02p-installed-20261011",
+  "mount_id": "downward-mounted-post-restart-20261011",
+  "firmware_version": "1.1.0",
+  "device": "/dev/ttyAMA0",
+  "model": "offset_only_unit_gain",
+  "offset_mm": 35,
+  "raw_domain_mm": [63, 151],
+  "engineering_allowance_mm": 20,
+  "evidence": [
+    {
+      "path": "docs/testing-baselines/hardware/mtf-range-surface-distance-summary-2026-10-11.json",
+      "sha256": "3341a3997df06c3f9e7c40d1f5abf7e4168827dcadfbaa4d1b424e45b3291c57"
+    }
+  ],
+  "limitations": [
+    "Retains the +35 mm candidate recorded before the paper comparison; not tuned separately per surface.",
+    "Approximately 110..185 mm physical references only; no extrapolation beyond observed raw 63..151 mm.",
+    "Manual reference uncertainty, temperature, reflectance and long-term repeatability are not quantified.",
+    "20 mm is an engineering allowance, not measured uncertainty, a confidence interval or a certified accuracy claim.",
+    "Sensor and mounting association are operator-supplied; the UART path is not a unique hardware identity.",
+    "Status semantics, beam-to-body height, tilt, flow units/orientation and velocity remain unqualified.",
+    "No sensor writes, raw overwrite, estimator correction or flow-minimum bypass; independent validation required."
+  ]
+}

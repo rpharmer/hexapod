@@ -380,6 +380,30 @@ public:
         double subDt = 0.0;
     };
     bool debugLastServoBalance(ServoBalanceSample& out) const;
+    /// Opt-in, read-only research journal. Disabled by default; no wire field.
+    /// Only the final committed attempt chain is returned. Rolled-back half
+    /// steps and failed post-integration energy checks cannot enter this log.
+    struct AcceptedSubstepContact {
+        std::uint64_t id = 0;
+        std::uint32_t joint1 = 0, joint2 = 0;
+        Vec3 pointWorld{}, normalWorld{};
+        std::array<double, 9> contactFrameRowMajor{};
+        std::array<double, 3> impulseContact{};
+        double friction = 0.0, restitution = 0.0, penetration = 0.0;
+    };
+    struct AcceptedSubstep {
+        std::vector<double> qBefore{}, vBefore{}, qAfter{}, vAfter{};
+        std::vector<double> torques{}, freeVelocity{};
+        std::array<double, 18> targets{}, effectiveInertias{};
+        Vec3 gravityWorld{};
+        std::vector<AcceptedSubstepContact> contacts{};
+        double dt = 0.0, positionGainScale = 1.0, dampingGainScale = 1.0;
+        double energyBefore = 0.0, energyAfter = 0.0;
+        bool compliantContact = false;
+    };
+    void enableAcceptedSubstepJournal(bool enabled);
+    /// False (and empty output) when disabled, held, invalid or over capacity.
+    bool debugLastAcceptedSubsteps(std::vector<AcceptedSubstep>& out) const;
     /// Nominal gains at the accepted state, excluding temporary retry scaling.
     /// Zero before a successful step. No predicted contact state or gravity oracle.
     std::array<double, 18> servoStiffnessNmPerRad() const;

@@ -42,6 +42,8 @@ bool specificForceAudit() {
     imuSampleFromPhysicsStateResponse(rsp, TimePointUs{1}, imu);
     if (!expect(imu.valid && vecNorm(imu.accel_mps2 - Vec3{0, 0, 10}) < 1e-10,
                 "supported rest reads upward specific force using configured gravity")) return false;
+    if(!expect(imu.acceleration_operator==ImuAccelerationOperator::PhysicsWorldMeanEndpointBodyAtCom&&
+        imu.integration_interval_s==double(rsp.imu_interval_seconds),"physics mean must retain operator and duration, not a point label"))return false;
     rsp.body_linear_acceleration = rsp.world_gravity;
     imuSampleFromPhysicsStateResponse(rsp, TimePointUs{2}, imu);
     if (!expect(imu.valid && vecNorm(imu.accel_mps2) < 1e-10,
@@ -63,6 +65,8 @@ bool specificForceAudit() {
     imuSampleFromPhysicsStateResponse(rsp, TimePointUs{5}, imu, Vec3{1, 0, 0});
     if (!expect(imu.valid && vecNorm(imu.accel_mps2 - Vec3{-4, -3, 0}) < 1e-10,
                 "offset sensor includes centripetal and tangential acceleration")) return false;
+    if(!expect(imu.acceleration_operator==ImuAccelerationOperator::PhysicsMeanWithEndpointLeverApproximation,
+        "endpoint lever approximation must not claim the COM interval operator"))return false;
     imuSampleFromPhysicsStateResponse(rsp, TimePointUs{6}, imu);
     if (!expect(imu.valid && vecNorm(imu.accel_mps2) == 0,
                 "COM sensor has no fictitious rotation-only acceleration")) return false;
@@ -71,6 +75,8 @@ bool specificForceAudit() {
         rsp.solver_status = status;
         imuSampleFromPhysicsStateResponse(rsp, TimePointUs{7}, imu);
         if (!expect(!imu.valid, "held/unsupported state cannot yield fresh IMU")) return false;
+        if(!expect(imu.acceleration_operator==ImuAccelerationOperator::Unknown&&imu.integration_interval_s==0,
+            "failed IMU retained a previous valid operator/duration"))return false;
     }
     rsp = sampledState();
     rsp.sequence_id = 0;
@@ -276,13 +282,15 @@ int main() {
                  "fillSoftwareImuIfNoHardware should mark IMU valid") ||
         !expect(nearlyEqual(est_sw.imu.gyro_radps.x, 0.01) && nearlyEqual(est_sw.imu.gyro_radps.y, -0.02) &&
                     nearlyEqual(est_sw.imu.gyro_radps.z, 0.0),
-                 "software gyro should copy plane roll/pitch rates (yaw rate forced to zero)") ||
+                 "software gyro should copy converted plane body rates, still synthetic") ||
         !expect(nearlyEqual(vecNorm(est_sw.imu.accel_mps2), 9.80665, 2e-3),
                  "software accel magnitude should stay ~1g for tilted plane attitude")) {
         return EXIT_FAILURE;
     }
 
     RobotState raw_hw{};
+    if(!expect(est_sw.imu.acceleration_operator==ImuAccelerationOperator::GravityOnlyProxy&&est_sw.imu.integration_interval_s==0,
+        "synthetic gravity proxy must not claim an inertial interval measurement"))return EXIT_FAILURE;
     raw_hw.has_imu = true;
     raw_hw.imu.valid = true;
     raw_hw.imu.accel_mps2 = Vec3{1.0, 2.0, 3.0};

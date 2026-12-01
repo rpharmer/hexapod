@@ -1,0 +1,363 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-12",
+  "experiment": "HC-SR04 live mutual-TLS server diagnostics and Pi Wi-Fi power-save comparison",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "commit_or_push_performed": false
+  },
+  "decision": "follow-up; end-to-end delivery demonstrated, continuous wireless freshness not qualified",
+  "scope": {
+    "source": "physical downward HC-SR04",
+    "server": "config.sim.txt; all robot state simulated except explicitly identified sonar_observation",
+    "motor_or_relay_commands": false,
+    "imu_or_mtf_commands": false,
+    "qualified_for_control": false,
+    "timing_qualified": false,
+    "frame": "sensor_unmapped"
+  },
+  "parameters": {
+    "host": "raspberrypi.ultrahub",
+    "listen_ipv4": "192.168.1.21",
+    "port": 9874,
+    "allowed_client_ipv4": "192.168.1.15",
+    "source_period_ms": 100,
+    "server_pause_after_reply_ms": 100,
+    "server_connect_budget_ms": 2000,
+    "server_request_budget_ms": 1000,
+    "fresh_age_upper_limit_ms": 300,
+    "source_active_tls_transfer_budget_ms": 200,
+    "source_handshake_budget_ms": 1000,
+    "sound_speed_mps": 343
+  },
+  "provenance": {
+    "raw_capture_directory_pattern": "hexapod-pi-bridge/captures/sonar-server-live-20261012-0N/",
+    "raw_captures_ignored_by_git": true,
+    "source_jsonl_copied_unchanged": true,
+    "integer_ns_preserved": true,
+    "installed_source_binary_sha256": "b76dfdc406f8c7816714f08f4062db8e5ecb714dc7a7e7fcaba404e950954456",
+    "pi_boot_id": "c8edc063-9b39-4102-be6a-76bc954bf6da"
+  },
+  "method": "UDP health counts include waiting and post-source-stop disconnected packets. RTT statistics use the first observed telemetry packet per distinct source sequence (not a full wire trace), sorted with p95 at floor(0.95*(n-1)). Zero UDP packets in trials 02/06 means probe-only, not a telemetry failure.",
+  "trials": [
+    {
+      "trial": "01",
+      "source_sha256": "0187e8a3468ce76266d4fd6fea82d2e70ac8ffd451ec099fb6f63242161b068c",
+      "source_samples": 299,
+      "plausible_samples": 299,
+      "median_distance_m": 0.1765477595,
+      "gpio_request_released": true,
+      "server_sha256": "407774a8f01975adf622a45377837b00feb6379ecd89fa7fbc1629ec8637289f",
+      "udp_packets": 840,
+      "health_counts": {
+        "disconnected": 834,
+        "waiting": 6
+      },
+      "unique_replies": 0,
+      "rtt_min_us": null,
+      "rtt_median_us": null,
+      "rtt_p95_us": null,
+      "rtt_max_us": null,
+      "late_replies_over_300ms": 0,
+      "first_sequence": null,
+      "last_sequence": null,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "initial implementation; 200 ms connect/reply",
+      "wifi_power_save": "on",
+      "decision": "reject: no live observations",
+      "distinct_source_sequences_observed": 0
+    },
+    {
+      "trial": "02",
+      "source_sha256": "0d57b66a517e12adb7d7a5d706ae025d7e75e3f52664645b8d45db4a6d6da07a",
+      "source_samples": 599,
+      "plausible_samples": 599,
+      "median_distance_m": 0.1765505035,
+      "gpio_request_released": true,
+      "server_sha256": null,
+      "udp_packets": 0,
+      "health_counts": {},
+      "unique_replies": 0,
+      "rtt_min_us": null,
+      "rtt_median_us": null,
+      "rtt_p95_us": null,
+      "rtt_max_us": null,
+      "late_replies_over_300ms": 0,
+      "first_sequence": null,
+      "last_sequence": null,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "certificate/hostname probe only",
+      "wifi_power_save": "on",
+      "decision": "TLS chain and hostname verified; not a telemetry trial",
+      "distinct_source_sequences_observed": 0
+    },
+    {
+      "trial": "03",
+      "source_sha256": "78c51a5ccfb92873e8e9547b0beecee3dbe36863b2c062507cb2be02e5aa6c2b",
+      "source_samples": 449,
+      "plausible_samples": 449,
+      "median_distance_m": 0.17656611,
+      "gpio_request_released": true,
+      "server_sha256": "4ab76ea52fa89dba1f49e83be151dfced55596a14e425e315ffa4e8046698403",
+      "udp_packets": 645,
+      "health_counts": {
+        "disconnected": 629,
+        "fresh_unqualified": 6,
+        "stale": 3,
+        "waiting": 7
+      },
+      "unique_replies": 1,
+      "rtt_min_us": 65242,
+      "rtt_median_us": 65242,
+      "rtt_p95_us": 65242,
+      "rtt_max_us": 65242,
+      "late_replies_over_300ms": 0,
+      "first_sequence": 157,
+      "last_sequence": 157,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "listener readiness checked before server",
+      "wifi_power_save": "on",
+      "decision": "reject: mid-source disconnect",
+      "distinct_source_sequences_observed": 1
+    },
+    {
+      "trial": "04",
+      "source_sha256": "0d57a35476da6b951e8b01a5601eb6e6f32c3b1bca4faba484e791b22795658b",
+      "source_samples": 299,
+      "plausible_samples": 299,
+      "median_distance_m": 0.1765436435,
+      "gpio_request_released": true,
+      "server_sha256": "8d2966dc464f75b9cc9af736e02fe68fbe86ba2385c761795262ef38f17a8260",
+      "udp_packets": 1080,
+      "health_counts": {
+        "disconnected": 1060,
+        "fresh_unqualified": 14,
+        "stale": 2,
+        "waiting": 4
+      },
+      "unique_replies": 3,
+      "rtt_min_us": 12341,
+      "rtt_median_us": 15274,
+      "rtt_p95_us": 15274,
+      "rtt_max_us": 16713,
+      "late_replies_over_300ms": 0,
+      "first_sequence": 37,
+      "last_sequence": 40,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "accepted source socket TCP_NODELAY and error logs",
+      "wifi_power_save": "on",
+      "decision": "reject: mid-source disconnect",
+      "distinct_source_sequences_observed": 3
+    },
+    {
+      "trial": "05",
+      "source_sha256": "c3897b2fd263e3559fef2a24b3b74c0d76d38da8e7c29336cc5e98ed6e3b55bb",
+      "source_samples": 299,
+      "plausible_samples": 299,
+      "median_distance_m": 0.1765340395,
+      "gpio_request_released": true,
+      "server_sha256": "0d2bc6806b95f87d54c065c60deb19e3f143a8565c1925dfd7af49c8b97692d8",
+      "udp_packets": 1080,
+      "health_counts": {
+        "disconnected": 1074,
+        "waiting": 6
+      },
+      "unique_replies": 0,
+      "rtt_min_us": null,
+      "rtt_median_us": null,
+      "rtt_p95_us": null,
+      "rtt_max_us": null,
+      "late_replies_over_300ms": 0,
+      "first_sequence": null,
+      "last_sequence": null,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "SSL_has_pending readiness on both TLS readers",
+      "wifi_power_save": "on",
+      "decision": "reject: initial connection failed",
+      "distinct_source_sequences_observed": 0
+    },
+    {
+      "trial": "06",
+      "source_sha256": "1c1fb1139a4888ddbd14e1ac583c02a1d911c4bfc0ae2de210301e2f68923dd7",
+      "source_samples": 199,
+      "plausible_samples": 199,
+      "median_distance_m": 0.176527694,
+      "gpio_request_released": true,
+      "server_sha256": null,
+      "udp_packets": 0,
+      "health_counts": {},
+      "unique_replies": 0,
+      "rtt_min_us": null,
+      "rtt_median_us": null,
+      "rtt_p95_us": null,
+      "rtt_max_us": null,
+      "late_replies_over_300ms": 0,
+      "first_sequence": null,
+      "last_sequence": null,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "five-query timing probe with 2 s diagnostic budget",
+      "wifi_power_save": "on",
+      "decision": "five valid replies; near-200 ms outliers show 200 ms budget too short",
+      "distinct_source_sequences_observed": 0
+    },
+    {
+      "trial": "07",
+      "source_sha256": "04d47bef3c0c457ce049a090af6f3a48754dc404e911c703c853f978c84fec7d",
+      "source_samples": 299,
+      "plausible_samples": 299,
+      "median_distance_m": 0.176492708,
+      "gpio_request_released": true,
+      "server_sha256": "41527d0e7ce22ea3efb592aa77f85d90a72ddff72fa5008f9b8a84ca6876154e",
+      "udp_packets": 1078,
+      "health_counts": {
+        "disconnected": 736,
+        "fresh_unqualified": 195,
+        "stale": 143,
+        "waiting": 4
+      },
+      "unique_replies": 60,
+      "rtt_min_us": 6589,
+      "rtt_median_us": 15979,
+      "rtt_p95_us": 525286,
+      "rtt_max_us": 916107,
+      "late_replies_over_300ms": 5,
+      "first_sequence": 38,
+      "last_sequence": 148,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "server 2 s connection / 1 s request, unchanged 300 ms freshness",
+      "wifi_power_save": "on",
+      "decision": "reject: read deadline expired around 12.252 s of server telemetry",
+      "distinct_source_sequences_observed": 60
+    },
+    {
+      "trial": "08",
+      "source_sha256": "1ec1e0c3194fd10ab43ea25668924c8aff30a372b31e2d07c11ef8d8667d7169",
+      "source_samples": 299,
+      "plausible_samples": 299,
+      "median_distance_m": 0.176530781,
+      "gpio_request_released": true,
+      "server_sha256": "51346a7e3af8e36a2ab6c8d1a5f2cb4769e2bdd7b28c5d84f824bf97f977a51d",
+      "udp_packets": 1086,
+      "health_counts": {
+        "disconnected": 338,
+        "fresh_unqualified": 517,
+        "stale": 228,
+        "waiting": 3
+      },
+      "unique_replies": 156,
+      "rtt_min_us": 5492,
+      "rtt_median_us": 15543,
+      "rtt_p95_us": 350509,
+      "rtt_max_us": 803092,
+      "late_replies_over_300ms": 10,
+      "first_sequence": 38,
+      "last_sequence": 299,
+      "nonfresh_with_distance": 0,
+      "qualified_for_control_packets": 0,
+      "change": "same binary/settings as 07; temporarily disable Pi power saving",
+      "wifi_power_save": "off_temporarily_then_restored_on",
+      "decision": "follow-up: final source sequence reached; 300 ms freshness still intermittent",
+      "distinct_source_sequences_observed": 156
+    }
+  ],
+  "probe06": [
+    {
+      "rtt_us": 9145,
+      "source_age_us": 91515,
+      "source_sequence": 53
+    },
+    {
+      "rtt_us": 10475,
+      "source_age_us": 2923,
+      "source_sequence": 55
+    },
+    {
+      "rtt_us": 130568,
+      "source_age_us": 34018,
+      "source_sequence": 57
+    },
+    {
+      "rtt_us": 195069,
+      "source_age_us": 28713,
+      "source_sequence": 60
+    },
+    {
+      "rtt_us": 20349,
+      "source_age_us": 49200,
+      "source_sequence": 61
+    }
+  ],
+  "comparison": {
+    "on07": {
+      "disconnect_after_server_start_ms": 12252,
+      "final_source_sequence_seen": 148
+    },
+    "off08": {
+      "disconnect_after_server_start_ms": 26304,
+      "final_source_sequence_seen": 299,
+      "source_completed_normally": true,
+      "source_stderr_empty": true
+    },
+    "interpretation": "OFF survived until normal source end and reduced observed p95, but 10 observed replies exceeded 300 ms and stale intervals remain. Single unrandomized A/B trial does not establish root cause or qualify production.",
+    "freshness_safety": "No non-fresh telemetry exposed a usable distance; no record was control-qualified."
+  },
+  "changes": {
+    "tcp_nodelay_on_source": true,
+    "buffered_tls_record_readiness": "SSL_has_pending, bounded nonblocking retries",
+    "diagnostic_deadline_changes_only": true,
+    "motor_leases_unchanged": true,
+    "sensor_control_default_unchanged": true,
+    "automatic_reconnect": false
+  },
+  "verification": {
+    "wsl_pi_component_ctests": {
+      "passed": 15,
+      "failed": 0
+    },
+    "wsl_server_ctests": {
+      "passed": 8,
+      "failed": 0
+    },
+    "protocol_checks": 51,
+    "protocol_asan_ubsan": "pass",
+    "native_pi_checks_before_latest_client_budget_change": {
+      "sonar_protocol": 47,
+      "hcsr04": 87
+    },
+    "native_latest_51_checks_not_rerun": true,
+    "full_repo_verify_not_run": true
+  },
+  "final_state": {
+    "pi_wifi_power_save": "on",
+    "restore_timer_active": false,
+    "sonar_listener_active": false,
+    "automatic_sonar_service_installed": false,
+    "installed_binary": "/usr/local/bin/hexapod-hcsr04",
+    "temporary_firewall_table_removed": true,
+    "existing_motor_firewall_unchanged": true,
+    "motor_bridge_services": "both inactive",
+    "credential_files_reused": true,
+    "credential_keys_not_issued_or_copied": true
+  },
+  "next": [
+    "Instrument sender/source/receiver monotonic stages and socket/TCP counters on the same request nonce to separate application buffering, scheduling and Wi-Fi retransmissions.",
+    "Compare ICMP/TCP timing concurrently; do not blame Wi-Fi power saving alone from this one A/B.",
+    "Consider an explicit fresh-data stream only if bounded query transport cannot meet observation freshness; retain source sequence, null-on-stale and separation from motor control.",
+    "No permanent Wi-Fi setting change without a user decision; do not widen the freshness bound to hide stalls.",
+    "Mount/reference, electrical idle LOW, acoustic timing and same-plane MTF qualification remain deferred."
+  ],
+  "sources": [
+    {
+      "url": "https://docs.openssl.org/3.0/man3/SSL_pending/",
+      "supports": "SSL_pending excludes unprocessed buffered TLS records; SSL_has_pending includes them but may still require more network bytes."
+    }
+  ]
+}

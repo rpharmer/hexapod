@@ -14,6 +14,8 @@
 class BridgeCommandApi;
 class BridgeLinkManager;
 class JointFeedbackEstimator;
+class ISimulationRuntimeClock;
+namespace probabilistic_observer {class PhysicsIntervalInputSource;}
 enum class CommandCode : uint8_t;
 
 namespace logging {
@@ -35,6 +37,12 @@ public:
     virtual bool init() = 0;
     virtual bool read(RobotState& out) = 0;
     virtual bool write(const JointTargets& in) = 0;
+    // Explicit API-only fusion-control experiment; real bridges stay false.
+    [[nodiscard]] virtual bool supportsSimulationIntervalControl() const { return false; }
+    // Identity binding only, not an authority flag. Native completed-state
+    // experiments require this exact plant-coupled acquisition object.
+    [[nodiscard]] virtual const probabilistic_observer::PhysicsIntervalInputSource* nativeIntervalSource() const { return nullptr; }
+    [[nodiscard]] virtual const ISimulationRuntimeClock* nativeIntervalClock() const { return nullptr; }
     // Explicit observe-only async source. The runtime never calls read/write for
     // this mode. A future driving link requires a separate safety-reviewed path.
     [[nodiscard]] virtual bool isReadOnlyAsyncStateSource() const { return false; }

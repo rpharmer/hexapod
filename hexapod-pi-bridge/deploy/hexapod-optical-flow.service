@@ -1,0 +1,33 @@
+[Unit]
+Description=Hexapod native MTF-02P observation-only sensor
+Wants=network-online.target
+After=network-online.target
+BindsTo=hexapod-optical-flow-firewall.service
+After=hexapod-optical-flow-firewall.service
+
+[Service]
+Type=simple
+User=hexapod-flow
+SupplementaryGroups=dialout
+EnvironmentFile=/etc/hexapod-optical-flow/sensor.env
+ExecStartPre=/usr/bin/test ${WIRING_REVIEWED} = yes
+ExecStartPre=/usr/bin/test -c ${SERIAL_DEVICE}
+ExecStartPre=/usr/bin/python3 /usr/local/libexec/hexapod-bridge/credentials.py check --role pi --issuer-ca ${PI_CA} --peer-ca ${CLIENT_CA} --cert ${SENSOR_CERT} --key ${SENSOR_KEY} --pi-dns ${PI_DNS}
+ExecStart=/usr/local/bin/hexapod-mtf02p --serve --continuous --confirm-uart-reviewed --serial-device ${SERIAL_DEVICE} --protocol ${PROTOCOL} --listen ${LISTEN_IPV4} --port ${LISTEN_PORT} --ca-file ${CLIENT_CA} --server-cert ${SENSOR_CERT} --server-key ${SENSOR_KEY}
+Restart=no
+TimeoutStopSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+PrivateTmp=true
+DevicePolicy=closed
+DeviceAllow=char-ttyAMA r
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

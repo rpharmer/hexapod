@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cerrno>
 #include <cctype>
+#include <charconv>
+#include <cmath>
 #include <cstdlib>
 #include <sstream>
 
@@ -84,6 +86,53 @@ std::optional<std::uint32_t> ExtractUintField(std::string_view payload, std::str
     return std::nullopt;
   }
   return static_cast<std::uint32_t>(parsed);
+}
+
+std::optional<std::uint64_t> ExtractUint64Field(std::string_view payload, std::string_view key) {
+  const std::string needle="\""+std::string(key)+"\"";
+  const auto start=payload.find(needle);
+  if(start==std::string_view::npos||payload.find(needle,start+needle.size())!=std::string_view::npos)return std::nullopt;
+  auto cursor=SkipWhitespace(payload,start+needle.size());
+  if(cursor>=payload.size()||payload[cursor]!=':')return std::nullopt;
+  cursor=SkipWhitespace(payload,cursor+1);
+  const auto end=payload.find_first_of(",}",cursor);
+  auto token=payload.substr(cursor,end==std::string_view::npos?end:end-cursor);
+  while(!token.empty()&&std::isspace(static_cast<unsigned char>(token.back())))token.remove_suffix(1);
+  if(token.empty()||(token.size()>1&&token.front()=='0'))return std::nullopt;
+  for(char c:token)if(c<'0'||c>'9')return std::nullopt;
+  std::uint64_t result{};const auto parsed=std::from_chars(token.data(),token.data()+token.size(),result);
+  if(parsed.ec!=std::errc{}||parsed.ptr!=token.data()+token.size())return std::nullopt;
+  return result;
+}
+
+std::optional<std::vector<double>> ExtractDoubleArrayField(std::string_view payload, std::string_view key) {
+  const auto array=ExtractArrayField(payload,key);if(!array)return std::nullopt;
+  std::vector<double> values;std::size_t cursor=SkipWhitespace(*array,0);
+  if(cursor==array->size())return values;
+  while(cursor<array->size()){
+    const auto start=cursor;auto leading=cursor;
+    if((*array)[leading]=='-')++leading;
+    if(leading>=array->size()||(*array)[leading]<'0'||(*array)[leading]>'9')return std::nullopt;
+    if((*array)[leading]=='0'&&leading+1<array->size()&&(*array)[leading+1]>='0'&&(*array)[leading+1]<='9')return std::nullopt;
+    const auto digit=[&](std::size_t i){return i<array->size()&&(*array)[i]>='0'&&(*array)[i]<='9';};
+    while(digit(leading))++leading;
+    if(leading<array->size()&&(*array)[leading]=='.'){
+      ++leading;if(!digit(leading))return std::nullopt;while(digit(leading))++leading;
+    }
+    if(leading<array->size()&&((*array)[leading]=='e'||(*array)[leading]=='E')){
+      ++leading;if(leading<array->size()&&((*array)[leading]=='+'||(*array)[leading]=='-'))++leading;
+      if(!digit(leading))return std::nullopt;
+      while(digit(leading))++leading;
+    }
+    double value{};const auto parsed=std::from_chars(array->data()+start,array->data()+leading,value);
+    if(parsed.ec!=std::errc{}||parsed.ptr!=array->data()+leading||!std::isfinite(value))return std::nullopt;
+    values.push_back(value);if(values.size()>64)return std::nullopt;
+    cursor=SkipWhitespace(*array,leading);
+    if(cursor==array->size())return values;
+    if((*array)[cursor]!=',')return std::nullopt;
+    cursor=SkipWhitespace(*array,cursor+1);if(cursor==array->size())return std::nullopt;
+  }
+  return std::nullopt;
 }
 
 std::optional<float> ExtractFloatField(std::string_view payload, std::string_view key) {

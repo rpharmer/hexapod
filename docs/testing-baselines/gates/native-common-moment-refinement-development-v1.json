@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "purpose": "development_not_qualification",
+  "measurement_profile_revision": 1226,
+  "inherits_refinement_declaration_sha256": "e1e96d71a8d0d7dad3ef1c95a06e75cfa870dbdafd38760f39731e4bdd373caf",
+  "inherits_temporal_declaration_sha256": "2431dbbc23eab2f11e4ae80fc44b1c62e61a09eb7fdd39b1ecb751efe05dccbb",
+  "maximum_propagation_passes": 8,
+  "rule": "Same physical cell moments, acquisition-angle products and linear identities retain variable IDs across hull refinement. Add new necessary inequalities without replacing old rows. Chronological mode propagates after both graphs and equal-time identities; original E32 and E33 certificates remain mandatory intersections.",
+  "mean_is_pointwise": false,
+  "observation_errors_or_motion_bounds_changed": false,
+  "force_integral_semantics": "Hypothetical additional acquisition, not verified device capability",
+  "control_admission": false,
+  "physical_operations": false
+}

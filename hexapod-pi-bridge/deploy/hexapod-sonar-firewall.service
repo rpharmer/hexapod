@@ -1,0 +1,9 @@
+[Unit]
+Description=Hexapod sonar observation port allowlist
+Before=hexapod-sonar.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/hexapod-sonar/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet hexapod_sonar

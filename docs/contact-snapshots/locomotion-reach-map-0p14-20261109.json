@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "kind": "locomotion_reach_map",
+  "body_height_m": 0.14,
+  "inset_m": 0.004,
+  "rho_samples": 24,
+  "psi_samples": 24,
+  "note": "Annulus reach only; not joint limits, clearance, or support margin.",
+  "legs": [
+    {
+      "leg": 0,
+      "name": "rear_right",
+      "nominal_body_m": [0.187428102994,0.141315442931,-0.14],
+      "annulus_in_count": 216,
+      "annulus_out_count": 360,
+      "annulus_in_fraction": 0.375,
+      "mean_outward_travel_from_in_samples_m": 0.0536104685465,
+      "nominal_travel_m": {
+        "plus_x": 0.00225974178314,
+        "minus_x": 0.210115947723,
+        "plus_y": 0.00297487831116,
+        "minus_y": 0.159605764389,
+        "yaw_plus": 0.0218247518539,
+        "yaw_minus": 0.0217554731369
+      }
+    },
+    {
+      "leg": 1,
+      "name": "rear_left",
+      "nominal_body_m": [0.187428102994,-0.141315442931,-0.14],
+      "annulus_in_count": 216,
+      "annulus_out_count": 360,
+      "annulus_in_fraction": 0.375,
+      "mean_outward_travel_from_in_samples_m": 0.0536104685465,
+      "nominal_travel_m": {
+        "plus_x": 0.00225974178314,
+        "minus_x": 0.210115947723,
+        "plus_y": 0.159605764389,
+        "minus_y": 0.00297487831116,
+        "yaw_plus": 0.0217554731369,
+        "yaw_minus": 0.0218247518539
+      }
+    },
+    {
+      "leg": 2,
+      "name": "middle_right",
+      "nominal_body_m": [7.968291985e-18,0.211632083643,-0.14],
+      "annulus_in_count": 216,
+      "annulus_out_count": 360,
+      "annulus_in_fraction": 0.375,
+      "mean_outward_travel_from_in_samples_m": 0.0536104685465,
+      "nominal_travel_m": {
+        "plus_x": 0.0217900848389,
+        "minus_x": 0.0217900848389,
+        "plus_y": 0.00181171798706,
+        "minus_y": 0.25,
+        "yaw_plus": 0.0217900848389,
+        "yaw_minus": 0.0217900848389
+      }
+    },
+    {
+      "leg": 3,
+      "name": "middle_left",
+      "nominal_body_m": [7.968291985e-18,-0.211632083643,-0.14],
+      "annulus_in_count": 216,
+      "annulus_out_count": 360,
+      "annulus_in_fraction": 0.375,
+      "mean_outward_travel_from_in_samples_m": 0.0536104685465,
+      "nominal_travel_m": {
+        "plus_x": 0.0217900848389,
+        "minus_x": 0.0217900848389,
+        "plus_y": 0.25,
+        "minus_y": 0.00181171798706,
+        "yaw_plus": 0.0217900848389,
+        "yaw_minus": 0.0217900848389
+      }
+    },
+    {
+      "leg": 4,
+      "name": "front_right",
+      "nominal_body_m": [-0.187428102994,0.141315442931,-0.14],
+      "annulus_in_count": 216,
+      "annulus_out_count": 360,
+      "annulus_in_fraction": 0.375,
+      "mean_outward_travel_from_in_samples_m": 0.0536104685465,
+      "nominal_travel_m": {
+        "plus_x": 0.210115947723,
+        "minus_x": 0.00225974178314,
+        "plus_y": 0.00297487831116,
+        "minus_y": 0.159605764389,
+        "yaw_plus": 0.0217554731369,
+        "yaw_minus": 0.0218247518539
+      }
+    },
+    {
+      "leg": 5,
+      "name": "front_left",
+      "nominal_body_m": [-0.187428102994,-0.141315442931,-0.14],
+      "annulus_in_count": 216,
+      "annulus_out_count": 360,
+      "annulus_in_fraction": 0.375,
+      "mean_outward_travel_from_in_samples_m": 0.0536104685465,
+      "nominal_travel_m": {
+        "plus_x": 0.210115947723,
+        "minus_x": 0.00225974178314,
+        "plus_y": 0.159605764389,
+        "minus_y": 0.00297487831116,
+        "yaw_plus": 0.0218247518539,
+        "yaw_minus": 0.0217554731369
+      }
+    }
+  ]
+}

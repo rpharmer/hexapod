@@ -1,0 +1,291 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "case": "frozen_fault_history_structured_proposal",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "git_status_sha256": "5b4b828a8f9a053aa2fe427b426f92b97c6648e2c05f1554d7b937062d6742aa",
+  "source_sha256": {
+    "hexapod-server/CMakeLists.txt": "a542b547e4d075ed18bed3e36bbb782060a4c57e9bd448d0b57eeb970f8296c1",
+    "hexapod-server/src/kinematics/types.cpp": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+    "hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225",
+    "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": "8090ecaaeb23e326c7fde69306c73163dd3b659496c1e6e31d7400cadf9205ac",
+    "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "27c3cc28b2c86ced4593702c4dbec0ca439d956a2dfa9f0f4d439ec5b32b0522",
+    "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+    "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+    "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417",
+    "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+    "hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+    "hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86",
+    "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+    "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+    "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+    "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+    "hexapod-server/tests/support/relative_navigation_history_search.hpp": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394",
+    "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+    "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "f6d476749c5b786508a8b06311e10e7472e2882f173c57b82f015adb8d2c1b74",
+    "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+    "hexapod-server/tests/support/relative_navigation_latent_slice.hpp": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d",
+    "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980",
+    "hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e",
+    "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+    "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+    "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+    "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+    "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "85b728416d056d22cbee6fac286b9feaf5f6f085e54604f0d7329ccc4ae66cca",
+    "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+    "hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374",
+    "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+    "hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0",
+    "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+    "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp": "06f9f9c0eb8952a58af65e3a522cab81eea8b4f63d9d025397aa40206ca893d6"
+  },
+  "binary_sha256": "ff641b6cd70db815192f5d77301ea96c943ed149b10be2e2f9d8ee15f77a9792",
+  "sanitized_binary_sha256": "da31b087aa661278269b8d4afc6dc94242fa041db15f416f990892fdb7a88747",
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "fixture": {
+    "path": "docs/testing-baselines/hardware/fusion-fixed-input-faults-2026-10-17-01.json",
+    "sha256": "79807421d145ef5d12bd645feb810812ee9346694bfcc318a78f14b368cd8334",
+    "checksum_fnv1a64": "c4ee59bf8a68de95",
+    "original_inputs_replaced": false
+  },
+  "experiments": {
+    "path": "docs/testing-baselines/hardware/fusion-structured-fault-experiments-2026-10-17-01.jsonl",
+    "rows": 13,
+    "sha256": "5cd2e1ea837a702d58fcb2bf3b8fac4758ae3033063a1494ac8b5d318b95767b",
+    "identical_final_binary": true,
+    "pilot_paths_per_point": 512,
+    "integration_paths_per_point": 512,
+    "independent_pilot_and_integration_replicates": 8,
+    "rejected_initial_development_pilots_not_relabelled_as_final": true,
+    "resampling": false,
+    "target_support_pruned": false,
+    "exact_enumeration_of_all_64_bit_histories": false
+  },
+  "conditional_numerical_summary": [
+    {
+      "input_location": "prior_origin",
+      "ess_range": [
+        94.27270350208508,
+        200.30253363199498
+      ],
+      "maximum_normalized_weight": 0.03231559822927495,
+      "log_evidence_range": [
+        147.58647352597535,
+        147.76910516010216
+      ],
+      "maximum_pairwise_evidence_combined_diagnostic_se": 2.00863711681658,
+      "motion_mean_range_divided_by_mean_posterior_sd": [
+        0.08084817385830134,
+        0.09911919066936395,
+        0.07439265126426897,
+        0.09857226964658129,
+        0.0019588194215710173,
+        0.0014198232850675344
+      ],
+      "diagnostic_only_not_missing_mode_bound": true
+    },
+    {
+      "input_location": "fitted_proposal_mean",
+      "ess_range": [
+        175.32895448811033,
+        205.71610174260582
+      ],
+      "maximum_normalized_weight": 0.017893674802315126,
+      "log_evidence_range": [
+        160.9172054979727,
+        161.09047581616994
+      ],
+      "maximum_pairwise_evidence_combined_diagnostic_se": 2.104947169245811,
+      "motion_mean_range_divided_by_mean_posterior_sd": [
+        0.0707118921214426,
+        0.07835912353492928,
+        0.10834933442652928,
+        0.15215042545659693,
+        0.0012020681127428723,
+        0.0014674681899486937
+      ],
+      "diagnostic_only_not_missing_mode_bound": true
+    }
+  ],
+  "contracts": [
+    {
+      "case": "collapsed_motion_contracts",
+      "checks": 37532,
+      "confidence_qualified": false,
+      "exact_branches_checked": 576,
+      "full_motion_variables_integrated_at_frame64": 260,
+      "maximum_affine_projection_error": 6.661338147750939e-16,
+      "maximum_input_null_error": 3.7127651277055414e-20
+    },
+    {
+      "block_width": 1,
+      "case": "branch_proposal_exact_oracle",
+      "checks": 70404,
+      "confidence_qualified": false,
+      "draws": 32768,
+      "ess": 20050.391319480732,
+      "exact_log_evidence": 7.400972591843448,
+      "hypothesis_pruning": false,
+      "log_evidence": 7.400337863948124,
+      "log_evidence_se_diagnostic": 0.004399698958867949,
+      "resampling": false
+    },
+    {
+      "case": "collapsed_distribution_contracts",
+      "checks": 70416,
+      "confidence_qualified": false
+    },
+    {
+      "case": "collapsed_edge_contracts",
+      "checks": 72950,
+      "confidence_qualified": false
+    },
+    {
+      "case": "collapsed_proposal_contracts",
+      "checks": 73153,
+      "confidence_qualified": false,
+      "dimension": 10,
+      "draws": 32768
+    },
+    {
+      "case": "retrospective_fault_contracts",
+      "checks": 80663,
+      "confidence_qualified": false,
+      "maximum_inverse_error": 6.642949301749468e-9,
+      "maximum_log_ratio_error": 1.3322676295501878e-13
+    },
+    {
+      "block_width": 1,
+      "case": "retrospective_annealing_exact_oracle",
+      "checks": 88959,
+      "confidence_qualified": false,
+      "draws": 8192,
+      "ess": 7950.015373772047,
+      "exact_log_evidence": 7.400972591843448,
+      "hypothesis_pruning": false,
+      "log_evidence": 7.399412483717998,
+      "log_evidence_se_diagnostic": 0.0019277088465309347,
+      "resampling": false
+    },
+    {
+      "case": "blocked_retrospective_contracts",
+      "checks": 129170,
+      "confidence_qualified": false,
+      "maximum_log_ratio_error": 1.2967404927621828e-12
+    },
+    {
+      "block_width": 4,
+      "case": "retrospective_annealing_exact_oracle",
+      "checks": 137466,
+      "confidence_qualified": false,
+      "draws": 8192,
+      "ess": 7973.0763805866745,
+      "exact_log_evidence": 7.400972591843448,
+      "hypothesis_pruning": false,
+      "log_evidence": 7.402272913579592,
+      "log_evidence_se_diagnostic": 0.001830901095605102,
+      "resampling": false
+    },
+    {
+      "case": "augmented_retrospective_contracts",
+      "checks": 212541,
+      "confidence_qualified": false
+    },
+    {
+      "block_width": 1,
+      "case": "augmented_annealing_exact_oracle",
+      "checks": 220837,
+      "confidence_qualified": false,
+      "draws": 8192,
+      "ess": 6.2996726751084875,
+      "exact_log_evidence": 7.400972591843448,
+      "hypothesis_pruning": false,
+      "log_evidence": 7.48271027760395,
+      "log_evidence_se_diagnostic": 0.3982909747816751,
+      "resampling": false
+    },
+    {
+      "case": "structured_fault_contracts",
+      "checks": 224921,
+      "confidence_qualified": false
+    },
+    {
+      "block_width": 1,
+      "case": "structured_proposal_exact_oracle",
+      "checks": 233217,
+      "confidence_qualified": false,
+      "draws": 8192,
+      "ess": 7727.876912514208,
+      "exact_log_evidence": 7.400972591843448,
+      "hypothesis_pruning": false,
+      "log_evidence": 7.402128782904882,
+      "log_evidence_se_diagnostic": 0.002707808986926892,
+      "resampling": false
+    },
+    {
+      "block_width": 1,
+      "case": "learned_structured_proposal_exact_oracle",
+      "checks": 241513,
+      "confidence_qualified": false,
+      "draws": 8192,
+      "ess": 7727.876912514208,
+      "exact_log_evidence": 7.400972591843448,
+      "hypothesis_pruning": false,
+      "log_evidence": 7.402128782904882,
+      "log_evidence_se_diagnostic": 0.002707808986926892,
+      "resampling": false
+    }
+  ],
+  "sanitizers": {
+    "address": true,
+    "undefined": true,
+    "leak_detection": true,
+    "assertions": 241513,
+    "stderr_bytes": 0,
+    "scope": "standalone contracts, not the numerical cohorts or production concurrency"
+  },
+  "unchanged_production_and_old_fixture_sha256": {
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0",
+    "docs/testing-baselines/hardware/fusion-nonlinear-frozen-updates-2026-10-16-01.jsonl": "601d666719481211878f170ad45f0803b9b8b9dc75b0c99b164c26d22b25d35b"
+  },
+  "decision": "keep_learned_proposal_for_next_offline_full_input_batch; reject_joint_block_and_augmented_candidates_as_long_history_solutions",
+  "qualification": {
+    "confidence": false,
+    "control": false,
+    "deadline": false,
+    "full_input_128x64_campaign_run": false,
+    "production_changed": false,
+    "physical_tests_run": false,
+    "outside_domain_posterior_mass_bounded": false
+  },
+  "next": [
+    "joint-moment numerical error reporting and other nodes/seeds",
+    "full uncertain-input integration with a data-frozen proposal bank and exact densities",
+    "unchanged 128x64 drift/missing/PIT/joint covariance screens",
+    "history compression and worker/deadline qualification only after coverage"
+  ],
+  "immutable_hashes_match_pre_batch": true,
+  "git_status_capture_scope": "pre-report archive; status identity only, not a content hash of unrelated dirty work",
+  "verification": {
+    "focused_ctest": {
+      "passed": 28,
+      "failed": 0,
+      "elapsed_s": 333.06,
+      "jobs": 4,
+      "log": "docs/testing-baselines/hardware/fusion-structured-fault-verification-2026-10-17-01.txt",
+      "scope": "domain-safe, continuous/shared coverage, latent/collapsed/frozen contracts, worker/session/replay/serialization"
+    },
+    "final_changed_contract_recheck": {
+      "passed": 2,
+      "failed": 0,
+      "elapsed_s": 4.61
+    },
+    "frozen_emitter_byte_identical_to_archive": true,
+    "diff_check_passed": true,
+    "full_repository_suite_run": false
+  }
+}

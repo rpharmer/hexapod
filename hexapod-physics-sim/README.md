@@ -1,5 +1,111 @@
 # hexapod-physics-sim
 
+## Offline native-fusion dynamics inventory (W0/W1)
+
+`export_native_dynamics` is a test/development executable, not a serve mode.
+It reuses the production scene and Pinocchio tree through existing APIs. It
+does not step the simulation, solve contacts, operate hardware or invoke fusion.
+
+From repository root, with Pinocchio-enabled tests configured:
+
+```bash
+source scripts/lib/pinocchio_env.sh
+cmake --build hexapod-physics-sim/build --target export_native_dynamics -j2
+hexapod-physics-sim/build/export_native_dynamics --development-only
+hexapod-physics-sim/build/export_native_dynamics --development-only --grounded-rest
+```
+
+JSON includes the nominal 25/24 configuration/tangent dimensions, rest state,
+inverse mass from ABA response, independently checked dense dynamics, wire/body
+bindings, masses/inertias, motor limits and contact-point/world Jacobians.
+The frame is sim Y-up; the established reflected polar-vector conversion is
+recorded. Angular vectors require the axial sign det(C); see the paired source.
+The spawn candidate's feet have a 3 mm gap. `--grounded-rest` explicitly
+translates this candidate down to its plane; it is not a measured robot pose or
+the E36 startup trajectory. The actuator model is nominal 6 V, not a physical
+supply calibration. Unset Pinocchio/servo experiment overrides before export;
+the tool rejects them. Actual joint-position limits are not supplied by this
+scene export, and missing joint history remains unknown.
+
+CTests `native_dynamics_model_export` and `native_dynamics_schema_roundtrip`
+check the production API export and ten malformed model/binding cases. The
+optional HiGHS candidate checker is documented in the server README. A failed
+candidate solve never proves physical impossibility.
+
+### Articulated time-window capture (W2)
+
+The separate test executable records complete simulated q/v transitions, the
+18 requested targets, applied generalized torques, nominal motor limits,
+detected plane-contact identities/points/normals/Jacobians, inverse mass,
+energy/work and solver status. It never connects to a server or hardware.
+
+From repository root:
+
+```bash
+source scripts/lib/pinocchio_env.sh
+cmake --build hexapod-physics-sim/build --target capture_native_dynamics_window -j2
+hexapod-physics-sim/build/capture_native_dynamics_window \
+  --development-only --scenario joint-motion --steps 200 --dt-us 2000
+ctest --test-dir hexapod-physics-sim/build -R native_dynamics_window_roundtrip --output-on-failure
+```
+
+Scenarios are `freefall`, `stand`, a small sinusoidal single-joint command
+(`joint-motion`), and `tripod-stroke`. The latter smoothly raises {0,3,4}
+using the actual tree's initial point Jacobians and gives the other three legs
+a small stroke. It is a test-local moving-support experiment, not production
+IK or a walking gait. Schema 2 adds detected per-leg counts and normal impulses;
+planned support never substitutes for measured/detected contact.
+Capture is bounded to 1,000 steps at
+1–10 ms; freefall is limited to 100 ms. These are nominal 6 V model experiments,
+not the real supply. Experiment environment overrides reject. Output is JSONL:
+one versioned header, every transition, then a mandatory completion ledger;
+an interrupted capture cannot be accepted as a complete window.
+
+A lockstep twin runs without the intervening matrix/Jacobian/energy audits
+and must agree within 1e-12. The completed nine-window development campaign
+has exact twin agreement. Raw contacts and last servo-balance data remain
+labelled: retries cannot be reconstructed from a single last-substep torque,
+and unsupported/unmapped contacts are not silently treated as absent.
+
+The checker in the server tools verifies an independent SE(3) exponential,
+continuity, dense/ABA and affine dynamics, torque-speed limits, energy/work
+ledgers and link speed guards. Optional NumPy impulse reconstruction searches
+a numerical cone-compatible allocation; failure is unresolved, never an
+exclusion certificate. It does not prove nonlinear complementarity or
+continuous physical feasibility. Simulated q/v are not encoder measurements;
+physical initial joint bounds and model discrepancy remain unknown. Sensor
+constraints are not joined by the mechanical checker itself.
+
+For the separate, **unadmitted** point/boxcar sensor pairing study, see
+`pair_native_dynamics_packets.py` and `check_native_paired_source.py` in the
+server tools and campaign §12. The native replay rejects its distinct schema.
+The diagnostic `retries` field is cumulative: the window checker uses its
+per-transition delta, not a nonzero lifetime count, to identify retry steps.
+The true internal retry histories are still unavailable and cannot be
+replaced by a full-step torque/pose guess.
+
+## Optional ideal optical-flow observations
+
+Read-only UDP extension types8/9 (`optical_flow_sim_protocol.hpp`) sample a
+declared sensor origin and orthonormal X/Y body axes. Z is their cross product.
+This neither steps the world nor changes configuration, joints or assimilation;
+existing motion packet layouts and revision remain unchanged.
+
+The ideal central ray returns nearest terrain/static obstacle distance up to
+6 m. Flow uses sensor-point linear velocity plus apparent rotational image
+motion, projected into the declared sensor axes and quantized to the virtual
+cm/s-at-one-metre convention. Below80 mm, above6 m or on an independently
+dynamic obstruction, quality is zero and no velocity candidate is produced.
+Dynamic obstruction range remains visible; virtual flow_status255 means its
+surface motion is unmodelled. It is not a physical MicoAir status interpretation.
+
+Texture, illumination, exposure, real optical calibration/FOV averaging,
+TOF surface bias and gyro compensation are not modelled. This is explicitly
+simulated, unqualified sensor evidence—not raw COM truth pretending to be a
+physical measurement. The server source is opt-in and observation-only.
+See [launch flags](../hexapod-server/README.md#optical-flow-observation-opt-in)
+and the [campaign](../docs/OPTICAL_FLOW_INTEGRATION_CAMPAIGN.md).
+
 Headless 3D rigid-body physics engine (**minphys3d**) plus a small **demo driver** (`hexapod-physics-sim`) used to simulate stacks, joints, compound shapes, and a hexapod-style articulated scene. The same engine is linked into many focused unit/regression tests.
 
 This crate is intentionally lightweight: no rendering inside the simulator. Optional **UDP** output streams pose updates to external tools (for example the sibling [`hexapod-opengl-visualiser`](../hexapod-opengl-visualiser) project).
@@ -266,6 +372,93 @@ For **per-frame** contact and servo diagnostics while running a JSON scene from 
 
 For API details, start from `include/minphys3d/core/world.hpp` and `include/minphys3d/core/body.hpp`.
 For a full algorithm walkthrough, see `../docs/ALGORITHMS_PHYSICS_SIM.md`.
+
+## Observation-only simulated sonar
+
+The serve socket accepts the optional version-1 `sonar_sim_protocol.hpp`
+query (type 6, 36 bytes) and replies with type 7 (84 bytes). It does not change
+the existing config/state wire sizes or protocol revision. Queries contain a
+nonce, acoustic-origin offset and unit beam axis in **server body forward/left/up**.
+Invalid size/version/reserved fields, zero nonce, non-finite/out-of-bounds
+mounts or non-unit axes are rejected. The server observer only uses loopback.
+
+The main physics thread casts from the current chassis pose using the existing
+terrain/scene ray machinery; it does not integrate, set targets, configure the
+solver or assimilate a correction. The nearest terrain/obstacle/leg hit wins;
+only the containing chassis and duplicate terrain attachment are excluded.
+Nominal 20 mm–4 m returns are encoded as ideal pulse/range observations.
+Missing/out-of-range returns contain no valid range. This is a single geometric
+beam, not a full acoustic cone, reflective-material or noise model.
+Use the [server launch settings](../hexapod-server/README.md#sonar-mounting-and-physics-simulation).
+
+## Offline committed-substep research journal
+
+Pinocchio builds provide a default-off, read-only accepted-substep journal.
+It records only the final committed solver-attempt chain; rolled-back half
+steps, held states, invalid timesteps and external corrections cannot expose
+stale samples. No wire, authority, solver equation or default changes.
+
+From the repository root, after loading the local Pinocchio environment:
+
+```sh
+cmake --build hexapod-physics-sim/build --target capture_native_dynamics_window test_accepted_substep_journal -j2
+hexapod-physics-sim/build/test_accepted_substep_journal
+hexapod-physics-sim/build/capture_native_dynamics_window \
+  --development-only --scenario tripod-stroke --steps 1000 --dt-us 1000 \
+  --accepted-substeps
+```
+
+The explicit flag emits a separate schema-3
+`W2_simulated_articulated_substep_window_header` with actual pre/post states,
+torques, free velocity, duration, contact frames/impulses and energy per
+committed substep. Without the flag the existing schema-2 capture remains.
+The capture compares against an uninstrumented lockstep twin. It rejects
+Pinocchio/servo experiment environment overrides.
+
+The bounded journal holds at most 16 accepted substeps. Overflow makes it
+unavailable, not a truncated valid history or changed physics. The server's
+offline audit/pairing tools consume this explicitly unadmitted source.
+Current pairing supports only proven uniform full-duration commits;
+variable-duration chains are refused, not guessed from retry counters.
+
+Tests: `native_accepted_substep_journal` and
+`native_committed_substep_pairing_roundtrip`.
+
+For a bounded server-driven development replay, the exact opt-in environment
+setting `HEXAPOD_ACCEPTED_SUBSTEP_WORK_TRACE=1` serializes the same committed
+journal to simulator stderr (`accepted_substep_work_trace`, schema 1). Records
+retain the command sequence, outer substep, actual accepted durations, q/v,
+free/contact velocities, applied torques, targets, effective servo inertias,
+gain scales, contact frames/impulses and mechanical energy. Unavailable or held
+chains have an empty sample list, never an attempted prefix. No model query,
+constraint, wire field, solver fallback or default is changed. The server test
+harness additionally needs `HEXAPOD_TEST_KEEP_SIM_STDIO=1` to retain child output.
+Leave both unset outside a bounded diagnostic capture: this is verbose tracing,
+not a real-time performance measurement or control-admission signal.
+
+For offline exchange cutpoints, use the Pinocchio test build to replay the
+captured substeps. Run from the repository root with the Pinocchio environment
+loaded.
+
+```sh
+cmake --build hexapod-physics-sim/build --target replay_exchange_cutpoint
+hexapod-physics-sim/build/replay_exchange_cutpoint cutpoint.json commands.json trace.txt support
+```
+
+`support` appends simulated chassis XYZ to the `contacts` trace. Each row
+contains elapsed seconds, then sole clearance, world X, world Z and normal
+impulse for each leg in wire order, then peak link angular speed, solver
+status and chassis position. The `state` mode appends the resulting Pinocchio
+configuration and velocity vectors in model order at double precision.
+Use the altered replay state for support and actuator comparisons after a
+command changes. The captured command stream retains the original state.
+
+The existing reported actuator work uses **pre-step velocity**. Offline midpoint
+work is a separate quadrature; neither closes the full discrete energy balance
+without accounting for contact work and numerical integration. Do not label
+their difference as proved energy creation. The November 6 exposed-seed census
+reconstructs the unchanged PD torques to 4.45e-16 N·m and reproduces the original
+trajectory exactly; see the [current campaign](../docs/PRACTICAL_INTERVAL_IMU_INTEGRATION.md#rebound-work-and-reach-census--2026-11-06-development).
 
 ## Repository layout reminder
 

@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "scope": "software-only exposed-seed causal development, not qualification",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree": true,
+  "channel_split": {
+    "directory": "/home/volly/pico/hexapod-evidence/native-feedback-channel-split-20261106-01",
+    "result_sha256": "8891517d5172a02d729ae9cfea576c9b34366d32db580a8d2117e4255603b29d",
+    "seeds": [202611051011, 202611051027],
+    "masks": [6, 3, 2],
+    "finding": "Removing height replacement clears both named failures while keeping native velocity/PI active; removing tilt alone does not.",
+    "ideal_base_height_not_admitted": true
+  },
+  "planar_proportional_filter": {
+    "directory": "/home/volly/pico/hexapod-evidence/native-planar-p-development-20261106-01",
+    "decision": "rejected and removed",
+    "passed": 5,
+    "total": 7,
+    "reason": "Original domain exit remains; improved strafe is followed by a new domain exit."
+  },
+  "height_command_response": {
+    "selector": "HEXAPOD_NATIVE_HEIGHT_RESPONSE_SCREEN=1",
+    "default": false,
+    "directory": "/home/volly/pico/hexapod-evidence/native-height-response-development-20261106-01",
+    "result_sha256": "d8817e3b219d702d37d6c59427249dfbb9876d30cc6acbd03681a4b481afc01e",
+    "domain_result_sha256": "df4a54bb5c6bb2d9439a80f531467a459d12da9f958660c53909652403d05e6d",
+    "rule": "Smooth only height-hold command correction using existing configured 0.10 s response; preserve estimator, uncertainty, raw safety, stored ground reference and 40 mm cap.",
+    "initial_screens_passed": 6,
+    "initial_screens_total": 7,
+    "previous_domain_cases_cleared": 5,
+    "previous_domain_cases_total": 6,
+    "remaining_domain_seed": 202611051043,
+    "remaining_strafe_seed": 202611051027,
+    "remaining_strafe_ratio": 0.664271835746645,
+    "decision": "partial test-local development candidate only; not eligible for promotion"
+  },
+  "contact_height_optout": {
+    "passed": 0,
+    "total": 2,
+    "seeds": [202611051027, 17],
+    "steps_before_fault": [917, 1981],
+    "decision": "rejected; retain existing contact-height clearance"
+  },
+  "verification": {
+    "server_and_related_targets_built": true,
+    "final_focused_suites_passed": 6,
+    "covariance_filter_replay_v16_and_prior_study_hashes_unchanged": true,
+    "qualification_scorer_rejects_partial_component_masks": true,
+    "qualification_scorer_rejects_unscored_height_selector": true
+  },
+  "next": "Instrument height correction and per-leg ground-reference use at range updates for seed 43 and the completed strafe miss; retain contact clearance and test uncertainty-aware/control-time response without changing the estimated posterior or gates.",
+  "new_qualification_launched": false,
+  "gates_relaxed": false,
+  "production_default_changed": false,
+  "normal_server_admission": false,
+  "physical_work_performed": false
+}

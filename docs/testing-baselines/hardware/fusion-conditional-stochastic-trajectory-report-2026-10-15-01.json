@@ -1,0 +1,362 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "conditional_stochastic_cloned_trajectory_persistent_history",
+  "status": "finite_conditional_trajectory_stage_unblocked_general_runtime_confidence_still_blocked",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "Test-only extension of conditional-likelihood reference, shared Gaussian kernel, trajectory CTest and docs. No production/runtime/config/protocol/default/hardware change.",
+  "implementation": {
+    "conditional_state": "For each persistent gain node: all cloned [PX,PY,VX,VY] and two static image biases jointly Gaussian. Posterior node probabilities carry the gain uncertainty.",
+    "process": "Same integrated white-acceleration q*[dt^3/3,dt^2/2;dt^2/2,dt] per axis and known acceleration input as known-geometry ExposureFilter.",
+    "raw_observation": "Existing imageSlice convention, midpoint known yaw/roll/pitch/height/lever projection, actual exposure endpoint positions; shared process and cross-time correlations retained.",
+    "camera_noise": "Explicitly independently declared between packets; unknown shared/filtered image noise unsupported.",
+    "shared_kernel": "Rank-two Joseph expansion used by both conditional oracles, with finite-state/log-weight, nonnegative NIS and unchanged shared PSD checks. No jitter/clipping.",
+    "replay": "One pre-factor checkpoint, acquisition-end ordering, chronological retired prefix folded exactly once, older endpoints preserved only while pending overlaps need them.",
+    "retirement": "Motion coordinates marginalize; bias conditional means/cross-covariance, gain-node posterior probabilities and log evidence are not reset.",
+    "windows": "Predeclared complete capture plans. New windows reset only labels/bookkeeping. Raw/censored/exogenous-missing semantics unchanged; no new freshness from missing/duplicates/predictions.",
+    "epoch": "Second start refused: independent_joint_epoch_prior_required. Blind reacquisition with a correctly conditioned joint nuisance prior remains separate work.",
+    "component_exhaustion": "Exact iid fault branching stops at the cap with last numerical state unchanged and no computed posterior. No pruning, merging, redraw, changed R or inlier-only fallback.",
+    "identity_hardening": "Changed rejection provenance on duplicate non-raw/missing records is now detected in both conditional references."
+  },
+  "bounds": {
+    "maximum_live_knots": 12,
+    "maximum_anchor_knots": 24,
+    "maximum_temporary_knots": 25,
+    "maximum_live_dimension": 50,
+    "maximum_anchor_dimension": 98,
+    "maximum_temporary_dimension": 102,
+    "maximum_pending_factors": 128,
+    "maximum_factor_applications_per_replay": 128,
+    "maximum_components": 128,
+    "scope": "Explicit reference work/storage caps, not production memory/p99 qualification."
+  },
+  "independent_audit": {
+    "construction": "Whole trajectory from original independent initial/process/bridge primitives; independent analytic raw observation rows and dense batch conditioning. No reused propagation, gains or checkpoints.",
+    "delivery_permutations": 48,
+    "cadences_us": [
+      [
+        10000
+      ],
+      [
+        5000,
+        20000,
+        10000
+      ]
+    ],
+    "retirement_steps": 24,
+    "retention_caps_compared": [
+      4,
+      12
+    ],
+    "maneuver": "24 x 20 ms: accelerate, decelerate, reverse in a rotating image frame; batch checked.",
+    "gaussian_limit": "Zero nuisance uncertainty agrees with existing stochastic ExposureFilter through retirement.",
+    "metrics": {
+      "status": "passed",
+      "checks": 2562159,
+      "scope": "conditional_stochastic_cloned_trajectory",
+      "maximum_audit_error": 5.51718670749e-11,
+      "maximum_mean_error": 3.87190279838e-15,
+      "maximum_covariance_error": 3.6903531446e-17,
+      "maximum_log_evidence_error": 8.89599505172e-12,
+      "delivery_permutations": 48,
+      "retirement_steps": 24,
+      "finite_prior_nodes": 9,
+      "ensembles_run": true,
+      "ensembles": [
+        {
+          "name": "matched_stochastic_inlier",
+          "runs": 512,
+          "covered": 491,
+          "eligible": 459,
+          "eligible_covered": 438,
+          "wrong_prior_covered": 491,
+          "ks_all": 0.0471343035336,
+          "ks_eligible": 0.0436306179344
+        },
+        {
+          "name": "matched_epoch_persistent_fault",
+          "runs": 512,
+          "covered": 495,
+          "eligible": 442,
+          "eligible_covered": 429,
+          "wrong_prior_covered": 375,
+          "ks_all": 0.0805060983121,
+          "ks_eligible": 0.0735243392623
+        },
+        {
+          "name": "unmodelled_persistent_bias",
+          "runs": 512,
+          "covered": 0,
+          "eligible": 420,
+          "eligible_covered": 0,
+          "wrong_prior_covered": 0,
+          "ks_all": 0.999698707049,
+          "ks_eligible": 0.999698707049
+        }
+      ],
+      "continuous_prior_confidence_qualified": false,
+      "control_qualified": false
+    },
+    "maximum_audit_error_note": "Aggregate debug discrepancy includes different native units and log probabilities; not a distance/velocity error. Use separate mean/covariance/log-evidence fields.",
+    "native_unit_notes": "Mean discrepancy uses each coordinate's native units; covariance discrepancy uses the corresponding coordinate-product units."
+  },
+  "experiments": {
+    "persistent_gain_bias": "One realized node and conditional bias per entire run, never redrawn at capture-window transitions.",
+    "process_density": 0.05,
+    "initial_velocity_mean_mps": [
+      0.12,
+      -0.04
+    ],
+    "initial_velocity_std_mps": 0.04,
+    "inlier_camera_std_radps": 0.003,
+    "steps_per_run": 12,
+    "raw_exposures_overlap": true,
+    "windows_per_run": 3,
+    "seeds_per_scenario": 512,
+    "persistent_fault_prior": {
+      "synthetic_only": true,
+      "bias_offsets_radps": [
+        0,
+        0.2,
+        -0.2
+      ],
+      "probabilities": [
+        0.8,
+        0.1,
+        0.1
+      ],
+      "initial_components": 27,
+      "final_components": 27,
+      "production_default": false
+    },
+    "iid_exhaustion": {
+      "gain_nodes": 9,
+      "fault_probability": 0.15,
+      "components_after_three_factors": 72,
+      "required_after_four": 144,
+      "cap": 128,
+      "expected_status": "mixture_component_bound",
+      "state_unchanged": true,
+      "posterior_withheld": true
+    },
+    "unmodelled_bias_control": {
+      "added_raw_bias_radps": [
+        0.2,
+        0.2
+      ],
+      "expected_model_qualification": "fail",
+      "does_not_fail_ctest_when_exposed": true
+    }
+  },
+  "calibration": {
+    "target": "Nominal 95% simultaneous [PX,PY,VX,VY] mixture-CDF rectangle, per-tail risk .00625.",
+    "pit_checks": 16,
+    "dkw_family_false_alarm": 0.000001,
+    "threshold": "sqrt(log(32/1e-6)/(2*n))",
+    "operational_risk_budget": false,
+    "descriptive_intervals": [
+      {
+        "name": "matched_stochastic_inlier",
+        "coverage_wilson_95": [
+          0.9381136079604673,
+          0.9730190510439181
+        ],
+        "eligible_coverage_wilson_95": [
+          0.9310728924833043,
+          0.969883562589894
+        ]
+      },
+      {
+        "name": "matched_epoch_persistent_fault",
+        "coverage_wilson_95": [
+          0.9474733440447259,
+          0.9791679559639893
+        ],
+        "eligible_coverage_wilson_95": [
+          0.9503346456405554,
+          0.982732460995
+        ]
+      },
+      {
+        "name": "unmodelled_persistent_bias",
+        "coverage_wilson_95": [
+          0,
+          0.007446975722882332
+        ],
+        "eligible_coverage_wilson_95": [
+          0,
+          0.009063433368180818
+        ]
+      }
+    ],
+    "interpretation": "Finite model and finite-sample calibration screens, not physical qualification or a promise that empirical coverage is >=95%."
+  },
+  "verification": {
+    "focused_ctests": {
+      "passed": 32,
+      "failed": 0,
+      "elapsed_s": 153.11
+    },
+    "final_changed_targets": {
+      "passed": 2,
+      "failed": 0,
+      "elapsed_s": 49.97
+    },
+    "trajectory_checks": 2562159,
+    "static_checks": 45530,
+    "static_metrics": {
+      "status": "passed",
+      "checks": 45530,
+      "scope": "offline_conditional_likelihood_oracle",
+      "dense_batch_max_error": 3.71924713249e-15,
+      "censored_reject_variance": 6.03087663619,
+      "naive_drop_variance": 1,
+      "gaussian_prior_refinement_delta": 4.08284517306e-14,
+      "unobservable_velocity_variance": 0.00000656217532148,
+      "ensembles": [
+        {
+          "name": "matched_finite_inlier",
+          "runs": 2048,
+          "covered": 1949,
+          "eligible": 2012,
+          "eligible_covered": 1916,
+          "wrong_inlier_only_covered": 1949,
+          "ks_all_max": 0.0191214468771,
+          "ks_eligible_max": 0.0209833224984,
+          "max_mass_error": 4.4408920985e-16
+        },
+        {
+          "name": "matched_finite_iid_fault",
+          "runs": 2048,
+          "covered": 1939,
+          "eligible": 1220,
+          "eligible_covered": 1156,
+          "wrong_inlier_only_covered": 1354,
+          "ks_all_max": 0.018367422257,
+          "ks_eligible_max": 0.0160787929282,
+          "max_mass_error": 1.22124532709e-15
+        },
+        {
+          "name": "unmodelled_persistent_bias",
+          "runs": 2048,
+          "covered": 19,
+          "eligible": 1172,
+          "eligible_covered": 0,
+          "wrong_inlier_only_covered": 2,
+          "ks_all_max": 0.971628458864,
+          "ks_eligible_max": 0.999880943567,
+          "max_mass_error": 1.55431223448e-15
+        }
+      ],
+      "censored_general_likelihood_implemented": false,
+      "continuous_prior_confidence_qualified": false,
+      "physical_confidence_qualified": false,
+      "control_qualified": false
+    },
+    "sanitizers": {
+      "address": true,
+      "undefined_behavior": true,
+      "leak_detection": true,
+      "scope": "Both conditional targets --algebra-only; ensembles not sanitized.",
+      "trajectory": {
+        "status": "passed",
+        "checks": 2516073,
+        "scope": "conditional_stochastic_cloned_trajectory",
+        "maximum_audit_error": 5.51718670749e-11,
+        "maximum_mean_error": 3.87190279838e-15,
+        "maximum_covariance_error": 3.6903531446e-17,
+        "maximum_log_evidence_error": 8.89599505172e-12,
+        "delivery_permutations": 48,
+        "retirement_steps": 24,
+        "finite_prior_nodes": 9,
+        "ensembles_run": false,
+        "ensembles": [
+          {
+            "name": "matched_stochastic_inlier",
+            "runs": 0,
+            "covered": 0,
+            "eligible": 0,
+            "eligible_covered": 0,
+            "wrong_prior_covered": 0,
+            "ks_all": null,
+            "ks_eligible": null
+          },
+          {
+            "name": "matched_epoch_persistent_fault",
+            "runs": 0,
+            "covered": 0,
+            "eligible": 0,
+            "eligible_covered": 0,
+            "wrong_prior_covered": 0,
+            "ks_all": null,
+            "ks_eligible": null
+          },
+          {
+            "name": "unmodelled_persistent_bias",
+            "runs": 0,
+            "covered": 0,
+            "eligible": 0,
+            "eligible_covered": 0,
+            "wrong_prior_covered": 0,
+            "ks_all": null,
+            "ks_eligible": null
+          }
+        ],
+        "continuous_prior_confidence_qualified": false,
+        "control_qualified": false
+      },
+      "static": {
+        "status": "passed",
+        "scope": "conditional_likelihood_algebra_only",
+        "checks": 743,
+        "maximum_components": 17424,
+        "ensembles_run": false
+      },
+      "diagnostics": []
+    },
+    "git_diff_check": "passed",
+    "production_estimator_and_runtime_unchanged": true,
+    "existing_exposure_replay_reference_unchanged": true,
+    "not_run": [
+      "Full repository/live physics verification",
+      "Certified continuous-gain integration or continuous-prior coverage campaign",
+      "Long iid fault-history controlled approximation",
+      "Physical prior/timing/geometry/noise qualification",
+      "Pi/hardware/deployment",
+      "Runtime p99/memory qualification"
+    ]
+  },
+  "qualification": {
+    "declared_finite_stochastic_model_algebra_and_calibration_audited": true,
+    "existing_guard_confidence_qualified": false,
+    "continuous_prior_confidence_qualified": false,
+    "physical_confidence_qualified": false,
+    "control_qualified": false,
+    "general_censored_likelihood_implemented": false,
+    "blind_reacquisition_implemented": false
+  },
+  "decision": "Keep stochastic conditional reference, persistent-history replay, explicit exhaustion and negative controls. Do not promote production confidence or physical aiding.",
+  "remaining": [
+    "Certified continuous-gain posterior/CDF numerical-error controls.",
+    "Bounded error-controlled long fault-history representation; no silent hypothesis deletion.",
+    "Correctly conditioned joint nuisance/motion priors for independent blind reacquisition.",
+    "Physical gyro/geometry/timing/shared-image noise and persistent-fault qualification.",
+    "Only then isolated bounded-cost runtime/shadow integration."
+  ],
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "4c4e8e9dfebb36f2b0730385f209140c2e91c8697e8e26c78540d20accc3fcec",
+    "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "90fb131e27c9a545b92b5767789f79b211e3e794067c30ff5b062f9276ea13ec",
+    "hexapod-server/tests/test_relative_navigation_conditional_likelihood.cpp": "65782aeac17060d984178c72ef892eccf77ebfad05f829b9ea777c0ed0786708",
+    "hexapod-server/tests/test_relative_navigation_conditional_trajectory.cpp": "2be8a9ff4f1eaba51e85bc7617cd30d2b11c26bfa14c7cef5061d287cdece168",
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+    "hexapod-server/CMakeLists.txt": "24509fd538efd5282eb2e1ca0b088b959f155cc2700442090c7d867e26de3d1b",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  }
+}

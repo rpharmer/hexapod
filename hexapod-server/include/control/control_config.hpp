@@ -3,10 +3,24 @@
 #include <chrono>
 #include <cstdint>
 #include <string>
+#include <memory>
 
 #include "local_map.hpp"
 #include "local_planner.hpp"
 #include "types.hpp"
+#include "sonar_observation.hpp"
+#include "optical_flow_observation.hpp"
+#include "sensors/sonar_height_aid.hpp"
+#include "sensors/flow_velocity_aid.hpp"
+#include "sensors/body_imu_shadow.hpp"
+#include "observation/probabilistic_observer.hpp"
+
+class ISonarObservationSource;
+class IOpticalFlowObservationSource;
+class IBodyImuObservationSource;
+class ISimulationRuntimeClock;
+namespace server_shadow {class IObservationSessionHealthSource;}
+namespace telemetry {class IPracticalLocalObservationSource;class INativeSetObservationSource;}
 
 struct ParsedToml;
 
@@ -261,6 +275,19 @@ struct FreshnessConfig {
 };
 
 struct TelemetryConfig {
+    // Explicit observation-only injection; no model or live source auto-start.
+    std::shared_ptr<server_shadow::IObservationSessionHealthSource> relative_navigation_shadow{};
+    // API opt-in to cached observation-only telemetry; never selects an estimator.
+    std::shared_ptr<telemetry::IPracticalLocalObservationSource> practical_local_observer{};
+    // API-only, default-null interval observation cache. No producer auto-start
+    // or active-estimator/control selection follows from this injection.
+    std::shared_ptr<telemetry::INativeSetObservationSource> native_set_observer{};
+    hexapod_bridge::body_imu::Settings body_imu{};
+    std::shared_ptr<IBodyImuObservationSource> body_imu_observer{};
+    hexapod_bridge::flow::Settings optical_flow{};
+    std::shared_ptr<IOpticalFlowObservationSource> optical_flow_observer{};
+    hexapod_bridge::sonar::Settings sonar_observation{};
+    std::shared_ptr<ISonarObservationSource> sonar_observer{};
     bool enabled{false};
     std::string host{"127.0.0.1"};
     int port{9870};
@@ -378,6 +405,20 @@ struct LocomotionRedesignConfig {
 };
 
 struct ControlConfig {
+    // Default-off observe-only replay/simulation integration; never a control selector.
+    probabilistic_observer::Settings probabilistic_observation{};
+    std::shared_ptr<probabilistic_observer::IInputSource> probabilistic_input{};
+    // API-only, default-off, declared synthetic simulation consumer. No CLI/TOML.
+    probabilistic_control::Settings probabilistic_control{};
+    native_completed_state::Settings native_completed_control{}; // Default off; simulation scenario coordinator only.
+    // Optional virtual acquisition time for deterministic simulator tests only.
+    std::shared_ptr<const ISimulationRuntimeClock> simulation_clock{};
+    // API-only simulation experiment. Never populated by TOML/CLI parsing.
+    native_control::Settings native_set_control{};
+    std::shared_ptr<telemetry::INativeSetObservationSource> native_set_control_source{};
+    server_imu::ShadowSettings body_imu_shadow{};
+    server_flow::VelocityAidSettings flow_velocity_aid{};
+    server_sonar::HeightAidSettings sonar_height_aid{};
     LoopTimingConfig loop_timing{};
     SafetyConfig safety{};
     GaitConfig gait{};

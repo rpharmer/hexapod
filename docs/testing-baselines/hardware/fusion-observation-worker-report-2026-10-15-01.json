@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "scope": "declared_observation_replay_background_worker_only",
+  "base_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "worktree_dirty": true,
+  "production_live_sensor_hookup": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "event_error_certificate_available": false,
+  "source_sha256": {
+    "hexapod-server/include/utils/observation_worker.hpp": "1eaf3634072f44aaf44b280221dbbd579c61ee3b3b7e3ed1a3abdb2b8a283ec9",
+    "hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": "1e250a088fe6e59fc3e7bcbc2c2aa3dd7bca16386746adbb2e5a044763c27109",
+    "hexapod-server/tests/test_observation_worker.cpp": "0a3b7e734a6ed27ce2fbefc72c3508b87e47b0875454d1cb81832ee6fd5e5323",
+    "hexapod-server/tests/test_relative_navigation_conditional_trajectory.cpp": "75f8558b674a24b0af0b38c4c02ceccb64d2b6a82df78101087b1842ac934036",
+    "hexapod-server/CMakeLists.txt": "e5ce45294468600ed3e455bd9e52c4cab3fd6357fe16cc8f017b2d95e8101c87"
+  },
+  "production_source_unchanged_from_batch_start_sha256": {
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  },
+  "settings": {
+    "default_queued_events": 16,
+    "maximum_staged_original_events": 1,
+    "maximum_in_flight_events": 1,
+    "maximum_result_age_us": 50000,
+    "live_components_max": 144,
+    "pre_merge_branches_max": 288,
+    "trajectory_knots": 4,
+    "delayed_delivery_test_knots": 8,
+    "recent_raw_regime_slots": 4,
+    "persistent_finite_gain_nodes": 9,
+    "second_unretainable_input_policy": "sticky_InputLost_no_automatic_restart",
+    "retry_policy": "exact_original_event_and_host_admission_times",
+    "stop_signal_invokes_processor_callbacks": false,
+    "join_is_blocking_lifecycle_operation": true
+  },
+  "functional": {
+    "generic_worker_contract_checks": 22087,
+    "consecutive_generic_contract_repetitions_passed": 100,
+    "events_per_concurrent_reader_stress": 2000,
+    "concurrent_snapshot_readers": 3,
+    "smoother_integration_checks": 9170,
+    "synchronous_comparison_absolute_tolerance": 1e-12,
+    "nominal_changing_motion": {
+      "steps": 128,
+      "ready_windows": 32,
+      "stale_windows": 0,
+      "processed_events": 288
+    },
+    "declared_missingness_and_recovery": {
+      "steps": 128,
+      "ready_windows": 30,
+      "stale_windows": 2,
+      "processed_events": 288,
+      "nuisance_prior_restarted": false
+    },
+    "delayed_delivery_orders": 3,
+    "source_fences": ["calibration_revision", "stream", "epoch"],
+    "forced_real_model_pressure": {
+      "checks": 1072,
+      "steps": 32,
+      "queued_event_capacity": 2,
+      "peak_queued_events": 2,
+      "overloads": 1,
+      "exact_retries": 1,
+      "lost_events": 0,
+      "processed_events": 72,
+      "logical_delay_us": 60001,
+      "matches_synchronous_history": true
+    },
+    "negative_controls": [
+      "second_overflow_sticky_data_loss",
+      "old_in_flight_result_cannot_clear_pressure_barrier",
+      "retry_cannot_renew_original_evidence_age",
+      "missing_or_duplicate_event_cannot_create_new_raw_sequence",
+      "expired_result_cannot_revive_after_clock_rollback",
+      "future_or_zero_source_timestamp",
+      "zero_or_reversed_host_timestamp",
+      "processor_rejection_or_exception",
+      "stop_signal_cannot_run_processor_cancellation_callbacks"
+    ]
+  },
+  "sanitizers": {
+    "generic_worker": {
+      "address": "passed",
+      "undefined_behaviour": "passed",
+      "leaks": "passed",
+      "thread": "passed"
+    },
+    "real_smoother_integration_and_forced_pressure": {
+      "address": "passed",
+      "undefined_behaviour": "passed",
+      "leaks": "passed",
+      "thread": "passed"
+    },
+    "paced_50hz_trial_sanitized": false
+  },
+  "verification": {
+    "final_focused_ctest_status": "passed",
+    "final_focused_ctests_passed": 29,
+    "final_focused_ctest_elapsed_s": 326.73,
+    "parallel_ctest_jobs": 2,
+    "earlier_focused_ctests_passed": 29,
+    "earlier_focused_ctest_elapsed_s": 321.16,
+    "full_repository_or_hardware_suite_run": false
+  },
+  "asynchronous_50hz_in_final_ctest_run": {
+    "steps": 1024,
+    "elapsed_s": 20.49058934,
+    "processed_events": 2304,
+    "ready_polls": 506,
+    "unavailable_polls": 518,
+    "peak_queued_events": 3,
+    "overloads": 0,
+    "lost_events": 0,
+    "admission_p99_us": 63.301,
+    "admission_max_us": 123.201,
+    "max_published_age_us": 40249,
+    "max_processing_us": 19431,
+    "qualified": false
+  },
+  "asynchronous_50hz_final_source_standalone": {
+    "steps": 1024,
+    "elapsed_s": 20.491096964,
+    "processed_events": 2304,
+    "ready_polls": 510,
+    "unavailable_polls": 514,
+    "peak_queued_events": 3,
+    "overloads": 0,
+    "lost_events": 0,
+    "admission_p99_us": 59.8,
+    "admission_max_us": 102.602,
+    "max_published_age_us": 40252,
+    "max_processing_us": 14687,
+    "qualified": false
+  },
+  "limitations": [
+    "No live RobotRuntime, navigation, estimator, protocol, service or actuator integration.",
+    "Real acquisition/exposure, gyro/geometry and uncertainty contracts remain unqualified.",
+    "Approximate finite-prior model remains uncertified, including correlated faults and continuous gains.",
+    "Paced WSL scheduling screen is not a Pi or loaded-resource deadline qualification.",
+    "Complete four-record capture windows and the freshness limit can yield unavailable polls without data loss.",
+    "No automatic full-history recovery or nuisance-prior reset after actual lost input.",
+    "No hard-real-time, allocation-free model or hard-kill guarantee for a hung processor.",
+    "Extended soaks and production CPU resource limits remain separate work."
+  ]
+}

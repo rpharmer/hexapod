@@ -1,0 +1,225 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "scope": "software_only_test_local_persistent_calibration_consider_block",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty_worktree_preserved": true,
+    "committed": false,
+    "pushed": false
+  },
+  "authority": {
+    "hardware_opened": false,
+    "pi_contacted": false,
+    "firmware_flashed": false,
+    "production_keys_issued": false,
+    "disposable_test_credentials_used": true,
+    "services_activated": false,
+    "firewall_changed": false,
+    "clock_changed": false,
+    "production_estimator_changed": false,
+    "continuous_shadow_integrated": false,
+    "physical_aiding_enabled": false,
+    "wire_or_public_config_changed": false,
+    "physical_gates_changed": false
+  },
+  "model": {
+    "formulation": "Schmidt_consider_block_Joseph_update",
+    "estimated_motion_states": 6,
+    "considered_parameters": 9,
+    "parameter_order": [
+      "height_m",
+      "mount_x_m",
+      "mount_y_m",
+      "mount_z_m",
+      "mount_roll_body_rad",
+      "mount_pitch_body_rad",
+      "mount_yaw_body_rad",
+      "body_roll_reference_rad",
+      "body_pitch_reference_rad"
+    ],
+    "parameter_error_convention": "nominal_minus_true",
+    "state_error_convention": "true_minus_estimated",
+    "parameter_mean": "fixed_zero",
+    "parameter_gain": "identically_zero",
+    "parameter_prior_covariance": "immutable",
+    "full_state_parameter_covariance_dimension": 15,
+    "full_state_parameter_white_noise_dimension": 17,
+    "persistent_uncertainty_duplicated_in_white_R": false,
+    "sensitivity_linearization": "affine_in_predicted_level_body_velocity_during_replay_after_first_bootstrap",
+    "parameter_revision_changes": "invalidate_relative_epoch",
+    "psd_validation": "symmetric_diagonal_pivoting_no_jitter_no_diagonal_repair",
+    "raw_mtf_range_as_flow_height": false,
+    "physical_parameters_calibrated": false,
+    "full_3d_inertial_estimator": false
+  },
+  "fixture_parameter_std": [
+    0.002,
+    0.001,
+    0.001,
+    0.001,
+    0.003,
+    0.003,
+    0.003,
+    0.002,
+    0.002
+  ],
+  "verification": {
+    "unique_ctests": 15,
+    "server_ctests": [
+      "state_fusion",
+      "body_imu_shadow",
+      "body_imu_tls_telemetry",
+      "body_imu_uart_capture",
+      "flow_velocity_aid",
+      "fusion_evidence_integrity",
+      "flow_velocity_runtime",
+      "flow_velocity_physical_guard",
+      "optical_flow_tls_telemetry",
+      "optical_flow_uart_capture",
+      "optical_flow_stream_faults",
+      "relative_navigation_filter",
+      "relative_navigation_sensor_comparison"
+    ],
+    "physics_ctests": [
+      "test_optical_flow_geometry",
+      "test_optical_flow_sim_ipc"
+    ],
+    "status": "passed",
+    "repeated_prior_preservation_updates": 1000,
+    "dense_covariance_oracle_tolerance": 1e-12,
+    "noisy_delayed_state_and_parameter_cross_tolerance": 1e-12,
+    "matched_prior_one_step_seeds_per_mode": 4096,
+    "long_sequence_seeds_per_case": 128,
+    "matched_initial_sequence_seeds": 512,
+    "position_coverage_screen": "abs(coverage-0.95)<=3*sqrt(0.95*0.05/seed_count)",
+    "white_only_baseline_results_unchanged": true,
+    "full_repository_verification": false,
+    "live_locomotion_remesure": false,
+    "physical_qualification": false,
+    "full_matched_stochastic_process_calibration": false,
+    "long_sequence_cases": 7,
+    "noisy_geometry_negative_control": "expected_undercoverage_0.875_same_prior_and_white_R"
+  },
+  "core_metrics": {
+    "status": "passed",
+    "scope": "test_local_planar_exact_acquisition",
+    "control_qualified": false,
+    "navigation_promoted": false,
+    "checks": 27722,
+    "noise_seeds": 32,
+    "relative_x_m": 0.299997,
+    "relative_y_m": 0.149999,
+    "relative_yaw_rad": 0.6,
+    "position_x_variance": 0.00000737443
+  },
+  "comparison_metrics": {
+    "status": "passed",
+    "scope": "test_local_declared_virtual_interval_model",
+    "hardware_opened": false,
+    "control_qualified": false,
+    "shadow_integrated": false,
+    "seeds_per_case": 128,
+    "checks": 1004949,
+    "considered_parameters": 9,
+    "calibration_gain_zero": true,
+    "calibration_prior_immutable": true,
+    "matched_prior_one_step": {
+      "seeds": 4096,
+      "mean_nis_2d": 1.96641211079,
+      "mean_nees_velocity_yaw_3d": 3.05002401497
+    },
+    "matched_prior_considered_one_step": {
+      "seeds": 4096,
+      "mean_nis_2d": 1.96711032805,
+      "mean_nees_velocity_yaw_3d": 3.03815653807
+    },
+    "shared_white": {
+      "mean_nis_2d": 1.97578064761,
+      "mean_nees_4d": 1.84114367202,
+      "mean_position_error_m": 0.000588552378079,
+      "rejection_fraction": 0.00953125,
+      "position_95_ellipse_coverage": 0.9375,
+      "mean_position_variance_trace_m2": 5.03909990326e-7
+    },
+    "incorrect_independence": {
+      "mean_nis_2d": 1.9735444725,
+      "mean_nees_4d": 1.71032379962,
+      "mean_position_error_m": 0.000588991068581,
+      "rejection_fraction": 0.00953125,
+      "position_95_ellipse_coverage": 0.953125,
+      "mean_position_variance_trace_m2": 5.50087359209e-7
+    },
+    "incorrect_white_height": {
+      "mean_nis_2d": 1.73382406689,
+      "mean_nees_4d": 27.2104788376,
+      "mean_position_error_m": 0.00214514157727,
+      "rejection_fraction": 0.0053125,
+      "position_95_ellipse_coverage": 0.359375,
+      "mean_position_variance_trace_m2": 5.0144825262e-7
+    },
+    "considered_height": {
+      "mean_nis_2d": 1.97941331524,
+      "mean_nees_4d": 1.86410786191,
+      "mean_position_error_m": 0.00215786947903,
+      "rejection_fraction": 0.009921875,
+      "position_95_ellipse_coverage": 0.953125,
+      "mean_position_variance_trace_m2": 0.00000694257824427
+    },
+    "ignored_mount_attitude": {
+      "mean_nis_2d": 1.72572478907,
+      "mean_nees_4d": 33.000262769,
+      "mean_position_error_m": 0.00243392060612,
+      "rejection_fraction": 0.00515625,
+      "position_95_ellipse_coverage": 0.25,
+      "mean_position_variance_trace_m2": 5.01172623862e-7
+    },
+    "considered_mount_attitude": {
+      "mean_nis_2d": 1.96809874351,
+      "mean_nees_4d": 1.97281017694,
+      "mean_position_error_m": 0.00234528177391,
+      "rejection_fraction": 0.009140625,
+      "position_95_ellipse_coverage": 0.9609375,
+      "mean_position_variance_trace_m2": 0.00000959895357562
+    },
+    "matched_initial_considered_mount": {
+      "mean_nis_2d": 2.02635754594,
+      "mean_nees_4d": 2.04075440667,
+      "mean_position_error_m": 0.00155926802556,
+      "rejection_fraction": 0.0124609375,
+      "position_95_ellipse_coverage": 0.947265625,
+      "mean_position_variance_trace_m2": 0.0000160110235384
+    },
+    "incorrect_noisy_calibration_geometry": {
+      "mean_nis_2d": 2.10328602949,
+      "mean_nees_4d": 3.22105067719,
+      "mean_position_error_m": 0.00368830180327,
+      "rejection_fraction": 0.012578125,
+      "position_95_ellipse_coverage": 0.875,
+      "mean_position_variance_trace_m2": 0.00000947893490747
+    }
+  },
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+    "hexapod-server/tests/support/relative_navigation_filter.cpp": "84986b2d3444729f9fe675fd0f6df00b5f4633646d31c4a9859c940243ae3bcb",
+    "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+    "hexapod-server/tests/support/relative_navigation_sensor_model.cpp": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b",
+    "hexapod-server/tests/test_relative_navigation_filter.cpp": "9444bebc5c32a3b6832f439c740db804f79c50de16d15c7af7f9f2fc93ebdc04",
+    "hexapod-server/tests/test_relative_navigation_sensor_comparison.cpp": "5407063af987594ebe6410ca39c89d97f86ae152d9c599e2118689a142e2f711"
+  },
+  "interpretation": {
+    "fixed_errors_not_averaged_away": true,
+    "noise_linearized_observations_caused_false_calibration_variation": true,
+    "false_confidence_addressed_in_declared_synthetic_model": true,
+    "physical_offsets_corrected": false,
+    "long_sequence_nees": "conservative_not_nominal_4_calibration",
+    "continuous_shadow_decision": "remain_disconnected_until_changing_motion_and_qualified_input_contracts_pass"
+  },
+  "remaining": [
+    "changing_velocity_tilt_yaw_rate_exposure_model",
+    "overlapping_or_shared_interval_noise_and_gyro_filter_delay",
+    "matched_stochastic_motion_process_prior_replay",
+    "continuous_shadow_input_contracts_and_live_state_isolation",
+    "deferred_physical_timing_mount_bias_scale_and_pi_qualification"
+  ]
+}

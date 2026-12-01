@@ -147,7 +147,7 @@ LocomotionFeasibility computeLocomotionFeasibility(const RobotState& est,
                   config.enable_contact_mode_planning ||
                   config.enable_height_policy;
     out.control_margin_source = config.control_margin_source;
-    out.support = assessSupportState(est, intent, gait, geometry);
+    out.support = assessSupportState(est, intent, gait, geometry, safety);
     out.contact = computeLegContactDecisions(est, gait, safety);
     out.nominal_margin_m = out.support.nominal_static_margin_m;
     out.actual_margin_m = out.support.actual_static_margin_m;
@@ -169,7 +169,9 @@ LocomotionFeasibility computeLocomotionFeasibility(const RobotState& est,
         margin_need *= 0.85;
     }
 
+    out.liftoff_required_margin_m = std::max(0.0, margin_need + config.support_inset_m);
     bool any_safe_to_lift = false;
+    const bool membership_screen = out.support.layered_membership_active;
     for (int leg = 0; leg < kNumLegs; ++leg) {
         const std::size_t idx = static_cast<std::size_t>(leg);
         out.lift_clearance_m[idx] =
@@ -178,6 +180,15 @@ LocomotionFeasibility computeLocomotionFeasibility(const RobotState& est,
             safety.leg_enabled[idx] &&
             out.lift_clearance_m[idx] >= 0.0 &&
             out.body_tilt_rad < config.emergency_tilt_rad;
+        if (membership_screen) {
+            // Locked Batch F relation: contralateral same-row pending receivers gate the
+            // partner's lift only; they do not enlarge the support hull.
+            const int partner = contralateralSameRowPartner(leg);
+            if (partner >= 0 &&
+                out.support.pending_receiver[static_cast<std::size_t>(partner)]) {
+                out.safe_to_lift[idx] = false;
+            }
+        }
         any_safe_to_lift = any_safe_to_lift || out.safe_to_lift[idx];
     }
 

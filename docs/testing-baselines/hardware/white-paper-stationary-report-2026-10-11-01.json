@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "analysis": "mtf02p_offline_capture",
+  "stream_id": "a20958fb64bc4ff8bd1ce77b7af78beb",
+  "protocol": "msp-v2",
+  "record_counts": {
+    "startup": 1,
+    "connection": 2,
+    "status": 121,
+    "raw_chunk": 2868,
+    "sample": 2868
+  },
+  "status_counts": {
+    "waiting": 1,
+    "fresh": 119,
+    "disconnected": 1
+  },
+  "invalid_sample_counts": {},
+  "latest_decoder_counts": {
+    "flow_frames": 1434,
+    "range_frames": 1434
+  },
+  "raw_chunk_bytes": 45888,
+  "range_mm": {
+    "min": 86,
+    "median": 88,
+    "max": 89
+  },
+  "flow_quality": {
+    "min": 24,
+    "median": 27,
+    "max": 31
+  },
+  "sensor_frame_velocity_candidates": 0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "samples": 2868,
+      "sensor_rate_hz": null,
+      "msp_by_kind": {
+        "range": {
+          "samples": 1434,
+          "host_receipt_rate_hz": 47.7966151877093,
+          "host_receipt_gap_ms": {
+            "min": 19.84664,
+            "median": 20.941882,
+            "max": 21.940532
+          }
+        },
+        "flow": {
+          "samples": 1434,
+          "host_receipt_rate_hz": 47.7966151877093,
+          "host_receipt_gap_ms": {
+            "min": 19.84664,
+            "median": 20.941882,
+            "max": 21.940532
+          }
+        }
+      },
+      "missing_sample_sequence_count": 0
+    }
+  ],
+  "qualified_for_control": false,
+  "decision": "diagnostic_only_no_threshold_or_physical_qualification",
+  "experiment": {
+    "date": "2026-10-11",
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "tree_state": "dirty campaign worktree",
+    "surface": "operator-placed white paper on carpet",
+    "reference_distance_mm": 130,
+    "reference_provenance": "operator states same support and optical-window distance; not independently surveyed",
+    "imu_captured": false,
+    "imu_omission_reason": "No USB devices enumerated on Pi (root hubs only); Servo2040 also unavailable",
+    "servo_commands": false,
+    "relay_commands": false,
+    "device_settings_changed": false,
+    "previous_carpet_range_median_mm": 108,
+    "previous_carpet_flow_quality_median": 12,
+    "white_paper_range_error_mm": -42,
+    "range_median_change_mm": -20,
+    "flow_quality_note": "Raw device indicator, not a percentage or control-validity threshold; plain paper is not a flow-texture qualification",
+    "decision": "diagnostic_only; remounting confounds surface comparison; repeatability and multi-distance/surface investigation required, no fixed correction or control enable",
+    "operator_followup": {
+      "date": "2026-10-11",
+      "ranger_removed_and_replaced": true,
+      "orientation_may_have_changed": true,
+      "reported_height_change_mm": 0,
+      "reported_translation": "few millimetres at most; not independently measured",
+      "change_timing": "not precisely recorded",
+      "surface_only_comparison_valid": false,
+      "current_surface": "wood with slight sheen",
+      "current_window_to_wood_distance_mm": null,
+      "current_downward_orientation_confirmed": false,
+      "wood_capture_performed": false
+    }
+  },
+  "raw_audit": {
+    "capture_sha256": "9cd52ef413d493e5f90dfa4d797ffc3f2338b8dd69c1bd0d1807e6a48c60ba9b",
+    "manifest_sha256": "61a39a601d1592f3433e719685bf7409c6b4b6f8bf7dce8dca992fe2a7984baf",
+    "all_sample_crcs_valid": true,
+    "decoded_wire_mismatches": 0,
+    "record_sequence_gaps": 0,
+    "first_range": {
+      "wire_hex": "24583c00011f0500ff57000000f7",
+      "distance_payload_hex": "57000000",
+      "direct_signed_little_endian_distance_mm": 87
+    },
+    "range_quality": {
+      "min": 255,
+      "median": 255,
+      "max": 255
+    },
+    "nonzero_flow_frames": 28,
+    "flow_frames": 1434,
+    "raw_motion_x_range": [
+      -1,
+      1
+    ],
+    "raw_motion_y_range": [
+      -1,
+      1
+    ],
+    "reader_stderr_bytes": 0,
+    "uart_cleanup": {
+      "overlay_remove_exit": 0,
+      "stderr": ""
+    }
+  }
+}

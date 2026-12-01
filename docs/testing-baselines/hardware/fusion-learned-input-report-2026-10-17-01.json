@@ -1,0 +1,371 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "case": "full_uncertain_input_learned_fault_bank",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "source_final_sha256": {
+    "hexapod-server/CMakeLists.txt": "9733c6fab3fb20ceb3780331beea315626467c967a34e0fac47f01078ba9d81a",
+    "hexapod-server/src/kinematics/types.cpp": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+    "hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225",
+    "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a",
+    "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "27c3cc28b2c86ced4593702c4dbec0ca439d956a2dfa9f0f4d439ec5b32b0522",
+    "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+    "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+    "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417",
+    "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+    "hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+    "hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86",
+    "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+    "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+    "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+    "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+    "hexapod-server/tests/support/relative_navigation_history_search.hpp": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394",
+    "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+    "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+    "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+    "hexapod-server/tests/support/relative_navigation_latent_slice.hpp": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d",
+    "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980",
+    "hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e",
+    "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+    "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+    "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+    "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+    "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "d8ce4b0935e0d7ad2560ff7c9c87c11a77ccc04773bf7948bc22abb05e1d1638",
+    "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+    "hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374",
+    "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+    "hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0",
+    "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+    "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp": "1f1940ad18fe1794a826efc6f92a0bb791c2dc720945701c0ac637aa8d0f9272"
+  },
+  "binary_phases": {
+    "A": {
+      "sha256": "0ea2df3ef8ebdddb86ae80d438cd979a7f96c3230c270169c1dfce2a43e974f0",
+      "scope": "initial shared-bank and influence-error implementation; broad 29-test regression started in this phase",
+      "not_relabelled_as_final_binary": true
+    },
+    "B": {
+      "sha256": "df8ec2bb8fa793110bd6283c1a56e49b1cb0487d7a51a351e2611611357f2200",
+      "scope": "fixed-label input proposal extension; short128 and rows 1,2,4,5",
+      "test_source_sha256_not_captured_before_audit_only_extension": true
+    },
+    "C": {
+      "sha256": "bf216d50b1d44d49495ba0c75d82cc1f7fd2be1ecaca3c4c8c9dadf6e3327d2c",
+      "scope": "adds input-audit CLI, no changes to core numerical headers after B; rows 3,6,7 and final four contract checks",
+      "sanitized_sha256": "635a9455de738fd1b0b96d3899481d1e0a52a261380aac4a0180a36e2566b0d4"
+    }
+  },
+  "compiler": "g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+  "artifacts": {
+    "fusion-learned-input-experiments-2026-10-17-01.jsonl": {
+      "sha256": "07f3229d9dc5a806caf17c72592171b316ce056c67b91ac5ddc526dcfbe42efe",
+      "bytes": 449753
+    },
+    "fusion-learned-input-short-coverage-2026-10-17-01.json": {
+      "sha256": "06d80b945a96724d2969cc08115712c13b4856877dd52b1fcf6e8d1f4d8dc6a6",
+      "bytes": 4642110
+    },
+    "fusion-learned-input-verification-2026-10-17-01.txt": {
+      "sha256": "409918e82e64b061c2b57869306e9e8b4897a60b865855a74375bcfc89b675c4",
+      "bytes": 5231
+    }
+  },
+  "journal_rows": 7,
+  "short_cohort": {
+    "phase": "B",
+    "runs": 128,
+    "steps": 16,
+    "draws_per_prior_node": 512,
+    "elapsed_s": 351.431407883,
+    "stimulus_fnv1a64_decimal": "15088870629267252651",
+    "passed_original_screens": true,
+    "checkpoints": [
+      {
+        "frame": 4,
+        "attempted": 128,
+        "available": 128,
+        "joint_coverage": 0.953125,
+        "original_statistical_screen_passed": true
+      },
+      {
+        "frame": 12,
+        "attempted": 128,
+        "available": 128,
+        "joint_coverage": 0.96875,
+        "original_statistical_screen_passed": true
+      },
+      {
+        "frame": 16,
+        "attempted": 128,
+        "available": 128,
+        "joint_coverage": 0.96875,
+        "original_statistical_screen_passed": true
+      }
+    ],
+    "bounds_noise_gates_changed": false
+  },
+  "long_pilots": [
+    {
+      "journal_row": 1,
+      "method": "analytic_motion_predictive_fault_path_importance_no_resampling",
+      "input_proposal": "defensive_full_proposal_input_marginal",
+      "integration_replicate": 0,
+      "ess": 2.3517315934428704,
+      "peak_weight": 0.46338559748975056,
+      "log_evidence": 156.53800646372076,
+      "log_evidence_se_diagnostic": 0.652077441744817,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "decision": "not_numerically_qualified",
+      "binary_phase": "B"
+    },
+    {
+      "journal_row": 2,
+      "method": "analytic_motion_shared_bank_learned_fault_importance",
+      "input_proposal": "defensive_full_proposal_input_marginal",
+      "integration_replicate": 0,
+      "ess": 17.845758313886922,
+      "peak_weight": 0.1314901800043021,
+      "log_evidence": 154.93047371802487,
+      "log_evidence_se_diagnostic": 0.2352958186192456,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "decision": "not_numerically_qualified",
+      "binary_phase": "B"
+    },
+    {
+      "journal_row": 3,
+      "method": "analytic_motion_shared_bank_learned_fault_importance",
+      "input_proposal": "defensive_full_proposal_input_marginal",
+      "integration_replicate": 1,
+      "ess": 21.894834311863395,
+      "peak_weight": 0.10036873165730212,
+      "log_evidence": 155.2542887527211,
+      "log_evidence_se_diagnostic": 0.21236870343884942,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "decision": "not_numerically_qualified",
+      "binary_phase": "C"
+    },
+    {
+      "journal_row": 4,
+      "method": "analytic_motion_shared_bank_learned_fault_importance",
+      "input_proposal": "defensive_fault_conditioned_Gaussian_marginal_mixture",
+      "integration_replicate": 0,
+      "ess": 21.595737763063777,
+      "peak_weight": 0.1275274872440225,
+      "log_evidence": 154.89468684008997,
+      "log_evidence_se_diagnostic": 0.21344326641598957,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "decision": "not_numerically_qualified",
+      "binary_phase": "B"
+    },
+    {
+      "journal_row": 5,
+      "method": "analytic_motion_shared_bank_learned_fault_importance",
+      "input_proposal": "defensive_fault_conditioned_Gaussian_marginal_mixture",
+      "integration_replicate": 1,
+      "ess": 17.921752096432655,
+      "peak_weight": 0.11363088530476254,
+      "log_evidence": 155.07149696219784,
+      "log_evidence_se_diagnostic": 0.23501875455491303,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "decision": "not_numerically_qualified",
+      "binary_phase": "B"
+    }
+  ],
+  "missing_smoke": {
+    "journal_row": 7,
+    "runs": 8,
+    "full_missing_coverage_qualified": false
+  },
+  "input_bank_separation": {
+    "journal_row": 6,
+    "inputs": 10,
+    "fixed_node": 2,
+    "draws_per_fixed_point": 256,
+    "fresh_extra_pilots_per_point": 512,
+    "claim": "remaining input-space overlap plus some off-anchor bank inefficiency; not a proven unique model defect"
+  },
+  "verification": {
+    "broad_ctest": {
+      "passed": 29,
+      "failed": 0,
+      "elapsed_s": 363.08,
+      "phase_note": "development suite begun at A; final changed/shared targets rechecked at C"
+    },
+    "final_changed_shared_contracts": {
+      "passed": 4,
+      "failed": 0,
+      "elapsed_s": 4.97
+    },
+    "sanitizers": {
+      "address": true,
+      "undefined": true,
+      "leak_detection": true,
+      "assertions": 256346,
+      "stderr_bytes": 0,
+      "input_audit_smoke_steps": 16,
+      "input_audit_smoke_draws": 64,
+      "input_audit_smoke_stderr_bytes": 0
+    },
+    "contracts": [
+      {
+        "case": "collapsed_motion_contracts",
+        "checks": 37532,
+        "confidence_qualified": false,
+        "exact_branches_checked": 576,
+        "full_motion_variables_integrated_at_frame64": 260,
+        "maximum_affine_projection_error": 6.661338147750939e-16,
+        "maximum_input_null_error": 3.7127651277055414e-20
+      },
+      {
+        "block_width": 1,
+        "case": "branch_proposal_exact_oracle",
+        "checks": 70404,
+        "confidence_qualified": false,
+        "draws": 32768,
+        "ess": 20050.391319480732,
+        "exact_log_evidence": 7.400972591843448,
+        "hypothesis_pruning": false,
+        "log_evidence": 7.400337863948124,
+        "log_evidence_se_diagnostic": 0.004399698958867949,
+        "resampling": false
+      },
+      {
+        "case": "collapsed_distribution_contracts",
+        "checks": 70416,
+        "confidence_qualified": false
+      },
+      {
+        "case": "collapsed_edge_contracts",
+        "checks": 72951,
+        "confidence_qualified": false
+      },
+      {
+        "case": "collapsed_proposal_contracts",
+        "checks": 73154,
+        "confidence_qualified": false,
+        "dimension": 10,
+        "draws": 32768
+      },
+      {
+        "case": "retrospective_fault_contracts",
+        "checks": 80664,
+        "confidence_qualified": false,
+        "maximum_inverse_error": 6.642949301749468e-9,
+        "maximum_log_ratio_error": 1.3322676295501878e-13
+      },
+      {
+        "block_width": 1,
+        "case": "retrospective_annealing_exact_oracle",
+        "checks": 88960,
+        "confidence_qualified": false,
+        "draws": 8192,
+        "ess": 7950.015373772047,
+        "exact_log_evidence": 7.400972591843448,
+        "hypothesis_pruning": false,
+        "log_evidence": 7.399412483717998,
+        "log_evidence_se_diagnostic": 0.0019277088465309347,
+        "resampling": false
+      },
+      {
+        "case": "blocked_retrospective_contracts",
+        "checks": 129171,
+        "confidence_qualified": false,
+        "maximum_log_ratio_error": 1.2967404927621828e-12
+      },
+      {
+        "block_width": 4,
+        "case": "retrospective_annealing_exact_oracle",
+        "checks": 137467,
+        "confidence_qualified": false,
+        "draws": 8192,
+        "ess": 7973.0763805866745,
+        "exact_log_evidence": 7.400972591843448,
+        "hypothesis_pruning": false,
+        "log_evidence": 7.402272913579592,
+        "log_evidence_se_diagnostic": 0.001830901095605102,
+        "resampling": false
+      },
+      {
+        "case": "augmented_retrospective_contracts",
+        "checks": 212542,
+        "confidence_qualified": false
+      },
+      {
+        "block_width": 1,
+        "case": "augmented_annealing_exact_oracle",
+        "checks": 220838,
+        "confidence_qualified": false,
+        "draws": 8192,
+        "ess": 6.2996726751084875,
+        "exact_log_evidence": 7.400972591843448,
+        "hypothesis_pruning": false,
+        "log_evidence": 7.48271027760395,
+        "log_evidence_se_diagnostic": 0.3982909747816751,
+        "resampling": false
+      },
+      {
+        "case": "structured_fault_contracts",
+        "checks": 224922,
+        "confidence_qualified": false
+      },
+      {
+        "block_width": 1,
+        "case": "structured_proposal_exact_oracle",
+        "checks": 233218,
+        "confidence_qualified": false,
+        "draws": 8192,
+        "ess": 7727.876912514208,
+        "exact_log_evidence": 7.400972591843448,
+        "hypothesis_pruning": false,
+        "log_evidence": 7.402128782904882,
+        "log_evidence_se_diagnostic": 0.002707808986926892,
+        "resampling": false
+      },
+      {
+        "block_width": 1,
+        "case": "learned_structured_proposal_exact_oracle",
+        "checks": 241514,
+        "confidence_qualified": false,
+        "draws": 8192,
+        "ess": 7727.876912514208,
+        "exact_log_evidence": 7.400972591843448,
+        "hypothesis_pruning": false,
+        "log_evidence": 7.402128782904882,
+        "log_evidence_se_diagnostic": 0.002707808986926892,
+        "resampling": false
+      },
+      {
+        "case": "full_input_fault_bank_contracts",
+        "checks": 256346,
+        "confidence_qualified": false,
+        "exact_input_specific_branches": 384
+      }
+    ],
+    "unchanged_source_and_frozen_fixture_sha256": {
+      "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+      "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0",
+      "docs/testing-baselines/hardware/fusion-nonlinear-frozen-updates-2026-10-16-01.jsonl": "601d666719481211878f170ad45f0803b9b8b9dc75b0c99b164c26d22b25d35b",
+      "docs/testing-baselines/hardware/fusion-fixed-input-faults-2026-10-17-01.json": "79807421d145ef5d12bd645feb810812ee9346694bfcc318a78f14b368cd8334"
+    }
+  },
+  "decision": "keep explicit learned-bank full integral and numerical diagnostics; do not promote 64-frame reference or conditional-Gaussian variant",
+  "qualification": {
+    "production_changed": false,
+    "physical_tests_run": false,
+    "full_repository_verification_run": false,
+    "confidence": false,
+    "control": false,
+    "deadline": false,
+    "full_128x64_campaign_run": false,
+    "outside_domain_posterior_mass_bounded": false
+  },
+  "next_batch": [
+    "tiny joint-input/fault quadrature oracle",
+    "prior-preserving whole-input-history transitions with exact Jacobian and collapsed likelihood",
+    "independent starts, autocorrelation, full joint numerical error checks",
+    "unchanged 128x64 drift/missing gates only after numerical agreement"
+  ]
+}

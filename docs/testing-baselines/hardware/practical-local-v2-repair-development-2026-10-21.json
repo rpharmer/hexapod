@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "contract": "practical-local-v1",
+  "candidate": "practical_local_bounded_v2_replay",
+  "role": "prospective_software_repair_development_not_admission",
+  "frozen_before_first_new_noise_trials": true,
+  "physical_work": false,
+  "production_changed": false,
+  "research_F_opened": false,
+  "old_exposed_heldout_role": "regression_only_preserve_original_report",
+  "s1": {
+    "recovery_samples": 3,
+    "report_test_correctness_separately_from_admission": true
+  },
+  "s2": {
+    "state_law": "scalar_random_walk_at_acquisition_times",
+    "replay_capacity": 16,
+    "lag_us": 100000,
+    "ordering": "acquisition_time_then_sequence",
+    "permutations": 120,
+    "oracle": "independent_dense_gaussian_conditioning",
+    "old_checkpoint_observations": "reject_no_resurrection",
+    "source_age_renewal": "forbidden"
+  },
+  "s3_height_development": {
+    "noise_envelope_scope": "synthetic_model_only_not_hardware_calibration",
+    "declared_native_range_noise_std_m": 0.01,
+    "declared_persistent_range_offset_std_m": 0.003,
+    "true_native_range_noise_std_m": [0.003, 0.006, 0.01],
+    "true_persistent_offset_std_m": 0.003,
+    "persistent_offset_drawn": "once_per_independent_trial_not_each_tick",
+    "height_m": 0.19,
+    "roll_rad": 0.15,
+    "mount_z_m": 0.1,
+    "cadence_us": 20000,
+    "steps": 200,
+    "trials_per_case": 200,
+    "seed_base_decimal": 218103808,
+    "seed_rule": "base_plus_case_times_10000_plus_trial",
+    "score": "last_sample_once_per_independent_trial",
+    "coverage_rule": "one_sided_95_percent_Wilson_lower_bound_at_least_0.90",
+    "height_rmse_max_m": 0.01,
+    "height_abs_error_p95_max_m": 0.02,
+    "availability_min": 0.95,
+    "admission_authority": false
+  },
+  "not_implemented_by_this_manifest": [
+    "full_shared_height_gyro_flow_covariance",
+    "finite_optical_exposure_integration",
+    "full_body_attitude_filter",
+    "fresh_heldout_admission",
+    "runtime_selection"
+  ]
+}

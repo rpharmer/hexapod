@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "assembled_filename": "fusion-gram-cost-2026-10-18-01.tar.xz",
+  "assembled_sha256": "d8f17a5672d26d7817c8fc63fc83ceb345aff47d864ceea216315e057e7ddd4f",
+  "assembled_bytes": 115491456,
+  "parts": [
+    {
+      "path": "fusion-gram-cost-2026-10-18-01.tar.xz.part01",
+      "bytes": 52428800,
+      "sha256": "dd9e64971a7c293bde580b032fdf28c0c4113bd50b45d099be10c46e968ef034"
+    },
+    {
+      "path": "fusion-gram-cost-2026-10-18-01.tar.xz.part02",
+      "bytes": 52428800,
+      "sha256": "fde64cb47860ecb3c300144e93ec78af2361d73ea77309c52c508ef86fc43206"
+    },
+    {
+      "path": "fusion-gram-cost-2026-10-18-01.tar.xz.part03",
+      "bytes": 10633856,
+      "sha256": "ad3a781384f8833c090d097933d5df76a474882b0f294ae4e5c53aa165c55c0c"
+    }
+  ],
+  "assembly": "Concatenate the listed parts in this exact order into assembled_filename, verify assembled_sha256, then extract the xz tar archive.",
+  "wsl_example": "cat fusion-gram-cost-2026-10-18-01.tar.xz.part?? > fusion-gram-cost-2026-10-18-01.tar.xz",
+  "original_whole_archive_preserved": "/var/tmp/fusion-gram-cost-2026-10-18-01.tar.xz",
+  "no_experiment_data_removed": true
+}

@@ -1,6 +1,10 @@
 #include "telemetry_json.hpp"
+#include "body_imu_shadow.hpp"
 #include "visualiser_telemetry.hpp"
 #include "command_governor.hpp"
+#include "practical_observation_contract.hpp"
+#include "native_set_observation_json.hpp"
+#include "probabilistic_observation_json.hpp"
 
 #include <algorithm>
 #include <array>
@@ -132,7 +136,8 @@ void appendScalarArrayJson(std::ostringstream& payload, const std::array<T, N>& 
         if (index > 0) {
             payload << ',';
         }
-        payload << values[index];
+        // Promote uint8_t/int8_t so ostream emits numbers, not raw characters.
+        payload << +values[index];
     }
     payload << ']';
 }
@@ -576,6 +581,14 @@ std::string serializeControlStepPacket(const telemetry::ControlStepTelemetry& te
     appendAnglesDegJson(payload, telemetry.joint_targets.leg_states);
     payload << ",\"measured_angles_deg\":";
     appendAnglesDegJson(payload, telemetry.estimated_state.leg_states);
+    if(telemetry.estimated_state.has_imu){
+        const auto& imu=telemetry.estimated_state.imu;
+        const bool interval=imu.valid&&std::isfinite(imu.integration_interval_s)&&imu.integration_interval_s>0;
+        payload<<",\"imu_sampling\":{\"acceleration_operator\":\""<<imuAccelerationOperatorName(imu.acceleration_operator)
+            <<"\",\"integration_interval_s\":"<<(interval?imu.integration_interval_s:0)
+            <<",\"interval_duration_valid\":"<<(interval?"true":"false")
+            <<",\"valid\":"<<(imu.valid?"true":"false")<<",\"acquisition_clock_qualified\":false}";
+    }
     payload << ",\"raw_contacts\":[";
     for (int leg = 0; leg < kNumLegs; ++leg) {
         if (leg != 0) {
@@ -587,6 +600,11 @@ std::string serializeControlStepPacket(const telemetry::ControlStepTelemetry& te
     if (telemetry.estimated_state.has_body_twist_state) {
         payload << ",\"body_position\":";
         appendVec3Json(payload, telemetry.estimated_state.body_twist_state.body_trans_m);
+        payload << ",\"body_velocity_mps\":";
+        appendVec3Json(payload, telemetry.estimated_state.body_twist_state.body_trans_mps);
+        payload<<",\"body_angular_velocity_radps\":";
+        appendVec3Json(payload,telemetry.estimated_state.body_twist_state.twist_vel_radps);
+        payload<<",\"angular_velocity_frame\":\"body_forward_left_up\"";
         payload << ",\"body_orientation_rad\":";
         appendVec3Json(payload, telemetry.estimated_state.body_twist_state.twist_pos_rad);
         payload << ",\"body_yaw_rad\":" << telemetry.estimated_state.body_twist_state.twist_pos_rad.z;
@@ -700,6 +718,141 @@ std::string serializeControlStepPacket(const telemetry::ControlStepTelemetry& te
         payload << ",\"physics_sim\":{\"peak_servo_torque_utilization\":"
                 << *telemetry.physics_peak_servo_torque_utilization << '}';
     }
+    if (telemetry.estimated_state.sonar_height_aid.enabled)
+        payload << ",\"sonar_height_aid\":" << server_sonar::heightAidJson(telemetry.estimated_state.sonar_height_aid);
+    if(telemetry.estimated_state.flow_velocity_aid.enabled)
+        payload<<",\"flow_velocity_aid\":"<<server_flow::velocityAidJson(telemetry.estimated_state.flow_velocity_aid);
+    if (telemetry.estimated_state.native_set_control.enabled) {
+        const auto& d=telemetry.estimated_state.native_set_control;
+        payload << ",\"native_set_control_experiment\":{\"simulation_only\":true,\"control_qualified\":false"
+                << ",\"applied\":" << (d.applied?"true":"false") << ",\"reason\":\"" << d.reason << '\"'
+                << ",\"consistent_samples\":" << d.consistent_samples << ",\"evaluated_us\":" << d.evaluated_us
+                << ",\"mapped_at_us\":" << d.mapped_at_us << ",\"expires_at_us\":" << d.expires_at_us
+                << ",\"flow_sequence\":" << d.flow_sequence
+                << ",\"planar_predicted\":" << (d.planar_predicted?"true":"false")
+                << ",\"planar_measurement_analysis_us\":" << d.planar_measurement_analysis_us << '}';
+    }
+    if(telemetry.relative_navigation_shadow)
+        payload<<",\"relative_navigation_shadow\":"<<server_shadow::sessionHealthJson(*telemetry.relative_navigation_shadow);
+    if(telemetry.native_set_observation){
+        const auto& observation=*telemetry.native_set_observation;
+        // The source validates in its registered clock domain. Do not replace
+        // its acquisition/analysis time with control-loop or viewer uptime.
+        if(const auto fragment=hexapod::native_set_observation::serialize(observation,observation.sampled_us))
+            payload<<",\"native_set_observation\":"<<*fragment;
+    }
+    if(telemetry.estimated_state.probabilistic_control.enabled){
+        const auto& d=telemetry.estimated_state.probabilistic_control;
+        payload<<",\"probabilistic_control_experiment\":{\"simulation_only\":true,\"hardware_qualified\":false"
+            <<",\"physical_control_authority\":false,\"policy\":\""<<d.policy<<'\"'
+            <<",\"component_evidence\":\""<<d.component_evidence<<'\"'
+            <<",\"completed_delayed_state\":"<<(d.completed_delayed_state?"true":"false")
+            <<",\"software_qualified\":false,\"soak_deferred\":true,\"joint_package_admission\":false"
+            <<",\"applied\":"<<(d.applied?"true":"false")<<",\"reason\":\""<<d.reason<<'\"'
+            <<",\"height\":"<<(d.height?"true":"false")<<",\"velocity\":"<<(d.velocity?"true":"false")
+            <<",\"tilt\":"<<(d.tilt?"true":"false")<<",\"epoch\":"<<d.epoch<<",\"estimate_us\":"<<d.estimate_us
+            <<",\"mapped_at_us\":"<<d.mapped_at_us<<",\"expires_at_us\":"<<d.expires_at_us
+            <<",\"consistent_samples\":"<<d.consistent_samples;
+        if(d.native_timing_policy)
+            payload<<",\"timing_policy\":\""<<d.native_timing_policy<<'\"'
+                <<",\"native_simulation_bundle\":"<<(d.native_simulation_bundle?"true":"false");
+        payload<<'}';
+    }
+    if(telemetry.probabilistic_observation)
+        payload<<",\"probabilistic_observation\":"<<probabilistic_observation::serialize(*telemetry.probabilistic_observation,telemetry.timestamp_us.value);
+    if(telemetry.practical_local_observation){
+        const auto& observation=*telemetry.practical_local_observation;
+        const auto previous_precision=payload.precision();
+        if(observation.block_regions)payload<<std::setprecision(17);
+        bool finite=std::isfinite(observation.height_m)&&std::isfinite(observation.variance_m2)&&observation.variance_m2>=0;
+        const bool heading=observation.local_heading_exposure;
+        const bool joint=observation.joint_ci||heading;
+        const auto& velocity=heading?observation.body_heading_velocity_mps:observation.world_velocity_mps;
+        bool envelope=true;
+        bool fresh=observation.age_us<=50000;
+        if(joint){
+            const auto& c=observation.joint_covariance;
+            for(double value:c)finite=finite&&std::isfinite(value);
+            for(double value:velocity)finite=finite&&std::isfinite(value);
+            finite=finite&&std::abs(c[1]-c[3])<1e-12&&std::abs(c[2]-c[6])<1e-12&&std::abs(c[5]-c[7])<1e-12
+                &&c[0]>0&&c[0]*c[4]-c[1]*c[3]>0
+                &&c[0]*(c[4]*c[8]-c[5]*c[7])-c[1]*(c[3]*c[8]-c[5]*c[6])+c[2]*(c[3]*c[7]-c[4]*c[6])>0
+                &&std::abs(observation.variance_m2-c[0])<=1e-12;
+        }
+        if(heading){
+            const hexapod::practical_observation::HeadingTiming timing{
+                observation.estimate_time_us,observation.oldest_fast_time_us,observation.oldest_range_time_us,
+                observation.age_us,observation.range_age_us,observation.sequence,observation.epoch,observation.exposure_us};
+            finite=finite&&!observation.joint_ci&&hexapod::practical_observation::consistent(timing);
+            fresh=hexapod::practical_observation::fresh(timing);
+            envelope=observation.height_m>=.05&&observation.height_m<=.35&&std::hypot(velocity[0],velocity[1])<=.25&&
+                observation.joint_covariance[0]<=.02*.02&&observation.joint_covariance[4]<=.06*.06&&observation.joint_covariance[8]<=.06*.06;
+        }
+        bool block_valid=true;
+        if(observation.block_regions){
+            const hexapod::practical_observation::HeadingTiming timing{
+                observation.estimate_time_us,observation.oldest_fast_time_us,observation.oldest_range_time_us,
+                observation.age_us,observation.range_age_us,observation.sequence,observation.epoch,observation.exposure_us};
+            block_valid=heading&&!observation.joint_ci&&
+                hexapod::practical_observation::validBlockRegions(*observation.block_regions,timing,observation.joint_covariance);
+        }
+        std::string reason=finite?observation.reason:std::string("invalid_observation");
+        if(finite&&!envelope)reason="uncertainty_or_motion_envelope";
+        if(finite&&!fresh)reason="stale_observation";
+        if(!block_valid)reason="invalid_block_scope";
+        if(reason.empty()||reason.size()>32)reason="unavailable";
+        for(char c:reason)if(!((c>='a'&&c<='z')||c=='_')){reason="unavailable";break;}
+        payload<<",\"practical_local_observation\":{\"role\":\"observed\",\"active\":false"
+            <<",\"control_qualified\":false,\"confidence_qualified\":false,\"uncertainty_qualified\":false"
+            <<",\"uncertainty_scope\":\""<<(heading?"local_heading_exposure_bound":observation.joint_ci?"local_joint_exposure_ci":"scalar_height_at_assumed_5mm")<<"\""
+            <<",\"available\":"<<((finite&&envelope&&fresh&&block_valid&&observation.available)?"true":"false")
+            <<",\"height_m\":"<<(finite?observation.height_m:0)
+            <<",\"variance_m2\":"<<(finite?observation.variance_m2:0)
+            <<",\"age_us\":"<<observation.age_us
+            <<",\"sequence\":"<<observation.sequence
+            <<",\"epoch\":"<<observation.epoch
+            <<",\"reason\":\""<<reason<<"\"";
+        if(joint){
+            payload<<",\"height_frame\":\"ground_clearance\",\"velocity_frame\":\""
+                <<(heading?"gravity_aligned_body_heading_at_exposure_midpoint":"world_xy")<<"\""
+                <<",\"exposure_us\":"<<observation.exposure_us
+                <<(heading?",\"body_heading_velocity_mps\":[":",\"world_velocity_mps\":[")<<(finite?velocity[0]:0)<<','<<(finite?velocity[1]:0)<<']'
+                <<",\"joint_covariance\":[";
+            for(size_t i=0;i<9;++i){if(i)payload<<',';payload<<(finite?observation.joint_covariance[i]:0);}
+            payload<<']';
+            if(heading)payload<<",\"estimate_time_us\":"<<observation.estimate_time_us
+                <<",\"oldest_fast_time_us\":"<<observation.oldest_fast_time_us
+                <<",\"oldest_range_time_us\":"<<observation.oldest_range_time_us
+                <<",\"range_age_us\":"<<observation.range_age_us;
+        }
+        if(observation.block_regions){
+            // Invalid metadata is a present, explicitly invalid object; never
+            // omit it and let a receiver reinterpret this as a legacy region.
+            payload<<",\"calibrated_region\":{\"valid\":"<<(block_valid?"true":"false");
+            if(block_valid){const auto& b=*observation.block_regions;
+                payload<<",\"version\":"<<b.version<<",\"method\":\"block_maximum_v1\""
+                    <<",\"provenance\":\"declared_synthetic_contract\",\"coverage_scope\":\"independent_uniform_query_400_6000_ms\""
+                    <<",\"native_qualified\":false,\"control_authority\":false"
+                    <<",\"model_signature\":"<<b.model_signature<<",\"samples\":"<<b.samples<<",\"rank\":"<<b.rank
+                    <<",\"groups\":"<<b.groups<<",\"episode_start_us\":"<<b.episode_start_us
+                    <<",\"queue_us\":"<<b.queue_us<<",\"compute_us\":"<<b.compute_us<<",\"thresholds\":[";
+                for(size_t i=0;i<3;++i){if(i)payload<<',';payload<<b.thresholds[i];}
+                payload<<"],\"half_width\":[";
+                for(size_t i=0;i<6;++i){if(i)payload<<',';payload<<b.half_width[i];}payload<<']';
+            }
+            payload<<'}';
+        }
+        payload<<'}';
+        payload.precision(previous_precision);
+    }
+    if(telemetry.body_imu)payload<<",\"body_imu_observation\":"<<hexapod_bridge::body_imu::json(*telemetry.body_imu);
+    if(telemetry.estimated_state.body_imu_shadow.enabled)
+        payload<<",\"body_imu_shadow\":"<<server_imu::bodyShadowJson(telemetry.estimated_state.body_imu_shadow);
+    payload<<",\"estimation_evidence\":"<<server_flow::estimationEvidenceJson(telemetry.estimated_state.estimation_evidence);
+    if (telemetry.sonar_observation)
+        payload << ",\"sonar_observation\":" << hexapod_bridge::sonar::json(*telemetry.sonar_observation);
+    if (telemetry.optical_flow)
+        payload << ",\"optical_flow_observation\":" << hexapod_bridge::flow::json(*telemetry.optical_flow);
     payload << ',';
     appendGovernorConfigJson(payload, telemetry.governor_config);
     payload << ',';

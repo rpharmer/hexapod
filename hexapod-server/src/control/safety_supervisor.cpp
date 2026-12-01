@@ -144,7 +144,10 @@ SafetySupervisor::FaultDecision SafetySupervisor::evaluateFaultRules(
         FaultRule{
             .is_triggered = [&](void) {
                 return std::abs(est.body_twist_state.twist_pos_rad.x) > config_.max_tilt_rad.value ||
-                       std::abs(est.body_twist_state.twist_pos_rad.y) > config_.max_tilt_rad.value;
+                       std::abs(est.body_twist_state.twist_pos_rad.y) > config_.max_tilt_rad.value ||
+                       (est.probabilistic_control.enabled&&
+                        (est.probabilistic_control.safety_roll_abs>config_.max_tilt_rad.value||
+                         est.probabilistic_control.safety_pitch_abs>config_.max_tilt_rad.value));
             },
             .fault = FaultCode::TIP_OVER,
             .torque_cut = true,
@@ -157,7 +160,8 @@ SafetySupervisor::FaultDecision SafetySupervisor::evaluateFaultRules(
                 if (intent.requested_mode != RobotMode::WALK) {
                     return false;
                 }
-                const double planar_meas_mps = measuredPlanarSpeedMps(est);
+                const double planar_meas_mps = std::max(measuredPlanarSpeedMps(est),
+                    est.probabilistic_control.enabled?est.probabilistic_control.safety_planar_speed:0.0);
                 const double yaw_cmd_radps = commandedYawRateRadps(intent);
                 if (planar_meas_mps < 0.18 && yaw_cmd_radps < 0.35) {
                     return false;
@@ -182,7 +186,9 @@ SafetySupervisor::FaultDecision SafetySupervisor::evaluateFaultRules(
                 if (!est.has_body_twist_state) {
                     return false;
                 }
-                const double measured_body_height_m = est.body_twist_state.body_trans_m.z;
+                const double measured_body_height_m = est.probabilistic_control.enabled?
+                    std::min(est.body_twist_state.body_trans_m.z,est.probabilistic_control.safety_height_m):
+                    est.body_twist_state.body_trans_m.z;
                 if (!std::isfinite(measured_body_height_m)) {
                     return false;
                 }
@@ -282,8 +288,9 @@ void SafetySupervisor::clearActiveFault() {
 SafetyState SafetySupervisor::evaluate(const RobotState& raw,
                                        const RobotState& est,
                                        const MotionIntent& intent,
-                                       FreshnessInputs freshness) {
-    const TimePointUs now = now_us();
+                                       FreshnessInputs freshness,
+                                       TimePointUs evaluation_time) {
+    const TimePointUs now = evaluation_time.isZero() ? now_us() : evaluation_time;
     const FaultDecision fault = evaluateCurrentFault(raw, est, intent, freshness);
 
     if (fault.code != FaultCode::NONE) {

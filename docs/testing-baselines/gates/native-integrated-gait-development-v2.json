@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "D4_existing_model_constraint_completion_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v1.json",
+  "input_model_policy": "native-gait-observer-development-v1.json",
+  "input_motion_bounds_tightened": false,
+  "input_sensor_error_budgets_changed": false,
+  "range_vertical": "rigid_body_derivative_of_height_equals_negative_sonar_origin_z_minus_distance_times_beam_z",
+  "range_rate": "use_existing_true_range_rate_bound_not_measured_finite_difference",
+  "vertical_state": "derived_range_enclosures_intersect_existing_feasible_joint_state_without_retiming_measurements",
+  "planar_acceleration": "intersect_inertial_span_proofs_with_existing_declared_planar_acceleration_bound",
+  "gyro_speed": "intersect_true_gyro_boxes_with_existing_attitude_rotation_rate_norm_bound",
+  "empty_intersection": "unavailable_not_saturation_or_fallback",
+  "flow_velocity": "integrated_current_velocity_separate_from_existing_exposure_mean_field",
+  "source_timestamp_renewal": false,
+  "freshness_or_authority_changes": false,
+  "automatic_activation": false,
+  "runtime_registration": false,
+  "physical_calibration": false,
+  "qualification_admitted": false,
+  "production_default_changed": false
+}

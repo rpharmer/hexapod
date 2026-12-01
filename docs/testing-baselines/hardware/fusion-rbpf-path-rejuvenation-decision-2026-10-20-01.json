@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "case": "path_rejuvenation_v1_decision",
+  "method": "one_prior_proposal_mh_move_per_window",
+  "gates": {
+    "mean_over_reference_SD": 0.25,
+    "truth_CDF": 0.05
+  },
+  "short_screen": {
+    "original_passes": "22/24",
+    "diagnostic_passes": "8/8",
+    "worst_mean_over_reference_SD": 0.11645763086042137,
+    "worst_truth_CDF": 0.06513699947417229,
+    "failures": [
+      {
+        "key": "h1-drift-f16-r0",
+        "mean": 0.08933928018579249,
+        "cdf": 0.06373149941239653
+      },
+      {
+        "key": "h1-drift-f16-r1",
+        "mean": 0.11645763086042137,
+        "cdf": 0.06513699947417229
+      }
+    ]
+  },
+  "long_history_run": false,
+  "decision": "reject_before_long_history",
+  "reason": "unchanged CDF gate failed on both h1-drift-f16 repeats",
+  "label_redraw_correction": {
+    "original_passes": "22/24",
+    "diagnostic_passes": "8/8",
+    "failures": [
+      {"key": "h1-drift-f16-r0", "mean": 0.1029124497603455, "cdf": 0.058586657577903156},
+      {"key": "h1-drift-f16-r1", "mean": 0.07085576562253378, "cdf": 0.05050232958117051}
+    ],
+    "screen_dir": "/var/tmp/hexapod-rbpf-path-rejuvenation-v2-20261020-01",
+    "decision": "reject_before_long_history"
+  },
+  "reference_resolved": false,
+  "deadline_qualified": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "held_out_opened": false,
+  "production_changed": false
+}

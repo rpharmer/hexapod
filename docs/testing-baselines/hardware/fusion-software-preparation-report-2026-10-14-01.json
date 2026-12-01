@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "scope": "software_only_native_sensor_packaging_recording_and_test_local_planar_estimation",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty_worktree_preserved": true,
+    "committed": false,
+    "pushed": false
+  },
+  "authority": {
+    "pi_contacted": false,
+    "hardware_opened": false,
+    "firmware_flashed": false,
+    "services_activated": false,
+    "keys_issued": false,
+    "firewall_changed": false,
+    "clock_changed": false,
+    "production_estimator_changed": false,
+    "physical_velocity_aid_enabled": false,
+    "navigation_promoted": false,
+    "test_local_filter_linked_to_runtime": false,
+    "sensor_review_default": "no"
+  },
+  "deliverables": {
+    "inactive_native_service_templates": ["body-imu", "optical-flow"],
+    "mutual_tls_preflight": true,
+    "serial_access": "receive_only",
+    "bounded_native_capture_protocols": ["yahboom", "micolink", "msp-v2"],
+    "capture_max_bytes": 33554432,
+    "capture_max_chunks": 100000,
+    "capture_max_chunk_bytes": 4096,
+    "capture_max_duration_s": 600,
+    "capture_new_file_mode": "0600",
+    "capture_overwrite_allowed": false,
+    "capture_checksum": "sha256_integrity_not_authentication",
+    "capture_time_basis": "host_chunk_receipt_not_acquisition",
+    "same_host_clock_domain_recorded": true,
+    "replay_serial_or_network_access": false,
+    "filter_state": ["relative_x", "relative_y", "world_vx", "world_vy", "relative_yaw", "residual_yaw_rate_bias"],
+    "filter_covariance_dimension": 6,
+    "filter_max_lag_us": 500000,
+    "filter_max_history_nodes": 128,
+    "filter_input_scope": "exact_time_synthetic_level_planar_yaw_rate_and_corrected_body_velocity",
+    "filter_receipt_time_capture_ingress": false
+  },
+  "verification": {
+    "unique_ctests": 22,
+    "pi_software_ctests": [
+      "body_imu_observation", "body_imu_dry_run", "body_imu_requires_confirmation",
+      "optical_flow_observation", "optical_flow_dry_run", "optical_flow_requires_confirmation",
+      "yahboom_imu_reader", "imu_observation", "native_sensor_package",
+      "native_sensor_capture_replay"
+    ],
+    "server_ctests": [
+      "state_fusion", "body_imu_shadow", "body_imu_tls_telemetry", "body_imu_uart_capture",
+      "flow_velocity_aid", "fusion_evidence_integrity", "flow_velocity_runtime",
+      "flow_velocity_physical_guard", "optical_flow_tls_telemetry",
+      "optical_flow_uart_capture", "optical_flow_stream_faults", "relative_navigation_filter"
+    ],
+    "status": "all_passed",
+    "filter_assertions": 22240,
+    "generated_noise_seeds": 32,
+    "filter_cadences_us": [5000, 10000, 20000],
+    "delayed_replay_comparison_tolerance": 1e-12,
+    "native_capture_real_writers_on_disposable_ptys": true,
+    "actual_sigterm_and_disconnect_finalization": true,
+    "temporary_staged_installation": "passed_no_etc_configuration_or_activation",
+    "systemd_read_only_verification": "returned_missing_undeployed_native_executable_and_nft_errors_not_native_deployment_pass",
+    "full_repository_verification": false,
+    "native_pi_build_or_deployment": false,
+    "live_locomotion_remesure": false,
+    "physical_calibration": false,
+    "diff_whitespace_check": "passed"
+  },
+  "synthetic_rotating_example": {
+    "duration_s": 3,
+    "truth_velocity_world_mps": [0.1, 0.05],
+    "truth_yaw_rate_radps": 0.2,
+    "relative_position_m": [0.299997, 0.149999],
+    "relative_yaw_rad": 0.6,
+    "conditional_position_x_variance_m2": 0.00000737443,
+    "physical_accuracy_claim": false
+  },
+  "source_sha256": {
+    "hexapod-pi-bridge/include/sensor_capture.hpp": "b3a0441693c5540ef097d9d0a9dfa62b3b9d9776a0ffa1d737592728056e1f13",
+    "hexapod-pi-bridge/src/sensor_capture.cpp": "eb53d3b0910e6c45aa892d3950744fb00b855b07c95fd4723088e4ec2e38bd6a",
+    "hexapod-pi-bridge/src/sensor_replay.cpp": "8a57afd6648944a09dbf60c4c0e5de41cbd5bb368ce8df73b7d6e96941a6db35",
+    "hexapod-server/tests/support/relative_navigation_filter.hpp": "5eecb556cbd56b2f2e469333c5983d34f5e3030d09e02979d86c389baca9132f",
+    "hexapod-server/tests/support/relative_navigation_filter.cpp": "8002cb24d0c70afe9d4ae5bba8a7485a307d158dc33baa554138f503e1ed4a3b",
+    "hexapod-server/tests/test_relative_navigation_filter.cpp": "07c46d28817177f357a657ab0dc438108e47a3e20191dd2e526485e0b270c0cf"
+  },
+  "remaining": [
+    "simulation_and_recorded_comparison_with_flow_interval_tilt_and_shared_gyro_height_error_models",
+    "covariance_consistency_qualification_not_only_psd",
+    "mounted_timing_sign_scale_bias_height_and_quality_qualification",
+    "native_pi_deployment_validation",
+    "continuous_shadow_integration_only_after_input_contracts_pass",
+    "explicit_physical_aiding_and_navigation_promotion_last"
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "baseline": null,
+  "limitations": [
+    "Sampled peaks can miss faster excursions.",
+    "Electrical integrals use interpolation between observed samples.",
+    "Baseline subtraction requires matched hardware and is not per-servo sensing.",
+    "Group statistics require comparable conditions; small runs do not establish p99."
+  ],
+  "phase_summary": {
+    "cold_start_and_centering": {
+      "censored_trials": 0,
+      "completed_peak_max_a": 1.312320590019226,
+      "completed_peak_median_a": 1.312320590019226,
+      "completed_peak_min_a": 1.312320590019226,
+      "completed_trials": 1,
+      "recorded_trials": 1
+    }
+  },
+  "qualification": "not_qualified_for_simultaneous_enable",
+  "sample_source": "aggregate_servo_rail",
+  "schema_version": 1,
+  "trials": [
+    {
+      "censored": false,
+      "no_observed_samples": false,
+      "path": "docs/testing-baselines/hardware/l33-installed-settling-2026-10-08.json",
+      "phases": {
+        "cold_start_and_centering": {
+          "estimated_electrical_energy_j": 0.5593333151767641,
+          "estimated_i_squared_time_a2s": 0.06477459886065245,
+          "max_sample_gap_s": 0.014031128957867622,
+          "max_voltage_v": 5.237559795379639,
+          "mean_current_a": 0.10984707806129265,
+          "min_voltage_v": 4.924570083618164,
+          "observed_duration_s": 0.9980546198785305,
+          "peak_current_a": 1.312320590019226,
+          "rms_current_a": 0.2547564635003168,
+          "samples": 73,
+          "settled_at_elapsed_s": 0.1670280545949936,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.061810283592617164,
+          "tail_observed_duration_s": 0.09999999999999998,
+          "tail_peak_current_a": 0.09798649698495865
+        }
+      },
+      "shutdown_confirmed": true,
+      "status": "bench_hold_completed_not_motion_qualified"
+    }
+  ],
+  "experiment": {
+    "date": "2026-10-08",
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "tree_state": "dirty",
+    "operator_report": "All seems fine; definitely moved and settled",
+    "torque_off_drop_behavior": "not reported",
+    "peak_elapsed_s": 0.11102020274847746,
+    "first_sample_below_1_a_after_peak": {
+      "commanded_angle_rad": 0,
+      "current_a": 0.9270030856132507,
+      "elapsed_s": 0.13903492502868176,
+      "phase": "start",
+      "voltage_v": 5.0164570808410645
+    },
+    "tail_after_300ms": {
+      "observed_samples": 52,
+      "observed_duration_s": 0.7140538264065981,
+      "mean_current_a": 0.05433696526779321,
+      "peak_current_a": 0.10966277867555618
+    },
+    "decision": "Completed one supervised 1-second hold with visible motion and current settling. No angular accuracy, other-joint, multi-servo or gait qualification."
+  }
+}

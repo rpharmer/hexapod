@@ -215,7 +215,7 @@ Central **kinematics** stage from intent + gait → `LegTargets`:
 | Terrain swing aids | `foot_terrain.cpp` | XY nudge + clearance when enabled (`FootTerrainConfig` + investigation toggles via `control_config.cpp`). |
 | Stance tilt leveling | `contact_foot_response.cpp` | `stanceTiltLevelingDeltaZ` when enabled. |
 | Contact-driven swing tweaks | `contact_foot_response.cpp` | `adjustSwingTauAndVerticalExtension` for early swing while still touching. |
-| Reachability | `foot_reachability.cpp` | Workspace clamp + velocity clipping when not in pure stance kinematics branch. |
+| Reachability | `foot_reachability.cpp` | Swing annulus clamp; planted fixed-height planar projection preserves feasible tangent motion, with outward velocity clipping. |
 | Touch residuals | `touch_residuals.cpp` | Helpers for contact / plane fitting; used from `plane_estimation.cpp` and calibration tooling (`calibration_probe.cpp`), not the main walk IK loop. |
 
 Body rotation composition applies roll/pitch/yaw to nominal foot targets; for walk, Coriolis-style term adds `cross(twist_vel, foot_position)` into foot velocity.
@@ -447,11 +447,39 @@ This section maps **equations and algorithmic choices** to the pathway above. Co
 
 - \(\mathrm{COM}_x = 0.28\, x_{\mathrm{body\_offset}}\), \(\mathrm{COM}_y = 0.28\, y_{\mathrm{body\_offset}}\) (`kComFromBodyXYScale`).
 
+**Default membership** (`effective_support`, screen unset):
+
+- With contact observations: raw contact **or** phase can carry load (`ConfirmedStance` always; `LostCandidate` only while planned stance).
+- Without observations: planned stance.
+
+**Layered membership** (opt-in `HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN=1`):
+
+| Role | Predicate (summary) | Hull? |
+| --- | --- | --- |
+| Load-bearing | raw contact and/or `ConfirmedStance` | yes |
+| Hold-protected | stability hold ∧ (contact ∨ `LostCandidate`) | yes |
+| Pending receiver | early planned stance ∧ not load-bearing/hold-protected ∧ (FK height gap in \([0, 14\,\mathrm{mm}+6\,\mathrm{mm}]\) or airborne `LostCandidate`) | **no** |
+| Schedulable | `in_stance` | bookkeeping only |
+
+Pending receivers never enlarge the convex hull. They gate **contralateral same-row** lift only (`RR↔RL`, `MR↔ML`, `FR↔FL`) in `locomotion_stability` / `locomotion_feasibility`, with a bounded hold tick budget; on expiry the gait freezes cadence (stand-in-place) instead of silently clearing the hold. Receiving-support body lowering remains capped at **14 mm** (`contact_foot_response::kMaxTouchdownExtensionM`). Opt-in telemetry: `HEXAPOD_SUPPORT_MEMBERSHIP_TRACE=1`.
+
 **Static margin** (`staticStabilityMargin`):
 
-- Collect **2D** support points for legs deemed supporting (`effective_support` rules combine fused contact, phase, and planned stance when observations exist).
+- Collect **2D** support points for legs with `effective_support` (layered hull = load-bearing ∪ hold-protected when the screen is on).
 - For \(\geq 3\) points: build **convex hull**, test if COM is inside; margin is shortest distance from COM to hull boundary (signed negative if outside).
 - `supportPolygonClearance` subtracts required margin + inset when testing liftoff for a candidate leg (`supportPolygonClearanceExcludingLeg`).
+
+For the simulation-only `HEXAPOD_NATIVE_TRIPOD_BOUNDED_RETURN=1` screen,
+`TripodSupportExchange` observes the inherited WAVE swing and prepares phase
+requests before `LocomotionStability`. It consumes the live lift decision
+after that stage. It can preserve a planned stance through a short contact
+dropout, and a release still needs observed contact and authorization.
+The issued-joint travel budget and the measured ground height define the
+extended return. `BodyController` applies the vertical reference through
+existing reach projection. Two observed contact samples after the return
+slot complete it. Timeout, invalid observations or leaving the eligible
+simulation mode clear the timed target.
+[Replay evidence and remaining checks](LOCOMOTION_PROGRESS_CAPACITY_CAMPAIGN.md#integrate-the-bounded-return-in-the-native-simulation-controller-2026-11-17).
 
 ### 18.4 Command governor (`command_governor.cpp`)
 
@@ -502,7 +530,19 @@ s = \mathrm{clamp}_{[0,1]}\bigl(
 - **Swing height floor**: \(\max(\texttt{swing\_height\_m},\, \texttt{governor.swing\_height\_floor\_m})\).
 
 Adaptive tripod/ripple/wave tables (`gait_params.cpp`) map \((v_x, v_y, \dot\psi, a_x, a_y)\) plus `GaitConfig` into duty, step length, swing height, frequency, phase offsets (`UnifiedGaitDescription`). STAND→WALK blends from all-stance / zero stride over `walk_entry_blend_s` (default 0.15 s). Planar bursts seed stride phase at 0.35; yaw-dominant turns do not. Gait-family changes blend over `gait_transition_blend_s`.
-For this leg order (rear-left, rear-right, middle-left, middle-right, front-left, front-right), the tripod groups are `{0, 3, 4}` and `{1, 2, 5}` so each support triangle spans both sides of the chassis.
+For the internal leg order (rear-right, rear-left, middle-right, middle-left, front-right, front-left), the tripod groups are `{0, 3, 4}` and `{1, 2, 5}` so each support triangle spans both sides of the chassis.
+
+**Yaw normalisation versioning (2026-11-05):** the ordinary production builders
+retain `GaitYawNormalization::LegacyRadiusWeighted`, whose command magnitude
+combines dimensionless `hypot(vx,vy)/v_nom` with `abs(yaw)*radius/w_nom` (a length).
+The explicitly selected native simulation experiment uses `Dimensionless`, with
+`abs(yaw)/w_nom` instead. Both retain the original combined-magnitude factor,
+fallback floor, clamps, presets and governor cadence scaling. This repairs the
+units in command-demand scaling; physical foot radius still enters the geometric
+twist field. The source-gated selection is shared by scheduler preview/commit,
+and does not introduce another phase update or feedback timing loop. See the
+[native yaw-units result](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#yaw-normalisation-root-cause--2026-11-05)
+for the passing bounded screens and the still-separate admission/default decision.
 
 ### 18.7 Locomotion stability (`locomotion_stability.cpp`)
 
@@ -517,14 +557,22 @@ Mutates `GaitState` after the scheduler:
 ### 18.8 Body pose lean (`body_pose_controller.cpp`)
 
 - **Margin scale** for how much nominal lean applies: smoothstep from static stability margin between hard \(0.004\,\mathrm{m}\) and soft \(0.022\,\mathrm{m}\); extra boost when stride rate \(< 0.78\,\mathrm{Hz}\).
-- **Lean additions**: pitch from \(v_x\): \(-0.22 \cdot (v_x / 0.20) \cdot \text{margin\_scale}\); roll from yaw and lateral: \(0.18\,(\dot\psi/0.45) + 0.14\,(v_y/0.20)\) times margin scale, with oblique coupling blend cap \(0.45\) when yaw and lateral rolls agree in sign.
+- **Lean additions**: with each normalized speed/rate clamped to ±1.2, pitch is
+  \(+0.22\,(v_x/0.20)\) times margin scale. Opt-in `HEXAPOD_WAVE_REVERSE_LEAN_SIGN_SCREEN`
+  adds `reversePitchLeanSignFlipRad` on native WAVE when \(v_x < 0\), which negates
+  that pitch term. Forward lean is unchanged. Default off. Roll is the sum of
+  \(-0.18\,\operatorname{clamp}((v_x/0.20)(\dot\psi/0.45),-1.2,1.2)\)
+  and \(-0.14\,(v_y/0.20)\), times margin scale, with the existing oblique coupling
+  blend cap \(0.45\) when the two roll contributions agree in sign. Banking follows
+  lateral centripetal acceleration, not yaw alone: a turn in place adds no bank,
+  and forward/positive-yaw travel banks toward +Y. Explicit operator roll is preserved.
 
 ### 18.9 Body controller — measured tilt and height (`body_controller.cpp`)
 
 - **Tilt feedback** (during walk, when pose valid): adds \(\Delta\phi, \Delta\theta\) proportional to \(-0.24 \cdot (\phi_{\mathrm{meas}} - \phi_{\mathrm{set}})\) (pitch analogous), clamped to \(\pm 0.24\,\mathrm{rad}\), scaled by fusion trust clamp \([0.2, 1]\).
 - **STAND untilt**: when STAND command roll/pitch are ~0 and measured body twist is valid, map nominal feet through measured roll/pitch for ~0.4 s (airborne feet reach the floor), then cosine-fade to identity over ~1.2 s so the chassis can untilt onto that plane. Isolated untilted STAND is unchanged. Do not lengthen STAND.
-- **Height hold**: proportional sag term + leaky integrator on height error (`updateBodyHeightHoldIntegralM` — decay, cap, fast-unwind rules).
-- **Tilt squat**: reduces effective body height when \(\|\mathrm{RP}\| > 0.08\) up to \(0.06\,\mathrm{m}\) additional squat.
+- **Height hold**: proportional sag term + leaky integrator on height error (`updateBodyHeightHoldIntegralM` — decay, cap, fast-unwind rules). The proportional term is 0 while walking if the measured body is above the command. A capped pull-down exists for STAND only. Opt-in `HEXAPOD_WAVE_BODY_OVERSHOOT_SCREEN` is separate: while native WAVE overshoot exceeds 10 mm it lowers effective stance height at 5 mm/s, capped at 20 mm, and releases at that same rate after WAVE. Default off.
+- **Tilt squat**: the height-policy request is 0 at \(\|\mathrm{RP}\| \le 0.08\,\mathrm{rad}\) and then \(0.12\,(\|\mathrm{RP}\|-0.08)\) up to \(0.06\,\mathrm{m}\). It does not run for a nose-up body that is still under that threshold.
 - **Terrain blend**: scales terrain stance bias / tilt leveling by a factor derived from height-hold magnitude (min scale **0.35**).
 
 ### 18.10 Swing trajectory (`foot_planners.cpp`, `swing_trajectory.cpp`)

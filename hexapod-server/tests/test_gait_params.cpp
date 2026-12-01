@@ -160,6 +160,112 @@ bool testTripodPhaseGroupsSpanBothSides() {
     return true;
 }
 
+bool testTripodTouchdownResumesFromStance() {
+    GaitScheduler scheduler;
+    RobotState estimated{};
+    SafetyState safety{};
+    safety.inhibit_motion = false;
+    MotionIntent walk{};
+    walk.requested_mode = RobotMode::WALK;
+    walk.gait = GaitType::TRIPOD;
+    BodyTwist forward{};
+    forward.linear_mps.x = 0.06;
+
+    GaitState scheduled{};
+    constexpr int landed_leg = 2;
+    constexpr int opposite_leg = 0;
+    for (std::uint64_t frame = 0; frame < 400; ++frame) {
+        walk.timestamp_us = TimePointUs{1'000'000 + frame * 5'000};
+        scheduled = scheduler.update(estimated, walk, safety, forward);
+        if (frame >= 100 && !scheduled.in_stance[landed_leg] && scheduled.in_stance[opposite_leg]) break;
+    }
+    auto stale = scheduled;
+    stale.timestamp_us = TimePointUs{};
+    if (scheduler.adoptTripodTouchdown(stale, landed_leg) ||
+        scheduler.adoptTripodTouchdown(scheduled, opposite_leg) ||
+        !scheduler.adoptTripodTouchdown(scheduled, landed_leg)) {
+        std::cerr << "FAIL: only the current scheduled tripod swing can adopt touchdown\n";
+        return false;
+    }
+
+    walk.timestamp_us = TimePointUs{walk.timestamp_us.value + 5'000};
+    const auto resumed = scheduler.update(estimated, walk, safety, forward);
+    constexpr std::array<int, 3> kLanded{1, 2, 5};
+    constexpr std::array<int, 3> kOpposite{0, 3, 4};
+    const bool stance_starts = std::all_of(kLanded.begin(), kLanded.end(), [&](int leg) {
+        return resumed.in_stance[leg] && resumed.phase[leg] < 0.02;
+    });
+    const bool opposite_at_half_cycle = std::all_of(kOpposite.begin(), kOpposite.end(), [&](int leg) {
+        return nearlyEq(resumed.phase[leg], resumed.phase[landed_leg] + 0.5);
+    });
+    if (!stance_starts || !opposite_at_half_cycle) {
+        std::cerr << "FAIL: the tripod schedule must resume at the measured group's stance start\n";
+        return false;
+    }
+    return true;
+}
+
+bool testNativeWaveReturnDoesNotLaunchOnBackwardWrap() {
+    control_config::GaitConfig config{};
+    control_config::GaitConfig reference_config = config;
+    reference_config.transition_blend_s *= 1.45;
+    RobotState native{};
+    native.probabilistic_control.native_simulation_bundle = true;
+    RobotState regular{};
+    SafetyState safety{};
+    safety.inhibit_motion = false;
+    MotionIntent intent{};
+    intent.requested_mode = RobotMode::WALK;
+    intent.cmd_vx_mps = decltype(intent.cmd_vx_mps){0.04};
+    BodyTwist command{};
+    command.linear_mps.x = 0.04;
+    // Vary the return point along a settled WAVE cycle. The reference
+    // uses the same blend duration without the native handback policy.
+    bool saw_backward_wrap = false;
+    bool saw_next_departure = false;
+    for (unsigned return_tick = 80; return_tick < 260; return_tick += 5) {
+        GaitScheduler scheduler(config), reference(reference_config);
+        GaitState previous{};
+        std::array<bool, kNumLegs> held{};
+        std::array<bool, kNumLegs> waiting_for_next_departure{};
+        for (unsigned tick = 0; tick < return_tick + 550; ++tick) {
+            intent.gait = tick < return_tick ? GaitType::WAVE : GaitType::TRIPOD;
+            intent.timestamp_us = TimePointUs{1'000'000 + tick * 5'000};
+            const auto raw = reference.update(regular, intent, safety, command);
+            const auto preview = scheduler.preview(native, intent, safety, command);
+            const auto gait = scheduler.update(native, intent, safety, command);
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                if (tick >= return_tick && previous.in_stance[leg] && !raw.in_stance[leg] &&
+                    raw.phase[leg] - previous.phase[leg] > 0.5) {
+                    held[leg] = true;
+                    waiting_for_next_departure[leg] = true;
+                    saw_backward_wrap = true;
+                }
+                if (held[leg] && raw.in_stance[leg]) held[leg] = false;
+                if (held[leg] && !gait.in_stance[leg]) {
+                    std::cerr << "FAIL: backward phase wrap must retain stance during handback\n";
+                    return false;
+                }
+                if (waiting_for_next_departure[leg] && !held[leg] && previous.in_stance[leg] &&
+                    !gait.in_stance[leg] && raw.phase[leg] >= raw.duty_factor) {
+                    saw_next_departure = true;
+                    waiting_for_next_departure[leg] = false;
+                }
+                if (preview.phase[leg] != gait.phase[leg] || preview.in_stance[leg] != gait.in_stance[leg]) {
+                    std::cerr << "FAIL: preview must agree with update at the native handback\n";
+                    return false;
+                }
+            }
+            previous = raw;
+        }
+    }
+    if (!saw_backward_wrap || !saw_next_departure) {
+        std::cerr << "FAIL: native handback test must exercise a backward wrap and subsequent departures\n";
+        return false;
+    }
+    return true;
+}
+
 bool testGovernedCadenceUpdatesDurations() {
     control_config::GaitConfig cfg{};
     cfg.transition_blend_s = 0.01;
@@ -190,13 +296,84 @@ bool testGovernedCadenceUpdatesDurations() {
     return true;
 }
 
+bool testNativeOpeningSwing() {
+    GaitScheduler scheduler;
+    RobotState estimated{};
+    estimated.probabilistic_control.native_simulation_bundle = true;
+    SafetyState safety{};
+    safety.inhibit_motion = false;
+    MotionIntent intent{};
+    BodyTwist command{};
+    command.linear_mps.x = 0.06;
+    intent.cmd_vx_mps = decltype(intent.cmd_vx_mps){0.06};
+
+    constexpr std::array<int, 3> first{1, 2, 5};
+    constexpr std::array<int, 3> second{0, 3, 4};
+    for (std::uint64_t start_us : {1'000'000ULL, 1'800'000ULL}) {
+        intent.requested_mode = RobotMode::STAND;
+        intent.timestamp_us = TimePointUs{start_us - 5'000};
+        (void)scheduler.update(estimated, intent, safety, {});
+
+        intent.requested_mode = RobotMode::WALK;
+        intent.timestamp_us = TimePointUs{start_us};
+        const auto planted = scheduler.update(estimated, intent, safety, command);
+        if (!std::all_of(planted.in_stance.begin(), planted.in_stance.end(), [](bool stance) { return stance; })) {
+            std::cerr << "FAIL: first native WALK command must keep six-foot stance\n";
+            return false;
+        }
+
+        bool first_seen = false;
+        bool second_seen = false;
+        for (std::uint64_t elapsed_us = 5'000; elapsed_us < 360'000; elapsed_us += 5'000) {
+            intent.timestamp_us = TimePointUs{start_us + elapsed_us};
+            const auto predicted = scheduler.preview(estimated, intent, safety, command);
+            const auto issued = scheduler.update(estimated, intent, safety, command);
+            if (predicted.phase != issued.phase) {
+                std::cerr << "FAIL: preview must leave the opening swing clock untouched\n";
+                return false;
+            }
+            if (elapsed_us == 5'000 && !nearlyEq(issued.swing_duration_s, 0.300)) {
+                std::cerr << "FAIL: the native opening swing should use the tested 300 ms timing\n";
+                return false;
+            }
+            first_seen = first_seen || std::all_of(first.begin(), first.end(),
+                [&](int leg) { return !issued.in_stance[leg]; });
+            second_seen = second_seen || std::all_of(second.begin(), second.end(),
+                [&](int leg) { return !issued.in_stance[leg]; });
+        }
+        if (!first_seen || !second_seen) {
+            std::cerr << "FAIL: both tripods must be scheduled during each 360 ms burst\n";
+            return false;
+        }
+    }
+    return true;
+}
+
+bool testMeasuredLiftClockScale() {
+    using gait_scheduler_detail::measuredLiftClockScale;
+    const bool off = nearlyEq(measuredLiftClockScale(false, true, 0.1, 0.005, 0.0), 1.0);
+    const bool not_wave = nearlyEq(measuredLiftClockScale(true, false, 0.1, 0.005, 0.0), 1.0);
+    const bool late = nearlyEq(measuredLiftClockScale(true, true, 0.40, 0.005, 0.0), 1.0);
+    const bool clear = nearlyEq(measuredLiftClockScale(true, true, 0.1, 0.010, 0.0), 1.0);
+    const bool expired = nearlyEq(measuredLiftClockScale(true, true, 0.1, 0.005, 0.150), 1.0);
+    const bool slow = nearlyEq(measuredLiftClockScale(true, true, 0.1, 0.005, 0.0), 0.5);
+    if (!off || !not_wave || !late || !clear || !expired || !slow) {
+        std::cerr << "FAIL: measured lift clock scale\n";
+        return false;
+    }
+    return true;
+}
+
 } // namespace
 
 int main() {
-    if (!testWalkEntryBeginsInStance() ||
+    if ((nativeGaitHandoffScreenEnabled() && !testNativeOpeningSwing()) ||
+        !testMeasuredLiftClockScale() ||
+        !testWalkEntryBeginsInStance() ||
         !testWalkEntryCoversBothTripodGroups() ||
         !testYawWalkEntryKeepsZeroPhaseSeed() ||
         !testTripodPhaseGroupsSpanBothSides() ||
+        !testTripodTouchdownResumesFromStance() ||
         !testGovernedCadenceUpdatesDurations()) {
         return EXIT_FAILURE;
     }
@@ -349,5 +526,8 @@ int main() {
         }
     }
 
+    if (nativeGaitHandoffScreenEnabled() && !testNativeWaveReturnDoesNotLaunchOnBackwardWrap()) {
+        return EXIT_FAILURE;
+    }
     return EXIT_SUCCESS;
 }

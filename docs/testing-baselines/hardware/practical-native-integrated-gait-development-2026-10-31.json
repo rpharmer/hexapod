@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "D4_sensor_proofs_constraint_completion_contraction_and_information_limit_development",
+  "tree": {"head": "bee95cd4b87831ef6c807e8f270130232448fa9a", "dirty": true, "preexisting_work_preserved": true},
+  "scope": {
+    "software_only": true, "physical_operations": false,
+    "source_or_worker_registration": false, "normal_app_selection_changed": false,
+    "production_default_changed": false, "input_sensor_error_or_freshness_budget_changed": false,
+    "input_motion_bounds_tightened": false, "frozen_fixture_or_qualification_recaptured": false,
+    "qualification_admitted": false, "control_authority": false, "commit_or_push": false
+  },
+  "policies_sha256": {
+    "native_gait_observer_development_v1": "a434be8185c7cf2e885937bf6adf446ea2f1e588456e1cbe8988c1d5ae7f7ac3",
+    "integrated_v1": "e428fea7ac0c511f9ce0ff90d88bfeaaf909d3b3a2e1b538dff6b2e40ae30e10",
+    "existing_model_constraints_v2": "db32c5a368ee07d7a7593a1b19f4063d3fc3641a16fa8dc5a32eedc9c1788b5d",
+    "numerical_contractor_v3": "98ff59ee8bdcdfaf4553fed5bad5b52a13bcb7049bb577c2d9870e8ce4149639"
+  },
+  "data": {
+    "streams": 14, "original_packets": 46550,
+    "original_packet_truth_directory": "/var/tmp/native-d2-gait-packets-20261031-06",
+    "truth_passed_to_observer": false,
+    "reference": "declared_C2_reconstruction_not_unrecorded_physical_motion",
+    "arithmetic_independently_certified": false
+  },
+  "results": {
+    "vertical_queries": 17892, "flow_queries": 8932,
+    "integrated_joint_only_v1": {
+      "vertical_ready": 1778, "flow_ready": 1778,
+      "max_height_full_width_m": 0.2256236479469767, "max_current_velocity_full_width_mps": 102.24150861266841,
+      "available_output_reference_misses": 0, "decision": "reject_availability_and_usefulness"
+    },
+    "existing_model_constraints_v2": {
+      "vertical_ready": 17892, "flow_ready": 8932,
+      "max_height_full_width_m": 0.07328507498414187, "max_current_velocity_full_width_mps": 4.52101534590327,
+      "available_output_reference_misses": 0, "decision": "availability_restored_usefulness_still_rejected"
+    },
+    "numerical_contractor_v3": {
+      "vertical_ready": 17892, "flow_ready": 8932,
+      "max_height_full_width_m": 0.07328507498414187, "max_current_velocity_full_width_mps": 4.077470322623994,
+      "forward_max_current_velocity_full_width_mps": 1.6182029414875063,
+      "available_output_reference_misses": 0, "decision": "retain_optional_development_contractor_reject_control_admission"
+    },
+    "same_time_reuse": {
+      "lookup_after_input_validation": true, "key": "evaluation_time_and_admitted_history_revision",
+      "new_same_time_evidence_invalidates": true, "advancing_time_always_reevaluates": true,
+      "duplicate_is_new_flow_evidence": false, "unit_endpoint_equivalence_tolerance": 1e-10,
+      "max_unit_endpoint_difference": 1.10502e-14,
+      "v2_forward_turn_aggregate_bounds_availability_misses_identical_on_off": true,
+      "bitwise_per_query_equivalence_claimed": false, "certified_speedup_claimed": false
+    },
+    "intersample_information_limit": {
+      "input_histories": "sonar_raw_IMU_quaternion_and_integrated_normalized_point_flow",
+      "imu_hz": 100, "flow_exposure_s": 0.02,
+      "peak_horizontal_acceleration_mps2": 20, "force_rate_bound_mps3": 8000,
+      "measurement_error_required": 0, "current_velocity_separation_mps": 0.17777777777777781,
+      "exact_separation_fraction_mps": "8/45", "candidate_full_width_mps": 0.4997380348658173,
+      "a_200_hz_midpoint_distinguishes_this_pair": true, "higher_rate_sufficient_for_qualification": false,
+      "physical_robot_pulse_feasibility_claimed": false,
+      "invalidates_old_gentle_motion_exposure_mean_qualification": false,
+      "decision": "prioritize_explicit_rate_and_time_local_information_experiment_not_only_numerical_tightening"
+    }
+  },
+  "compute": {
+    "build": "RelWithDebInfo_WSL", "concurrent_development_activity": true,
+    "scope": "all_estimator_calls_grouped_per_scored_acquisition_group_excluding_JSON_queue_and_physical_latency",
+    "v2_group_p99_us_range": [7248.570000000001, 14018.344000000001],
+    "v3_group_p99_us_range": [7654.3060000000005, 12091.554],
+    "whole_worker_or_Pi_qualification": false, "tick_only_cost_is_not_full_cycle_success": true
+  },
+  "tests": {
+    "targeted_regressions_passed": 40, "targeted_regressions_total": 40,
+    "historical_source_fidelity_passed": true,
+    "retained_qualification_adapter_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "exposure_transport_checks": 8215, "integrated_pipeline_checks": 5015,
+    "sensor_flow_span_checks": 1243, "range_kinematics_checks": 428, "intersample_ambiguity_checks": 2084,
+    "ASan_UBSan_exposure_pipeline_and_ambiguity_translation_units_passed": true,
+    "whole_core_sanitizer_claim": false, "normal_server_build_passed": true, "full_repository_verification_run": false
+  },
+  "reports": [
+    {"path": "/var/tmp/native-d4c-integrated-gait-20261031.jsonl", "role": "v1_original_joint_negative_control"},
+    {"path": "/var/tmp/native-d4-width-constrained-20261031.jsonl", "sha256": "6e25977dec1d2ad4f4b089336a6ffb45673fa7f1d675b181a4ea29a070e5e5ee", "role": "v2_full_call_metrics"},
+    {"path": "/var/tmp/native-d4-width-uncached-forward-20261031.jsonl", "sha256": "9ec2e907d75741b5c4b7177d38274cc796a859cf257ee4ab6dcde889ef012b49", "role": "v2_same_binary_cache_reference"},
+    {"path": "/var/tmp/native-d4-width-uncached-turn-20261031.jsonl", "sha256": "fdc924a2a4b217edb057fded13b6f0a10219c7c2a9441d9f922725b3339fa793", "role": "v2_same_binary_cache_reference"},
+    {"path": "/var/tmp/native-d4-contracted-gait-20261031.jsonl", "sha256": "fab686cca43e19efc0bf14f311f823d90d7d448630fc9b176a02e58551f4efc7", "role": "v3_identical_input_comparison"},
+    {"path": "/var/tmp/native-d4-intersample-ambiguity-20261031.jsonl", "sha256": "f5da09ea435ba8884822123c4d16da1460c40d9ae3662cea277235d628e8a6fa", "role": "analytic_information_limit_not_qualification"},
+    {"path": "/var/tmp/native-d4-final-regressions-20261031.xml", "role": "40_targeted_regressions"},
+    {"path": "/var/tmp/native-d4-final-source-fidelity-20261031.log", "role": "historical_fidelity_only_no_sealed_trials"}
+  ],
+  "bundle": {
+    "path": "/home/volly/pico/hexapod-evidence/native-integrated-gait-d4-2026-10-31.tar.gz",
+    "checksum_record": "/home/volly/pico/hexapod-evidence/native-integrated-gait-d4-2026-10-31.tar.gz.sha256",
+    "type": "selected_development_source_inputs_and_reports_not_complete_build_capsule"
+  },
+  "next": [
+    "versioned_100_vs_200_Hz_independent_forward_samples_with_unchanged_error_and_freshness_budgets",
+    "fully_proven_time_local_acceleration_intersections_with_retained_support_ids",
+    "shared_attitude_gyro_exposure_integrals_for_rotation_not_a_cure_for_translation_alias",
+    "usefulness_availability_containment_and_full_worker_cost_before_fresh_qualification",
+    "actual_native_mechanical_feedback_and_separate_physical_authorization_still_required"
+  ]
+}

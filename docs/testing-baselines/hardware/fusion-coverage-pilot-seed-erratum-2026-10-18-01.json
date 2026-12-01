@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "status": "historical_independent_repeat_claim_withdrawn",
+  "historical_report": "fusion-coverage-pilot-report-2026-10-18-01.json",
+  "historical_raw_archive_directory": "fusion-coverage-pilot-2026-10-18-01",
+  "defect": {
+    "old_repeat_offset": 31263,
+    "Cpp_chain_stride_hex": "0x7a1f",
+    "Cpp_chain_stride_decimal": 31263,
+    "repeat0_sampling_seeds": [
+      "881911",
+      "913174",
+      "944437",
+      "975700"
+    ],
+    "repeat1_sampling_seeds": [
+      "913174",
+      "944437",
+      "975700",
+      "1006963"
+    ],
+    "shared_main_sampling_seeds": [
+      "913174",
+      "944437",
+      "975700"
+    ],
+    "inspected_pilot_sampling_seeds_coincide": false,
+    "why": "Different initial states and pilot fits do not remove dependence caused by reusing main sampling streams."
+  },
+  "withdrawn": [
+    "Independent same-history repeat interpretation of the historical four-history pilot",
+    "combined_SE_assumes_independence=true on those repeat comparisons",
+    "using historical repeat agreement as independent confirmation"
+  ],
+  "not_withdrawn": [
+    "actual computed outputs and their checksums",
+    "observed numerical point-decision agreement under the recorded seeds",
+    "small-oracle correctness",
+    "already-false confidence/mixing/control/deadline qualification flags"
+  ],
+  "historical_JSON_overwritten": false,
+  "model_or_production_changed": false,
+  "correction": {
+    "root_seed_version": 2,
+    "root_algorithm": "SHA256(hexapod-coverage-streams-v2:base:history:repeat), first 8 bytes little-endian",
+    "all_expanded_Cpp_sampler_and_pilot_roles_plus_data_streams_audited": true,
+    "cycle_reservation_bit_draws_per_stream": "4294967296",
+    "reported_child_seeds_checked": true,
+    "finite_stream_separation_is_not_mathematical_iid_certificate": true
+  },
+  "replacement_report": "fusion-cohort-calibration-report-2026-10-18-01.json",
+  "replacement_scope": "Original four-seed-per-profile global-only long screen; not a new matched global/aligned rerun of every historical pilot case."
+}

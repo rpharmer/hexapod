@@ -1,0 +1,340 @@
+{
+  "role": "frozen_software_holdout_not_production_admission",
+  "manifest_sha256": "8318973eb4343eb51a117ec210c6b613b61aaf839ef815a98fd350a11ebc031f",
+  "launches": 1,
+  "elapsed_s": 92.85029147200112,
+  "source_unchanged": true,
+  "complete": true,
+  "timed_out": false,
+  "returncode": 0,
+  "validation_error": null,
+  "results": [
+    {
+      "role": "block_calibration",
+      "group": 0,
+      "runs": 2048,
+      "rank": 1947,
+      "prepared_quantiles": true,
+      "thresholds": [
+        1.383647055608255,
+        2.080177316660425,
+        2.080177316660425
+      ],
+      "control_authority": false
+    },
+    {
+      "role": "block_calibration",
+      "group": 1,
+      "runs": 2048,
+      "rank": 1947,
+      "prepared_quantiles": true,
+      "thresholds": [
+        1.554571260603625,
+        2.5430720022460136,
+        2.6153418809469957
+      ],
+      "control_authority": false
+    },
+    {
+      "role": "block_calibration",
+      "group": 2,
+      "runs": 2048,
+      "rank": 1947,
+      "prepared_quantiles": true,
+      "thresholds": [
+        1.4331653500503458,
+        2.6482562807648193,
+        3.5710694878461777
+      ],
+      "control_authority": false
+    },
+    {
+      "role": "block_fixed_envelope",
+      "groups": 3,
+      "records_per_group": 2048,
+      "thresholds": [
+        1.554571260603625,
+        2.6482562807648193,
+        3.5710694878461777
+      ],
+      "model_signature": 4505889458552089144,
+      "runtime_profile_selection": false,
+      "control_authority": false
+    },
+    {
+      "role": "all_output_block_evaluation",
+      "regime": 0,
+      "trials": 1000,
+      "covered": [
+        973,
+        995,
+        1000
+      ],
+      "coverage_lower": [
+        0.9632081915726692,
+        0.9897646684932792,
+        0.9973017567602394
+      ],
+      "height_rmse_m": 0.008434848150831606,
+      "height_p95_m": 0.015776183946158484,
+      "velocity_rmse_mps": 0.007696683699469488,
+      "velocity_p95_mps": 0.01195445798092664,
+      "point_availability": 1,
+      "region_availability": 1,
+      "queries": 5601000,
+      "extent_rejections": 0,
+      "max_half_widths": [
+        0.020772196638940085,
+        0.02490323587031826,
+        0.018590239642143066,
+        0.04771666599835178,
+        0.033581034589086886,
+        0.025068207348358636
+      ],
+      "time_bins": [
+        {
+          "count": 171,
+          "covered": [
+            166,
+            170,
+            171
+          ]
+        },
+        {
+          "count": 160,
+          "covered": [
+            157,
+            159,
+            160
+          ]
+        },
+        {
+          "count": 174,
+          "covered": [
+            170,
+            172,
+            174
+          ]
+        },
+        {
+          "count": 174,
+          "covered": [
+            169,
+            174,
+            174
+          ]
+        },
+        {
+          "count": 163,
+          "covered": [
+            160,
+            162,
+            163
+          ]
+        },
+        {
+          "count": 158,
+          "covered": [
+            151,
+            158,
+            158
+          ]
+        }
+      ],
+      "elapsed_us": 30962429,
+      "metric_gates_passed": true,
+      "point_covariance_and_hard_limits_unchanged": true,
+      "native_or_conditional_or_path_coverage_claimed": false,
+      "software_admission_passed": false,
+      "uncertainty_qualified": false,
+      "control_authority": false
+    },
+    {
+      "role": "all_output_block_evaluation",
+      "regime": 1,
+      "trials": 1000,
+      "covered": [
+        958,
+        959,
+        990
+      ],
+      "coverage_lower": [
+        0.946271649841742,
+        0.9473872067400638,
+        0.9833430074776348
+      ],
+      "height_rmse_m": 0.008250673386038191,
+      "height_p95_m": 0.01685094601778117,
+      "velocity_rmse_mps": 0.007764073211223996,
+      "velocity_p95_mps": 0.014794609421862233,
+      "point_availability": 1,
+      "region_availability": 1,
+      "queries": 5601000,
+      "extent_rejections": 0,
+      "max_half_widths": [
+        0.020772196638940085,
+        0.02516041810346502,
+        0.019688047965691673,
+        0.04771666599835178,
+        0.03392783472028163,
+        0.02654855871623901
+      ],
+      "time_bins": [
+        {
+          "count": 172,
+          "covered": [
+            168,
+            168,
+            171
+          ]
+        },
+        {
+          "count": 150,
+          "covered": [
+            143,
+            142,
+            146
+          ]
+        },
+        {
+          "count": 180,
+          "covered": [
+            171,
+            173,
+            179
+          ]
+        },
+        {
+          "count": 168,
+          "covered": [
+            161,
+            163,
+            168
+          ]
+        },
+        {
+          "count": 154,
+          "covered": [
+            149,
+            146,
+            152
+          ]
+        },
+        {
+          "count": 176,
+          "covered": [
+            166,
+            167,
+            174
+          ]
+        }
+      ],
+      "elapsed_us": 30945719,
+      "metric_gates_passed": true,
+      "point_covariance_and_hard_limits_unchanged": true,
+      "native_or_conditional_or_path_coverage_claimed": false,
+      "software_admission_passed": false,
+      "uncertainty_qualified": false,
+      "control_authority": false
+    },
+    {
+      "role": "all_output_block_evaluation",
+      "regime": 2,
+      "trials": 1000,
+      "covered": [
+        965,
+        947,
+        956
+      ],
+      "coverage_lower": [
+        0.9541168489405802,
+        0.9340942169353169,
+        0.9440451996945703
+      ],
+      "height_rmse_m": 0.008129187622868291,
+      "height_p95_m": 0.014807097692715654,
+      "velocity_rmse_mps": 0.007254735854691524,
+      "velocity_p95_mps": 0.013442484964316838,
+      "point_availability": 1,
+      "region_availability": 1,
+      "queries": 5601000,
+      "extent_rejections": 0,
+      "max_half_widths": [
+        0.020772196638940085,
+        0.019940280432992542,
+        0.019901405493423653,
+        0.04771666599835178,
+        0.026888684282772985,
+        0.026836262954994153
+      ],
+      "time_bins": [
+        {
+          "count": 180,
+          "covered": [
+            172,
+            174,
+            177
+          ]
+        },
+        {
+          "count": 124,
+          "covered": [
+            118,
+            119,
+            118
+          ]
+        },
+        {
+          "count": 164,
+          "covered": [
+            155,
+            153,
+            154
+          ]
+        },
+        {
+          "count": 175,
+          "covered": [
+            169,
+            165,
+            166
+          ]
+        },
+        {
+          "count": 162,
+          "covered": [
+            160,
+            152,
+            154
+          ]
+        },
+        {
+          "count": 195,
+          "covered": [
+            191,
+            184,
+            187
+          ]
+        }
+      ],
+      "elapsed_us": 30896987,
+      "metric_gates_passed": true,
+      "point_covariance_and_hard_limits_unchanged": true,
+      "native_or_conditional_or_path_coverage_claimed": false,
+      "software_admission_passed": false,
+      "uncertainty_qualified": false,
+      "control_authority": false
+    },
+    {
+      "all_metric_gates_passed": true,
+      "software_admission_passed": false,
+      "control_authority": false
+    }
+  ],
+  "metric_gates_passed": true,
+  "software_admission_passed": false,
+  "uncertainty_qualified": false,
+  "control_authority": false,
+  "research_F_opened": false,
+  "physical_access": false
+}

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-05",
+  "scope": "conditional_native_combined_noise_three_fixed_paths_marginal_components_only",
+  "manifest_sha256": "77d61f57fe39637d45d959b89c319d9985bbfdc7a94d88cb7fe4a6b06d989d29",
+  "raw_result_sha256": "619ba3cdf5583b912557db39b37038b75db9c6b704f00a2e5159983f17ebbcce",
+  "campaign_path": "/home/volly/pico/hexapod-evidence/native-conditional-qualification-20261105-01",
+  "independent_noise_trials_total": 200,
+  "noise_law": "combined: persistent/shared 1.7 scale, twice nominal range-white variance, original independent packet and integrated flow noise",
+  "context": "independently selected recorded transitions/turn/WAVE and one scoring-time stratum per trial; two-second warmup plus ten-second scoring window",
+  "components": {
+    "height": {"covered": 197, "trials": 200, "wilson_lower": 0.9630634820076378, "all_accuracy_integrity_pass": true, "pass": true},
+    "velocity": {"covered": 200, "trials": 200, "wilson_lower": 0.9866528393452244, "all_accuracy_integrity_pass": true, "pass": true},
+    "tilt": {"covered": 198, "trials": 200, "wilson_lower": 0.9702345401472359, "all_accuracy_integrity_pass": true, "pass": true}
+  },
+  "all_components_pass": true,
+  "failed_trials": 0,
+  "old_gates_relaxed": false,
+  "estimator_or_covariance_changed": false,
+  "per_path_or_other_regime_coverage_claimed": false,
+  "joint_package_coverage_claimed": false,
+  "global_software_qualified": false,
+  "physical_qualified": false,
+  "control_authority": false,
+  "next_permission": "test-local, explicit delayed-state simulation feedback experiment only; not general runtime or physical admission",
+  "pins": {
+    "candidate_binary": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "interval_filter": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "point_filter": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "tilt_projection": "471950ef2dbc3eafe85020bebdb25d04d106edc05b650f3660ff0cfb103cefae",
+    "noise_law": "16d10cf42fbef2ccab9d997fe1a9937114294251c10acd82850f71eb7a6d2292",
+    "noise_input_tool": "0aad15cb9ae24bc36642acbdecf25322d45e2d4d4ca98ded01691a521b463f86",
+    "runner": "06a2cec8ace72dd373a251400ffad742733cc00705b27222cf46035fb9cd64f6"
+  }
+}

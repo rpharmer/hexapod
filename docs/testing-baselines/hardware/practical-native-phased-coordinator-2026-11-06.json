@@ -1,0 +1,184 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "status": "coordinator_implemented_live_timing_gate_not_met",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "scope": "API-only, single-owner physics simulation; no public preview or default selection",
+  "contract": {
+    "nominal_phase_us": 2000,
+    "acquisition_cadence_us": 5000,
+    "wall_budget_us": 5000,
+    "wall_start": "before bus read",
+    "wall_end": "target buffer copy and handoff authorization",
+    "application_lag": "unchanged; read advances physics before the previous target is staged, so controller output affects the plant two bus ticks later",
+    "current_endpoint_only": true,
+    "estimator_updates_per_raw_sample_max": 1
+  },
+  "bench": {
+    "samples": 188,
+    "wall_age_p99_us": 2258.27,
+    "wall_age_max_us": 2310.07,
+    "over_5000us_samples": 0,
+    "zero_logical_headroom_samples": 0,
+    "duplicate_dispatch_and_consumption_rejected": true,
+    "forced_wall_stall_rejected": true,
+    "scope": "synthetic bridge ingress to control return, not live host qualification"
+  },
+  "focused_tests": {
+    "passed": 9,
+    "total": 9,
+    "elapsed_s": 3.21
+  },
+  "live_physics": {
+    "profiles_attempted": 6,
+    "profiles_passed": 0,
+    "additional_post_dispatch_margin_us": 1000,
+    "cases": {
+      "fixed/transitions": {
+        "steps": 66,
+        "walk_frames": 0,
+        "bus_failures": 0,
+        "runtime_faults": 1,
+        "source_losses": 0,
+        "phase_dispatch_wall_p99_us": 3842.931,
+        "phase_handoff_wall_p99_us": 2137.173,
+        "phase_handoff_wall_max_us": 2137.173,
+        "collection_ratio": 0,
+        "translation_segment_collection_ratios": [
+          0,
+          0,
+          0
+        ],
+        "native_runtime_peak_completed_age_us": 2000
+      },
+      "fixed/turn": {
+        "steps": 61,
+        "walk_frames": 0,
+        "bus_failures": 0,
+        "runtime_faults": 1,
+        "source_losses": 0,
+        "phase_dispatch_wall_p99_us": 4792.163,
+        "phase_handoff_wall_p99_us": 2080.071,
+        "phase_handoff_wall_max_us": 2080.071,
+        "collection_ratio": 0,
+        "translation_segment_collection_ratios": null,
+        "native_runtime_peak_completed_age_us": 2000
+      },
+      "fixed/wave": {
+        "steps": 57,
+        "walk_frames": 0,
+        "bus_failures": 0,
+        "runtime_faults": 1,
+        "source_losses": 0,
+        "phase_dispatch_wall_p99_us": 2514.186,
+        "phase_handoff_wall_p99_us": 2107.572,
+        "phase_handoff_wall_max_us": 2107.572,
+        "collection_ratio": 0,
+        "translation_segment_collection_ratios": null,
+        "native_runtime_peak_completed_age_us": 2000
+      },
+      "margin/transitions": {
+        "steps": 2288,
+        "walk_frames": 1887,
+        "bus_failures": 0,
+        "runtime_faults": 1,
+        "source_losses": 0,
+        "phase_dispatch_wall_p99_us": 2513.573,
+        "phase_handoff_wall_p99_us": 3740.58,
+        "phase_handoff_wall_max_us": 4935.33,
+        "collection_ratio": 0.8940343270242277,
+        "translation_segment_collection_ratios": [
+          0.827308977799188,
+          0.8157736048129082,
+          1.0612621815357184
+        ],
+        "native_runtime_peak_completed_age_us": 2000
+      },
+      "margin/turn": {
+        "steps": 185,
+        "walk_frames": 0,
+        "bus_failures": 0,
+        "runtime_faults": 1,
+        "source_losses": 0,
+        "phase_dispatch_wall_p99_us": 2777.959,
+        "phase_handoff_wall_p99_us": 3967.599,
+        "phase_handoff_wall_max_us": 4091.793,
+        "collection_ratio": 0,
+        "translation_segment_collection_ratios": null,
+        "native_runtime_peak_completed_age_us": 2000
+      },
+      "margin/wave": {
+        "steps": 316,
+        "walk_frames": 0,
+        "bus_failures": 0,
+        "runtime_faults": 1,
+        "source_losses": 0,
+        "phase_dispatch_wall_p99_us": 3450.315,
+        "phase_handoff_wall_p99_us": 4649.985,
+        "phase_handoff_wall_max_us": 4883.08,
+        "collection_ratio": 0,
+        "translation_segment_collection_ratios": null,
+        "native_runtime_peak_completed_age_us": 2000
+      }
+    },
+    "first_rejects": [
+      {
+        "mode": "fixed",
+        "profile": "transitions",
+        "index": 65,
+        "dispatch_us": 1815.06,
+        "exact_result_at_check": false
+      },
+      {
+        "mode": "fixed",
+        "profile": "turn",
+        "index": 60,
+        "dispatch_us": 1458.15,
+        "exact_result_at_check": false
+      },
+      {
+        "mode": "fixed",
+        "profile": "wave",
+        "index": 56,
+        "dispatch_us": 2324.58,
+        "exact_result_at_check": false
+      },
+      {
+        "mode": "margin",
+        "profile": "transitions",
+        "index": 2287,
+        "dispatch_us": 3940.8,
+        "exact_result_at_check": true
+      },
+      {
+        "mode": "margin",
+        "profile": "turn",
+        "index": 184,
+        "dispatch_us": 4173.79,
+        "exact_result_at_check": true
+      },
+      {
+        "mode": "margin",
+        "profile": "wave",
+        "index": 315,
+        "dispatch_us": 3606.21,
+        "exact_result_at_check": true
+      }
+    ],
+    "qualification": false,
+    "noise_wrapper": "none; live-source integration engineering screen only"
+  },
+  "binary_sha256": {
+    "test_native_completed_control": "822e15352b6b4e5f3d203003b038a2383924194ee376c8cdeb50b0b263fc8a76",
+    "test_physics_interval_source_final_comparator": "8f26bc28e9f0a3ff41d5423059734b0eec52669e07a3837094aac812659f6601",
+    "hexapod_server": "cab8feb6cd1aa2d5018563e5c8433736ccf1fddf935c5d183fffac02ea7f4bb9"
+  },
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-phased-coordinator-20261106-01",
+  "next": "Separate simulator StepResponse round-trip, native sensor round-trip, worker readiness and control cost; compare result-driven scheduling within the same 5 ms hard deadline before considering any transport change or public launcher.",
+  "defaults_changed": false,
+  "gates_relaxed": false,
+  "hardware_operations": false,
+  "physical_control_authority": false,
+  "host_scheduler_qualified": false
+}

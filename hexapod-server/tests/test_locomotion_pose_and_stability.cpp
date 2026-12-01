@@ -100,17 +100,34 @@ bool testBodyPoseYawLeanRoll() {
     MotionIntent intent = walkIntent(0.12);
     PlanarMotionCommand cmd{0.0, 0.0, 0.45};
     constexpr double kSoftMargin = 0.022;
-    constexpr double kHardMargin = 0.004;
-    constexpr double kLeanRollPerYaw = 0.18;
-    constexpr double kLeanYawRefRadps = 0.45;
     const BodyPoseSetpoint pose =
         computeBodyPoseSetpoint(intent, cmd, kSoftMargin, 1.0);
-    const double margin_scale =
-        std::clamp((kSoftMargin - kHardMargin) / std::max(kSoftMargin - kHardMargin, 1e-6), 0.0, 1.0);
-    const double expected_roll =
-        0.1 + kLeanRollPerYaw * std::clamp(cmd.yaw_rate_radps / kLeanYawRefRadps, -1.2, 1.2) * margin_scale;
-    return expect(nearlyEqual(pose.roll_rad, expected_roll, 1e-9),
-                  "full margin should apply roll lean into yaw rate command");
+    if (!expect(nearlyEqual(pose.roll_rad, intent.twist.twist_pos_rad.x),
+                "turn in place must preserve explicit roll without a spurious bank")) return false;
+    for (double vx : {-.2, .2}) for (double yaw : {-.45, .45}) {
+        const auto curved = computeBodyPoseSetpoint(intent, {vx, 0, yaw}, kSoftMargin, 1.0);
+        const double automatic_roll = curved.roll_rad - intent.twist.twist_pos_rad.x;
+        if (!expect(automatic_roll * vx * yaw < 0,
+                    "curved-travel bank must point toward centripetal acceleration")) return false;
+    }
+    return true;
+}
+
+bool testReversePitchLeanFlipNegatesBackwardOnly() {
+    MotionIntent intent = walkIntent(0.14);
+    intent.twist.twist_pos_rad = {};
+    constexpr double kMargin = 0.022;
+    const PlanarMotionCommand backward{-0.2, 0.0, 0.0};
+    const PlanarMotionCommand forward{0.2, 0.0, 0.0};
+    const BodyPoseSetpoint back = computeBodyPoseSetpoint(intent, backward, kMargin, 1.0);
+    const BodyPoseSetpoint fore = computeBodyPoseSetpoint(intent, forward, kMargin, 1.0);
+    const double flip = reversePitchLeanSignFlipRad(backward, kMargin, 1.0);
+    const double forward_flip = reversePitchLeanSignFlipRad(forward, kMargin, 1.0);
+    return expect(back.pitch_rad < 0.0, "default reverse lean pitches negative") &&
+           expect(fore.pitch_rad > 0.0, "default forward lean pitches positive") &&
+           expect(nearlyEqual(back.pitch_rad + flip, -back.pitch_rad),
+                  "the flip should negate the reverse pitch lean") &&
+           expect(nearlyEqual(forward_flip, 0.0), "forward lean should not be flipped");
 }
 
 bool testBodyPoseSlowStrideBoostsLean() {
@@ -324,6 +341,97 @@ bool testSupportAssessmentUsesConfirmedSupportWhenPhaseLags() {
                   "alternating confirmed support with no planned stance should still be treated as degraded");
 }
 
+bool testExplicitClearContactsAndDisabledLegs() {
+    const MotionIntent intent = walkIntent(0.06, 0.0, 0.0);
+    GaitState gait{};
+    gait.in_stance.fill(true);
+    const auto geometry = geometry_config::activeHexapodGeometry();
+    RobotState est{};
+    est.has_foot_contact_observation = true;
+    const auto clear = assessSupportState(est, intent, gait, geometry);
+    est.foot_contacts[0] = true;
+    est.foot_contacts[1] = true;
+    SafetyState safety{};
+    safety.leg_enabled[0] = false;
+    const auto degraded = assessSupportState(est, intent, gait, geometry, safety);
+    return expect(clear.observations_available && clear.support_count == 0,
+                  "Six clear observations cannot create planned support") &&
+           expect(degraded.support_count == 1 && degraded.effective_support[1] &&
+                      !degraded.effective_support[0],
+                  "A disabled contacting foot cannot support the remaining release group");
+}
+
+bool testStabilitySelectsJointlyFeasibleDepartures() {
+    const MotionIntent intent = walkIntent(0.06, 0.0, 0.0);
+    RobotState est{};
+    est.has_foot_contact_observation = true;
+    est.foot_contacts.fill(true);
+    GaitState gait{};
+    gait.duty_factor = .5;
+    gait.phase = {.55, .25, .55, .25, .55, .25};
+    gait.in_stance = {false, true, false, true, false, true};
+    const auto geometry = geometry_config::activeHexapodGeometry();
+    auto support = assessSupportState(est, intent, gait, geometry);
+    for (int leg : {0, 2, 4}) {
+        if (!expect(supportPolygonClearanceExcludingLeg(support, leg, .008, .002) > 0.0,
+                    "Every same-side departure must be individually feasible in this fixture")) {
+            return false;
+        }
+    }
+    LocomotionStability stability{};
+    stability.apply(est, intent, gait);
+    int approved = 0;
+    for (int leg : {0, 2, 4}) {
+        if (gait.support_liftoff_safe_to_lift[leg]) {
+            support.effective_support[leg] = false;
+            ++approved;
+        } else if (!expect(gait.stability_hold_stance[leg],
+                           "A refused departure must retain its stance target")) {
+            return false;
+        }
+    }
+    if (!expect(approved > 0 && approved < 3 &&
+                    supportPolygonClearanceExcludingLeg(support, -1, .008, .002) >= 0.0,
+                "The accepted set must leave enough support when all its feet lift")) {
+        return false;
+    }
+
+    // Even a caller selecting zero clearance cannot spend the third point.
+    LocomotionFeasibility three_contacts{};
+    three_contacts.support.observations_available = true;
+    three_contacts.support.effective_support = {true, true, true, false, false, false};
+    three_contacts.support.foot_xy_body_m[0] = {0.0, .1};
+    three_contacts.support.foot_xy_body_m[1] = {-.1, 0.0};
+    three_contacts.support.foot_xy_body_m[2] = {.1, 0.0};
+    three_contacts.safe_to_lift[0] = true;
+    stability.reset();
+    gait.phase = {.55, .25, .25, .25, .25, .25};
+    gait.in_stance = {false, true, true, true, true, true};
+    stability.apply(est, intent, gait, &three_contacts);
+    return expect(!gait.support_liftoff_safe_to_lift[0] && gait.stability_hold_stance[0],
+                  "Two contact points are insufficient for a group release");
+}
+
+bool testSingleSupportHasNoPositiveMargin() {
+    const MotionIntent intent = walkIntent(0.12, 0.0, 0.0);
+    const GaitState gait{};
+    RobotState est{};
+    est.valid = true;
+    est.foot_contacts[0] = true;
+    est.foot_contact_fusion[0].phase = ContactPhase::ConfirmedStance;
+
+    const auto support = assessSupportState(est, intent, gait, geometry_config::activeHexapodGeometry());
+    const double distance = std::hypot(
+        support.foot_xy_body_m[0].x - support.projected_com_xy_m.x,
+        support.foot_xy_body_m[0].y - support.projected_com_xy_m.y);
+    const double clearance = supportPolygonClearanceExcludingLeg(support, 1, 0.008, 0.002);
+    return expect(support.support_count == 1 && distance > 0.0, "single-support fixture") &&
+           expect(std::abs(support.static_margin_m + distance) < 1e-9,
+                  "outside a single contact point the static margin must be negative") &&
+           expect(std::abs(clearance + distance + 0.01) < 1e-9,
+                  "single-contact clearance must include the negative distance and required margin");
+}
+
 bool testSupportAssessmentTracksUncertainSupportPhases() {
     MotionIntent intent = walkIntent(0.12, 0.0, 0.0);
     GaitState gait = allStanceWalkGait(0.25, FrequencyHz{1.0});
@@ -520,11 +628,101 @@ bool testStabilityOnlyHoldsNearLiftoff() {
     return true;
 }
 
+bool testLayeredMembershipPendingReceiverDoesNotEnterHull() {
+#ifdef _WIN32
+    _putenv_s("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN", "1");
+#else
+    setenv("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN", "1", 1);
+#endif
+    MotionIntent intent = walkIntent(0.14, 0.0, 0.0);
+    GaitState gait = allStanceWalkGait(0.10, FrequencyHz{1.0});
+    gait.in_stance = {true, true, true, true, true, true};
+
+    RobotState est{};
+    est.valid = true;
+    // Five confirmed plants. FL is LostCandidate + planned stance: legacy would keep it in
+    // the hull, layered must exclude it (tighten Candidate / LostCandidate).
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        const bool planted = leg != 5;
+        est.foot_contacts[static_cast<std::size_t>(leg)] = planted;
+        est.foot_contact_fusion[static_cast<std::size_t>(leg)].phase =
+            planted ? ContactPhase::ConfirmedStance : ContactPhase::LostCandidate;
+        est.joint_state_quality[static_cast<std::size_t>(leg)].position_valid = true;
+        est.joint_state_quality[static_cast<std::size_t>(leg)].source = JointStateSource::Simulated;
+    }
+
+    const HexapodGeometry geometry = geometry_config::activeHexapodGeometry();
+    const SupportAssessment layered = assessSupportState(est, intent, gait, geometry);
+    const SupportAssessment legacy = [&] {
+#ifdef _WIN32
+        _putenv_s("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN", "");
+#else
+        unsetenv("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN");
+#endif
+        return assessSupportState(est, intent, gait, geometry);
+    }();
+    return expect(layered.layered_membership_active,
+                  "membership screen should activate layered assessment") &&
+           expect(legacy.effective_support[5],
+                  "legacy assessment should still plant LostCandidate during planned stance") &&
+           expect(layered.effective_support[5] == false,
+                  "layered hull must exclude non-bearing LostCandidate") &&
+           expect(layered.false_member_count >= 1,
+                  "excluded legacy member should count as false-member") &&
+           expect(layered.support_count == 5,
+                  "hull should count only the five load-bearing legs") &&
+           expect(contralateralSameRowPartner(4) == 5 && contralateralSameRowPartner(5) == 4,
+                  "front row contralateral pair must be FR↔FL");
+}
+
+bool testLayeredMembershipGatesContralateralLift() {
+#ifdef _WIN32
+    _putenv_s("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN", "1");
+#else
+    setenv("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN", "1", 1);
+#endif
+    LocomotionStability stability{};
+    MotionIntent intent = walkIntent(0.14, 0.0, 0.0);
+    intent.cmd_vx_mps = LinearRateMps{0.05};
+    intent.speed_mps = LinearRateMps{0.05};
+
+    GaitState gait = allStanceWalkGait(0.50, FrequencyHz{1.0});
+    gait.duty_factor = 0.5;
+    // FR at liftoff gate; FL scheduled stance without contact (pending receiver).
+    gait.phase = {0.25, 0.25, 0.25, 0.25, 0.50, 0.10};
+    gait.in_stance = {true, true, true, true, true, true};
+
+    RobotState est{};
+    est.valid = true;
+    for (int leg = 0; leg < 5; ++leg) {
+        est.foot_contacts[static_cast<std::size_t>(leg)] = true;
+        est.foot_contact_fusion[static_cast<std::size_t>(leg)].phase = ContactPhase::ConfirmedStance;
+        est.joint_state_quality[static_cast<std::size_t>(leg)].position_valid = true;
+        est.joint_state_quality[static_cast<std::size_t>(leg)].source = JointStateSource::Simulated;
+    }
+    est.foot_contacts[5] = false;
+    est.foot_contact_fusion[5].phase = ContactPhase::LostCandidate;
+    est.joint_state_quality[5].position_valid = true;
+    est.joint_state_quality[5].source = JointStateSource::Simulated;
+
+    stability.apply(est, intent, gait);
+#ifdef _WIN32
+    _putenv_s("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN", "");
+#else
+    unsetenv("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN");
+#endif
+    return expect(!gait.support_liftoff_safe_to_lift[4],
+                  "FR lift must be gated while contralateral FL is a pending receiver") &&
+           expect(gait.stability_hold_stance[4],
+                  "FR should hold stance while its same-row receiver is pending");
+}
+
 } // namespace
 
 int main() {
     if (!testBodyPoseZeroMarginNoLean() || !testBodyPoseFullMarginLeanForward() ||
         !testBodyPoseDefaultHeight() || !testTranslationLeanPointsIntoMotion() || !testBodyPoseYawLeanRoll() ||
+        !testReversePitchLeanFlipNegatesBackwardOnly() ||
         !testBodyPoseSlowStrideBoostsLean() ||
         !testStabilityStandClears() || !testStabilityWalkCenteredPositiveMargin() ||
         !testStabilitySlowGaitIsNotMoreConservativeByDefault() ||
@@ -532,13 +730,18 @@ int main() {
         !testStabilityUsesConfirmedSupportWhenPhaseLags() ||
         !testStabilityAllowsSafeContactBackedTripodLiftoff() ||
         !testSupportAssessmentUsesConfirmedSupportWhenPhaseLags() ||
+        !testExplicitClearContactsAndDisabledLegs() ||
+        !testStabilitySelectsJointlyFeasibleDepartures() ||
+        !testSingleSupportHasNoPositiveMargin() ||
         !testSupportAssessmentTracksUncertainSupportPhases() ||
         !testStabilityFastBodyRateThrottlesStride() || !testStabilityRaisesSwingHeightOnBodySag() ||
         !testStabilitySlowCommandDoesNotThrottleStride() ||
         !testStabilityNegativeMarginRecoveryForcesAllStance() ||
         !testStabilityHighTiltForcesHold() ||
         !testStabilityStrictConfigLatchesNearLiftoff() ||
-        !testStabilityOnlyHoldsNearLiftoff()) {
+        !testStabilityOnlyHoldsNearLiftoff() ||
+        !testLayeredMembershipPendingReceiverDoesNotEnterHull() ||
+        !testLayeredMembershipGatesContralateralLift()) {
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;

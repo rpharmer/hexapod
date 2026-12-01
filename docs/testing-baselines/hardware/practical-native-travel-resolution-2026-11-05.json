@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "kind": "native_translation_development_not_admission",
+  "date": "2026-11-05",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree": "Existing dirty campaign preserved; no reset, commit or physical work",
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-travel-resolution-20261105-01",
+  "command_alignment": "Single-thread harness response k applies generated command k-2 because busStep reads before writing. Unmatched initial frames are null, not inferred.",
+  "physical_telemetry_caution": "Incoming contact tangent velocity is not a post-solve residual; centre/point data are last-substep samples, contact count is the bus maximum. No persistent manifold-ID claim.",
+  "kept_default_repair": {
+    "component": "clampPlantedFootPosition",
+    "defect": "Segment intersection from a boundary point pins feasible tangent movement.",
+    "repair": "Project onto the same fixed-height XY annulus, keeping feasible tangent travel.",
+    "reach_or_height_limits_changed": false,
+    "unit_regression": "Fails on original helper, passes on repaired helper, all six leg geometries"
+  },
+  "engineering_results": {
+    "noise_law": "Unchanged combined native acquisition law, seed 1",
+    "baseline": {"wave_collection_ratio": 0.5267629616586367, "transitions_collection_ratio": 0.4550598065318552},
+    "tangent_repair": {"wave_collection_ratio": 0.5966991652233239, "transitions_collection_ratio": 0.5080480079347257},
+    "tangent_plus_native_velocity_error_screen": {
+      "wave_collection_ratio": 0.7470856773870683,
+      "transitions_collection_ratio": 0.6394446918951315,
+      "curve_collection_ratio": 0.559451019618842,
+      "source_bus_and_runtime_failures": 0,
+      "both_native_turn_behaviour_tests": "pass",
+      "full_transition_direction_ratios": [0.6869116733155095, 0.6104231310016828, 0.6051769442281607],
+      "final_second_direction_ratios_diagnostic_only": [0.7508119220566772, 0.7883961269133979, 0.7912082846508512],
+      "reverse_first_120ms_collection_ratio": -1.1051942658786227,
+      "full_translation_gate_unchanged": true,
+      "transition_and_curve_70_percent_gate": false
+    }
+  },
+  "native_velocity_error_screen": {
+    "default_enabled": false,
+    "environment_selection": "HEXAPOD_NATIVE_VELOCITY_ERROR_SCREEN=1",
+    "rule": "v_planar = v_request + (v_request - v_measured); existing yaw planning unchanged",
+    "eligibility": "Valid simulated state; enabled/applied fresh native completed-state feedback; velocity selected; three consistent samples; matching native experimental policy",
+    "physical_or_point_profile_activation": false,
+    "production_correction_envelope_qualified": false,
+    "normal_server_source_or_selector_added": false,
+    "decision": "retain default-off engineering screen, not admitted production control"
+  },
+  "rejected_spherical_foot_height_screen": {
+    "rule": "Subtract simulator 18 mm spherical-foot radius from nominal body-to-FK-centre height, leaving the requested 0.14 m body height unchanged",
+    "source_sha256": "85cbaa0f80d78c31a0565397f7ba0a0b39c574968bf1aefee36a8820768a9cfd",
+    "wave_collection_ratio": 0.6149788678247498,
+    "transition_failure_step": 1929,
+    "transition_fault": "ESTIMATOR_INVALID",
+    "estimated_speed_at_failure_mps": 0.25098388077249434,
+    "minimum_chassis_height_m": 0.12989148497581482,
+    "decision": "reject; source and environment selector removed; evidence retained"
+  },
+  "verification": {
+    "focused_ctests": "14/14 pass",
+    "plant_regression_ctests": "7/7 pass, including 60 s stand, tripod, WAVE and slow-forward clearance/height",
+    "canonical_locomotion_default_repair": "9/9 pass; two aggressive-governor strides",
+    "final_guard_and_feedback_ctests": "6/6 pass with explicit native velocity-error selection",
+    "canonical_suite_exercises_native_speed_screen": false,
+    "production_server_build": "pass",
+    "diff_check": "pass",
+    "new_uncertainty_qualification_trials": 0,
+    "physical_tests": 0,
+    "full_verification_or_soak": "not run"
+  },
+  "remaining": [
+    "Full-window command-entry and direction-change loss",
+    "Curved-travel translation below 70 percent",
+    "Prospective correction envelope/feasibility and integrated native simulation admission",
+    "Separately deferred physical qualification"
+  ],
+  "sha256": {
+    "hexapod-server/src/control/foot_reachability.cpp": "349414202087ee4bb6098feb2af8a73649a3286cfa88829789483e6ed6d323f9",
+    "hexapod-server/src/control/foot_planners.cpp": "8ba74da1cfd9921e7a91aba10233dd15b1c752384af6a53a9939655af72cb235",
+    "hexapod-server/src/control/body_controller.cpp": "8eff32ed464bf9b32758ab8eefa5ab4686936e7130f93ea359c813b5df16dabe",
+    "hexapod-server/tests/test_physics_interval_source.cpp": "d5300c2d753cb0ad8336ca0cfc51f8929abad0aa1eedbc6b450435818efb834a",
+    "hexapod-server/tools/audit_native_motion_trace.py": "d15f48a25545bc1b5985261dc4ad93342e75894ba33971b5f7fb3c8468d4b834",
+    "hexapod-server/build-tests/test_physics_interval_source": "f3f344b5f37444b9e1f689a14144711b82c278deecf9c05dca81a72bb8da4f16"
+  },
+  "frozen_filter_and_v16_modified": false,
+  "completed_200_trial_result_regraded": false,
+  "general_native_control_admitted": false,
+  "physical_control_admitted": false
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E3c_collected_shared_gyro_IMU_point_camera_equation_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v5.json",
+  "candidate": "integrated-imu-recentered",
+  "equation": "c_I=wx_z*v_Bz/depth+omega_dot(cb_cross_bx+((r_C-r_I)_cross_bx+wx_z*(r_I_cross_R_transpose_ez))/depth)",
+  "evaluation": "collect_shared_gyro_coefficients_before_outer_interval_products",
+  "original_point_offset": "retained_as_mandatory_intersection_with_recentered_outer_equation",
+  "original_body_result": "retained_as_mandatory_independent_constraint",
+  "empty_invalid_or_stale_intersection": "unavailable_no_fallback",
+  "sensor_motion_freshness_bounds_changed": false,
+  "camera_or_body_height_relabelled": false,
+  "runtime_registration": false,
+  "qualification_admitted": false,
+  "production_default_changed": false
+}

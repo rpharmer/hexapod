@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_dirty": true,
+  "feature": "MTF optical-flow observation path: C++ UART/TLS, server, virtual sensor and visualiser",
+  "scope": "Observation only; no production velocity fusion or odometry",
+  "default_enabled": false,
+  "physical_activation_performed": false,
+  "hardware_commands_sent": false,
+  "software_serial_testing": "PTY only, actual C++ executable",
+  "sources": {
+    "physical": {
+      "protocols": [
+        "micolink",
+        "msp-v2"
+      ],
+      "default_port": 9875,
+      "mutual_tls": true,
+      "mode": "latest-value streaming with freshness fences",
+      "uart": "Explicit /dev/ttyAMA0 or /dev/serial/by-id; receive-only 115200 8N1; no settings writes",
+      "candidate": "Micolink height-scaled sensor X/Y only; MSP has no velocity conversion",
+      "device_time": "Opaque Micolink milliseconds; never host-clock subtraction; MSP has receipt only"
+    },
+    "simulated": {
+      "read_only_udp_types": [
+        8,
+        9
+      ],
+      "mount": "Explicit position and orthonormal sensor X/Y in body forward/left/up",
+      "model": "Ideal central-ray range and quantized apparent X/Y flow with rotation and mounting lever arm",
+      "maximum_range_m": 6,
+      "minimum_flow_distance_m": 0.08,
+      "dynamic_obstruction": "Keep range, quality zero, virtual flow_status255; no stationary-surface assumption",
+      "limitations": [
+        "No optical FOV averaging",
+        "No texture/lighting/exposure model",
+        "No TOF material bias",
+        "No gyro correction",
+        "No real MSP unit calibration"
+      ]
+    }
+  },
+  "limits": {
+    "freshness_us": 200000,
+    "independent_range_flow_sequences": true,
+    "duplicates_cannot_refresh_age": true,
+    "maximum_stream_fence_us": 3200000,
+    "parser_maximum_payload_bytes": 64,
+    "uart_read_chunk_bytes": 4096,
+    "maximum_unfinished_frame_bytes": 72,
+    "tls_source_write_deadline_us": 200000,
+    "tls_source_handshake_deadline_us": 1000000,
+    "tls_flow_publish_period_us": 20000,
+    "tls_sonar_publish_period_unchanged_us": 100000,
+    "bounded_reader_default_duration_s": 30,
+    "bounded_reader_maximum_duration_s": 600
+  },
+  "verification": {
+    "focused_server_ctests_passed": 21,
+    "focused_pi_software_ctests_passed": 16,
+    "focused_physics_ctests_passed": 8,
+    "focused_visualiser_ctests_passed": 4,
+    "total_unique_focused_ctests_passed": 49,
+    "new_decoder_protocol_checks": 42,
+    "actual_uart_pty_protocols": [
+      "micolink",
+      "msp-v2"
+    ],
+    "repeat_pty_runs_passed": 3,
+    "repeat_sonar_stream_fault_runs_after_fix_passed": 3,
+    "full_repository_verification": "not run",
+    "native_pi_build_or_capture": "not performed",
+    "tests": [
+      "CRC/checksum/schema/reserved/nonce checks",
+      "fragmentation/coalescing",
+      "stale and lying duplicate ages",
+      "delayed and unknown fences",
+      "independent range/flow expiry",
+      "device time wrap/duplicate/reversal",
+      "mutual authentication and wrong CA rejection",
+      "fault and disconnect telemetry",
+      "default dry-run and confirmation",
+      "actual C++ UART/TLS pipeline on PTYs",
+      "actual server authenticated UDP observation",
+      "actual physics/server source",
+      "simulation mount/tilt/translation/rotation/offset/dynamic obstruction",
+      "read-only world preservation",
+      "sonar STAND/WALK screens",
+      "existing freshness/runtime/fusion/replay/UI regressions"
+    ]
+  },
+  "implementation_checksums": {
+    "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+    "hexapod-pi-bridge/src/mtf02p_observation.cpp": "f482109708ec7a9b27fc9332b8efbfd3d9f098072d845c513e3e12e41b197478",
+    "hexapod-server/src/sensors/optical_flow_observer.cpp": "698075f9013091242d8cbeede994d229080902847ea6ea61fd1c42f20dcabeb2",
+    "hexapod-physics-sim/src/demo/matrix_lidar_sim.cpp": "b2811eabece7e017dc1c1fc939e159ceea146501a28f6f3c2c396648a8bd6775"
+  },
+  "issues_found_and_fixed": [
+    "Misattached publisher else created a duplicate sonar reader when flow was disabled; restored intact shared-reader selection and three-run fault screen.",
+    "Cross-component control_config header depended on private sonar sensor include path; public sensors path fixes physics model-consistency build."
+  ],
+  "unchanged": [
+    "robot estimator authority",
+    "X/Y/yaw state and navigation",
+    "bus health and sensor qualification",
+    "motor targets, leases and arming",
+    "rigid proximal production solver",
+    "gait and safety limits",
+    "existing motion protocol layouts/revision",
+    "default source configuration",
+    "live services, keys, firewall and firmware"
+  ],
+  "deferred": [
+    "native Pi deployment",
+    "mounted axes/signs/lever-arm qualification",
+    "MSP motion unit validation",
+    "trusted height scale and TOF surface bias qualification",
+    "gyro/timing compensation and uncertainty",
+    "shadow/replay velocity comparison",
+    "separately explicit opt-in planar velocity fusion",
+    "persistent flow service packaging"
+  ],
+  "decision": "Keep observation path default off and unqualified; next batch is shadow motion qualification, not automatic control promotion."
+}

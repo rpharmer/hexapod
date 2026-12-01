@@ -1,0 +1,135 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-05",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "scope": "Software-only promotion robustness review, not qualification or physical admission",
+  "decision": "withhold_promotion",
+  "production_default_changed": false,
+  "physical_work_performed": false,
+  "physical_control_authority": false,
+  "uncertainty_qualified": false,
+  "global_control_admission": false,
+  "new_200_trial_qualification_launched": false,
+  "gates_relaxed": false,
+  "baseline_robustness": {
+    "path": "/home/volly/pico/hexapod-evidence/native-promotion-development-20261105-01",
+    "manifest_sha256": "5427086b2feb5cabf6c631b0ce7ab581d4c7dd4814f144e4aad10545c0f79aa3",
+    "result_sha256": "75db6e601c2165e41ce429a803c3986bac7b4046627110acc963cb7bc649ccb4",
+    "prospectively_assigned_trials": 18,
+    "passed": 16,
+    "noise_seeds": [2, 17, 73],
+    "profiles": ["turn", "turn_reverse", "wave", "curve", "transitions", "transitions_yaw_reverse"],
+    "failed_seed": 17,
+    "failed_profiles": ["transitions", "transitions_yaw_reverse"],
+    "failed_translation_segment_ratios": [0.8110073686559705, 0.7136970451731757, 0.6976883747244904],
+    "failed_gate": "each complete short translating segment >= 0.70",
+    "failure_note": "Both yaw profiles have the same translating prefix; this repeats one strafe miss, not two independent failure mechanisms",
+    "bus_failures": 0,
+    "source_losses": 0,
+    "runtime_faults": 0,
+    "worst_accuracy": {
+      "height_rmse_m": 0.005679442201166542,
+      "height_p95_m": 0.010918484020180336,
+      "velocity_rmse_mps": 0.002409958955697316,
+      "velocity_p95_mps": 0.00464602492067428,
+      "tilt_p95_deg": 0.26872808164686895
+    },
+    "selected_endpoint_coverage": {
+      "height": {"covered": 18, "total": 18},
+      "velocity": {"covered": 18, "total": 18},
+      "tilt": {"covered": 18, "total": 18},
+      "qualification_claimed": false
+    },
+    "worst_per_trial_wall_p99_us": {
+      "observer_wait": 768.608,
+      "control_step": 130.201,
+      "normal_server_or_pi_deadline_qualification": false
+    }
+  },
+  "rejected_experiments": [
+    {
+      "candidate": "Actual integrated stance endpoint as swing origin",
+      "path": "/home/volly/pico/hexapod-evidence/native-liftoff-promotion-development-20261105-01",
+      "manifest_sha256": "3c50621c584b5752d52405c5602d41ceabc356befda68a1b4d4021abe16bc78f",
+      "result_sha256": "46d66cf4cd7767b05e70155c42b6dad3a63dc1075c039824883e6ba5763b8794",
+      "prospectively_assigned_trials": 24,
+      "passed": 20,
+      "seed_17_strafe_ratio": 0.7135887944489898,
+      "reason_rejected": "Seed 1 transition/curve and seed 17 curve regress the unchanged 0.25 m/s estimator operating domain",
+      "runtime_candidate_removed": true,
+      "new_candidate_unit_target_removed_with_runtime": true,
+      "sources_tests_binary_preserved": true
+    },
+    {
+      "candidate": "Respect existing early-swing grace in contact progress adjustment",
+      "path": "/home/volly/pico/hexapod-evidence/native-grace-experiment-20261105-01",
+      "scored_profiles": 1,
+      "profile": "transitions",
+      "noise_seed": 17,
+      "strafe_ratio": 0.6869464655734523,
+      "accuracy_integrity_pass": true,
+      "reason_rejected": "Still fails unchanged strafe gate; not taken to the larger matrix",
+      "runtime_candidate_removed": true
+    },
+    {
+      "candidate": "Combined actual swing origin and early-swing grace",
+      "path": "/home/volly/pico/hexapod-evidence/native-liftoff-pair-experiment-20261105-01",
+      "scored_profiles": 3,
+      "seed_1_curve": "pass",
+      "seed_17_transitions": "pass, strafe 0.7019445017919931",
+      "seed_1_transitions": "fails operating domain at step 609",
+      "seed_1_estimated_speed_at_fault_mps": 0.2528514068825059,
+      "reason_rejected": "Does not preserve the original green transition case",
+      "runtime_candidate_removed": true
+    },
+    {
+      "candidate": "Reference lead based on configured exponential command-filter time constant",
+      "path": "/home/volly/pico/hexapod-evidence/native-reference-lead-review-20261105-01",
+      "motion_test_performed": false,
+      "reason_rejected": "Source audit: active chassis acceleration limiting bypasses the exponential filter; compensating that unused lag is unjustified",
+      "draft_removed": true
+    }
+  ],
+  "retained_changes": [
+    "Explicit positive uint64 noise seed and preselected coverage endpoint in test-only promotion CLI",
+    "Scorer-only snapshot mean/covariance/truth at that endpoint; no truth channel into source or estimator",
+    "Tilt error scored at the same completed-state timestamp, including delayed historical paths",
+    "Observer-wait/control-step wall timing diagnostics, not a production deadline certificate",
+    "Contact phase and gait phase/duty in optional diagnostic traces",
+    "Frozen candidate/source/environment/case/seed/time promotion runner with no output reuse",
+    "Qualification freeze requires a passing identical-candidate 24-trial development result and remains capped at 200 total",
+    "Promotion contract and bad-CLI guard tests; existing behaviour gates and old evidence preserved"
+  ],
+  "verification": {
+    "coherent_server_and_harness_build": "pass",
+    "focused_ctest_suites": {"passed": 17, "total": 17, "seconds": 2.89},
+    "original_fixed_seed_behaviour_screens": {"passed": 6, "total": 6, "seconds": 26.00},
+    "final_promotion_contract_ctest": "pass; 13 unittest methods including invalid seed/index rejection before simulator launch",
+    "full_verify": "not run",
+    "canonical_locomotion_suite": "not rerun; retained production server binary is identical to prior passing canonical checkpoint",
+    "physical_or_live_sensor_tests": "not run"
+  },
+  "final_sha256": {
+    "hexapod-server/include/control/native_motion_tracking_screen.hpp": "7939991037c13346ca0a24f16b239bfa171633cb3430f2f6dc5cf38cfdf67c6b",
+    "hexapod-server/include/control/native_foot_tracking_screen.hpp": "94c379b9f2446fed98b4e118f2abdd38dcf55a84d90b00283652edf7ebd1d842",
+    "hexapod-server/include/control/body_controller.hpp": "760c23b806f7b6c978f9049303fb3f27c41ec6f9957d29a5ad21e9e6690d7ed7",
+    "hexapod-server/src/control/body_controller.cpp": "fb6370f0423dc26697b091246253b5950c73744a99b9b9785fdae61bc502b096",
+    "hexapod-server/src/control/contact_foot_response.cpp": "bb9d31632cffee988a6375eb37b33dc71d885e77ceea84a3d723b2134183e096",
+    "hexapod-server/include/control/contact_foot_response.hpp": "fdc535f2ff62a04f95ba3c8999bfe0d6ab643b196ce46bd2433c7a5b297085bd",
+    "hexapod-server/tests/test_contact_foot_response.cpp": "53f85f7f6c174197f0dd889b770ce0369142d3e2092d9e158568dea0e62957b2",
+    "hexapod-server/tools/run_native_promotion_screen.py": "0986fea3048656c780536f9d28be6d79581192311fdaa7d369763b76a93f5f76",
+    "hexapod-server/tests/test_native_promotion_screen.py": "0fda7db9fb5b616ea1cda6cf1f404b446400e17802fa92bfc96e067b82b55c6c",
+    "hexapod-server/tests/test_physics_interval_source.cpp": "1e1e70e51df1853574ade79dd20f4998ecf243126fd2670f9e0c3b9b1f07876d",
+    "hexapod-server/build-tests/test_physics_interval_source": "4b01cf7827726ad9b09d79989df9a0ff80f4f8d934f230a3cb1aa7295c9aab1a",
+    "hexapod-server/build-tests/hexapod-server": "44c36125215605c7be6b2f65b4fb4cfcfbb75feb155058b93fc8a94b84f9e214"
+  },
+  "final_archive": "/home/volly/pico/hexapod-evidence/native-promotion-review-20261105-01",
+  "next": [
+    "Separate actual native PI output from pre-PI shaped request in diagnostic loss accounting",
+    "Use the frozen seed-17 short-strafe reproducer for a bounded transition-tracking fix",
+    "Keep confidence, safety, operating-domain and complete-window behaviour gates unchanged",
+    "Only after development passes, freeze one <=200-total closed-loop study and explicitly review asynchronous simulation integration",
+    "Keep all hardware activity and physical admission deferred"
+  ]
+}

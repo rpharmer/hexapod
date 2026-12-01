@@ -183,6 +183,31 @@ Mat3 BodyPose::rotationBodyToWorld() const {
     return Mat3::rotZ(yaw.value) * Mat3::rotY(pitch.value) * Mat3::rotX(roll.value);
 }
 
+AngularVelocityRadPerSec3 eulerRatesToBodyAngularRate(const EulerAnglesRad3& angles,const Vec3& rates) {
+    const double sr=std::sin(angles.x),cr=std::cos(angles.x),sp=std::sin(angles.y),cp=std::cos(angles.y);
+    return {rates.x-rates.z*sp,rates.y*cr+rates.z*sr*cp,-rates.y*sr+rates.z*cr*cp};
+}
+EulerAnglesRad3 integrateBodyAngularRate(const EulerAnglesRad3& angles,const AngularVelocityRadPerSec3& rate,double dt) {
+    if(!(dt>0))return angles;
+    const Vec3 displacement=rate.raw()*dt;
+    const double theta=vecNorm(displacement);
+    if(!std::isfinite(theta))return angles;
+    const Mat3 initial=Mat3::rotZ(angles.z)*Mat3::rotY(angles.y)*Mat3::rotX(angles.x);
+    Mat3 delta=Mat3::identity();
+    if(theta>1e-12){
+        const Vec3 axis=displacement*(1/theta);
+        const double s=std::sin(theta),c=std::cos(theta),v=1-c;
+        delta.m[0][0]=c+axis.x*axis.x*v;delta.m[0][1]=axis.x*axis.y*v-axis.z*s;delta.m[0][2]=axis.x*axis.z*v+axis.y*s;
+        delta.m[1][0]=axis.y*axis.x*v+axis.z*s;delta.m[1][1]=c+axis.y*axis.y*v;delta.m[1][2]=axis.y*axis.z*v-axis.x*s;
+        delta.m[2][0]=axis.z*axis.x*v-axis.y*s;delta.m[2][1]=axis.z*axis.y*v+axis.x*s;delta.m[2][2]=c+axis.z*axis.z*v;
+    }
+    const Mat3 next=initial*delta;
+    const double pitch=std::asin(std::clamp(-next.m[2][0],-1.0,1.0));
+    if(std::abs(std::cos(pitch))<1e-8)
+        return {0,pitch,std::atan2(-next.m[0][1],next.m[1][1])};
+    return {std::atan2(next.m[2][1],next.m[2][2]),pitch,std::atan2(next.m[1][0],next.m[0][0])};
+}
+
 // ============================================================
 // ServoCalibration
 // ============================================================

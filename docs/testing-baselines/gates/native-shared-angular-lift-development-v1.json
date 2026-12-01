@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "purpose": "development_not_qualification",
+  "stage": "E30_E31_shared_Cayley_attitude_error_outer_lift",
+  "measurement_profile_revision": 1226,
+  "inherits_force_norm_declaration_sha256": "4e54a9de525e3124ef8d5727a86f9c03f9e086b0ebcce8e9ab3b6e74da947c04",
+  "candidate_helper_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+  "maximum_anchor_error_angle_rad": 0.25,
+  "same_acquisition_error_shared_across": ["force", "lever", "camera"],
+  "independent_acquisitions_assumed_constant": false,
+  "rotation_remainder": "Cayley b=e/(1-e^2/8); operator remainder <= b^2/2",
+  "depth_velocity_model": "integrated McCormick inequalities retaining arbitrary within-exposure covariance",
+  "original_constraints_retained": true,
+  "original_error_and_geometry_bounds_preserved": true,
+  "model_parameters_exported_from_compiled_projector": true,
+  "nonlinear_feasibility_proved": false,
+  "hardware_semantics_verified": false,
+  "result_fed_to_estimator": false,
+  "control_admission": false,
+  "physical_operations": false
+}

@@ -1,0 +1,76 @@
+Test project /home/volly/pico/hexapod/hexapod-server/build-tests
+      Start 163: relative_navigation_domain_safe_drift_missing
+      Start 161: relative_navigation_domain_safe_persistent_missing
+      Start 162: relative_navigation_domain_safe_drift
+      Start 160: relative_navigation_domain_safe_persistent
+ 1/29 Test #160: relative_navigation_domain_safe_persistent ...........   Passed  151.57 sec
+      Start 159: relative_navigation_continuous_drift_missing
+ 2/29 Test #162: relative_navigation_domain_safe_drift ................   Passed  156.67 sec
+      Start 157: relative_navigation_continuous_persistent_missing
+ 3/29 Test #161: relative_navigation_domain_safe_persistent_missing ...   Passed  219.02 sec
+      Start 146: relative_navigation_shared_coverage
+ 4/29 Test #163: relative_navigation_domain_safe_drift_missing ........   Passed  227.59 sec
+      Start 158: relative_navigation_continuous_drift_coverage
+ 5/29 Test #157: relative_navigation_continuous_persistent_missing ....   Passed  110.76 sec
+      Start 156: relative_navigation_continuous_persistent_coverage
+ 6/29 Test #159: relative_navigation_continuous_drift_missing .........   Passed  117.78 sec
+      Start 149: relative_navigation_joint_chart_contracts
+ 7/29 Test #149: relative_navigation_joint_chart_contracts ............   Passed   49.76 sec
+      Start 147: relative_navigation_continuous_inputs
+ 8/29 Test #158: relative_navigation_continuous_drift_coverage ........   Passed   96.28 sec
+      Start 153: relative_navigation_collapsed_motion_contracts
+ 9/29 Test #153: relative_navigation_collapsed_motion_contracts .......   Passed    7.39 sec
+      Start 151: relative_navigation_latent_law_contracts
+10/29 Test #151: relative_navigation_latent_law_contracts .............   Passed    0.95 sec
+      Start 173: relative_navigation_managed_replay
+11/29 Test #173: relative_navigation_managed_replay ...................   Passed    1.82 sec
+      Start 154: relative_navigation_frozen_fault_contracts
+12/29 Test #154: relative_navigation_frozen_fault_contracts ...........   Passed    0.12 sec
+      Start 174: managed_fusion_replay
+13/29 Test #174: managed_fusion_replay ................................   Passed    0.91 sec
+      Start 152: relative_navigation_latent_chronological_contracts
+14/29 Test #152: relative_navigation_latent_chronological_contracts ...   Passed    0.41 sec
+      Start 150: relative_navigation_posterior_update_contracts
+15/29 Test #150: relative_navigation_posterior_update_contracts .......   Passed    0.17 sec
+      Start 175: managed_fusion_fixture_contract
+16/29 Test #175: managed_fusion_fixture_contract ......................   Passed    0.53 sec
+      Start 144: relative_navigation_shared_trajectory
+17/29 Test #144: relative_navigation_shared_trajectory ................   Passed    0.32 sec
+      Start 148: relative_navigation_nonlinear_moment_contracts
+18/29 Test #148: relative_navigation_nonlinear_moment_contracts .......   Passed    0.05 sec
+      Start 176: observation_session_telemetry
+19/29 Test #176: observation_session_telemetry ........................   Passed    0.03 sec
+      Start 171: observation_session
+20/29 Test #171: observation_session ..................................   Passed    0.08 sec
+      Start 172: managed_observation_session
+21/29 Test #172: managed_observation_session ..........................   Passed    0.03 sec
+      Start 170: observation_worker
+22/29 Test #170: observation_worker ...................................   Passed    0.12 sec
+      Start 145: relative_navigation_shared_coverage_contracts
+23/29 Test #145: relative_navigation_shared_coverage_contracts ........   Passed    0.01 sec
+      Start 143: relative_navigation_shared_inputs
+24/29 Test #143: relative_navigation_shared_inputs ....................   Passed    0.01 sec
+      Start 108: telemetry_json_serialization
+25/29 Test #108: telemetry_json_serialization .........................   Passed    0.01 sec
+      Start 155: relative_navigation_learned_input_contracts
+26/29 Test #155: relative_navigation_learned_input_contracts ..........   Passed    0.39 sec
+27/29 Test #147: relative_navigation_continuous_inputs ................   Passed   31.05 sec
+28/29 Test #146: relative_navigation_shared_coverage ..................   Passed  140.89 sec
+29/29 Test #156: relative_navigation_continuous_persistent_coverage ...   Passed   95.63 sec
+
+100% tests passed, 0 tests failed out of 29
+
+Total Test time (real) = 363.08 sec
+Test project /home/volly/pico/hexapod/hexapod-server/build-tests
+    Start 152: relative_navigation_latent_chronological_contracts
+1/4 Test #152: relative_navigation_latent_chronological_contracts ...   Passed    0.23 sec
+    Start 153: relative_navigation_collapsed_motion_contracts
+2/4 Test #153: relative_navigation_collapsed_motion_contracts .......   Passed    4.44 sec
+    Start 154: relative_navigation_frozen_fault_contracts
+3/4 Test #154: relative_navigation_frozen_fault_contracts ...........   Passed    0.06 sec
+    Start 155: relative_navigation_learned_input_contracts
+4/4 Test #155: relative_navigation_learned_input_contracts ..........   Passed    0.22 sec
+
+100% tests passed, 0 tests failed out of 4
+
+Total Test time (real) =   4.97 sec

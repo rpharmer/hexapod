@@ -1,0 +1,2567 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": "current-source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md",
+      "sha256": "b3e21f0230f2be2cbd99dbf5cd1bf3bfeeb32c5fc8e34d375094334998fa1072",
+      "bytes": 567063,
+      "mode": 420
+    },
+    {
+      "path": "current-source/hexapod-server/CMakeLists.txt",
+      "sha256": "9004b232dae23390833e96522234f390e78bfb46e42c7af564d492fedd737a20",
+      "bytes": 97510,
+      "mode": 420
+    },
+    {
+      "path": "current-source/hexapod-server/README.md",
+      "sha256": "0f69d1a5fb3b525a410a1edf9d65f983dc026dcccefdb299b34b9f8d12ab5fb3",
+      "bytes": 215093,
+      "mode": 420
+    },
+    {
+      "path": "current-source/hexapod-server/tests/support/relative_navigation_sparse_normal.hpp",
+      "sha256": "9feb166b57ca5f11732fd2b52ea876bc0909f2531bdeb5bc8fbb2768f7853738",
+      "bytes": 5162,
+      "mode": 420
+    },
+    {
+      "path": "current-source/hexapod-server/tests/test_relative_navigation_branch_stages.cpp",
+      "sha256": "2973ba4b2588f34cbdcd0b72cee10431b9d232823c744dc36edff32ba98e30b2",
+      "bytes": 20672,
+      "mode": 420
+    },
+    {
+      "path": "current-source/hexapod-server/tests/test_relative_navigation_branch_stages.py",
+      "sha256": "85caeb931cb04e930293e120e29f07a04be001af2b606dec87fb04b19a10ff4d",
+      "bytes": 3799,
+      "mode": 420
+    },
+    {
+      "path": "current-source/hexapod-server/tests/test_relative_navigation_mixture_moments.cpp",
+      "sha256": "780cfa454abc0d31165d29c02202b930305022841751f6b252d9ed0bfc725bc2",
+      "bytes": 10054,
+      "mode": 420
+    },
+    {
+      "path": "current-source/hexapod-server/tools/run_relative_navigation_branch_stages.py",
+      "sha256": "2032fc2669360f884171c418c60d75235258e1588186e7c10eb0ef36da17ad59",
+      "bytes": 7401,
+      "mode": 420
+    },
+    {
+      "path": "fusion-branch-stage-report-2026-10-19-01.json",
+      "sha256": "c5f1387037f7204673008d8e0a86f78b82321090f4aef13b90630ef25bdc7fbf",
+      "bytes": 1607938,
+      "mode": 420
+    },
+    {
+      "path": "fusion-mixture-moment-report-2026-10-19-01.json",
+      "sha256": "111f416f2d909516208631b4e0382add69af61701aa8667684c2325a8c573616",
+      "bytes": 110560,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-analysis-20261019-01.json",
+      "sha256": "c5f1387037f7204673008d8e0a86f78b82321090f4aef13b90630ef25bdc7fbf",
+      "bytes": 1607938,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-analysis-20261019-01.log",
+      "sha256": "79d7f0b723fdba753913bec0aeb409be8d3f5c310adf193df1ee0548493a0389",
+      "bytes": 3820,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-analysis-20261019-01.py",
+      "sha256": "8e8b4d92f178688112e6b82338c5745f663f95479706240efedaedc984736dbf",
+      "bytes": 8647,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-asan-build-20261019-01.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-asan-contracts-20261019-01.log",
+      "sha256": "11a7537a267b9db4e06f35c37e800a6b8765e22daa5ae140829152c065229e09",
+      "bytes": 91,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-build-20261019-01.log",
+      "sha256": "fb7e7a8d5d465165b5ce10b4b4baf90cd40786ce268e4c452e0175b7b8ef0bb5",
+      "bytes": 626,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-build-20261019-02.log",
+      "sha256": "89b8083f5fe1658141fab7148270d8bda338312306c375b138dc3649827f4ed4",
+      "bytes": 260,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-build-20261019-03.log",
+      "sha256": "89b8083f5fe1658141fab7148270d8bda338312306c375b138dc3649827f4ed4",
+      "bytes": 260,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-build-20261019-04.log",
+      "sha256": "89b8083f5fe1658141fab7148270d8bda338312306c375b138dc3649827f4ed4",
+      "bytes": 260,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-configure-20261019-01.log",
+      "sha256": "0d664d07831fb186ccca62d6a84713d36cbf4805c6f272dd4978d42a36955153",
+      "bytes": 263,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-configure-20261019-02.log",
+      "sha256": "d82a87f050970ddab1463582dcf96cdab990e154afcaea4a777eee00e14e9005",
+      "bytes": 263,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-contracts-20261019-01.log",
+      "sha256": "3ecac62cd8bd9cbeca1b7d3fe2cc31965a708c53af26d02cccdfa5cdd4b0b898",
+      "bytes": 53,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-contracts-20261019-02.log",
+      "sha256": "26dc0691f180afc1bdf36f4afbbb096c8319eb38ab8f6699d5e15e524f6bdedd",
+      "bytes": 91,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-contracts-20261019-03.log",
+      "sha256": "0bcf58925b085a2dbfea948d543302992050f410a17eea9a1ead93ba9ab9efb7",
+      "bytes": 450,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-contracts-20261019-04.log",
+      "sha256": "fde3304824b1bed78535e7fd7b551c48110e35920eab677602d3ff13d6fbda16",
+      "bytes": 450,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-focused-20261019-01.log",
+      "sha256": "b16a5b269cc65345ca5ef7e2d6b6f2a05f16e5c58db6266a76fd813b547be32c",
+      "bytes": 5645,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-screen-20261019-01.log",
+      "sha256": "722fd298344770e9559f4952a57a759a2d96790cae94b038053a949f8cf09dd5",
+      "bytes": 2741,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-screen-20261019-02.log",
+      "sha256": "91ca2b419a0165c59848bbf1e39e1e7ff44feffa85f54fccf16f9e027dfcbda7",
+      "bytes": 2352,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h0-drift.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h0-drift.stdout",
+      "sha256": "254b92f6a5dd68d45579400b40345ed5307a5e4d0375c2a6f4af0dfd5a8f1b23",
+      "bytes": 24213,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h1-drift.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h1-drift.stdout",
+      "sha256": "97f56125e879d3aa62496f8211adc90bcdf6ca9293e3b20010131f528ca70436",
+      "bytes": 24290,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h2-missing.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h2-missing.stdout",
+      "sha256": "f62000cf18bb0b9730f827e80d0bb708e38358e35968c0685b9657e1a15aea60",
+      "bytes": 24294,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h3-missing.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/h3-missing.stdout",
+      "sha256": "c2a37a865d3ad1e22c4aca2218aa6d13044591da53609fbb0d9fd0fd1c2f6ee5",
+      "bytes": 24217,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01/results.json",
+      "sha256": "5c03ee90d060ccd2075b9fe51bae6d4e241767d9c9ac926047fbbb39243732c7",
+      "bytes": 3719,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01.log",
+      "sha256": "8d8106bb7461057f506495079560e8f1a4b7f4ea8d6928532643796fe078e3cf",
+      "bytes": 322,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stage-verify-20261019-01.py",
+      "sha256": "84268fb19a6a078f7d39723e5b466c9e5aad0ae5f98f067c0f9f9a4d717aaec0",
+      "bytes": 2993,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f1-l3.outcome.json",
+      "sha256": "3b8866250865f59abe1b4adfa7b5f3690ca9130c99b5f9775dcbdefa6793ffa9",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f1-l4.outcome.json",
+      "sha256": "bbe4625068b57e14a3093a5239e7c0c5b0f9d8a9e3d12818d347e68b4e99b063",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f1-l5.outcome.json",
+      "sha256": "efc0e0ef9e5a6454b2364860771dd26ee9fec1af4f9f36605099cbb9deda6ffe",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f2-l3.outcome.json",
+      "sha256": "f219ac0e19bb06fdcdd0ab459931011da1e719f7b60b012a3bcaf315c75404ae",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f2-l4.outcome.json",
+      "sha256": "50758b4c9cec2acf0313020e21848343be69791beabf5eb7e6661214a1eee55f",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f2-l5.outcome.json",
+      "sha256": "5154eef453876ea3337137784c0e1d5001567cff09f576566ea8d382899dabc6",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f3-l3.outcome.json",
+      "sha256": "14592926055ed48229ab6d9ae390c8cc1d95fc6a29253b30c26e465e22f8c7fb",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f3-l4.outcome.json",
+      "sha256": "c5c862e765d4a09d48c2d2023fddd3e0a6ddc73700325a8d289643378e2ef3bd",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f3-l5.outcome.json",
+      "sha256": "e3592bbc3a62cccd83d2b29d7882d83724a997e39f3140677fce8e15d432ea18",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f4-l3.outcome.json",
+      "sha256": "b326be369bf17712308ae971cdb35a9e6e4dd1496ab8322ebfcfe59acdd08d44",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f4-l4.outcome.json",
+      "sha256": "87038896bb82c330a436a67ad737bce49cd93716c75455258e1ae10d46cae3c4",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift-f4-l5.outcome.json",
+      "sha256": "47d0483f2922c884e7503fd1e96ed3b5bad9431683619ee3f52eebe805aa0dc7",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h0-drift.source.json",
+      "sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf",
+      "bytes": 12326477,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f1-l3.outcome.json",
+      "sha256": "fdb8106f739e0cd969ab6ee132b79424efd550c60e112641cca3fa2a07f0f216",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f1-l4.outcome.json",
+      "sha256": "3a40e152bcfc6d1699be99b88378617bae1e13a875b7375f45ba5015e2ffa21d",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f1-l5.outcome.json",
+      "sha256": "e60623695463d9abb857217636f9accaf30a1030789a3d97d479ac7c738b48a0",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f2-l3.outcome.json",
+      "sha256": "e74558c9a996e9d582d53fe8ffee72f002e8cfa20dcd5842d8f34f079cb32046",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f2-l4.outcome.json",
+      "sha256": "0f4381f75a50f6b81d3a55cc314cc66968cc78545a50d5990bcfdc5c2fbb23e4",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f2-l5.outcome.json",
+      "sha256": "bb23bdc1f17684ecc1e5b2a3f35c5337593867087ce76fa73e52f92f152217db",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f3-l3.outcome.json",
+      "sha256": "a0fcbb43def498bff793ef2a7a801ac49f64e291841e6a056e961c240936e746",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f3-l4.outcome.json",
+      "sha256": "ed43fcbe6b79c9e51726f65dd6ee79fcee16bc937fe0e69047e48ef1c149ec11",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f3-l5.outcome.json",
+      "sha256": "7f1b4756ad832ccac01643f4bf296d029fd6586f0cf5384725b69c3d659d4a24",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f4-l3.outcome.json",
+      "sha256": "ce1236f8a294f2e50e44cb2d092838effb498a5666279716713db967bc359edf",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f4-l4.outcome.json",
+      "sha256": "f6454d0a93f1ba2ccc29112c0a246dd6bd1dcce0031e21b8fd9620b9dbf27e0a",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift-f4-l5.outcome.json",
+      "sha256": "ba66b1db754a95c0db10275c7b7ed413b7c230f118d992955d759215feabc5ce",
+      "bytes": 141,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h1-drift.source.json",
+      "sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4",
+      "bytes": 12327046,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f1-l3.outcome.json",
+      "sha256": "a2bc0bc3bd89dc0615ddb1e998addd2f2e3235a4fd0f8842fc4d846c43abfa32",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f1-l4.outcome.json",
+      "sha256": "0e4d00cb3fc504a3d692dbfdd1951a42ab893eef14825ded019a4a1177f93814",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f1-l5.outcome.json",
+      "sha256": "30e1267eded2462e5d8fb7419e63f9f140f3d7927f71f3b2629758105a079731",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f2-l3.outcome.json",
+      "sha256": "32d3ea51c0bcf643df2e1a5f6af3a7d67c8aab7f1176610d096d0c29f7eb9434",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f2-l4.outcome.json",
+      "sha256": "e9ed2d008f8caeb8ba42f1fb045d7172011d18d5407b062709925a767980d8be",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f2-l5.outcome.json",
+      "sha256": "5d2cd8df565affac8777be1711b818835133c0b5e4b8438a51c4728cfd6463dc",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f3-l3.outcome.json",
+      "sha256": "692b6031cb743708aec01195c3a145cd79a93e47b273383f44217feea8f0fd72",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f3-l4.outcome.json",
+      "sha256": "bcd594cfe7737f4e8dc86cbdc618e428c57d947b7ae107d0dd7f0ad15050671c",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f3-l5.outcome.json",
+      "sha256": "bed2f66cd0952574eff815435fc38ed469ecb0de111f08c63aea6d430d6f32a1",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f4-l3.json",
+      "sha256": "fb01f859bceba404e2aba8f5654a5f9f3e3b096bc048dc71b72fd00885065738",
+      "bytes": 29565,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f4-l3.outcome.json",
+      "sha256": "d4b86eaf372820a449d2bf418bd8a64a84c01cf3bfbef69ca8e38f6d747f648a",
+      "bytes": 499,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f4-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f4-l3.stdout",
+      "sha256": "e3b2efe8a2f12f826ec4d576f7123360f46d81218ae4036a488ae6ba28b07145",
+      "bytes": 19764,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f4-l4.outcome.json",
+      "sha256": "066e1a69b5e3a2c2feea0d8093e4c8f437822caec720d3d0c140831b8fd47a14",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing-f4-l5.outcome.json",
+      "sha256": "55b8795bf46eb0daf5d6d5847e3321c491e948f3c93edbcd90d802fe6f49e1f3",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h2-missing.source.json",
+      "sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9",
+      "bytes": 12332216,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f1-l3.outcome.json",
+      "sha256": "f15b776b737d65a891b779331dc29499227954dfbda48496c68069f544dcbfc6",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f1-l4.outcome.json",
+      "sha256": "db8e29194115d4f4c004395dd629c899125322da16d5c97b32e2c789f25a8398",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f1-l5.outcome.json",
+      "sha256": "11a2151e93d595e7030c07a3c167a3055648af98421eda83d10cb18f238bb256",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f2-l3.outcome.json",
+      "sha256": "bd5d43ed1e56a15c3d6ebe61ab21195c2e7b55e9c17c6c5dd18d87c8b3160051",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f2-l4.outcome.json",
+      "sha256": "c7f84fb114f3e39ba0381f01ca6996dd55ec7919c00b8dfd89a73d8f7b937274",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f2-l5.outcome.json",
+      "sha256": "a7409a14020d7610674ce10280d012df652a0f0a750a2624122f3a280b1d27f3",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f3-l3.outcome.json",
+      "sha256": "736ab682da54472d2fbd54e8c473a21c911e73f195d5285d2097a8b53558127b",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f3-l4.outcome.json",
+      "sha256": "a719cf1727cf60bd0ee0c81eb50669b85afc40d3cb5f5465219ff0197a8ee81a",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f3-l5.outcome.json",
+      "sha256": "a65f799eeecf026b297ae73a271621cabc67a8e270d7a7d868430968aa30d256",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f4-l3.outcome.json",
+      "sha256": "acb2756cd9ba3caa2d6608585ff0af731058904e29f2cddc37138ff495030643",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f4-l4.outcome.json",
+      "sha256": "872f7eb3486b081b099ac27a972b5606d26f3588325875e855a78086642b06d2",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing-f4-l5.outcome.json",
+      "sha256": "3d1dd664ac08dfa79c4b3b029317c7cf9c7df427283f3db38dbba2bab5f1ddb0",
+      "bytes": 145,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/h3-missing.source.json",
+      "sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865",
+      "bytes": 12331751,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/manifest.json",
+      "sha256": "96efbd3d7f4fef8c04e9480d29c137fb8bc63dab785f9d115b5032e4c7a451ee",
+      "bytes": 14770,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/outcomes.json",
+      "sha256": "1fc59ee42208cfe173fef1ae31cdc7a1741d0170a767b3e8f0d9cae3d7f72346",
+      "bytes": 9248,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-01/stage-binary",
+      "sha256": "398338856ad7942b7aeb1d68280eaaefab2a604f8e439eea50aec9d872ab15cf",
+      "bytes": 10247600,
+      "mode": 493
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l3.json",
+      "sha256": "d071f230f9fa00d432497e2d8c13b6f54b985ec0c3e6eded564fe3594bc558b1",
+      "bytes": 32150,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l3.outcome.json",
+      "sha256": "eb70cdbac1f10bcafa09033167c155679cc5ea5a971819c9d2c69000e11b506a",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l3.stdout",
+      "sha256": "9bcd30e09a4227fc2e4f8d428d25b479eefbae30768df29e23e7e1b946fd5f47",
+      "bytes": 19451,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l4.json",
+      "sha256": "77df95bca8fe5679acafd53c30d68c6881e210b35069ff5464bd3c23796bf8cb",
+      "bytes": 32158,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l4.outcome.json",
+      "sha256": "dd6ff5a37d11e97d2918be4bde97c7a1663ac97429d125a26f5a5a222857d8bf",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l4.stdout",
+      "sha256": "4d0a315e44b788e589112c767c1ad710eb89b3790d95dcd69a4056cf399f5c54",
+      "bytes": 19459,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l5.json",
+      "sha256": "936278563dc6139d7ddc3c53ab9eab1aa6a2583d045523ff9fc0606cef770f6c",
+      "bytes": 24105,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l5.outcome.json",
+      "sha256": "a8661fd673fa418c0d5af4539c3c13d7a90727e17530210cb36457def46d8351",
+      "bytes": 537,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f1-l5.stdout",
+      "sha256": "6c7594c31f6fb586a2990436cd0ecacbaac0542853ce5097d96784e730395357",
+      "bytes": 14444,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l3.json",
+      "sha256": "fc263979024f4dbdd7ef93cad00538d146f8130c97dca826d96df47880e0a56d",
+      "bytes": 36952,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l3.outcome.json",
+      "sha256": "4dcda451608bbf565dd5128eab866579a047050343996e32d803d1e61e0aa0d5",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l3.stdout",
+      "sha256": "e7a2f69d2032a29f2b96b12d452146a4349bfca586e2ad36252228de4c9e406a",
+      "bytes": 24253,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l4.json",
+      "sha256": "ad55d2a21b3732999e372804e6dfd16b82405795abd02d7a7d33cccb109d21ee",
+      "bytes": 36935,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l4.outcome.json",
+      "sha256": "1dce4b6082239b6999679d979dbadaf8daab9a711db0bfb32c23e166ac82fa84",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l4.stdout",
+      "sha256": "583d1f58ce3828c09c4dcd4344ac795797a32d8d7757d592fd064ad767364ac8",
+      "bytes": 24236,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l5.json",
+      "sha256": "51f35928d7b5981125f54db24d3cf821baed34e9ad17fc3f9421f4963d87268c",
+      "bytes": 28845,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l5.outcome.json",
+      "sha256": "8447742649385cba2caa3f79d7bd9498e2fc23572c12ca3a793e8c08b188da8b",
+      "bytes": 537,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f2-l5.stdout",
+      "sha256": "94a853b09180f34b645bc6d45d6c1bf964335215734ea52352d4b0d85739a61a",
+      "bytes": 19184,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l3.json",
+      "sha256": "637801ca5000e2e39a9aea4d17ceb3c967db177e484f3379eae8621f1c09ab3a",
+      "bytes": 36930,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l3.outcome.json",
+      "sha256": "6eb3e13b2daa1fa1d5a39751d3c5aace2e3a9f1ca77cf197cf93dd0c0f2b53af",
+      "bytes": 528,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l3.stdout",
+      "sha256": "e57b6d0b9619a8974136559301684e3999410bd5ccd3bd683f9bbf529346c43f",
+      "bytes": 24232,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l4.json",
+      "sha256": "896548272c908c1d6203c21fa2b7a9a34f9fb03547751281bc3573b2e2f7b741",
+      "bytes": 36899,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l4.outcome.json",
+      "sha256": "40ed3f26c49ab458cb8c09309a86a79534e8f83560d69c55066ece4334279ca8",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l4.stdout",
+      "sha256": "9af2a74f90cd650834ad2da542356ebd53635d52c01ecbe98c2c13bba3fb1ca0",
+      "bytes": 24201,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l5.json",
+      "sha256": "90608889362ab08be1cc80e6056bbd2f6b840133defd54b9daa7253644d9445f",
+      "bytes": 28778,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l5.outcome.json",
+      "sha256": "5117e02b1892d458d2939cd1f1736f7e8b657d477a5a53fa39cb4a02bf1a357a",
+      "bytes": 537,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f3-l5.stdout",
+      "sha256": "11de68a963176094200042d6b7f3b3efdceb27a37398c8ded981f8348291e8d5",
+      "bytes": 19118,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l3.json",
+      "sha256": "c3d71464d05fe4e5a41f5adf927171e0c0fea99371f5b859a602af83ad638413",
+      "bytes": 36912,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l3.outcome.json",
+      "sha256": "09822ebe724e8eccc02f14e82e16e7a2c6dfbb88361afb66d5ec4653ef0a0372",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l3.stdout",
+      "sha256": "e9bda03931ed46073edf46d5b788fd2876a32079d49555618115c500951dcd98",
+      "bytes": 24213,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l4.json",
+      "sha256": "a6dc8c7d902c2d5f041397274d107e168505e3f5cdc67eb016825b1e7d0c9e97",
+      "bytes": 36913,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l4.outcome.json",
+      "sha256": "cc1ab6dbe5480af49a566610e9c77575ec4f79596a36d0355251484a72b20973",
+      "bytes": 528,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l4.stdout",
+      "sha256": "273bd829b4df8d4d2a946aca06b99afd33b55976b42829650e24287ea7534046",
+      "bytes": 24214,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l5.json",
+      "sha256": "1ac1f173dda967e6004607f8cb38723fbd8a9d9e9d122d793215be92fd7dabdc",
+      "bytes": 28818,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l5.outcome.json",
+      "sha256": "b4ec6ffd08f56b3af25ef76d7807233475bfe90db705f509b8b8cef0f0932991",
+      "bytes": 537,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift-f4-l5.stdout",
+      "sha256": "899ae05c9a4c45cf1117987c7d6c2fee452294353de6f06ac2e92102e86a44e0",
+      "bytes": 19157,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h0-drift.source.json",
+      "sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf",
+      "bytes": 12326477,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l3.json",
+      "sha256": "14be66727c4ed84434811ad4153e07b42cd352c3b63fb94f2868d38525904c71",
+      "bytes": 32195,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l3.outcome.json",
+      "sha256": "a7fa274bb9c17b722a0a6f078329b695620751f11893c5dac7e3f2a197e90fbb",
+      "bytes": 528,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l3.stdout",
+      "sha256": "da9b52490379995e069301c758766967f59112722e048125cba86e4c50e099d7",
+      "bytes": 19496,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l4.json",
+      "sha256": "9449b60d3c0cf1c0b16d422153e44e55fc3fae37d945fc421f8dff05b6ea5038",
+      "bytes": 32171,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l4.outcome.json",
+      "sha256": "c0287f5f91d3a0957cf8d242828028bf284a8673688ea0cbeb7a9481f44fec4a",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l4.stdout",
+      "sha256": "6c093abeed9c279ccfeda4c9ed6017924ee25974d92a57f52350e26587dd436e",
+      "bytes": 19472,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l5.json",
+      "sha256": "277d93d0a9717a9ab6df01d633c9d01f4f71ec83ec42ad3581dc8789e22246da",
+      "bytes": 24119,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l5.outcome.json",
+      "sha256": "384a143eadb5509a53ac884868717371e20e3d29cc12799827de0622ee4093dc",
+      "bytes": 538,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f1-l5.stdout",
+      "sha256": "8f6bf07dea87e6b2aa0f1b80210286998d966e5ec3d1bbbf49ff5de574ace8c6",
+      "bytes": 14458,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l3.json",
+      "sha256": "8725cc956c0696cab2ee1f9e55a350221584357a49c8682c8c888b9ea2d1fa0d",
+      "bytes": 36973,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l3.outcome.json",
+      "sha256": "803bcc2e234a686b02e485854c9f92ae080ed43a21d42e8a81420cdbaf7a2e44",
+      "bytes": 530,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l3.stdout",
+      "sha256": "03d66290e13b95743ecc5d2cb17f09fe1fd1a2cf5de756a6f00c0b70ed0f9277",
+      "bytes": 24274,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l4.json",
+      "sha256": "8148c6a3cb9a47b7a39deed8a0ef5b318145a91ad69cf4615d0c76208a445d44",
+      "bytes": 36964,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l4.outcome.json",
+      "sha256": "033ee775164be9f85104c6ea43806f2730cf119223258e67560be824cf18806f",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l4.stdout",
+      "sha256": "0e578dd059beb5727f13dd87c3a1bc1a6c27c1a4852c43f1693845017e1e23b4",
+      "bytes": 24265,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l5.json",
+      "sha256": "90f5190c6a3c2ba5a5383853d6c01872789ca967208fb60aab584d0f6124171b",
+      "bytes": 28895,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l5.outcome.json",
+      "sha256": "f1e1adcd13aeb0162499917d3efbf1f7b96554f72034a811c6d079cc3e339033",
+      "bytes": 537,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f2-l5.stdout",
+      "sha256": "e42155ae67273cd255eaf33de5fefef91c40f4eedbc4dc2f620c6c886821a913",
+      "bytes": 19234,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l3.json",
+      "sha256": "973b1b733607e6535538a93e3699cbac0dc6fbbb32c476d2bfeaf9a1e1c85414",
+      "bytes": 36937,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l3.outcome.json",
+      "sha256": "06b4d72fd97f5798e121ed94f7af2bf8a0f4862d66c13c06abf5531caecc0911",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l3.stdout",
+      "sha256": "96634c0fa54b2cce704108b831754707f26f8dce8560d5b152bdaae0b6bd98a6",
+      "bytes": 24238,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l4.json",
+      "sha256": "06796e69ecc06a087d9fd72df4686cd92159cdef61b0cd2a01ee7857f5a71136",
+      "bytes": 36962,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l4.outcome.json",
+      "sha256": "394f5083e892793a4240d42edea313b593e99359e90415a3c33e14f433f78d9e",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l4.stdout",
+      "sha256": "2d0770abb73e14b974538e03988720d515e1a1c9b354ee85499dc1a1e64fa211",
+      "bytes": 24263,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l5.json",
+      "sha256": "7f3fe7e6c424875bd6218d827fd6d76f5ca85fbf25cc9c39f3ea88453fe90c60",
+      "bytes": 28884,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l5.outcome.json",
+      "sha256": "885ad1a83241c7df5a4b491acc3f9913db7e2e0ca9f41407a34aa5e6648f2901",
+      "bytes": 537,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f3-l5.stdout",
+      "sha256": "39a6bcb293ffdb73a23ff53bf918b0d8ef1c20a8a083c355431acd509e452529",
+      "bytes": 19223,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l3.json",
+      "sha256": "0b8e74d6f67ed190b26193fb25baad13558a9da467798a71f5c576fa6662d9c3",
+      "bytes": 36989,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l3.outcome.json",
+      "sha256": "c1a9c034fa9762dd19467f4bf03ab1d695b7b365fec9236b195678e16d6b416a",
+      "bytes": 529,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l3.stdout",
+      "sha256": "628a8c2274544b6e0e9d2632cc60534471f0c943fe6da9195b1c23fa7e7ec120",
+      "bytes": 24290,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l4.json",
+      "sha256": "afc9bad25c384b6ba5ea976b07cd92f524475fb7615bb5000a544ce59a763d23",
+      "bytes": 36968,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l4.outcome.json",
+      "sha256": "f66b58b415acbad1e976662bbd8a6268aedb3d01f6b09bded2b6e9ad141f9ae9",
+      "bytes": 527,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l4.stdout",
+      "sha256": "8a7e53bafb44beffc7ef5fd65d77a0bbee107b50955032063058b73ac41861f3",
+      "bytes": 24269,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l5.json",
+      "sha256": "0413ed96002f2864d71eb1c31148b2e79166627d07b19afcdbd55bb1a73ff18f",
+      "bytes": 28877,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l5.outcome.json",
+      "sha256": "524e79aefabf4787f9cfb64850e98af19c83ba3f72b893c1fe83c9584da6dc98",
+      "bytes": 536,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift-f4-l5.stdout",
+      "sha256": "f4cfb2361063dbb0cb120f7bd9378177e34031dab55fbee3433c9491e48c25a7",
+      "bytes": 19216,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h1-drift.source.json",
+      "sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4",
+      "bytes": 12327046,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l3.json",
+      "sha256": "1ad0afc34a3cd854482d6c8ac2e4a2a8f5b7d61ba2125cf548b4f1124fc4750e",
+      "bytes": 32185,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l3.outcome.json",
+      "sha256": "be3ba87e382acf3130100962a4040862af6a5877d3fa600960ab89fe05f4660b",
+      "bytes": 536,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l3.stdout",
+      "sha256": "0f78dbb39460ea40484b97a5f4354184275af78d649484ec2f41480d637854f0",
+      "bytes": 19486,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l4.json",
+      "sha256": "f01d082a37fb945d7b8111280f0a56dbe08e1bdc7b02f6a2df2df2e6cc5a4617",
+      "bytes": 32198,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l4.outcome.json",
+      "sha256": "6e4c00ae426ebbe7647ce0a0ff1e65000975970233b70edc38c0e9494beb4640",
+      "bytes": 536,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l4.stdout",
+      "sha256": "4fb2b00433d4bcb0735e8648f8fdb8c3b21d58baf009797702f7374b1f93650c",
+      "bytes": 19499,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l5.json",
+      "sha256": "f0ec12c798ed9a4308d49f9401f75cdb6c210dc211225371ca4c8a60ccb3c1cb",
+      "bytes": 24122,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l5.outcome.json",
+      "sha256": "08c2feffe00fa5a6ecc102e23c88a3ddc82cfba5719981b98eac418337d173ba",
+      "bytes": 543,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f1-l5.stdout",
+      "sha256": "7b7021f28ede8de488cde257d4d3bada1b95886355189b80c42af4d15ca5ef45",
+      "bytes": 14461,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l3.json",
+      "sha256": "4148e79b5a61919f394f83d0c3e45f730238902db48723dde3d86efb4e7a940a",
+      "bytes": 36949,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l3.outcome.json",
+      "sha256": "d402379897a0503bc717d4ec814bdc757f459ce08b73cf7b4edfbcddf3926f30",
+      "bytes": 536,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l3.stdout",
+      "sha256": "2c99cacae552420d9644f110ba5d5416f1220572ed8471aab7eb8a1f325daa22",
+      "bytes": 24250,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l4.json",
+      "sha256": "fae68f4691526ea451a7c7e1d2984e50c8667248c5a828319bb641f92bb20940",
+      "bytes": 36949,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l4.outcome.json",
+      "sha256": "d81d943c0d623cf408c2b839e1e5b5bc8106fe12fd32660aee3ed052d46d5b07",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l4.stdout",
+      "sha256": "9c32c48198bbcbc1a97f2d196e12853f4cb12eb38b4d30b9d98cfd506d4c349a",
+      "bytes": 24250,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l5.json",
+      "sha256": "3582130c4554f66eee20d135b87507cd37306ed3d7c0b24bf3eecd6be0bd8e40",
+      "bytes": 28877,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l5.outcome.json",
+      "sha256": "6f0a3465e8d98d6503d0bdd3d7e2b1cfa28fd67617cc3f55ed4fb1c96ef28113",
+      "bytes": 542,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f2-l5.stdout",
+      "sha256": "e01d71016a08c86a61d672098eed4fa7b00d24df11ac0f1aec322750f86685f0",
+      "bytes": 19216,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l3.json",
+      "sha256": "0ea230e4af2315952fa5cf43209e209d671b560c716f4fea4380e5d161b46805",
+      "bytes": 36904,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l3.outcome.json",
+      "sha256": "acc3132e062270278bdada0a78ef5937bc5d51d364ed7decfa1008276d1338ed",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l3.stdout",
+      "sha256": "8c6a19d8b0df1c84514f178e9de4719fbcc816fbd7b9ae77c4908d6e77df8033",
+      "bytes": 24207,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l4.json",
+      "sha256": "38af0182081acd84f618d118ca0d72c7e0ea9ab8f0802112ca742c441f04e347",
+      "bytes": 36903,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l4.outcome.json",
+      "sha256": "8f076daa10dd503d9070b4ba4c08befbb68f10b2ea602166a7122b701a140b98",
+      "bytes": 534,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l4.stdout",
+      "sha256": "3d7dd681b7c85bc15c98d06d44cb7369ba588b6165bd23d82bb6d3d031442203",
+      "bytes": 24204,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l5.json",
+      "sha256": "3779e4c6a45f7cf2ab52f80899155955bce024b5030781654156ad0494179555",
+      "bytes": 28816,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l5.outcome.json",
+      "sha256": "b0da9a0c89acdc639bfd0e0e477171103fef67ca94f2a1546b9dc02fa0c502c2",
+      "bytes": 543,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f3-l5.stdout",
+      "sha256": "4c0616515a4dd9048de7f9a834fe2c4ca1e617069948efaff594b40e14963b4d",
+      "bytes": 19155,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l3.json",
+      "sha256": "a93e3bf0e512accef09432623f049f6d85c5e9915a1c49e1d2c5d75af48e7d7a",
+      "bytes": 36993,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l3.outcome.json",
+      "sha256": "0134079d173549e6abf9a23bca97f6fda52d27db232f5ad593835df0b42a01e6",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l3.stdout",
+      "sha256": "6c2df727b5c0c2ff1a6e43638e17a3fc7d19650f00cc11e576b64d94296be21a",
+      "bytes": 24294,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l4.json",
+      "sha256": "33984b05d28129fd233c8891d863852ba15008662cf90895e9e78cf68ad8f846",
+      "bytes": 36980,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l4.outcome.json",
+      "sha256": "49312368b7ef9ae248d3bf8bf90beae2d1010f48419e6a320e3109ad26b906bd",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l4.stdout",
+      "sha256": "4a316da274bf7efbb55fb3812fe9878881bf31698cc6db3f4ecdb1d2e1e50a85",
+      "bytes": 24281,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l5.json",
+      "sha256": "625bfdbed62061eb9c5cfe8fa8406c0657ea1e4491b9cdda347f031adaa738e8",
+      "bytes": 28886,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l5.outcome.json",
+      "sha256": "d2d0416cf04fb79740de527a6bbe83a4f8ab9c84f7bd92b1aed01a3fcbb6e2e6",
+      "bytes": 542,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing-f4-l5.stdout",
+      "sha256": "7e30fcf1b807ab3541587e76643256c2602cc8e817dc25ebb650a3c5ceaf7e69",
+      "bytes": 19225,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h2-missing.source.json",
+      "sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9",
+      "bytes": 12332216,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l3.json",
+      "sha256": "032ac4a2926933e1c7c9c11ed8866744589fe1d2aa311f9b6c0e7c3a4b2bfc83",
+      "bytes": 32194,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l3.outcome.json",
+      "sha256": "010bcab17efa01268df671cb826146388239b7cd2f4863b33abe6c3ba4d8a91b",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l3.stdout",
+      "sha256": "9ab217444cd5de304925e63c49e169cc90ef780124bffa969bb10dce6aa9cebc",
+      "bytes": 19495,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l4.json",
+      "sha256": "a747bdcc1d4faede2539d8421af04041d837018e390a82c8f8d7b6b2ebd35383",
+      "bytes": 32154,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l4.outcome.json",
+      "sha256": "2b9996dbd2f4b9475e038a933c6b6c513277a4bb50fe926dac5dd8cc16956dda",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l4.stdout",
+      "sha256": "00fc2cdbcbabb8eb9f8e3fe09dd24d66c35894160a970ebedd9e66185299367d",
+      "bytes": 19455,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l5.json",
+      "sha256": "6df7fc71ded0a82c774782f55d02f04cce3ea1659d278d5937bd4aaa9971db7a",
+      "bytes": 24119,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l5.outcome.json",
+      "sha256": "a19e6d63a323f3775de3eae9ac1e155217dff58fcf84b5804962f97fa7bb5056",
+      "bytes": 543,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f1-l5.stdout",
+      "sha256": "c501a8b875011105230d78faeebd142dfd3867cfd592dd503ef29dc687d68c30",
+      "bytes": 14458,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l3.json",
+      "sha256": "0091b7b6634ef1dcd4599ebeb46ad95ab2068c8b6bd558e856e3870baf894440",
+      "bytes": 36994,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l3.outcome.json",
+      "sha256": "f0e278ec52444151025499abe888203ef1e21155af789d660833f8c802290e62",
+      "bytes": 536,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l3.stdout",
+      "sha256": "8931b7c65b5c4f7742ed5f2369a280bf636c85a6782dc61d7e25b37eec45f070",
+      "bytes": 24297,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l4.json",
+      "sha256": "acc8ddd909a7a72880ea58040d4d3655313655365818d701f750050d942d4d1b",
+      "bytes": 36982,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l4.outcome.json",
+      "sha256": "4f3cde9004217dc840cc0a8c76f38d8635f047261219c77ad0a582e363be69d4",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l4.stdout",
+      "sha256": "937799d6137d1a02f86b1608ac3cebaf3647ece30e05baa17d73c8b59c7d2a51",
+      "bytes": 24287,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l5.json",
+      "sha256": "32681d5b97014292738bdacfb80214978f3ef2a4d35b44c1b6b263a29fbc0ec6",
+      "bytes": 28891,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l5.outcome.json",
+      "sha256": "d5c39b0415e9ed4163125b9e96a2ca3c7de0ff17cdef4adb904065d6640d1eda",
+      "bytes": 543,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f2-l5.stdout",
+      "sha256": "f4917a971c96013725460587249a9611147848c12841558cc25d2b5bcb1a3e5f",
+      "bytes": 19232,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l3.json",
+      "sha256": "5a4311658d0510d35b2566c04434372b60eef5988077e65850acca9009cf8a02",
+      "bytes": 36890,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l3.outcome.json",
+      "sha256": "81af169fb563da66839cf194d448ea6d7d76dc8a1caad8ca07295caa3dc0766b",
+      "bytes": 536,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l3.stdout",
+      "sha256": "fccd2cd919e10746fc0302c80ae4a1f85dea8faf6ad6f8f7912ab283d4733753",
+      "bytes": 24191,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l4.json",
+      "sha256": "b875a7bb9275a26ec37475d056aa7181c03b796d8d6b36ec2fde9d57bffa83e4",
+      "bytes": 36917,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l4.outcome.json",
+      "sha256": "fc8e1001522ece8c85df999ad06372b28a27f8a7f44566691ee58f03f023843b",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l4.stdout",
+      "sha256": "e515689982daab21c8477cf7ce62f3532db6e81f7989329b876840160ee8f60d",
+      "bytes": 24218,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l5.json",
+      "sha256": "578b81db1c6f292a9a9afe8dff83c42aaa0810f6beb98fc62d5a8afa7aaa7844",
+      "bytes": 28848,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l5.outcome.json",
+      "sha256": "52ccb8f8f1ca0d55b4c2bf9a81df15617128a6838c5d9a82e1165b6f4920166d",
+      "bytes": 543,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f3-l5.stdout",
+      "sha256": "1133485ba8b51eb64c3efcdce5dfee882bde966d108ad6dab4e3a1e12a7e2b18",
+      "bytes": 19187,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l3.json",
+      "sha256": "1f37f619eece07dc48504bc672d239848ece61729ee2c8f6d41787290f281bd0",
+      "bytes": 36916,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l3.outcome.json",
+      "sha256": "0514cfd06def1ea4ad98c7b1b51992262039ca4911f584e4f08b25d49fe75385",
+      "bytes": 535,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l3.stdout",
+      "sha256": "be4c5d45906497f74797ec5bbd46e8588e4004978fbbdce56ed2439734b6309d",
+      "bytes": 24217,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l4.json",
+      "sha256": "b8d2c7387efff2771f8bb70d951d2c62151b53edd3a2b67b2a654ab1e59f4ca1",
+      "bytes": 36935,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l4.outcome.json",
+      "sha256": "fc92a79106668fdf56b39633af4702ae15b8bbe44797632fb71a72c8690b953f",
+      "bytes": 534,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l4.stdout",
+      "sha256": "551017f1f972d5d5bdfa86048f9a7d1dd69b7251a5593031ea3e76485c1182ea",
+      "bytes": 24236,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l5.json",
+      "sha256": "e0dfc64355877be794a1db2d8b7d58a7826b6ad3b51f282adebb8df97b2d851f",
+      "bytes": 28846,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l5.outcome.json",
+      "sha256": "7b33f0d1a94fb7ea03c281e2c85fc8b260d4ec7e4eed3e9259737471f01a0db6",
+      "bytes": 542,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing-f4-l5.stdout",
+      "sha256": "ae47f90d695d2a427acc594f66e906e761654d4adca4ada3bc10c940b46d5abf",
+      "bytes": 19185,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/h3-missing.source.json",
+      "sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865",
+      "bytes": 12331751,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/manifest.json",
+      "sha256": "3f82a914e56ca257fc2158193d154421831231be829472f8d05d1691a9965e5a",
+      "bytes": 16289,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/outcomes.json",
+      "sha256": "3718086fa961f5f906b72fe75c5e09ac0c8c6d314e1542754635a0c20031d948",
+      "bytes": 31275,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-branch-stages-20261019-02/stage-binary",
+      "sha256": "62843e1c38a096fd943c5294232efd33176348dc47afc3c6ed058a7169e4dbab",
+      "bytes": 10409416,
+      "mode": 493
+    },
+    {
+      "path": "hexapod-fusion-branch-package-20261019-01.py",
+      "sha256": "ff9400ae9ffd54bc062174008384b507880017014d93716fcdad096f9f480ad8",
+      "bytes": 4819,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-analysis-20261019-01.json",
+      "sha256": "111f416f2d909516208631b4e0382add69af61701aa8667684c2325a8c573616",
+      "bytes": 110560,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-analysis-20261019-01.log",
+      "sha256": "6900c80d835e442a2d223514a4c22ab6aa4a5f4837f733c139002c4b8aba8944",
+      "bytes": 509,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-analysis-20261019-01.py",
+      "sha256": "d3d818056873d589b92814c6c645c7870ff75ce8dfe934ae4b9cf23836eb81fc",
+      "bytes": 5468,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-asan-build-20261019-01.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-asan-contracts-20261019-01.log",
+      "sha256": "be09b1ac25131713a11ebeff88c9cb77580d248596cd1929fc0b6ddb4d5a612f",
+      "bytes": 95,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-build-20261019-01.log",
+      "sha256": "d641d923c787c3b3168fea9384862a3676e286c0579a6c12cee04d05e19e8e8b",
+      "bytes": 640,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-configure-20261019-01.log",
+      "sha256": "b623d795b062906014af67d642cffd8d31b4f2a5083575f33b556cc2cfbcc744",
+      "bytes": 263,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-contracts-20261019-01.log",
+      "sha256": "1ca104384fd6c46824a5c6d9be4da01ccf6a53e0197acb1dc089c0df031f2d28",
+      "bytes": 293,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-final-contracts-20261019-01.log",
+      "sha256": "cd01ebeadf6da747d36ab197c52113031e08ba59501e5e285a0fa3a270a5b62e",
+      "bytes": 601,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-screen-20261019-01.log",
+      "sha256": "f25cda7d59e76ae108284ae120386a6e7a409623ac3d2065abec58bb9b6de44b",
+      "bytes": 552,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-screen-20261019-01.py",
+      "sha256": "c7711d710327946194f9533b1379523a181f66ee3b6c748565b4ce9216c05326",
+      "bytes": 4843,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h0-drift.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h0-drift.stdout",
+      "sha256": "b48c8a0f00b1466a35d22eb5d133354f217bf9be74378cd310af7acda7835013",
+      "bytes": 470045,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h1-drift.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h1-drift.stdout",
+      "sha256": "a6fa1a5ea4d6d48246dc8567074f18c5b32cc2380c8b596a7eba792f91594afc",
+      "bytes": 471628,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h2-missing.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h2-missing.stdout",
+      "sha256": "54c964bb2c60ed772da1a706a7df30330339cd88ef91a4a72e8c2791b2a781b4",
+      "bytes": 471828,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h3-missing.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/h3-missing.stdout",
+      "sha256": "1d1974b140d280a5f81e6b7dd4c62bdad333dc038484940f37087e934df4499d",
+      "bytes": 471232,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01/results.json",
+      "sha256": "64da6a4ff0362df647ec29720c11e205346c0a8a4250376a1e3a27de1b6775b0",
+      "bytes": 2342,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01.log",
+      "sha256": "bb52b6fffee553f0a611f3b74d724b95765f266c16b98e1e6d9dc5317c665b7b",
+      "bytes": 80,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moment-verify-20261019-01.py",
+      "sha256": "5d5e22c37b2a02675ff13f62dd0e358fa46a961288b8fedf2450d53eb6aa7523",
+      "bytes": 2244,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l3.json",
+      "sha256": "dca1d4fba0f6364719726ff5d07cfcb590d289906755ece5a6b075f852e9b569",
+      "bytes": 762867,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l3.outcome.json",
+      "sha256": "9a54e2e587b73383fd8339fe25d193affcadcd22f19e26734d69b810fc6b9c33",
+      "bytes": 346,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l3.stdout",
+      "sha256": "0ea6d50a3f3dab701eb62cff5e21f4b04c1f397917bfa9a3ff705e7c0814a2f9",
+      "bytes": 470044,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l4.json",
+      "sha256": "60482aaf87a33172fbd81040212b7aad14bbaf0b329170167303b15786e1e838",
+      "bytes": 762937,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l4.outcome.json",
+      "sha256": "88c68652fe8948a214225b02284489b7b947e4f49752d1d0bb68d2b823e43255",
+      "bytes": 346,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l4.stdout",
+      "sha256": "6cad86ff44efc6d62ce3d88bf2cf1ff02ab49975e528331cec7f4af3d5ce3ef0",
+      "bytes": 470128,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l5.json",
+      "sha256": "21758e9c0927a53bc18a7698c569c4e84d57f88c9dbdc5b1b2319853d05ee3aa",
+      "bytes": 762865,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l5.outcome.json",
+      "sha256": "16ae5cb7898e89cf0e22c4da510b03a3ba9475a42a274514b3d3ff6c3d8f1c8b",
+      "bytes": 344,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift-l5.stdout",
+      "sha256": "0d9bae194247261d3de0ba2356ecca64e9fc672f9b3c5900ee553eb55aa750e9",
+      "bytes": 470048,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h0-drift.source.json",
+      "sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf",
+      "bytes": 12326477,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l3.json",
+      "sha256": "ae2d05c4db9cbbb97abeb2d62cd0adbbd25dec5ba8cc8b777339789b0ab8e9d3",
+      "bytes": 764446,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l3.outcome.json",
+      "sha256": "8d9ae2b8ca3571b5e0a806a8b9a664e152ab2803a3ced934f3ad3f0b10bcab45",
+      "bytes": 345,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l3.stdout",
+      "sha256": "3c419a2ca7cc89fdcf812a85d7c81c310e8901b321535eb59cdc6ba085d19531",
+      "bytes": 471627,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l4.json",
+      "sha256": "d1d7794c295b3e018f7ac88e6d95b3da48a8fca9b18ee5234dc309ae19dba29b",
+      "bytes": 764594,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l4.outcome.json",
+      "sha256": "600d6045162ef935425caae24200c124b5d781d9f974e74031466ef77750f9aa",
+      "bytes": 346,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l4.stdout",
+      "sha256": "aa6fc60e19fc2d6cd9445a9b50f17dc55a6d66695234f01780d9b86902471a5f",
+      "bytes": 471774,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l5.json",
+      "sha256": "186dabf7c5f589cca17d3ca8ef51b296fa05492155e9dd6b5aee4bdef583861b",
+      "bytes": 764504,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l5.outcome.json",
+      "sha256": "bb199103ef55e28fac5a7dd49c5e3c778727ad7fd0812f289ff6b69985e25175",
+      "bytes": 345,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift-l5.stdout",
+      "sha256": "d8fc7f3695531e0d973a59b8f798aa9124c0374798da7799ac0790fe7489f29b",
+      "bytes": 471682,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h1-drift.source.json",
+      "sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4",
+      "bytes": 12327046,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l3.json",
+      "sha256": "0cb6db75c282f98e2952d89fdc4ae3fc2452440c34d95e5e967233b20a4b666b",
+      "bytes": 764644,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l3.outcome.json",
+      "sha256": "a96a3da321292dc341deef7b251077252416124d88f1f3d611c9d57570ff11fb",
+      "bytes": 352,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l3.stdout",
+      "sha256": "f9dabf89da8b6124fe08034078e66d5c42f9ea6c9fe6df0fd0228e8926384797",
+      "bytes": 471827,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l4.json",
+      "sha256": "14b20be95c6f03d28be11e97f97e80e3cd1a06e4b70d44d422990bf3f6e6ce43",
+      "bytes": 764626,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l4.outcome.json",
+      "sha256": "74926644ec08a7ce2d38879473ac1d319e74913a59a938f12548fb2ea24407a1",
+      "bytes": 350,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l4.stdout",
+      "sha256": "aba382671e74506c58cfbb85ff15c286f17683eea4a7f4301f4a4ea36b02c15c",
+      "bytes": 471803,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l5.json",
+      "sha256": "79c0ae9a798270696fd5fe32ceba623fb578de660341879e874199d1608f4d21",
+      "bytes": 764670,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l5.outcome.json",
+      "sha256": "a969c37f3ac38137577a35d9cbc1d320343b5dfee5f04a011d0348a66865f3b4",
+      "bytes": 350,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing-l5.stdout",
+      "sha256": "797ddf5e34c957df8c902cd5166c5f9f9b128016740b7313399d598207dfa14a",
+      "bytes": 471852,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h2-missing.source.json",
+      "sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9",
+      "bytes": 12332216,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l3.json",
+      "sha256": "1731cb1e27acc39f85ba0fb7a5f502c274ffa01d6befc60a22d29d7537943e04",
+      "bytes": 764050,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l3.outcome.json",
+      "sha256": "d4f704e64f3ed325b4e44927c671b4cb218a8f9f27545bf59ded5cdb4a1fa433",
+      "bytes": 351,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l3.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l3.stdout",
+      "sha256": "926eae6fc76156cc81dfe9e46117ba610b88f96d5666b9a97b73514b20f5c0a9",
+      "bytes": 471231,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l4.json",
+      "sha256": "f9c8145289ce2c4260b9192812fcae454b03106e5a70cb72e9c19258d06c2ecf",
+      "bytes": 764296,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l4.outcome.json",
+      "sha256": "096f3eabeee8c9f612a32c2e571320fde760b51c74655a1da8a0394a99c7a22a",
+      "bytes": 352,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l4.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l4.stdout",
+      "sha256": "41d5a3f1548118fa4c3222c1320c3e4df6fbb3b373d2d9c0980dfea786b02b98",
+      "bytes": 471477,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l5.json",
+      "sha256": "fad3cf5dc0bb9a053b301959b603476b7902bf0636d078d969a1ac3f61385eab",
+      "bytes": 764366,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l5.outcome.json",
+      "sha256": "15837f802fbfa312f036f6c4d783bb56c9080441ae4980f42f6ff0a634f59058",
+      "bytes": 351,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l5.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing-l5.stdout",
+      "sha256": "ee6ea195d3cf89273323081f4f8c78290ebf1ece85c6ba1200bd6ca8588c2761",
+      "bytes": 471546,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/h3-missing.source.json",
+      "sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865",
+      "bytes": 12331751,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/manifest.json",
+      "sha256": "c97ac0bc0e9a81571000e62173163701a952fd1b66b1a3ec6c4c7f1cc0e3a5b7",
+      "bytes": 8969,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/mixture-binary",
+      "sha256": "5ddb4124cae08e5e5dac4d71310241c1f9b602acbecd98b574b37fe4c5e91a3d",
+      "bytes": 10020368,
+      "mode": 493
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/outcomes.json",
+      "sha256": "f438fdb50088809ac41d4d4527749402fa76609a220bc2cc7b0d97557332eb9f",
+      "bytes": 5101,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/src/kinematics/types.cpp",
+      "sha256": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+      "bytes": 7045,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_batch_uncertainty.hpp",
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4",
+      "bytes": 15684,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_block_summary.hpp",
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+      "bytes": 7737,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_bounded_sampling.hpp",
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225",
+      "bytes": 16771,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_chain_comparison.hpp",
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+      "bytes": 11520,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_collapsed_integral.hpp",
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a",
+      "bytes": 15619,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_collapsed_motion.hpp",
+      "sha256": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+      "bytes": 18481,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_collapsed_temperature.hpp",
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487",
+      "bytes": 24831,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_conditional_blocks.hpp",
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+      "bytes": 26468,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_conditional_likelihood.hpp",
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+      "bytes": 18117,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_conditional_trajectory.hpp",
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+      "bytes": 54250,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_continuous_inputs.hpp",
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417",
+      "bytes": 30752,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_covariance.hpp",
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+      "bytes": 1692,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_coverage_diagnostic.hpp",
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+      "bytes": 3289,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_deadline_profile.hpp",
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe",
+      "bytes": 4567,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_exposure.cpp",
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+      "bytes": 37980,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_exposure.hpp",
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+      "bytes": 10108,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_fault_context.hpp",
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+      "bytes": 4363,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_fault_context_replay.hpp",
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+      "bytes": 9614,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_fault_fixture.hpp",
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86",
+      "bytes": 6898,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_filter.cpp",
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+      "bytes": 16226,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_filter.hpp",
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+      "bytes": 3616,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_gaussian_family.hpp",
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+      "bytes": 7808,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_gaussian_moments.hpp",
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+      "bytes": 5018,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_history_search.hpp",
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394",
+      "bytes": 21292,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_input_chart.hpp",
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+      "bytes": 6916,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_input_metric.hpp",
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+      "bytes": 5188,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_joint_marginal.hpp",
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf",
+      "bytes": 15658,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_latent_integral.hpp",
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+      "bytes": 17252,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_latent_law.hpp",
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+      "bytes": 5555,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_latent_slice.hpp",
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d",
+      "bytes": 12827,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_latent_trajectory.hpp",
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f",
+      "bytes": 20126,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_local_mixture_batch.hpp",
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+      "bytes": 12749,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_local_window_oracle.hpp",
+      "sha256": "e1c8e65d112a8c1a024d3725e8aba2cd7e2c06a71b1616fc7da405f5ae2cb482",
+      "bytes": 9901,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_managed_fixture.hpp",
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e",
+      "bytes": 5124,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_matched_candidate.hpp",
+      "sha256": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+      "bytes": 10245,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_node_effects.hpp",
+      "sha256": "971f09e800d860fa0b8fbb3d1c568095c373d18b9b8afa14ecd7ea5e86e49e24",
+      "bytes": 5277,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_nonlinear_update.hpp",
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+      "bytes": 9411,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_posterior_update.hpp",
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+      "bytes": 12040,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_product_bounds.hpp",
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+      "bytes": 8943,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_product_moments.hpp",
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+      "bytes": 4881,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_retrospective_faults.hpp",
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+      "bytes": 36199,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_sensor_model.hpp",
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+      "bytes": 1884,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_shadow_worker.hpp",
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374",
+      "bytes": 10429,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_shared_coverage.hpp",
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+      "bytes": 15279,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_shared_inputs.hpp",
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0",
+      "bytes": 1770,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_shared_trajectory.hpp",
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+      "bytes": 8477,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_sparse_normal.hpp",
+      "sha256": "9feb166b57ca5f11732fd2b52ea876bc0909f2531bdeb5bc8fbb2768f7853738",
+      "bytes": 5162,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/support/relative_navigation_temperature_bridge.hpp",
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8",
+      "bytes": 8271,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/test_relative_navigation_branch_stages.cpp",
+      "sha256": "2973ba4b2588f34cbdcd0b72cee10431b9d232823c744dc36edff32ba98e30b2",
+      "bytes": 20672,
+      "mode": 420
+    },
+    {
+      "path": "hexapod-mixture-moments-20261019-01/source/tests/test_relative_navigation_mixture_moments.cpp",
+      "sha256": "780cfa454abc0d31165d29c02202b930305022841751f6b252d9ed0bfc725bc2",
+      "bytes": 10054,
+      "mode": 420
+    },
+    {
+      "path": "tree-state.json",
+      "sha256": "8995499f5e65b76db409bc29b430700ed5a25abb171ddb626a2a9be200d4b610",
+      "bytes": 15577,
+      "mode": 420
+    }
+  ],
+  "file_count": 426,
+  "reports": [
+    "fusion-branch-stage-report-2026-10-19-01.json",
+    "fusion-mixture-moment-report-2026-10-19-01.json"
+  ],
+  "confidence_qualified": false
+}

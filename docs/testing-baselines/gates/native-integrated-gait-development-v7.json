@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E4c_shared_attitude_gyro_whole_exposure_body_camera_constraint_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v4.json",
+  "candidate": "integrated-shared-gyro",
+  "velocity_point": "body_origin",
+  "partition_us": 1000,
+  "IMU_point_branch": false,
+  "camera_equation": "offset=C(t)*omega_body(t)+b(t)",
+  "whole_exposure_equation": "integral_offset=C0*integral_omega+integral((C(t)-C0)*omega)+integral_b",
+  "gyro_integral": "original_attitude_endpoints_plus_noncommuting_W_squared_T_squared_over_4_and_all_endpoint_errors_intersect_original_raw_gyro_integrals",
+  "uncertain_acquisition": "union_of_all_shifted_exposures_base_integral_plus_two_W_delta_tail_bounds",
+  "camera_coefficient_remainder": "full_span_original_attitude_depth_mount_origin_and_gyro_bounds",
+  "original_pointwise_offset_and_independent_body_result": "mandatory_intersections",
+  "offset_integral_relabelled_as_pointwise_rate": false,
+  "missing_invalid_expired_or_disjoint_result": "unavailable_no_fallback",
+  "sensor_error_freshness_or_motion_bounds_changed": false,
+  "runtime_selection_or_production_default_changed": false,
+  "qualification_admitted": false
+}

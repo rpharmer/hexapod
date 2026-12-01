@@ -166,3 +166,6 @@ struct Mat3 {
     Vec3 operator*(const Vec3& v) const;
     Mat3 operator*(const Mat3& other) const;
 };
+// ZYX Euler representation, body-axis angular velocity. Rates are not Euler derivatives.
+AngularVelocityRadPerSec3 eulerRatesToBodyAngularRate(const EulerAnglesRad3&,const Vec3& euler_rates);
+EulerAnglesRad3 integrateBodyAngularRate(const EulerAnglesRad3&,const AngularVelocityRadPerSec3&,double dt_s);

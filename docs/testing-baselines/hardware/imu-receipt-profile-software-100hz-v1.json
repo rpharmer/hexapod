@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "format": "yahboom_receipt_profile",
+  "profile_id": "software-100hz-v1",
+  "scope": "wire_receipt_characterization_only",
+  "requested_hz": 100,
+  "request_evidence": "profile_declaration_not_readback",
+  "required_channels": [4, 22, 38, 50],
+  "minimum_receipt_groups": 10,
+  "minimum_observed_hz": 90,
+  "maximum_observed_hz": 110,
+  "maximum_group_gap_us": 50000,
+  "maximum_batched_fraction": 0.75,
+  "gap_basis": "between_receipt_groups_only",
+  "acquisition_timing_qualified": false,
+  "qualified_for_control": false
+}

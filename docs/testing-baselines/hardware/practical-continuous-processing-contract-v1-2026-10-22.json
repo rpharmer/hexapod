@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "id": "practical-continuous-processing-v1",
+  "date": "2026-10-22",
+  "frozen_before_first_execution": true,
+  "scope": "deterministic functional processing and recovery; not native or uncertainty-coverage qualification",
+  "kernel": "unchanged practical_observation_v1 processor",
+  "nominal_profiles": ["changing_translation", "reverse_transition", "rotation"],
+  "nominal_duration_s_each": 600,
+  "imu_period_us": 10000,
+  "range_period_us": 100000,
+  "flow_period_us": 20000,
+  "exposure_segments": 4,
+  "segment_duration_us": 5000,
+  "delivery_delay_us": 1000,
+  "query_period_us": 1000,
+  "warmup_us": 400000,
+  "sensor_model": "independent existing motion renderer, exact context and body-origin height, no random noise",
+  "gates": {
+    "height_rmse_m": 0.01,
+    "height_max_abs_error_m": 0.02,
+    "velocity_rmse_mps": 0.03,
+    "velocity_max_norm_error_mps": 0.06,
+    "nominal_point_availability": 0.99,
+    "nonfinite_values": 0,
+    "rejected_nominal_inputs": 0,
+    "processor_size_bytes_max": 20480,
+    "fixed_height_history_events": 16,
+    "recovery_after_fault_end_us_max": 600000
+  },
+  "fault_case_duration_s": 25,
+  "faults": [
+    {"source": "flow", "begin_s": 10, "end_s": 10.25, "must_be_unavailable_at_s": 10.10},
+    {"source": "range", "begin_s": 15, "end_s": 15.30, "must_be_unavailable_at_s": 15.20},
+    {"source": "all", "epoch_change_s": 20, "must_be_unavailable_at_s": 20.05}
+  ],
+  "negative_control": {
+    "duration_s": 10,
+    "persistent_range_offset_m": 0.035,
+    "expected_available_height_error_m_min": 0.025,
+    "meaning": "preserve unobservable persistent-range-bias limitation; do not fit or infer a calibration correction"
+  },
+  "automatic_episode_restarts": false,
+  "calibrated_regions_admitted_after_six_seconds": false,
+  "statistical_coverage_scoring": false,
+  "physical_access": false,
+  "control_authority": false
+}

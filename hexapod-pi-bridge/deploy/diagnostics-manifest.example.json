@@ -1,0 +1,11 @@
+{
+  "pi_dns": "REPLACE_WITH_CONFIGURED_ROBOT_DNS_NAME",
+  "listen_interface": "wlan0",
+  "serial_device": "/dev/serial/by-id/REPLACE_WITH_VERIFIED_SERVO2040",
+  "listen_port": 9872,
+  "bridge_binary": "/home/volly/pico/hexapod/hexapod-pi-bridge/build/hexapod-pi-bridge",
+  "pi_cert": "/secure/bridge-transfer/pi-server.pem",
+  "pi_key": "/secure/bridge-transfer/pi-server.key",
+  "pi_ca": "/secure/bridge-transfer/pi-ca.pem",
+  "control_ca": "/secure/bridge-transfer/control-ca.pem"
+}

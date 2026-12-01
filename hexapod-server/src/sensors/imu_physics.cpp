@@ -110,6 +110,10 @@ void imuSampleFromPhysicsStateResponse(const physics_sim::StateResponse& rsp,
         out.gyro_radps = AngularVelocityRadPerSec3{};
         return;
     }
+    out.integration_interval_s=static_cast<double>(rsp.imu_interval_seconds);
+    out.acceleration_operator=(sensor_offset_body_m.x==0&&sensor_offset_body_m.y==0&&sensor_offset_body_m.z==0)?
+        ImuAccelerationOperator::PhysicsWorldMeanEndpointBodyAtCom:
+        ImuAccelerationOperator::PhysicsMeanWithEndpointLeverApproximation;
     out.valid = true;
 }
 

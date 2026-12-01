@@ -1,0 +1,125 @@
+{
+  "schema": "practical-interval-height-diagnosis-v1",
+  "manifest_sha256": "d14d867a9b2f31b1c6d7cd3814267239d6a17f41efd5cc7e3a60c54f846c2110",
+  "candidate_sha256": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+  "raw_artifact_checksums_verified": 1200,
+  "candidate_executions": 0,
+  "new_qualification_trials": 0,
+  "qualification_result_changed": false,
+  "per_regime": {
+    "nominal": {
+      "independent_trials": 67,
+      "covered": 67,
+      "wilson_lower": 0.9611861077322044,
+      "selected_mean_standardized_error": 0.035587861778565606,
+      "selected_sample_sd_standardized_error": 0.5506088587295881,
+      "selected_mean_standardized_squared_error": 0.2999116841232683,
+      "mean_range_residual_sample_sd_m": 0.004972425008331277,
+      "mean_path_containment_descriptive_only": 0.9992242684627836,
+      "misses": []
+    },
+    "twice_variance_range": {
+      "independent_trials": 67,
+      "covered": 64,
+      "wilson_lower": 0.8931441571983638,
+      "selected_mean_standardized_error": 0.013417666351718822,
+      "selected_sample_sd_standardized_error": 0.9036951852085536,
+      "selected_mean_standardized_squared_error": 0.8046559918712523,
+      "mean_range_residual_sample_sd_m": 0.007112503469587442,
+      "mean_path_containment_descriptive_only": 0.9807558907113607,
+      "misses": [
+        {
+          "trial_key": "7e8fa9578411a3067cda2cdb",
+          "scenario": "stationary",
+          "motion_variant": "nominal",
+          "covered": false,
+          "error_m": 0.011404161076756542,
+          "reported_sigma_m": 0.005438820493488922,
+          "standardized_error": 2.0968077711718967,
+          "range_residual_mean_m": 0.0018202105269649479,
+          "range_residual_sample_sd_m": 0.007222482999547832,
+          "path_mean_error_m": 0.002083298230747272,
+          "path_mean_standardized_squared_error": 0.9473141312039721,
+          "path_containment_fraction_descriptive_only": 0.9590204897551224
+        },
+        {
+          "trial_key": "badc9b22225350b13a5e817e",
+          "scenario": "turn_in_place",
+          "motion_variant": "tilt_turn",
+          "covered": false,
+          "error_m": 0.012213902971403678,
+          "reported_sigma_m": 0.0053720084308397885,
+          "standardized_error": 2.2736194718693543,
+          "range_residual_mean_m": 0.0007007694660888893,
+          "range_residual_sample_sd_m": 0.007026949219992368,
+          "path_mean_error_m": 0.00015387557389988395,
+          "path_mean_standardized_squared_error": 0.6029203558876355,
+          "path_containment_fraction_descriptive_only": 0.9805097451274363
+        },
+        {
+          "trial_key": "ca3dd2485d67c899f175a069",
+          "scenario": "strafe_left",
+          "motion_variant": "height_high",
+          "covered": false,
+          "error_m": -0.015042284647113602,
+          "reported_sigma_m": 0.005350976723728857,
+          "standardized_error": -2.8111287758753893,
+          "range_residual_mean_m": 0.0003997766694861545,
+          "range_residual_sample_sd_m": 0.006552407817116084,
+          "path_mean_error_m": 0.000401688944805492,
+          "path_mean_standardized_squared_error": 0.8679731236917292,
+          "path_containment_fraction_descriptive_only": 0.9785107446276862
+        }
+      ]
+    },
+    "persistent_shared_errors": {
+      "independent_trials": 66,
+      "covered": 66,
+      "wilson_lower": 0.9606211767191234,
+      "selected_mean_standardized_error": 0.08274488888767352,
+      "selected_sample_sd_standardized_error": 0.6671555361740702,
+      "selected_mean_standardized_squared_error": 0.4451993395779611,
+      "mean_range_residual_sample_sd_m": 0.004998685511054645,
+      "mean_path_containment_descriptive_only": 0.9967440522163161,
+      "misses": []
+    }
+  },
+  "operating_characteristics_not_new_evidence": [
+    {
+      "independent_trials": 66,
+      "required_successes": 64,
+      "assumed_true_coverage": 0.95,
+      "probability_of_passing": 0.352726908584491
+    },
+    {
+      "independent_trials": 67,
+      "required_successes": 65,
+      "assumed_true_coverage": 0.95,
+      "probability_of_passing": 0.3426657487585105
+    },
+    {
+      "independent_trials": 100,
+      "required_successes": 95,
+      "assumed_true_coverage": 0.95,
+      "probability_of_passing": 0.6159991279561402
+    },
+    {
+      "independent_trials": 150,
+      "required_successes": 142,
+      "assumed_true_coverage": 0.95,
+      "probability_of_passing": 0.6637828001106358
+    },
+    {
+      "independent_trials": 200,
+      "required_successes": 187,
+      "assumed_true_coverage": 0.95,
+      "probability_of_passing": 0.8701077662930572
+    }
+  ],
+  "conclusion": "No aggregate underdispersion indicated; finite-confidence miss is not a demonstrated estimator defect.",
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false,
+  "joint_package_admission": false
+}

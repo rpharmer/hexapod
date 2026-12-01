@@ -1,0 +1,39 @@
+{
+  "event": "observe_only_tilt_delivery_verified_not_control_admission",
+  "date": "2026-11-04",
+  "default_enabled": false,
+  "cli": "--probabilistic-observe-tilt99 requires --probabilistic-observe-replay and Runtime.Mode=sim",
+  "api": "ControlConfig::probabilistic_observation.tilt99_observation",
+  "wire": "probabilistic_observation.tilt99",
+  "nominal_region_probability": 0.99,
+  "projection_included_in_completion_deadline": true,
+  "projection_deadline_misses_counted_and_withheld": true,
+  "tests": {
+    "selected_server_suites": 66, "selected_server_suites_passed": 66, "seconds": 81.50,
+    "junit": "/var/tmp/practical-tilt-delivery-final-20261104-01.xml",
+    "junit_sha256": "b78a53aaa272badea1bf361dd92f95f2d8d0d4ac4eff5e17ca73691d8ee3df68",
+    "native_observer_assertions": 4953, "visualiser_suites": 21, "visualiser_suites_passed": 21,
+    "full_repository_suite_run": false
+  },
+  "production_build_pass": true,
+  "production_server_sha256": "9bb2247f81ba6ac40270d6ac205d86d0d903687097aa66ab30733da18c71e943",
+  "visualiser_build_pass": true,
+  "visualiser_sha256": "7926d3dac8eafd776e82f70e04ea04e37e4cff0b2850d788d497cc139c3fae83",
+  "production_smoke": {
+    "tests_passed": 4, "tests_total": 4, "seconds": 5.344,
+    "log": "/var/tmp/practical-tilt-production-smoke-20261104-02.log",
+    "screen_duration_s": 4, "synthetic_cpu_load_threads": 2, "packets": 117,
+    "useful_height_velocity_packets": 106, "useful_tilt99_packets": 106,
+    "max_estimate_age_us": 4153, "deadline_misses": 0, "not_p99_qualification": true,
+    "harness_relative_paths_resolved_before_temporary_cwd_launch": true
+  },
+  "display": {
+    "capture": "/var/tmp/practical-tilt99-display-20261104-02/observation.png",
+    "sha256": "8a514b3177244e6d070f29d9ab43437e509e62cd020891d17803e4687d8538c8",
+    "visually_inspected": true, "readable_confidence_availability_and_no_authority_labels": true
+  },
+  "compatibility": "optional_additive_schema1_field_old_packets_still_valid_no_new_authority",
+  "active_estimates_modes_faults_and_joint_targets_unchanged_in_paired_runtime_test": true,
+  "software_qualified": false, "uncertainty_qualified": false, "tilt_qualified": false,
+  "hardware_qualified": false, "control_authority": false
+}

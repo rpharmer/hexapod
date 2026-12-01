@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "archive_sha256": "9c559925f23588ec81c949bd6d86d8e7dcc3db97de52e4826334117cfde5e22b",
+  "archive_bytes": 32532756,
+  "file_count": 333,
+  "index_sha256": "9f3e34810bf38aee303d6152905ecf7f04841dba39d2a9880c503b95d4eade4d",
+  "every_member_verified": true,
+  "parts": [],
+  "archive": "fusion-shape-candidate-2026-10-19-01.tar.xz"
+}

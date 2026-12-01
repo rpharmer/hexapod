@@ -1,0 +1,1622 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "case": "conditional_analytic_motion_and_fault_history_diagnosis",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_dirty": true,
+  "scope": "offline_test_only",
+  "compiler_gcc": "15.2.0",
+  "production_changes": false,
+  "hardware_access": false,
+  "wire_or_defaults_changed": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "long_history_qualified": false,
+  "decision": "keep_analytic_motion_reference_short_screens_pass_reject_all_current_64_frame_integrators",
+  "implemented": {
+    "original_orthogonal_gaussian_split": true,
+    "frame64_input_dimensions": 130,
+    "frame64_motion_dimensions_integrated": 260,
+    "correlated_initial_motion_inputs": true,
+    "cross_packet_motion_covariance": true,
+    "six_original_gain_input_nodes": true,
+    "original_normalized_camera_fault_mixture": true,
+    "within_and_between_component_covariance": true,
+    "gaussian_motion_cdf_not_mean_only_particles": true,
+    "deterministic_gain_atom_semantics": true,
+    "exact_four_packet_all_16_fault_histories": true,
+    "predictive_fault_path_importance": true,
+    "all_retained_observation_retrospective_single_label_gibbs": true,
+    "defensive_label_proposal_original_prior_support": true,
+    "normalized_original_density_annealed_weights": true,
+    "data_frozen_logarithmic_bridge_heuristic_not_probability_bound": true,
+    "resampling": false,
+    "hypothesis_pruning": false,
+    "automatic_fallback": false,
+    "online_history_compression": false
+  },
+  "target": {
+    "density": "original Gaussian initial/process prior times original normalized packet fault mixture times explicit validity-domain indicator",
+    "normalizer": "p(y,D), not unconditional p(y)",
+    "outside_domain_posterior_mass_bounded": false,
+    "truth_generator_changed": false,
+    "original_gates_changed": false,
+    "original_128x64_candidate_not_modified_or_rescored_as_pass": true
+  },
+  "independent_oracles": {
+    "analytic_branches": 576,
+    "maximum_affine_projection_error": 6.661338147750939e-16,
+    "maximum_motion_input_null_error": 3.7127651277055414e-20,
+    "extreme_tail_log_evidence_tolerance": "1e-8 absolute + 1e-11 relative to log-density magnitude; numerical comparison, NOT physical/statistical gate",
+    "maximum_rank_two_inverse_error": 6.642949301749468e-9,
+    "maximum_full_observation_log_ratio_error": 1.3322676295501878e-13,
+    "retrospective_detailed_balance_checked_at": [
+      0,
+      0.1,
+      0.5,
+      1
+    ],
+    "exact_gaussian_normalizers": true,
+    "zero_rank_atoms": true,
+    "bit63_identity": true,
+    "zero_and_unit_fault_probabilities": true,
+    "negative_variance_rejected_without_clipping": true,
+    "normalized_input_and_fault_proposal_density_checks": true
+  },
+  "provenance": [
+    {
+      "path": "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp",
+      "sha256": "4cbda5ed0c20ab524acf9978f206b621c86bf5811bb7fa3ef02b23741ed043be",
+      "bytes": 32391
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp",
+      "sha256": "213637bff8294d0a6b95da6f308e7bbacc5224e0cd251ad57055f8c2a67a8ae7",
+      "bytes": 13137
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp",
+      "sha256": "8090ecaaeb23e326c7fde69306c73163dd3b659496c1e6e31d7400cadf9205ac",
+      "bytes": 10155
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp",
+      "sha256": "5383d1c62f7979b2ec0ce19d3982b9c39b7a2cae557d34c3b9ddec4782ccd331",
+      "bytes": 11513
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+      "sha256": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980",
+      "bytes": 19515
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_latent_integral.hpp",
+      "sha256": "f6d476749c5b786508a8b06311e10e7472e2882f173c57b82f015adb8d2c1b74",
+      "bytes": 16319
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp",
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+      "bytes": 15279
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_exposure.cpp",
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+      "bytes": 37980
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_filter.cpp",
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+      "bytes": 16226
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_latent_law.hpp",
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+      "bytes": 5555
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp",
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+      "bytes": 5018
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_posterior_update.hpp",
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+      "bytes": 12040
+    },
+    {
+      "path": "hexapod-server/src/kinematics/types.cpp",
+      "sha256": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+      "bytes": 7045
+    },
+    {
+      "path": "hexapod-server/CMakeLists.txt",
+      "sha256": "911395234e3044246f175fca130fb5561b19769956bbced2bdb6113ba07ba650",
+      "bytes": 85854
+    },
+    {
+      "path": "hexapod-server/build-tests/test_relative_navigation_collapsed_motion",
+      "sha256": "1ca718d52b8f26d48fd7de57962359a9099343e5736e4cd14fa0875e29a66b7c",
+      "bytes": 8930664
+    },
+    {
+      "path": "hexapod-server/build-tests/test_relative_navigation_latent_trajectory",
+      "sha256": "58c573042e57e0c2415cc42a95e9d4356efd029383b99259d60bcd2cd8ce42a6",
+      "bytes": 8708320
+    },
+    {
+      "path": "hexapod-server/src/control/estimator.cpp",
+      "sha256": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+      "bytes": 12723
+    },
+    {
+      "path": "hexapod-server/src/control/robot_runtime.cpp",
+      "sha256": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0",
+      "bytes": 129996
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-nonlinear-frozen-updates-2026-10-16-01.jsonl",
+      "sha256": "601d666719481211878f170ad45f0803b9b8b9dc75b0c99b164c26d22b25d35b",
+      "bytes": 216341
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-collapsed-motion-experiments-2026-10-17-01.jsonl",
+      "sha256": "2cf22a9a655d272ad34f6fb7a9e1bc88460094f2be2089589bb639a45d899f6f",
+      "bytes": 1027468
+    }
+  ],
+  "phase_specific_binary_source_captures": {
+    "capture": [
+      {
+        "path": "hexapod-server/build-tests/test_relative_navigation_collapsed_motion",
+        "sha256": "433de9f3f55e43b27568559183caddee4ffb941159de4173e0b75b52f77febbd"
+      },
+      {
+        "path": "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp",
+        "sha256": "ea08d0e575e507765b95b2a9ba3b22b30a064bf888a704016e1014d88f2d2e0c"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp",
+        "sha256": "4aeac6c79f08b95e1b91779662aa1a3bd75b10536e9e9b66be4ebc596b5e22e7"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp",
+        "sha256": "3b279ede94cbea588c92b5d548d2f373f7478148415fde7d733e76b093a04615"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+        "sha256": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980"
+      }
+    ],
+    "retrospective-capture": [
+      {
+        "path": "hexapod-server/build-tests/test_relative_navigation_collapsed_motion",
+        "sha256": "6dd0689b2a6570bc66458607183876ff3323e9e3f42c55d041735c76d453f61c"
+      },
+      {
+        "path": "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp",
+        "sha256": "303d84f594922e2cf0e689f9be5ccd0937bbff8640976c8c979a01292afd5e25"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp",
+        "sha256": "4aeac6c79f08b95e1b91779662aa1a3bd75b10536e9e9b66be4ebc596b5e22e7"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp",
+        "sha256": "8090ecaaeb23e326c7fde69306c73163dd3b659496c1e6e31d7400cadf9205ac"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp",
+        "sha256": "1bdf68e51579cd4c914ada1f6f75f57f0dd2e41f16fad563eb2c8a6b50da0a5e"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+        "sha256": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980"
+      }
+    ],
+    "log-bridge-capture": [
+      {
+        "path": "hexapod-server/build-tests/test_relative_navigation_collapsed_motion",
+        "sha256": "63fa2c7505a04a034a770b5e5eaf1d8ae7ea774b9cdc7d958f077d18d279c231"
+      },
+      {
+        "path": "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp",
+        "sha256": "303d84f594922e2cf0e689f9be5ccd0937bbff8640976c8c979a01292afd5e25"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp",
+        "sha256": "4aeac6c79f08b95e1b91779662aa1a3bd75b10536e9e9b66be4ebc596b5e22e7"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp",
+        "sha256": "8090ecaaeb23e326c7fde69306c73163dd3b659496c1e6e31d7400cadf9205ac"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp",
+        "sha256": "04f2830068e3b2a88b8abada90a4dfe1c5d73cbaccf83cfa03f4b7ee86f2025c"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+        "sha256": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980"
+      }
+    ],
+    "defensive-label-capture": [
+      {
+        "path": "hexapod-server/build-tests/test_relative_navigation_collapsed_motion",
+        "sha256": "99903d61e64522ac61383acdef2678dd7fe3454536ddfa405708a3c359ebf24a"
+      },
+      {
+        "path": "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp",
+        "sha256": "8ca320c71517551dac32534f3c8dfb558ab8d0a76e48a721b7ea6264dd158d0f"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp",
+        "sha256": "4aeac6c79f08b95e1b91779662aa1a3bd75b10536e9e9b66be4ebc596b5e22e7"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp",
+        "sha256": "8090ecaaeb23e326c7fde69306c73163dd3b659496c1e6e31d7400cadf9205ac"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp",
+        "sha256": "5383d1c62f7979b2ec0ce19d3982b9c39b7a2cae557d34c3b9ddec4782ccd331"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+        "sha256": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980"
+      }
+    ],
+    "final-validated-capture": [
+      {
+        "path": "hexapod-server/build-tests/test_relative_navigation_collapsed_motion",
+        "sha256": "1ca718d52b8f26d48fd7de57962359a9099343e5736e4cd14fa0875e29a66b7c"
+      },
+      {
+        "path": "hexapod-server/tests/test_relative_navigation_collapsed_motion.cpp",
+        "sha256": "4cbda5ed0c20ab524acf9978f206b621c86bf5811bb7fa3ef02b23741ed043be"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp",
+        "sha256": "213637bff8294d0a6b95da6f308e7bbacc5224e0cd251ad57055f8c2a67a8ae7"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp",
+        "sha256": "8090ecaaeb23e326c7fde69306c73163dd3b659496c1e6e31d7400cadf9205ac"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp",
+        "sha256": "5383d1c62f7979b2ec0ce19d3982b9c39b7a2cae557d34c3b9ddec4782ccd331"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+        "sha256": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980"
+      }
+    ]
+  },
+  "provenance_note": "Predictive cohorts and rejected intermediate retrospective variants retain their recorded phase binary/source hashes. Final code additionally includes retrospective kernels, defensive-base fitting and two final malformed/negative-output assertions. Known-valid predictive law, generator, Gaussian integration and score equations were not changed. Historical campaigns are not relabelled as final-binary scorecards.",
+  "artifact": {
+    "path": "docs/testing-baselines/hardware/fusion-collapsed-motion-experiments-2026-10-17-01.jsonl",
+    "sha256": "2cf22a9a655d272ad34f6fb7a9e1bc88460094f2be2089589bb639a45d899f6f",
+    "bytes": 1027468,
+    "rows": 23,
+    "manifest": [
+      {
+        "name": "cohort16",
+        "first_line": 1,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "15088870629267252651"
+      },
+      {
+        "name": "cohort16-replicate1",
+        "first_line": 2,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "15088870629267252651"
+      },
+      {
+        "name": "missing16",
+        "first_line": 3,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "10956576148904481511"
+      },
+      {
+        "name": "fault-audit0",
+        "first_line": 4,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": null
+      },
+      {
+        "name": "fault-audit1",
+        "first_line": 5,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": null
+      },
+      {
+        "name": "defensive64-0",
+        "first_line": 6,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "14568713609964683025"
+      },
+      {
+        "name": "defensive64-1",
+        "first_line": 7,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "14568713609964683025"
+      },
+      {
+        "name": "prior64",
+        "first_line": 8,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "14568713609964683025"
+      },
+      {
+        "name": "retro-fault0",
+        "first_line": 9,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": null
+      },
+      {
+        "name": "retro64-0",
+        "first_line": 10,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "14568713609964683025"
+      },
+      {
+        "name": "log-fault0",
+        "first_line": 11,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": null
+      },
+      {
+        "name": "log64-0",
+        "first_line": 12,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "14568713609964683025"
+      },
+      {
+        "name": "defensive-fault0",
+        "first_line": 13,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": null
+      },
+      {
+        "name": "defensive-fault1",
+        "first_line": 14,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": null
+      },
+      {
+        "name": "defensive-retro64-0",
+        "first_line": 15,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "14568713609964683025"
+      },
+      {
+        "name": "defensive-retro64-1",
+        "first_line": 16,
+        "rows": 1,
+        "stimulus_fnv1a64_decimal": "14568713609964683025"
+      },
+      {
+        "name": "final-validated-contracts",
+        "first_line": 17,
+        "rows": 7,
+        "stimulus_fnv1a64_decimal": null
+      }
+    ],
+    "integer_stimulus_fingerprints_preserved_verbatim": true
+  },
+  "experiments": [
+    {
+      "name": "cohort16",
+      "artifact_first_line": 1,
+      "artifact_rows": 1,
+      "phase": "analytic_predictive",
+      "method": "analytic_motion_predictive_fault_path_importance_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 128,
+      "steps": 16,
+      "draws_per_node": 512,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": "15088870629267252651",
+      "elapsed_s": 227.379176849,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "pass_unchanged_short_statistical_screens_not_full_confidence_qualification",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.953125,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.9375,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 16,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.9296875,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 28.708506186290652,
+          "maximum_normalized_weight": 0.08290704042265751,
+          "unavailable": 0
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 2.092077327468102,
+          "maximum_normalized_weight": 0.6707141185839912,
+          "unavailable": 0
+        },
+        {
+          "frame": 16,
+          "minimum_ess": 3.332425562177171,
+          "maximum_normalized_weight": 0.5060642112935881,
+          "unavailable": 0
+        }
+      ]
+    },
+    {
+      "name": "cohort16-replicate1",
+      "artifact_first_line": 2,
+      "artifact_rows": 1,
+      "phase": "retrospective_defensive_base_log_bridge",
+      "method": "analytic_motion_predictive_fault_path_importance_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 128,
+      "steps": 16,
+      "draws_per_node": 512,
+      "seed": 990901,
+      "integration_replicate": 1,
+      "stimulus_fnv1a64_decimal": "15088870629267252651",
+      "elapsed_s": 175.062166367,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "pass_unchanged_short_statistical_screens_not_full_confidence_qualification",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.953125,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.921875,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 16,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.9140625,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 18.40183289049692,
+          "maximum_normalized_weight": 0.1661483561445779,
+          "unavailable": 0
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 4.130054908898823,
+          "maximum_normalized_weight": 0.42401419919191685,
+          "unavailable": 0
+        },
+        {
+          "frame": 16,
+          "minimum_ess": 1.8526429534979854,
+          "maximum_normalized_weight": 0.7193489211269937,
+          "unavailable": 0
+        }
+      ]
+    },
+    {
+      "name": "missing16",
+      "artifact_first_line": 3,
+      "artifact_rows": 1,
+      "phase": "retrospective_defensive_base_log_bridge",
+      "method": "analytic_motion_predictive_fault_path_importance_no_resampling",
+      "profile": "stochastic_input_drift_missing_delayed",
+      "runs": 128,
+      "steps": 16,
+      "draws_per_node": 512,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": "10956576148904481511",
+      "elapsed_s": 88.757725782,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "pass_unchanged_short_statistical_screens_not_full_confidence_qualification",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.953125,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 16,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.9375,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 28.708506186290652,
+          "maximum_normalized_weight": 0.08290704042265751,
+          "unavailable": 0
+        },
+        {
+          "frame": 16,
+          "minimum_ess": 5.3671598865216525,
+          "maximum_normalized_weight": 0.3855127487416118,
+          "unavailable": 0
+        }
+      ]
+    },
+    {
+      "name": "fault-audit0",
+      "artifact_first_line": 4,
+      "artifact_rows": 1,
+      "phase": "analytic_predictive",
+      "steps": 64,
+      "draws_per_node": 512,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": null,
+      "elapsed_s": 4.250237894,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "points": [
+        {
+          "ess_fault_paths_only": 321.9626452111115,
+          "frame": 4,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 7.431578119949696,
+          "log_evidence_se_diagnostic": 0.03398648845661468,
+          "maximum_normalized_weight": 0.003150477501259475,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 333.48612395540096,
+          "frame": 4,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 8.059205732897293,
+          "log_evidence_se_diagnostic": 0.032365823080711675,
+          "maximum_normalized_weight": 0.003042493275361217,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 294.7371956451371,
+          "frame": 12,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 41.08629150921988,
+          "log_evidence_se_diagnostic": 0.03798085761093719,
+          "maximum_normalized_weight": 0.0034956045204226037,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 302.83733818524564,
+          "frame": 12,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 41.765173422188994,
+          "log_evidence_se_diagnostic": 0.0367643523576626,
+          "maximum_normalized_weight": 0.0033963878712836904,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 2.1380162545699726,
+          "frame": 64,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 147.98406267319345,
+          "log_evidence_se_diagnostic": 0.6831410207032965,
+          "maximum_normalized_weight": 0.5930240625752796,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 7.207617248054127,
+          "frame": 64,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 160.9381208119891,
+          "log_evidence_se_diagnostic": 0.37021165612570056,
+          "maximum_normalized_weight": 0.2310442551888143,
+          "node": 2,
+          "paths": 512
+        }
+      ]
+    },
+    {
+      "name": "fault-audit1",
+      "artifact_first_line": 5,
+      "artifact_rows": 1,
+      "phase": "analytic_predictive",
+      "steps": 64,
+      "draws_per_node": 512,
+      "seed": 990901,
+      "integration_replicate": 1,
+      "stimulus_fnv1a64_decimal": null,
+      "elapsed_s": 4.056398569,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "points": [
+        {
+          "ess_fault_paths_only": 308.85872814987033,
+          "frame": 4,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 7.387208365610454,
+          "log_evidence_se_diagnostic": 0.03587638650846678,
+          "maximum_normalized_weight": 0.0032934109261630617,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 329.73571270288954,
+          "frame": 4,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 8.049046158538799,
+          "log_evidence_se_diagnostic": 0.032889505767791614,
+          "maximum_normalized_weight": 0.0030735612635675214,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 293.8361152888419,
+          "frame": 12,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 41.08120361625357,
+          "log_evidence_se_diagnostic": 0.03811784960373306,
+          "maximum_normalized_weight": 0.003513435103660105,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 315.0859673237616,
+          "frame": 12,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 41.80829881194979,
+          "log_evidence_se_diagnostic": 0.03497142685792329,
+          "maximum_normalized_weight": 0.0032530307046721363,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 1.6049936227750048,
+          "frame": 64,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 148.64684240210536,
+          "log_evidence_se_diagnostic": 0.7888712027457657,
+          "maximum_normalized_weight": 0.7685983269647738,
+          "node": 2,
+          "paths": 512
+        },
+        {
+          "ess_fault_paths_only": 7.334637953024699,
+          "frame": 64,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 160.9663898756714,
+          "log_evidence_se_diagnostic": 0.36694583118547935,
+          "maximum_normalized_weight": 0.22460430496962985,
+          "node": 2,
+          "paths": 512
+        }
+      ]
+    },
+    {
+      "name": "defensive64-0",
+      "artifact_first_line": 6,
+      "artifact_rows": 1,
+      "phase": "analytic_predictive",
+      "method": "analytic_motion_predictive_fault_path_importance_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 17.451866978,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 618.2246286372548,
+          "maximum_normalized_weight": 0.003913170119196462,
+          "unavailable": 0,
+          "log_evidence": 7.705634239376841
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 354.97289009879296,
+          "maximum_normalized_weight": 0.011282268844033706,
+          "unavailable": 0,
+          "log_evidence": 41.48811727592604
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 2.3517315934428704,
+          "maximum_normalized_weight": 0.46338559748975056,
+          "unavailable": 0,
+          "log_evidence": 156.53800646372076
+        }
+      ]
+    },
+    {
+      "name": "defensive64-1",
+      "artifact_first_line": 7,
+      "artifact_rows": 1,
+      "phase": "analytic_predictive",
+      "method": "analytic_motion_predictive_fault_path_importance_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "integration_replicate": 1,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 23.623352888,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 554.2714977366958,
+          "maximum_normalized_weight": 0.00400185461191027,
+          "unavailable": 0,
+          "log_evidence": 7.539099068101403
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 375.87809713674756,
+          "maximum_normalized_weight": 0.007189205922093354,
+          "unavailable": 0,
+          "log_evidence": 41.31971455543434
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 1.4405479426913903,
+          "maximum_normalized_weight": 0.8251918543629079,
+          "unavailable": 0,
+          "log_evidence": 153.71989843935316
+        }
+      ]
+    },
+    {
+      "name": "prior64",
+      "artifact_first_line": 8,
+      "artifact_rows": 1,
+      "phase": "analytic_predictive",
+      "method": "analytic_motion_predictive_fault_path_importance_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 15.53967713,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 427.3698935811773,
+          "maximum_normalized_weight": 0.00942998587978589,
+          "unavailable": 0,
+          "log_evidence": 7.655597067866289
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 298.3164362680933,
+          "maximum_normalized_weight": 0.010175647509748377,
+          "unavailable": 0,
+          "log_evidence": 41.4780740942376
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 3.736732253005693,
+          "maximum_normalized_weight": 0.45447209667501365,
+          "unavailable": 0,
+          "log_evidence": 151.5340830614011
+        }
+      ]
+    },
+    {
+      "name": "retro-fault0",
+      "artifact_first_line": 9,
+      "artifact_rows": 1,
+      "phase": "retrospective_prior_base_quadratic_rejected",
+      "method": "retrospective",
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": null,
+      "elapsed_s": 13.687984152,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "points": [
+        {
+          "ess_fault_paths_only": 238.02456710628925,
+          "frame": 4,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 7.435687275190154,
+          "log_evidence_se_diagnostic": 0.01720912134260799,
+          "maximum_normalized_weight": 0.006745853841735002,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 236.84650962062355,
+          "frame": 4,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 8.061712741645843,
+          "log_evidence_se_diagnostic": 0.017808214546773136,
+          "maximum_normalized_weight": 0.006462344626449831,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 51.543786868043476,
+          "frame": 12,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 41.17144619826441,
+          "log_evidence_se_diagnostic": 0.12472166641209453,
+          "maximum_normalized_weight": 0.07139734586993551,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 62.478660931155055,
+          "frame": 12,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 41.80158748324619,
+          "log_evidence_se_diagnostic": 0.11021189848675772,
+          "maximum_normalized_weight": 0.045394053702386604,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 2.089010858401147,
+          "frame": 64,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 139.8857899447644,
+          "log_evidence_se_diagnostic": 0.6903992481420895,
+          "maximum_normalized_weight": 0.6589746087855851,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 1.357664864341357,
+          "frame": 64,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 153.63275821333747,
+          "log_evidence_se_diagnostic": 0.857627946622809,
+          "maximum_normalized_weight": 0.8519005206192112,
+          "node": 2,
+          "paths": 256
+        }
+      ]
+    },
+    {
+      "name": "retro64-0",
+      "artifact_first_line": 10,
+      "artifact_rows": 1,
+      "phase": "retrospective_prior_base_quadratic_rejected",
+      "method": "analytic_motion_retrospective_label_annealing_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 64,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 16.429672312,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 230.00935181198096,
+          "maximum_normalized_weight": 0.011295475038234061,
+          "unavailable": 0,
+          "log_evidence": 7.638872564884554
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 33.24914317540016,
+          "maximum_normalized_weight": 0.07601114584139367,
+          "unavailable": 0,
+          "log_evidence": 41.50460552458554
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 2.4039954013421596,
+          "maximum_normalized_weight": 0.6151934611456201,
+          "unavailable": 0,
+          "log_evidence": 140.40721786919858
+        }
+      ]
+    },
+    {
+      "name": "log-fault0",
+      "artifact_first_line": 11,
+      "artifact_rows": 1,
+      "phase": "retrospective_prior_base_log_bridge_rejected",
+      "method": "retrospective",
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": null,
+      "elapsed_s": 16.389902149,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "points": [
+        {
+          "ess_fault_paths_only": 240.09161102806996,
+          "frame": 4,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 7.425286749406084,
+          "log_evidence_se_diagnostic": 0.01611960952925217,
+          "maximum_normalized_weight": 0.0068163803893978425,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 238.1941419721472,
+          "frame": 4,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 8.057911160597632,
+          "log_evidence_se_diagnostic": 0.017121658267865495,
+          "maximum_normalized_weight": 0.0063527647298105856,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 93.78167768132411,
+          "frame": 12,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 41.02440717363824,
+          "log_evidence_se_diagnostic": 0.08236085827878625,
+          "maximum_normalized_weight": 0.030096746275304856,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 89.2511990644938,
+          "frame": 12,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 41.893232398832026,
+          "log_evidence_se_diagnostic": 0.08559615172548846,
+          "maximum_normalized_weight": 0.03025996690222238,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 2.13949379885618,
+          "frame": 64,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 144.02547490238985,
+          "log_evidence_se_diagnostic": 0.6821375618927904,
+          "maximum_normalized_weight": 0.5829791751333676,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 3.230349623859205,
+          "frame": 64,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 156.7205905249614,
+          "log_evidence_se_diagnostic": 0.5539462276102088,
+          "maximum_normalized_weight": 0.481875346327741,
+          "node": 2,
+          "paths": 256
+        }
+      ]
+    },
+    {
+      "name": "log64-0",
+      "artifact_first_line": 12,
+      "artifact_rows": 1,
+      "phase": "retrospective_prior_base_log_bridge_rejected",
+      "method": "analytic_motion_retrospective_label_annealing_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 64,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 18.493218045,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 229.51501048987387,
+          "maximum_normalized_weight": 0.011228271866757778,
+          "unavailable": 0,
+          "log_evidence": 7.628441734506874
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 53.71997859477644,
+          "maximum_normalized_weight": 0.058456638999033715,
+          "unavailable": 0,
+          "log_evidence": 41.32974160313997
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 2.1715514414168724,
+          "maximum_normalized_weight": 0.603958250346756,
+          "unavailable": 0,
+          "log_evidence": 148.65304526265248
+        }
+      ]
+    },
+    {
+      "name": "defensive-fault0",
+      "artifact_first_line": 13,
+      "artifact_rows": 1,
+      "phase": "retrospective_defensive_base_log_bridge",
+      "method": "retrospective",
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": null,
+      "elapsed_s": 19.447489579,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "points": [
+        {
+          "ess_fault_paths_only": 248.85058829768963,
+          "frame": 4,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 7.401882603837278,
+          "log_evidence_se_diagnostic": 0.010614406781654033,
+          "maximum_normalized_weight": 0.005002412929868359,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 248.3169352193026,
+          "frame": 4,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 8.054308197508066,
+          "log_evidence_se_diagnostic": 0.01101524059767136,
+          "maximum_normalized_weight": 0.0049659621751489275,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 173.4528350542774,
+          "frame": 12,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 41.107825989223585,
+          "log_evidence_se_diagnostic": 0.043200650818064935,
+          "maximum_normalized_weight": 0.007462670630910568,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 154.37424593516127,
+          "frame": 12,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 41.67310987381466,
+          "log_evidence_se_diagnostic": 0.05080943618405529,
+          "maximum_normalized_weight": 0.008666092013954862,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 4.123555055362686,
+          "frame": 64,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 140.70462196731754,
+          "log_evidence_se_diagnostic": 0.48942684711941603,
+          "maximum_normalized_weight": 0.33438212644961773,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 11.799723783788103,
+          "frame": 64,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 160.76544566601774,
+          "log_evidence_se_diagnostic": 0.28488334801563736,
+          "maximum_normalized_weight": 0.08913533625557718,
+          "node": 2,
+          "paths": 256
+        }
+      ]
+    },
+    {
+      "name": "defensive-fault1",
+      "artifact_first_line": 14,
+      "artifact_rows": 1,
+      "phase": "retrospective_defensive_base_log_bridge",
+      "method": "retrospective",
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "integration_replicate": 1,
+      "stimulus_fnv1a64_decimal": null,
+      "elapsed_s": 21.297594496,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "points": [
+        {
+          "ess_fault_paths_only": 248.9967915953795,
+          "frame": 4,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 7.407860512866998,
+          "log_evidence_se_diagnostic": 0.010502230829760628,
+          "maximum_normalized_weight": 0.0049725981642097525,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 246.8347470413386,
+          "frame": 4,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 8.027046084943956,
+          "log_evidence_se_diagnostic": 0.012066991032050901,
+          "maximum_normalized_weight": 0.005103207087896849,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 185.40682923700805,
+          "frame": 12,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 41.20600022864045,
+          "log_evidence_se_diagnostic": 0.03864100300948112,
+          "maximum_normalized_weight": 0.00676484334153847,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 176.9994537446519,
+          "frame": 12,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 41.8316521899358,
+          "log_evidence_se_diagnostic": 0.04183685153252113,
+          "maximum_normalized_weight": 0.008305680614649187,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 1.0079090110243647,
+          "frame": 64,
+          "input_location": "prior_origin",
+          "log_conditional_evidence": 148.9537980413923,
+          "log_evidence_se_diagnostic": 0.996053351098434,
+          "maximum_normalized_weight": 0.9960642525565416,
+          "node": 2,
+          "paths": 256
+        },
+        {
+          "ess_fault_paths_only": 1.8078444784021115,
+          "frame": 64,
+          "input_location": "fitted_proposal_mean",
+          "log_conditional_evidence": 161.9838133138392,
+          "log_evidence_se_diagnostic": 0.7425581142481044,
+          "maximum_normalized_weight": 0.7387511690590511,
+          "node": 2,
+          "paths": 256
+        }
+      ]
+    },
+    {
+      "name": "defensive-retro64-0",
+      "artifact_first_line": 15,
+      "artifact_rows": 1,
+      "phase": "retrospective_defensive_base_log_bridge",
+      "method": "analytic_motion_retrospective_label_annealing_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 64,
+      "seed": 990901,
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 20.813436284,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 240.0484084408383,
+          "maximum_normalized_weight": 0.008702032171277307,
+          "unavailable": 0,
+          "log_evidence": 7.672901922945688
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 122.11636739481804,
+          "maximum_normalized_weight": 0.020395070045556594,
+          "unavailable": 0,
+          "log_evidence": 41.3511062577497
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 2.67509068554727,
+          "maximum_normalized_weight": 0.5483767015228374,
+          "unavailable": 0,
+          "log_evidence": 153.75401006590084
+        }
+      ]
+    },
+    {
+      "name": "defensive-retro64-1",
+      "artifact_first_line": 16,
+      "artifact_rows": 1,
+      "phase": "retrospective_defensive_base_log_bridge",
+      "method": "analytic_motion_retrospective_label_annealing_no_resampling",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 64,
+      "seed": 990901,
+      "integration_replicate": 1,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 23.139341802,
+      "functional_experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_64_frame_numerical_reference",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 244.87992195470164,
+          "maximum_normalized_weight": 0.00858157694783334,
+          "unavailable": 0,
+          "log_evidence": 7.7204066678827745
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 92.96478952642786,
+          "maximum_normalized_weight": 0.04622889321455535,
+          "unavailable": 0,
+          "log_evidence": 41.42020358452854
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 1.3753582703448608,
+          "maximum_normalized_weight": 0.8494209595756292,
+          "unavailable": 0,
+          "log_evidence": 153.93594816075606
+        }
+      ]
+    },
+    {
+      "name": "final-validated-contracts",
+      "artifact_first_line": 17,
+      "artifact_rows": 7,
+      "phase": "final_validated_contracts",
+      "integration_replicate": 0,
+      "stimulus_fnv1a64_decimal": null,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "pass_contracts"
+    }
+  ],
+  "stimulus_validation": {
+    "matches_prior_failing_reference": true,
+    "short_replicate0": "15088870629267252651",
+    "short_replicate1": "15088870629267252651",
+    "missing": "10956576148904481511"
+  },
+  "interpretation": [
+    "Analytic motion removes the previous short-history coverage failure in this offline reference under unchanged gates, including an independent integration repeat and missing/delayed cohort.",
+    "These passes do not establish full posterior numerical accuracy, unrestricted-domain confidence or 64-frame qualification; some short histories have small effective sizes.",
+    "Fault-only importance weights collapse at fixed supported inputs: input proposal or nonlinear propagation cannot be the sole source of this reference's 64-frame integration failure.",
+    "Exact single-label retrospective arithmetic and detailed balance pass; global 64-frame mixing/weight overlap does not. No production sensor fault or runtime root cause is established by synthetic fault labels.",
+    "Joint/blocked retrospective alternatives are the next useful direction, not larger path counts through the same failed single-label kernels."
+  ],
+  "verification": {
+    "focused_ctest": {
+      "passed": 27,
+      "failed": 0,
+      "elapsed_s": 328.65,
+      "parallel": 4,
+      "phase": "analytic_motion_before_retrospective_extensions",
+      "log": "Test project /home/volly/pico/hexapod/hexapod-server/build-tests\n      Start 161: relative_navigation_domain_safe_drift_missing\n      Start 159: relative_navigation_domain_safe_persistent_missing\n      Start 160: relative_navigation_domain_safe_drift\n      Start 158: relative_navigation_domain_safe_persistent\n 1/27 Test #158: relative_navigation_domain_safe_persistent ...........   Passed  164.57 sec\n      Start 157: relative_navigation_continuous_drift_missing\n 2/27 Test #160: relative_navigation_domain_safe_drift ................   Passed  168.38 sec\n      Start 155: relative_navigation_continuous_persistent_missing\n 3/27 Test #159: relative_navigation_domain_safe_persistent_missing ...   Passed  226.56 sec\n      Start 146: relative_navigation_shared_coverage\n 4/27 Test #161: relative_navigation_domain_safe_drift_missing ........   Passed  228.60 sec\n      Start 154: relative_navigation_continuous_persistent_coverage\n 5/27 Test #155: relative_navigation_continuous_persistent_missing ....   Passed   93.66 sec\n      Start 156: relative_navigation_continuous_drift_coverage\n 6/27 Test #157: relative_navigation_continuous_drift_missing .........   Passed   98.40 sec\n      Start 149: relative_navigation_joint_chart_contracts\n 7/27 Test #154: relative_navigation_continuous_persistent_coverage ...   Passed   64.27 sec\n      Start 147: relative_navigation_continuous_inputs\n 8/27 Test #149: relative_navigation_joint_chart_contracts ............   Passed   33.09 sec\n      Start 151: relative_navigation_latent_law_contracts\n 9/27 Test #151: relative_navigation_latent_law_contracts .............   Passed    0.81 sec\n      Start 152: relative_navigation_latent_chronological_contracts\n10/27 Test #152: relative_navigation_latent_chronological_contracts ...   Passed    0.34 sec\n      Start 171: relative_navigation_managed_replay\n11/27 Test #171: relative_navigation_managed_replay ...................   Passed    1.45 sec\n      Start 150: relative_navigation_posterior_update_contracts\n12/27 Test #150: relative_navigation_posterior_update_contracts .......   Passed    0.12 sec\n      Start 172: managed_fusion_replay\n13/27 Test #172: managed_fusion_replay ................................   Passed    0.71 sec\n      Start 173: managed_fusion_fixture_contract\n14/27 Test #173: managed_fusion_fixture_contract ......................   Passed    0.43 sec\n      Start 144: relative_navigation_shared_trajectory\n15/27 Test #144: relative_navigation_shared_trajectory ................   Passed    0.19 sec\n      Start 148: relative_navigation_nonlinear_moment_contracts\n16/27 Test #148: relative_navigation_nonlinear_moment_contracts .......   Passed    0.03 sec\n      Start 174: observation_session_telemetry\n17/27 Test #174: observation_session_telemetry ........................   Passed    0.02 sec\n      Start 168: observation_worker\n18/27 Test #168: observation_worker ...................................   Passed    0.02 sec\n      Start 169: observation_session\n19/27 Test #169: observation_session ..................................   Passed    0.02 sec\n      Start 170: managed_observation_session\n20/27 Test #170: managed_observation_session ..........................   Passed    0.03 sec\n      Start 145: relative_navigation_shared_coverage_contracts\n21/27 Test #145: relative_navigation_shared_coverage_contracts ........   Passed    0.01 sec\n      Start 143: relative_navigation_shared_inputs\n22/27 Test #143: relative_navigation_shared_inputs ....................   Passed    0.01 sec\n      Start 108: telemetry_json_serialization\n23/27 Test #108: telemetry_json_serialization .........................   Passed    0.01 sec\n      Start 153: relative_navigation_collapsed_motion_contracts\n24/27 Test #153: relative_navigation_collapsed_motion_contracts .......   Passed    0.35 sec\n25/27 Test #147: relative_navigation_continuous_inputs ................   Passed   20.58 sec\n26/27 Test #146: relative_navigation_shared_coverage ..................   Passed   97.25 sec\n27/27 Test #156: relative_navigation_continuous_drift_coverage ........   Passed   66.59 sec\n\n100% tests passed, 0 tests failed out of 27\n\nTotal Test time (real) = 328.65 sec\n"
+    },
+    "final_targeted_ctest": {
+      "passed": 2,
+      "failed": 0,
+      "elapsed_s": 0.81,
+      "phase": "after_retrospective_and_final_output_validation",
+      "log": "Test project /home/volly/pico/hexapod/hexapod-server/build-tests\n    Start 152: relative_navigation_latent_chronological_contracts\n1/2 Test #152: relative_navigation_latent_chronological_contracts ...   Passed    0.21 sec\n    Start 153: relative_navigation_collapsed_motion_contracts\n2/2 Test #153: relative_navigation_collapsed_motion_contracts .......   Passed    0.60 sec\n\n100% tests passed, 0 tests failed out of 2\n\nTotal Test time (real) =   0.81 sec\n"
+    },
+    "final_contract_assertions": 88959,
+    "asan_ubsan": {
+      "passed": true,
+      "leak_detection": true,
+      "stderr_bytes": 0,
+      "binary_sha256": "8a028150b97981a04e69390146b267f23b0e7ec3729d29c7fd8e7aafa230440e",
+      "contracts": [
+        {
+          "case": "collapsed_motion_contracts",
+          "checks": 37532,
+          "confidence_qualified": false,
+          "exact_branches_checked": 576,
+          "full_motion_variables_integrated_at_frame64": 260,
+          "maximum_affine_projection_error": 6.661338147750939e-16,
+          "maximum_input_null_error": 3.7127651277055414e-20
+        },
+        {
+          "case": "branch_proposal_exact_oracle",
+          "checks": 70404,
+          "confidence_qualified": false,
+          "draws": 32768,
+          "ess": 20050.391319480732,
+          "exact_log_evidence": 7.400972591843448,
+          "hypothesis_pruning": false,
+          "log_evidence": 7.400337863948124,
+          "log_evidence_se_diagnostic": 0.004399698958867949,
+          "resampling": false
+        },
+        {
+          "case": "collapsed_distribution_contracts",
+          "checks": 70416,
+          "confidence_qualified": false
+        },
+        {
+          "case": "collapsed_edge_contracts",
+          "checks": 72950,
+          "confidence_qualified": false
+        },
+        {
+          "case": "collapsed_proposal_contracts",
+          "checks": 73153,
+          "confidence_qualified": false,
+          "dimension": 10,
+          "draws": 32768
+        },
+        {
+          "case": "retrospective_fault_contracts",
+          "checks": 80663,
+          "confidence_qualified": false,
+          "maximum_inverse_error": 6.642949301749468e-9,
+          "maximum_log_ratio_error": 1.3322676295501878e-13
+        },
+        {
+          "case": "retrospective_annealing_exact_oracle",
+          "checks": 88959,
+          "confidence_qualified": false,
+          "draws": 8192,
+          "ess": 7950.015373772047,
+          "exact_log_evidence": 7.400972591843448,
+          "hypothesis_pruning": false,
+          "log_evidence": 7.399412483717998,
+          "log_evidence_se_diagnostic": 0.0019277088465309347,
+          "resampling": false
+        }
+      ],
+      "scope": "new standalone contracts, not large cohorts or production concurrency"
+    },
+    "full_repository_suite_run": false,
+    "production_and_frozen_hashes_unchanged": true
+  },
+  "next_batch": [
+    "freeze supported fixed-input conditional fault problems with original packet identities and complete Gaussian/noise law",
+    "identify jointly ambiguous labels and test exact blocked retrospective transitions or normalized structured multi-label proposals",
+    "validate actual proposal/target detailed balance, independent numerical agreement, missing factors and ordering without hard-coded winning histories",
+    "then full-input 128x64 drift/missing and full joint covariance comparisons",
+    "only then history compression, worker integration and resource/deadline qualification"
+  ]
+}

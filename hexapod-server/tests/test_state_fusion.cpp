@@ -69,6 +69,24 @@ int main() {
                     "expired loss must restart touchdown validation")) return EXIT_FAILURE;
     }
 
+    {
+        state_fusion::StateFusion contacts{config};
+        using state_fusion::FusionSourceMode;
+        const auto unknown = contacts.update(makeSample(1, 1'000'000, false, .14), FusionSourceMode::Measured);
+        const auto detected = contacts.update(makeSample(2, 1'005'000, true, .14), FusionSourceMode::Measured);
+        const auto clear = contacts.update(makeSample(3, 1'100'000, false, .14), FusionSourceMode::Measured);
+        contacts.reset();
+        const auto reset = contacts.update(makeSample(4, 1'105'000, false, .14), FusionSourceMode::Measured);
+        RobotState reported_clear = makeSample(5, 1'110'000, false, .14);
+        reported_clear.has_foot_contact_observation = true;
+        const auto explicit_clear = contacts.update(reported_clear, FusionSourceMode::Measured);
+        if (!expect(!unknown.has_foot_contact_observation, "A legacy all-clear startup has unknown availability") ||
+            !expect(detected.has_foot_contact_observation && clear.has_foot_contact_observation,
+                    "Once observed, the switch sample remains available with all contacts clear") ||
+            !expect(!reset.has_foot_contact_observation && explicit_clear.has_foot_contact_observation,
+                    "Reset clears learned availability and accepts explicit observations")) return EXIT_FAILURE;
+    }
+
     state_fusion::StateFusion fusion{config};
 
     RobotState first = makeSample(1, 1'000'000, true, 0.08);

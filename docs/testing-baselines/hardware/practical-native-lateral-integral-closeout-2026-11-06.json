@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "scope": "Post-qualification exposed-event development; no requalification",
+  "retained_candidate": "coherent_lateral_integral_v1",
+  "qualification_passed": false,
+  "qualification_end_to_end": [
+    199,
+    200
+  ],
+  "qualification_result_sha256": "5c24d1b96427d3dbb6cc27a965c87a4a96ae427f9c21769ea3bb7b0aa1856d28",
+  "final_tree_audit_sha256": "5206edaf11e0dfc27975b6fb7147956e641b0bd5ce366a71281d275d3a9b9c9e",
+  "all_22_frozen_pins_match": true,
+  "source_and_binary_restored_to_scored_candidate": true,
+  "exposed_event": {
+    "seed": 202611061171,
+    "case": "transitions_yaw_reverse",
+    "stage": "late strafe, not turn",
+    "planned_support": [
+      0,
+      3,
+      4
+    ],
+    "extra_contacts": [
+      1,
+      5
+    ],
+    "steady_lateral_control_mps": [
+      0.07,
+      0.08
+    ],
+    "peak_plant_speed_mps": 0.266465793463116,
+    "body_roll_peak_rad": 0.0985,
+    "classification": "Late-swing loading/rebound; healthy bus/source; uncertainty containment passes.",
+    "replay_analysis": "/home/volly/pico/hexapod-evidence/native-coherent-integral-qualification-20261106-01/exposed-171-analysis.json",
+    "replay_analysis_sha256": "db4f70aeaa90cf31758e7c2d5b91a8a77400e50def1ac0a0ed3a6dde23f3f8f6"
+  },
+  "removed_trials": [
+    {
+      "name": "committed-anchor interpretation",
+      "decision": "Rejected; committed-swing selector is off; trajectory unchanged."
+    },
+    {
+      "name": "retain scheduled phase on raw contact",
+      "decision": "Rejected; not a fix, reverse margins worse; contact semantics restored.",
+      "development_passed": 13,
+      "development_total": 14,
+      "result_sha256": "7846c6fefaec679d11c4ab522d07d023abdfae2e5dfdb1d6858f3db8242b1e15",
+      "failed_steps": 1856,
+      "failed_peak_speed_mps": 0.2635776026774874,
+      "archived_source": "/home/volly/pico/hexapod-evidence/native-continuous-contact-development-20261106-01/candidate.tar.gz",
+      "archived_tests": "/home/volly/pico/hexapod-evidence/native-continuous-contact-development-20261106-01/contact-regression-tests.tar.gz"
+    }
+  ],
+  "verification": {
+    "suites_passed": 10,
+    "suites_total": 10,
+    "canonical_locomotion_included": true,
+    "log": "/var/tmp/native-integral-final-checks-20261106.log",
+    "log_sha256": "a1717c57aed1d0ca9a0cb59af335597b3534bf0e9ef41d4be491a0a9c4fa4843",
+    "production_server_built": true
+  },
+  "unchanged": [
+    "posterior and covariance",
+    "0.25 m/s domain",
+    "70% behaviour gates",
+    "raw safety",
+    "production defaults",
+    "original 172/200 failed result",
+    "completed 199/200 failed result"
+  ],
+  "next": "Test-local genuine airborne-to-contact/load-transfer continuity with contact history; do not repeat committed-anchor or no-snap levers.",
+  "physical_work": "deferred",
+  "new_qualification_after_failure": false
+}

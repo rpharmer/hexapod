@@ -1,0 +1,1098 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "case": "persistent_physical_recursion_and_bounded_height_density",
+  "software_only": true,
+  "production_changed": false,
+  "production_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "held_out_opened": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "live_worker_qualified": false,
+  "source_archive": {
+    "file": "fusion-physical-persistent-source-2026-10-20-01.tar.xz",
+    "sha256": "b4038e205bc65b3a3fa12e46d5784fcbe4d201adf33286762211dccd18110d36",
+    "source_sha256": {
+      "docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": "1ab2811a15901b367909ee608cd3c1c1fd027d9302853ad41dbe0abaf9d9246e",
+      "docs/STATE_ESTIMATION_FUSION_PROMOTION_STATUS.md": "7f9277d90e2648aa47a4f861e5f010e129fb8d9833d29c9711dfce5d28756e38",
+      "docs/STATE_ESTIMATION_FUSION_UNBLOCKING_PLAN.md": "789116d0f8c7628252a180e94d0a82e54f178df68a145445bb0817d9f4270a78",
+      "hexapod-common/include/hexapod_dynamics_constants.hpp": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e",
+      "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+      "hexapod-common/include/protocol_layout.hpp": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8",
+      "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+      "hexapod-server/CMakeLists.txt": "fab6ab49c2744127428d595cb1f8ba419ba694a847865a5fc00ba63473333e69",
+      "hexapod-server/README.md": "7ebc1110dda177d2ecea4ee8d8df616c87318a37a1bac4a26c5e36de96164c03",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146",
+      "hexapod-server/include/kinematics/math_types.hpp": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca",
+      "hexapod-server/include/kinematics/types.hpp": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063",
+      "hexapod-server/include/sensors/imu_source.hpp": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab",
+      "hexapod-server/src/kinematics/types.cpp": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+      "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+      "hexapod-server/tests/support/relative_navigation_bounded_history.hpp": "2d0a2f3dcb1069fffca080fef00881c8410330c9a16ddae5d2c7777d474aa158",
+      "hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+      "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+      "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+      "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+      "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+      "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "f61433d6c36fb056488ba1d03f18663831b83e0f3b2d1d9cc22cd2d90021c542",
+      "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+      "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+      "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+      "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+      "hexapod-server/tests/support/relative_navigation_fault_context.hpp": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+      "hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+      "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+      "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+      "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+      "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+      "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+      "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+      "hexapod-server/tests/support/relative_navigation_joint_quadratic_export.hpp": "821c161b222f207cde71138dab30e9848b6d103e971a9bbac97f58e49b3f283d",
+      "hexapod-server/tests/support/relative_navigation_joint_trajectory_solver.hpp": "06ca87bdd8a8109a5cfb676f95046379c5a3c4c751e5d7c9f9ca046e4f0aa5d6",
+      "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+      "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+      "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "c00e348ba4cc2447c298d5ca8716d63403b17802c53bd9e789b59d8847bb1c3c",
+      "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+      "hexapod-server/tests/support/relative_navigation_matched_candidate.hpp": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+      "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+      "hexapod-server/tests/support/relative_navigation_physical_boundary.hpp": "8e588bea6eeaf537e658dd4a601bc6e3c9479c988c4e685b15d8c4cb08a1bad3",
+      "hexapod-server/tests/support/relative_navigation_physical_gaussian_sum.hpp": "e40d1167519771008864d2fe069adae5d8eb1f52f39032f637f247b326fb458f",
+      "hexapod-server/tests/support/relative_navigation_physical_recursive_session.hpp": "ea07402be9fb1cc3079e46b2f7b8093ce370b29378d0434c5b0c6cfec9c523b5",
+      "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+      "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+      "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+      "hexapod-server/tests/support/relative_navigation_quadratic_predictive.hpp": "e53ad43b64e0737bd62fe98e0c0bc6dd2b0524a2d32cd7cc6febdd8db91d9abe",
+      "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+      "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+      "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+      "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+      "hexapod-server/tests/support/relative_navigation_sparse_batch.hpp": "4738cabe2d967e73ba9d780921ae068dd6f94756a07ed64bcc70c7606c0856d0",
+      "hexapod-server/tests/test_relative_navigation_physical_recursive_session.cpp": "220554326d677d0d870eba0dbc66e14f43aae39bd043c2d264a98bfa47fc4f6b",
+      "hexapod-server/tools/replay_relative_navigation_physical_session.py": "971310aa32a1d75ea2b2912b9e7516effdcc50947a53623279270cfccd647e00"
+    }
+  },
+  "frozen_fixture_archive": {
+    "file": "fusion-joint-export-cost-source-2026-10-20-01.tar.xz",
+    "sha256": "9c675329f333c1df4a7277b575bfa8c43a1c3cd15f5aa4e16c718d8320664845",
+    "fixture": "fixtures/h2-missing-f4.source.json",
+    "fixture_sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9"
+  },
+  "evidence_archive": {
+    "file": "fusion-physical-persistent-evidence-2026-10-20-01.tar.xz",
+    "sha256": "4547a7403a9ed51ff9de18dcbad305c8b5496a73e1dcebc6dd0dc6d9753f14cc"
+  },
+  "standalone_rebuilds": [
+    {
+      "sanitized": false,
+      "binary_sha256": "b13c40a56e1c60917fed710c3d9911ecd33215ff49c5ec91b357b0c6a1d6d11d",
+      "command": [
+        "c++",
+        "-std=c++20",
+        "-pthread",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-Iinclude",
+        "-Iinclude/kinematics",
+        "-I../hexapod-common/include",
+        "-Ibuild-tests/_deps/nlohmann_json-src/include",
+        "tests/test_relative_navigation_physical_recursive_session.cpp",
+        "tests/support/relative_navigation_exposure.cpp",
+        "tests/support/relative_navigation_filter.cpp",
+        "src/kinematics/types.cpp",
+        "-o",
+        "/var/tmp/hexapod-physical-session-rebuild-0zqag8go/test_relative_navigation_physical_recursive_session-release"
+      ],
+      "contracts": {
+        "authority": false,
+        "case": "persistent_physical_session_contracts",
+        "checks": 16594133,
+        "passed": true
+      },
+      "nonlinear_replay": {
+        "block_algebra": true,
+        "case": "persistent_physical_gaussian_sum_v1",
+        "confidence_qualified": false,
+        "control_qualified": false,
+        "exact_Gaussian_prior_density_after_split": false,
+        "held_out_opened": false,
+        "live_worker_qualified": false,
+        "maximum_mean_difference_over_reference_SD": 0.20110098551015979,
+        "maximum_truth_CDF_difference": 0.07651385667289007,
+        "same_numerical_posterior_as_cold_prefix": true,
+        "schema_version": 1,
+        "split_height": true,
+        "unchanged_mean_CDF_screen_pass": false,
+        "windows": [
+          {
+            "admission_to_publication_seconds": 0.003108243,
+            "end_frame": 2,
+            "maximum_state_dimension": 39,
+            "processing_seconds": 0.00287704,
+            "publication_age_seconds": 0.003108243,
+            "publishable": true,
+            "raw_age_at_admission_seconds": 0.0,
+            "retained_components": 72
+          },
+          {
+            "admission_to_publication_seconds": 0.025320352,
+            "end_frame": 4,
+            "maximum_state_dimension": 65,
+            "processing_seconds": 0.024124635,
+            "publication_age_seconds": 0.025320352,
+            "publishable": true,
+            "raw_age_at_admission_seconds": 0.0,
+            "retained_components": 288
+          }
+        ],
+        "withheld_windows": 0
+      }
+    },
+    {
+      "sanitized": true,
+      "binary_sha256": "702f3c5e17da2ba97523e0889e0cfc26bb917fbef014da92fb0ad415c852712f",
+      "command": [
+        "c++",
+        "-std=c++20",
+        "-pthread",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-Iinclude",
+        "-Iinclude/kinematics",
+        "-I../hexapod-common/include",
+        "-Ibuild-tests/_deps/nlohmann_json-src/include",
+        "tests/test_relative_navigation_physical_recursive_session.cpp",
+        "tests/support/relative_navigation_exposure.cpp",
+        "tests/support/relative_navigation_filter.cpp",
+        "src/kinematics/types.cpp",
+        "-o",
+        "/var/tmp/hexapod-physical-session-rebuild-0zqag8go/test_relative_navigation_physical_recursive_session-asan"
+      ],
+      "contracts": {
+        "authority": false,
+        "case": "persistent_physical_session_contracts",
+        "checks": 16594133,
+        "passed": true
+      },
+      "nonlinear_replay": {
+        "block_algebra": true,
+        "case": "persistent_physical_gaussian_sum_v1",
+        "confidence_qualified": false,
+        "control_qualified": false,
+        "exact_Gaussian_prior_density_after_split": false,
+        "held_out_opened": false,
+        "live_worker_qualified": false,
+        "maximum_mean_difference_over_reference_SD": 0.20110098551015979,
+        "maximum_truth_CDF_difference": 0.07651385667289007,
+        "same_numerical_posterior_as_cold_prefix": true,
+        "schema_version": 1,
+        "split_height": true,
+        "unchanged_mean_CDF_screen_pass": false,
+        "windows": [
+          {
+            "admission_to_publication_seconds": 0.030839205,
+            "end_frame": 2,
+            "maximum_state_dimension": 39,
+            "processing_seconds": 0.029559601,
+            "publication_age_seconds": 0.030839205,
+            "publishable": true,
+            "raw_age_at_admission_seconds": 0.0,
+            "retained_components": 72
+          },
+          {
+            "admission_to_publication_seconds": 0.281993715,
+            "end_frame": 4,
+            "maximum_state_dimension": 65,
+            "processing_seconds": 0.27855507,
+            "publication_age_seconds": 0.281993715,
+            "publishable": false,
+            "raw_age_at_admission_seconds": 0.0,
+            "retained_components": 288
+          }
+        ],
+        "withheld_windows": 1
+      }
+    }
+  ],
+  "screens": [
+    {
+      "directory": "hexapod-physical-persistent-20261020-05",
+      "manifest_sha256": "7b2f08c491ec22b8b072803c02a86bb9ab9da19ede3b0af45eabdc5aad24bcd4",
+      "report_sha256": "56d7109779271911ce713cd31c7c06ecb6aab9c52ae9db682a3505bb532c79f7",
+      "summary": {
+        "schema_version": 1,
+        "case": "persistent_physical_gaussian_sum_v1",
+        "requests": 24,
+        "completed": 24,
+        "accuracy_passes": 18,
+        "parity_passes": 24,
+        "windows": 112,
+        "publishable_windows": 76,
+        "already_stale_raw_windows": 8,
+        "processing_expired_windows": 28,
+        "peak_processing_seconds": 0.056034281,
+        "peak_publication_age_seconds": 0.14352269099999998,
+        "live_worker_qualified": false,
+        "held_out_opened": false,
+        "confidence_qualified": false,
+        "control_qualified": false,
+        "interpretation": "Repeated overlapping prefixes are not independent p99, sustained queue or live-clock qualification."
+      },
+      "fresh_raw_windows": 96,
+      "timely_fresh_raw_windows": 76,
+      "manifest": {
+        "schema_version": 1,
+        "date": "2026-10-20",
+        "case": "persistent_physical_gaussian_sum_v1",
+        "requests": [
+          {
+            "key": "h0-drift-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f4.source.json",
+            "source_sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf"
+          },
+          {
+            "key": "h0-drift-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f4.source.json",
+            "source_sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf"
+          },
+          {
+            "key": "h0-drift-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+            "source_sha256": "c05ddefc67885b8ab532232d7771194c4ab9490029f20dcfd1adfb8c7936b1f5"
+          },
+          {
+            "key": "h0-drift-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+            "source_sha256": "c05ddefc67885b8ab532232d7771194c4ab9490029f20dcfd1adfb8c7936b1f5"
+          },
+          {
+            "key": "h0-drift-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+            "source_sha256": "fc63ba89700d4bbed8bd039790cc2761b614f462790087305e2c781a4accf17b"
+          },
+          {
+            "key": "h0-drift-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+            "source_sha256": "fc63ba89700d4bbed8bd039790cc2761b614f462790087305e2c781a4accf17b"
+          },
+          {
+            "key": "h1-drift-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f4.source.json",
+            "source_sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4"
+          },
+          {
+            "key": "h1-drift-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f4.source.json",
+            "source_sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4"
+          },
+          {
+            "key": "h1-drift-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json",
+            "source_sha256": "7b5d12db182730d826b83a54eb23dbf413b4efe2241b61a4ec7aebe995073f31"
+          },
+          {
+            "key": "h1-drift-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json",
+            "source_sha256": "7b5d12db182730d826b83a54eb23dbf413b4efe2241b61a4ec7aebe995073f31"
+          },
+          {
+            "key": "h1-drift-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+            "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a"
+          },
+          {
+            "key": "h1-drift-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+            "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a"
+          },
+          {
+            "key": "h2-missing-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f4.source.json",
+            "source_sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9"
+          },
+          {
+            "key": "h2-missing-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f4.source.json",
+            "source_sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9"
+          },
+          {
+            "key": "h2-missing-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json",
+            "source_sha256": "7ecb05456fe9d771dfeeb93433448c2631639a9ffac763e0c93dbad49751ac87"
+          },
+          {
+            "key": "h2-missing-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json",
+            "source_sha256": "7ecb05456fe9d771dfeeb93433448c2631639a9ffac763e0c93dbad49751ac87"
+          },
+          {
+            "key": "h2-missing-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+            "source_sha256": "68bdf7d1eedbbbcedf2be1b41a413cb4a2240b1cb57c37fbd71cffb55851cfc1"
+          },
+          {
+            "key": "h2-missing-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+            "source_sha256": "68bdf7d1eedbbbcedf2be1b41a413cb4a2240b1cb57c37fbd71cffb55851cfc1"
+          },
+          {
+            "key": "h3-missing-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f4.source.json",
+            "source_sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865"
+          },
+          {
+            "key": "h3-missing-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f4.source.json",
+            "source_sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865"
+          },
+          {
+            "key": "h3-missing-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json",
+            "source_sha256": "519a92ff2f9441df3b9b34a6518156b2b017c4365f1ed3404a77261c3f9cfede"
+          },
+          {
+            "key": "h3-missing-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json",
+            "source_sha256": "519a92ff2f9441df3b9b34a6518156b2b017c4365f1ed3404a77261c3f9cfede"
+          },
+          {
+            "key": "h3-missing-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json",
+            "source_sha256": "fdf0adac596adfad4160dd2c9b9d7dbd33a9e6198c3060c0a2ef85be8698b324"
+          },
+          {
+            "key": "h3-missing-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json",
+            "source_sha256": "fdf0adac596adfad4160dd2c9b9d7dbd33a9e6198c3060c0a2ef85be8698b324"
+          }
+        ],
+        "frozen_before_execution": true,
+        "source_sha256": {
+          "hexapod-common/include/hexapod_dynamics_constants.hpp": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e",
+          "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+          "hexapod-common/include/protocol_layout.hpp": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8",
+          "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+          "hexapod-server/CMakeLists.txt": "fab6ab49c2744127428d595cb1f8ba419ba694a847865a5fc00ba63473333e69",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146",
+          "hexapod-server/include/kinematics/math_types.hpp": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca",
+          "hexapod-server/include/kinematics/types.hpp": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063",
+          "hexapod-server/include/sensors/imu_source.hpp": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab",
+          "hexapod-server/src/kinematics/types.cpp": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+          "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+          "hexapod-server/tests/support/relative_navigation_bounded_history.hpp": "2d0a2f3dcb1069fffca080fef00881c8410330c9a16ddae5d2c7777d474aa158",
+          "hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+          "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+          "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+          "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+          "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+          "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "f61433d6c36fb056488ba1d03f18663831b83e0f3b2d1d9cc22cd2d90021c542",
+          "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+          "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+          "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+          "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+          "hexapod-server/tests/support/relative_navigation_fault_context.hpp": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+          "hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+          "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+          "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+          "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+          "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+          "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+          "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+          "hexapod-server/tests/support/relative_navigation_joint_quadratic_export.hpp": "821c161b222f207cde71138dab30e9848b6d103e971a9bbac97f58e49b3f283d",
+          "hexapod-server/tests/support/relative_navigation_joint_trajectory_solver.hpp": "06ca87bdd8a8109a5cfb676f95046379c5a3c4c751e5d7c9f9ca046e4f0aa5d6",
+          "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+          "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+          "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "c00e348ba4cc2447c298d5ca8716d63403b17802c53bd9e789b59d8847bb1c3c",
+          "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+          "hexapod-server/tests/support/relative_navigation_matched_candidate.hpp": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+          "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+          "hexapod-server/tests/support/relative_navigation_physical_boundary.hpp": "8e588bea6eeaf537e658dd4a601bc6e3c9479c988c4e685b15d8c4cb08a1bad3",
+          "hexapod-server/tests/support/relative_navigation_physical_gaussian_sum.hpp": "e40d1167519771008864d2fe069adae5d8eb1f52f39032f637f247b326fb458f",
+          "hexapod-server/tests/support/relative_navigation_physical_recursive_session.hpp": "ea07402be9fb1cc3079e46b2f7b8093ce370b29378d0434c5b0c6cfec9c523b5",
+          "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+          "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+          "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+          "hexapod-server/tests/support/relative_navigation_quadratic_predictive.hpp": "e53ad43b64e0737bd62fe98e0c0bc6dd2b0524a2d32cd7cc6febdd8db91d9abe",
+          "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+          "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+          "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+          "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+          "hexapod-server/tests/support/relative_navigation_sparse_batch.hpp": "4738cabe2d967e73ba9d780921ae068dd6f94756a07ed64bcc70c7606c0856d0",
+          "hexapod-server/tests/test_relative_navigation_physical_recursive_session.cpp": "220554326d677d0d870eba0dbc66e14f43aae39bd043c2d264a98bfa47fc4f6b",
+          "hexapod-server/tools/replay_relative_navigation_physical_session.py": "971310aa32a1d75ea2b2912b9e7516effdcc50947a53623279270cfccd647e00"
+        },
+        "binary_sha256": "a32a5770b731db226b0b38b9088226e50b6adf638bbd12a03888e2561a77ebe0",
+        "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+        "maximum_components": 96,
+        "maximum_state_dimension_per_component": 78,
+        "block_algebra": false,
+        "split_height": false,
+        "density_rule": "unsplit_Gaussian",
+        "split_preserves_moments_through_degree": null,
+        "sixth_standardized_height_moment": 15,
+        "host_clock": "fixture_acquisition_clock_at_window_admission_plus_measured_monotonic_elapsed",
+        "publication_age_includes_summary": true,
+        "numerical_parity_control": "cold_prefix_not_used_for_publication",
+        "deterministic": true,
+        "repeats_are_timing_only": true,
+        "new_truth_histories": 0,
+        "automatic_retries": false,
+        "request_timeout_seconds": 180,
+        "held_out_opened": false,
+        "production_changed": false,
+        "deadline_seconds": 0.05,
+        "nominal_window_cadence_seconds": 0.04,
+        "live_worker_qualified": false
+      }
+    },
+    {
+      "directory": "hexapod-physical-persistent-block-20261020-04",
+      "manifest_sha256": "f7a2ab418712981644d861d5d0521bc3fccab376f1f2502eea8b971dc86f8396",
+      "report_sha256": "ace195efad19b7c20c746dfb6256bd875bc8feeec80de772886ce5c2efefb035",
+      "summary": {
+        "schema_version": 1,
+        "case": "persistent_physical_gaussian_sum_v1",
+        "requests": 24,
+        "completed": 24,
+        "accuracy_passes": 18,
+        "parity_passes": 24,
+        "windows": 112,
+        "publishable_windows": 96,
+        "already_stale_raw_windows": 8,
+        "processing_expired_windows": 8,
+        "peak_processing_seconds": 0.046459293,
+        "peak_publication_age_seconds": 0.134209381,
+        "live_worker_qualified": false,
+        "held_out_opened": false,
+        "confidence_qualified": false,
+        "control_qualified": false,
+        "interpretation": "Repeated overlapping prefixes are not independent p99, sustained queue or live-clock qualification."
+      },
+      "fresh_raw_windows": 96,
+      "timely_fresh_raw_windows": 96,
+      "manifest": {
+        "schema_version": 1,
+        "date": "2026-10-20",
+        "case": "persistent_physical_gaussian_sum_v1",
+        "requests": [
+          {
+            "key": "h0-drift-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f4.source.json",
+            "source_sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf"
+          },
+          {
+            "key": "h0-drift-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f4.source.json",
+            "source_sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf"
+          },
+          {
+            "key": "h0-drift-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+            "source_sha256": "c05ddefc67885b8ab532232d7771194c4ab9490029f20dcfd1adfb8c7936b1f5"
+          },
+          {
+            "key": "h0-drift-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+            "source_sha256": "c05ddefc67885b8ab532232d7771194c4ab9490029f20dcfd1adfb8c7936b1f5"
+          },
+          {
+            "key": "h0-drift-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+            "source_sha256": "fc63ba89700d4bbed8bd039790cc2761b614f462790087305e2c781a4accf17b"
+          },
+          {
+            "key": "h0-drift-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+            "source_sha256": "fc63ba89700d4bbed8bd039790cc2761b614f462790087305e2c781a4accf17b"
+          },
+          {
+            "key": "h1-drift-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f4.source.json",
+            "source_sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4"
+          },
+          {
+            "key": "h1-drift-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f4.source.json",
+            "source_sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4"
+          },
+          {
+            "key": "h1-drift-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json",
+            "source_sha256": "7b5d12db182730d826b83a54eb23dbf413b4efe2241b61a4ec7aebe995073f31"
+          },
+          {
+            "key": "h1-drift-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json",
+            "source_sha256": "7b5d12db182730d826b83a54eb23dbf413b4efe2241b61a4ec7aebe995073f31"
+          },
+          {
+            "key": "h1-drift-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+            "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a"
+          },
+          {
+            "key": "h1-drift-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+            "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a"
+          },
+          {
+            "key": "h2-missing-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f4.source.json",
+            "source_sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9"
+          },
+          {
+            "key": "h2-missing-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f4.source.json",
+            "source_sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9"
+          },
+          {
+            "key": "h2-missing-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json",
+            "source_sha256": "7ecb05456fe9d771dfeeb93433448c2631639a9ffac763e0c93dbad49751ac87"
+          },
+          {
+            "key": "h2-missing-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json",
+            "source_sha256": "7ecb05456fe9d771dfeeb93433448c2631639a9ffac763e0c93dbad49751ac87"
+          },
+          {
+            "key": "h2-missing-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+            "source_sha256": "68bdf7d1eedbbbcedf2be1b41a413cb4a2240b1cb57c37fbd71cffb55851cfc1"
+          },
+          {
+            "key": "h2-missing-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+            "source_sha256": "68bdf7d1eedbbbcedf2be1b41a413cb4a2240b1cb57c37fbd71cffb55851cfc1"
+          },
+          {
+            "key": "h3-missing-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f4.source.json",
+            "source_sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865"
+          },
+          {
+            "key": "h3-missing-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f4.source.json",
+            "source_sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865"
+          },
+          {
+            "key": "h3-missing-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json",
+            "source_sha256": "519a92ff2f9441df3b9b34a6518156b2b017c4365f1ed3404a77261c3f9cfede"
+          },
+          {
+            "key": "h3-missing-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json",
+            "source_sha256": "519a92ff2f9441df3b9b34a6518156b2b017c4365f1ed3404a77261c3f9cfede"
+          },
+          {
+            "key": "h3-missing-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json",
+            "source_sha256": "fdf0adac596adfad4160dd2c9b9d7dbd33a9e6198c3060c0a2ef85be8698b324"
+          },
+          {
+            "key": "h3-missing-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json",
+            "source_sha256": "fdf0adac596adfad4160dd2c9b9d7dbd33a9e6198c3060c0a2ef85be8698b324"
+          }
+        ],
+        "frozen_before_execution": true,
+        "source_sha256": {
+          "hexapod-common/include/hexapod_dynamics_constants.hpp": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e",
+          "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+          "hexapod-common/include/protocol_layout.hpp": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8",
+          "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+          "hexapod-server/CMakeLists.txt": "fab6ab49c2744127428d595cb1f8ba419ba694a847865a5fc00ba63473333e69",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146",
+          "hexapod-server/include/kinematics/math_types.hpp": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca",
+          "hexapod-server/include/kinematics/types.hpp": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063",
+          "hexapod-server/include/sensors/imu_source.hpp": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab",
+          "hexapod-server/src/kinematics/types.cpp": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+          "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+          "hexapod-server/tests/support/relative_navigation_bounded_history.hpp": "2d0a2f3dcb1069fffca080fef00881c8410330c9a16ddae5d2c7777d474aa158",
+          "hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+          "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+          "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+          "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+          "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+          "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "f61433d6c36fb056488ba1d03f18663831b83e0f3b2d1d9cc22cd2d90021c542",
+          "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+          "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+          "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+          "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+          "hexapod-server/tests/support/relative_navigation_fault_context.hpp": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+          "hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+          "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+          "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+          "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+          "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+          "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+          "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+          "hexapod-server/tests/support/relative_navigation_joint_quadratic_export.hpp": "821c161b222f207cde71138dab30e9848b6d103e971a9bbac97f58e49b3f283d",
+          "hexapod-server/tests/support/relative_navigation_joint_trajectory_solver.hpp": "06ca87bdd8a8109a5cfb676f95046379c5a3c4c751e5d7c9f9ca046e4f0aa5d6",
+          "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+          "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+          "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "c00e348ba4cc2447c298d5ca8716d63403b17802c53bd9e789b59d8847bb1c3c",
+          "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+          "hexapod-server/tests/support/relative_navigation_matched_candidate.hpp": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+          "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+          "hexapod-server/tests/support/relative_navigation_physical_boundary.hpp": "8e588bea6eeaf537e658dd4a601bc6e3c9479c988c4e685b15d8c4cb08a1bad3",
+          "hexapod-server/tests/support/relative_navigation_physical_gaussian_sum.hpp": "e40d1167519771008864d2fe069adae5d8eb1f52f39032f637f247b326fb458f",
+          "hexapod-server/tests/support/relative_navigation_physical_recursive_session.hpp": "ea07402be9fb1cc3079e46b2f7b8093ce370b29378d0434c5b0c6cfec9c523b5",
+          "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+          "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+          "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+          "hexapod-server/tests/support/relative_navigation_quadratic_predictive.hpp": "e53ad43b64e0737bd62fe98e0c0bc6dd2b0524a2d32cd7cc6febdd8db91d9abe",
+          "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+          "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+          "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+          "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+          "hexapod-server/tests/support/relative_navigation_sparse_batch.hpp": "4738cabe2d967e73ba9d780921ae068dd6f94756a07ed64bcc70c7606c0856d0",
+          "hexapod-server/tests/test_relative_navigation_physical_recursive_session.cpp": "220554326d677d0d870eba0dbc66e14f43aae39bd043c2d264a98bfa47fc4f6b",
+          "hexapod-server/tools/replay_relative_navigation_physical_session.py": "971310aa32a1d75ea2b2912b9e7516effdcc50947a53623279270cfccd647e00"
+        },
+        "binary_sha256": "a32a5770b731db226b0b38b9088226e50b6adf638bbd12a03888e2561a77ebe0",
+        "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+        "maximum_components": 96,
+        "maximum_state_dimension_per_component": 78,
+        "block_algebra": true,
+        "split_height": false,
+        "density_rule": "unsplit_Gaussian",
+        "split_preserves_moments_through_degree": null,
+        "sixth_standardized_height_moment": 15,
+        "host_clock": "fixture_acquisition_clock_at_window_admission_plus_measured_monotonic_elapsed",
+        "publication_age_includes_summary": true,
+        "numerical_parity_control": "cold_prefix_not_used_for_publication",
+        "deterministic": true,
+        "repeats_are_timing_only": true,
+        "new_truth_histories": 0,
+        "automatic_retries": false,
+        "request_timeout_seconds": 180,
+        "held_out_opened": false,
+        "production_changed": false,
+        "deadline_seconds": 0.05,
+        "nominal_window_cadence_seconds": 0.04,
+        "live_worker_qualified": false
+      }
+    },
+    {
+      "directory": "hexapod-physical-height-split-20261020-02",
+      "manifest_sha256": "6405c3aa8ee2fe5ec8b15ae21f74a61716fac67ddad46de9a80c9b41a538a229",
+      "report_sha256": "7cd26f6eeac1d7ec02838bbacd37b342dd854ebe035743276f8e2d741a816953",
+      "summary": {
+        "schema_version": 1,
+        "case": "persistent_physical_gaussian_sum_v1",
+        "requests": 24,
+        "completed": 24,
+        "accuracy_passes": 18,
+        "parity_passes": 24,
+        "windows": 112,
+        "publishable_windows": 48,
+        "already_stale_raw_windows": 8,
+        "processing_expired_windows": 56,
+        "peak_processing_seconds": 0.154823174,
+        "peak_publication_age_seconds": 0.166832644,
+        "live_worker_qualified": false,
+        "held_out_opened": false,
+        "confidence_qualified": false,
+        "control_qualified": false,
+        "interpretation": "Repeated overlapping prefixes are not independent p99, sustained queue or live-clock qualification."
+      },
+      "fresh_raw_windows": 96,
+      "timely_fresh_raw_windows": 48,
+      "manifest": {
+        "schema_version": 1,
+        "date": "2026-10-20",
+        "case": "persistent_physical_gaussian_sum_v1",
+        "requests": [
+          {
+            "key": "h0-drift-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f4.source.json",
+            "source_sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf"
+          },
+          {
+            "key": "h0-drift-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f4.source.json",
+            "source_sha256": "a01c2b09dfd9030e3e968ec0bcd3b59336cdb06a6f2ad5a84dcf0c58cda113cf"
+          },
+          {
+            "key": "h0-drift-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+            "source_sha256": "c05ddefc67885b8ab532232d7771194c4ab9490029f20dcfd1adfb8c7936b1f5"
+          },
+          {
+            "key": "h0-drift-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+            "source_sha256": "c05ddefc67885b8ab532232d7771194c4ab9490029f20dcfd1adfb8c7936b1f5"
+          },
+          {
+            "key": "h0-drift-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+            "source_sha256": "fc63ba89700d4bbed8bd039790cc2761b614f462790087305e2c781a4accf17b"
+          },
+          {
+            "key": "h0-drift-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+            "source_sha256": "fc63ba89700d4bbed8bd039790cc2761b614f462790087305e2c781a4accf17b"
+          },
+          {
+            "key": "h1-drift-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f4.source.json",
+            "source_sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4"
+          },
+          {
+            "key": "h1-drift-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f4.source.json",
+            "source_sha256": "a55199b51d5b101b57600f418054030dc7fa93565f76766a835b18e16f2338b4"
+          },
+          {
+            "key": "h1-drift-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json",
+            "source_sha256": "7b5d12db182730d826b83a54eb23dbf413b4efe2241b61a4ec7aebe995073f31"
+          },
+          {
+            "key": "h1-drift-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json",
+            "source_sha256": "7b5d12db182730d826b83a54eb23dbf413b4efe2241b61a4ec7aebe995073f31"
+          },
+          {
+            "key": "h1-drift-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+            "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a"
+          },
+          {
+            "key": "h1-drift-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+            "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a"
+          },
+          {
+            "key": "h2-missing-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f4.source.json",
+            "source_sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9"
+          },
+          {
+            "key": "h2-missing-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f4.source.json",
+            "source_sha256": "361551a7284790031d5603d2e5e5bef52e0bb1f5b232a7d51c709e4ad74643d9"
+          },
+          {
+            "key": "h2-missing-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json",
+            "source_sha256": "7ecb05456fe9d771dfeeb93433448c2631639a9ffac763e0c93dbad49751ac87"
+          },
+          {
+            "key": "h2-missing-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json",
+            "source_sha256": "7ecb05456fe9d771dfeeb93433448c2631639a9ffac763e0c93dbad49751ac87"
+          },
+          {
+            "key": "h2-missing-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+            "source_sha256": "68bdf7d1eedbbbcedf2be1b41a413cb4a2240b1cb57c37fbd71cffb55851cfc1"
+          },
+          {
+            "key": "h2-missing-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+            "source_sha256": "68bdf7d1eedbbbcedf2be1b41a413cb4a2240b1cb57c37fbd71cffb55851cfc1"
+          },
+          {
+            "key": "h3-missing-f4-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f4.source.json",
+            "source_sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865"
+          },
+          {
+            "key": "h3-missing-f4-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f4.source.json",
+            "source_sha256": "f415be9f75cb4c5677c8b2e308217197a3b3e95cba8f01bd076754438fe37865"
+          },
+          {
+            "key": "h3-missing-f8-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json",
+            "source_sha256": "519a92ff2f9441df3b9b34a6518156b2b017c4365f1ed3404a77261c3f9cfede"
+          },
+          {
+            "key": "h3-missing-f8-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json",
+            "source_sha256": "519a92ff2f9441df3b9b34a6518156b2b017c4365f1ed3404a77261c3f9cfede"
+          },
+          {
+            "key": "h3-missing-f16-r0",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json",
+            "source_sha256": "fdf0adac596adfad4160dd2c9b9d7dbd33a9e6198c3060c0a2ef85be8698b324"
+          },
+          {
+            "key": "h3-missing-f16-r1",
+            "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json",
+            "source_sha256": "fdf0adac596adfad4160dd2c9b9d7dbd33a9e6198c3060c0a2ef85be8698b324"
+          }
+        ],
+        "frozen_before_execution": true,
+        "source_sha256": {
+          "hexapod-common/include/hexapod_dynamics_constants.hpp": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e",
+          "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+          "hexapod-common/include/protocol_layout.hpp": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8",
+          "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+          "hexapod-server/CMakeLists.txt": "fab6ab49c2744127428d595cb1f8ba419ba694a847865a5fc00ba63473333e69",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb",
+          "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146",
+          "hexapod-server/include/kinematics/math_types.hpp": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca",
+          "hexapod-server/include/kinematics/types.hpp": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063",
+          "hexapod-server/include/sensors/imu_source.hpp": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab",
+          "hexapod-server/src/kinematics/types.cpp": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+          "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+          "hexapod-server/tests/support/relative_navigation_bounded_history.hpp": "2d0a2f3dcb1069fffca080fef00881c8410330c9a16ddae5d2c7777d474aa158",
+          "hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+          "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+          "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+          "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+          "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+          "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "f61433d6c36fb056488ba1d03f18663831b83e0f3b2d1d9cc22cd2d90021c542",
+          "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+          "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+          "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+          "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+          "hexapod-server/tests/support/relative_navigation_fault_context.hpp": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+          "hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+          "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+          "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+          "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+          "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+          "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+          "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+          "hexapod-server/tests/support/relative_navigation_joint_quadratic_export.hpp": "821c161b222f207cde71138dab30e9848b6d103e971a9bbac97f58e49b3f283d",
+          "hexapod-server/tests/support/relative_navigation_joint_trajectory_solver.hpp": "06ca87bdd8a8109a5cfb676f95046379c5a3c4c751e5d7c9f9ca046e4f0aa5d6",
+          "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+          "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+          "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "c00e348ba4cc2447c298d5ca8716d63403b17802c53bd9e789b59d8847bb1c3c",
+          "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+          "hexapod-server/tests/support/relative_navigation_matched_candidate.hpp": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+          "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+          "hexapod-server/tests/support/relative_navigation_physical_boundary.hpp": "8e588bea6eeaf537e658dd4a601bc6e3c9479c988c4e685b15d8c4cb08a1bad3",
+          "hexapod-server/tests/support/relative_navigation_physical_gaussian_sum.hpp": "e40d1167519771008864d2fe069adae5d8eb1f52f39032f637f247b326fb458f",
+          "hexapod-server/tests/support/relative_navigation_physical_recursive_session.hpp": "ea07402be9fb1cc3079e46b2f7b8093ce370b29378d0434c5b0c6cfec9c523b5",
+          "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+          "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+          "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+          "hexapod-server/tests/support/relative_navigation_quadratic_predictive.hpp": "e53ad43b64e0737bd62fe98e0c0bc6dd2b0524a2d32cd7cc6febdd8db91d9abe",
+          "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+          "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+          "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+          "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+          "hexapod-server/tests/support/relative_navigation_sparse_batch.hpp": "4738cabe2d967e73ba9d780921ae068dd6f94756a07ed64bcc70c7606c0856d0",
+          "hexapod-server/tests/test_relative_navigation_physical_recursive_session.cpp": "220554326d677d0d870eba0dbc66e14f43aae39bd043c2d264a98bfa47fc4f6b",
+          "hexapod-server/tools/replay_relative_navigation_physical_session.py": "971310aa32a1d75ea2b2912b9e7516effdcc50947a53623279270cfccd647e00"
+        },
+        "binary_sha256": "a32a5770b731db226b0b38b9088226e50b6adf638bbd12a03888e2561a77ebe0",
+        "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+        "maximum_components": 288,
+        "maximum_state_dimension_per_component": 78,
+        "block_algebra": true,
+        "split_height": true,
+        "density_rule": "fixed_GH3_half_height_variance",
+        "split_preserves_moments_through_degree": 5,
+        "sixth_standardized_height_moment": 14.25,
+        "host_clock": "fixture_acquisition_clock_at_window_admission_plus_measured_monotonic_elapsed",
+        "publication_age_includes_summary": true,
+        "numerical_parity_control": "cold_prefix_not_used_for_publication",
+        "deterministic": true,
+        "repeats_are_timing_only": true,
+        "new_truth_histories": 0,
+        "automatic_retries": false,
+        "request_timeout_seconds": 180,
+        "held_out_opened": false,
+        "production_changed": false,
+        "deadline_seconds": 0.05,
+        "nominal_window_cadence_seconds": 0.04,
+        "live_worker_qualified": false
+      }
+    }
+  ],
+  "notes": [
+    "Timing repetitions and overlapping prefixes do not qualify p99 or sustained queues.",
+    "Earlier persistent draft screens remain preserved but final screens use one freshly rebuilt identical binary.",
+    "Height splitting explicitly approximates the Gaussian density, preserves moments through degree five and retains all model nodes/fault alternatives.",
+    "The original accuracy, domain and 50 ms bounds are unchanged."
+  ],
+  "decision": "Keep persistent admission/publication, exact block algebra and mathematical contracts; no production promotion. Interpret bounded height splitting only against the frozen accuracy screen."
+}

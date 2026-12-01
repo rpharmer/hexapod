@@ -1,0 +1,5 @@
+# Site-specific Pi startup guard; does not select or reconnect Wi-Fi.
+# Install for BOTH bridge services only after validating the target BSSID.
+# Hub profile priority alone can fall back to the original roaming profile.
+[Service]
+ExecStartPre=/usr/local/libexec/hexapod/check_main_hub.sh wlan0 DA:D8:E5:CD:3D:2A

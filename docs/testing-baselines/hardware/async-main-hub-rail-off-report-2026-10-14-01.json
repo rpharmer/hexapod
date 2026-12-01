@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "experiment": "production_tls_actual_pico_main_hub_rail_off_async",
+  "tree": {"head": "bee95cd4b87831ef6c807e8f270130232448fa9a", "dirty": true, "commit_or_push_performed": false},
+  "decision": "bounded_unchanged_target_starvation_and_expired_rejection_screens_passed_not_powered_qualification",
+  "operator_confirmed": {"robot_supported": true, "physical_servo_rail_off": true, "pi_reboot_authorized": true, "swd_reset_authorized": true},
+  "scope": {
+    "actual_pico": true,
+    "commanded_angles": "initial_command_echo_unchanged_not_actual_servo_feedback",
+    "relay_commands_sent": false,
+    "pwm_outputs_temporarily_enabled_with_physical_rail_off": true,
+    "firmware_flashed": false,
+    "imu_mtf_sonar_commands": false,
+    "powered_movement_qualified": false,
+    "loaded_interfered_wifi_qualified": false
+  },
+  "usb": {
+    "detected_after_cable_swap": true,
+    "device": "/dev/serial/by-id/usb-Raspberry_Pi_Pico_E66598541B622B33-if00",
+    "usb_vid_pid": "2e8a:000a",
+    "previous_cable_or_connection_implicated_not_exact_electrical_diagnosis": true,
+    "pi_reboot_did_not_restore_detection": true,
+    "swd_reset_before_swap_did_not_restore_detection": true
+  },
+  "initial_preflight": {"outputs_disabled": 18, "rail_voltage_v": 0.06030085310339928, "rail_current_a": 0.0, "protocol": 4, "capabilities": 4},
+  "direct_usb_state_timing": {"reads": 20, "reply_payload_bytes": 86, "minimum_us": 1920, "maximum_us": 2909, "actuator_commands": 0},
+  "link_settings": {
+    "host_dns": "raspberrypi.ultrahub", "pi_ipv4": "192.168.1.21", "allowed_client_ipv4": "192.168.1.15", "port": 9872,
+    "main_bssid": "DA:D8:E5:CD:3D:2A", "pi_power_save": "on_unchanged",
+    "mutual_tls_role_separated_cas_and_hostname_verification": true,
+    "credential_changes_or_private_key_copying": false,
+    "nominal_target_lease_us": 100000,
+    "maximum_configuration_clock_bound_us": 50000,
+    "successful_test_server_allowance_us": 30000,
+    "successful_test_pi_allowance_us": 20000,
+    "sender_subtracts_actual_measured_bound_from_wire_lease": true,
+    "production_defaults_changed": false,
+    "permanent_clock_bound_qualified": false
+  },
+  "changes": [
+    "new_Cpp_rail_off_probe_using_real_AsyncDriveBridge_and_separate_production_TLS_files",
+    "probe_produces_fresh_unchanged_echo_every_4ms_independently_of_ACKs_not_ACK_gated",
+    "test_only_expired_target_injection_no_implicit_recovery",
+    "optional_Pi_USB_command_sequence_reply_size_and_lease_trace_no_payloads_or_credentials",
+    "server_fault_counts_and_clock_handshake_timestamp_diagnostics"
+  ],
+  "kept_unchanged": ["production_dispatch_policy", "100ms_target_validity", "50ms_clock_setting_ceiling", "250ms_firmware_watchdog", "servo_model", "firewall_allowlist", "installed_services_and_binary"],
+  "results": {
+    "echo08": {
+      "status": "rail_off_echo_starvation_pass",
+      "targets_applied": 101,
+      "minimum_applied_requested": 100,
+      "producer_submissions": 500,
+      "producer_period_us": 4000,
+      "states_checked": 96,
+      "total_server_state_receives": 98,
+      "max_state_age_upper_us": 15544,
+      "max_observed_applied_gap_us": 25545,
+      "fault_after_producer_stop_us": 38201,
+      "hello_clock_bound_us": 26720,
+      "hello_round_trip_us": 7761,
+      "accepted_acks": 101,
+      "applied_acks": 101,
+      "pico_target_requests": 101,
+      "pico_request_command_ids": [16, 19, 20, 21, 22],
+      "source_exit": 0,
+      "client_exit": 0,
+      "source_close_reason": "async-work-or-target-deadline",
+      "server_fault_reason": "tls-read",
+      "watchdog_latch_confirmed": true,
+      "timing_note": "ACK observation gap, not actual mechanical motion or PWM-onset timing. One already queued echo completed after producer stop without renewed timestamp."
+    },
+    "expired": {
+      "status": "rail_off_expired_target_rejected",
+      "injected_target_age_us": 250000,
+      "injected_valid_for_us": 100000,
+      "clock_preflight_bound_us": 27587,
+      "closed_after_injection_us": 3308,
+      "accepted_or_applied_acks": 0,
+      "pico_target_requests": 0,
+      "pico_enable_requests": 0,
+      "pico_request_command_ids": [16, 20, 22],
+      "source_close_reason": "invalid-or-expired-target",
+      "source_exit": 0,
+      "client_exit": 0,
+      "watchdog_latch_confirmed": true
+    }
+  },
+  "retained_failed_attempts": [
+    {"case": "echo01", "class": "temporary_sandbox_token_directory_readonly", "targets": 0, "fix": "writable_scope_only_for_temporary_token_directory"},
+    {"case": "echo02", "class": "clock_preflight_refusal", "bound_us": 21778, "budget_us": 20000, "targets": 0},
+    {"case": "echo03", "class": "clock_preflight_refusal", "bound_us": 25394, "budget_us": 20000, "targets": 0},
+    {"case": "echo04", "class": "later_target_deadline_not_missing_first_state", "target_progress_not_quantified": true},
+    {"case": "echo05", "class": "temporary_candidate_on_noexec_run", "process_started": false, "targets": 0},
+    {"case": "echo06", "class": "ACK_gated_bench_producer_leases_aged", "state_and_target_exchange_proven_by_trace": true},
+    {"case": "echo07", "class": "ACK_gated_bench_producer_leases_aged", "accepted_acks": 7, "applied_acks": 6, "first_remaining_lease_us": 34340, "last_remaining_lease_us": 21984}
+  ],
+  "binary_provenance": {
+    "installed_pi_binary_sha256": "5d70f8a118cbb3c3d87764bbc196b39636c109acaafd96bd3510e9f5ca90a8af",
+    "fresh_native_untraced_build_identical_to_installed": true,
+    "stale_installed_code_hypothesis_rejected": true,
+    "native_trace_candidate_sha256": "ae538c81e6d33cec133fc95b9cc09526a72fc5b58ac6993be6bce15e9180f263",
+    "installed_pi_binary_replaced": false,
+    "live_client_binary_hash_not_captured": true,
+    "post_run_client_hygiene": "expired test uses random epoch instead of wall timestamp; warnings enabled; integration tests rerun. Do not label current binary hash as exact live capture binary."
+  },
+  "verification": {
+    "probe_policy_checks": 11,
+    "virtual_integration_scenarios": 3,
+    "scenarios": ["independent_latest_only_echo_then_starvation", "expired_target_no_downstream_write", "powered_rail_no_targets"],
+    "focused_ctests_passed": ["async_rail_off_probe_policy", "async_drive_bridge", "async_drive_bridge_faults", "async_state_observer", "async_link_contract", "async_target_scheduler", "async_usb_work_coordinator", "pi_bridge_async_drive_faults", "pi_bridge_rail_off_probe"],
+    "full_repo_verify_run": false
+  },
+  "final_preflight": {"outputs_disabled": 18, "rail_voltage_v": 0.05742938444018364, "rail_current_a": 0.0, "protocol": 4, "capabilities": 4},
+  "cleanup": {
+    "tokens_absent": true, "no_9872_listener": true, "motor_services_inactive": true,
+    "drive_base_unit_not_installed": true, "temporary_executable_copies_removed": true,
+    "swd_pins_restored_input": true, "clock_tunnel_cancelled": true, "firewall_unchanged": true,
+    "installed_binary_unchanged": true, "source_build_and_logs_retained": true
+  },
+  "deployment_issue": {
+    "files": ["/etc/hexapod-bridge/bridge.env", "/etc/hexapod-bridge/diagnostics-manifest.json"],
+    "configured_serial_device": "/dev/serial/by-id/usb-Raspberry_Pi_Pico_E6617C93E344B32B-if00",
+    "actual_serial_device": "/dev/serial/by-id/usb-Raspberry_Pi_Pico_E66598541B622B33-if00",
+    "modified_this_batch": false,
+    "requires_reviewed_manifest_update_before_service_use": true
+  },
+  "raw_directory": "hexapod-pi-bridge/captures/servo2040-reset-20261014-01/",
+  "raw_ignored": true,
+  "raw_sha256": {
+    "preflight-after-cable.json": "ab78e62f99b28b963b1fa795bfc29f83d11bb1f813fe577f08ffdb3e987d4e14",
+    "clock-before-drive.json": "0c06e8600798cf09a22641b9d088beff1bd72deb694ae4c052f8ad259ecfdcfa",
+    "clock-before-drive02.json": "812817bf8187c8303e6bc5ce84874e0c06e7eb09c9373c81b2a01404dfa78def",
+    "state-timing.jsonl": "a6de3bc58d27fb95871903a3cb2833ea122641354bf0143f433b6915eb2d85a7",
+    "echo08-server.json": "16022ec504d09ac32b23bbcbf9f1c630aa3821420f4f11effa2b9b961272fad8",
+    "echo08-server.stderr": "a93dadffdac20c8fee7b9552dd41e59c1c335b057235b74a035b7250bff36c31",
+    "echo08-pi.log": "2fe23ca3b052863483533df999a2be1aa1d7085a6e4a7e9f91cfd5bd687aabc5",
+    "expired-server.json": "1ee86fb3d65cf2da6439c5e30e725be1844b4b38c4a3a47d09d8b1f7ced69b13",
+    "expired-pi.log": "52a7b85cf231dbb15488e3e8c2a8e2275e9a7bf48ad86ed36204b3ea68a938e5",
+    "preflight-final.json": "379874a063e63b34eb0d9f2c0e4e7208ec2a19b588405e3f1917126de7f29978"
+  },
+  "next": ["reviewed_deployment_manifest_serial_path_update_no_drive_start", "sustained_rail_off_full_runtime_and_interference_tests", "fresh_clock_qualification_each_session", "separate_supervised_powered_startup_and_watchdog_qualification"]
+}

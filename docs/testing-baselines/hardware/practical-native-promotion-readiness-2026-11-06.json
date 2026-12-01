@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "status": "adapter_equivalence_passed_promotion_blocked_by_schedule",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "plan": "docs/PLAN_NATIVE_FUSION_PROMOTION.md",
+  "first_default_target": "physics-sim only, after opt-in and timing gates",
+  "N1_adapter_equivalence": {
+    "status": "pass",
+    "source": "test_native_completed_equivalence.cpp",
+    "actual_observer_used": true,
+    "same_actually_computed_previous_posterior": true,
+    "retimestamping": false,
+    "noise_families": ["nominal", "twice_variance_range", "persistent_shared", "combined"],
+    "seeds": [1, 73],
+    "endpoints_per_history": 240,
+    "histories": 8,
+    "acceptance_decisions_compared": 1920,
+    "applied_outputs": 1496,
+    "finite_mapped_values_compared": 82280,
+    "maximum_absolute_difference": 0,
+    "tolerance": 1e-12,
+    "scope": "query-time base/pose/joints, frame conversion, sample/query/expiry identity, raw gyro/safety and component mapping; not closed-loop uncertainty qualification",
+    "test_driver_synchronizes_worker": true,
+    "runtime_source_wrapper_admission_added": false,
+    "development_note": "Initial 160-endpoint test agreed on its 107 applied outputs but failed the unchanged minimum exercise count >120. Extended the fixed history to 240 endpoints before scoring this adapter audit; no physical/qualification gate changed."
+  },
+  "N2_timing": {
+    "status": "current_schedule_blocked",
+    "clock": "steady-clock wall evidence separate from virtual acquisition timestamps",
+    "boundary": "sensor publication/ingress through control return; excludes sensor/transport acquisition costs",
+    "one_attempt_per_real_5ms_tick": {
+      "samples": 187,
+      "minimum_wall_age_us": 4734.81,
+      "p99_wall_age_us": 5675.41,
+      "maximum_wall_age_us": 5942.82,
+      "over_5000us_samples": 170,
+      "zero_logical_expiry_headroom_samples": 187,
+      "original_expiry_revoked": true
+    },
+    "initial_run_retained": {
+      "samples": 187,
+      "p99_wall_age_us": 5324.66,
+      "maximum_wall_age_us": 7162.77,
+      "over_5000us_samples": 171,
+      "zero_logical_expiry_headroom_samples": 187
+    },
+    "test_local_2ms_dispatch_consume_prototype": {
+      "samples": 188,
+      "minimum_wall_age_us": 1739.81,
+      "p99_wall_age_us": 2295.22,
+      "maximum_wall_age_us": 2307.72,
+      "over_5000us_samples": 0,
+      "zero_logical_expiry_headroom_samples": 0,
+      "original_expiry_revoked": true,
+      "result_polling": false,
+      "production_scheduler_change": false,
+      "limitation": "Synthetic bridge and virtual acquisition clock; two test-only estimator passes. Production must separate ingress dispatch from its single stateful base-estimator update, and enforce an independent wall deadline through target submission."
+    },
+    "host_scheduler_qualified": false,
+    "promotion_ready": false,
+    "required_fix": "Earlier observation dispatch, explicit phased consumption, one base update per raw sample, and an acquisition-identity-keyed monotonic wall deadline ledger; no age-limit increase."
+  },
+  "focused_tests": {
+    "passed": 9,
+    "total": 9,
+    "elapsed_s": 3.69,
+    "names": ["native_motion_tracking_screen", "native_completed_base_cache", "native_completed_control", "probabilistic_observer", "native_completed_equivalence", "physics_interval_source", "native_promotion_contract", "native_promotion_audit", "probabilistic_control"]
+  },
+  "binary_sha256": {
+    "test_native_completed_equivalence": "4326e380f746ae90f4dc11633e21c32a1235c4e841e578290422ce2b1dd41c87",
+    "test_native_completed_control": "ec83adfa33c71cdaf07ceebc2a7a5691184ba0f443c0b425714fcc49200c1b4c"
+  },
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-promotion-readiness-20261106-01",
+  "production_estimator_or_controller_changed": false,
+  "defaults_changed": false,
+  "gates_relaxed": false,
+  "new_200_trial_campaign": false,
+  "normal_server_admission": false,
+  "physical_control_authority": false,
+  "hardware_operations": false,
+  "next_batch": "Implement and test the explicit dispatch/consume coordinator and real wall-deadline ledger before the public simulator visual preview or any default change."
+}

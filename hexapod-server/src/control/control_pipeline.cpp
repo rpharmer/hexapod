@@ -1,14 +1,22 @@
 #include "control_pipeline.hpp"
 
 #include "geometry_config.hpp"
+#include "hexapod_dynamics_constants.hpp"
 #include "joint_angle_gravity_feedforward.hpp"
+#include "leg_fk.hpp"
+#include "leg_ik.hpp"
 #include "locomotion_command.hpp"
 #include "motion_intent_utils.hpp"
+#include "native_foot_tracking_screen.hpp"
 #include "support_assessment.hpp"
+#include "support_exchange_preview.hpp"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <string_view>
 
 void InPlaceTurnHold::apply(const RobotState& estimated, const MotionIntent& intent,
                            BodyTwist& command, bool enabled) {
@@ -49,7 +57,7 @@ ControlPipeline::ControlPipeline(control_config::GaitConfig gait_config,
       command_governor_(governor_config, safety_config),
       gait_(gait_config),
       loco_cmd_(loco_config),
-      body_(gait_config, foot_terrain_config),
+      body_(gait_config, foot_terrain_config, loco_config),
       gravity_feedforward_(gravity_feedforward_config),
       locomotion_redesign_(locomotion_redesign_config),
       absolute_position_feedback_(absolute_position_feedback) {}
@@ -63,10 +71,42 @@ void ControlPipeline::reset() {
     resetJointAngleGravityFeedforwardState();
     last_gait_state_ = GaitState{};
     have_last_gait_state_ = false;
+    held_wave_releases_.fill({});
+    previous_release_gait_.reset();
+    ripple_to_wave_release_start_ = {};
+    previous_reservation_gait_.reset();
+    wave_reservation_.reset();
+    wave_reservation_entry_ = false;
+    wave_reservation_tick_us_ = 0;
+    wave_step_ = {};
+    wave_step_previous_gait_.reset();
+    wave_step_admit_ = false;
+    wave_handoff_ = {};
+    wave_restart_after_stop_ = false;
+    wave_opening_return_after_stop_ = false;
+    wave_opening_return_traction_until_us_ = 0;
+    ordinary_wave_releases_.fill(OrdinaryWaveRelease::Scheduled);
+    contact_referenced_landing_us_ = 0;
+    tripod_entry_body_height_m_.reset();
+    outgoing_wave_height_m_.reset();
+    tripod_height_descend_after_us_ = 0;
+    last_wave_motion_preview_us_ = 0;
+    wave_step_finished_.fill(false);
+    wave_step_deferred_.fill(false);
+    ordinary_wave_steps_ = {};
     turn_hold_.reset();
+    tripod_exchange_.reset();
 }
 
 namespace {
+
+bool tripodBoundedReturnEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_TRIPOD_BOUNDED_RETURN");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
 
 bool inPlaceTurnHoldEnabled() {
     static const bool enabled = [] {
@@ -96,13 +136,305 @@ const control_config::CommandGovernorConfig& ControlPipeline::commandGovernorCon
     return command_governor_.config();
 }
 
+void ControlPipeline::applyHeldWaveReleaseClock(
+    const RobotState& estimated, const MotionIntent& intent, const SafetyState& safety,
+    const TimePointUs clock, const double control_dt_s, const bool walking,
+    const bool phase_frozen, GaitState& gait) {
+    if (!nativeWaveReleaseClockEnabled() || !nativeGaitHandoffScreenEnabled() ||
+        !estimated.probabilistic_control.native_simulation_bundle) {
+        return;
+    }
+
+    if (!walking || intent.gait != GaitType::WAVE) {
+        ripple_to_wave_release_start_ = {};
+        held_wave_releases_.fill({});
+    } else if (previous_release_gait_ == GaitType::RIPPLE) {
+        ripple_to_wave_release_start_ = clock;
+    }
+    previous_release_gait_ = walking ? std::optional{intent.gait} : std::nullopt;
+    if (ripple_to_wave_release_start_.isZero()) {
+        return;
+    }
+    if (phase_frozen || clock.value < ripple_to_wave_release_start_.value ||
+        !(control_dt_s > 0.0 && control_dt_s < 0.05)) {
+        ripple_to_wave_release_start_ = {};
+        held_wave_releases_.fill({});
+        return;
+    }
+
+    const double duty = gait.duty_factor;
+    const double swing_span = 1.0 - duty;
+    if (!(swing_span > 0.0 && swing_span < 1.0)) {
+        return;
+    }
+    // Simulation screen. Admit late in the RIPPLE-to-WAVE blend and keep a
+    // minimum travel budget for the more compressed, settled WAVE swing.
+    constexpr std::uint64_t kHandoffWindowUs = 800'000;
+    constexpr std::uint64_t kMaxWaitUs = 80'000;
+    constexpr double kLateBlendDuty = 0.768;
+    constexpr double kSettledWaveDuty = 0.80;
+    constexpr double kBlendingReserveS = 0.120;
+    constexpr double kSettledReserveS = 0.142;
+    constexpr double kServoResponseS = 1.0 / hexapod_dynamics::kServoOmegaN;
+    const auto wave_age_us = clock.value - ripple_to_wave_release_start_.value;
+    const bool may_admit = wave_age_us <= kHandoffWindowUs && duty >= kLateBlendDuty;
+    static const bool trace = [] {
+        const char* value = std::getenv("HEXAPOD_FOOTHOLD_REACH_TRACE");
+        return value && std::string_view(value) == "1";
+    }();
+    for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+        auto& slot = held_wave_releases_[leg];
+        const bool safe = gait.support_liftoff_safe_to_lift[leg];
+        const bool planned_stance = gait.in_stance[leg];
+        if (!safety.leg_enabled[leg] || clock.value < slot.hold_us || clock.value < slot.release_us ||
+            (slot.release_us == 0 && (!estimated.foot_contacts[leg] || planned_stance))) {
+            slot = {};
+            continue;
+        }
+
+        const bool hold_ended = have_last_gait_state_ && !last_gait_state_.in_stance[leg] &&
+            last_gait_state_.stability_hold_stance[leg] && !gait.stability_hold_stance[leg];
+        if (slot.hold_us == 0 && may_admit && hold_ended && !safe) {
+            const double remaining_s = (1.0 - gait.phase[leg]) / swing_span * gait.swing_duration_s;
+            const double reserve_s = duty >= kSettledWaveDuty ? kSettledReserveS : kBlendingReserveS;
+            if (std::isfinite(remaining_s) && remaining_s >= reserve_s) {
+                slot.hold_us = clock.value;
+                slot.swing_s = std::ceil(remaining_s / control_dt_s + 1.0) * control_dt_s;
+                if (trace) {
+                    std::fprintf(stderr, "[wave-release-clock] hold_us=%llu leg=%zu swing_ms=%.3f\n",
+                        static_cast<unsigned long long>(clock.value), leg, slot.swing_s * 1000.0);
+                }
+            }
+        }
+        // Retiming an authorized release also gives the foot a full ascent
+        // when earlier ticks spent a large part of a short slot in stance.
+        if (slot.hold_us == 0 && hold_ended && safe &&
+            wave_age_us > kHandoffWindowUs && duty >= kSettledWaveDuty) {
+            const double used_s = (gait.phase[leg] - duty) / swing_span * gait.swing_duration_s;
+            const double remaining_s = gait.swing_duration_s - used_s;
+            if (used_s >= 1.5 * kServoResponseS &&
+                remaining_s >= 3.0 * kServoResponseS && remaining_s <= 4.0 * kServoResponseS) {
+                slot.hold_us = clock.value;
+                slot.release_us = clock.value;
+                slot.swing_s = std::ceil((remaining_s + 0.5 * kServoResponseS) / control_dt_s) * control_dt_s;
+                if (trace) {
+                    std::fprintf(stderr, "[wave-release-clock] ready_us=%llu leg=%zu available_ms=%.3f swing_ms=%.3f\n",
+                        static_cast<unsigned long long>(clock.value), leg,
+                        remaining_s * 1000.0, slot.swing_s * 1000.0);
+                }
+            }
+        }
+        if (slot.hold_us == 0) {
+            continue;
+        }
+
+        // Window expiry is not support authorization. Preserve the foot's
+        // stance kinematics until the live polygon accepts its release. Once
+        // the wait budget expires keep the foot planted until its next stance.
+        if (slot.release_us == 0 && safe && clock.value - slot.hold_us <= kMaxWaitUs) {
+            slot.release_us = clock.value;
+            if (trace) {
+                std::fprintf(stderr, "[wave-release-clock] release_us=%llu leg=%zu\n",
+                    static_cast<unsigned long long>(clock.value), leg);
+            }
+        }
+        const double elapsed_s = slot.release_us != 0 ? (clock.value - slot.release_us) * 1e-6 : 0.0;
+        if (slot.release_us != 0 && elapsed_s >= slot.swing_s) {
+            slot = {};
+            continue;
+        }
+
+        // Keep the other legs' phase and lift decisions. This clock changes the
+        // foot trajectory consumed below, including its stance re-entry.
+        const double tau = std::clamp((elapsed_s + control_dt_s) / slot.swing_s, 0.0001, 0.999);
+        gait.phase[leg] = duty + swing_span * tau;
+        gait.in_stance[leg] = false;
+        if (slot.release_us == 0) {
+            gait.stability_hold_stance[leg] = true;
+        }
+    }
+}
+
+void ControlPipeline::applyOrdinaryWaveReleaseGate(const RobotState& estimated, const SafetyState& safety,
+                                                       TimePointUs command_clock, bool enabled, bool trace_steps,
+                                                       GaitState& gait) {
+    if (!enabled) {
+        ordinary_wave_releases_.fill(OrdinaryWaveRelease::Scheduled);
+        return;
+    }
+    const auto trace = [&](int leg, const char* action) {
+        if (trace_steps) std::fprintf(stderr, "[wave-ordinary-release] time_us=%llu leg=%d action=%s\n",
+            static_cast<unsigned long long>(command_clock.value), leg, action);
+    };
+    // Wait on the ordinary slot without requesting a fitted exchange.
+    // A fitted exchange with existing ownership keeps its own deadline.
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        auto& departure = ordinary_wave_releases_[leg];
+        if (gait.in_stance[leg] || !safety.leg_enabled[leg] ||
+            (wave_step_.active() && wave_step_.leg() == leg) ||
+            body_.waveReleasePending(leg) || wave_step_deferred_[leg]) {
+            departure = OrdinaryWaveRelease::Scheduled;
+            continue;
+        }
+        const bool safe = gait.support_liftoff_safe_to_lift[leg];
+        if (departure == OrdinaryWaveRelease::Scheduled && !safe && have_last_gait_state_ &&
+            !last_gait_state_.in_stance[leg] && last_gait_state_.stability_hold_stance[leg] &&
+            !gait.stability_hold_stance[leg] && body_.emittedStance(leg) &&
+            estimated.foot_contacts[leg]) {
+            departure = OrdinaryWaveRelease::Waiting;
+            trace(leg, "wait");
+        }
+        if (departure == OrdinaryWaveRelease::Waiting) {
+            const double remaining_s = (1.0 - gait.phase[leg]) * gait.swing_duration_s /
+                (1.0 - gait.duty_factor);
+            if (!(remaining_s >= waveSwingActuatorBudgetS())) {
+                departure = OrdinaryWaveRelease::Cancelled;
+                trace(leg, "cancel");
+            } else if (safe && !gait.stability_hold_stance[leg]) {
+                departure = OrdinaryWaveRelease::Scheduled;
+                trace(leg, "authorize");
+            }
+        }
+        if (departure == OrdinaryWaveRelease::Cancelled) {
+            gait.in_stance[leg] = true;
+            gait.phase[leg] = 0.0;
+        }
+        if (departure != OrdinaryWaveRelease::Scheduled) gait.stability_hold_stance[leg] = true;
+    }
+}
+
+void ControlPipeline::applyWaveReplacementReservation(
+    const RobotState& estimated, const MotionIntent& intent, const SafetyState& safety,
+    const TimePointUs clock, double dt_s, bool walking, GaitState& gait) {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_SLOT_RESERVATION");
+        return value && std::string_view(value) == "1";
+    }();
+    if (!enabled) return;
+    static const bool protectSlot = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_SLOT_PROTECT_DEPARTURES");
+        return value && std::string_view(value) == "1";
+    }();
+    static const bool trace = [] {
+        const char* value = std::getenv("HEXAPOD_FOOTHOLD_REACH_TRACE");
+        return value && std::string_view(value) == "1";
+    }();
+    const auto finish = [&](const char* reason) {
+        if (wave_reservation_ && trace) {
+            std::fprintf(stderr, "[wave-slot-end] time_us=%llu leg=%d start_us=%llu reason=%s\n",
+                static_cast<unsigned long long>(clock.value), wave_reservation_->leg,
+                static_cast<unsigned long long>(wave_reservation_->start_us), reason);
+        }
+        wave_reservation_.reset();
+    };
+    const auto previous_tick = wave_reservation_tick_us_;
+    wave_reservation_tick_us_ = clock.value;
+    const bool forward = previous_tick < clock.value && dt_s >= .001 && dt_s < .05 &&
+        (!previous_tick || clock.value - previous_tick <= std::ceil(dt_s * 1e6));
+    if (!walking || !forward || intent.gait != GaitType::WAVE) {
+        finish("inactive");
+        wave_reservation_entry_ = false;
+        previous_reservation_gait_ = walking && forward ? std::optional{intent.gait} : std::nullopt;
+        return;
+    }
+    if (previous_reservation_gait_ != GaitType::WAVE) {
+        wave_reservation_entry_ = previous_reservation_gait_ == GaitType::TRIPOD;
+    }
+    previous_reservation_gait_ = intent.gait;
+    if (!wave_reservation_entry_) return;
+
+    const double duty = gait.duty_factor;
+    if (!(duty > 0.0 && duty < 1.0) || gait.stride_phase_rate_hz.value <= 0.0) {
+        finish("invalid_clock");
+        return;
+    }
+    const auto claims = body_.waveSwingSlotClaims();
+    const auto supported = [&](int leg, const GaitState& schedule) {
+        if (!safety.leg_enabled[leg] || !schedule.support_liftoff_safe_to_lift[leg] ||
+            schedule.stability_hold_stance[leg] || !estimated.has_body_twist_state) return false;
+        const double tilt = std::hypot(estimated.body_twist_state.twist_pos_rad.x,
+                                       estimated.body_twist_state.twist_pos_rad.y);
+        if (!(tilt <= .20)) return false;
+        auto support = assessSupportState(estimated, intent, schedule, geometry_config::activeHexapodGeometry(), safety);
+        if (!support.observations_available) return false;
+        for (int index = 0; index < kNumLegs; ++index) {
+            const auto& quality = estimated.joint_state_quality[index];
+            support.effective_support[index] = index != leg && safety.leg_enabled[index] &&
+                estimated.foot_contacts[index] && quality.position_valid &&
+                quality.source == JointStateSource::Simulated &&
+                (schedule.in_stance[index] || schedule.stability_hold_stance[index]) &&
+                (last_gait_state_.in_stance[index] || last_gait_state_.stability_hold_stance[index]);
+        }
+        const LocomotionStabilityConfig policy{};
+        const double margin = policy.min_margin_required_m + std::clamp(.04 * tilt, 0.0, .05);
+        return std::count(support.effective_support.begin(), support.effective_support.end(), true) >= 3 &&
+            supportPolygonClearanceExcludingLeg(support, leg, margin, policy.support_inset_m) >= 0.0;
+    };
+
+    if (wave_reservation_ && clock.value >= wave_reservation_->deadline_us) {
+        finish("deadline");
+    }
+    if (wave_reservation_ && claims[wave_reservation_->leg].start_us != wave_reservation_->start_us) {
+        finish("claim_ended");
+    }
+    if (!wave_reservation_) {
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!previous_tick || claims[leg].start_us != previous_tick) continue;
+            wave_reservation_ = WaveSwingReservation::book(
+                leg, claims[leg], clock.value, dt_s, supported(leg, gait));
+            if (trace) {
+                std::fprintf(stderr, "[wave-slot-book] start_us=%llu leg=%d duration_ms=%.3f granted=%d\n",
+                    static_cast<unsigned long long>(claims[leg].start_us), leg,
+                    claims[leg].duration_s * 1000.0, static_cast<int>(wave_reservation_.has_value()));
+            }
+            if (wave_reservation_) break;
+        }
+    }
+    if (!wave_reservation_) return;
+    const int leg = wave_reservation_->leg;
+    GaitState protected_schedule = gait;
+    if (protectSlot) {
+        for (int next = 0; next < kNumLegs; ++next) {
+            if (next != leg && safety.leg_enabled[next] && estimated.foot_contacts[next] &&
+                !gait.in_stance[next] && !gait.stability_hold_stance[next] &&
+                (last_gait_state_.in_stance[next] || last_gait_state_.stability_hold_stance[next])) {
+                protected_schedule.stability_hold_stance[next] = true;
+                protected_schedule.support_liftoff_safe_to_lift[next] = false;
+            }
+        }
+    }
+    const auto phase = wave_reservation_->phase(clock.value, dt_s, supported(leg, protected_schedule));
+    if (!phase) {
+        finish("support");
+        return;
+    }
+    if (trace && gait.in_stance[leg] && !last_gait_state_.in_stance[leg]) {
+        std::fprintf(stderr, "[wave-slot-extend] time_us=%llu leg=%d deadline_us=%llu\n",
+            static_cast<unsigned long long>(clock.value), leg,
+            static_cast<unsigned long long>(wave_reservation_->deadline_us));
+    }
+    if (trace && protectSlot) {
+        for (int next = 0; next < kNumLegs; ++next) {
+            if (protected_schedule.stability_hold_stance[next] && !gait.stability_hold_stance[next]) {
+                std::fprintf(stderr, "[wave-slot-protect] time_us=%llu leg=%d held=%d\n",
+                    static_cast<unsigned long long>(clock.value), leg, next);
+            }
+        }
+    }
+    gait = protected_schedule;
+    gait.phase[leg] = duty + (1.0 - duty) * *phase;
+    gait.in_stance[leg] = false;
+}
+
 PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                                             const MotionIntent& intent,
                                             const SafetyState& safety_state,
                                             bool bus_ok,
                                             uint64_t loop_counter,
                                             const LocalMapSnapshot* terrain_snapshot,
-                                            double control_dt_s) {
+                                            double control_dt_s,
+                                            const JointTargets* issued_targets,
+                                            const RobotState* raw_sim_sample) {
     const auto pipeline_scope =
         profiler_ ? profiler_->scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlPipeline))
                   : runtime_resource_monitoring::Profiler::Scope{};
@@ -112,16 +444,277 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         active_mode = RobotMode::FAULT;
     }
 
-    MotionIntent preview_intent = intent;
+    static const bool return_traction_screen = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_TRIPOD_RETURN_TRACTION_SCREEN");
+        return value && std::string_view(value) == "1";
+    }();
+    MotionIntent height_shaped_intent = intent;
+    const auto stamp = intent.timestamp_us.isZero() ? estimated.timestamp_us.value : intent.timestamp_us.value;
+    const double measured_height = estimated.body_twist_state.body_trans_m.z;
+    const double requested_height = intent.twist.body_trans_m.z;
+    const bool stage_safe = active_mode == RobotMode::WALK && bus_ok && estimated.valid && estimated.bus_ok &&
+        estimated.probabilistic_control.native_simulation_bundle &&
+        !safety_state.inhibit_motion && !safety_state.torque_cut;
+    constexpr std::uint64_t kTripodReturnTractionUs = 1'900'000;
+    auto& handoff = wave_handoff_;
+    if (!stage_safe || intent.gait != GaitType::TRIPOD) {
+        wave_opening_return_traction_until_us_ = 0;
+        wave_opening_return_after_stop_ = false;
+    } else if (return_traction_screen && handoff.supported_height_m > 0.0 &&
+               wave_step_previous_gait_ == GaitType::WAVE) {
+        // Ordinary WAVE landings can leave the same loaded stance traction as
+        // a fitted landing. Limit the existing correction to this handback.
+        wave_opening_return_traction_until_us_ = stamp + kTripodReturnTractionUs;
+        wave_opening_return_after_stop_ = handoff.after_stop;
+    }
+    const bool wave_handoff_requested = stage_safe && intent.gait == GaitType::WAVE &&
+        waveSupportExchangeEnabled();
+    const bool wave_handoff_evidence = wave_handoff_requested && raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+        estimated.sample_id != 0 && raw_sim_sample->sample_id == estimated.sample_id &&
+        raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse &&
+        estimated.has_body_twist_state && std::isfinite(measured_height) && measured_height > 0.0 &&
+        std::isfinite(requested_height) && control_dt_s >= .001 && control_dt_s < .05;
+    static const bool trace_handoff = [] {
+        const char* value = std::getenv("HEXAPOD_FOOTHOLD_REACH_TRACE");
+        return value && value[0] != '\0' && value[0] != '0';
+    }();
+    const auto log_handoff = [&](const char* event) {
+        if (trace_handoff) {
+            std::fprintf(stderr, "[wave-handoff] time_us=%llu action=%s\n",
+                static_cast<unsigned long long>(stamp), event);
+        }
+    };
+    if (!wave_handoff_requested) {
+        const bool interrupted = handoff.deadline_us || (handoff.supported_height_m > 0.0 &&
+            (handoff.waiting_for_schedule || stamp < handoff.height_until_us));
+        wave_restart_after_stop_ = active_mode == RobotMode::STAND && bus_ok &&
+            (interrupted || wave_restart_after_stop_);
+        if (interrupted) log_handoff("mode_changed");
+        handoff = {};
+    } else if (!wave_handoff_evidence) {
+        if (handoff.command) log_handoff("evidence_lost");
+        handoff.command.reset();
+        handoff.supported_height_m = 0.0;
+        // Keep unfinished departures fenced while fresh evidence is missing.
+        handoff.touchdowns.discardEvidence();
+    } else {
+        const auto command = planarMotionCommand(intent);
+        const auto restart_from_stance = [&] {
+            handoff = {};
+            handoff.command = rawLocomotionTwistFromIntent(intent, command);
+            handoff.restarting_from_stance = true;
+            handoff.touchdowns.begin(safety_state.leg_enabled);
+            handoff.deadline_us = stamp + static_cast<std::uint64_t>(
+                (WaveStepExecutor::kMaximumSwingS + WaveStepExecutor::kLandingGraceS) * 1e6);
+            log_handoff("restart_wait");
+        };
+        if (wave_restart_after_stop_) {
+            wave_restart_after_stop_ = false;
+            restart_from_stance();
+            handoff.after_stop = true;
+        } else if (handoff.command) {
+            const auto planned = planarMotionFromCommandTwist(*handoff.command);
+            const double dot = planned.vx_mps * command.vx_mps + planned.vy_mps * command.vy_mps;
+            const bool turning_in_place = std::hypot(planned.vx_mps, planned.vy_mps) <= 1e-12 &&
+                std::hypot(command.vx_mps, command.vy_mps) <= 1e-12;
+            if (dot < 0.0 || (turning_in_place && planned.yaw_rate_radps * command.yaw_rate_radps < 0.0)) {
+                // A reversal during the schedule blend has no incoming
+                // flight to finish. Establish a new opening from raw stance.
+                log_handoff("reversed");
+                if (handoff.waiting_for_schedule) {
+                    restart_from_stance();
+                } else {
+                    handoff.command.reset();
+                    handoff.supported_height_m = 0.0;
+                }
+            }
+        } else if (!handoff.deadline_us && !handoff.opening && wave_step_previous_gait_ == GaitType::TRIPOD &&
+                   tripod_exchange_.completedMeasuredGroup() && have_last_gait_state_) {
+            std::array<bool, kNumLegs> outgoing{};
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                outgoing[leg] = safety_state.leg_enabled[leg] && !body_.emittedStance(leg);
+            }
+            handoff.touchdowns.begin(outgoing);
+            if (!handoff.touchdowns.complete()) {
+                handoff.command = rawLocomotionTwistFromIntent(intent, command);
+                handoff.deadline_us = stamp + static_cast<std::uint64_t>(
+                    (WaveStepExecutor::kMaximumSwingS + WaveStepExecutor::kLandingGraceS) * 1e6);
+                log_handoff("drain");
+            }
+        }
+    }
+    bool loaded_wave_restart = false;
+    if (handoff.deadline_us) {
+        if (wave_handoff_evidence) {
+            std::array<bool, kNumLegs> issued_stance{};
+            for (int leg = 0; leg < kNumLegs; ++leg) issued_stance[leg] = body_.emittedStance(leg);
+            handoff.touchdowns.observe(*raw_sim_sample, control_dt_s, safety_state, issued_stance);
+        }
+        if (handoff.touchdowns.complete()) {
+            handoff.deadline_us = 0;
+            handoff.opening = handoff.waiting_for_schedule = true;
+            handoff.supported_height_m = handoff.command ? measured_height : 0.0;
+            gait_.reset();
+            loaded_wave_restart = handoff.restarting_from_stance && handoff.command.has_value();
+            log_handoff(handoff.restarting_from_stance ? "restart_loaded" : "touchdown");
+            handoff.restarting_from_stance = false;
+        } else if (stamp >= handoff.deadline_us) {
+            handoff = {};
+            log_handoff("deadline");
+        }
+    }
+    const bool waiting_for_touchdown = handoff.deadline_us != 0;
+    const bool finishing_tripod = waiting_for_touchdown && !handoff.restarting_from_stance;
+    if (finishing_tripod) height_shaped_intent.gait = GaitType::TRIPOD;
+    // The receiving stance must keep the chassis up while the opening
+    // swing is using its joint travel to rise. Let the existing governor
+    // decide any further height reduction.
+    if (wave_handoff_evidence && handoff.supported_height_m > 0.0 &&
+        (handoff.waiting_for_schedule || stamp < handoff.height_until_us)) {
+        height_shaped_intent.twist.body_trans_m.z = std::max(requested_height, handoff.supported_height_m);
+        if (trace_handoff) {
+            std::fprintf(stderr, "[wave-opening-height] time_us=%llu requested_m=%.8f issued_m=%.8f\n",
+                static_cast<unsigned long long>(stamp), requested_height, height_shaped_intent.twist.body_trans_m.z);
+        }
+    }
+    // Complete the outgoing flights first. On restart suppress partial
+    // swings from the phase blend until the schedule offers a full departure.
+    const auto protect_departures = [&](GaitState& gait, bool preview) {
+        if (!waiting_for_touchdown && !handoff.opening) return;
+        const bool blending = handoff.waiting_for_schedule && (preview || gait_.blending());
+        if (!finishing_tripod && !blending && handoff.waiting_for_schedule) {
+            for (int leg = 0; leg < kNumLegs; ++leg) handoff.partial[leg] = !gait.in_stance[leg];
+            handoff.waiting_for_schedule = false;
+            const double cycle_s = gait.swing_duration_s / (1.0 - gait.duty_factor);
+            if (std::isfinite(cycle_s) && cycle_s > 0.0 && cycle_s < 5.0) {
+                handoff.height_until_us = stamp + static_cast<std::uint64_t>(cycle_s * 1e6);
+            }
+            log_handoff("wave_schedule");
+        }
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!finishing_tripod && !preview && gait.in_stance[leg]) handoff.partial[leg] = false;
+            // A foot already issuing stance cannot take off again during
+            // the drain, even if a sample gap invalidated its load proof.
+            const bool preserve = handoff.restarting_from_stance ||
+                (finishing_tripod ? body_.emittedStance(leg) || !handoff.touchdowns.waitingFor(leg)
+                                  : blending || handoff.partial[leg]);
+            if (preserve && !gait.in_stance[leg]) {
+                gait.in_stance[leg] = true;
+                gait.phase[leg] = 0.0;
+                gait.stability_hold_stance[leg] = true;
+            }
+        }
+        if (!finishing_tripod && !preview && !blending &&
+            std::none_of(handoff.partial.begin(), handoff.partial.end(), [](bool v) { return v; })) {
+            handoff.opening = false;
+        }
+    };
+    const bool recent_wave_placement = contact_referenced_landing_us_ &&
+        stamp >= contact_referenced_landing_us_ && stamp - contact_referenced_landing_us_ <= kTripodReturnTractionUs;
+    const double height_slew = command_governor_.config().body_height_delta_slew_mps;
+    const bool stage_return_height = return_traction_screen && tripodBoundedReturnEnabled() &&
+        active_mode == RobotMode::WALK && intent.gait == GaitType::TRIPOD &&
+        bus_ok && estimated.valid && estimated.bus_ok && estimated.has_body_twist_state &&
+        estimated.probabilistic_control.native_simulation_bundle && !safety_state.inhibit_motion &&
+        !safety_state.torque_cut && std::isfinite(measured_height) && measured_height > 0.0 &&
+        std::isfinite(requested_height) && height_slew > 0.0 && control_dt_s > 0.0 && control_dt_s < .05;
+    if (!stage_return_height) {
+        tripod_entry_body_height_m_.reset();
+    } else {
+        // Begin the rise from the supported posture after a measured WAVE
+        // touchdown. A lower request and the governor's squat take effect immediately.
+        if (recent_wave_placement && wave_step_previous_gait_ == GaitType::WAVE) {
+            tripod_entry_body_height_m_ = std::min(requested_height, measured_height);
+        } else if (tripod_entry_body_height_m_) {
+            *tripod_entry_body_height_m_ = std::min(requested_height,
+                *tripod_entry_body_height_m_ + height_slew * control_dt_s);
+        }
+        if (tripod_entry_body_height_m_) {
+            height_shaped_intent.twist.body_trans_m.z = *tripod_entry_body_height_m_;
+            if (*tripod_entry_body_height_m_ >= requested_height) tripod_entry_body_height_m_.reset();
+        }
+    }
+
+    // Give the opening TRIPOD step time to lift before requesting a
+    // lower posture when the outgoing WAVE did not finish a fitted landing.
+    const bool walking_wave = active_mode == RobotMode::WALK && intent.gait == GaitType::WAVE &&
+        bus_ok && estimated.valid && estimated.bus_ok && estimated.probabilistic_control.native_simulation_bundle &&
+        !safety_state.inhibit_motion && !safety_state.torque_cut && std::isfinite(requested_height);
+    const bool stage_lowering = stage_return_height && waveSupportExchangeEnabled() && !recent_wave_placement &&
+        raw_sim_sample && raw_sim_sample->sample_id == estimated.sample_id &&
+        raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
+    if (walking_wave) {
+        outgoing_wave_height_m_ = requested_height;
+        tripod_height_descend_after_us_ = 0;
+    } else if (stage_lowering && outgoing_wave_height_m_ && have_last_gait_state_ && wave_step_admit_ &&
+               wave_step_previous_gait_ == GaitType::WAVE) {
+        const double hold_s = std::min(last_gait_state_.swing_duration_s, WaveStepExecutor::kMaximumSwingS);
+        *outgoing_wave_height_m_ = std::min(*outgoing_wave_height_m_, measured_height);
+        if (hold_s > 0.0 && requested_height < *outgoing_wave_height_m_) {
+            tripod_height_descend_after_us_ = stamp + static_cast<std::uint64_t>(hold_s * 1e6);
+        }
+    }
+    if (stage_lowering && stamp < tripod_height_descend_after_us_ && outgoing_wave_height_m_) {
+        height_shaped_intent.twist.body_trans_m.z = std::max(requested_height, *outgoing_wave_height_m_);
+    } else if (!walking_wave) {
+        tripod_height_descend_after_us_ = 0;
+        outgoing_wave_height_m_.reset();
+    }
+
+    MotionIntent preview_intent = height_shaped_intent;
     const CommandGovernorState preview_governor =
         command_governor_.preview(estimated, preview_intent, safety_state, last_gait_state_);
     const PlanarMotionCommand preview_planar = planarMotionCommand(preview_intent);
     const BodyTwist preview_twist = rawLocomotionTwistFromIntent(preview_intent, preview_planar);
-    const GaitState preview_gait = gait_.preview(estimated, preview_intent, safety_state, preview_twist, preview_governor);
+    const uint64_t demand_now=intent.timestamp_us.isZero()?estimated.timestamp_us.value:intent.timestamp_us.value;
+    const bool coordinate_gait=(estimated.probabilistic_control.native_simulation_bundle||
+        (nativeGaitDemandSelected()&&nativeMotionPiSelected()&&nativeFootTrackingSelected()&&
+         nativeLateralFeedforwardSelected()&&nativeLateralIntegralSelected()))&&
+        active_mode==RobotMode::WALK&&!safety_state.inhibit_motion&&!safety_state.torque_cut;
+    const auto preview_demand=nativeGaitDemand(estimated,preview_twist,body_.nativeMotionTrackingDiagnostics(),
+        demand_now,coordinate_gait&&preview_governor.recovery_stage!=RecoveryStage::ActiveHold&&
+        preview_governor.recovery_stage!=RecoveryStage::Settling);
+    GaitState preview_gait = gait_.preview(estimated, preview_intent, safety_state, preview_demand.twist, preview_governor);
+    protect_departures(preview_gait, true);
     const SupportAssessment current_support = assessSupportState(
-        estimated, preview_intent, preview_gait, geometry_config::activeHexapodGeometry());
+        estimated, preview_intent, preview_gait, geometry_config::activeHexapodGeometry(), safety_state);
 
-    MotionIntent governed_intent = intent;
+    static const bool wave_motion_shadow = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW");
+        return value && std::string_view(value) == "1";
+    }();
+    if (wave_motion_shadow && coordinate_gait && intent.gait == GaitType::WAVE && bus_ok &&
+        estimated.probabilistic_control.native_simulation_bundle && estimated.estimation_evidence.simulated &&
+        estimated.sample_id != 0 && demand_now != 0 && !wave_step_.active() && !preview_governor.freeze_phase &&
+        preview_governor.recovery_stage != RecoveryStage::ActiveHold &&
+        preview_governor.recovery_stage != RecoveryStage::Settling) {
+        constexpr auto period_us = static_cast<std::uint64_t>(1e6 / hexapod_dynamics::kServoOmegaN);
+        if (last_wave_motion_preview_us_ == 0 || demand_now < last_wave_motion_preview_us_ ||
+            demand_now - last_wave_motion_preview_us_ >= period_us) {
+            last_wave_motion_preview_us_ = demand_now;
+            const auto report = previewWaveMotion(estimated, preview_gait, safety_state, current_support,
+                geometry_config::activeHexapodGeometry(), preview_twist, control_dt_s);
+            if (report) {
+                std::fprintf(stderr,
+                    "{\"kind\":\"wave_motion_shadow\",\"schema_version\":1,"
+                    "\"time_us\":%llu,\"sample_id\":%llu,\"donor\":%d,"
+                    "\"receivers\":[%d,%d,%d],\"lead_s\":%.9f,\"minimum_support_s\":%.9f,"
+                    "\"nominal_support_s\":%.9f,\"scheduled_support_s\":%.9f,\"measured_horizon_s\":%.9f,"
+                    "\"settling_horizon_s\":%.9f,\"half_planar_horizon_s\":%.9f,"
+                    "\"limiting_legs\":[%d,%d,%d]}\n",
+                    static_cast<unsigned long long>(demand_now),
+                    static_cast<unsigned long long>(estimated.sample_id), report->donor,
+                    report->receivers[0], report->receivers[1], report->receivers[2], report->lead_s,
+                    report->minimum_support_s, report->nominal_support_s, report->scheduled_support_s,
+                    report->measured_twist.duration_s,
+                    report->settling_to_request.duration_s, report->settling_to_half_planar_request.duration_s,
+                    report->measured_twist.limiting_leg, report->settling_to_request.limiting_leg,
+                    report->settling_to_half_planar_request.limiting_leg);
+            }
+        }
+    }
+
+    MotionIntent governed_intent = height_shaped_intent;
     CommandGovernorState governor =
         command_governor_.apply(estimated, governed_intent, safety_state, last_gait_state_, &current_support);
 
@@ -149,12 +742,268 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
 
     GaitState gait_state{};
+    const auto gait_demand=nativeGaitDemand(estimated,cmd_twist,body_.nativeMotionTrackingDiagnostics(),
+        command_clock.value,coordinate_gait&&!recovery_hold_stage);
     {
         const auto gait_scope =
             profiler_ ? profiler_->scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlPipelineGait))
                       : runtime_resource_monitoring::Profiler::Scope{};
-        gait_state = gait_.update(estimated, governed_intent, safety_state, cmd_twist, governor);
+        gait_state = gait_.update(estimated, governed_intent, safety_state, gait_demand.twist, governor);
+        protect_departures(gait_state, false);
         (void)gait_scope;
+    }
+
+    const auto& pose = estimated.body_twist_state;
+    const bool exchange_requested = tripodBoundedReturnEnabled();
+    const bool exchange_enabled = exchange_requested && nativeGaitHandoffScreenEnabled() &&
+        estimated.probabilistic_control.native_simulation_bundle && coordinate_gait && bus_ok &&
+        estimated.bus_ok && estimated.has_body_twist_state && !governor.freeze_phase &&
+        !recovery_hold_stage && std::isfinite(pose.body_trans_m.z) &&
+        std::isfinite(pose.twist_pos_rad.x) && std::isfinite(pose.twist_pos_rad.y) &&
+        std::isfinite(pose.twist_pos_rad.z);
+    static const bool independent_wave_step = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_STEP_EXECUTOR");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool coordinated_wave_exchange = waveSupportExchangeEnabled();
+    const bool wave_step_screen = independent_wave_step || coordinated_wave_exchange;
+    static const bool trace_steps = [] {
+        const char* value = std::getenv("HEXAPOD_FOOTHOLD_REACH_TRACE");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool step_evidence = wave_step_screen && coordinate_gait && bus_ok && estimated.bus_ok &&
+        estimated.valid && estimated.probabilistic_control.native_simulation_bundle &&
+        !governor.freeze_phase && !recovery_hold_stage && estimated.has_foot_contact_observation &&
+        estimated.has_body_twist_state && issued_targets && !gravity_feedforward_.enabled &&
+        control_dt_s >= .001 && control_dt_s < .05 &&
+        std::isfinite(pose.twist_pos_rad.z) && std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y) <= .20;
+    const bool native_wave_step = step_evidence && governed_intent.gait == GaitType::WAVE;
+    if (!step_evidence ||
+        (governed_intent.gait != GaitType::WAVE && governed_intent.gait != GaitType::TRIPOD) ||
+        (governed_intent.gait == GaitType::WAVE && wave_step_previous_gait_ != GaitType::WAVE) ||
+        command_clock.value < contact_referenced_landing_us_) {
+        contact_referenced_landing_us_ = 0;
+    }
+    if (coordinated_wave_exchange && trace_steps && governed_intent.gait == GaitType::WAVE &&
+        (command_clock.value % 100'000 == 7'000)) {
+        std::fprintf(stderr, "[wave-exchange-authority] time_us=%llu clock=%d native=%d valid=%d bus=%d "
+                     "held=%d contacts=%d pose=%d issued=%d gravity_ff=%d dt_s=%.6f tilt=%.6f enabled=%d\n",
+            static_cast<unsigned long long>(command_clock.value), coordinate_gait,
+            estimated.probabilistic_control.native_simulation_bundle, estimated.valid, bus_ok && estimated.bus_ok,
+            governor.freeze_phase || recovery_hold_stage, estimated.has_foot_contact_observation,
+            estimated.has_body_twist_state, issued_targets != nullptr, gravity_feedforward_.enabled, control_dt_s,
+            std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y), native_wave_step);
+    }
+    if (!native_wave_step) {
+        wave_step_admit_ = false;
+    } else if (loaded_wave_restart) {
+        // Resume the coordinated WAVE path only after fresh stance has
+        // replaced the interrupted opening.
+        wave_step_admit_ = true;
+    } else if (wave_step_previous_gait_ != GaitType::WAVE) {
+        wave_step_admit_ = wave_step_previous_gait_ == GaitType::TRIPOD;
+    }
+    wave_step_previous_gait_ = step_evidence ? std::optional{governed_intent.gait} : std::nullopt;
+    bool wave_step_recovery = false;
+    const auto log_step_end = [&](const char* reason) {
+        if (trace_steps) {
+            std::fprintf(stderr, "[wave-step-end] time_us=%llu leg=%d start_us=%llu outcome=%s\n",
+                static_cast<unsigned long long>(command_clock.value), wave_step_.leg(),
+                static_cast<unsigned long long>(wave_step_.startUs()), reason);
+        }
+    };
+    const auto observed_toe_z = [&](int leg) {
+        const Mat3 rotation = Mat3::rotZ(pose.twist_pos_rad.z) * Mat3::rotY(pose.twist_pos_rad.y) *
+            Mat3::rotX(pose.twist_pos_rad.x);
+        const Vec3 foot = LegFK{}.footInBodyFrame(estimated.leg_states[leg],
+            geometry_config::activeHexapodGeometry().legGeometry[leg]).pos_body_m;
+        return pose.body_trans_m.z + (rotation * foot).z;
+    };
+    const auto load_observed = [&](int leg) {
+        return estimated.has_foot_normal_impulse && control_dt_s > 0.0 &&
+            waveSwingFootLoaded(true, estimated.foot_normal_impulse_ns[leg] / control_dt_s, true);
+    };
+    const auto usable_joint_positions = [&](int leg) {
+        const auto& quality = estimated.joint_state_quality[leg];
+        return safety_state.leg_enabled[leg] && quality.position_valid &&
+            quality.source == JointStateSource::Simulated;
+    };
+    const auto log_ordinary_end = [&](int leg, const char* reason) {
+        std::fprintf(stderr, "[wave-step-ordinary-end] time_us=%llu leg=%d start_us=%llu outcome=%s\n",
+            static_cast<unsigned long long>(command_clock.value), leg,
+            static_cast<unsigned long long>(ordinary_wave_steps_[leg].startUs()), reason);
+    };
+    for (int leg = 0; wave_step_screen && leg < kNumLegs; ++leg) {
+        auto& ordinary = ordinary_wave_steps_[leg];
+        if (ordinary.active()) {
+            const bool usable = step_evidence && usable_joint_positions(leg) &&
+                (governed_intent.gait == GaitType::WAVE || governed_intent.gait == GaitType::TRIPOD);
+            const auto outcome = ordinary.observe(command_clock.value, estimated.sample_id, usable,
+                estimated.foot_contacts[leg], usable ? observed_toe_z(leg) - ordinary.groundZ() : 0.0,
+                usable && load_observed(leg));
+            if (outcome != DeferredWaveSwing::Outcome::Running) {
+                log_ordinary_end(leg, outcome == DeferredWaveSwing::Outcome::Landed ? "landed" :
+                    outcome == DeferredWaveSwing::Outcome::MissedLift ? "missed_lift" :
+                    outcome == DeferredWaveSwing::Outcome::LandingTimeout ? "landing_timeout" : "interrupted");
+            }
+        }
+        if (!step_evidence || gait_state.in_stance[leg]) {
+            wave_step_finished_[leg] = false;
+            // A measured-support reservation owns its own deadline across phase wrap.
+            if (wave_step_deferred_[leg] && trace_steps && !ordinary.started() &&
+                !(native_wave_step && body_.waveReleasePending(leg))) {
+                std::fprintf(stderr, "[wave-step-skip] time_us=%llu leg=%d\n",
+                    static_cast<unsigned long long>(command_clock.value), leg);
+            }
+            wave_step_deferred_[leg] = false;
+            if (!ordinary.active()) ordinary = {};
+        }
+    }
+    if (wave_step_.active()) {
+        const int leg = wave_step_.leg();
+        const bool usable = step_evidence && usable_joint_positions(leg);
+        const double gap = usable ? observed_toe_z(leg) - wave_step_.groundZ() : 0.0;
+        const unsigned previous_support_mask = wave_step_.currentSupportMask();
+        bool contacting = estimated.foot_contacts[leg];
+        bool loaded = usable && load_observed(leg);
+        std::optional<WaveStepExecutor::SupportSample> reserved_sample;
+        if (const auto* reservation = wave_step_.supportReservation()) {
+            const bool fresh = usable && raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+                raw_sim_sample->sample_id == estimated.sample_id &&
+                raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
+            contacting = fresh && raw_sim_sample->foot_contacts[leg];
+            loaded = contacting &&
+                waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s, true);
+            if (fresh) {
+                const auto& geometry = geometry_config::activeHexapodGeometry();
+                auto support = assessSupportState(estimated, governed_intent, gait_state, geometry, safety_state);
+                support.foot_xy_body_m = support.actual_foot_xy_body_m;
+                if (reservation->backupsEnabled()) {
+                    projectWaveSupportToGravityPlane(support, estimated, geometry);
+                }
+                const LocomotionStabilityConfig policy{};
+                const double tilt = std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y);
+                const double margin = policy.min_margin_required_m + std::clamp(.04 * tilt, 0.0, .05);
+                const SupportExchangePose measured{pose.body_trans_m, pose.twist_pos_rad, {}, {}};
+                unsigned outgoing = wave_step_.currentSupportMask();
+                unsigned observed = 0;
+                unsigned interval_loaded = 0;
+                bool anchors_reachable = true;
+                for (int foot = 0; foot < kNumLegs; ++foot) {
+                    if (const auto& anchor = reservation->stance_world[foot]) {
+                        outgoing |= 1u << foot;
+                        anchors_reachable &= LegIK::solveReachableFoot(
+                            FootTarget{measured.toBody(*anchor, 0.0)}, geometry.legGeometry[foot]).has_value();
+                    }
+                    if (usable_joint_positions(foot) && support.support_point_source[foot] == SupportPointSource::JointFk &&
+                        waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[foot] / control_dt_s, true)) {
+                        interval_loaded |= 1u << foot;
+                        if (raw_sim_sample->foot_contacts[foot]) observed |= 1u << foot;
+                    }
+                }
+                const auto carries = [&](unsigned members) {
+                    return waveLoadedTriangles(support, observed, members, margin, policy.support_inset_m) != 0;
+                };
+                const bool outgoing_loaded = carries(outgoing);
+                reserved_sample = WaveStepExecutor::SupportSample{anchors_reachable && outgoing_loaded, 0};
+                if (trace_steps && !reserved_sample->outgoing_loaded) {
+                    std::fprintf(stderr,
+                        "[wave-stance-support] time_us=%llu leg=%d reserved_mask=%u loaded_mask=%u reach=%d margin=%d\n",
+                        static_cast<unsigned long long>(command_clock.value), leg, outgoing, observed,
+                        anchors_reachable, outgoing_loaded);
+                }
+                if (reservation->allow_interval_continuation) {
+                    reserved_sample->interval_supported = anchors_reachable &&
+                        waveLoadedTriangles(support, interval_loaded, outgoing, margin, policy.support_inset_m) != 0;
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        if ((reservation->primary_mask | reservation->standby_mask) & (1u << foot)) {
+                            reserved_sample->toe_world_z[foot] = observed_toe_z(foot);
+                        }
+                    }
+                }
+                if (reservation->backupsEnabled()) {
+                    const unsigned pool = reservation->primary_mask | reservation->standby_mask;
+                    const unsigned donor = 1u << leg;
+                    reserved_sample->backup_triangles = waveLoadedTriangles(
+                        support, observed, pool, margin, policy.support_inset_m);
+                    if (loaded) {
+                        reserved_sample->incoming_triangles = waveLoadedTriangles(
+                            support, observed, pool | donor, margin, policy.support_inset_m)
+                            & ~reserved_sample->backup_triangles;
+                    }
+                } else if (loaded) {
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        if (!(outgoing & (1u << foot))) continue;
+                        const unsigned incoming = (outgoing & ~(1u << foot)) | (1u << leg);
+                        if (carries(incoming)) reserved_sample->incoming_triangles |= std::uint64_t{1} << incoming;
+                    }
+                }
+            }
+        }
+        const auto outcome = wave_step_.observe(command_clock.value, estimated.sample_id, usable,
+                                                contacting, gap, loaded, false, reserved_sample);
+        if (outcome == WaveStepExecutor::Outcome::Running) {
+            if (trace_steps && (wave_step_.usedIntervalContinuation() ||
+                                previous_support_mask != wave_step_.currentSupportMask())) {
+                std::fprintf(stderr, "[wave-standby-continue] time_us=%llu leg=%d from=%u to=%u interval=%d\n",
+                    static_cast<unsigned long long>(command_clock.value), leg, previous_support_mask,
+                    wave_step_.currentSupportMask(), wave_step_.usedIntervalContinuation());
+            }
+            const double duty = gait_state.duty_factor;
+            gait_state.phase[leg] = duty + (1.0 - duty) * wave_step_.phase(command_clock.value, control_dt_s);
+            gait_state.in_stance[leg] = false;
+        } else {
+            if (outcome == WaveStepExecutor::Outcome::Landed && wave_step_.followsGround()) {
+                contact_referenced_landing_us_ = command_clock.value;
+            }
+            wave_step_finished_[leg] = !gait_state.in_stance[leg];
+            wave_step_recovery = outcome == WaveStepExecutor::Outcome::LandingTimeout ||
+                outcome == WaveStepExecutor::Outcome::Interrupted ||
+                outcome == WaveStepExecutor::Outcome::SupportLost;
+            log_step_end(outcome == WaveStepExecutor::Outcome::Landed ? "landed" :
+                outcome == WaveStepExecutor::Outcome::MissedLift ? "missed_lift" :
+                outcome == WaveStepExecutor::Outcome::LandingTimeout ? "landing_timeout" :
+                outcome == WaveStepExecutor::Outcome::SupportLost ? "support_lost" : "interrupted");
+        }
+    }
+    const bool manage_tripod_return = return_traction_screen && exchange_enabled &&
+        governed_intent.gait == GaitType::TRIPOD && contact_referenced_landing_us_ &&
+        command_clock.value - contact_referenced_landing_us_ <= kTripodReturnTractionUs;
+    static const bool reserve_measured_return = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_TRIPOD_MEASURED_RETURN");
+        return value && std::string_view(value) == "1";
+    }();
+    static const bool reserve_tripod_group = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_TRIPOD_GROUP_RETURN");
+        return value && std::string_view(value) == "1";
+    }();
+    const auto* raw_sim_contacts = reserve_tripod_group && raw_sim_sample &&
+        raw_sim_sample->sample_id == estimated.sample_id && raw_sim_sample->has_foot_normal_impulse &&
+        raw_sim_sample->has_foot_contact_observation ? &raw_sim_sample->foot_contacts : nullptr;
+    const TripodSupportExchange::Sample exchange_sample{estimated, safety_state,
+        geometry_config::activeHexapodGeometry(), governed_intent.gait, command_clock.value, control_dt_s,
+        manage_tripod_return, reserve_measured_return, reserve_tripod_group, raw_sim_contacts};
+    if (exchange_enabled && !wave_step_.active()) {
+        // Keep the scheduler phase from before the exchange substitutes foot targets.
+        const auto scheduled = gait_state;
+        tripod_exchange_.prepare(exchange_sample, have_last_gait_state_ ? &last_gait_state_ : nullptr, gait_state);
+        if (const int leg = tripod_exchange_.targets().landed_tripod_leg; leg >= 0 &&
+            gait_.adoptTripodTouchdown(scheduled, leg) && trace_steps) {
+            std::fprintf(stderr, "[tripod-touchdown-phase] time_us=%llu leg=%d\n",
+                static_cast<unsigned long long>(command_clock.value), leg);
+        }
+    } else if (exchange_requested) {
+        const bool commanded_stop = intent.requested_mode == RobotMode::STAND &&
+            active_mode == RobotMode::STAND && bus_ok && !safety_state.inhibit_motion && !safety_state.torque_cut;
+        tripod_exchange_.reset(commanded_stop ? command_clock.value : 0);
+    }
+
+    if (coordinated_wave_exchange && native_wave_step && !wave_step_.active()) {
+        const int donor = body_.waveReservedReleaseLeg(command_clock.value);
+        if (donor >= 0 && safety_state.leg_enabled[donor] && gait_state.in_stance[donor]) {
+            gait_state.phase[donor] = std::nextafter(gait_state.duty_factor, 1.0);
+            gait_state.in_stance[donor] = false;
+        }
     }
 
     {
@@ -173,10 +1022,155 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             estimated,
             governed_intent,
             gait_state,
-            locomotion_redesign_.enable_feasibility_lift_gating ? &pre_stability_feasibility : nullptr);
+            locomotion_redesign_.enable_feasibility_lift_gating ? &pre_stability_feasibility : nullptr,
+            safety_state);
         (void)stability_scope;
     }
 
+    if (exchange_enabled) {
+        tripod_exchange_.resolve(exchange_sample, gravity_feedforward_.enabled ? nullptr : issued_targets,
+                                 body_.tripodTravelPreviews(), gait_state);
+    }
+
+    applyHeldWaveReleaseClock(estimated, governed_intent, safety_state, command_clock, control_dt_s,
+                             coordinate_gait, governor.freeze_phase, gait_state);
+    if (!wave_step_screen) {
+        applyWaveReplacementReservation(estimated, governed_intent, safety_state, command_clock, control_dt_s,
+                                        coordinate_gait && bus_ok && estimated.bus_ok &&
+                                            estimated.probabilistic_control.native_simulation_bundle &&
+                                            nativeGaitHandoffScreenEnabled() &&
+                                            !governor.freeze_phase && !recovery_hold_stage,
+                                        gait_state);
+    }
+
+    applyOrdinaryWaveReleaseGate(estimated, safety_state, command_clock,
+                                 native_wave_step && coordinated_wave_exchange && wave_step_admit_,
+                                 trace_steps, gait_state);
+    if (step_evidence && (native_wave_step || wave_step_.active())) {
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            const bool owned = wave_step_.active() && wave_step_.leg() == leg;
+            if (const auto* reservation = wave_step_.supportReservation(); reservation &&
+                (reservation->stance_world[leg] ||
+                    ((reservation->primary_mask | reservation->standby_mask) & (1u << leg)))) {
+                gait_state.stability_hold_stance[leg] = true;
+                gait_state.support_liftoff_safe_to_lift[leg] = false;
+                if (!gait_state.in_stance[leg]) wave_step_deferred_[leg] = true;
+                continue;
+            }
+            if (owned || gait_state.in_stance[leg]) continue;
+            if (!estimated.foot_contacts[leg]) {
+                if (coordinated_wave_exchange && wave_step_deferred_[leg]) {
+                    gait_state.stability_hold_stance[leg] = true;
+                } else if (!gait_state.stability_hold_stance[leg]) {
+                    wave_step_deferred_[leg] = false;
+                }
+                continue;
+            }
+            const bool continuing = have_last_gait_state_ && !last_gait_state_.in_stance[leg] &&
+                !last_gait_state_.stability_hold_stance[leg];
+            const bool reserved = coordinated_wave_exchange && body_.waveSupportReserved(leg);
+            if (wave_step_finished_[leg] ||
+                (!continuing && (wave_step_.active() || reserved))) {
+                gait_state.support_liftoff_safe_to_lift[leg] = false;
+                gait_state.stability_hold_stance[leg] = true;
+                if (!wave_step_finished_[leg] && !wave_step_deferred_[leg] && trace_steps) {
+                    auto& ordinary = ordinary_wave_steps_[leg];
+                    if (ordinary.active()) log_ordinary_end(leg, "interrupted");
+                    ordinary = {};
+                    std::fprintf(stderr, "[wave-step-defer] time_us=%llu leg=%d\n",
+                        static_cast<unsigned long long>(command_clock.value), leg);
+                }
+                wave_step_deferred_[leg] = !wave_step_finished_[leg];
+            } else if (wave_step_deferred_[leg]) {
+                if (coordinated_wave_exchange) {
+                    gait_state.stability_hold_stance[leg] = true;
+                } else if (!gait_state.stability_hold_stance[leg]) {
+                    wave_step_deferred_[leg] = false;
+                }
+            }
+        }
+        if (wave_step_.active() &&
+            gait_state.stability_hold_stance[wave_step_.leg()] &&
+            estimated.foot_contacts[wave_step_.leg()]) {
+            log_step_end("interrupted");
+            wave_step_ = {};
+            wave_step_recovery = true;
+        }
+    }
+    if (coordinated_wave_exchange && step_evidence && governed_intent.gait == GaitType::TRIPOD) {
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            // A deferral survives the ordinary phase gate. Retain an emitted
+            // stance until this foot receives an authorized departure.
+            if (wave_step_deferred_[leg] && !gait_state.in_stance[leg] &&
+                !gait_state.support_liftoff_safe_to_lift[leg] && body_.emittedStance(leg)) {
+                gait_state.stability_hold_stance[leg] = true;
+            }
+        }
+    }
+    static const bool verify_restart_release = [] {
+        const char* reservation = std::getenv("HEXAPOD_NATIVE_WAVE_STANCE_RESERVATION");
+        const char* backup = std::getenv("HEXAPOD_NATIVE_WAVE_SUPPORT_BACKUP");
+        return reservation && std::string_view(reservation) == "1" &&
+            backup && std::string_view(backup) == "1";
+    }();
+    if (loaded_wave_restart && verify_restart_release) handoff.restart_release.emplace();
+    int restart_departure = -1;
+    if (handoff.restart_release && governed_intent.gait == GaitType::WAVE) {
+        unsigned staying = 0;
+        unsigned candidates = 0;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!safety_state.leg_enabled[leg] || !body_.emittedStance(leg)) continue;
+            staying |= 1u << leg;
+            if (!gait_state.in_stance[leg]) candidates |= 1u << leg;
+        }
+
+        WaveRestartReleaseProof::Triangles available{};
+        unsigned loaded = 0;
+        const bool fresh = wave_handoff_evidence && native_wave_step && have_last_gait_state_;
+        if (fresh) {
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            auto support = assessSupportState(estimated, governed_intent, gait_state, geometry, safety_state);
+            projectWaveSupportToGravityPlane(support, estimated, geometry);
+            const LocomotionStabilityConfig policy{};
+            const double tilt = std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y);
+            const double margin = policy.min_margin_required_m + std::clamp(.04 * tilt, 0.0, .05);
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                if ((staying & (1u << leg)) && usable_joint_positions(leg) &&
+                    support.support_point_source[leg] == SupportPointSource::JointFk &&
+                    raw_sim_sample->foot_contacts[leg] &&
+                    waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s, true)) {
+                    loaded |= 1u << leg;
+                }
+            }
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                available[leg] = waveLoadedTriangles(
+                    support, loaded, staying & ~(1u << leg), margin, policy.support_inset_m);
+            }
+        }
+        const auto confirmed = handoff.restart_release->observe(
+            fresh ? raw_sim_sample->sample_id : 0, available);
+        // Keep all other candidates planted so no simultaneous departure can
+        // consume a member of the triangle that authorizes this one.
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!(candidates & (1u << leg))) continue;
+            if (restart_departure < 0 && confirmed[leg] &&
+                gait_state.support_liftoff_safe_to_lift[leg] && !gait_state.stability_hold_stance[leg]) {
+                restart_departure = leg;
+                continue;
+            }
+            gait_state.in_stance[leg] = true;
+            gait_state.phase[leg] = 0.0;
+            gait_state.stability_hold_stance[leg] = true;
+            gait_state.support_liftoff_safe_to_lift[leg] = false;
+        }
+        if (trace_steps && candidates) {
+            const auto triangles = restart_departure >= 0 ? confirmed[restart_departure] : 0;
+            std::fprintf(stderr,
+                "[wave-restart-release-proof] time_us=%llu candidates=%u loaded=%u admit=%d triangles=%llu\n",
+                static_cast<unsigned long long>(command_clock.value), candidates, loaded, restart_departure,
+                static_cast<unsigned long long>(triangles));
+        }
+    }
     const bool no_leg_safe_to_lift = std::none_of(
         gait_state.support_liftoff_safe_to_lift.begin(),
         gait_state.support_liftoff_safe_to_lift.end(),
@@ -186,7 +1180,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         gait_state.stability_hold_stance.end(),
         [](const bool hold) { return hold; });
     const SupportAssessment post_stability_support = assessSupportState(
-        estimated, governed_intent, gait_state, geometry_config::activeHexapodGeometry());
+        estimated, governed_intent, gait_state, geometry_config::activeHexapodGeometry(), safety_state);
     LocomotionFeasibility locomotion_feasibility = computeLocomotionFeasibility(
         estimated,
         governed_intent,
@@ -208,9 +1202,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         sparse_support_deadlocked &&
         gait_state.static_stability_margin_m <= 0.0 &&
         support_deadlocked;
-    const bool force_recovery_hold = locomotion_redesign_.enable_feasibility_recovery
+    const bool force_recovery_hold = wave_step_recovery || (locomotion_redesign_.enable_feasibility_recovery
                                          ? locomotion_feasibility.recovery_recommended
-                                         : legacy_force_recovery_hold;
+                                         : legacy_force_recovery_hold);
     if (force_recovery_hold &&
         governor.recovery_stage != RecoveryStage::ActiveHold &&
         governor.recovery_stage != RecoveryStage::Settling) {
@@ -222,6 +1216,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         governor.recovery_stage == RecoveryStage::ActiveHold ||
         governor.recovery_stage == RecoveryStage::Settling;
     if (hold_like_stage_before_finalize) {
+        wave_reservation_.reset();
+        if (wave_step_.active()) log_step_end("interrupted");
+        wave_step_ = {};
         gait_state.in_stance.fill(true);
         gait_state.stability_hold_stance.fill(true);
         gait_state.step_length_m = 0.0;
@@ -229,7 +1226,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
 
     const SupportAssessment final_support = assessSupportState(
-        estimated, governed_intent, gait_state, geometry_config::activeHexapodGeometry());
+        estimated, governed_intent, gait_state, geometry_config::activeHexapodGeometry(), safety_state);
     governor = command_governor_.finalizeRecovery(
         estimated, governed_intent, safety_state, gait_state, final_support, governor, command_clock);
     locomotion_feasibility.height = evaluateHeightPolicySnapshot(
@@ -240,6 +1237,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         governor.recovery_stage == RecoveryStage::ActiveHold ||
         governor.recovery_stage == RecoveryStage::Settling;
     if (recovery_force_stand) {
+        wave_reservation_.reset();
+        if (wave_step_.active()) log_step_end("interrupted");
+        wave_step_ = {};
         cmd_twist = loco_cmd_.snapTo(BodyTwist{}, command_clock);
         gait_state.in_stance.fill(true);
         gait_state.stability_hold_stance.fill(true);
@@ -256,17 +1256,56 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         body_intent.twist.twist_vel_radps = AngularVelocityRadPerSec3{};
     }
 
+    if (exchange_enabled && (hold_like_stage_before_finalize || recovery_force_stand)) {
+        tripod_exchange_.reset();
+    }
+
     const LegTargets leg_targets = [&]() {
         const auto body_scope =
             profiler_ ? profiler_->scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlPipelineBody))
                       : runtime_resource_monitoring::Profiler::Scope{};
         const auto* contact_modes =
             locomotion_redesign_.enable_contact_mode_planning ? &locomotion_feasibility.contact : nullptr;
+        BodyTwist support_twist = cmd_twist;
+        const auto& reservation = tripod_exchange_.targets();
+        const double drive = reservation.preserve_measured_support ? 0.0 : 1.0 - reservation.measured_handoff_blend;
+        support_twist.linear_mps.x *= drive;
+        support_twist.linear_mps.y *= drive;
+        support_twist.angular_radps.z *= drive;
+        const bool opening_return = exchange_enabled && stamp < wave_opening_return_traction_until_us_;
+        const auto return_policy = opening_return && wave_opening_return_after_stop_
+            ? TripodReturnPolicy::RetainReceivers
+            : (manage_tripod_return || opening_return ? TripodReturnPolicy::Traction : TripodReturnPolicy::Ordinary);
         const LegTargets targets =
-            body_.update(estimated, body_intent, gait_state, safety_state, cmd_twist, terrain_snapshot, contact_modes);
+            body_.update(estimated, body_intent, gait_state, safety_state, support_twist, terrain_snapshot,
+                         contact_modes, gravity_feedforward_.enabled ? nullptr : issued_targets, control_dt_s,
+                         exchange_enabled && !hold_like_stage_before_finalize && !recovery_force_stand
+                             ? &tripod_exchange_.targets() : nullptr,
+                         ((native_wave_step && (wave_step_admit_ || coordinated_wave_exchange)) ||
+                              wave_step_.active()) &&
+                                 !hold_like_stage_before_finalize && !recovery_force_stand
+                             ? &wave_step_ : nullptr,
+                         coordinated_wave_exchange && native_wave_step &&
+                                 !hold_like_stage_before_finalize && !recovery_force_stand
+                             ? &wave_step_deferred_ : nullptr,
+                         !handoff.restart_release && (!coordinated_wave_exchange || wave_step_admit_),
+                         return_policy,
+                         raw_sim_sample, coordinated_wave_exchange && native_wave_step && wave_step_admit_);
         (void)body_scope;
         return targets;
     }();
+    if (wave_step_.active()) {
+        const int leg = wave_step_.leg();
+        if (ordinary_wave_steps_[leg].active()) {
+            log_ordinary_end(leg, "interrupted");
+            ordinary_wave_steps_[leg] = {};
+        }
+        wave_step_deferred_[leg] = false;
+    }
+
+    if (restart_departure >= 0 && !body_.emittedStance(restart_departure)) {
+        handoff.restart_release.reset();
+    }
 
     JointTargets joint_targets = [&]() {
         const auto ik_scope =
@@ -276,6 +1315,24 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         (void)ik_scope;
         return targets;
     }();
+    // The original WAVE step may defer a departure after TRIPOD selection
+    // while it still owns the outgoing swing. Track the eventual command.
+    if (trace_steps && step_evidence && (native_wave_step || governed_intent.gait == GaitType::TRIPOD) &&
+        !hold_like_stage_before_finalize && !recovery_force_stand) {
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            const auto ground = body_.releasedHeldFeet()[leg];
+            if (!wave_step_deferred_[leg] || !ground || !usable_joint_positions(leg)) continue;
+            // A loaded toe at its established ground reference can lack a fused
+            // contact bit during unload. This seeds the observer only.
+            const double gap = observed_toe_z(leg) - *ground;
+            if (!std::isfinite(gap) ||
+                (!estimated.foot_contacts[leg] && !(std::abs(gap) <= .001 && load_observed(leg)))) continue;
+            if (ordinary_wave_steps_[leg].start(command_clock.value, estimated.sample_id, *ground)) {
+                std::fprintf(stderr, "[wave-step-ordinary] time_us=%llu leg=%d\n",
+                    static_cast<unsigned long long>(command_clock.value), leg);
+            }
+        }
+    }
     applyJointAngleGravityFeedforward(
         gravity_feedforward_,
         geometry_config::activeHexapodGeometry(),
@@ -294,6 +1351,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     status.loop_counter = loop_counter;
 
     PipelineStepResult result{};
+    result.shaped_command = cmd_twist;
+    result.native_motion_tracking = body_.nativeMotionTrackingDiagnostics();
     result.leg_targets = leg_targets;
     result.joint_targets = joint_targets;
     result.status = status;
@@ -306,6 +1365,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     result.latched_stroke_length_m = body_.latchedStrokeLengthM();
     result.latched_plant_position_m = body_.latchedPlantPositionM();
     result.r2_swing_decomp = body_.lastR2SwingDecomp();
+    if (wave_step_.active()) {
+        result.fitted_wave_swing_leg = wave_step_.leg();
+    }
     last_gait_state_ = gait_state;
     have_last_gait_state_ = true;
     return result;

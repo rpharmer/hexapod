@@ -14,9 +14,17 @@
 #include "visualiser/render/primitive_draw.hpp"
 #include "visualiser/render/shader_sources.hpp"
 #include "visualiser/robot/enum_names.hpp"
+#include "visualiser/robot/locomotion_observation.hpp"
 #include "visualiser/robot/kinematics.hpp"
 #include "visualiser/robot/imu_observation.hpp"
+#include "visualiser/robot/practical_local_observation.hpp"
+#include "visualiser/robot/probabilistic_observation.hpp"
+#include "visualiser/robot/native_set_observation.hpp"
+#include "visualiser/ui/native_set_observation_panel.hpp"
+#include "visualiser/ui/body_imu_shadow_panel.hpp"
 #include "visualiser/ui/imu_panel.hpp"
+#include "visualiser/ui/sonar_panel.hpp"
+#include "visualiser/ui/optical_flow_panel.hpp"
 #include "visualiser/scene/visibility.hpp"
 #include "visualiser/scene/ground_pick.hpp"
 #include "visualiser/scene/ground_reference.hpp"
@@ -26,10 +34,13 @@
 #include <cerrno>
 #include <cctype>
 #include <charconv>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
+#include <filesystem>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -268,6 +279,13 @@ struct HexapodStatusState {
   std::optional<double> fusion_max_body_orientation_error_rad{};
   std::optional<double> fusion_contact_mismatch_ratio{};
   std::optional<double> fusion_terrain_residual_m{};
+  visualiser::robot::PracticalLocalObservationView practical_observation{};
+  visualiser::robot::ProbabilisticObservationView probabilistic_observation{};
+  std::optional<std::string> native_fusion_timing{};
+  std::string native_fusion_reason{};
+  std::optional<uint64_t> native_fusion_age_us{};
+  std::chrono::steady_clock::time_point native_fusion_received{};
+  visualiser::robot::NativeSetObservationView native_set_observation{};
   std::optional<double> requested_planar_speed_mps{};
   std::optional<double> governed_planar_speed_mps{};
   std::optional<double> physics_peak_servo_torque_utilization{};
@@ -323,6 +341,10 @@ struct HexapodBodyPoseState {
 
 struct HexapodTelemetryState {
   visualiser::robot::ImuObservationState imu_observation{};
+  visualiser::robot::BodyImuShadowState body_imu_shadow{};
+  visualiser::robot::SonarObservationState sonar_observation{};
+  visualiser::robot::OpticalFlowState optical_flow{};
+  visualiser::robot::EstimationEvidenceState estimation_evidence{};
   bool has_geometry = false;
   bool has_joints = false;
   HexapodGeometryState geometry{};
@@ -365,6 +387,8 @@ struct Options {
   bool log_joint_positions = false;
   bool observe_only = false;
   bool imu_panel = false;
+  bool probabilistic_panel = false;
+  std::string capture_observation_frame;
   std::string command_host = "127.0.0.1";
   int command_port = 9872;
 };
@@ -1355,96 +1379,37 @@ bool ParseLocalMapOverlay(std::string_view payload, LocalMapOverlayState& map) {
   return next.valid;
 }
 
+Vec3 SampleToLocal(const visualiser::robot::SampleVec3& value) {
+  return Vec3{value.x, value.y, value.z};
+}
+
 bool ParseLocomotionOverlay(std::string_view payload, LocomotionOverlayState& loco) {
-  loco = LocomotionOverlayState{};
-  const auto debug = ExtractObjectField(payload, "locomotion_debug");
-  if (!debug.has_value() || ExtractBoolField(*debug, "valid") != true) {
+  visualiser::robot::LocomotionObservation observation;
+  if (!visualiser::robot::ParseLocomotionObservation(payload, observation) || !observation.feet.valid) {
+    loco = {};
     return false;
   }
-  LocomotionOverlayState next{};
-  auto parse_vec3_array = [&](std::string_view key, std::array<Vec3, 6>& out) {
-    const auto arr = ExtractArrayField(*debug, key);
-    if (!arr) {
-      return false;
-    }
-    std::size_t leg = 0;
-    std::size_t i = 0;
-    while (i < arr->size() && leg < out.size()) {
-      i = SkipWhitespace(*arr, i);
-      if (i >= arr->size() || (*arr)[i] != '[') {
-        break;
-      }
-      const auto close = arr->find(']', i);
-      if (close == std::string_view::npos) {
-        break;
-      }
-      std::string triple(arr->substr(i + 1, close - i - 1));
-      std::replace(triple.begin(), triple.end(), ',', ' ');
-      std::istringstream in(triple);
-      float x = 0.0f;
-      float y = 0.0f;
-      float z = 0.0f;
-      std::string extra;
-      if (!(in >> x >> y >> z) || (in >> extra) ||
-          !std::isfinite(x) || !std::isfinite(y) || !std::isfinite(z)) {
-        return false;
-      }
-      out[leg++] = Vec3{x, y, z};
-      i = close + 1;
-      while (i < arr->size() && ((*arr)[i] == ',' || (*arr)[i] == ' ')) {
-        ++i;
-      }
-    }
-    return leg == out.size() && SkipWhitespace(*arr, i) == arr->size();
-  };
-  auto parse_bool_array = [&](std::string_view key, std::array<bool, 6>& out) {
-    const auto values = ExtractArrayField(*debug, key);
-    if (!values) {
-      return false;
-    }
-    std::size_t leg = 0;
-    std::size_t i = 0;
-    while (i < values->size() && leg < out.size()) {
-      i = SkipWhitespace(*values, i);
-      if (values->substr(i, 4) == "true") {
-        out[leg++] = true;
-        i += 4;
-      } else if (values->substr(i, 5) == "false") {
-        out[leg++] = false;
-        i += 5;
-      } else {
-        return false;
-      }
-      i = SkipWhitespace(*values, i);
-      if (i < values->size() && (*values)[i] == ',') {
-        ++i;
-      }
-    }
-    return leg == out.size() && SkipWhitespace(*values, i) == values->size();
-  };
-  next.has_commanded_feet = parse_vec3_array("commanded_foot_world_m", next.commanded_foot_world_m);
-  next.has_measured_feet = parse_vec3_array("measured_foot_world_m", next.measured_foot_world_m);
-  next.has_planned_targets = parse_vec3_array("planned_leg_target_body_m", next.planned_leg_target_body_m);
-  next.has_planned_stance = parse_bool_array("planned_stance", next.planned_stance);
-  next.has_raw_contact = parse_bool_array("raw_contact", next.raw_contact);
-  next.has_fused_support = parse_bool_array("fused_support", next.fused_support);
-  if (const auto values = ExtractFloatArrayField(*debug, "commanded_tracking_error_m");
-      values && values->size() == next.commanded_tracking_error_m.size() &&
-      std::all_of(values->begin(), values->end(), [](float value) { return std::isfinite(value); })) {
-    std::copy(values->begin(), values->end(), next.commanded_tracking_error_m.begin());
-    next.has_tracking_error = true;
+  const auto& src = observation.feet;
+  loco = {};
+  loco.valid = true;
+  loco.has_commanded_feet = src.has_commanded_feet;
+  loco.has_measured_feet = src.has_measured_feet;
+  loco.has_planned_targets = src.has_planned_targets;
+  loco.has_planned_stance = src.has_planned_stance;
+  loco.has_raw_contact = src.has_raw_contact;
+  loco.has_fused_support = src.has_fused_support;
+  loco.has_tracking_error = src.has_tracking_error;
+  loco.max_post_clamp_distortion_m = src.max_post_clamp_distortion_m;
+  loco.planned_stance = src.planned_stance;
+  loco.raw_contact = src.raw_contact;
+  loco.fused_support = src.fused_support;
+  loco.commanded_tracking_error_m = src.commanded_tracking_error_m;
+  for (std::size_t leg = 0; leg < src.commanded_foot_world_m.size(); ++leg) {
+    loco.commanded_foot_world_m[leg] = SampleToLocal(src.commanded_foot_world_m[leg]);
+    loco.measured_foot_world_m[leg] = SampleToLocal(src.measured_foot_world_m[leg]);
+    loco.planned_leg_target_body_m[leg] = SampleToLocal(src.planned_leg_target_body_m[leg]);
   }
-  if (const auto distortion = ExtractFloatField(*debug, "max_post_clamp_distortion_m");
-      distortion && std::isfinite(*distortion)) {
-    next.max_post_clamp_distortion_m = *distortion;
-  }
-  next.valid = next.has_commanded_feet || next.has_measured_feet ||
-               next.has_planned_targets || next.has_planned_stance ||
-               next.has_raw_contact || next.has_fused_support || next.has_tracking_error;
-  if (next.valid) {
-    loco = next;
-  }
-  return next.valid;
+  return true;
 }
 
 bool ParseFusionSummary(std::string_view payload, HexapodStatusState& status) {
@@ -1550,10 +1515,34 @@ bool ParseHexapodTelemetryPacket(std::string_view payload, HexapodTelemetryState
 
   telemetry.status.valid = true;
   ParseNavigationSummary(payload, telemetry.status);
+  visualiser::robot::ParseSonarObservation(payload, telemetry.sonar_observation);
+  visualiser::robot::ParseOpticalFlow(payload, telemetry.optical_flow);
+  visualiser::robot::ParseEstimationEvidence(payload,telemetry.estimation_evidence);
+  visualiser::robot::ParseBodyImuShadow(payload,telemetry.body_imu_shadow);
   ParseCommandSummary(payload, telemetry.status);
   ParseLocalMapOverlay(payload, telemetry.local_map);
   ParseLocomotionOverlay(payload, telemetry.locomotion);
   ParseFusionSummary(payload, telemetry.status);
+  visualiser::robot::ParsePracticalLocalObservation(payload,telemetry.status.practical_observation);
+  visualiser::robot::ParseProbabilisticObservation(payload,telemetry.status.probabilistic_observation);
+  telemetry.status.native_fusion_timing.reset();
+  telemetry.status.native_fusion_age_us.reset();
+  if (const auto aid = ExtractObjectField(payload, "probabilistic_control_experiment")) {
+    const auto timing = ExtractStringField(*aid, "timing_policy");
+    if (timing && (*timing == "lockstep" || *timing == "pipelined") &&
+        ExtractBoolField(*aid, "simulation_only").value_or(false)) {
+      telemetry.status.native_fusion_timing = *timing;
+      telemetry.status.native_fusion_received = std::chrono::steady_clock::now();
+      telemetry.status.native_fusion_reason = ExtractStringField(*aid, "reason").value_or("unavailable");
+      const auto estimate = ExtractUintField(*aid, "estimate_us");
+      const auto mapped = ExtractUintField(*aid, "mapped_at_us");
+      if (ExtractBoolField(*aid, "applied").value_or(false) && estimate && mapped &&
+          *estimate && *mapped >= *estimate) {
+        telemetry.status.native_fusion_age_us = *mapped - *estimate;
+      }
+    }
+  }
+  visualiser::robot::ParseNativeSetObservation(payload,telemetry.status.native_set_observation);
   telemetry.status.requested_planar_speed_mps.reset();
   telemetry.status.governed_planar_speed_mps.reset();
   telemetry.status.physics_peak_servo_torque_utilization.reset();
@@ -2532,6 +2521,13 @@ Options ParseArgs(int argc, char** argv) {
       options.imu_panel = true;
       continue;
     }
+    if(arg=="--probabilistic-panel"){
+      options.probabilistic_panel=true;continue;
+    }
+    if(arg=="--capture-observation-frame"){
+      if(i+1>=argc||std::string(argv[i+1]).rfind("--",0)==0){std::cerr<<"Capture requires a new .ppm path\n";std::exit(1);}
+      options.capture_observation_frame=argv[++i];continue;
+    }
     if (arg == "--udp-port") {
       if (i + 1 >= argc) {
         std::cerr << "Missing value for --udp-port\n";
@@ -2572,12 +2568,14 @@ Options ParseArgs(int argc, char** argv) {
     if (arg == "-h" || arg == "--help") {
       std::cout << "Usage: hexapod-opengl-visualiser [--udp-port <port>] "
                    "[--command-host <host>] [--command-port <port>] [--log-joint-positions] "
-                   "[--observe-only] [--imu-panel]\n"
+                   "[--observe-only] [--imu-panel] [--probabilistic-panel] [--capture-observation-frame new.ppm]\n"
                 << "  --udp-port              Telemetry/MPV1 listen port (default 9870).\n"
                 << "  --command-host/port     Server command channel (default 127.0.0.1:9872).\n"
                 << "  --log-joint-positions   Print per-joint (x,y,z) once per second to stdout.\n"
                 << "  --observe-only          Disable ALL outgoing command traffic (no command socket).\n"
                 << "  --imu-panel             Open the separate observation-only IMU window at launch.\n"
+                << "  --probabilistic-panel   Open the separate probabilistic observation window.\n"
+                << "  --capture-observation-frame  Hidden one-frame render check; requires --observe-only; exits within 8 s.\n"
                 << "Press F1 while running to toggle the overlay panel.\n";
       std::exit(0);
     }
@@ -2586,6 +2584,9 @@ Options ParseArgs(int argc, char** argv) {
     std::exit(1);
   }
 
+  if(!options.capture_observation_frame.empty()&&(!options.observe_only||std::filesystem::exists(options.capture_observation_frame))){
+    std::cerr<<"Capture requires --observe-only and a new output path\n";std::exit(1);
+  }
   return options;
 }
 
@@ -2924,6 +2925,35 @@ void DrawScene(const std::map<std::uint32_t, EntityState>& entities,
   g_point_renderer.Flush(vp, 6.0f);
 }
 
+void DrawProbabilisticObservationContents(const visualiser::robot::ProbabilisticObservationView& view){
+  const auto& observed=view.value;const bool recent=view.displayRecent();
+  ImGui::TextWrapped("Synthetic observation profile. Approximate covariance, not hard bounds. Not qualified; no control authority.");
+  ImGui::TextWrapped("File replays are independent of displayed robot motion. Native simulation taps also remain observation-only.");
+  if(observed.completed_interval){
+    ImGui::TextWrapped("Experimental completed-interval state, NOT a future prediction. Point-profile qualification does not apply.");
+    ImGui::Text("Complete at requested time: %s",observed.completed_at_query?"yes":"no (past state only)");
+    ImGui::Text("Input revision: %llu",static_cast<unsigned long long>(observed.input_revision));
+    ImGui::TextWrapped("Delivery: %s",observed.collection_allowance_us?"fixed 20 ms collection (observation only)":"variable-lag arrival processing (observation only)");
+    if(observed.query_us>=observed.estimate_us)ImGui::Text("State lag at query: %.3f ms",(observed.query_us-observed.estimate_us)/1000.);
+  }
+  ImGui::Text("Health: %s%s",!view.present?"waiting":view.valid?probabilistic_observation::name(observed.health):"invalid packet",recent?"":" (not current)");
+  if(recent&&observed.height_available)ImGui::Text("Height: %.1f mm (sigma %.1f mm)",1000*observed.mean[0],1000*std::sqrt(observed.covariance[0]));
+  if(recent&&observed.velocity_available){
+    ImGui::Text("Initial-heading velocity: %.3f / %.3f m/s",observed.mean[1],observed.mean[2]);
+    ImGui::Text("Velocity sigma: %.3f / %.3f m/s",std::sqrt(observed.covariance[4]),std::sqrt(observed.covariance[8]));
+  }
+  if(observed.tilt99_enabled){
+    ImGui::TextWrapped("Tilt: nominal 99%% Gaussian region; no runtime/control admission.");
+    if(recent&&observed.tilt_available){
+      const auto& p=observed.tilt_covariance;
+      const double major=.5*(p[0]+p[3])+std::hypot(.5*(p[0]-p[3]),p[1]);
+      ImGui::Text("Roll / pitch: %.2f / %.2f deg; radius %.2f deg",observed.tilt_rp[0]*180/std::acos(-1.),
+                  observed.tilt_rp[1]*180/std::acos(-1.),std::sqrt(-2*std::log1p(-.99)*major)*180/std::acos(-1.));
+    }else ImGui::TextUnformatted("Tilt unavailable / not current");
+  }
+  ImGui::Text("Overflows: %llu; deadline misses: %llu",static_cast<unsigned long long>(observed.overflows),static_cast<unsigned long long>(observed.deadline_misses));
+}
+
 void DrawUi(AppUiState& ui,
             CameraState& camera,
             const HexapodTelemetryState& telemetry,
@@ -2983,8 +3013,7 @@ void DrawUi(AppUiState& ui,
     ui.overlay_command_robot = true;
   }
 
-  const bool telemetry_fresh = telemetry.status.valid &&
-      std::isfinite(telemetry_age_s) && telemetry_age_s <= 1.0;
+  const bool telemetry_fresh = visualiser::robot::ServerTelemetryFresh(telemetry.status.valid, telemetry_age_s);
   if (std::isfinite(telemetry_age_s)) {
     ImGui::Text("Server telemetry: %.1fs old%s", telemetry_age_s,
                 telemetry_fresh ? "" : " (stale)");
@@ -3324,6 +3353,67 @@ void DrawUi(AppUiState& ui,
     ImGui::TextWrapped("Separate sensor-frame readings only; not robot pose or control.");
   }
 
+  visualiser::ui::DrawSonarPanel(telemetry.sonar_observation);
+  visualiser::ui::DrawOpticalFlowPanel(telemetry.optical_flow);
+  visualiser::ui::DrawBodyImuShadowPanel(telemetry.body_imu_shadow);
+  visualiser::ui::DrawEstimationEvidencePanel(telemetry.estimation_evidence);
+
+  visualiser::ui::DrawNativeSetObservationPanel(telemetry.status.native_set_observation);
+  if (telemetry.status.native_fusion_timing &&
+      ImGui::CollapsingHeader("Native fusion (simulation)", ImGuiTreeNodeFlags_DefaultOpen)) {
+    const auto& status = telemetry.status;
+    ImGui::Text("Timing: %s", status.native_fusion_timing->c_str());
+    if (std::chrono::steady_clock::now() - status.native_fusion_received > std::chrono::seconds(1)) {
+      ImGui::TextDisabled("Waiting for fresh control telemetry");
+    } else if (status.native_fusion_age_us) {
+      ImGui::Text("Applied estimate age: %.1f ms (simulation time)", *status.native_fusion_age_us / 1000.0);
+    } else {
+      ImGui::TextWrapped("Estimate withheld: %s", status.native_fusion_reason.c_str());
+    }
+  }
+  if(telemetry.status.probabilistic_observation.present&&ImGui::CollapsingHeader("Probabilistic fusion (observe only)")){
+    DrawProbabilisticObservationContents(telemetry.status.probabilistic_observation);
+  }
+  if (telemetry.status.practical_observation.present &&
+      ImGui::CollapsingHeader("Practical fusion (observe only)")) {
+    const auto& observed=telemetry.status.practical_observation;
+    const bool display_recent=observed.displayRecent();
+    ImGui::TextUnformatted("Observed only. Not the active estimate and not used for control.");
+    ImGui::TextUnformatted(observed.local_heading_exposure?
+        "Local exposure covariance bound. No absolute heading; not hardware qualified.":observed.joint_ci?
+        "Local joint covariance, conservative repeated-evidence fusion. Not hardware qualified.":
+        "Legacy scalar variance assumes 5 mm range noise. Not a qualified 95% bound.");
+    ImGui::Text("Height: %.4f m  variance: %.3g m^2  publisher age: %.0f us  %s",
+                observed.height_m,observed.variance_m2,observed.age_us,
+                display_recent ? "recent observation (unqualified)" : "unavailable / display expired");
+    if(observed.joint_ci){
+      ImGui::Text("Ground clearance; world XY velocity: %.4f, %.4f m/s",observed.world_velocity_mps[0],observed.world_velocity_mps[1]);
+      ImGui::Text("Height/velocity cross covariance: %.3g, %.3g",observed.joint_covariance[1],observed.joint_covariance[2]);
+    }
+    if(observed.local_heading_exposure){
+      ImGui::Text("Level body-heading XY at exposure midpoint: %.4f, %.4f m/s",observed.body_heading_velocity_mps[0],observed.body_heading_velocity_mps[1]);
+      ImGui::TextUnformatted("Recent exposure observation, NOT predicted current/world velocity.");
+      ImGui::TextUnformatted("Display timeout adds local wait; network transit is unqualified.");
+      ImGui::Text("Exposure %.1f ms; range age at publisher %.1f ms",double(observed.exposure_us)*.001,double(observed.range_age_us)*.001);
+      ImGui::Text("Reference time: %llu us (host monotonic)",static_cast<unsigned long long>(observed.estimate_time_us));
+      ImGui::Text("Height/velocity cross covariance: %.3g, %.3g",observed.joint_covariance[1],observed.joint_covariance[2]);
+      if(observed.block_regions){const auto& b=*observed.block_regions;
+        ImGui::TextUnformatted("Block-v1: declared synthetic six-second contract ONLY. Native/control unqualified.");
+        ImGui::TextUnformatted("Coverage evidence: independent uniform 0.4-6 s query; NOT every-state / whole-path coverage.");
+        ImGui::Text("Marginal half-widths: height %.1f mm, velocity %.1f / %.1f mm/s",
+            b.half_width[0]*1000,b.half_width[1]*1000,b.half_width[2]*1000);
+        ImGui::Text("Joint half-widths: height %.1f mm, velocity %.1f / %.1f mm/s",
+            b.half_width[3]*1000,b.half_width[4]*1000,b.half_width[5]*1000);
+        ImGui::Text("Calibration: %llu groups, rank %llu / %llu; model %llu",
+            static_cast<unsigned long long>(b.groups),static_cast<unsigned long long>(b.rank),
+            static_cast<unsigned long long>(b.samples),static_cast<unsigned long long>(b.model_signature));
+      }
+    }
+    if (!observed.reason.empty()) {
+      ImGui::Text("Reason: %s", observed.reason.c_str());
+    }
+  }
+
   if (ImGui::CollapsingHeader("Fusion diagnostics") &&
       (telemetry.status.fusion_model_trust.has_value() ||
        telemetry.status.fusion_contact_mismatch_ratio.has_value())) {
@@ -3509,11 +3599,12 @@ int RunApplication(int argc, char** argv) {
   // Show only after OpenGL, ImGui, and UDP input are ready. Retry activation for a short period:
   // background launches from run_physics_stack.sh often lose the first focus request to the
   // terminal / Cursor window under WSLg.
-  RequestWindowFocus(window);
+  if(options.capture_observation_frame.empty())RequestWindowFocus(window);
 
+  int capture_result=0;
   while (!glfwWindowShouldClose(window)) {
     glfwPollEvents();
-    PollStartupWindowFocus(window, window_shown_at_s, startup_focus_settled);
+    if(options.capture_observation_frame.empty())PollStartupWindowFocus(window, window_shown_at_s, startup_focus_settled);
     for (const auto& reply : command_client.poll()) {
       ApplyCommandReply(ui, command_ui, reply);
     }
@@ -3544,8 +3635,7 @@ int RunApplication(int argc, char** argv) {
     const float time_s = static_cast<float>(now_s);
     const double telemetry_age_s = std::isfinite(last_status_time_s) ? now_s - last_status_time_s
                                                                       : std::numeric_limits<double>::quiet_NaN();
-    const bool telemetry_fresh = telemetry.status.valid &&
-        std::isfinite(telemetry_age_s) && telemetry_age_s <= 1.0;
+    const bool telemetry_fresh = visualiser::robot::ServerTelemetryFresh(telemetry.status.valid, telemetry_age_s);
     DrawScene(entities,
               terrain_patch,
               telemetry,
@@ -3584,6 +3674,14 @@ int RunApplication(int argc, char** argv) {
            &command_client,
            command_ui);
 
+    if(options.probabilistic_panel||!options.capture_observation_frame.empty()){
+      ImGui::SetNextWindowPos(ImVec2(470,20),ImGuiCond_FirstUseEver);
+      ImGui::SetNextWindowSize(ImVec2(470,240),ImGuiCond_FirstUseEver);
+      ImGui::Begin("Probabilistic fusion - OBSERVE ONLY");
+      DrawProbabilisticObservationContents(telemetry.status.probabilistic_observation);
+      ImGui::End();
+    }
+
     const bool mouse_left_down = glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS;
     const bool mouse_clicked = mouse_left_down && !mouse_left_was_down;
     mouse_left_was_down = mouse_left_down;
@@ -3621,6 +3719,21 @@ int RunApplication(int argc, char** argv) {
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
+    if(!options.capture_observation_frame.empty()){
+      const auto& observed=telemetry.status.probabilistic_observation;
+      if(now_s-window_shown_at_s>1&&observed.valid&&observed.value.velocity_available&&observed.displayRecent()){
+        std::vector<unsigned char> pixels(size_t(framebuffer_width)*size_t(framebuffer_height)*3);
+        glPixelStorei(GL_PACK_ALIGNMENT,1);glReadPixels(0,0,framebuffer_width,framebuffer_height,GL_RGB,GL_UNSIGNED_BYTE,pixels.data());glPixelStorei(GL_PACK_ALIGNMENT,4);
+        std::ofstream capture(options.capture_observation_frame,std::ios::binary);
+        capture<<"P6\n"<<framebuffer_width<<' '<<framebuffer_height<<"\n255\n";
+        for(int row=framebuffer_height-1;row>=0;--row)capture.write(reinterpret_cast<const char*>(pixels.data()+size_t(row)*size_t(framebuffer_width)*3),framebuffer_width*3);
+        capture.close();
+        if(!capture){std::cerr<<"Observation capture write failed\n";capture_result=1;}
+        else std::cout<<"Captured observe-only framebuffer\n";
+        glfwSetWindowShouldClose(window,GLFW_TRUE);
+      }else if(now_s-window_shown_at_s>8){std::cerr<<"Observation capture timed out without current velocity\n";capture_result=1;glfwSetWindowShouldClose(window,GLFW_TRUE);}
+    }
+
     if (last_title_update_s < 0.0 || now_s - last_title_update_s > 0.25) {
       std::ostringstream title;
       title << "Hexapod OpenGL Visualiser | " << last_packet_kind << " | UDP " << options.udp_port
@@ -3645,7 +3758,7 @@ int RunApplication(int argc, char** argv) {
   ImGui::DestroyContext();
   glfwDestroyWindow(window);
   glfwTerminate();
-  return 0;
+  return capture_result;
 }
 
 }  // namespace visualiser::app

@@ -1,0 +1,10 @@
+#!/usr/sbin/nft -f
+# Temporary sonar-only trial. Does not modify the motor/SSH firewall rules.
+# Verify the approved control-host address before loading; DHCP changes fail closed.
+table inet hexapod_sonar_bench {
+    chain input {
+        type filter hook input priority 0; policy accept;
+        tcp dport 9874 ip saddr 192.168.1.15 accept
+        tcp dport 9874 drop
+    }
+}

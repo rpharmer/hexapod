@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "kind": "E21_analytic_force_exposure_flow_development_not_qualification",
+  "date": "2026-11-01",
+  "head_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree": "large pre-existing dirty worktree preserved; no commit/push",
+  "source_sha256": {
+    "hexapod-server/include/observation/experimental/native_force_exposure_flow.hpp": "12932204f6cb53db8c7d0209d44809639e8f410bdc8c4816394927ca9be4d61b",
+    "hexapod-server/tests/test_native_force_exposure_flow.cpp": "1dd68c49c6a58233fcde2eb27a22150cf6b2bf7db8775be5805a871f5d5bfcf2",
+    "hexapod-server/tools/audit_native_force_exposure_flow.py": "3b0eedb7e48454574cea878edb113183f2383a3bd44d509f506c12a539404335",
+    "hexapod-server/build-tests/test_native_force_exposure_flow": "a1a3cc31335fd3b69fdc10896613da00bfe8d63c72e07eeda5f7f0b7298efdf1"
+  },
+  "source_model": "independent exact quadratic acceleration pulses; fixed true orientation; nonzero sensor origins",
+  "measurement_model": "new explicit uniform sensor-axis force integral on a distinct stream; not reinterpreted raw packets",
+  "source_error_proof": "exact rational impulse norm error, force norm and derivative bounds; exact zero full-exposure displacement",
+  "scored_queries": 128,
+  "reference_misses": 0,
+  "reference_axes_per_query": 2,
+  "reference_method": "exact rational interval containment without epsilon; unavailable results fail the screen",
+  "conditional_comparisons": [
+    {
+      "profile_revision": 1221,
+      "declaration_sha256": "9d478b4405ae92e3928fb8142869b1d82e517d5e3039a85e5e0fe078658b5d6b",
+      "instantaneous_full_x_width_mps": 0.49618902586919184,
+      "exposure_full_x_width_mps": 0.31794054435758584,
+      "opposite_alias_still_contained_queries": 64,
+      "queries": 64,
+      "compute_p99_us": 277.902,
+      "decision": "information improves, alias not resolved under broader angular uncertainty"
+    },
+    {
+      "profile_revision": 1222,
+      "declaration_sha256": "d77ad898c82e413c874dcc5ee1e83ec892063ace0c1240ff47d7fe5758aa8191",
+      "additional_knowledge": "continuously fixed orientation; not inferred from equal sampled quaternions",
+      "instantaneous_full_x_width_mps": 0.24220620975365767,
+      "exposure_full_x_width_mps": 0.0659847585427973,
+      "opposite_alias_still_contained_queries": 0,
+      "queries": 64,
+      "compute_p99_us": 271.102,
+      "decision": "conditional pair screen passes; different model, not available to robot"
+    }
+  ],
+  "retained_constraints": [
+    "original raw IMU impulse and full-span body acceleration bounds",
+    "measured IMU-point increment with changing rotation, bias and gravity terms",
+    "body delta equals IMU delta minus endpoint lever difference",
+    "original optical-flow/geometry and shared attitude camera-offset proof",
+    "bounded-acceleration Peano integration and changing-matrix remainder",
+    "original post-exposure acceleration proof; no unobserved tail invented"
+  ],
+  "provenance": {
+    "comparison": "/var/tmp/native-e21-manifest-comparison-20261101.json",
+    "comparison_sha256": "27e6aff182ad4b5b829407b9ada0a3c719a02535f517be1c366c20d99ff5ca4a",
+    "independent_audit": "/var/tmp/native-e21-manifest-audit-20261101.json",
+    "independent_audit_sha256": "5d70d5fd52dd6ab35d3410c81b8a2952aebf7930cfde29c2ea601bf235c996f4",
+    "selected_evidence_archive": "/home/volly/pico/hexapod-evidence/native-force-exposure-flow-e21-2026-11-01.tar.gz",
+    "archive_scope": "selected source, tests, binary, generated build manifest, reports, docs and logs; not full build capsule"
+  },
+  "verification": {
+    "focused_cpp_checks": 2125,
+    "negative_audit_checks": 8,
+    "changing_axis_nonzero_lever_endpoint_unit": "pass; separate unit context, not end-to-end changing-axis flow certification",
+    "targeted_ctests_passed": 79,
+    "targeted_ctests_elapsed_s": 328.45,
+    "final_focused_ctests_passed": 3,
+    "source_fidelity": "pass",
+    "normal_server_build": "pass",
+    "scoped_new_TU_headers_ASan_UBSan": "pass; prebuilt libraries not fully instrumented",
+    "full_repository_verify": false
+  },
+  "remaining": [
+    "independently certified changing-axis force exposure and camera source",
+    "retained C2 gait comparison under a separate measurement declaration",
+    "genuinely shared rotation, force, gyro and camera constraints without dropping alternatives",
+    "actual acquisition semantics and calibrated physical error evidence"
+  ],
+  "full_E21_milestone_complete": false,
+  "existing_fixture_or_scorer_changed": false,
+  "sealed_research_F_accessed": false,
+  "production_or_worker_selection_changed": false,
+  "wire_or_device_settings_changed": false,
+  "control_authority": false,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "physical_operations": false,
+  "physical_validation_P7": "deferred"
+}

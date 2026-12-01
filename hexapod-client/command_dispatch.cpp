@@ -35,6 +35,7 @@ void transitionToHostDisconnectedSafeState(FirmwareContext& ctx)
     ctx.targetWatchdog.faultLatched = true;
   ctx.targetWatchdog.enabled = false;
   ctx.targetWatchdog.hasTarget = false;
+  showBenchNeutralStopped(ctx);
   ctx.linkOwnership.release();
   ctx.serial.clear_receive_buffers();
   ctx.state = HexapodState::WAITING_FOR_HOST;
@@ -73,7 +74,7 @@ void routeCommand(FirmwareContext& ctx, uint16_t seq, const std::vector<uint8_t>
   }
 }
 
-constexpr std::array<CommandRoute, 14> COMMAND_ROUTES{{
+constexpr std::array<CommandRoute, 18> COMMAND_ROUTES{{
     {CommandCode::SET_POWER_RELAY, exactPayloadPolicyFromMetadata(CommandCode::SET_POWER_RELAY), routeCommand<handleSetPowerRelayCommand>},
     {CommandCode::SET_SERVOS_ENABLED, exactPayloadPolicyFromMetadata(CommandCode::SET_SERVOS_ENABLED), routeCommand<handleSetServosEnabledCommand>},
     {CommandCode::GET_SERVOS_ENABLED, exactPayloadPolicyFromMetadata(CommandCode::GET_SERVOS_ENABLED), routeCommand<handleGetServosEnabledCommand>},
@@ -88,6 +89,10 @@ constexpr std::array<CommandRoute, 14> COMMAND_ROUTES{{
     {CommandCode::SET_ANGLE_CALIBRATIONS, exactPayloadPolicyFromMetadata(CommandCode::SET_ANGLE_CALIBRATIONS), routeCommand<handleCalibCommand>},
     {CommandCode::SET_TARGET_ANGLE, exactPayloadPolicyFromMetadata(CommandCode::SET_TARGET_ANGLE), routeCommand<handleSetAngleCommand>},
     {CommandCode::SET_JOINT_TARGETS, exactPayloadPolicyFromMetadata(CommandCode::SET_JOINT_TARGETS), routeCommand<handleSetJointTargetsCommand>},
+    {CommandCode::SET_BENCH_SERVO_TARGET, exactPayloadPolicyFromMetadata(CommandCode::SET_BENCH_SERVO_TARGET), routeCommand<handleSetBenchServoTargetCommand>},
+    {CommandCode::SET_BENCH_SERVO_PAIR_TARGET, exactPayloadPolicyFromMetadata(CommandCode::SET_BENCH_SERVO_PAIR_TARGET), routeCommand<handleSetBenchServoPairTargetCommand>},
+    {CommandCode::SET_BENCH_NEUTRAL_STAGE, exactPayloadPolicyFromMetadata(CommandCode::SET_BENCH_NEUTRAL_STAGE), routeCommand<handleSetBenchNeutralStageCommand>},
+    {CommandCode::GET_BENCH_NEUTRAL_CUE_INFO, exactPayloadPolicyFromMetadata(CommandCode::GET_BENCH_NEUTRAL_CUE_INFO), routeCommand<handleGetBenchNeutralCueInfoCommand>},
 }};
 
 bool handleKnownActiveCommand(FirmwareContext& ctx, const DecodedPacket& packet, CommandCode command)
@@ -103,6 +108,15 @@ bool handleKnownActiveCommand(FirmwareContext& ctx, const DecodedPacket& packet,
     case CommandCode::KILL:
       return false;
     default:
+      if(benchModeActive(ctx) &&
+         (command == CommandCode::SET_TARGET_ANGLE ||
+          command == CommandCode::SET_JOINT_TARGETS ||
+          command == CommandCode::SET_SERVOS_TO_MID ||
+          command == CommandCode::SET_ANGLE_CALIBRATIONS))
+      {
+        ctx.serial.send_packet(packet.seq, as_u8(CommandCode::NACK), {BUSY_NOT_READY});
+        break;
+      }
       if(!dispatchCommand(ctx,
                           command,
                           packet.seq,
@@ -234,7 +248,10 @@ void enforceTargetWatchdogTimeout(FirmwareContext& ctx, int64_t now_us)
   if(ctx.state != HexapodState::ACTIVE || !ctx.targetWatchdog.enabled ||
      !ctx.targetWatchdog.hasTarget)
     return;
-  if(now_us < ctx.targetWatchdog.lastTargetUs ||
+  if((ctx.benchNeutral.enabled && ctx.benchNeutral.primed &&
+      (now_us < ctx.benchNeutral.startedUs ||
+       now_us - ctx.benchNeutral.startedUs >= kBenchNeutralMaximumSessionUs)) ||
+     now_us < ctx.targetWatchdog.lastTargetUs ||
      now_us - ctx.targetWatchdog.lastTargetUs >= kTargetWatchdogTimeoutUs)
     transitionToHostDisconnectedSafeState(ctx);
 }

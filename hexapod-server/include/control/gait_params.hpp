@@ -31,13 +31,19 @@ struct GaitPresetTemplate {
 GaitPresetTemplate gaitPresetTemplate(GaitType gait);
 double gaitPresetSwingHeightFloor(GaitType gait);
 
+// The legacy command magnitude mixes w*r/w_nom (metres) with v/v_nom
+// (dimensionless). Keep its existing production behaviour until the corrected
+// mode has passed regression; the native experiment selects the mode explicitly.
+enum class GaitYawNormalization { LegacyRadiusWeighted, Dimensionless };
+
 UnifiedGaitDescription buildTargetUnifiedGait(GaitType gait,
                                               double vx_mps,
                                               double vy_mps,
                                               double yaw_rate_radps,
                                               const control_config::GaitConfig& gait_cfg,
                                               double cmd_ax_mps2 = 0.0,
-                                              double cmd_ay_mps2 = 0.0);
+                                              double cmd_ay_mps2 = 0.0,
+                                              GaitYawNormalization yaw_normalization = GaitYawNormalization::LegacyRadiusWeighted);
 
 /** Blends CRAWL-like timing at low command magnitude with TRIPOD at high (for `GaitType::TRIPOD` intent). */
 UnifiedGaitDescription buildAdaptiveTripodCrawlGait(double vx_mps,
@@ -45,7 +51,8 @@ UnifiedGaitDescription buildAdaptiveTripodCrawlGait(double vx_mps,
                                                      double yaw_rate_radps,
                                                      double cmd_ax_mps2,
                                                      double cmd_ay_mps2,
-                                                     const control_config::GaitConfig& gait_cfg);
+                                                     const control_config::GaitConfig& gait_cfg,
+                                                     GaitYawNormalization yaw_normalization = GaitYawNormalization::LegacyRadiusWeighted);
 
 /** Same pattern for `GaitType::RIPPLE`: crawl-like at low speed, ripple at high. */
 UnifiedGaitDescription buildAdaptiveRippleCrawlGait(double vx_mps,
@@ -53,7 +60,8 @@ UnifiedGaitDescription buildAdaptiveRippleCrawlGait(double vx_mps,
                                                      double yaw_rate_radps,
                                                      double cmd_ax_mps2,
                                                      double cmd_ay_mps2,
-                                                     const control_config::GaitConfig& gait_cfg);
+                                                     const control_config::GaitConfig& gait_cfg,
+                                                     GaitYawNormalization yaw_normalization = GaitYawNormalization::LegacyRadiusWeighted);
 
 /** Same pattern for `GaitType::WAVE`: crawl-like at low speed, wave at high. */
 UnifiedGaitDescription buildAdaptiveWaveCrawlGait(double vx_mps,
@@ -61,7 +69,8 @@ UnifiedGaitDescription buildAdaptiveWaveCrawlGait(double vx_mps,
                                                   double yaw_rate_radps,
                                                   double cmd_ax_mps2,
                                                   double cmd_ay_mps2,
-                                                  const control_config::GaitConfig& gait_cfg);
+                                                  const control_config::GaitConfig& gait_cfg,
+                                                  GaitYawNormalization yaw_normalization = GaitYawNormalization::LegacyRadiusWeighted);
 
 UnifiedGaitDescription blendUnifiedGait(const UnifiedGaitDescription& from,
                                         const UnifiedGaitDescription& to,

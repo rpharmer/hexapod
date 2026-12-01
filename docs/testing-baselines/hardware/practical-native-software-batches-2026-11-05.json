@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-05",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty campaign preserved; no commit, reset or unrelated cleanup",
+  "kind": "native_recording_conditional_component_qualification_and_test_local_feedback",
+  "tasks": {
+    "model_review_and_recordings": "complete for the stated conditional native scope",
+    "offline_replay": "strict sensor-only recordings, separate scorer references and exact live/offline comparisons implemented",
+    "conditional_uncertainty": "200 total trials pass all three marginal component gates",
+    "feedback": "explicit test-local per-component delayed and atomic-current experiments implemented; general/all-axis admission rejected",
+    "fault_guards_and_diagnostics": "source/clock/model/covariance/expiry/watermark/raw-safety tests pass; telemetry distinguishes completed-state policies",
+    "physical_work": "deferred; none performed"
+  },
+  "qualification": {
+    "scope": "conditional_native_combined_noise_three_fixed_paths_marginal_components_only",
+    "trials_total": 200,
+    "manifest_sha256": "77d61f57fe39637d45d959b89c319d9985bbfdc7a94d88cb7fe4a6b06d989d29",
+    "result_sha256": "619ba3cdf5583b912557db39b37038b75db9c6b704f00a2e5159983f17ebbcce",
+    "height_covered": 197,
+    "velocity_covered": 200,
+    "tilt_covered": 198,
+    "all_accuracy_availability_freshness_displacement_resource_gates_pass": true,
+    "independent_retained_output_audit_sha256": "dae1bb745000267cc382c6fdd38dd27a9c827c02b569d092dcfc27b78885952e",
+    "audit_candidate_trials_rerun": 0,
+    "old_criteria_or_covariance_changed": false,
+    "per_path_or_other_regime_claimed": false,
+    "joint_package_claimed": false,
+    "conditional_record": "docs/testing-baselines/hardware/practical-native-conditional-200-result-2026-11-05.json"
+  },
+  "atomic_equivalence": {
+    "datasets": "three saved ideal native captures and saved noisy trial 000",
+    "exact_posterior_endpoints": 9604,
+    "report_sha256": "792d38f8b25d35e4ca7d02a64d86d101a74563a12e13d6cc3c890313a3ba7de5",
+    "new_independent_trials": 0,
+    "current_native_complete_watermark_required": true,
+    "forecast_used": false,
+    "generic_delayed_or_physical_sources_supported": false,
+    "production_default_changed": false
+  },
+  "feedback_findings": {
+    "trial_class": "fixed-seed development, not fresh statistical qualification",
+    "noise_seed": 1,
+    "all_component_delayed_transitions": "completes, but collected/commanded translation 0.41659 is below unchanged 0.70 gate",
+    "all_component_delayed_wave": "completes, but collected/commanded translation 0.52442 is below unchanged 0.70 gate",
+    "all_component_delayed_turn": {
+      "decision": "reject general admission",
+      "first_fault": "ESTIMATOR_INVALID",
+      "fault_step": 2143,
+      "reason": "missing_or_stale_completed_state after 0.25 m/s operating-domain exit",
+      "observation_speed_mps": 0.260262290638181,
+      "bus_failures": 0,
+      "source_losses": 0
+    },
+    "all_component_atomic_turn": {
+      "decision": "reject general admission; artificial collection delay is not the principal cause",
+      "fault_step": 2142,
+      "observation_speed_mps": 0.26607638738445133,
+      "bus_failures": 0,
+      "source_losses": 0
+    },
+    "turn_component_diagnostics": {
+      "height_only": "domain exit and revocation; retained as failed development result",
+      "velocity_only": "2001 applied motion frames, no runtime fault",
+      "tilt_only": "2001 applied motion frames, no runtime fault",
+      "automatic_component_fallback": false
+    },
+    "baseline_from_retained_references": {
+      "transitions_collection_ratio": 0.5171936871593763,
+      "wave_collection_ratio": 0.5275107776016618,
+      "turn_peak_planar_speed_mps": 0.3298006996303867,
+      "note": "Baseline itself leaves the estimator domain; acceptable marginal availability does not imply uninterrupted feedback eligibility."
+    }
+  },
+  "verification": {
+    "focused_suites_pass": 5,
+    "focused_suites_total": 5,
+    "seconds": 1.50,
+    "suites": ["probabilistic_observer", "practical_interval_integration", "physics_interval_source", "probabilistic_control", "native_interval_replay_contract"],
+    "test_log_sha256": "b4fb065922050848bd6461ca41856f8a4bfc4c13d269b30928a22ab7c197b1e4",
+    "production_server_build": "pass",
+    "git_diff_check": "pass",
+    "broad_regression_or_soak_run": false,
+    "viewer_control_toggle_added": false
+  },
+  "archives": [
+    {
+      "path": "/home/volly/pico/hexapod-evidence/native-conditional-qualification-20261105-01.tar.gz",
+      "sha256": "f36634908231b1e6ad9e94874e4c42452748057e8edff06d9b52c5bb7b187dab",
+      "bytes": 160997599,
+      "scope": "frozen manifest, 200 raw input/output/score records, recordings, separate references, audits and atomic equivalence outputs"
+    },
+    {
+      "path": "/home/volly/pico/hexapod-evidence/native-software-batches-20261105-01.tar.gz",
+      "sha256": "bfd32c727ca75a1fc08fcf560d6c866fdd1f09b949f2d2e640fbc3110039e3ce",
+      "bytes": 33152056,
+      "scope": "selected source/docs/final binaries and development logs including failed feedback probes; not a full transitive build freeze"
+    }
+  ],
+  "implementation_sha256": {
+    "hexapod-server/CMakeLists.txt": "7acecd1f7ad54c14d89564120b1d88ba9a5690962c3c51977ed80f68e9baf870",
+    "hexapod-server/tools/native_interval_noise_inputs.cpp": "0aad15cb9ae24bc36642acbdecf25322d45e2d4d4ca98ded01691a521b463f86",
+    "hexapod-server/tools/native_interval_replay_campaign.py": "06a2cec8ace72dd373a251400ffad742733cc00705b27222cf46035fb9cd64f6",
+    "hexapod-server/tools/audit_native_interval_admission.py": "f2cbc1a41afdfa27ab29f24305c1a242d25a0ec442316f96da9f9c10166db9f0",
+    "hexapod-server/tools/check_native_atomic_equivalence.py": "8793eb523b40b449170eb9a738f412d55c0c0f9db8e64ec25dc385f63adc30e8",
+    "hexapod-server/tests/test_native_interval_replay_campaign.py": "552d582efc4186ac034a733a96520c74ed64a351fad9f0e9b6a36e62bcbff4cd",
+    "hexapod-server/tests/support/native_acquisition_recording.hpp": "356afe4fdc3a258124048ab7f28e103f1bdaa707b61ed78fae7ccd6b729af84f",
+    "hexapod-server/tests/support/native_interval_control_probe.hpp": "d81252d90e24621a4c4db4016a2115abaa697cacc2e4b04427e65d4a662f2eea",
+    "hexapod-server/tests/test_physics_interval_source.cpp": "6c37a71926a4454e256018e79da0a7139a19d8b9a5da65c26bca82b1f5c26f32",
+    "hexapod-server/include/observation/physics_interval_source.hpp": "1290612518174928df7edad2be83969f8d5dc1408c6f671a554e229a3e5b3f88",
+    "hexapod-server/src/control/physics_interval_source.cpp": "3b9b156fb61efbe101e4fa715a8913d35b83e3346a6465c5649f56f8414da2ae",
+    "hexapod-server/include/control/probabilistic_control_settings.hpp": "279962261cd0786f8d80ba49526a57cb8b56149a96d15c932def93f3f3361df7",
+    "hexapod-server/src/control/telemetry_json.cpp": "f0263358079657273714b521232bec38484fa2e3ee6d7d100ba0b84d8b67a15e"
+  },
+  "binary_sha256": {
+    "hexapod-server/build-tests/test_physics_interval_source": "8569a1bb1ec4d54d9c93aa9f39f61b81e76d9658a8c2c893742403f9e8c6342e",
+    "hexapod-server/build-tests/hexapod-server": "9f1918186dd921a6d593376af611232f9c517c2a2c97920784596817b52f5b1e"
+  },
+  "preserved_sha256": {
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "hexapod-server/tools/support/practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "hexapod-server/build-tests/replay_practical_interval_imu": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "authority": {
+    "test_local_simulation_feedback_executed": true,
+    "source_supports_general_simulation_control": false,
+    "production_defaults_changed": false,
+    "production_interval_control_enabled": false,
+    "global_software_qualified": false,
+    "physical_control_authority": false,
+    "physical_qualified": false,
+    "joint_package_admission": false
+  },
+  "next": "Height-feedback/turning operating-envelope investigation and locomotion collection, using the retained baselines; no further blind qualification sweep or loosened gates."
+}

@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "artifact_type": "caught_transfer_attempt_record",
+  "date": "2026-10-10",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; prior work preserved",
+  "firmware_elf_sha256": "668d4bfe682161a84876925cff62b6af5a3b3dba057ca29c950c3788aa57f9c1",
+  "neutral_tool_sha256": "bd90272d38beddd03d794d9ef1d43fca18d0c01256e6a53a41a8708ba2d7de60",
+  "source_capture": {
+    "pi_path": "/home/volly/pico/neutral-weight-transfer-20261010-01.json",
+    "local_path": "docs/testing-baselines/hardware/neutral-weight-transfer-2026-10-10-01.json",
+    "sha256": "b58e576bd628dc9c79ff122f92c916b28a00b2d7e89541ed9ca9ce2a860f356e",
+    "preserved_unchanged": true
+  },
+  "hardware_context": {
+    "operator_ready_confirmed": true,
+    "catch_support_confirmed": true,
+    "regulator_setting_v": 5.2,
+    "targets": "all 18 sequentially centred to zero; no gait",
+    "body_weight_transferred_to_feet": "not yet confirmed",
+    "actual_joint_angles_measured": false
+  },
+  "timing": {
+    "neutral_ready_elapsed_s": 9.714607338421047,
+    "raise_cue_elapsed_s": 19.720084968023002,
+    "operator_lower_cue_delivered": false,
+    "operator_raised_reported": true,
+    "raised_confirmation_reached_tool": false,
+    "hold_limit_s": 30
+  },
+  "summary": {
+    "status": "bench_neutral_stopped",
+    "reason": "30-second transfer deadline without raised confirmation",
+    "immediate_aggregate_sampled_stop_a": 3,
+    "peak_sampled_current_a": 2.094632148742676,
+    "min_powered_voltage_v": 4.726438522338867,
+    "hold": {
+      "estimated_electrical_energy_j": 20.60884246949174,
+      "estimated_i_squared_time_a2s": 0.5302435258603126,
+      "max_sample_gap_s": 0.01502409391105175,
+      "max_voltage_v": 5.237559795379639,
+      "mean_current_a": 0.1317409796747347,
+      "min_voltage_v": 5.188745021820068,
+      "observed_duration_s": 29.985611643642187,
+      "peak_current_a": 0.18750470876693726,
+      "rms_current_a": 0.1329784392276947,
+      "samples": 2140,
+      "settled_at_elapsed_s": 9.71954227797687,
+      "settling_threshold_a": 0.2,
+      "tail_mean_current_a": 0.13678742098340974,
+      "tail_observed_duration_s": 0.10000000000000142,
+      "tail_peak_current_a": 0.1563679426908493
+    },
+    "no_recorded_current_or_voltage_trip": true,
+    "censored": true
+  },
+  "shutdown": {
+    "tool_confirmed": true,
+    "post_reset_readback": {
+      "outputs_disabled": 18,
+      "rail_current_a": 0,
+      "rail_voltage_v": 0.07465820014476776,
+      "status": "rail_off_read_only_pass"
+    },
+    "bridge_services": "both inactive"
+  },
+  "decision": "Sequential centring succeeded; transfer remains unqualified. Chat/tool cue latency did not permit the intended operator sequence. No automatic retry. Require operator-visible local cues/control before repeating a short caught weight-transfer test; keep watchdog, current/voltage and absolute session deadlines."
+}

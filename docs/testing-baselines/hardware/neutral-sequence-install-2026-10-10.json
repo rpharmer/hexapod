@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "artifact_type": "neutral_sequence_software_and_rail_off_install",
+  "date": "2026-10-10",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; prior work preserved",
+  "protocol_revision": 4,
+  "solver_or_production_drive_change": false,
+  "firmware": {
+    "elf_sha256": "668d4bfe682161a84876925cff62b6af5a3b3dba057ca29c950c3788aa57f9c1",
+    "build_type": "Release",
+    "aux_uart": false,
+    "installed_on_pi_path": "/tmp/hexapod-client-neutral-20261010.elf",
+    "program_verify_reset_exit_code": 0,
+    "verification": "OpenOCD Verified OK"
+  },
+  "backup": {
+    "host": "raspberrypi",
+    "path": "/home/volly/pico/servo2040-before-neutral-20261010-01.bin",
+    "bytes": 2097152,
+    "sha256": "6c9cdb1ed0a6fb705f352bb8e10b0a7497e258426fcf941e561203bad07b54f8"
+  },
+  "tools": {
+    "pi_root": "/tmp/hexapod-neutral-bench.9sma0Q/hexapod-pi-bridge",
+    "neutral_tool_sha256": "edfb5ae90bf0d8e0937db30ff20c8e85c0cb981e840c4fc3def05eb1fdc9dfc0"
+  },
+  "settings": {
+    "neutral_rad": 0,
+    "enable_order_wire_indices": [
+      5,
+      4,
+      3,
+      2,
+      1,
+      0,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      17,
+      16,
+      15,
+      14,
+      13,
+      12
+    ],
+    "minimum_dwell_ms": 500,
+    "stage_timeout_ms": 3000,
+    "settling_window_ms": 150,
+    "settling_increment_a": 0.2,
+    "settling_spread_a": 0.15,
+    "maximum_aggregate_sampled_current_a": 3,
+    "min_powered_voltage_v": 4.5,
+    "max_powered_voltage_v": 5.5,
+    "host_deadline_ms": 50000,
+    "firmware_deadline_ms": 60000,
+    "firmware_target_watchdog_ms": 250
+  },
+  "gate_results": {
+    "firmware_native_suites": "3/3",
+    "python_bench_tests": "63/63 WSL and Pi (17 neutral, 33 single, 13 pair)",
+    "analysis_tests": "9/9 WSL and Pi",
+    "selected_bridge_ctests": "7/7",
+    "server_protocol_metadata": "1/1",
+    "release_build": "pass",
+    "flash_verification": "pass",
+    "neutral_capability_rail_off_probe": "pass, granted 0x86, no stage or relay command",
+    "post_reset_probe": "pass, 18 disabled, 0 A, 0.06030085310339928 V",
+    "true_usb_cold_boot": "not performed in this batch",
+    "powered_group_test": "not performed",
+    "loaded_stance": "not performed"
+  },
+  "physical_confirmations": {
+    "servo_supply_physically_off": true,
+    "robot_on_fixed_support": true,
+    "user_confirmed_zero_is_safe_neutral": true
+  },
+  "post_install_services": {
+    "diagnostic_bridge": "inactive",
+    "drive_bridge": "inactive"
+  },
+  "decision": "Keep software and verified rail-off install; await fresh powered readiness. No servo targets or relay-on commands sent. Do not lower unsupported during timed centring trial; load transfer requires separate qualification."
+}

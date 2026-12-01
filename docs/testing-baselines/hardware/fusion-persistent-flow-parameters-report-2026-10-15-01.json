@@ -1,0 +1,384 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "persistent_flow_bias_gain_consider_block",
+  "status": "software_checkpoint_complete_gain_qualification_incomplete",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "Existing test-local cloned exposure reference, dedicated oracle/experiment CTest, documentation only.",
+  "model": {
+    "parameters": {
+      "geometry": 9,
+      "flow": 4,
+      "total": 13
+    },
+    "convention": "nominal_minus_true: image-rate bias xy [rad/s], relative gain xy; z_i=(1-gain_error_i)*ideal_i-bias_error_i+white_camera_noise_i",
+    "parameter_means_updated": false,
+    "parameter_covariance_immutable": true,
+    "geometry_flow_and_motion_flow_cross_retained": true,
+    "nonzero_priors_require": "Explicit synthetic model declaration and nonzero calibration revision.",
+    "default_added_flow_prior": "all zeros; old negative controls unchanged",
+    "numerical_domain_std_max": {
+      "image_rate_bias_radps": 0.1,
+      "relative_gain": 0.1
+    },
+    "physical_prior_values_measured": false,
+    "scale_sensitivity": "first order about predicted motion, not noisy reading",
+    "psd_tolerance_changed": false,
+    "jitter_or_diagonal_repair": false
+  },
+  "experiments": {
+    "seeds_per_case": 512,
+    "cases": 11,
+    "duration_s": 1,
+    "step_us": 20000,
+    "initial_velocity_mean_mps": [
+      0.1,
+      0.04
+    ],
+    "initial_velocity_std_mps": 0.02,
+    "acceleration_density": 0.03,
+    "camera_noise_std_radps": 0.003,
+    "bias_lower_triangular_factor": [
+      [
+        0.02,
+        0,
+        0,
+        0
+      ],
+      [
+        0.005,
+        0.02,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "gain_std_sweep": [
+      0.01,
+      0.03,
+      0.06,
+      0.1
+    ],
+    "turning_profile": {
+      "yaw_rate_radps": 0.12,
+      "height": "0.17+0.005*sin(3*t)",
+      "mount_m": [
+        0.03,
+        0,
+        0.01
+      ]
+    },
+    "dropout": "Missing steps 14 through 18; three per-seed over-limit unavailable steps.",
+    "restart": "Fixed time at step 31 for every trial in restart cases; independent synthetic velocity prior, new relative origin. Realized flow error is not redrawn.",
+    "statistical_screen": "Mean 4D NEES 4 +/- 3*sqrt(8/N), joint 95% coverage .95 +/- 3*sqrt(.95*.05/N), using independent trials not frames.",
+    "screening_scope": "Exact linear Gaussian for bias-only fixed geometry; Gaussian approximation diagnostic for nonlinear gain cases. No physical or generic guarded qualification."
+  },
+  "oracles": {
+    "dense_error_basis": "Original latent errors and every independent white-noise coefficient; bias exact, gain local linearization only.",
+    "mixed_joint": "Independent analytic one-step covariance with nonzero motion/flow and geometry/flow correlations.",
+    "persistence": "500 repeated frames preserve a nonzero velocity uncertainty floor.",
+    "delays": "Constant linear ordered/delayed/reverse-order examples; late arrival does not renew acquisition time.",
+    "product": {
+      "seeds": 4096,
+      "steps": 12,
+      "velocity_mean_mps": 0.1,
+      "velocity_variance": 0.01,
+      "gain_error_variance": 0.01,
+      "range_m": 0.17,
+      "white_image_rate_variance": 0.000009,
+      "covariance_identity": "Var(s*v)=Var(s)*(Var(v)+mean(v)^2), for independent zero-mean s.",
+      "temporal_scope": "Same realized gain and velocity across exposures; missing product variance is shared, not white R.",
+      "implementation_scope": "Constant-velocity, one-axis exact second-moment oracle only. Not a changing-motion cloned navigator."
+    }
+  },
+  "metrics": {
+    "status": "passed",
+    "scope": "test_local_persistent_flow_bias_scale",
+    "checks": 890544,
+    "dense_oracle_max_error": 3.24895665926e-12,
+    "parameter_count": 13,
+    "control_qualified": false,
+    "guarded_uncertainty_qualified": false,
+    "shadow_integrated": false,
+    "scale_model": "first_order_about_predicted_motion",
+    "arbitrary_gain_uncertainty_qualified": false,
+    "scale_candidate_decision": "reject_as_general_gain_solution",
+    "first_order_gain_qualification_failures": [
+      "turning_gain_std_0_06",
+      "gain_only_std_0_03",
+      "large_gain_std_0_10_stress"
+    ],
+    "constant_velocity_product_oracle": {
+      "seeds": 4096,
+      "exact_mean_nees_1d": 1.03359564946,
+      "wrong_first_order_mean_nees_1d": 2.06486505783,
+      "wrong_white_product_mean_nees_1d": 1.91516421881,
+      "missing_shared_image_rate_covariance": 0.00346020761246,
+      "exact_nees_standard_error": 0.0389117958975
+    },
+    "ignored_bias": {
+      "seeds": 512,
+      "mean_nis_2d": 2.026057058,
+      "joint_nees_4d": 4628.4703513,
+      "joint_95_coverage": 0.00390625,
+      "mean_position_error_m": 0.00436933233012,
+      "mean_velocity_variance_trace": 0.0000112573176201,
+      "gaussian_moment_screen": false,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 4628.4703513,
+        "joint_95_coverage": 0.00390625
+      }
+    },
+    "wrong_white_bias": {
+      "seeds": 512,
+      "mean_nis_2d": 0.935829015824,
+      "joint_nees_4d": 99.521361489,
+      "joint_95_coverage": 0.083984375,
+      "mean_position_error_m": 0.00436685964836,
+      "mean_velocity_variance_trace": 0.0000312052494763,
+      "gaussian_moment_screen": false,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 99.521361489,
+        "joint_95_coverage": 0.083984375
+      }
+    },
+    "considered_bias": {
+      "seeds": 512,
+      "mean_nis_2d": 2.0239503345,
+      "joint_nees_4d": 4.12037959347,
+      "joint_95_coverage": 0.955078125,
+      "mean_position_error_m": 0.00436685909404,
+      "mean_velocity_variance_trace": 0.0000350998176201,
+      "gaussian_moment_screen": true,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 4.12037959347,
+        "joint_95_coverage": 0.955078125
+      }
+    },
+    "same_bias_across_dropout_reset": {
+      "seeds": 512,
+      "mean_nis_2d": 2.0247736211,
+      "joint_nees_4d": 4.11872145714,
+      "joint_95_coverage": 0.958984375,
+      "mean_position_error_m": 0.00165983941283,
+      "mean_velocity_variance_trace": 0.0000350998176201,
+      "gaussian_moment_screen": true,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 512,
+      "unavailable_steps": 1536,
+      "eligible_population": {
+        "joint_nees_4d": 4.11872145714,
+        "joint_95_coverage": 0.958984375
+      }
+    },
+    "guarded_reset": {
+      "seeds": 512,
+      "mean_nis_2d": 2.11682616399,
+      "joint_nees_4d": 4.28049661628,
+      "joint_95_coverage": 0.9453125,
+      "mean_position_error_m": 0.00166507613137,
+      "mean_velocity_variance_trace": 0.0000360280616707,
+      "gaussian_moment_screen": true,
+      "eligible": 427,
+      "rejections": 345,
+      "independent_restarts": 512,
+      "unavailable_steps": 1536,
+      "eligible_population": {
+        "joint_nees_4d": 4.11668102489,
+        "joint_95_coverage": 0.96018735363
+      }
+    },
+    "turning_gain_std_0_01": {
+      "seeds": 512,
+      "mean_nis_2d": 2.02309226749,
+      "joint_nees_4d": 4.14654712951,
+      "joint_95_coverage": 0.953125,
+      "mean_position_error_m": 0.00485324947684,
+      "mean_velocity_variance_trace": 0.0000398423840246,
+      "gaussian_moment_screen": true,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 4.14654712951,
+        "joint_95_coverage": 0.953125
+      }
+    },
+    "turning_gain_std_0_03": {
+      "seeds": 512,
+      "mean_nis_2d": 2.01880179178,
+      "joint_nees_4d": 4.22974053016,
+      "joint_95_coverage": 0.9453125,
+      "mean_position_error_m": 0.00569738959246,
+      "mean_velocity_variance_trace": 0.000051875812663,
+      "gaussian_moment_screen": true,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 4.22974053016,
+        "joint_95_coverage": 0.9453125
+      }
+    },
+    "turning_gain_std_0_06": {
+      "seeds": 512,
+      "mean_nis_2d": 2.00690359091,
+      "joint_nees_4d": 4.48880553379,
+      "joint_95_coverage": 0.927734375,
+      "mean_position_error_m": 0.00782785311412,
+      "mean_velocity_variance_trace": 0.000092287784056,
+      "gaussian_moment_screen": false,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 4.48880553379,
+        "joint_95_coverage": 0.927734375
+      }
+    },
+    "gain_only_std_0_03": {
+      "seeds": 512,
+      "mean_nis_2d": 2.01995872132,
+      "joint_nees_4d": 4.43386585847,
+      "joint_95_coverage": 0.921875,
+      "mean_position_error_m": 0.00300016127168,
+      "mean_velocity_variance_trace": 0.0000248825439384,
+      "gaussian_moment_screen": false,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 4.43386585847,
+        "joint_95_coverage": 0.921875
+      }
+    },
+    "large_gain_std_0_10_stress": {
+      "seeds": 512,
+      "mean_nis_2d": 1.98920616259,
+      "joint_nees_4d": 5.22487912329,
+      "joint_95_coverage": 0.861328125,
+      "mean_position_error_m": 0.0113742682207,
+      "mean_velocity_variance_trace": 0.000186759951834,
+      "gaussian_moment_screen": false,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 5.22487912329,
+        "joint_95_coverage": 0.861328125
+      }
+    },
+    "wrong_ignored_gain": {
+      "seeds": 512,
+      "mean_nis_2d": 2.04429273978,
+      "joint_nees_4d": 17.0581933411,
+      "joint_95_coverage": 0.462890625,
+      "mean_position_error_m": 0.0112659850669,
+      "mean_velocity_variance_trace": 0.0000383343327603,
+      "gaussian_moment_screen": false,
+      "eligible": 512,
+      "rejections": 0,
+      "independent_restarts": 0,
+      "unavailable_steps": 0,
+      "eligible_population": {
+        "joint_nees_4d": 17.0581933411,
+        "joint_95_coverage": 0.462890625
+      }
+    }
+  },
+  "verification": {
+    "focused_ctests_passed": 27,
+    "focused_ctests_total": 27,
+    "elapsed_s": 77.92,
+    "new_target": "relative_navigation_flow_parameters",
+    "new_target_checks": 890544,
+    "existing_exposure_checks": 233760,
+    "existing_exposure_metrics_unchanged": true,
+    "production_estimator_runtime_checksums_unchanged": true,
+    "tests": [
+      "safety_supervisor_transitions",
+      "state_fusion",
+      "joint_angle_gravity_feedforward",
+      "simple_estimator_ground_plane",
+      "physics_sim_estimator",
+      "telemetry_json_serialization",
+      "body_imu_shadow",
+      "body_imu_tls_telemetry",
+      "body_imu_uart_capture",
+      "flow_velocity_aid",
+      "fusion_evidence_integrity",
+      "flow_velocity_runtime",
+      "flow_velocity_physical_guard",
+      "sonar_height_aid",
+      "sonar_walking_height_aid",
+      "optical_flow_tls_telemetry",
+      "optical_flow_uart_capture",
+      "sonar_tls_telemetry",
+      "sonar_tls_stream_telemetry",
+      "sonar_tls_stream_faults",
+      "optical_flow_stream_faults",
+      "replay_logging",
+      "relative_navigation_filter",
+      "relative_navigation_sensor_comparison",
+      "relative_navigation_exposure",
+      "relative_navigation_flow_parameters",
+      "joint_feedback_estimator"
+    ],
+    "full_repository_verification": false,
+    "performance_qualification": false,
+    "hardware_pi_or_deployment_work": false
+  },
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "c70785b188006a54f7af5f28e82d5f57b94f4bab1a0f5ac17c98359280226f2c",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "c153d177957fd9f520313ed335d4a580713625a9e354d024824d959e006f2121",
+    "hexapod-server/tests/test_relative_navigation_flow_parameters.cpp": "214ed2ad80a062856dd6607d8b7b18584802ac860f17ca3fdade97d4122cf56f",
+    "hexapod-server/CMakeLists.txt": "e2a851a3a77416ceb1d089f824f2ed0742cced5ac1b589cd30f90a362d28cd53",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  },
+  "decision": {
+    "keep": "Declared persistent-bias covariance treatment and validation; gain algebra/failed-qualification cases remain a diagnostic reference.",
+    "reject": "First-order candidate as a general gain-uncertainty solution.",
+    "passing_ctest_means": "Oracle, positive bias tests and negative controls behaved as specified; failed gain qualification screens remain explicitly failed in metrics.",
+    "guarded_uncertainty_qualified": false,
+    "physical_aiding_enabled": false,
+    "production_linked": false,
+    "defaults_changed": false,
+    "existing_gates_loosened": false,
+    "next": "Extend the shared-product moment oracle to changing motion and gain-times-acceleration, then rotation/geometry/gyro coupling; do not white-noise the missing term. Port only after qualification. Rejection-conditioned uncertainty remains separate."
+  }
+}

@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "kind": "original_error_relaxed_assignment_and_calibration_norm_screen_not_admission",
+  "date": "2026-11-03",
+  "commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "canonical_document": "docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md section 35",
+  "artifact_directory": "/var/tmp/native-signed-rotation-20261103-a",
+  "root_report_sha256": "54f8c498b439892e4216a9c4519a6a9e48881e3d9c91291b9ddf70cfb9065fa5",
+  "root_artifact_sha256": "ab09cbca4ddf115ab9f17ca5f91962307981b549609d405a4bea28f355c4ee41",
+  "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+  "query_us_unchanged": 7302000,
+  "attitude_error_factor": "1",
+  "proposal": {
+    "path": "/var/tmp/native-signed-rotation-20261103-a/original-Y-max.proposal.json",
+    "sha256": "2ca43c4485af3c27091b22d29d219e67d42a305238125b3f0f702c8bcec42563",
+    "objective": "original_Y_max",
+    "maximum_numeric_linear_row_violation": 4.1427142241005997e-14,
+    "maximum_normalized_finite_point_product_mismatch": 0.3388637750838431,
+    "calibration_norm_checks": [
+      {
+        "values": [
+          -0.0010000001249149861,
+          -0.0010000001247393267,
+          0.00100000012485686
+        ],
+        "necessary_radius": 0.0010000001250000156,
+        "squared_norm_exact": [
+          "63802959727620495522915054715427",
+          "21267647932558653966460912964485513216"
+        ],
+        "radius_squared_exact": [
+          "113078212145816601801157341587557406890461873420928164122492850405376",
+          "113078183876265327486245368142688090993031115038083298839677740880608089601"
+        ],
+        "outside_necessary_ball_at_this_numeric_point": true,
+        "norm_to_radius_ratio_diagnostic": 1.7320508072866256,
+        "name": "imu_mount",
+        "variable_ids": [
+          7091,
+          7092,
+          7093
+        ],
+        "parameterization": "Cayley_rotation_error"
+      },
+      {
+        "values": [
+          0.0010000001249236366,
+          -0.0010000001248665813,
+          0.0010000001248984276
+        ],
+        "necessary_radius": 0.0010000001250000156,
+        "squared_norm_exact": [
+          "63802959735169346862028473002001",
+          "21267647932558653966460912964485513216"
+        ],
+        "radius_squared_exact": [
+          "113078212145816601801157341587557406890461873420928164122492850405376",
+          "113078183876265327486245368142688090993031115038083298839677740880608089601"
+        ],
+        "outside_necessary_ball_at_this_numeric_point": true,
+        "norm_to_radius_ratio_diagnostic": 1.7320508073890895,
+        "name": "camera_mount",
+        "variable_ids": [
+          7094,
+          7095,
+          7096
+        ],
+        "parameterization": "Cayley_rotation_error"
+      },
+      {
+        "values": [
+          -0.0010000001116303035,
+          0.0010000001211627914,
+          0
+        ],
+        "necessary_radius": 0.0010000001250000156,
+        "squared_norm_exact": [
+          "42535305767041054455946490160125",
+          "21267647932558653966460912964485513216"
+        ],
+        "radius_squared_exact": [
+          "113078212145816601801157341587557406890461873420928164122492850405376",
+          "113078183876265327486245368142688090993031115038083298839677740880608089601"
+        ],
+        "outside_necessary_ball_at_this_numeric_point": true,
+        "norm_to_radius_ratio_diagnostic": 1.4142135502059552,
+        "name": "sonar_mount",
+        "variable_ids": [
+          7097,
+          7098,
+          7099
+        ],
+        "parameterization": "Cayley_rotation_error"
+      },
+      {
+        "values": [
+          -0.0005000000000062549,
+          0.000500000000008957,
+          0.0005000000000178281
+        ],
+        "necessary_radius": 0.0005,
+        "squared_norm_exact": [
+          "31901471900243347475131101069787",
+          "42535295865117307932921825928971026432"
+        ],
+        "radius_squared_exact": [
+          "1329227995784915928244039281409",
+          "5316911983139663491615228241121378304"
+        ],
+        "outside_necessary_ball_at_this_numeric_point": true,
+        "norm_to_radius_ratio_diagnostic": 1.7320508076070287,
+        "name": "camera_origin",
+        "variable_ids": [
+          7100,
+          7101,
+          7102
+        ],
+        "parameterization": "body_origin_error_m"
+      },
+      {
+        "values": [
+          -0.0004999999993734366,
+          -0.000499999997496595,
+          -0.0005000000000083122
+        ],
+        "necessary_radius": 0.0005,
+        "squared_norm_exact": [
+          "63802943532114820432843471773941",
+          "85070591730234615865843651857942052864"
+        ],
+        "radius_squared_exact": [
+          "1329227995784915928244039281409",
+          "5316911983139663491615228241121378304"
+        ],
+        "outside_necessary_ball_at_this_numeric_point": true,
+        "norm_to_radius_ratio_diagnostic": 1.7320508039642992,
+        "name": "sonar_origin",
+        "variable_ids": [
+          7103,
+          7104,
+          7105
+        ],
+        "parameterization": "body_origin_error_m"
+      }
+    ],
+    "all_five_necessary_calibration_balls_violated_at_this_point": true,
+    "physical_or_continuous_witness": false,
+    "every_relaxed_optimum_claimed_unphysical": false,
+    "actual_sensor_miscalibration_claimed": false
+  },
+  "screen": {
+    "path": "/var/tmp/native-signed-rotation-20261103-a/original-Y-norm-plane-screen.json",
+    "sha256": "ff8a14ab9ce8c1a6b94bd7204aa2cc9a8bab40253a1165cf3fbfd1768d9733e4",
+    "checker_report": "/var/tmp/native-signed-rotation-20261103-a/original-Y-norm-plane-screen.check.json",
+    "checker_sha256": "2e668da3d00d3602ec7743a11992deed0f2c6d6c5c2b66e6edbdf590c538c9d5",
+    "new_same_radius_supporting_planes": 50,
+    "new_variables_or_readings": 0,
+    "baseline_rows_and_eight_PSD_blocks_unchanged": true,
+    "all_plane_radii_and_variable_mappings_recomputed_from_original_policy": true,
+    "all_planes_necessary_by_exact_squared_Cauchy_Schwarz_check": true,
+    "before_Y_full_width_mps": 0.13717514237888043,
+    "after_Y_full_width_mps": 0.1368838830958937,
+    "improvement_percent": 0.21232657603683647,
+    "independent_exact_Gram_certificates_replayed": 2,
+    "full_sensor_graph_rebuilt_for_screen": false,
+    "root_source_model_replay_inherited_from_stage34": true,
+    "four_objective_case_score": false,
+    "new_bound_promoted": false
+  },
+  "validation": {
+    "new_stdlib_analytic_cases": 4,
+    "final_focused_tests": 17,
+    "final_focused_failures": 0,
+    "final_focused_elapsed_s": 5.96,
+    "preceding_broad_123_test_run_is_stage34_before_exporter_addition_not_relabelled_as_124": true,
+    "git_diff_check_pass": true,
+    "full_repo_Pi_deadline_physical_or_control_qualification_claimed": false
+  },
+  "evidence_files": {
+    "original-Y-max.proposal.command.json": "289183d52631ce7ea7eb7abde995faa673f32c6691c12c71b99984b4bbec9047",
+    "original-Y-max.proposal.stdout.json": "7108304fb5e8c133e792ab18f5dca1b20a5d5f18598c80543b078c4c4a82de9a",
+    "original-Y-max.proposal.run.json": "3e9ca7305af2912b5406e9eff8cf97b845d4fb7ab0b5f3495f4b52974074bde0",
+    "original-Y-norm-plane-screen.command.json": "6b045c9453cf239708834472da583bc1a0a5d5008fb1bc54ae35be721554f083",
+    "original-Y-norm-plane-screen.check.command.json": "61884a1606f2496521ffd08e2394efbf41a7df3fe9026bc93c0c8dd0ee7ff3c0",
+    "focused-post-bound.command.json": "18ba7bf8ed5697f1379be7e9b3f2f86ec3ede54d9f25ea56af57798485f5c47d",
+    "focused-post-bound.log": "1e23cd921dbd0609dffe497d9fd4f186a6653d1265c0803a76afa8d2239a84c2",
+    "focused-post-bound.xml": "4a9320f63c6fa021562b09d4532723dc968daa1c2063e3a80c11625c63efa02e",
+    "focused-post-bound.run.json": "970d0f6aa5070109bbff7bb945fb5ed93f3a8db5c9395c777abbcbb5bfd40a76"
+  },
+  "tool_sources": {
+    "hexapod-server/tools/export_native_bound_assignment.py": "909d7f730e9c4d8b48d46b34026c19ce72fb33cb7eb1cdd5ecb543a28542f7c9",
+    "hexapod-server/tests/test_native_bound_assignment.py": "096b49008b9ec419523ecb5699f23d81be3a8fb1d33ba62778f06434678d56ba"
+  },
+  "decision": {
+    "keep": "source-bound numerical assignment export, physical norm diagnostics and small necessary-constraint screen for future audits",
+    "do_not_expand": "large norm-plane or moment/time grids from this 0.21 percent gain",
+    "next": "original-error state/history consistency and independently validated continuous histories; new relations need a demonstrated inconsistency",
+    "official_stage34_envelopes_unchanged": true,
+    "norm_limits_sensor_errors_motion_caps_and_gates_unchanged": true,
+    "production_default_runtime_or_authority_changed": false,
+    "research_F_unsealed": false,
+    "physical_P7_deferred": true
+  },
+  "evidence_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-signed-rotation-and-original-error-audit-2026-11-03.tar.gz",
+    "sha256": "b2e917cba369adacce999a601862c010e053ffdf572f75ed82bee5ed45d8bf27",
+    "bytes": 43339512,
+    "file_members": 207,
+    "guarded_files": 150,
+    "all_members_verified": true,
+    "all_guarded_sources_and_inputs_unchanged_before_and_after": true,
+    "embedded_records_exclude_external_archive_identity_to_avoid_circular_hash": true
+  },
+  "uncertainty_qualified": false,
+  "control_admission": false,
+  "physical_operations": false
+}

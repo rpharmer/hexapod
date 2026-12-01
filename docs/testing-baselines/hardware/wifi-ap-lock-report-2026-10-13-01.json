@@ -1,0 +1,317 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-13",
+  "experiment": "Reversible Pi BSSID lock and access-point path comparison",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "commit_or_push": false
+  },
+  "decision": "No permanent AP lock; access-point/upstream path is the leading cause. Background scanning alone not demonstrated.",
+  "authorization": "User approved a temporary one-access-point test with automatic restoration and SSH interruption. No authorization for router configuration or Windows Wi-Fi changes was inferred.",
+  "scope": {
+    "network_only": true,
+    "sonar_triggers": false,
+    "servo_relay_pico_commands": false,
+    "imu_mtf_commands": false,
+    "motor_services": "both inactive"
+  },
+  "environment": {
+    "pi": "Raspberry Pi 5",
+    "kernel": "6.12.20+rpt-rpi-2712",
+    "networkmanager": "1.42.4",
+    "wifi_firmware": "BCM4345/6 7.45.265 (28bca26 CY), Aug 29 2023",
+    "firmware_roamoff": 1,
+    "power_save": "ON throughout",
+    "dhcp_address": "192.168.1.21/24",
+    "gateway": "192.168.1.1"
+  },
+  "topology": {
+    "healthy_observed_bssid": "DA:D8:E5:CD:3D:2A",
+    "healthy_channel": 100,
+    "healthy_frequency_mhz": 5500,
+    "problem_observed_bssid": "62:D8:E5:BE:EA:F1",
+    "problem_channel": 36,
+    "problem_frequency_mhz": 5180,
+    "both_bands": "5 GHz",
+    "windows_bssid_during_tests": "62:D8:E5:BE:EA:F1",
+    "physical_ap_ownership_unverified": true,
+    "user_report": "There is an extender but user thinks it is off; devices may be using different bands.",
+    "clarification": "Both measured associations are 5 GHz but different radios/channels. This does not prove the extender is active or that the radios belong to different physical boxes."
+  },
+  "method": {
+    "original_profile_uuid": "f41019b4-b487-4163-9e73-0e76b54dc81e",
+    "original_profile_modified": false,
+    "temporary_profiles_cloned_locally": true,
+    "temporary_profiles_autoconnect": false,
+    "current_mac_preserved": true,
+    "rollback_before_activation": true,
+    "rollback_seconds": [
+      240,
+      150
+    ],
+    "same_sensor_control_software": true,
+    "source_identity_tls_firewall_unchanged": true,
+    "randomized": false,
+    "scan_event_tracing_not_collected": true,
+    "bssid_lock_effect": "NetworkManager documents suppression of roaming/background scanning; actual scan absence was not separately traced."
+  },
+  "pi_gateway": [
+    {
+      "phase": "original unpinned on healthy radio",
+      "count": 40,
+      "received": 40,
+      "interval_s": 0.5,
+      "min_ms": 1.323,
+      "mean_ms": 4.927,
+      "max_ms": 7.33
+    },
+    {
+      "phase": "temporary lock on healthy radio",
+      "count": 140,
+      "received": 140,
+      "interval_s": 1,
+      "min_ms": 1.376,
+      "mean_ms": 4.937,
+      "max_ms": 7.493,
+      "raw_file": "hexapod-pi-bridge/captures/ap-lock-bench-20261013-01/pi-gateway-locked.txt",
+      "sha256": "84e0fe235166b4439f59673bb66191247078aebc8004409e6e417eb046239903"
+    },
+    {
+      "phase": "restored original, still healthy radio",
+      "count": 40,
+      "received": 40,
+      "interval_s": 0.5,
+      "min_ms": 1.602,
+      "mean_ms": 5.014,
+      "max_ms": 6.199,
+      "raw_file": "hexapod-pi-bridge/captures/ap-lock-bench-20261013-01/pi-gateway-restored.txt",
+      "sha256": "de0ad8d1ec3725e207f51c2ab88c611ed06a3dad48cdcd5277f6fc13a0463575"
+    },
+    {
+      "phase": "temporary lock on problem radio",
+      "count": 40,
+      "received": 40,
+      "interval_s": 0.5,
+      "min_ms": 5.506,
+      "mean_ms": 205.697,
+      "max_ms": 1224.439,
+      "signal_dbm": -58,
+      "dtim": 2,
+      "raw_file": "hexapod-pi-bridge/captures/ap-lock-bench-20261013-01/pi-gateway-other-radio.txt",
+      "sha256": "df2f28c904832b82169f5a630483f65935323607096891b687a0be82e6dd3983"
+    }
+  ],
+  "windows_probes": {
+    "to_pi_baseline": {
+      "sent": 20,
+      "successful": 14,
+      "min_ms": 8,
+      "mean_ms": 113.28571428571429,
+      "max_ms": 911,
+      "latencies_ms": [
+        14,
+        11,
+        911,
+        9,
+        31,
+        10,
+        14,
+        62,
+        12,
+        63,
+        12,
+        415,
+        14,
+        8
+      ]
+    },
+    "to_gateway_problem_radio": {
+      "sent": 20,
+      "successful": 14,
+      "min_ms": 5,
+      "mean_ms": 98.21428571428571,
+      "max_ms": 676,
+      "latencies_ms": [
+        6,
+        5,
+        6,
+        8,
+        49,
+        155,
+        7,
+        123,
+        49,
+        111,
+        10,
+        165,
+        676,
+        5
+      ]
+    },
+    "to_pi_healthy_radio_locked": {
+      "sent": 60,
+      "successful": 57,
+      "min_ms": 7,
+      "mean_ms": 33.98245614035088,
+      "max_ms": 253,
+      "latencies_ms": [
+        15,
+        26,
+        8,
+        9,
+        19,
+        15,
+        66,
+        15,
+        15,
+        253,
+        9,
+        22,
+        7,
+        9,
+        24,
+        15,
+        10,
+        34,
+        11,
+        19,
+        87,
+        11,
+        14,
+        14,
+        11,
+        61,
+        9,
+        9,
+        142,
+        74,
+        150,
+        15,
+        9,
+        11,
+        8,
+        14,
+        9,
+        10,
+        15,
+        29,
+        176,
+        9,
+        14,
+        26,
+        15,
+        40,
+        183,
+        9,
+        12,
+        16,
+        10,
+        68,
+        10,
+        15,
+        14,
+        8,
+        9
+      ]
+    },
+    "to_pi_after_restore": {
+      "sent": 20,
+      "successful": 18,
+      "min_ms": 8,
+      "mean_ms": 61.833333333333336,
+      "max_ms": 562,
+      "latencies_ms": [
+        14,
+        15,
+        13,
+        8,
+        8,
+        15,
+        142,
+        101,
+        10,
+        11,
+        562,
+        33,
+        14,
+        28,
+        9,
+        14,
+        106,
+        10
+      ]
+    },
+    "to_pi_when_both_on_problem_radio": {
+      "sent": 10,
+      "successful": 10,
+      "mean_ms": 19.9,
+      "max_ms": 143,
+      "latencies_ms": [
+        143,
+        9,
+        6,
+        6,
+        6,
+        6,
+        6,
+        5,
+        6,
+        6
+      ]
+    }
+  },
+  "findings": [
+    "Healthy-radio gateway latency was already good without the lock and remained good after removing it. Do not credit locking/scanning suppression as the demonstrated fix.",
+    "Changing only the Pi's pinned AP path caused a large router-latency increase on channel 36 while same hardware, kernel, power saving and credentials were retained.",
+    "Windows-to-router on channel 36 also had six failures among twenty attempts, whereas the Pi on channel 100 remained stable.",
+    "When both clients used channel 36, peer-to-peer pings were mostly 5–9 ms while the Pi-to-router path was much slower. This is consistent with upstream/backhaul trouble, but does not uniquely identify physical node, RF congestion, AP firmware or power-save/AP interaction.",
+    "No kernel/firmware update or permanent Wi-Fi setting change is justified solely by these results."
+  ],
+  "research": [
+    {
+      "url": "https://blogs.gnome.org/dcbw/2016/05/16/networkmanager-and-wifi-scans/",
+      "type": "NetworkManager maintainer primary explanation",
+      "supports": "Scanning changes the radio channel temporarily and can cause latency; locking to a BSSID suppresses periodic roaming scans.",
+      "applicability": "Common phenomenon, but this A/B/A did not establish it as the main cause."
+    },
+    {
+      "url": "https://networkmanager.dev/docs/api/latest/settings-802-11-wireless.html",
+      "type": "official settings reference",
+      "supports": "BSSID lock prevents roaming and disables background scanning, subject to driver support."
+    },
+    {
+      "url": "https://github.com/raspberrypi/linux/issues/7568",
+      "type": "firsthand issue report in Raspberry Pi kernel tracker",
+      "supports": "Similar latency can occur despite power saving off; reporter isolated a kernel regression on Pi 3B+.",
+      "applicability": "Different board/kernel: 6.18.39 vs this Pi 5's 6.12.20. Not evidence of the same regression; no blind downgrade."
+    },
+    {
+      "url": "https://www.raspberrypi.com/documentation/computers/configuration.html#enable-or-disable-wlan-power-saving",
+      "type": "official Raspberry Pi documentation",
+      "supports": "Power-save changes trade power consumption for possible connection stability; not guaranteed cure."
+    }
+  ],
+  "final_state": {
+    "original_profile_active": true,
+    "original_profile_bssid": "unset",
+    "profile_powersave": "default",
+    "runtime_power_save": "ON",
+    "current_pi_bssid": "DA:D8:E5:CD:3D:2A",
+    "temporary_profiles_deleted": [
+      "b77c0c31-b104-4bf8-b4d8-9c0fc8118bf9",
+      "45574514-5f56-4e81-a79d-0a67668da708"
+    ],
+    "restore_timers_active": false,
+    "sonar_listener": false,
+    "motor_services": "both inactive",
+    "credentials_or_secrets_written_to_repo": false,
+    "private_profile_copies": "temporary Pi-only clones deleted; original unchanged"
+  },
+  "next": [
+    "Identify physical owner of each BSSID in the Vodafone router/mesh management interface and confirm extender power/backhaul state; do not assume ownership from channel or MAC prefix.",
+    "With separate approval, compare Windows on the healthy AP or repair/bypass the problematic AP path. Both endpoints need a healthy path before sensor/motor Wi-Fi qualification.",
+    "Use any hard BSSID lock only for a stationary controlled test until mobility/coverage trade-offs are resolved; the untethered robot may need roaming.",
+    "Then rerun authenticated sensor observations and clock/lease readiness without powered movement; retain current freshness and safety limits."
+  ]
+}

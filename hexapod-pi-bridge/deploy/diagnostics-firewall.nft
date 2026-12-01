@@ -1,0 +1,10 @@
+#!/usr/sbin/nft -f
+# Diagnostics bridge: accept TCP 9872 only from the selected control host.
+# This isolated table never changes the Pi's existing firewall tables or SSH.
+table inet hexapod_bridge {
+    chain input {
+        type filter hook input priority 0; policy accept;
+        tcp dport 9872 ip saddr 192.168.1.15 accept
+        tcp dport 9872 drop
+    }
+}

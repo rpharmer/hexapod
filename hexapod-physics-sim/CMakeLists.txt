@@ -115,6 +115,7 @@ if(MINPHYS3D_BUILD_DEMO)
     add_executable(hexapod-physics-sim
         src/main.cpp
         src/demo/matrix_lidar_sim.cpp
+        src/demo/native_sensor_acquisition.cpp
         src/demo/serve_mode.cpp
         src/demo/scenes.cpp
         src/demo/frame_sink.cpp
@@ -207,6 +208,58 @@ if(MINPHYS3D_BUILD_TESTS)
         target_include_directories(test_pinocchio_hexapod_model PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
         target_compile_options(test_pinocchio_hexapod_model PRIVATE -Wall -Wextra -pedantic)
         add_test(NAME test_pinocchio_hexapod_model COMMAND test_pinocchio_hexapod_model)
+        add_executable(export_native_dynamics
+            tools/export_native_dynamics.cpp
+            src/demo/scenes.cpp
+            src/demo/frame_sink.cpp)
+        target_link_libraries(export_native_dynamics PRIVATE hexapod_pinocchio)
+        target_include_directories(export_native_dynamics PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+        target_compile_options(export_native_dynamics PRIVATE -Wall -Wextra -pedantic)
+        set_source_files_properties(tools/export_native_dynamics.cpp PROPERTIES COMPILE_OPTIONS -Werror)
+        add_test(NAME native_dynamics_model_export COMMAND export_native_dynamics --self-test)
+        find_package(Python3 COMPONENTS Interpreter REQUIRED)
+        add_test(NAME native_dynamics_schema_roundtrip COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-server/tools/audit_native_robot_feasibility.py
+            --self-test --exporter $<TARGET_FILE:export_native_dynamics>)
+        add_executable(capture_native_dynamics_window
+            tools/capture_native_dynamics_window.cpp src/demo/scenes.cpp src/demo/frame_sink.cpp)
+        target_link_libraries(capture_native_dynamics_window PRIVATE hexapod_pinocchio)
+        target_include_directories(capture_native_dynamics_window PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+        target_compile_options(capture_native_dynamics_window PRIVATE -Wall -Wextra -pedantic)
+        set_source_files_properties(tools/capture_native_dynamics_window.cpp PROPERTIES COMPILE_OPTIONS -Werror)
+        file(SHA256 ${CMAKE_CURRENT_SOURCE_DIR}/src/demo/pinocchio_hexapod.cpp NATIVE_WINDOW_MODEL_HASH)
+        set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS src/demo/pinocchio_hexapod.cpp)
+        target_compile_definitions(capture_native_dynamics_window PRIVATE NATIVE_WINDOW_MODEL_SHA256="${NATIVE_WINDOW_MODEL_HASH}")
+        add_test(NAME native_dynamics_window_roundtrip COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-server/tools/audit_native_dynamics_window.py
+            --self-test --capture $<TARGET_FILE:capture_native_dynamics_window>)
+        add_test(NAME native_paired_source_roundtrip COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-server/tools/check_native_paired_source.py
+            --self-test --capture $<TARGET_FILE:capture_native_dynamics_window>)
+        set_tests_properties(native_paired_source_roundtrip PROPERTIES TIMEOUT 180)
+        add_executable(test_accepted_substep_journal
+            tests/test_accepted_substep_journal.cpp src/demo/scenes.cpp src/demo/frame_sink.cpp)
+        target_link_libraries(test_accepted_substep_journal PRIVATE hexapod_pinocchio)
+        target_include_directories(test_accepted_substep_journal PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+        target_compile_options(test_accepted_substep_journal PRIVATE -Wall -Wextra -pedantic)
+        set_source_files_properties(tests/test_accepted_substep_journal.cpp PROPERTIES COMPILE_OPTIONS -Werror)
+        add_test(NAME native_accepted_substep_journal COMMAND test_accepted_substep_journal)
+        add_test(NAME native_committed_substep_pairing_roundtrip COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-server/tests/test_native_accepted_substeps.py
+            --capture $<TARGET_FILE:capture_native_dynamics_window>)
+        set_tests_properties(native_committed_substep_pairing_roundtrip PROPERTIES TIMEOUT 180)
+        add_test(NAME native_committed_mechanics_roundtrip COMMAND ${Python3_EXECUTABLE}
+            ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-server/tests/test_native_committed_mechanics.py
+            --capture $<TARGET_FILE:capture_native_dynamics_window>
+            --model-exporter $<TARGET_FILE:export_native_dynamics>)
+        set_tests_properties(native_committed_mechanics_roundtrip PROPERTIES TIMEOUT 180)
+        add_executable(replay_exchange_cutpoint
+            tests/replay_exchange_cutpoint.cpp
+            src/demo/scenes.cpp
+            src/demo/frame_sink.cpp)
+        target_link_libraries(replay_exchange_cutpoint PRIVATE hexapod_pinocchio)
+        target_include_directories(replay_exchange_cutpoint PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+        target_compile_options(replay_exchange_cutpoint PRIVATE -Wall -Wextra -pedantic)
         add_executable(test_pinocchio_p0_p1
             tests/test_pinocchio_p0_p1.cpp
             src/demo/scenes.cpp
@@ -330,6 +383,15 @@ if(MINPHYS3D_BUILD_TESTS)
     add_minphys3d_test(test_compound_shapes tests/test_compound_shapes.cpp)
     add_minphys3d_test(test_cylinder_collision tests/test_cylinder_collision.cpp)
     add_minphys3d_test(test_terrain_patch tests/test_terrain_patch.cpp)
+    add_minphys3d_test(test_sonar_geometry tests/test_sonar_geometry.cpp)
+    target_sources(test_sonar_geometry PRIVATE src/demo/matrix_lidar_sim.cpp)
+    target_include_directories(test_sonar_geometry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    add_minphys3d_test(test_optical_flow_geometry tests/test_optical_flow_geometry.cpp)
+    target_sources(test_optical_flow_geometry PRIVATE src/demo/matrix_lidar_sim.cpp)
+    target_include_directories(test_optical_flow_geometry PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    add_minphys3d_test(test_native_sensor_acquisition tests/test_native_sensor_acquisition.cpp)
+    target_sources(test_native_sensor_acquisition PRIVATE src/demo/matrix_lidar_sim.cpp src/demo/native_sensor_acquisition.cpp)
+    target_include_directories(test_native_sensor_acquisition PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
     add_minphys3d_test(test_terrain_scroll tests/test_terrain_scroll.cpp)
     add_minphys3d_test(test_minphys_viz_protocol tests/test_minphys_viz_protocol.cpp)
     add_minphys3d_test(test_udp_static_refresh tests/test_udp_static_refresh.cpp)
@@ -506,6 +568,13 @@ add_minphys3d_test(hex_diag tests/hex_diag.cpp)
         target_compile_options(test_serve_ipc PRIVATE -Wall -Wextra -pedantic)
     endif()
     add_test(NAME test_serve_ipc COMMAND test_serve_ipc $<TARGET_FILE:hexapod-physics-sim>)
+    find_package(Python3 COMPONENTS Interpreter REQUIRED)
+    add_test(NAME test_sonar_sim_ipc COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_sonar_sim_ipc.py $<TARGET_FILE:hexapod-physics-sim>)
+    set_tests_properties(test_sonar_sim_ipc PROPERTIES TIMEOUT 15)
+    add_test(NAME test_optical_flow_sim_ipc COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_optical_flow_sim_ipc.py $<TARGET_FILE:hexapod-physics-sim>)
+    set_tests_properties(test_optical_flow_sim_ipc PROPERTIES TIMEOUT 15)
 
     add_executable(test_serve_ipc_preview tests/test_serve_ipc_preview.cpp)
     target_include_directories(test_serve_ipc_preview PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../hexapod-common/include)

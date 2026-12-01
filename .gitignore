@@ -44,12 +44,19 @@ logs/
 *.log
 /imgui.ini
 
+# --- Local hardware replay archives and diagnostics ---
+/docs/testing-baselines/hardware/**/*.gz
+/docs/testing-baselines/hardware/**/*.xz
+/docs/testing-baselines/hardware/**/*.part[0-9]*
+/docs/testing-baselines/hardware/**/*.stderr
+
 # --- Tooling / IDE ---
 compile_commands.json
 .cache/
 .idea/
 .vscode/
 *.swp
+*.orig
 *~
 
 # --- Python ---

@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-04",
+  "kind": "native_acquisition_and_known_noise_development_not_qualification",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty campaign preserved; no commit, reset or unrelated cleanup",
+  "decision": "keep optional native sensor acquisition and test-local noise probes; no native control admission",
+  "archive": {
+    "path": "/home/volly/pico/hexapod-evidence/practical-native-acquisition-development-20261104-01.tar.gz",
+    "sha256": "34fa920dc4978604771f28c91d078c2637e1deb74aa8223650f0290d75ef4eaf",
+    "bytes": 38191846,
+    "scope": "selected implementation, docs, three final binaries and listed development logs; not a full transitive build freeze"
+  },
+  "implementation_sha256": {
+    "hexapod-common/include/physics_sensor_acquisition_protocol.hpp": "70498543625d6d0728713260a67605ab6aaa462657617a04e720ebe6f3b74ec7",
+    "hexapod-physics-sim/src/demo/native_sensor_acquisition.hpp": "bc338bdb32284059ed25feefdeee264d80e31ad21a523f6d27301f9b9109037f",
+    "hexapod-physics-sim/src/demo/native_sensor_acquisition.cpp": "306551ae95849301d58c2c3bbac05f658dd8f53aa2ee71f7b4bf974ffeb8c3b8",
+    "hexapod-physics-sim/tests/test_native_sensor_acquisition.cpp": "dcad6e4694ad37bef2820132dc9dd0bfb2a3fedb950569927dbca20b8e64b8ef",
+    "hexapod-physics-sim/src/demo/serve_mode.cpp": "cae35a3e03880d9a9bc874badd5d2c6f76e7fbad867fc02c4facc8c0e5f7ab99",
+    "hexapod-physics-sim/CMakeLists.txt": "197a74983915a9cd109ba18db562ed5cf7540fa79783067d170ab18c6c1c540d",
+    "hexapod-server/src/control/physics_interval_source.cpp": "65a2a0f8206df5606c94c9269b902227cf7f535bd6d07b0f2b17e8f77cb64967",
+    "hexapod-server/include/observation/physics_interval_source.hpp": "1e5670b403cef0127b0bee860df65a6c7044b9b4608f8acf504f82f5952953dd",
+    "hexapod-server/src/hardware/physics_sim_bridge.cpp": "186799794f6b7136b5841ac94f49c88751f52b8109931b7ad5b2ae5168717a3c",
+    "hexapod-server/include/hardware/physics_sim_bridge.hpp": "7289ca1ba088218d5424757517078f4fbcaa24f6c1f6a543e145aa3841ef6e5f",
+    "hexapod-server/tests/test_physics_interval_source.cpp": "db5681d70b25ea6fad78d51e10bc295b2c6a3b15515e0b6d93169b213acd5040",
+    "hexapod-server/tests/support/native_acquisition_noise_probe.hpp": "38893277fe07fd09f34bc895527cc0ceb5fa46a8e1d4c206c958e818adfd31ca",
+    "hexapod-server/CMakeLists.txt": "ff6cbd19ad66c5d72a63190784911fdc6cc8863a7d8d4b8fd963db57271bcc54"
+  },
+  "final_binary_sha256": {
+    "hexapod-physics-sim/build/hexapod-physics-sim": "d210e81a4f723dccf7315def0aa6c3bb94daed3cd80999d03027fceb26e30df8",
+    "hexapod-server/build-tests/test_physics_interval_source": "deca9f097da9688f1c78f8f45ac21ed1b38f807541fccce63d6e371eae9ce8a4",
+    "hexapod-server/build-tests/hexapod-server": "d029c868e8f934a7a501df6f58086ff48f6e44d0523f92076ea7436dc7a6b1a6"
+  },
+  "phase_one_harness": {
+    "sha256": "5ffdf8a40cc4b628ae0f5800aab4a80d48b88b8fe5f4db1c936eefefb26c442e",
+    "retained_binary": false,
+    "note": "Full/IMU smoke and noiseless runtime logs preceded the test-only noise generator and loading-matrix oracle. Simulator, bridge, native ingress and estimator implementation are unchanged between phases; final harness binary is retained. Do not label old logs as executions of the final harness."
+  },
+  "acquisition": {
+    "protocol_version": 1,
+    "query_type": 10,
+    "reply_type": 11,
+    "query_bytes": 88,
+    "reply_bytes": 128,
+    "imu_period_us": 5000,
+    "range_period_us": 100000,
+    "flow_exposure_us": 20000,
+    "collection_us": 20000,
+    "source_capacity_messages": 64,
+    "declared_gravity_mps2": 9.81,
+    "source": "actual articulated proximal plant; mounted sonar rays and substep endpoint image-rate quadrature",
+    "identities": "native step, process boot ID, acquisition generation, immutable mounts, explicit registered simulation clock",
+    "invalidity_policy": "stale step, changed generation/peer/configuration/correction, partial step, bad/no-echo/dynamic-hit acquisition fence the observation epoch",
+    "normal_packets_and_endpoint_rate_rpc_unchanged": true,
+    "diagnostic_socket_separate_from_base_bus": true,
+    "truth_used_by_estimator": false,
+    "wall_clock_latency_qualified": false
+  },
+  "verification": {
+    "physics_ctests": {"passed": 3, "total": 3, "seconds": 0.02},
+    "final_server_ctests": {"passed": 4, "total": 4, "seconds": 2.76},
+    "final_source_checks": 763,
+    "physics_acquisition_checks": 32,
+    "full_source_smoke": {
+      "steps": 120, "ranges": 6, "exposures": 29,
+      "available_height_velocity_tilt": 66,
+      "external_correction_fences_observation": true,
+      "base_bus_healthy_after_fence": true,
+      "automatic_recovery": false
+    },
+    "imu_only_smoke": {"steps": 120, "available_tilt": 66, "available_height_velocity": 0},
+    "noiseless_runtime_motion_screens": {
+      "cases": ["transitions", "turn", "wave"],
+      "stand_seconds_per_case": 2, "motion_seconds_per_case": 2,
+      "available_motion_queries_per_case": 400,
+      "all_accuracy_screens_pass": true,
+      "bus_faults": 0, "source_losses": 0, "runtime_faults": 0,
+      "worst_height_rmse_m": 0.0004942468310242221,
+      "worst_velocity_rmse_mps": 0.001342701219167148,
+      "first_moment_peak_m": 0.00014539971947669984,
+      "first_moment_and_quadrature_diagnostics_are_error_bounds": false
+    },
+    "known_noise_probes": {
+      "seed": 1,
+      "fixed_cases_before_execution": [
+        ["transitions", "nominal"], ["turn", "persistent_shared_errors"], ["wave", "twice_variance_range"]
+      ],
+      "available_motion_queries_per_case": 400,
+      "all_accuracy_screens_pass": true,
+      "bus_faults": 0, "source_losses": 0, "runtime_faults": 0,
+      "worst_height_rmse_m": 0.0025427113061083054,
+      "worst_height_p95_m": 0.005440636763675677,
+      "worst_velocity_rmse_mps": 0.001536377306813142,
+      "worst_velocity_p95_mps": 0.0029149876565926743,
+      "joint_loading_matrix_oracle_pass": true,
+      "identity_and_duplicate_preserved": true,
+      "independent_qualification_trials": 0,
+      "note": "Three fixed development examples, repeated once after final test-only algebra additions; final noise log hashes exactly match initial probe outputs. Not independent trials or coverage evidence."
+    },
+    "production_server_build": "pass",
+    "git_diff_check": "pass",
+    "broad_suite_or_soak_run": false
+  },
+  "logs_sha256": {
+    "/var/tmp/native-acquisition-20261104-final-physics-tests.log": "9eabf58299bc3ef12bd8fca3f8db837e461c25f9f7700466413201c8bd8094b0",
+    "/var/tmp/native-acquisition-20261104-closeout-server-tests.log": "63bb9d3be0fd945df7b7cc84e663b9f2ddf585379afb266b475a1660eb5ea913",
+    "/var/tmp/native-acquisition-20261104-final-full-smoke.log": "2fee2560d21d41596b4ac815025c10996ccb0fc6ad6d6e09f487a4616c5979ab",
+    "/var/tmp/native-acquisition-20261104-final-imu-smoke.log": "9aefee3c9f2aa1a78d81e7a0ad1d08711c19ad7532a2b00946ada8cdc7869f54",
+    "/var/tmp/native-acquisition-20261104-final-runtime-transitions.log": "1bfcae16b43af77f06f341f0afacbf7d0fae245de2a7264fe7fad1d5adcdceaf",
+    "/var/tmp/native-acquisition-20261104-final-runtime-turn.log": "d691fe5527de9dbba546eedd2dea8f5b24e8ff6b673bd9245bb865e836c2a0ca",
+    "/var/tmp/native-acquisition-20261104-final-runtime-wave.log": "5e9ed0741924809a81dd176bee9248ff971badc43e0db83d4c8b84354c8c58d1",
+    "/var/tmp/native-acquisition-20261104-closeout-noise-nominal.log": "4704ce20892e468ba5192dac461d49e6cf59c650008ab6b2a7c1e50f3f93b42a",
+    "/var/tmp/native-acquisition-20261104-closeout-noise-persistent.log": "3302d6c21cbc95a1a83617419c746321af3a10c5bbbc7dd7e45462348e05dfc4",
+    "/var/tmp/native-acquisition-20261104-closeout-noise-heavy.log": "6970ed62ad6dc510ecec8717d6ec4afd012f35dd62dd9ba4f2021f70cb674edd",
+    "/var/tmp/native-acquisition-20261104-covariance-unit.log": "87c9b56e0e9066139cf61650b1e10e0d7dad9b0268fbcf833fc013d321623bb7"
+  },
+  "preserved_sha256": {
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "hexapod-server/tools/support/practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "hexapod-server/build-tests/replay_practical_interval_imu": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "authority": {
+    "production_defaults_changed": false, "physical_work": false,
+    "source_supports_simulation_control": false, "control_authority": false,
+    "native_uncertainty_qualified": false, "hardware_qualified": false,
+    "global_software_qualified": false, "joint_package_promoted": false,
+    "new_statistical_campaign": false
+  },
+  "remaining": [
+    "Native integration-discrepancy and measurement-noise scope must match component coverage evidence before admission.",
+    "Known synthetic noise examples and loading-matrix consistency do not prove native nonlinear coverage.",
+    "No automatic transfer of analytic 9.80665 evidence to native 9.81 plant, no terrain likelihood assertion.",
+    "An explicit component-bound interval simulation consumer and active-feedback tests remain later work.",
+    "Physical timing/calibration/validation and the longer integrated soak remain deferred."
+  ]
+}

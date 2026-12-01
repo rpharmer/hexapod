@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "purpose": "development_not_qualification",
+  "stage": "E25_retained_gait_additional_force_exposure_outer_graph",
+  "profile_revision": 1225,
+  "baseline_graph_profile_revision": 1205,
+  "semantics": "uniform sensor-axis specific-force integral at IMU origin, m/s, distinct stream",
+  "integral_norm_error_mps": 1e-7,
+  "stream_first_byte": 91,
+  "force_norm_rule": "ceil of maximum certified full-source force norm; one global cap per trace, not a local fitted cap",
+  "original_error_and_geometry_bounds_preserved": true,
+  "approved_full_force_reports": [
+    {
+      "source_trace_sha256": "4adfbbba0964b3d38dd7e8846436cb948501ca7aff61df1600c1d6894b0b1155",
+      "report_sha256": "4a4213aebbbec344f7a91ff090e6e901689b608199cac6b07418d549f68fc08f"
+    },
+    {
+      "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+      "report_sha256": "8a78760ee304723f580d77399664e91ab2db79ff6b718283a1807789feee21e8"
+    }
+  ],
+  "hardware_semantics_verified": false,
+  "result_fed_to_estimator": false,
+  "control_admission": false,
+  "physical_operations": false
+}

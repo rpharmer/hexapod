@@ -102,6 +102,17 @@ JointTargets LegIK::solve(const RobotState& est,
   return joints;
 }
 
+std::optional<LegState> LegIK::solveReachableFoot(const FootTarget& foot, const LegGeometry& leg) {
+  LegState joints{};
+  bool reach_clamped = false;
+  const Vec3 p = foot.pos_body_m;
+  if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z) ||
+      !solveOneLeg(joints, foot, leg, reach_clamped) || reach_clamped) {
+    return std::nullopt;
+  }
+  return joints;
+}
+
 bool LegIK::solveOneLeg(LegState& out,
                         const FootTarget& foot,
                         const LegGeometry& leg,

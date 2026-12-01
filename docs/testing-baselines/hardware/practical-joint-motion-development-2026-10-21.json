@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "candidate": "practical_joint_ci_motion_v2",
+  "role": "prospective_development_not_heldout_admission",
+  "frozen_before_first_stochastic_score": true,
+  "software_only": true,
+  "production_changed": false,
+  "control_authority": false,
+  "process_density": [0.0036, 0.01, 0.01],
+  "process_rationale": "explicit_motion_model_comparator_velocity_increment_std_10mm_per_10ms_not_an_interval_multiplier",
+  "independent_trials_per_regime": 200,
+  "packets_per_trial": 120,
+  "period_us": 20000,
+  "delivery_delay_us": 1000,
+  "seed_base_decimal": 553648128,
+  "seed_rule": "base_plus_regime_times_10000_plus_trial",
+  "common_input_error": "half_stream_persistent_half_packet_independent_covariance",
+  "common_covariance": "practical-joint-ci-development-2026-10-21.json",
+  "segment_std": [0.002, 0.002, 0.002, 0.003, 0.004, 0.004, 0.004, 0.005],
+  "common_and_segment_errors": "independent_groups",
+  "regimes": [
+    {"name": "changing_translation_height_tilt", "segments": 4, "segment_us": 5000, "local_cross_segment_model": "independent", "coverage_score_packet_zero_based": 119},
+    {"name": "bounded_acceleration_reversal", "segments": 8, "segment_us": 5000, "local_cross_segment_model": "unknown_actual_fully_correlated", "acceleration_m_s2": 0.65, "coverage_score_packet_zero_based": 70},
+    {"name": "turn_in_place_bobbing", "segments": 8, "segment_us": 5000, "local_cross_segment_model": "unknown_actual_alternating_sign", "coverage_score_packet_zero_based": 119}
+  ],
+  "unknown_segment_correlation_bound": "n_times_sum_of_Jsegment_Csegment_Jsegment_transpose",
+  "scoring": "all_post_startup_errors_and_availability_plus_one_predeclared_coverage_time_per_independent_trial",
+  "startup_excluded_packets": 3,
+  "gates": {"height_rmse_m": 0.01, "height_p95_m": 0.02, "velocity_rmse_m_s": 0.03, "velocity_p95_m_s": 0.06, "coverage_Wilson_lower": 0.9, "availability": 0.95},
+  "instantaneous_comparison": "truth_at_packet_delivery_not_exposure_average",
+  "limitations": ["synthetic_model_not_hardware_calibration", "no_imu_attitude_filter", "no_arbitrary_bias_detection", "no_runtime_selection", "no_fresh_heldout_admission"]
+}

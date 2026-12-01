@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_hcsr04_ceiling_capture_report",
+  "date": "2026-10-12",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty hardware campaign; HC-SR04 observation only",
+  "control_qualified": false,
+  "timing_qualified": false,
+  "reference": {
+    "distance_mm": 210,
+    "source": "operator stated 21 cm sensor-to-ceiling",
+    "uncertainty": "not quantified; approximate physical datum not independently surveyed",
+    "placement": "temporary on top of robot, targeting ceiling; not downward floor test",
+    "frame": "sensor_unmapped"
+  },
+  "operator_confirmed": {
+    "level_converter_3v3_5v_echo_gpio27": true,
+    "stationary_ready": true
+  },
+  "pi": {
+    "host": "raspberrypi",
+    "architecture": "aarch64",
+    "kernel": "6.12.20+rpt-rpi-2712",
+    "boot_id": "c8edc063-9b39-4102-be6a-76bc954bf6da",
+    "gpio_chip": "/dev/gpiochip0",
+    "compatibility_alias": "/dev/gpiochip4 -> gpiochip0",
+    "trigger_gpio": 17,
+    "trigger_header_pin": 11,
+    "echo_gpio": 27,
+    "echo_header_pin": 13
+  },
+  "source": {
+    "staging_directory": "/tmp/hexapod-sonar-20261012.J5MUHC",
+    "native_build": "g++ -std=c++17 -O2 -Wall -Wextra -Werror -I. hcsr04.cpp hcsr04_linux.cpp -o hexapod-hcsr04",
+    "native_unit_checks_passed": 66,
+    "sha256": {
+      "hcsr04.hpp": "ccf71e68b076a19f574be657e07eed726e16c113a7f1d5b024db07147b140457",
+      "hcsr04.cpp": "81a209bc3c042a97881e75a320f6732769a231118439941684847800c1b98131",
+      "hcsr04_linux.cpp": "d2ca077b961a32b931ba1caa6e57d1ce3b2078c26b47d8aa04b7c3f5c6e822b1",
+      "hexapod-hcsr04": "5a49a35d167a224c50df4adad62651a296a6b9818b150d061bfa94ff0d7f64c4"
+    }
+  },
+  "settings": {
+    "period_ms": 100,
+    "echo_timeout_ms": 30,
+    "trigger_hold_request_us": 20,
+    "sound_speed_mps": 343,
+    "sound_speed_source": "configured assumption, not measured ambient air temperature"
+  },
+  "captures": [
+    {
+      "directory": "sonar-ceiling-210-stationary-20261012-01",
+      "duration_s": 30,
+      "raw_file": "sonar.jsonl",
+      "sha256": "e93d5ba653e7eeabd7173df241a1dcfd6448ec12105403b14a3b9a892b0fcd96",
+      "samples": 300,
+      "nominally_plausible_pulses": 300,
+      "range_mm": {
+        "min": 74.892335,
+        "median": 213.1067575,
+        "max": 217.283297
+      },
+      "first_sample_mm": 74.892335,
+      "remaining_299_mm": {
+        "min": 212.5130245,
+        "median": 213.1067575,
+        "max": 217.283297
+      },
+      "median_minus_reference_mm": 3.1067575,
+      "diagnostic_outside_190_230_mm": 1,
+      "trigger_command_us": {
+        "min": 78.89,
+        "max": 85.501
+      },
+      "trigger_spacing_ms": {
+        "min": 100.016492,
+        "max": 100.060974
+      },
+      "pulse_arithmetic_mismatches": 0,
+      "stderr_bytes": 0,
+      "software_cleanup_requests_succeeded": true
+    },
+    {
+      "directory": "sonar-ceiling-210-startup-repeat-20261012-01",
+      "duration_s": 10,
+      "raw_file": "sonar.jsonl",
+      "sha256": "2462527674c683a39f178cd7327a92f7c96fb1555f3b62438898c21ae92f98f6",
+      "samples": 100,
+      "nominally_plausible_pulses": 100,
+      "range_mm": {
+        "min": 212.651768,
+        "median": 213.118591,
+        "max": 213.220119
+      },
+      "first_sample_mm": 212.651768,
+      "median_minus_reference_mm": 3.118591,
+      "diagnostic_outside_190_230_mm": 0,
+      "trigger_command_us": {
+        "min": 78.982,
+        "max": 82.649
+      },
+      "trigger_spacing_ms": {
+        "min": 100.044335,
+        "max": 100.058428
+      },
+      "pulse_arithmetic_mismatches": 0,
+      "stderr_bytes": 0,
+      "software_cleanup_requests_succeeded": true
+    }
+  ],
+  "audit": {
+    "raw_pi_local_sha256_match": true,
+    "raw_nanosecond_timestamps_preserved": true,
+    "diagnostic_190_230_band_is_formal_gate": false,
+    "nonfinite_samples": 0,
+    "readable_pulse_width_is_not_accuracy_proof": true
+  },
+  "post_capture": {
+    "gpio_request_released": true,
+    "gpio17": "input, pulldown, reads HIGH",
+    "gpio27": "input, pulldown, reads LOW",
+    "electrical_idle_low_verified": false,
+    "bridge_services": "inactive before and after captures"
+  },
+  "changes": {
+    "automatic_discovery_skips_gpiochip_symlink_aliases": true,
+    "new_default_or_control_authority": false,
+    "sensor_bias_correction": false,
+    "servo_or_relay_commands": false,
+    "pico_interface_opened": false,
+    "imu_or_mtf_capture": false,
+    "service_changes": false
+  },
+  "decision": "Basic operation demonstrated near 210 mm ceiling; retain raw first outlier; not control-qualified or a floor/MTF calibration.",
+  "remaining": [
+    "First 74.9 mm sample is unexplained; unchanged warm repeat did not reproduce it.",
+    "GPIO17 reads high after input/release despite pulldown; converter pull-up is a hypothesis, not measured electrical cause. Review idle TRIG default before permanent deployment.",
+    "Kernel interrupt timing, converter behavior and absolute range need independent qualification.",
+    "Mount downward, measure acoustic/optical origins and compare same floor plane before range fusion."
+  ]
+}

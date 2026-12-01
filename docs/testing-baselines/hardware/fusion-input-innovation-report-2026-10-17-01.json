@@ -1,0 +1,803 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "campaign": "structured_input_innovation_experiment",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true,
+    "source_sha256": {
+      "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "c96a1a595260f2956b6c2142f5d2245804e2847bd23792c32673072f9d2053be",
+      "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+      "hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": "94e57c1dff1e413cacbad26e5d305748997808f59b60cdbcbf41b993a6dabdb7",
+      "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f",
+      "hexapod-server/CMakeLists.txt": "34256dfe96fe9897b235a458174ad9fe5d6f5d4e792492bffd91d000008d4de2",
+      "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+      "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+    },
+    "optimized_test_binary_sha256": "9dd3bfbd13736f36368e8da407f2b97e6d2385cad08fb1a9f3cf514e109c54f4",
+    "previous_trajectory_model_sha256": "f147da6161e6b8bbe01457bbf1d7bf7169d120560249a575db3d3cec44230980",
+    "trajectory_file_change": "read-only InputInnovationBlock metadata type/accessor only; all original source text otherwise identical",
+    "metadata_only_text_equivalence_verified": true
+  },
+  "implementation": {
+    "test_local_only": true,
+    "output_schema_version": 4,
+    "target": "pi(n)*phi(u)*phi(m)*p(b|n)*L(y|n,u,m,b)*original_domain_indicator",
+    "input_coordinates": "original orthogonal Gaussian inputs with provenance from actual independent initial/process roots",
+    "initial_input_group_separate_from_drift": true,
+    "zero_rank_blocks_create_no_fake_coordinates": true,
+    "schedule": "deterministic round robin by scan index and fixed move index",
+    "selected_block_prior_preserved_by_pcn": true,
+    "unchanged_coordinates_held_fixed": true,
+    "each_MH_ratio_uses_complete_original_motion_marginalized_likelihood_and_domain": true,
+    "compound_input_moves_before_node_labels_and_fresh_joint_motion": true,
+    "partial_compound_result_or_state_published_on_failure": false,
+    "invalid_or_incompatible_partitions_reject": true,
+    "all_six_node_alternatives_and_original_revisable_packet_labels_retained": true,
+    "hypothesis_pruning": false,
+    "importance_weights": false,
+    "within_run_adaptive_partition_or_step": false,
+    "default_input_scheme": "global",
+    "default_input_moves": 1,
+    "per_block_audits": "attempts, accepts, domain rejections, accepted squared original-standard-Gaussian innovation jumps; not physical displacement"
+  },
+  "experiment_design": {
+    "initial_predeclared_cases": 4,
+    "data_seed": 990901,
+    "drift_chain_seed": "881901",
+    "missing_chain_seed": "881902",
+    "frames": 64,
+    "chains": 4,
+    "warmup_per_chain": 1024,
+    "retained_per_chain": 2048,
+    "pcn_step": 0.8,
+    "input_moves_per_scan": 1,
+    "node_period": 8,
+    "collapsed_single_label_updates": 4,
+    "fine_partition_frames": 8,
+    "followup_cases": 2,
+    "followup_partition_frames": 64,
+    "followup_selected_after_inspecting_initial_drift_case": true,
+    "followup_question": "does coarse initial-versus-drift separation help where fine fragmentation did not?",
+    "fine_granularity_parameter_sweep": false,
+    "proposal_counts_per_chain": 3072,
+    "node_updates_per_chain": 384,
+    "point_evaluations_per_chain": 4993,
+    "all_six_comparison_audits_reconciled": true,
+    "same_input_coordinate_count_or_RNG_consumption": false,
+    "elapsed_times_controlled_performance_measurements": false
+  },
+  "verification": {
+    "focused_ctests_passed": 8,
+    "focused_ctests_failed": 0,
+    "affected_reference_targets_rebuilt_after_metadata_accessor": true,
+    "dedicated_assertions_optimized_tests_preset": 356843,
+    "dedicated_assertions_asan_ubsan": 356843,
+    "leak_detection": true,
+    "sanitized_multi_move_pair_label_smoke_computed": true,
+    "invalid_cli_combinations_rejected": 22,
+    "blocked_multi_move_seed_zero_repeat_bit_identical_except_runtime": true,
+    "original_global_16_and_64_drift_and_64_missing_numerical_results_bit_identical_to_previous_binaries": true,
+    "tiny_oracle": "two independent Gaussian innovations rotated into nonlinear informed and independent uninformed directions; independent scalar quadrature plus analytic Gaussian",
+    "mean_full_input_motion_and_inter_block_covariance_CDF_node_label_probabilities_verified": true,
+    "one_and_two_move_complete_scans_verified": true,
+    "coupled_domain_not_replaced_by_coordinatewise_truncations": true,
+    "structured_stale_order_covariance_error_in_batch_SE": 21.39221559160977,
+    "prior_single_input_stale_order_max_covariance_error_in_batch_SE": 101.62397585720885,
+    "original_zero_and_nonzero_initial_motion_input_crosscovariance_verified": true,
+    "per_frame_input_perturbation_provenance_verified": true,
+    "one_full_input_block_and_original_global_kernel_bit_identical": true,
+    "cache_storage_order_and_uint64_identity": true,
+    "invalid_move_budget_consumes_no_randomness_or_output": true,
+    "failure_after_accepted_first_move_rolls_back_complete_chain_state": true,
+    "git_diff_check": true,
+    "full_repository_verification": false,
+    "physical_or_Pi_work": false
+  },
+  "comparison_diagnostics": {
+    "diagnostics_not_certificates_or_new_gates": true,
+    "fine_global_max_difference_in_combined_batch_mean_SE": {
+      "drift": {
+        "means": 3.6753798689361785,
+        "covariance_entries": 3.270375641336375,
+        "CDF": 3.4628455539313254
+      },
+      "missing": {
+        "means": 2.3239486996869987,
+        "covariance_entries": 1.667023821105697,
+        "CDF": 2.2323498667474704
+      }
+    },
+    "fine_drift_global_input_acceptance": 0.14615885416666666,
+    "fine_drift_initial_block_acceptance": 0.8055555555555556,
+    "fine_drift_process_block_acceptance_range": [
+      0.547514619883041,
+      0.8130498533724341
+    ],
+    "fine_initial_group_gets_about_one_ninth_of_proposals": true,
+    "higher_acceptance_does_not_imply_better_state_exploration": true,
+    "fine_partition_improves_label_diagnostics_in_both_cases": true,
+    "fine_partition_worsens_drift_mean_CDF_and_both_covariance_max_diagnostics": true,
+    "coarse_partition_does_not_give_consistent_improvement": true
+  },
+  "screens": [
+    {
+      "artifact": "fusion-input-innovation-default16-2026-10-17-01.json",
+      "frames": 16,
+      "profile": "drift",
+      "scheme": "global",
+      "block_frames": null,
+      "input_moves": 1,
+      "data_seed": 990901,
+      "chain_seed_override": null,
+      "stimulus_fnv1a64": "5577189480503234959",
+      "input_dimension": 34,
+      "raw_packets": 16,
+      "input_plan": [],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 20480,
+          "accepts": 14278,
+          "acceptance": 0.69716796875,
+          "accepted_squared_jump_per_attempt": 18.6937577234334
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 4096,
+      "warmup_per_chain": 1024,
+      "input_pcn_step": 0.8,
+      "node_period": 8,
+      "collapsed_label_updates": 4,
+      "collapsed_label_width": 1,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.0016483740921631,
+      "max_covariance_split_rhat": 1.004480221529235,
+      "max_node_split_rhat": 1.0061219223285076,
+      "max_label_split_rhat": 1.001006250622421,
+      "max_cdf_split_rhat": 1.0021708717467757,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 2112.7204999188116,
+      "elapsed_s": 6.596456642,
+      "role": "default_identity"
+    },
+    {
+      "artifact": "fusion-input-innovation-drift-blocked-2026-10-17-01.json",
+      "frames": 64,
+      "profile": "drift",
+      "scheme": "blocked",
+      "block_frames": 8,
+      "input_moves": 1,
+      "data_seed": 990901,
+      "chain_seed_override": "881901",
+      "stimulus_fnv1a64": "14568713609964683025",
+      "input_dimension": 130,
+      "raw_packets": 64,
+      "input_plan": [
+        {
+          "begin": 0,
+          "end": 2,
+          "first_frame": 0,
+          "last_frame": 0
+        },
+        {
+          "begin": 2,
+          "end": 18,
+          "first_frame": 1,
+          "last_frame": 8
+        },
+        {
+          "begin": 18,
+          "end": 34,
+          "first_frame": 9,
+          "last_frame": 16
+        },
+        {
+          "begin": 34,
+          "end": 50,
+          "first_frame": 17,
+          "last_frame": 24
+        },
+        {
+          "begin": 50,
+          "end": 66,
+          "first_frame": 25,
+          "last_frame": 32
+        },
+        {
+          "begin": 66,
+          "end": 82,
+          "first_frame": 33,
+          "last_frame": 40
+        },
+        {
+          "begin": 82,
+          "end": 98,
+          "first_frame": 41,
+          "last_frame": 48
+        },
+        {
+          "begin": 98,
+          "end": 114,
+          "first_frame": 49,
+          "last_frame": 56
+        },
+        {
+          "begin": 114,
+          "end": 130,
+          "first_frame": 57,
+          "last_frame": 64
+        }
+      ],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 1368,
+          "accepts": 1102,
+          "acceptance": 0.8055555555555556,
+          "accepted_squared_jump_per_attempt": 1.1957648395225915
+        },
+        {
+          "block": 1,
+          "attempts": 1368,
+          "accepts": 749,
+          "acceptance": 0.547514619883041,
+          "accepted_squared_jump_per_attempt": 6.816524151689359
+        },
+        {
+          "block": 2,
+          "attempts": 1368,
+          "accepts": 793,
+          "acceptance": 0.5796783625730995,
+          "accepted_squared_jump_per_attempt": 7.142850883598656
+        },
+        {
+          "block": 3,
+          "attempts": 1364,
+          "accepts": 854,
+          "acceptance": 0.626099706744868,
+          "accepted_squared_jump_per_attempt": 7.970912018901574
+        },
+        {
+          "block": 4,
+          "attempts": 1364,
+          "accepts": 823,
+          "acceptance": 0.6033724340175953,
+          "accepted_squared_jump_per_attempt": 7.5404436810998465
+        },
+        {
+          "block": 5,
+          "attempts": 1364,
+          "accepts": 931,
+          "acceptance": 0.6825513196480938,
+          "accepted_squared_jump_per_attempt": 8.46164944088931
+        },
+        {
+          "block": 6,
+          "attempts": 1364,
+          "accepts": 830,
+          "acceptance": 0.6085043988269795,
+          "accepted_squared_jump_per_attempt": 7.517750481291136
+        },
+        {
+          "block": 7,
+          "attempts": 1364,
+          "accepts": 833,
+          "acceptance": 0.6107038123167156,
+          "accepted_squared_jump_per_attempt": 7.483935506754166
+        },
+        {
+          "block": 8,
+          "attempts": 1364,
+          "accepts": 1109,
+          "acceptance": 0.8130498533724341,
+          "accepted_squared_jump_per_attempt": 10.37814429531478
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 2048,
+      "warmup_per_chain": 1024,
+      "input_pcn_step": 0.8,
+      "node_period": 8,
+      "collapsed_label_updates": 4,
+      "collapsed_label_width": 1,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.0274692296639487,
+      "max_covariance_split_rhat": 1.0202622929610725,
+      "max_node_split_rhat": 1.007873815211766,
+      "max_label_split_rhat": 1.0179161205329086,
+      "max_cdf_split_rhat": 1.0186828340461136,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 372.69255581353536,
+      "elapsed_s": 162.612864887,
+      "role": "matched_comparison"
+    },
+    {
+      "artifact": "fusion-input-innovation-drift-coarse-2026-10-17-01.json",
+      "frames": 64,
+      "profile": "drift",
+      "scheme": "blocked",
+      "block_frames": 64,
+      "input_moves": 1,
+      "data_seed": 990901,
+      "chain_seed_override": "881901",
+      "stimulus_fnv1a64": "14568713609964683025",
+      "input_dimension": 130,
+      "raw_packets": 64,
+      "input_plan": [
+        {
+          "begin": 0,
+          "end": 2,
+          "first_frame": 0,
+          "last_frame": 0
+        },
+        {
+          "begin": 2,
+          "end": 130,
+          "first_frame": 1,
+          "last_frame": 64
+        }
+      ],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 6144,
+          "accepts": 4845,
+          "acceptance": 0.78857421875,
+          "accepted_squared_jump_per_attempt": 1.0892960497620747
+        },
+        {
+          "block": 1,
+          "attempts": 6144,
+          "accepts": 998,
+          "acceptance": 0.16243489583333334,
+          "accepted_squared_jump_per_attempt": 16.45683935888486
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 2048,
+      "warmup_per_chain": 1024,
+      "input_pcn_step": 0.8,
+      "node_period": 8,
+      "collapsed_label_updates": 4,
+      "collapsed_label_width": 1,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.0306855575325335,
+      "max_covariance_split_rhat": 1.0142880267875591,
+      "max_node_split_rhat": 1.0087014132332202,
+      "max_label_split_rhat": 1.0452657574184496,
+      "max_cdf_split_rhat": 1.0181965172305056,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 359.9172405310835,
+      "elapsed_s": 146.4527299,
+      "role": "matched_comparison"
+    },
+    {
+      "artifact": "fusion-input-innovation-drift-global-2026-10-17-01.json",
+      "frames": 64,
+      "profile": "drift",
+      "scheme": "global",
+      "block_frames": null,
+      "input_moves": 1,
+      "data_seed": 990901,
+      "chain_seed_override": "881901",
+      "stimulus_fnv1a64": "14568713609964683025",
+      "input_dimension": 130,
+      "raw_packets": 64,
+      "input_plan": [],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 12288,
+          "accepts": 1796,
+          "acceptance": 0.14615885416666666,
+          "accepted_squared_jump_per_attempt": 15.067064081319147
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 2048,
+      "warmup_per_chain": 1024,
+      "input_pcn_step": 0.8,
+      "node_period": 8,
+      "collapsed_label_updates": 4,
+      "collapsed_label_width": 1,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.0138581429360818,
+      "max_covariance_split_rhat": 1.0126062950023726,
+      "max_node_split_rhat": 1.0140953766561724,
+      "max_label_split_rhat": 1.0294232469483728,
+      "max_cdf_split_rhat": 1.012749437297019,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 425.4019853795064,
+      "elapsed_s": 161.158959022,
+      "role": "matched_comparison"
+    },
+    {
+      "artifact": "fusion-input-innovation-missing-blocked-2026-10-17-01.json",
+      "frames": 64,
+      "profile": "missing",
+      "scheme": "blocked",
+      "block_frames": 8,
+      "input_moves": 1,
+      "data_seed": 990901,
+      "chain_seed_override": "881902",
+      "stimulus_fnv1a64": "11048731785748352064",
+      "input_dimension": 130,
+      "raw_packets": 58,
+      "input_plan": [
+        {
+          "begin": 0,
+          "end": 2,
+          "first_frame": 0,
+          "last_frame": 0
+        },
+        {
+          "begin": 2,
+          "end": 18,
+          "first_frame": 1,
+          "last_frame": 8
+        },
+        {
+          "begin": 18,
+          "end": 34,
+          "first_frame": 9,
+          "last_frame": 16
+        },
+        {
+          "begin": 34,
+          "end": 50,
+          "first_frame": 17,
+          "last_frame": 24
+        },
+        {
+          "begin": 50,
+          "end": 66,
+          "first_frame": 25,
+          "last_frame": 32
+        },
+        {
+          "begin": 66,
+          "end": 82,
+          "first_frame": 33,
+          "last_frame": 40
+        },
+        {
+          "begin": 82,
+          "end": 98,
+          "first_frame": 41,
+          "last_frame": 48
+        },
+        {
+          "begin": 98,
+          "end": 114,
+          "first_frame": 49,
+          "last_frame": 56
+        },
+        {
+          "begin": 114,
+          "end": 130,
+          "first_frame": 57,
+          "last_frame": 64
+        }
+      ],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 1368,
+          "accepts": 1045,
+          "acceptance": 0.7638888888888888,
+          "accepted_squared_jump_per_attempt": 1.052012147576804
+        },
+        {
+          "block": 1,
+          "attempts": 1368,
+          "accepts": 795,
+          "acceptance": 0.581140350877193,
+          "accepted_squared_jump_per_attempt": 7.3617159255342735
+        },
+        {
+          "block": 2,
+          "attempts": 1368,
+          "accepts": 758,
+          "acceptance": 0.554093567251462,
+          "accepted_squared_jump_per_attempt": 6.894944518980147
+        },
+        {
+          "block": 3,
+          "attempts": 1364,
+          "accepts": 874,
+          "acceptance": 0.6407624633431085,
+          "accepted_squared_jump_per_attempt": 7.982657247923607
+        },
+        {
+          "block": 4,
+          "attempts": 1364,
+          "accepts": 806,
+          "acceptance": 0.5909090909090909,
+          "accepted_squared_jump_per_attempt": 7.380226109503787
+        },
+        {
+          "block": 5,
+          "attempts": 1364,
+          "accepts": 927,
+          "acceptance": 0.6796187683284457,
+          "accepted_squared_jump_per_attempt": 8.503003412008825
+        },
+        {
+          "block": 6,
+          "attempts": 1364,
+          "accepts": 842,
+          "acceptance": 0.6173020527859238,
+          "accepted_squared_jump_per_attempt": 7.6082061941810055
+        },
+        {
+          "block": 7,
+          "attempts": 1364,
+          "accepts": 840,
+          "acceptance": 0.6158357771260997,
+          "accepted_squared_jump_per_attempt": 7.659032248185179
+        },
+        {
+          "block": 8,
+          "attempts": 1364,
+          "accepts": 1084,
+          "acceptance": 0.7947214076246334,
+          "accepted_squared_jump_per_attempt": 9.726353998894439
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 2048,
+      "warmup_per_chain": 1024,
+      "input_pcn_step": 0.8,
+      "node_period": 8,
+      "collapsed_label_updates": 4,
+      "collapsed_label_width": 1,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.0178878577282189,
+      "max_covariance_split_rhat": 1.0197675297036881,
+      "max_node_split_rhat": 1.0046156887634339,
+      "max_label_split_rhat": 1.0201406551420553,
+      "max_cdf_split_rhat": 1.014542730197864,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 371.6537754263189,
+      "elapsed_s": 123.393000466,
+      "role": "matched_comparison"
+    },
+    {
+      "artifact": "fusion-input-innovation-missing-coarse-2026-10-17-01.json",
+      "frames": 64,
+      "profile": "missing",
+      "scheme": "blocked",
+      "block_frames": 64,
+      "input_moves": 1,
+      "data_seed": 990901,
+      "chain_seed_override": "881902",
+      "stimulus_fnv1a64": "11048731785748352064",
+      "input_dimension": 130,
+      "raw_packets": 58,
+      "input_plan": [
+        {
+          "begin": 0,
+          "end": 2,
+          "first_frame": 0,
+          "last_frame": 0
+        },
+        {
+          "begin": 2,
+          "end": 130,
+          "first_frame": 1,
+          "last_frame": 64
+        }
+      ],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 6144,
+          "accepts": 4753,
+          "acceptance": 0.7736002604166666,
+          "accepted_squared_jump_per_attempt": 1.1062613968428134
+        },
+        {
+          "block": 1,
+          "attempts": 6144,
+          "accepts": 989,
+          "acceptance": 0.16097005208333334,
+          "accepted_squared_jump_per_attempt": 16.18104604139421
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 2048,
+      "warmup_per_chain": 1024,
+      "input_pcn_step": 0.8,
+      "node_period": 8,
+      "collapsed_label_updates": 4,
+      "collapsed_label_width": 1,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.0390474999523327,
+      "max_covariance_split_rhat": 1.0130475211665442,
+      "max_node_split_rhat": 1.0135548625929682,
+      "max_label_split_rhat": 1.0324653432812756,
+      "max_cdf_split_rhat": 1.0345144388296672,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 413.0033245075268,
+      "elapsed_s": 121.580737707,
+      "role": "matched_comparison"
+    },
+    {
+      "artifact": "fusion-input-innovation-missing-global-2026-10-17-01.json",
+      "frames": 64,
+      "profile": "missing",
+      "scheme": "global",
+      "block_frames": null,
+      "input_moves": 1,
+      "data_seed": 990901,
+      "chain_seed_override": "881902",
+      "stimulus_fnv1a64": "11048731785748352064",
+      "input_dimension": 130,
+      "raw_packets": 58,
+      "input_plan": [],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 12288,
+          "accepts": 1941,
+          "acceptance": 0.157958984375,
+          "accepted_squared_jump_per_attempt": 16.26030368455349
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 2048,
+      "warmup_per_chain": 1024,
+      "input_pcn_step": 0.8,
+      "node_period": 8,
+      "collapsed_label_updates": 4,
+      "collapsed_label_width": 1,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.0224293558300805,
+      "max_covariance_split_rhat": 1.0165217763736665,
+      "max_node_split_rhat": 1.006140803963433,
+      "max_label_split_rhat": 1.0371642971004233,
+      "max_cdf_split_rhat": 1.0160787526873187,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 439.85969780085986,
+      "elapsed_s": 123.788316849,
+      "role": "matched_comparison"
+    },
+    {
+      "artifact": "fusion-input-innovation-sanitized-smoke-2026-10-17-01.json",
+      "frames": 4,
+      "profile": "drift",
+      "scheme": "blocked",
+      "block_frames": 1,
+      "input_moves": 2,
+      "data_seed": 990901,
+      "chain_seed_override": "881903",
+      "stimulus_fnv1a64": "7038115343004320614",
+      "input_dimension": 10,
+      "raw_packets": 4,
+      "input_plan": [
+        {
+          "begin": 0,
+          "end": 2,
+          "first_frame": 0,
+          "last_frame": 0
+        },
+        {
+          "begin": 2,
+          "end": 4,
+          "first_frame": 1,
+          "last_frame": 1
+        },
+        {
+          "begin": 4,
+          "end": 6,
+          "first_frame": 2,
+          "last_frame": 2
+        },
+        {
+          "begin": 6,
+          "end": 8,
+          "first_frame": 3,
+          "last_frame": 3
+        },
+        {
+          "begin": 8,
+          "end": 10,
+          "first_frame": 4,
+          "last_frame": 4
+        }
+      ],
+      "input_audit_aggregate": [
+        {
+          "block": 0,
+          "attempts": 156,
+          "accepts": 155,
+          "acceptance": 0.9935897435897436,
+          "accepted_squared_jump_per_attempt": 0.07115746690966113
+        },
+        {
+          "block": 1,
+          "attempts": 156,
+          "accepts": 150,
+          "acceptance": 0.9615384615384616,
+          "accepted_squared_jump_per_attempt": 0.0851521424076118
+        },
+        {
+          "block": 2,
+          "attempts": 152,
+          "accepts": 148,
+          "acceptance": 0.9736842105263158,
+          "accepted_squared_jump_per_attempt": 0.07407000911780542
+        },
+        {
+          "block": 3,
+          "attempts": 152,
+          "accepts": 150,
+          "acceptance": 0.9868421052631579,
+          "accepted_squared_jump_per_attempt": 0.08299540584602787
+        },
+        {
+          "block": 4,
+          "attempts": 152,
+          "accepts": 148,
+          "acceptance": 0.9736842105263158,
+          "accepted_squared_jump_per_attempt": 0.08042594397539665
+        }
+      ],
+      "chains": 4,
+      "retained_per_chain": 64,
+      "warmup_per_chain": 32,
+      "input_pcn_step": 0.2,
+      "node_period": 8,
+      "collapsed_label_updates": 2,
+      "collapsed_label_width": 2,
+      "computed": true,
+      "failed_scans": 0,
+      "max_mean_split_rhat": 1.3888876647222148,
+      "max_covariance_split_rhat": 1.283240241076682,
+      "max_node_split_rhat": 1.2490255942393396,
+      "max_label_split_rhat": 1.016530045465127,
+      "max_cdf_split_rhat": 1.2926424503802845,
+      "nonfinite_diagnostics": 0,
+      "min_mean_batch_ess": 28.444444444444432,
+      "elapsed_s": 0.37227122,
+      "role": "sanitized_smoke"
+    }
+  ],
+  "decision": "keep explicit structured comparison options; keep global default; reject promotion of tested fine/coarse time partitions and stop this partition-size experiment",
+  "limitations": {
+    "only_two_original_64_frame_histories": true,
+    "invariant_kernel_and_exact_small_oracle_do_not_establish_long_history_mixing": true,
+    "no_complete_128_history_coverage_campaign": true,
+    "no_physical_prior_or_outside_domain_mass_qualification": true,
+    "no_sparse_bounded_worker_or_production_integration": true
+  },
+  "next_direction": "correlation-aligned prior-preserving input-history proposals, frozen before retained draws and independently validated; quantify practical effect of numerical error on original coverage decisions instead of acceptance-only or one-Rhat tuning",
+  "next_direction_implemented": false,
+  "coverage_qualified": false,
+  "mixing_qualified": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "production_equations_defaults_noise_bounds_or_gates_changed": false,
+  "artifact_sha256": {
+    "fusion-input-innovation-contracts-2026-10-17-01.json": "bc40f86d20ee481b011af980ea3788fb74797e729a4f06151e1fe409ba7af712",
+    "fusion-input-innovation-default16-2026-10-17-01.json": "c3d1c3e5b2a073419b171d8f1136f5a18388242720f8058c6e651ec50563bad2",
+    "fusion-input-innovation-drift-blocked-2026-10-17-01.json": "108dddb3e6efc6ee066c41230833cd51b8800bd692bf489ae51ac759ef101e5d",
+    "fusion-input-innovation-drift-coarse-2026-10-17-01.json": "4720a2dda934ba1f3964a4b9b2187b2ccc9b149f7b9eedb405006e885035ba6c",
+    "fusion-input-innovation-drift-global-2026-10-17-01.json": "abd7a6c32f72475d16594060cefc09b7d15107a6b4b99c6824b95a249dd86138",
+    "fusion-input-innovation-missing-blocked-2026-10-17-01.json": "ae98935844c2a5b98a8b21b3433e1c7140fb435c719e494a6cea88a0ee6065d8",
+    "fusion-input-innovation-missing-coarse-2026-10-17-01.json": "04875cfdf976b7fe28c3f4cbf3cb83426e663657f06d19e44494dd4b2ae8ddea",
+    "fusion-input-innovation-missing-global-2026-10-17-01.json": "45d2e03a7c101c5a7862daacbca72dc624976a1dbc51e4914938959039e6ad37",
+    "fusion-input-innovation-sanitized-contracts-2026-10-17-01.json": "bc40f86d20ee481b011af980ea3788fb74797e729a4f06151e1fe409ba7af712",
+    "fusion-input-innovation-sanitized-smoke-2026-10-17-01.json": "2366b7fee7ca1f6a1a5e76e76fbcf1004b8295a2bfd02330350dd05b50105fca"
+  }
+}

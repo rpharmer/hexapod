@@ -4,6 +4,25 @@
 
 namespace contact_foot_response {
 
+inline constexpr double kMaxTouchdownExtensionM = 0.014;
+
+enum class FlightTouchdownStage { Ascent, Airborne, Landed };
+
+class FlightTouchdownGate {
+public:
+    FlightTouchdownStage stage() const { return stage_; }
+    void observe(std::uint64_t sample_id, bool contact, double clearance_m, double tau);
+
+private:
+    FlightTouchdownStage stage_{FlightTouchdownStage::Ascent};
+    std::uint64_t last_sample_id_{};
+    unsigned streak_{};
+};
+
+void applyFlightOwnedTouchdown(FlightTouchdownGate& gate, bool foot_contact,
+                              const RobotState& est, double clearance_m, double tau,
+                              double& tau_out, double& extra_down_z_m);
+
 /** True when foot contact bits and body twist from the estimator are trusted for control mods. */
 bool sensorsTrustedForContactResponse(const RobotState& est);
 
@@ -21,7 +40,8 @@ void adjustSwingTauAndVerticalExtension(bool in_swing,
                                         double tau01,
                                         double& tau_out,
                                         double& extra_down_z_m,
-                                        const FootContactFusion* contact_fusion = nullptr);
+                                        const FootContactFusion* contact_fusion = nullptr,
+                                        bool hold_early_phase = false);
 
 /**
  * Stance / stand: small vertical shift per foot from roll/pitch estimate vs intent (body planning frame).

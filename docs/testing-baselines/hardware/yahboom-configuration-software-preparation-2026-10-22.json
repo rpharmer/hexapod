@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "format": "yahboom_configuration_software_preparation",
+  "date": "2026-10-22",
+  "base_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "worktree_dirty": true,
+  "scope": "C++ bench configuration and diagnostics only; not native estimator admission",
+  "implemented_operations": [
+    "report_rate_hz_10_to_100",
+    "algorithm_6_or_9",
+    "firmware_query"
+  ],
+  "legacy_rate_entrypoint_flags_and_schema_preserved": true,
+  "production_observer_receive_only": true,
+  "hardware_commands_sent": false,
+  "pi_accessed": false,
+  "physical_validation_deferred": true,
+  "active_algorithm_known": false,
+  "setting_effects_physically_verified": false,
+  "control_authority": false,
+  "qualification_changed": false,
+  "excluded_operations": [
+    "calibration",
+    "calibration_clear",
+    "temperature_correction",
+    "reset",
+    "baud_rate",
+    "sensor_range",
+    "arbitrary_scaling",
+    "raw_commands"
+  ],
+  "verification": {
+    "bridge_ctests": {
+      "passed": 55,
+      "failed": 0,
+      "junit": "/var/tmp/yahboom-configuration-bridge-final-20261022.xml"
+    },
+    "cpp_configuration_contract_checks": 19,
+    "sanitizer": {
+      "address": true,
+      "undefined_behaviour": true,
+      "cpp_contract_passed": true,
+      "configuration_integration_methods_passed": 6,
+      "optimization": "O0",
+      "instrumented": "shared bench transport, decoder and capture; C++ reply contract",
+      "separate_raw_replay_binary_instrumented": false
+    },
+    "git_diff_check_passed": true
+  },
+  "sha256": {
+    "hexapod-pi-bridge/include/yahboom_configuration.hpp": "6c876663a568ed1676af573161cdb1c6a45881fb938ffdfb1d669eeaee8825b0",
+    "hexapod-pi-bridge/include/yahboom_configuration_audit.hpp": "21117d13b4eeda49f4d9d91c17565bf9ec48bc895874cbd1311a327ee5200d77",
+    "hexapod-pi-bridge/include/yahboom_rate_audit.hpp": "46213cad90e2637f5782fb0d6827a5d7dfd917cdb06b9cbd44a1c716c0625dca",
+    "hexapod-pi-bridge/src/yahboom_configuration_linux.cpp": "ff68827a20101f5c4c94dfad2e294761364d38aa3d69b791b81fcce48b7258f1",
+    "hexapod-pi-bridge/src/yahboom_config_main.cpp": "ec906c999fc073a9824f0db4c53ac495db88e3e3617dfb5b01033626cdd2b269",
+    "hexapod-pi-bridge/src/yahboom_rate_linux.cpp": "fbe8aa53844cf6e22c3d45281b1c544ced23808d0c8a4f8e8312c7f682d965af",
+    "hexapod-pi-bridge/tools/analyze_yahboom_rate_trial.py": "a87e5ad38cc299819c71d5992f4b317cf835470f12fe09151df1401a735b7fdf",
+    "hexapod-pi-bridge/tools/analyze_yahboom_configuration.py": "f08d197380c455679e17982c55eecd51b8338cada1a0154341c2f0c28b7d78cd",
+    "hexapod-pi-bridge/tests/test_yahboom_configuration.cpp": "605fd4370c031616e4f5e84e0a0719e4d801be1f31dd16d27a7897b9940b98e4",
+    "hexapod-pi-bridge/tests/test_yahboom_configuration.py": "12b6bcbb7c8acc29fb2aa69eff00e97fe37e3cb528efabf39abe6a94b55e2418",
+    "hexapod-pi-bridge/tests/test_yahboom_rate_trial.py": "94274f746a9e96d52ad2f1ee75f0fb490d58ed2c67d6518c6cfb98b56dd49863",
+    "hexapod-pi-bridge/tests/test_native_sensor_package.py": "13363416571d81e6a971503c01519be206aa6835622f0e914796d9296859a677",
+    "hexapod-pi-bridge/CMakeLists.txt": "10dbf47ea8f84dd8ef6548755eae010371aa12099a5e5698747b763f1581191c",
+    "hexapod-pi-bridge/build-tests/hexapod-yahboom-config": "18fea666eee289b019dc4b51a9f1dce817c83ad6e7d4658e4d45225c93ef7e52",
+    "hexapod-pi-bridge/build-tests/hexapod-yahboom-rate": "1d98360bb48befd039dccdd4b9d1f414cf68247df3c89f6fff69fb5603b63ac5",
+    "/var/tmp/yahboom-configuration-bridge-final-20261022.xml": "d8b4d174491665b0e00809fd8cd942f6d8226f4da1f09281eca54f97908790e8"
+  },
+  "limitations": [
+    "No serial setting readback for rate/algorithm",
+    "Module-family and heading confirmations are operator assertions",
+    "Post-transmit host receipts are not authenticated transactions or acquisition timestamps",
+    "No physical rate, mode, persistence or calibration qualification",
+    "Selected-source/binary hashes, not a complete build environment or reproducible-build claim"
+  ]
+}

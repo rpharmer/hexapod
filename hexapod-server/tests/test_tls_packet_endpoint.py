@@ -17,7 +17,8 @@ def certificate(directory: Path, stem: str) -> tuple[Path, Path]:
     subprocess.run(
         ["openssl", "req", "-x509", "-newkey", "rsa:2048", "-noenc",
          "-keyout", str(key), "-out", str(cert), "-days", "1",
-         "-subj", f"/CN={stem}", "-addext", "subjectAltName=IP:127.0.0.1",
+         "-subj", f"/CN={stem}", "-addext",
+         "subjectAltName=IP:127.0.0.1,DNS:localhost",
          "-addext", "basicConstraints=critical,CA:TRUE",
          "-addext", "extendedKeyUsage=serverAuth,clientAuth", "-batch"],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -63,7 +64,7 @@ def main() -> int:
 
         def serve() -> None:
             try:
-                for index in range(3):
+                for index in range(4):
                     connection, _ = listener.accept()
                     connection.settimeout(3)
                     try:
@@ -92,7 +93,8 @@ def main() -> int:
         child = subprocess.run(command, check=False, timeout=12)
         worker.join(timeout=6)
         listener.close()
-        if worker.is_alive() or child.returncode != 0 or results != ["frame", "frame", "rejected"]:
+        if worker.is_alive() or child.returncode != 0 or results != [
+                "frame", "frame", "rejected", "frame"]:
             print(f"TLS endpoint test failed: child={child.returncode}, peer={results}",
                   file=sys.stderr)
             return 1

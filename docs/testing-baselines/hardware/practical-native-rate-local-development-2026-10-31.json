@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E1_rate_E2_local_information_and_scheduling_E3a_point_kinematics_development",
+  "tree": {"head": "bee95cd4b87831ef6c807e8f270130232448fa9a", "dirty": true, "preexisting_work_preserved": true},
+  "scope": {
+    "software_only": true, "device_settings_changed": false, "physical_operations": false,
+    "normal_app_or_worker_selection_changed": false, "production_default_changed": false,
+    "sensor_error_or_freshness_budgets_changed": false, "motion_bounds_tightened": false,
+    "frozen_fixture_or_qualification_recaptured": false,
+    "qualification_admitted": false, "control_authority": false, "commit_or_push": false
+  },
+  "policies_sha256": {
+    "input_200Hz_profile_1003": "1e26b81fff9e589b6dc8823717db226e133eb80b5296992e321cb81a1bfe13bb",
+    "fine_and_multi_support": "251ae209fbe8b0cc3cef36a0fe3df79623eb71c60693d82b0aa9bda92ce1775e",
+    "explicit_analysis_schedule": "d114f2feaf3e75d5282e4dcf2d3d4652ac957d701fc6a6d186634c7770b44c91"
+  },
+  "source_audit": {
+    "streams": 14, "old_100Hz_common_packets": 46550,
+    "new_independent_raw_and_quaternion_packets": 35784, "total_200Hz_packets": 82334,
+    "common_payloads_and_acquisition_times_identical": true,
+    "source_geometry_trace_hash_and_whole_trajectory_envelopes_identical": true,
+    "default_100Hz_forward_packet_and_truth_regeneration_byte_identical": true,
+    "new_data_directory": "/var/tmp/native-e1-200Hz-packets-20261031",
+    "source_trace_prefix": "/var/tmp/native-c5-bound2-20261031-",
+    "scorer_truth_passed_to_observer": false,
+    "physical_interpolation_or_calibration_qualified": false,
+    "strict_schema_rate_and_duplicate_option_rejections_checked": true
+  },
+  "full_14_stream_results": {
+    "rate_only_200Hz_analysis": {
+      "vertical_ready": 35784, "vertical_queries": 35784,
+      "flow_ready": 8932, "flow_queries": 8932, "reference_misses": 0,
+      "max_current_velocity_full_width_mps": 4.074883937111752,
+      "max_height_full_width_common_100Hz_m": 0.07328507498414187,
+      "max_height_full_width_all_200Hz_m": 0.07702031790244859,
+      "decision": "rate_alone_barely_improves_usefulness_not_admitted"
+    },
+    "fine_partition_200Hz_analysis": {
+      "numerical_partition_us": 1000,
+      "vertical_ready": 35784, "vertical_queries": 35784,
+      "flow_ready": 8932, "flow_queries": 8932, "reference_misses": 0,
+      "max_current_velocity_full_width_mps": 3.5988373514812464,
+      "max_height_full_width_common_100Hz_m": 0.07328507498414187,
+      "max_height_full_width_all_200Hz_m": 0.07702031790244859,
+      "all_estimator_operation_time_over_trace_duration_range": [1.4014655041471034, 1.71740100884194],
+      "decision": "relative_improvement_but_usefulness_and_cost_still_red"
+    },
+    "fine_partition_200Hz_input_100Hz_analysis": {
+      "every_packet_processed": 82334,
+      "vertical_ready": 17892, "vertical_queries": 17892,
+      "flow_ready": 8932, "flow_queries": 8932, "reference_misses": 0,
+      "max_current_velocity_full_width_mps": 3.5988373514812464,
+      "max_height_full_width_m": 0.07328507498414187,
+      "all_estimator_operation_time_over_trace_duration_range": [0.7124269725352106, 0.8615694654147105],
+      "group_compute_p99_us_range": [8064.921000000001, 16068.041000000001],
+      "source_packets_downsampled": false,
+      "worker_or_Pi_deadline_qualified": false,
+      "decision": "retain_explicit_offline_admission_analysis_split_not_control_admission"
+    }
+  },
+  "multi_support_pilots": {
+    "forward_100Hz_max_width_mps": 1.507870187952728,
+    "forward_200Hz_max_width_mps": 1.4155864350862908,
+    "turn_100Hz_max_width_mps": 3.775848886101974,
+    "same_width_as_single_support_same_partition": true,
+    "all_pilot_queries_available_with_zero_reference_misses": true,
+    "full_14_stream_multi_support_campaign_claimed": false,
+    "all_original_witnesses_validated_and_retained_until_consumption": true,
+    "decision": "mechanism_valid_smooth_cases_help_broad_gait_no_added_leverage"
+  },
+  "information_limit": {
+    "same_model_peak_acceleration_mps2": 20,
+    "same_model_force_rate_bound_mps3": 16000,
+    "100Hz_alias_velocity_separation_mps": 0.17777777777777781,
+    "200Hz_alias_velocity_separation_mps": 0.088888888888888906,
+    "higher_rate_alone_proves_qualification": false
+  },
+  "offset_IMU_budget_audit": {
+    "semantics": "approximate_static_model_budget_term_not_measured_acceleration_or_independent_variance",
+    "origin_norm_plus_error_m": 0.06234658438426491,
+    "forward_angular_acceleration_lever_radius_mps2": 26.136434494290395,
+    "turn_angular_acceleration_lever_radius_mps2": 54.29611631170311,
+    "forward_body_planar_bound_mps2": 26.95506438632478,
+    "turn_body_planar_bound_mps2": 27.238744078206256,
+    "forward_force_rate_radius_per_1ms_mps2": 60.59416247939398,
+    "turn_force_rate_radius_per_1ms_mps2": 103.151884011727,
+    "physical_motion_bound_qualified": false
+  },
+  "E3a": {
+    "independent_IMU_point_velocity_acceleration_flow_and_integral_identities_passed": true,
+    "checks": 2817,
+    "IMU_point_estimator_implemented": false,
+    "body_to_IMU_semantics_must_be_explicit": true,
+    "zeroing_body_lever_terms_under_old_hash_allowed": false
+  },
+  "tests": {
+    "targeted_regressions_passed": 43, "targeted_regressions_total": 43,
+    "historical_source_fidelity_passed": true,
+    "retained_qualification_adapter_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "multi_support_checks": 1045, "integrated_pipeline_checks": 10945,
+    "analytic_alias_family_checks": 6098, "IMU_point_identity_checks": 2817,
+    "ASan_UBSan_support_pipeline_and_IMU_point_translation_units_passed": true,
+    "whole_core_instrumentation_claimed": false,
+    "normal_server_build_passed": true, "full_repository_verification_run": false
+  },
+  "compute_scope": "WSL_RelWithDebInfo_all_estimator_calls_excludes_JSON_queue_physical_latency_concurrent_development_load_not_performance_qualification",
+  "reports": [
+    {"path": "/var/tmp/native-e1-200Hz-generation-20261031.jsonl", "sha256": "6ed230c22e13633dcc2421311913bf660599a6827c36fefb3cd9eabb25b6de0b"},
+    {"path": "/var/tmp/native-e1-200Hz-replay-20261031.jsonl", "sha256": "c467bc5d40ff91dadce3aafdf72fad280e64613672e2eb5806a51d32a92e7079"},
+    {"path": "/var/tmp/native-e2-200Hz-fine-gait-20261031.jsonl", "sha256": "abd833aad294001a07202273818ce2d4d3c4b0a6bfb91bdfff1e8b213ac1a037"},
+    {"path": "/var/tmp/native-e2-200Hz-input-100Hz-analysis-20261031.jsonl", "sha256": "0e2b11cec8612af587e71dde179127e89d513525641148bc8611250e8f78e4a9"},
+    {"path": "/var/tmp/native-e1-final-alias-family-20261031.jsonl", "sha256": "cc80370b6ad4f62e37340e61a8ceb09237f8fdb2b14e8c7f14e17f51336350fe"},
+    {"path": "/var/tmp/native-e1-e3-final-regressions-20261031.xml", "sha256": "bc7a530e91d8a48160bc4437b290be2cb6c14a6017e407cce00d489979f7165c"}
+  ],
+  "bundle": {
+    "path": "/home/volly/pico/hexapod-evidence/native-rate-local-e1-e3-2026-10-31.tar.gz",
+    "checksum_record": "/home/volly/pico/hexapod-evidence/native-rate-local-e1-e3-2026-10-31.tar.gz.sha256",
+    "type": "selected_development_sources_inputs_reports_not_complete_build_capsule"
+  },
+  "next": "E3b_typed_IMU_point_producer_integrated_camera_equation_and_explicit_current_chassis_transform_with_all_existing_constraints_preserved"
+}

@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-16",
+  "campaign": "Explicit recovery and server shadow boundary",
+  "decision": "keep_bounded_complete_history_recovery_and_optional_server_health_boundary",
+  "tree": {
+    "base_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty_before_and_after": true,
+    "unrelated_changes_preserved": true,
+    "committed": false,
+    "pushed": false
+  },
+  "scope": {
+    "software_only": true,
+    "physical_and_live_sensor_work_deferred": true,
+    "control_qualified": false,
+    "confidence_qualified": false,
+    "production_model_auto_start": false,
+    "main_server_live_adapter_added": false,
+    "configuration_keys_added": false,
+    "wire_protocol_changed": false,
+    "estimator_or_controller_equations_changed": false,
+    "safety_thresholds_changed": false,
+    "production_estimator_runtime_and_generic_worker_unchanged": true
+  },
+  "implementation": {
+    "service": "server_shadow::ObservationSession",
+    "default_enabled": false,
+    "sources_allowed": [
+      "Synthetic",
+      "QualifiedReplay"
+    ],
+    "live_source_rejected": true,
+    "source_qualification_is_caller_declaration_not_physical_authentication": true,
+    "default_journal_capacity": 256,
+    "allowed_journal_capacity": [
+      1,
+      4096
+    ],
+    "default_worker_queue_capacity": 16,
+    "journal_written_before_worker_admission": true,
+    "journal_includes_worker_unretained_event": true,
+    "checkpoint": "complete owned quiescent processor state; no fresh-prior factory",
+    "recovery": "explicit clone of checkpoint plus complete ordered journal using original host times",
+    "checkpoint_advancement": "all admitted events processed; no queued, in-flight or staged work; producer paused",
+    "replayed_results_published": false,
+    "new_publication_generation_after_recovery": true,
+    "model_epoch_unchanged_by_worker_restart": true,
+    "management_operations_join_and_allocate": true,
+    "producer_must_pause_for_lifecycle_work": true,
+    "submission_and_reads_use_try_locks": true,
+    "history_and_checkpoints_persistent_on_disk": false,
+    "automatic_missingness_substitution": false,
+    "automatic_gain_bias_prior_reset": false,
+    "constructor_start_is_explicit": true,
+    "stop_is_terminal_for_this_instance": true
+  },
+  "fault_policy": {
+    "retained_worker_queue_loss": "explicit complete replay allowed",
+    "unretained_source_input": "sticky unavailable; no fabricated history",
+    "journal_exhaustion": "sticky unavailable; no silent eviction",
+    "unknown_gyro": "replay rejected by original model",
+    "invalid_or_censored_event": "original model checks apply; deterministic faults reject candidate",
+    "clock_reversal": "fenced; replay is not clock repair",
+    "unsupported_affinity": "fenced; checkpoint/replay cannot silently change scheduling",
+    "independent_joint_prior_reacquisition": "not implemented in session; unknown history stays blocked until separately justified source/model contract"
+  },
+  "server_boundary": {
+    "control_config_field": "ControlConfig::telemetry.relative_navigation_shadow",
+    "publisher_config_field": "TelemetryPublisherConfig::relative_navigation_shadow",
+    "interface": "IObservationSessionHealthSource",
+    "json_object": "relative_navigation_shadow",
+    "absent_by_default": true,
+    "health_contains_pose": false,
+    "wire_authority_flags_hard_coded_false": true,
+    "lifecycle_owner": "injecting caller; RobotControl forwards health only",
+    "robot_control_auto_starts_or_resets_model": false,
+    "numerical_model_stays_test_local": true,
+    "production_includes_test_headers": false,
+    "telemetry_fields": [
+      "source",
+      "manifest",
+      "state",
+      "generation",
+      "checkpoint_sequence",
+      "journal progress",
+      "recovery attempts/success/rejection",
+      "replayed events",
+      "worker processing/publication/loss/pressure/freshness",
+      "affinity"
+    ],
+    "worker_counters_cumulative_across_generations": true,
+    "replay_work_count_separate": true,
+    "result_sequence_generation_local": true
+  },
+  "numerical_recovery": {
+    "fixture_seed": 970001,
+    "steps": 64,
+    "source_period_us": 20000,
+    "logical_age_clock": true,
+    "not_wall_clock_deadline_qualification": true,
+    "journal_capacity": 64,
+    "queue_capacity": 2,
+    "maximum_knots": 4,
+    "gain_nodes": 9,
+    "recent_fault_slots": 4,
+    "maximum_components": 144,
+    "noise_fault_probability": 0.15,
+    "chronological_update_cache": true,
+    "forced_worker_losses": 1,
+    "successful_recoveries": 1,
+    "checkpoints": 10,
+    "live_anchor_gaussian_arrays_labels_weights_and_evidence_exact_to_uninterrupted_reference": true,
+    "compared": [
+      "component means/covariances",
+      "gain/node probabilities and log weights",
+      "fault labels and recent identities",
+      "accumulated evidence",
+      "moment merges",
+      "current summaries"
+    ],
+    "pending_capture_checkpoint": true,
+    "committed_duplicate_cache_checkpoint": true,
+    "duplicate_does_not_recondition": true,
+    "unknown_gyro_recovery_rejected": true,
+    "checks": 10372,
+    "exact_live_and_anchor_checkpoint_comparisons": 9
+  },
+  "verification": {
+    "initial_broad_ctest": {
+      "passed": 44,
+      "total": 44,
+      "elapsed_s": 359.66
+    },
+    "final_broad_ctest": {
+      "passed": 44,
+      "total": 44,
+      "elapsed_s": 327.03,
+      "all_affected_selected_core_targets_and_main_server_rebuilt": true,
+      "scope": "observation worker/session, all relative_navigation CTests, telemetry serialization, evidence integrity, flow/sonar/body shadows, CLI and freshness/runtime helpers",
+      "final_telemetry_fixture_rebuilt_before_test_execution": true
+    },
+    "repeated_new_ctests": {
+      "tests": 3,
+      "repetitions_each": 5,
+      "passes": 15,
+      "failures": 0,
+      "elapsed_s": 3.98
+    },
+    "asan_ubsan_with_leak_detection": {
+      "passed": true,
+      "generic_session_checks": 345,
+      "numerical_recovery_checks": 10372
+    },
+    "thread_sanitizer": {
+      "passed": true,
+      "generic_session_checks": 345,
+      "numerical_recovery_checks": 10372
+    },
+    "server_telemetry": {
+      "direct_loopback_datagrams": 4,
+      "normal_robot_control_config_forwarding": true,
+      "async_read_only_test_double": true,
+      "no_device_or_remote_connection": true,
+      "missing_hardware_does_not_become_valid": true,
+      "stopped_session_not_restarted": true,
+      "caller_control_packet_unchanged": true
+    },
+    "full_repository_suite_run": false,
+    "hardware_tests_run": false,
+    "new_cpu_deadline_or_ram_envelope_qualification": false,
+    "raw_sanitizer_records": [
+      {
+        "case": "observation_session",
+        "checks": 345,
+        "qualified": false
+      },
+      {
+        "case": "observation_session",
+        "checks": 345,
+        "qualified": false
+      },
+      {
+        "case": "shadow_session_recovery",
+        "steps": 64,
+        "recoveries": 1,
+        "checkpoints": 10,
+        "full_state_and_anchor_exact": true,
+        "unknown_gyro_recovery_rejected": true,
+        "qualified": false
+      },
+      {
+        "scope": "observation_only_session",
+        "checks": 10372,
+        "qualified": false
+      },
+      {
+        "case": "shadow_session_recovery",
+        "steps": 64,
+        "recoveries": 1,
+        "checkpoints": 10,
+        "full_state_and_anchor_exact": true,
+        "unknown_gyro_recovery_rejected": true,
+        "qualified": false
+      },
+      {
+        "scope": "observation_only_session",
+        "checks": 10372,
+        "qualified": false
+      },
+      {
+        "case": "observation_session_server_telemetry",
+        "direct_datagrams": 4,
+        "runtime_config_forwarding": true,
+        "qualified": false
+      }
+    ]
+  },
+  "experiment_notes": [
+    {
+      "issue": "First runtime absence-of-evidence assertion used a synchronous hardware stub.",
+      "evidence": "Legacy synchronous startup intentionally seeds a valid idle estimate; async observation/driving paths explicitly do not.",
+      "decision": "Use a read-only async hardware test double, matching the existing absence-of-evidence contract. Keep invalid-estimate assertion. No production startup behaviour or safety gate changed."
+    },
+    {
+      "issue": "Lifecycle review found startup/affinity failure can race pre-join checkpoint statistics.",
+      "decision": "Recheck terminal state after join; never clear clock or affinity failure by constructing another worker."
+    }
+  ],
+  "provenance": {
+    "sha256": {
+      "hexapod-server/include/utils/observation_session.hpp": "7fe85dbdb197389cdd3cf43331d5a0ba5a879301843064f2912a4601abb60bc0",
+      "hexapod-server/include/utils/observation_session_health.hpp": "a811c593054cb0195fcee674dbf9ff1d817ca8d31891f9a48e39a034f5fad3fe",
+      "hexapod-server/tests/test_observation_session.cpp": "734ac87f1c9cd9def8772ea86933720d3743862c0ea0ad5403abeaa4583c3133",
+      "hexapod-server/tests/test_observation_session_telemetry.cpp": "fcfd6e620b4feeda8bad2bfdfd427f30a1bb9917aa31c72df7889f7de1922b6f",
+      "hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374",
+      "hexapod-server/tests/test_relative_navigation_conditional_trajectory.cpp": "057f0c3579ea34fc901ea70d885a6846501d59ec76b2dc328cf177e69978db22",
+      "hexapod-server/include/control/telemetry_publisher.hpp": "f9159f6bafa05382d1f977597a3fe1a59fd95927d0378999f11077da73cfd750",
+      "hexapod-server/src/control/telemetry_publisher.cpp": "639746c0b9b13d406894244b36f9ab92e5ef84aaa52a3ea419785fc4cd563c34",
+      "hexapod-server/src/control/telemetry_json.cpp": "f1545ba8192c5086af7f1937ca88f2f30226e8c6ffa0a467d9b1d9f34dd2bce9",
+      "hexapod-server/include/control/control_config.hpp": "b92cd6bbb0f5a6fa565ddb6129ec367270ad2cccb680d06f64c11dd0acd6bc10",
+      "hexapod-server/src/control/robot_control.cpp": "1219658b902213386fbd2eb20e5cb7188122b322aa25a3685392f6077986d6d0",
+      "hexapod-server/CMakeLists.txt": "318c3486bef8866ae21cd25dba5fde2f412b8a39e3a98ebb13330b2f6ce11737",
+      "hexapod-server/tests/test_telemetry_json_serialization.cpp": "d17a8dc990bc63d9cbb84fa1ac015cb532501cfef8dddccdb355704316232661",
+      "hexapod-server/build-tests/test_observation_session": "f8585ec4cf9fba60a6c7cbbaa0518d6d3ca17e3d8394977459bec725bd95cc51",
+      "hexapod-server/build-tests/test_observation_session_telemetry": "ffbb9fc56bb0ae75526da2afc360d972a1f67eb12aefac4db5cc16033d261242",
+      "hexapod-server/build-tests/test_relative_navigation_conditional_trajectory": "7571b3ad6dc58ad00a09980e55519f9d6e415a36fab6fc968cc5ee5dc7f13421",
+      "hexapod-server/build-tests/hexapod-server": "18620cd6e40af47793a411d9727d336347928d97b41b86116984bc8553c583de"
+    },
+    "unchanged_since_batch_start": {
+      "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+      "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0",
+      "hexapod-server/include/utils/observation_worker.hpp": "c4f8fada604afd4fb32df7e4524cff62cc67724e09f8cac7ed9e53a9cfc6ad5e"
+    },
+    "temporary_logs_directory": "/tmp/hexapod-session-vb7goL"
+  },
+  "remaining": [
+    "A justified independent joint-prior reacquisition contract for actual missing source/gyro history; no reset shortcut.",
+    "Longer transition/outage/recovery campaigns and deployment CPU/RAM envelope including checkpoint pauses.",
+    "A future live adapter must retain upstream inputs while lifecycle management pauses the producer; current scope is synthetic/replay only.",
+    "Shared gyro/height/attitude uncertainty, physical timing/noise/mount qualification, and any aiding/navigation authority remain separate."
+  ]
+}

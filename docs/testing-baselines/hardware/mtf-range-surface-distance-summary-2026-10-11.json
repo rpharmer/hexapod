@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-11",
+  "format": "hexapod_mtf02p_surface_distance_summary",
+  "control_qualified": false,
+  "range_correction_applied": false,
+  "reference_uncertainty": "operator approximate, not quantified; 185 mm carried forward, ~110 mm measured on earlier block setup",
+  "records": [
+    {
+      "surface": "blue paper",
+      "reference_mm": 185,
+      "median_mm": 144,
+      "shortfall_mm": 41,
+      "report": "blue-paper-no-block-stationary-report-2026-10-11-01.json"
+    },
+    {
+      "surface": "white paper",
+      "reference_mm": 185,
+      "median_mm": 148,
+      "shortfall_mm": 37,
+      "report": "white-paper-no-block-stationary-report-2026-10-11-01.json"
+    },
+    {
+      "surface": "blue paper",
+      "reference_mm": 110,
+      "median_mm": 64,
+      "shortfall_mm": 46,
+      "report": "block73-stationary-report-2026-10-11-01.json"
+    },
+    {
+      "surface": "white paper",
+      "reference_mm": 110,
+      "median_mm": 67,
+      "shortfall_mm": 43,
+      "report": "white-paper-block73-stationary-report-2026-10-11-01.json"
+    }
+  ],
+  "comparisons": {
+    "white_minus_blue_far_mm": 4,
+    "white_minus_blue_near_mm": 3,
+    "reference_near_to_far_delta_mm": 75,
+    "blue_near_to_far_reported_delta_mm": 80,
+    "white_near_to_far_reported_delta_mm": 81,
+    "shortfall_min_max_mm": [
+      37,
+      46
+    ],
+    "unchanged_offline_plus35_residuals_mm": [
+      -6,
+      -2,
+      -11,
+      -8
+    ]
+  },
+  "decision": "stop repeated surface-only swaps; dominant observed under-reading plus modest target/distance/session variation; physical mechanism unresolved; retain diagnostic-only",
+  "next": "review vendor calibration/short-range behavior or design explicit shadow-only correction with raw preservation, uncertainty and independent validation; no guessed factory writes"
+}

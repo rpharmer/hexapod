@@ -49,11 +49,25 @@ int main(int argc, char** argv) {
         std::cerr << "wrong trust anchor was accepted\n";
         return EXIT_FAILURE;
     }
-    if (TcpPacketEndpoint::connect_authenticated(
-            "hostname.invalid", port, 2000, ca, cert, key)) {
-        std::cerr << "non-numeric host was accepted\n";
+    auto named = TcpPacketEndpoint::connect_authenticated(
+        "localhost", port, 2000, ca, cert, key);
+    if (!named) {
+        std::cerr << "DNS SAN connection failed\n";
         return EXIT_FAILURE;
     }
-    std::cout << "PASS: mutual TLS, frame round-trip, HELLO-only reconnect, wrong CA\n";
+    named->send_packet(10, HELLO, {3});
+    DecodedPacket named_reply{};
+    if (!named->recv_packet(named_reply) || named_reply.seq != 10 ||
+        named_reply.cmd != HELLO || named_reply.payload != std::vector<uint8_t>{3}) {
+        std::cerr << "DNS SAN frame did not round-trip\n";
+        return EXIT_FAILURE;
+    }
+    named.reset();
+    if (TcpPacketEndpoint::connect_authenticated(
+            "bad..name", port, 2000, ca, cert, key)) {
+        std::cerr << "malformed DNS name was accepted\n";
+        return EXIT_FAILURE;
+    }
+    std::cout << "PASS: IP/DNS SAN mutual TLS, HELLO-only reconnect, wrong CA\n";
     return EXIT_SUCCESS;
 }

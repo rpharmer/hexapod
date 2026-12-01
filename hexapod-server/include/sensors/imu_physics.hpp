@@ -8,6 +8,8 @@
  *  sensor_offset_body_m is measured from the chassis COM, in server body axes;
  *  the built-in virtual sensor is at COM by default. Acceleration is based on
  *  the completed physics interval; snapshots/partial/invalid samples are rejected.
+ *  Tags the COM world-mean/endpoint-body operator and actual interval duration.
+ *  Nonzero lever-arm endpoint approximations carry a DIFFERENT operator tag.
  *  No noise, bias, delay or independently qualified physical mounting is implied.
  */
 void imuSampleFromPhysicsStateResponse(const physics_sim::StateResponse& rsp,

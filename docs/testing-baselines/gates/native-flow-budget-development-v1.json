@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E5_report_only_algebraic_counterfactual_budget_not_physical_bounds_or_qualification",
+  "equation": "v_now=inverse(A_integral)*(measured_angle-offset_integral+motion_integral)+post_exposure_increment",
+  "variants": ["original_algebra", "matrix_midpoint", "offset_midpoint", "motion_midpoint", "post_exposure_midpoint"],
+  "one_term_midpoint_substitution_is_not_a_valid_physical_outer_bound": true,
+  "independent_variance_or_additive_error_attribution_claimed": false,
+  "final_mandatory_body_result_intersection_applied_to_counterfactuals": false,
+  "truth_used_by_counterfactuals": false,
+  "counterfactuals_fed_back_to_observer": false,
+  "numerical_values_selected_from_counterfactuals_for_control": false,
+  "qualification_admitted": false
+}

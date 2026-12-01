@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_mtf02p_settings_query",
+  "source": "https://micoair.cn/assistant/assets/index-BHmxjaQJ.js",
+  "source_sha256": "4b64a152e45238330ef6da63832b04f72af661044c5ccc52a444d442295a43fb",
+  "started_unix_ns": 1791743208395987614,
+  "transmitted": [
+    {
+      "kind": "heartbeat",
+      "elapsed_s": 2.0158778490003897,
+      "wire_hex": "ef010001000dabb3372c1e0001000100000000df"
+    },
+    {
+      "kind": "heartbeat",
+      "elapsed_s": 3.021438042000227,
+      "wire_hex": "ef010001010d99b7372c1e0001000100000000d2"
+    },
+    {
+      "kind": "heartbeat",
+      "elapsed_s": 4.028659687000072,
+      "wire_hex": "ef010001020d88bb372c1e0001000100000000c6"
+    },
+    {
+      "kind": "get_params_1",
+      "elapsed_s": 4.040380091000316,
+      "wire_hex": "ef01000203020100f8"
+    }
+  ],
+  "settings_writes": 0,
+  "qualified_for_control": false,
+  "identity": {
+    "device_id": 15,
+    "system_id": 0,
+    "product_model": 3,
+    "product_family": "MTF-02",
+    "p_variant_independently_identified": false,
+    "hardware_version_raw": 10,
+    "software_version": "1.1.0",
+    "wire_hex": "ef0f0001000dec3e2300030a000101ffffffff64"
+  },
+  "settings": {
+    "output_protocol": 4,
+    "uart_baud_rate_code": 0,
+    "flow_direction": 0,
+    "flow_scale_raw": 100,
+    "id": 0,
+    "range_frequency_code": 4,
+    "range_orientation": 9,
+    "interface_type": 0,
+    "query_mode": 0,
+    "raw_params_hex": "04000064000004090000015800000000",
+    "range_offset_exposed": false,
+    "flow_scale_multiplier": 1,
+    "output_protocol_name": "AUTO",
+    "range_frequency_hz": 50,
+    "mav_system_id": 1,
+    "mav_component_id": 88,
+    "unparsed_extension_hex": "00000000"
+  },
+  "status": "settings_read",
+  "duration_s": 7.000064201999976,
+  "micolink_counts": {},
+  "msp_counts": {
+    "flow_frames": 193,
+    "range_frames": 193,
+    "noise_bytes": 3852
+  },
+  "micolink_messages": {
+    "1:13": 1,
+    "3:18": 1,
+    "81:20": 141
+  },
+  "range_protocol_transitions": [
+    {
+      "elapsed_s": 0.004663380000238249,
+      "protocol": "msp-v2"
+    },
+    {
+      "elapsed_s": 4.061838144000376,
+      "protocol": "micolink"
+    }
+  ],
+  "range_statistics": {
+    "before": {
+      "msp-v2": {
+        "count": 96,
+        "median_mm": 150,
+        "min_mm": 149,
+        "max_mm": 151
+      },
+      "micolink": {
+        "count": 0,
+        "median_mm": null,
+        "min_mm": null,
+        "max_mm": null
+      }
+    },
+    "query": {
+      "msp-v2": {
+        "count": 97,
+        "median_mm": 150,
+        "min_mm": 149,
+        "max_mm": 151
+      },
+      "micolink": {
+        "count": 46,
+        "median_mm": 150,
+        "min_mm": 149,
+        "max_mm": 151
+      }
+    },
+    "after": {
+      "msp-v2": {
+        "count": 0,
+        "median_mm": null,
+        "min_mm": null,
+        "max_mm": null
+      },
+      "micolink": {
+        "count": 95,
+        "median_mm": 150,
+        "min_mm": 149,
+        "max_mm": 151
+      }
+    }
+  },
+  "noise_counter_note": "Parallel decoders count the other protocol as noise; not a transport-loss count.",
+  "audit_kind": "offline_replay_of_original_capture",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty campaign; capture tool SHA256 is in the original manifest",
+  "raw_query_sha256": "08bf1faebacd9608ec420cfe8c003aa52857bd50cedd8c9fdc7a572162eb9279",
+  "reference_optical_window_height_mm": 185,
+  "post_query_passive_check": {
+    "duration_s": 30,
+    "protocol": "micolink",
+    "range_frames": 1431,
+    "range_min_median_max_mm": [
+      149,
+      150,
+      151
+    ],
+    "msp_samples": 0,
+    "checksum_errors": 0,
+    "raw_sha256": "f1664d0aabceeb3b670896ea6474a898c045081e27e96ca5ffaac6dfd4199f12",
+    "parser": "existing unchanged mtf02p.MicolinkDecoder replayed raw chunks",
+    "uart_cleanup": "overlay removed; GPIO14/15 inputs; bridge services inactive"
+  },
+  "decision": {
+    "range_correction_applied": false,
+    "calibration_authorised": false,
+    "range_offset_field": "not exposed by reviewed schema; this does not rule out internal factory bias",
+    "current_stream": "MicoLink while saved output setting reads AUTO; restart persistence untested",
+    "next": "Confirm ranging aperture/datum and controlled target before proposing host-side correction or vendor support"
+  }
+}

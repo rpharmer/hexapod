@@ -55,6 +55,33 @@ def summarize(rows):
     }
 
 
+def summarize_issued_transition(pairs, samples_by_id):
+    position_gaps = []
+    joint_steps = []
+    for _, after in pairs:
+        foot = after.get("previous_issued_foot_body_m")
+        if foot is not None:
+            position_gaps.append(math.dist(foot, after["emitted_body_m"]))
+        sample_id = after.get("sample_id")
+        if sample_id is None:
+            continue
+        # A controller trace sees the target from the previous bus write.
+        # Read the next contiguous sample to see the target sent at the boundary.
+        following = samples_by_id.get(sample_id + 1, {})
+        previous = after.get("previous_issued_joints_rad")
+        issued = following.get("previous_issued_joints_rad")
+        if previous is not None and issued is not None:
+            joint_steps.append(max(abs(a - b) for a, b in zip(previous, issued, strict=True)))
+    return {
+        "issued_foot_gap_samples": len(position_gaps),
+        "target_from_previous_issued_mean_m": mean(position_gaps),
+        "target_from_previous_issued_max_m": max(position_gaps, default=None),
+        "issued_joint_step_samples": len(joint_steps),
+        "issued_joint_step_mean_rad": mean(joint_steps),
+        "issued_joint_step_max_rad": max(joint_steps, default=None),
+    }
+
+
 def main():
     groups = defaultdict(lambda: defaultdict(list))
     previous_stance = {}
@@ -95,9 +122,11 @@ def main():
     transition_summary = {}
     for leg, by_name in sorted(transitions.items()):
         transition_summary[str(leg)] = {}
+        samples_by_id = {row["sample_id"]: row for row in groups[leg]["all"] if "sample_id" in row}
         for name, pairs in sorted(by_name.items()):
             transition_summary[str(leg)][name] = {
                 "count": len(pairs),
+                **summarize_issued_transition(pairs, samples_by_id),
                 "pre_reach_delta_xyz_m": [
                     mean([after["pre_reach_body_m"][axis] - before["pre_reach_body_m"][axis]
                           for before, after in pairs]) for axis in range(3)

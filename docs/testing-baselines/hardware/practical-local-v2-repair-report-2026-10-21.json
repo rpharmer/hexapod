@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "role": "software_repair_development_and_exposed_regression_not_admission",
+  "candidate": "practical_local_bounded_v2_replay",
+  "tree": {"head": "bee95cd4b87831ef6c807e8f270130232448fa9a", "dirty": true},
+  "software_only": true,
+  "pi_or_live_sensor_work": false,
+  "research_F_opened": false,
+  "production_estimator_changed": false,
+  "software_admission_passed": false,
+  "control_authority": false,
+  "manifest": {
+    "path": "practical-local-v2-repair-development-2026-10-21.json",
+    "sha256": "9ad006f812d34e320e278deef0f5f0c027bb3fe8e76b985575410eb3c994a1c8"
+  },
+  "source_sha256": {
+    "hexapod-server/tests/support/practical_fixed_lag_scalar.hpp": "54d08ec6cb4d8b6d189ee16cfcf8bcebbdcd85e8ea17d83fdce3b19d6ab2d9f2",
+    "hexapod-server/tests/support/practical_local_estimator.hpp": "027c1bce35fb172dd649b978f9a6d36f9d16eadcc9292fc7f8f3210e5a0089e2",
+    "hexapod-server/tests/test_practical_local_replay.cpp": "77330e01d879cbd5e55d372ac3a2452549b77f6b6a57487b16ec70a7edda2a0e",
+    "hexapod-server/tests/test_practical_local_estimator.cpp": "a92384073ae7d625dd5c83f4b53d8fdb80bcfa51ec6d82fb6a3d5acb6320a358"
+  },
+  "unchanged_production_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "validation": {
+    "compiler": "GCC 15.2.0 Ubuntu 15.2.0-16ubuntu1",
+    "normal_repair_assertions": 5571,
+    "separate_asan_ubsan_repair_assertions": 5571,
+    "delivery_permutations": 120,
+    "retirement_equivalence_updates": 1000,
+    "focused_server_tests": {"passed": 10, "total": 10},
+    "visualiser_full_build": "passed",
+    "visualiser_tests": {"passed": 19, "total": 19},
+    "full_server_and_locomotion_campaign": "not_run",
+    "pi_performance_remeasurement": "not_run",
+    "temporary_evidence_root": "/var/tmp/hexapod-practical-local-repair-20261021-01"
+  },
+  "height_noise_development": [
+    {"actual_native_range_std_m": 0.003, "height_rmse_m": 0.0036121, "height_p95_m": 0.00718773, "coverage_lower": 0.986653},
+    {"actual_native_range_std_m": 0.006, "height_rmse_m": 0.00484559, "height_p95_m": 0.0098032, "coverage_lower": 0.986653},
+    {"actual_native_range_std_m": 0.01, "height_rmse_m": 0.00673756, "height_p95_m": 0.0133868, "coverage_lower": 0.956197}
+  ],
+  "height_noise_scope": "synthetic_10mm_range_noise_envelope_plus_3mm_persistent_offset_not_hardware_calibration",
+  "known_limitations": [
+    "old_5mm_conditional_configuration_still_fails_wider_noise_coverage",
+    "velocity_covariance_conditions_on_supplied_height_and_gyro",
+    "full_3d_geometry_and_exposure_alignment_incomplete",
+    "runtime_observation_publication_not_integrated",
+    "fresh_heldout_admission_not_performed",
+    "no_physical_qualification"
+  ],
+  "decision": "keep_test_local_repairs_continue_shared_uncertainty_and_geometry_no_promotion"
+}

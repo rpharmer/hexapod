@@ -1,0 +1,120 @@
+{
+  "schema": "practical-probabilistic-integration-admission-v1",
+  "date": "2026-11-04",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty_existing_campaign_preserved_plus_this_uncommitted_integration",
+  "user_direction": "defer_long_integrated_load_soak_implement_simulation_consumer_and_admission_review",
+  "scope": "default_off_API_only_matched_synthetic_point_IMU_flow_range_simulation_integration",
+  "decision": "keep_experimental_consumer_accept_scoped_integration_withhold_full_admission",
+  "scoped_simulation_integration_pass": true,
+  "full_repository_verification_run": false,
+  "new_statistical_trials": 0,
+  "long_integrated_soak": "deferred_not_passed",
+  "target_host_or_physical_work": false,
+  "production_default_changed": false,
+  "physical_adapter_added": false,
+  "active_control_CLI_added": false,
+  "active_control_TOML_added": false,
+  "runtime_requirements": {
+    "explicit_output_selection": true,
+    "exact_frozen_model_and_component_pins": true,
+    "explicit_local_world_ground_velocity_frame_mapping": true,
+    "producer_simulation_control_capability": true,
+    "uncoupled_file_replay_allowed": false,
+    "reject_before_transport_init": true,
+    "competing_active_aids_allowed": false,
+    "distinct_recovery_results_default": 3,
+    "original_evidence_deadline_rechecked_by_control_and_safety": true,
+    "silent_estimator_fallback": false,
+    "independent_base_raw_safety_evidence_retained": true
+  },
+  "verification": {
+    "selected_server_suites": {
+      "passed": 69,
+      "total": 69,
+      "elapsed_s": 83.66,
+      "log": "/var/tmp/practical-control-regression-20261104-01.log",
+      "sha256": "3e852a528b391c549cc924f97432450add07fc4c797c87c6a8ad2331e695fd5a",
+      "junit": "/var/tmp/practical-control-regression-20261104-01.xml",
+      "junit_sha256": "d479f5008d6e0fd3b3ef1eaa9a4070a33940065a12a955c87c697e95ab1fd037"
+    },
+    "native_observer_assertions": 5451,
+    "simulation_consumer_assertions": 129,
+    "viewer_suites": {
+      "passed": 21,
+      "total": 21,
+      "log": "/var/tmp/practical-control-viewer-tests-20261104-01.log",
+      "sha256": "e67bafbf0919a53b3524d52a67a861600f78ddad44d90a9649fffb16caeef209"
+    },
+    "production_build": {
+      "pass": true,
+      "binary_sha256": "10906c404758dfbe0324c85cef5860d87ee784ef86e3269b3a6e60af021ed299",
+      "log": "/var/tmp/practical-control-production-build-20261104-02.log",
+      "sha256": "6fa30b78920b8ac61e9f9a893ead7231631df5c22b310909030897aa2e1ecdcb"
+    },
+    "production_replay_smoke": {
+      "passed": 4,
+      "total": 4,
+      "elapsed_s": 5.518,
+      "log": "/var/tmp/practical-control-production-smoke-20261104-01.log",
+      "sha256": "277a6641b51dbd36c1f6450206dd5fb18b11347c4fc3f71e838b81da1ee1930c",
+      "four_second_observation_screen_only": {
+        "packets": 116,
+        "useful": 101,
+        "tilt99_useful": 101,
+        "max_estimate_age_us": 4201,
+        "peak_reported_deadline_misses": 0,
+        "is_soak_or_active_control_admission": false
+      }
+    }
+  },
+  "component_provenance": {
+    "height_velocity_certificate": "practical-probabilistic-hv-v3-200-result-2026-11-03.json",
+    "height_velocity_certificate_sha256": "4a20f4a4de32a34e2372fb16a9313a13563c8f64c201c3cbdc78c88e26b85c08",
+    "tilt_certificate": "practical-probabilistic-tilt-only-v5-result-2026-11-04.json",
+    "tilt_certificate_sha256": "ecc132447677b3b99a22a33601527ba9d67e8dee40cf594f2907fe39a6444f2d",
+    "filter_sha256": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "unchanged_frozen_candidate_sha256": "27b8f3a8cb2618ab4db86ad8c9ff9484d0653b06848e13ac3422323da98b32f1",
+    "strict_old_manifest_valid_for_current_tree": false,
+    "strict_validator_rejection": "source/build drift: hexapod-server/CMakeLists.txt",
+    "only_changed_entry_in_frozen_source_list": "hexapod-server/CMakeLists.txt",
+    "original_CMake_sha256": "c45fe67f9abb1baef712ac24ad4e5592f5b46c5d25305965bead5f48858f2cee",
+    "current_CMake_sha256": "654bedb55679ede1ca6ba909c99b28ff0ca84563ffca853d0f0f30f7f087056b",
+    "frozen_manifest_edited_or_validator_relaxed": false,
+    "old_result_regraded": false
+  },
+  "implementation_sha256": {
+    "hexapod-server/src/control/probabilistic_control_aid.cpp": "7bdc35f89e5d879ab9564a0354d27091f19a2de50c280f7878ad3d21d4e90e8f",
+    "hexapod-server/include/control/probabilistic_control_settings.hpp": "24292e3d220ffc219c5429b79087064ff7260076c7a84e6a63cebf34e4cd5c39",
+    "hexapod-server/tests/test_probabilistic_control.cpp": "def487a876889c4a3f30373a1c3cb8b5f248b349f0dcec2ec89101863c680f01"
+  },
+  "rejected_exploratory_physics_adapter": {
+    "reason": "bridge_interval_mean_acceleration_was_not_a_qualified_point_IMU_observation_flow_proxy_also_unqualified",
+    "decision": "remove_adapter_restore_existing_harness_keep_diagnostic_evidence_only",
+    "log": "/var/tmp/practical-control-physics-all-20261104-01.jsonl",
+    "sha256": "e99898a2975d0e94c49813684f695219dfc210a63989b55d07bad4f6941f79a5",
+    "cases": 7,
+    "seconds_per_case": 10,
+    "applied_frames_each": 2000,
+    "fault_or_held_or_unsupported_samples": 0,
+    "cases_failing_unchanged_oracle_max_height_error_10mm": ["forward", "slow", "turn", "wave"],
+    "translation_fraction_range": [0.4499835665293615, 0.5557478660911755],
+    "translation_70_percent_gate_passed": false,
+    "qualifying_evidence": false,
+    "complete_frozen_reproducibility_package": false,
+    "retained_diagnostic_binary": "/var/tmp/practical-control-rejected-physics-20261104-01/interval-as-point-diagnostic",
+    "binary_sha256": "a5e4ce5caa5176c55fae0a7ec38f796ff329ba48cb6b37965bd0b375a8823e04"
+  },
+  "remaining_full_admission_gaps": [
+    "temporally_compatible_physics_sensor_source_and_matching_active_control_gates",
+    "deferred_integrated_load_soak_and_target_host_evidence",
+    "full_package_provenance_and_applicable_full_verification",
+    "separately_authorized_physical_calibration_and_validation"
+  ],
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "tilt_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false,
+  "joint_package_admission": false
+}

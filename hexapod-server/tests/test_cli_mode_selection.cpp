@@ -2,6 +2,7 @@
 
 #include <iostream>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -38,7 +39,27 @@ bool testDefaultInteractiveMode()
   const bool ok = parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error);
   return expect(ok, "default CLI should parse") &&
          expect(options.mode == ServerMode::Interactive, "default mode should be interactive") &&
+         expect(options.nativeFusionMode == NativeFusionMode::Automatic, "fusion selection should default to automatic") &&
          expect(!options.armServosAfterFirstTarget, "servo arming must default off");
+}
+
+void testNativeFusionOptions()
+{
+  for (const auto& [name, mode] : {std::pair{"legacy", NativeFusionMode::Legacy},
+                                  std::pair{"lockstep", NativeFusionMode::Lockstep},
+                                  std::pair{"pipelined", NativeFusionMode::Pipelined}}) {
+    std::vector<std::string> args{"hexapod-server", "--scenario", "test.toml", "--native-fusion", name};
+    auto argv = argvFrom(args);
+    CliOptions options{};
+    std::string error;
+    expect(parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error) &&
+           options.nativeFusionMode == mode, "explicit fusion selection should parse");
+    args.insert(args.end(), {"--native-fusion", "legacy"});
+    argv = argvFrom(args);
+    options = {};
+    expect(!parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error),
+           "duplicate fusion selectors must fail");
+  }
 }
 
 bool testExplicitServoArmingOption()
@@ -405,9 +426,107 @@ bool testTelemetryPortRequiresInteger()
 
 int main()
 {
+  {
+    auto parse=[&](std::vector<std::string> args,bool expected) {
+      auto av=argvFrom(args);CliOptions options{};std::string error;
+      const bool ok=parseCliOptions(static_cast<int>(av.size()),av.data(),options,error);
+      expect(ok==expected,"flow CLI validation");
+      if(ok)expect(options.opticalFlow.enabled() && options.opticalFlow.physics_sim,"sim flow option missing");
+    };
+    const std::vector<std::string> base{"server","--flow-source","physics-sim",
+      "--flow-position-m","0","0",".1","--flow-axis-x","1","0","0","--flow-axis-y","0","-1","0"};
+    parse(base,true);
+    parse({"server","--flow-source","physics-sim"},false);
+    parse({"server","--flow-host","raspberrypi"},false);
+    auto invalid=base;invalid.insert(invalid.end(),{"--flow-port","0"});parse(invalid,false);
+    invalid=base;invalid.insert(invalid.end(),{"--flow-host","192.168.1.21"});parse(invalid,false);
+    invalid=base;invalid.insert(invalid.end(),{"--flow-axis-y","1","0","0"});parse(invalid,false);
+    invalid=base;invalid.insert(invalid.end(),{"--flow-axis-x","nan","0","0"});parse(invalid,false);
+    invalid=base;invalid.insert(invalid.end(),{"--flow-ca-file","ca.pem"});parse(invalid,false);
+    auto velocity=base;
+    velocity.insert(velocity.end(),{"--flow-velocity-shadow","--confirm-flow-calibration",
+        "--flow-rotation-model","uncorrected","--flow-ground-z-m","0"});
+    parse(velocity,true);
+    invalid=base;invalid.push_back("--flow-velocity-aid");parse(invalid,false);
+    invalid=velocity;invalid.push_back("--flow-velocity-aid");parse(invalid,false);
+    invalid=base;invalid.insert(invalid.end(),{"--flow-ground-z-m","0"});parse(invalid,false);
+    invalid=velocity;invalid.insert(invalid.end(),{"--flow-scale","0","1"});parse(invalid,false);
+    invalid=velocity;invalid.insert(invalid.end(),{"--flow-height-std-m","nan"});parse(invalid,false);
+    invalid=velocity;invalid.insert(invalid.end(),{"--flow-min-quality","0"});parse(invalid,false);
+    invalid=velocity;invalid.insert(invalid.end(),{"--flow-rotation-model","already-compensated"});parse(invalid,false);
+  }
+  {
+    std::vector<std::string> args{"server", "--sonar-host", "raspberrypi", "--sonar-ca-file", "ca",
+      "--sonar-client-cert", "cert", "--sonar-client-key", "key"};
+    auto argv = argvFrom(args); CliOptions options{}; std::string error;
+    expect(parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error), "complete sonar options rejected");
+    expect(options.sonarObservation.enabled() && options.sonarObservation.port == 9874 &&
+           !options.sonarObservation.push_stream && options.hardwareLink == "usb" && !options.armServosAfterFirstTarget,
+           "sonar options changed hardware/arming defaults");
+    args.insert(args.end(), {"--sonar-mode", "stream"}); argv = argvFrom(args);
+    expect(parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error) &&
+           options.sonarObservation.push_stream, "stream sonar options rejected");
+  }
+  for (auto args : std::vector<std::vector<std::string>>{
+      {"server", "--sonar-host", "raspberrypi"}, {"server", "--sonar-port", "9874"},
+      {"server", "--sonar-port", "nan"}, {"server", "--sonar-port", "0"},
+      {"server", "--sonar-client-key"}, {"server", "--sonar-mode"},
+      {"server", "--sonar-mode", "stream"}, {"server", "--sonar-mode", "invalid"}}) {
+    auto argv = argvFrom(args); CliOptions options{}; std::string error;
+    expect(!parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error), "incomplete/invalid sonar CLI accepted");
+  }
   testDefaultInteractiveMode();
+  {
+    std::vector<std::string> args{"server", "--sonar-source", "physics-sim",
+      "--sonar-position-m", "0", "0", "0.1", "--sonar-axis", "0", "0", "-2"};
+    auto argv = argvFrom(args); CliOptions options{}; std::string error;
+    expect(parseCliOptions(static_cast<int>(argv.size()), argv.data(), options, error), "simulated sonar rejected");
+    expect(options.sonarObservation.physics_sim && options.sonarObservation.port == 9871 &&
+           options.sonarObservation.mount.beam_axis[2] == -1 &&
+           options.sonarObservation.host == "127.0.0.1", "simulated sonar defaults/frame wrong");
+    for (const auto extra : std::vector<std::vector<std::string>>{
+        {"--sonar-host", "192.168.1.21"}, {"--sonar-mode", "stream"}, {"--sonar-ca-file", "ca"},
+        {"--sonar-axis", "0", "0", "0"}, {"--sonar-position-m", "2", "0", "0"},
+        {"--sonar-position-m", "nan", "0", "0"}}) {
+      auto bad = args; bad.insert(bad.end(), extra.begin(), extra.end()); auto av = argvFrom(bad);
+      CliOptions rejected{};
+      expect(!parseCliOptions(static_cast<int>(av.size()), av.data(), rejected, error), "invalid sim sonar/mount accepted");
+    }
+    for (auto bad : std::vector<std::vector<std::string>>{
+      {"server", "--sonar-source", "physics-sim"},
+      {"server", "--sonar-position-m", "0", "0", "0"},
+      {"server", "--sonar-source", "garbage"}}) {
+      auto av = argvFrom(bad); CliOptions rejected{};
+      expect(!parseCliOptions(static_cast<int>(av.size()), av.data(), rejected, error), "incomplete sonar mount/source accepted");
+    }
+  }
   testExplicitServoArmingOption();
+  {
+    std::vector<std::string> args{"server", "--sonar-source", "physics-sim",
+      "--sonar-position-m", "0", "0", ".1", "--sonar-axis", "0", "0", "-1"};
+    for (const auto extra : std::vector<std::vector<std::string>>{
+      {"--sonar-height-aid"}, {"--sonar-ground-z-m", "0"}, {"--confirm-sonar-ground-return"},
+      {"--sonar-height-aid", "--sonar-ground-z-m", "0"},
+      {"--sonar-height-aid", "--confirm-sonar-ground-return"},
+      {"--sonar-height-aid", "--sonar-ground-z-m", "nan", "--confirm-sonar-ground-return"},
+      {"--sonar-height-aid", "--sonar-ground-z-m", "11", "--confirm-sonar-ground-return"}}) {
+      auto bad = args; bad.insert(bad.end(), extra.begin(), extra.end()); auto av = argvFrom(bad);
+      CliOptions options{}; std::string error;
+      expect(!parseCliOptions(static_cast<int>(av.size()), av.data(), options, error), "unsafe height-aid CLI accepted");
+    }
+    args.insert(args.end(), {"--sonar-height-aid", "--sonar-ground-z-m", "0", "--confirm-sonar-ground-return"});
+    auto av = argvFrom(args); CliOptions options{}; std::string error;
+    expect(parseCliOptions(static_cast<int>(av.size()), av.data(), options, error) &&
+           options.sonarHeightAid.enabled && options.sonarHeightAid.valid(), "explicit height aid rejected");
+    args.push_back("--sonar-walk-height-aid"); av = argvFrom(args); CliOptions walking{};
+    expect(parseCliOptions(static_cast<int>(av.size()), av.data(), walking, error) &&
+           walking.sonarHeightAid.walking_enabled && walking.sonarHeightAid.enabled, "walking height aid rejected");
+    std::vector<std::string> invalid{"server", "--sonar-walk-height-aid"};
+    auto bad = argvFrom(invalid); CliOptions rejected{};
+    expect(!parseCliOptions(static_cast<int>(bad.size()), bad.data(), rejected, error), "walking opt-in without parent accepted");
+  }
   testBenchTcpLinkOptions();
+  testNativeFusionOptions();
   testScenarioModeSelection();
   testScenarioLintRequiresScenarioFile();
   testUnknownFlagFails();
@@ -429,6 +548,34 @@ int main()
   testLogFileOptionRequiresValue();
   testTelemetryOverrideOptions();
   testTelemetryPortRequiresInteger();
+  {
+    const std::vector<std::string> source{"server","--body-imu-host","raspberrypi","--body-imu-ca-file","ca",
+        "--body-imu-client-cert","cert","--body-imu-client-key","key"};
+    auto args=source;auto av=argvFrom(args);CliOptions options;std::string error;
+    expect(parseCliOptions(int(av.size()),av.data(),options,error)&&options.bodyImu.port==9876&&!options.bodyImuShadow.enabled,
+        "IMU observe-only source/defaults rejected");
+    args.insert(args.end(),{"--body-imu-shadow","--confirm-body-imu-mount","--body-imu-axis-x","-1","0","0",
+        "--body-imu-axis-y","0","-1","0","--body-imu-quaternion-model","sensor-to-world-wxyz",
+        "--body-imu-gyro-bias-radps","0","0","0"});
+    av=argvFrom(args);options={};expect(parseCliOptions(int(av.size()),av.data(),options,error)&&options.bodyImuShadow.valid(),"explicit IMU shadow rejected");
+    auto combined=args;combined.insert(combined.end(),{"--relative-position-shadow","--flow-velocity-shadow","--flow-host","pi",
+        "--flow-ca-file","ca","--flow-client-cert","cert","--flow-client-key","key","--flow-position-m","0","0",".1",
+        "--flow-axis-x","1","0","0","--flow-axis-y","0","-1","0","--flow-ground-z-m","0","--confirm-flow-calibration",
+        "--flow-rotation-model","uncorrected"});
+    auto combined_argv=argvFrom(combined);CliOptions full;
+    expect(parseCliOptions(int(combined_argv.size()),combined_argv.data(),full,error)&&full.bodyImuShadow.position_enabled&&
+        !full.flowVelocityAid.apply_to_estimate,"complete IMU/flow/position shadow rejected or promoted");
+    for(const auto extra:std::vector<std::vector<std::string>>{{"--relative-position-shadow"},{"--flow-velocity-aid"},
+        {"--body-imu-axis-y","-1","0","0"},{"--body-imu-gyro-bias-radps","nan","0","0"},
+        {"--body-imu-gyro-std-radps","0"},{"--body-imu-quaternion-model","inverse"},{"--body-imu-port","0"}}){
+      auto bad=args;bad.insert(bad.end(),extra.begin(),extra.end());auto argv=argvFrom(bad);CliOptions rejected;
+      expect(!parseCliOptions(int(argv.size()),argv.data(),rejected,error),"invalid IMU shadow/position opt-in accepted");
+    }
+    for(auto bad:std::vector<std::vector<std::string>>{{"server","--body-imu-host","pi"},{"server","--body-imu-shadow"},
+        {"server","--relative-position-shadow"},{"server","--body-imu-axis-x","1","0","0"}}){
+      auto argv=argvFrom(bad);CliOptions rejected;expect(!parseCliOptions(int(argv.size()),argv.data(),rejected,error),"orphan IMU option accepted");
+    }
+  }
 
   if (g_failures != 0) {
     std::cerr << g_failures << " test(s) failed\n";

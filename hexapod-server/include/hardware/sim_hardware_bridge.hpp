@@ -28,6 +28,7 @@ public:
     bool init() override;
     bool read(RobotState& out) override;
     bool write(const JointTargets& in) override;
+    [[nodiscard]] bool supportsSimulationIntervalControl() const override { return true; }
     void setFaultToggles(const SimHardwareFaultToggles& fault_toggles);
 
 private:

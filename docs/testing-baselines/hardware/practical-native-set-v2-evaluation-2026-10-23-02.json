@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "scope": "conditional_native_set_software_evaluation_record",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty": true,
+  "candidate": "profile-8 trace-v2, time-aligned 84-direction common-kernel outer set, quadratic outward facet geometry, AnalysisTickAndFlow",
+  "planned_trajectories": 4000,
+  "completed_trajectories": 4000,
+  "completed_by_regime": [
+    1000,
+    1000,
+    1000,
+    1000
+  ],
+  "complete": true,
+  "stopped_early": false,
+  "decision": "pass_specific_frozen_conditional_software_set_component_only",
+  "metrics": {
+    "trials": 4000,
+    "passes": 4000,
+    "ready_totals": {
+      "height": 2400000,
+      "vertical": 2400000,
+      "flow": 1200000
+    },
+    "outside_totals": {
+      "height": 0,
+      "vertical": 0,
+      "flow": 0
+    },
+    "worst_height_rms": {
+      "stem": "evaluation-3-0980",
+      "seed": 20000000300980,
+      "regime": 3,
+      "value": 0.009828720298670917
+    },
+    "worst_height_p95": {
+      "stem": "evaluation-3-0980",
+      "seed": 20000000300980,
+      "regime": 3,
+      "value": 0.012117109740712534
+    },
+    "worst_planar_rms": {
+      "stem": "evaluation-1-0928",
+      "seed": 20000000100928,
+      "regime": 1,
+      "value": 0.02062637331729286
+    },
+    "worst_planar_p95": {
+      "stem": "evaluation-1-0661",
+      "seed": 20000000100661,
+      "regime": 1,
+      "value": 0.02398328932643119
+    },
+    "worst_processing_p99_ns": 19205709
+  },
+  "unchanged_gates": {
+    "height_error_upper_bound_rms_m": 0.01,
+    "height_error_upper_bound_p95_m": 0.02,
+    "planar_error_upper_bound_rms_mps": 0.03,
+    "planar_error_upper_bound_p95_mps": 0.06,
+    "processing_p99_ns": 50000000,
+    "minimum_availability": 0.95,
+    "truth_outside": 0
+  },
+  "freeze": {
+    "manifest": "native-set-v2-freeze-2026-10-23-02.json",
+    "manifest_sha256": "be0bfa63cde34550116c88d3a0de04bc121cd3981eaabaf0233cd5d4ef24b887",
+    "source_binary_archive": "native-set-v2-freeze-2026-10-23-02.tar.gz",
+    "archive_sha256": "e7037ac6e885a85cdbcf56ecd5145075999cfb4bbf7f7a5ba10ca3e65dd3964a",
+    "source_files": 40,
+    "regular_archive_members": 44,
+    "binary_sha256": "d5ad44c26a1b0224161fed9415a6a3e9e74ab8849ec4d94222b18ac073cfcd39",
+    "worker_binary_sha256": "20c22e1b92deedb5ffbd356e30cb4e1d7a4dd91df103d688a181db199898cf22",
+    "seed_base": 20000000000000,
+    "seed_range_consumed": true,
+    "may_restart_or_reuse_for_qualification": false
+  },
+  "evidence": {
+    "all_original_traces_directory": "/var/tmp/native-set-v2-evaluation-20261023-02",
+    "durable_full_original_evidence_archive": "/home/volly/pico/hexapod-evidence/native-set-v2-evaluation-2026-10-23-02.tar.gz",
+    "full_archive_sha256": "715bc27b3d2de27e336213d1fc11fd59d209236ee8ad6ebcadea0f2a4d3e5f95",
+    "selected_archive": "native-set-v2-passed-evaluation-2026-10-23-02.tar.gz",
+    "selected_archive_sha256": "147bf4144fc4cc76ee0b3f27777c6b99aa2a66ebcffc4be80c6bdaae2ac5e338",
+    "selected_archive_contains": "all 4000 scores, full result log/summary, three worst-metric original traces, audit and selected preflight; not all raw traces",
+    "all_scores_recomputed_from_original_raw": 4000,
+    "integrity_pass": true,
+    "result_log_sha256": "3f65b992c20df0163d786ffff1ce95c44fcd48732413074f8e89be7ce9741a91",
+    "artifact_chain_sha256": "15a8b159dd19ecbecf4768e75ec7ee71a4e8477d9b6469728bedc8243cc6677b"
+  },
+  "preflight": {
+    "new_development_cases_passed": 128,
+    "boundary_cases_passed": 24,
+    "paced_worker_regimes_passed": 4,
+    "focused_ctests_passed": 47,
+    "old_api_600s_replay_passed": true,
+    "scheduled_600s_replay_passed": true,
+    "arrivals_asan_ubsan_checks": 8752
+  },
+  "earlier_failed_admission_decisions_unchanged": true,
+  "conditional_software_set_qualified": true,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "control_authority": false,
+  "normal_app_selection_changed": false,
+  "physical_operations_performed": false
+}

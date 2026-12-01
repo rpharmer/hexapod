@@ -1,0 +1,641 @@
+{
+  "schema_version": 1,
+  "imu": {
+    "schema_version": 1,
+    "source": {
+      "format": "hexapod_imu_acquisition",
+      "raw_source": "/home/volly/pico/hexapod/hexapod-pi-bridge/captures/mounted-stationary-20261010-03/imu.jsonl",
+      "sha256": "0d7d270398fdde77703b3d3435f643a93d0b358250956e281035351c9b219fd3"
+    },
+    "capture_seconds": 30.001058685,
+    "timestamp_convention": "host chunk receipt; not acquisition or per-packet time",
+    "frame_convention": "sensor axes; robot mounting transform not established",
+    "decoder": {
+      "checksum_valid_frames": 2992
+    },
+    "trailing_bytes": 0,
+    "channels": {
+      "0x04": {
+        "count": 748,
+        "observed_hz": 24.93245347951627,
+        "max_receipt_gap_s": 0.040976389000206836,
+        "statistics": {
+          "accel_m_s2_x": {
+            "mean": 0.093959278548964,
+            "stddev": 0.004309869291023094,
+            "min": 0.07661679128391369,
+            "max": 0.10534808801538131,
+            "last": 0.09577098910489211
+          },
+          "accel_m_s2_y": {
+            "mean": -0.5883065899580394,
+            "stddev": 0.004280480981992123,
+            "min": -0.5985686819055757,
+            "max": -0.5746259346293526,
+            "last": -0.5937801324503311
+          },
+          "accel_m_s2_z": {
+            "mean": 9.764262054705162,
+            "stddev": 0.006294663186376099,
+            "min": 9.725543943601794,
+            "max": 9.787795086519974,
+            "last": 9.759063789788506
+          },
+          "gyro_rad_s_x": {
+            "mean": 0.011809414811282988,
+            "stddev": 0.00043813348904895774,
+            "min": 0.010652969463144809,
+            "max": 0.01278356335577377,
+            "last": 0.01171826640945929
+          },
+          "gyro_rad_s_y": {
+            "mean": 0,
+            "stddev": 0,
+            "min": 0,
+            "max": 0,
+            "last": 0
+          },
+          "gyro_rad_s_z": {
+            "mean": 0.011869230949979789,
+            "stddev": 0.0005382849615610716,
+            "min": 0.010652969463144809,
+            "max": 0.01278356335577377,
+            "last": 0.01171826640945929
+          },
+          "mag_vendor_scaled_x": {
+            "mean": -2.151930279404298,
+            "stddev": 0.15696252892403983,
+            "min": -2.6123844111453596,
+            "max": -1.7090365306558428,
+            "last": -1.9043549913022249
+          },
+          "mag_vendor_scaled_y": {
+            "mean": 10.041177139710635,
+            "stddev": 0.2329551361715594,
+            "min": 9.204382457960753,
+            "max": 10.718100527970213,
+            "last": 10.083315530869472
+          },
+          "mag_vendor_scaled_z": {
+            "mean": -43.7629877065895,
+            "stddev": 0.26610752817754696,
+            "min": -44.67909787285989,
+            "max": -43.01889095736564,
+            "last": -43.72692037720878
+          }
+        },
+        "derived": {
+          "accel_m_s2_norm": {
+            "mean": 9.782422168633783,
+            "min": 9.74366390104232,
+            "max": 9.80601631455603
+          },
+          "gyro_rad_s_norm": {
+            "mean": 0.01675030094143342,
+            "min": 0.015065573894325819,
+            "max": 0.01807868867319098
+          }
+        }
+      },
+      "0x16": {
+        "count": 748,
+        "observed_hz": 24.93245347951627,
+        "max_receipt_gap_s": 0.04100169100001949,
+        "statistics": {
+          "quat_w": {
+            "mean": 0.6874184118394546,
+            "stddev": 0.002328693472230552,
+            "min": 0.6829184889793396,
+            "max": 0.6924260854721069,
+            "last": 0.6833449006080627
+          },
+          "quat_x": {
+            "mean": -0.028828708514730562,
+            "stddev": 0.0004377256567789505,
+            "min": -0.030209237709641457,
+            "max": -0.027805278077721596,
+            "last": -0.027805278077721596
+          },
+          "quat_y": {
+            "mean": 0.01227493369130089,
+            "stddev": 0.0005345399699957416,
+            "min": 0.010624482296407223,
+            "max": 0.01354750245809555,
+            "last": 0.013515177182853222
+          },
+          "quat_z": {
+            "mean": -0.7232503443956375,
+            "stddev": 0.0022141867228924676,
+            "min": -0.7275068759918213,
+            "max": -0.7184430956840515,
+            "last": -0.7271257042884827
+          }
+        },
+        "derived": {
+          "quat_norm": {
+            "mean": 0.998312428455591,
+            "min": 0.9983123291252447,
+            "max": 0.9983125116542432
+          }
+        }
+      },
+      "0x26": {
+        "count": 748,
+        "observed_hz": 24.93245347951627,
+        "max_receipt_gap_s": 0.04100169100001949,
+        "statistics": {
+          "roll_rad": {
+            "mean": -0.057441299935593645,
+            "stddev": 0.00020264365461709698,
+            "min": -0.057933587580919266,
+            "max": -0.056720294058322906,
+            "last": -0.0577019564807415
+          },
+          "pitch_rad": {
+            "mean": -0.024827471229541587,
+            "stddev": 0.0013274332335461436,
+            "min": -0.02872832678258419,
+            "max": -0.02196657657623291,
+            "last": -0.02196657657623291
+          },
+          "yaw_rad": {
+            "mean": -1.617487705008869,
+            "stddev": 0.0064468973427215205,
+            "min": -1.6298872232437134,
+            "max": -1.603495478630066,
+            "last": -1.628839135169983
+          }
+        },
+        "derived": {}
+      },
+      "0x32": {
+        "count": 748,
+        "observed_hz": 24.93245347951627,
+        "max_receipt_gap_s": 0.04099813499942684,
+        "statistics": {
+          "baro_relative_height_m": {
+            "mean": -1.9234036328320834,
+            "stddev": 0.1529557994055535,
+            "min": -2.3568344116210938,
+            "max": -1.6099090576171875,
+            "last": -2.3568344116210938
+          },
+          "temperature_c": {
+            "mean": 22.88909399063192,
+            "stddev": 0.019021769077365008,
+            "min": 22.849533081054688,
+            "max": 22.933074951171875,
+            "last": 22.933074951171875
+          },
+          "pressure_pa": {
+            "mean": 100414.68658088235,
+            "stddev": 1.8254115098290808,
+            "min": 100410.9453125,
+            "max": 100419.859375,
+            "last": 100419.859375
+          },
+          "reference_pressure_pa": {
+            "mean": 100391.734375,
+            "stddev": 0,
+            "min": 100391.734375,
+            "max": 100391.734375,
+            "last": 100391.734375
+          }
+        },
+        "derived": {}
+      }
+    },
+    "motion": {
+      "available": true,
+      "convention": "sensor-frame gyro; unwrapped Euler yaw; no mounting transform",
+      "timing_limit": "host receipt estimate; no sensor acquisition timestamps",
+      "comparison_limit": "gyro Z approximates yaw rate only for near-flat yaw motion",
+      "gyro_integral_deg": {
+        "x": 20.2734752461623,
+        "y": 0,
+        "z": 20.376353262306598
+      },
+      "gyro_z_excursion_deg": [
+        0,
+        20.376353262306598
+      ],
+      "gyro_absolute_integral_deg": {
+        "x": 20.2734752461623,
+        "y": 0,
+        "z": 20.376353262306598
+      },
+      "gyro_z_absolute_share": 0.5012654175911574,
+      "gyro_nonzero_packets": {
+        "x": 748,
+        "y": 0,
+        "z": 748
+      },
+      "gyro_range_deg_s": {
+        "x": [
+          0.6103701895199439,
+          0.7324442274239327
+        ],
+        "y": [
+          0,
+          0
+        ],
+        "z": [
+          0.6103701895199439,
+          0.7324442274239327
+        ]
+      },
+      "yaw_endpoint_change_deg": -1.240068655140005,
+      "yaw_first_last_change_deg": -1.4520845571663707,
+      "yaw_excursion_deg": [
+        -1.2672937891716758,
+        0.2448417911774471
+      ],
+      "endpoint_window_note": "3-second windows; stationary holds are not assumed or certified",
+      "endpoint_gyro_peak_deg_s": {
+        "first_3s": 1.0358325601048093,
+        "last_3s": 1.0358325601048093
+      },
+      "roll_pitch_range_deg": {
+        "roll": [
+          -3.3193500604381945,
+          -3.2498334622828624
+        ],
+        "pitch": [
+          -1.6460118771147214,
+          -1.2585921281690795
+        ]
+      }
+    },
+    "orientation_checks": {
+      "timing_limit": "host receipt alignment, not device acquisition time",
+      "tilt_corrected_gyro": {
+        "available": true,
+        "aligned_samples": 747,
+        "receipt_span_s": 29.922163706,
+        "max_attitude_bracket_gap_s": 0.041001691,
+        "yaw_integral_deg": 20.32222020419845,
+        "gyro_z_same_span_deg": 20.34950503622548,
+        "tilt_correction_deg": -0.027284832027026425,
+        "euler_yaw_same_span_deg": -1.4402301804260154
+      },
+      "quaternion_euler": {
+        "available": true,
+        "paired_samples": 748,
+        "max_receipt_pair_gap_s": 0,
+        "invalid_quaternions": 0,
+        "max_wrapped_error_deg": {
+          "roll": 0.011228429505533395,
+          "pitch": 0.00557110426156167,
+          "yaw": 0.19385523636559518
+        },
+        "median_wrapped_error_deg": {
+          "roll": 0.011132951005829476,
+          "pitch": 0.00482292565116328,
+          "yaw": 0.19371264344311026
+        }
+      },
+      "magnetic_endpoints": {
+        "available": true,
+        "first_3s": {
+          "mean_norm_vendor_scaled": 45.069159909181366,
+          "min_norm_vendor_scaled": 44.510691879617255,
+          "max_norm_vendor_scaled": 45.72137359553598
+        },
+        "last_3s": {
+          "mean_norm_vendor_scaled": 44.91704657107086,
+          "min_norm_vendor_scaled": 44.26722412951072,
+          "max_norm_vendor_scaled": 45.48757127224623
+        },
+        "norm_ratio_after_before": 0.9966248907586246,
+        "limit": "uncalibrated vendor units; field source unknown"
+      }
+    },
+    "record_counts": {
+      "startup": 1,
+      "connection": 2,
+      "status": 124,
+      "sample": 2992
+    },
+    "status_counts": {
+      "waiting": 2,
+      "fresh": 121,
+      "disconnected": 1
+    },
+    "record_sequence_gaps": 0,
+    "final_output_stats": {
+      "queue_limit_bytes": 65536,
+      "queued_bytes": 426,
+      "peak_queued_bytes": 2275,
+      "inflight_bytes": 0,
+      "dropped_records": 0,
+      "epoch_discarded_records": 0,
+      "written_records": 3117,
+      "error": null
+    },
+    "gyro_wire_audit": {
+      "scale_deg_s_per_count": 0.061037018951994385,
+      "matches_stored_values": true,
+      "signed_raw_counts": {
+        "x": {
+          "count": 748,
+          "mean": 11.085561497326204,
+          "stddev": 0.4112782736914172,
+          "min": 10,
+          "median": 11,
+          "max": 12
+        },
+        "y": {
+          "count": 748,
+          "mean": 0,
+          "stddev": 0,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "z": {
+          "count": 748,
+          "mean": 11.141711229946525,
+          "stddev": 0.5052910021223017,
+          "min": 10,
+          "median": 11,
+          "max": 12
+        }
+      }
+    },
+    "gyro_ten_second_windows": [
+      {
+        "start_s": 0,
+        "end_s": 10,
+        "sensor_frame_deg_s": {
+          "x": {
+            "count": 250,
+            "mean": 0.6777550584429457,
+            "stddev": 0.02870583395577074,
+            "min": 0.6103701895199439,
+            "median": 0.6714072084719384,
+            "max": 0.7324442274239327
+          },
+          "y": {
+            "count": 250,
+            "mean": 0,
+            "stddev": 0,
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "z": {
+            "count": 250,
+            "mean": 0.6770226142155218,
+            "stddev": 0.030612118773402804,
+            "min": 0.6103701895199439,
+            "median": 0.6714072084719384,
+            "max": 0.7324442274239327
+          }
+        }
+      },
+      {
+        "start_s": 10,
+        "end_s": 20,
+        "sensor_frame_deg_s": {
+          "x": {
+            "count": 249,
+            "mean": 0.6763097802753113,
+            "stddev": 0.02458384352928479,
+            "min": 0.6103701895199439,
+            "median": 0.6714072084719384,
+            "max": 0.7324442274239327
+          },
+          "y": {
+            "count": 249,
+            "mean": 0,
+            "stddev": 0,
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "z": {
+            "count": 249,
+            "mean": 0.6809672234885157,
+            "stddev": 0.030183681782337154,
+            "min": 0.6103701895199439,
+            "median": 0.6714072084719384,
+            "max": 0.7324442274239327
+          }
+        }
+      },
+      {
+        "start_s": 20,
+        "end_s": 30,
+        "sensor_frame_deg_s": {
+          "x": {
+            "count": 249,
+            "mean": 0.6758195230949741,
+            "stddev": 0.02143158576934834,
+            "min": 0.6103701895199439,
+            "median": 0.6714072084719384,
+            "max": 0.7324442274239327
+          },
+          "y": {
+            "count": 249,
+            "mean": 0,
+            "stddev": 0,
+            "min": 0,
+            "median": 0,
+            "max": 0
+          },
+          "z": {
+            "count": 249,
+            "mean": 0.6821928664393591,
+            "stddev": 0.03147779446039684,
+            "min": 0.6103701895199439,
+            "median": 0.6714072084719384,
+            "max": 0.7324442274239327
+          }
+        }
+      }
+    ]
+  },
+  "mtf02p": {
+    "schema_version": 1,
+    "analysis": "mtf02p_offline_capture",
+    "stream_id": "da0c7ca884e140ab89f05491fa18ddc1",
+    "protocol": "msp-v2",
+    "record_counts": {
+      "startup": 1,
+      "connection": 2,
+      "status": 121,
+      "raw_chunk": 2890,
+      "sample": 2890
+    },
+    "status_counts": {
+      "waiting": 1,
+      "fresh": 119,
+      "disconnected": 1
+    },
+    "invalid_sample_counts": {},
+    "latest_decoder_counts": {
+      "flow_frames": 1445,
+      "range_frames": 1445
+    },
+    "raw_chunk_bytes": 46240,
+    "range_mm": {
+      "min": 107,
+      "median": 108,
+      "max": 109
+    },
+    "flow_quality": {
+      "min": 9,
+      "median": 12,
+      "max": 15
+    },
+    "sensor_frame_velocity_candidates": 0,
+    "epochs": [
+      {
+        "epoch": 1,
+        "samples": 2890,
+        "sensor_rate_hz": null,
+        "msp_by_kind": {
+          "range": {
+            "samples": 1445,
+            "host_receipt_rate_hz": 48.16110523560154,
+            "host_receipt_gap_ms": {
+              "min": 19.699426,
+              "median": 20.897863,
+              "max": 21.986049
+            }
+          },
+          "flow": {
+            "samples": 1445,
+            "host_receipt_rate_hz": 48.16110523560154,
+            "host_receipt_gap_ms": {
+              "min": 19.699426,
+              "median": 20.897863,
+              "max": 21.986049
+            }
+          }
+        },
+        "missing_sample_sequence_count": 0
+      }
+    ],
+    "qualified_for_control": false,
+    "decision": "diagnostic_only_no_threshold_or_physical_qualification",
+    "source_sha256": "a28a43b2a0a397776c68f83a294a7c8460cd57868ccdf6df5d8c2dce5ab3f45b",
+    "record_sequence_gaps": 0,
+    "raw_stationary_motion": {
+      "x": {
+        "count": 1445,
+        "mean": 0,
+        "stddev": 0,
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "y": {
+        "count": 1445,
+        "mean": 0,
+        "stddev": 0,
+        "min": 0,
+        "median": 0,
+        "max": 0
+      },
+      "both_axes_zero_count": 1445
+    },
+    "range_quality": {
+      "count": 1445,
+      "mean": 255,
+      "stddev": 0,
+      "min": 255,
+      "median": 255,
+      "max": 255
+    }
+  },
+  "qualified_for_control": false,
+  "experiment": {
+    "date": "2026-10-10",
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "tree_state": "dirty; prior work preserved",
+    "raw_pi_directory": "/home/volly/pico/mounted-stationary-20261010-03",
+    "raw_local_directory": "hexapod-pi-bridge/captures/mounted-stationary-20261010-03",
+    "manifest": "docs/testing-baselines/hardware/mounted-stationary-manifest-2026-10-10-03.json",
+    "operator_followup": "Robot is absolutely still. I don't think there is anything under the ranger",
+    "surface_followup": {
+      "statement": "floor is carpet. sensor is definitely 130mm from the ground.",
+      "floor": "carpet",
+      "operator_confirmed_window_to_ground_mm": 130,
+      "range_median_difference_from_confirmed_reference_mm": -22,
+      "cause": "unresolved; no correction applied"
+    },
+    "source_decoding": "7e23 USB frame signed little-endian gyro words 3..5; fixed 2000/32767 deg/s per count as recorded vendor-library review. Not the older 55-frame/register protocol.",
+    "raw_02_audit": {
+      "scale_deg_s_per_count": 0.061037018951994385,
+      "matches_stored_values": true,
+      "signed_raw_counts": {
+        "x": {
+          "count": 748,
+          "mean": 11.171122994652407,
+          "stddev": 0.4449602768494282,
+          "min": 10,
+          "median": 11,
+          "max": 12
+        },
+        "y": {
+          "count": 748,
+          "mean": 0,
+          "stddev": 0,
+          "min": 0,
+          "median": 0,
+          "max": 0
+        },
+        "z": {
+          "count": 748,
+          "mean": 11.195187165775401,
+          "stddev": 0.4925958114094865,
+          "min": 10,
+          "median": 11,
+          "max": 13
+        }
+      }
+    },
+    "bias_holdout_comparison": {
+      "interval_between_capture_starts_s": 495.602595072,
+      "bias_estimate_sensor_deg_s": {
+        "x": 0.6818520459396593,
+        "y": 0,
+        "z": 0.6833208512085575
+      },
+      "independent_repeat_residual_deg_s": {
+        "x": -0.005222418733860562,
+        "y": 0,
+        "z": -0.0032640117086628886
+      },
+      "independent_repeat_noise_stddev_deg_s": {
+        "x": 0.025103199785846554,
+        "y": 0,
+        "z": 0.030841456472811155
+      }
+    },
+    "bias_scope": "First capture mean subtracted algebraically from later capture for diagnostics only. No saved calibration, acquisition changes, runtime correction or estimator authority.",
+    "bias_sensor_rad_s": {
+      "x": 0.011900563213106688,
+      "y": 0,
+      "z": 0.011926198701119602
+    },
+    "conclusions": [
+      "The offset is present in received gyro words, not introduced by host mounting or unit conversion.",
+      "Offset persists on a repeat about 8.26 minutes later. Sensor power-on time not independently recorded; no cold-start or temperature-range qualification.",
+      "Single-temperature, short-term held-out mean residual after offline subtraction is small; this is not dynamic sign/scale or long-term calibration qualification.",
+      "All-zero gyro Y reporting does not prove zero physical Y noise or justify zero estimator covariance.",
+      "Range again 107..109 mm, median 108 mm; unchanged low flow quality and zero raw motion. Floor reference discrepancy remains unresolved."
+    ],
+    "safety": {
+      "servo_commands": false,
+      "relay_commands": false,
+      "module_setting_commands": false,
+      "firmware_reset": false,
+      "boot_configuration_change": false,
+      "temporary_uart_overlay_removed": true,
+      "drive_services_inactive_after": true
+    },
+    "decision": "Retain repeat and offline bias candidate. No live correction or calibration yet. Establish range datum/view and floor texture, then controlled sensor sign/motion checks before feedback."
+  }
+}

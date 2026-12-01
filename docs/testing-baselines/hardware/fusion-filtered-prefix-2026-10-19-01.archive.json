@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "format": "tar.xz",
+  "bytes": 77727448,
+  "sha256": "6bbe07c05b075f0f5ebe9b04feec1127dde6eb4afdc979e33e7acfc28832231a",
+  "original_relative_paths": true,
+  "all_members_verified": true,
+  "files": 630,
+  "file": "fusion-filtered-prefix-2026-10-19-01.tar.xz",
+  "parts": [],
+  "instructions": "Verify SHA256, then extract the single tar.xz file into a new directory."
+}

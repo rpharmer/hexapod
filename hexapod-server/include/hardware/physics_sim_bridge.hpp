@@ -10,10 +10,13 @@
 
 #include "hardware_bridge.hpp"
 #include "physics_sim_protocol.hpp"
+#include "physics_sensor_acquisition_protocol.hpp"
 
 namespace logging {
 class AsyncLogger;
 }
+class ISimulationRuntimeClock;
+namespace probabilistic_observer {class PhysicsIntervalInputSource;}
 
 struct PhysicsSimObstacleFootprint {
     double center_x_m{0.0};
@@ -113,6 +116,16 @@ double physicsSimStandingBodyHeightM();
 /// UDP client to hexapod-physics-sim --serve; steps physics in read() after write().
 class PhysicsSimBridge final : public IHardwareBridge, public IPhysicsSimObstacleFootprintProvider {
 public:
+    // Optional API-only acquisition clock for fixed-step offline simulation.
+    // The plant timestep remains the separately configured bus period.
+    void setSimulationAcquisitionClock(std::shared_ptr<const ISimulationRuntimeClock> clock);
+    // API-only observation tap; requires a registered acquisition clock and
+    // 5 ms bus period before init. No raw RobotState/pose-to-height shortcut.
+    bool setIntervalObservationSource(std::shared_ptr<probabilistic_observer::PhysicsIntervalInputSource> source);
+    [[nodiscard]] const probabilistic_observer::PhysicsIntervalInputSource* nativeIntervalSource() const override {
+        return interval_observation_source_.get();
+    }
+    [[nodiscard]] const ISimulationRuntimeClock* nativeIntervalClock() const override { return simulation_clock_.get(); }
     PhysicsSimBridge(std::string host,
                      int port,
                      int bus_loop_period_us,
@@ -132,12 +145,22 @@ public:
     std::optional<BridgeCommandResultMetadata> last_bridge_result() const override;
     [[nodiscard]] bool supportsAutomaticBusTimeoutRecovery() const override { return true; }
     [[nodiscard]] bool usesPhysicsSimBodyAngularConvention() const override { return true; }
+    [[nodiscard]] bool supportsSimulationIntervalControl() const override { return true; }
     [[nodiscard]] bool supportsAbsoluteBodyPositionFeedback() const override { return true; }
     [[nodiscard]] bool latestSampleHealthyForAutomaticRecovery() const override;
     [[nodiscard]] std::optional<PhysicsSimSolverTelemetry> latestSolverTelemetry() const;
+    // Single bus owner diagnostic; never used to authorize a target.
+    struct NativeExchangeTiming {double step_us{},sensor_us{};};
+    [[nodiscard]] NativeExchangeTiming nativeExchangeTiming() const { return native_exchange_timing_; }
     [[nodiscard]] std::vector<PhysicsSimObstacleFootprint> latestObstacleFootprints() const override;
 
 private:
+    std::shared_ptr<const ISimulationRuntimeClock> simulation_clock_{};
+    std::shared_ptr<probabilistic_observer::PhysicsIntervalInputSource> interval_observation_source_{};
+    int interval_sensor_sock_{-1};bool interval_sensor_started_{},interval_sensor_failed_{};
+    physics_sim::acquisition::Reply interval_sensor_last_{};
+    NativeExchangeTiming native_exchange_timing_{};
+    bool collectIntervalSensors(uint32_t step,physics_sim::acquisition::Reply&);
     bool recvWithTimeout(void* buf, std::size_t len, int timeout_ms);
     void setLastError(BridgeError err, BridgeFailurePhase phase);
 

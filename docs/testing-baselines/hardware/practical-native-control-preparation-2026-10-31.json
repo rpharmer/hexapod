@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "kind": "simulation_control_integration_development",
+  "tree_head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty_worktree_preserved_not_a_full_source_capsule",
+  "default_enabled": false,
+  "normal_app_producer_selected": false,
+  "cli_or_toml_selector_added": false,
+  "control_qualified": false,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "physical_operations": false,
+  "sealed_qualification_trials": 0,
+  "mechanical_plant_in_loop": false,
+  "point_policy": "nearest_existing_point_in_propagated_marginal_outer_box_not_joint_feasibility_or_covariance",
+  "fast_observation_max_age_us": 50000,
+  "range_max_age_us": 150000,
+  "prediction_default_horizon_us": 0,
+  "prediction_max_configurable_horizon_us": 150000,
+  "development_prediction_horizon_us": 100000,
+  "development_horizontal_acceleration_bound_mps2": 0.05,
+  "development_vertical_acceleration_bound_mps2": 0.04,
+  "prediction_requires_fresh_vertical_imu_support": true,
+  "prediction_cleared_on_fault": true,
+  "duplicate_ticks_renew_prediction_horizon": false,
+  "original_observation_authority_flags_changed": false,
+  "original_observation_times_changed": false,
+  "source_model_error_budgets_changed": false,
+  "targeted_regressions": {
+    "passed": 30,
+    "failed": 0,
+    "junit": "/var/tmp/native-control-final2-regressions-20261031.xml"
+  },
+  "repeated_development_tests": {
+    "tests": 2,
+    "passes_per_test": 10,
+    "missing_flow_packet_injected": true,
+    "junit": "/var/tmp/native-control-prediction-repeat-20261031-04.xml"
+  },
+  "adapter_checks": 5574,
+  "runtime_checks": 1916,
+  "representative_runtime": {
+    "aided_states": 87,
+    "walk_controller_steps": 76,
+    "predicted_states": 1,
+    "peak_height_point_error_m": 0.00797461,
+    "peak_planar_velocity_point_error_mps": 0.0125416,
+    "log": "/var/tmp/native-control-final-detail-20261031.log"
+  },
+  "adapter_and_gate_sanitizers": {
+    "asan_ubsan_pass": true,
+    "whole_core_instrumented": false,
+    "log": "/var/tmp/native-control-aid-asan-20261031-final.log"
+  },
+  "normal_server_build_pass": true,
+  "test_tree_server_build_pass": true,
+  "full_repository_verification": false,
+  "hardware_latency_qualified": false,
+  "earlier_development_failures_retained": [
+    "strict_observation_expiry_after_processing_and_sample_hold",
+    "processing_counter_is_not_a_publication_barrier",
+    "missing_retained_exposure_can_report_MissingInput",
+    "50000us_state_horizon_exhausted_at_56220us_with_fresh_vertical_support"
+  ],
+  "decision": "keep_default_off_simulation_preparation_no_native_or_physical_control_admission"
+}

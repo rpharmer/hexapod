@@ -1,0 +1,1218 @@
+{
+  "schema_version": 1,
+  "case": "matched_law_candidate_four_history_screen",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "existing_dirty_tree_preserved": true,
+  "screen_manifest": {
+    "schema_version": 1,
+    "case": "matched_law_fixed_four_history_screen",
+    "requested_denominator": 8,
+    "reference_histories": [
+      {
+        "id": "h0-drift",
+        "history": 0,
+        "profile": "drift",
+        "seed": 3059804497880928695,
+        "chain_seed": "13215358867340855723",
+        "steps": 64,
+        "exchanges": true,
+        "scheme": "marginal-slice",
+        "repeat": 0
+      },
+      {
+        "id": "h1-drift",
+        "history": 1,
+        "profile": "drift",
+        "seed": 3857211082905273336,
+        "chain_seed": "15285272068808038556",
+        "steps": 64,
+        "exchanges": true,
+        "scheme": "marginal-slice",
+        "repeat": 0
+      },
+      {
+        "id": "h2-missing",
+        "history": 2,
+        "profile": "missing",
+        "seed": 14873335523508836115,
+        "chain_seed": "7323358969621307850",
+        "steps": 64,
+        "exchanges": true,
+        "scheme": "marginal-slice",
+        "repeat": 0
+      },
+      {
+        "id": "h3-missing",
+        "history": 3,
+        "profile": "missing",
+        "seed": 13924334524659650695,
+        "chain_seed": "55595162011440727",
+        "steps": 64,
+        "exchanges": true,
+        "scheme": "marginal-slice",
+        "repeat": 0
+      }
+    ],
+    "updates": [
+      "single-linearization",
+      "adaptive-fractions"
+    ],
+    "timeout_s": 120,
+    "jobs": 2,
+    "automatic_retries": 0,
+    "new_truth_histories": 0,
+    "new_sampling_draws": 0,
+    "source_manifest_sha256": "4730b8b4e37a0bf702564d66bd0d45f9ff02e76c5292bbc24c75efa07e11956c",
+    "reference_sha256": {
+      "h0-drift": "993b080c1bba407b795e2ac354a7df84c17f9915600a903ca12d0723a8656ff8",
+      "h1-drift": "d7bff9d2dddeab97526993d4d732af5236fd49a1857de8d7fd68c0e4c9f1981e",
+      "h2-missing": "f5baa419574dab0117322b3f4784f1b01327c29c50cea8f865e0e2efdb0b7e36",
+      "h3-missing": "1d8d91d0608d4f66ae4a904887ee5982b75afc6898d94acc1b5a21467a7f3392"
+    },
+    "projection_groups": [
+      "node",
+      "node_and_last_four_raw_labels"
+    ],
+    "projection_truth_selection": false,
+    "source_script_sha256": "ca2fa64ad3fafceec317cc0eb04bb23f443598f8f0a9f5c092732dec991c877b",
+    "qualification": false,
+    "binary_sha256": "38bd94d8611bd0cc99601212bdbb5b998d83eed2954f3581cb84d2873d71c28d",
+    "source_sha256": {
+      "docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": "4ac346f885daaf982fe87383afe8a5539a41ee555fb305fc41eb8d078911427d",
+      "hexapod-server/CMakeLists.txt": "4b34461601b2114b8ba70c7acc040288da046153007ab4814f2bcea1c4a6a03c",
+      "hexapod-server/README.md": "f97943ea5763668ca6522d300f89795118c1b2e8d0db006f95f63c58f1486409",
+      "hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4",
+      "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+      "hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225",
+      "hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+      "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a",
+      "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+      "hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487",
+      "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+      "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+      "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+      "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417",
+      "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+      "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+      "hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe",
+      "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+      "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+      "hexapod-server/tests/support/relative_navigation_fault_context.hpp": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+      "hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+      "hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86",
+      "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+      "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+      "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+      "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+      "hexapod-server/tests/support/relative_navigation_history_search.hpp": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394",
+      "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+      "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+      "hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf",
+      "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+      "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+      "hexapod-server/tests/support/relative_navigation_latent_slice.hpp": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d",
+      "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f",
+      "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+      "hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e",
+      "hexapod-server/tests/support/relative_navigation_matched_candidate.hpp": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+      "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+      "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+      "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+      "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+      "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+      "hexapod-server/tests/support/relative_navigation_sensor_model.cpp": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b",
+      "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+      "hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374",
+      "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+      "hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3",
+      "hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0",
+      "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+      "hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8",
+      "hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f",
+      "hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": "e5648d0ebc336142c44d1752906185e4c6a567b09ce8d325d390e09ee28f4ad7",
+      "hexapod-server/tests/test_relative_navigation_matched_candidate.cpp": "515124ce23605d44e5495894b6229edc80e061375f16ae89ce8684820ab49c6e",
+      "hexapod-server/tests/test_relative_navigation_tail_pilot.py": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff",
+      "hexapod-server/tests/test_relative_navigation_temperature_bridge.py": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860",
+      "hexapod-server/tools/run_relative_navigation_coverage_pilot.py": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d",
+      "hexapod-server/tools/run_relative_navigation_tail_pilot.py": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1",
+      "hexapod-server/tools/run_relative_navigation_temperature_bridge.py": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a"
+  },
+  "analysis": {
+    "schema_version": 1,
+    "case": "matched_law_candidate_effect_analysis",
+    "histories": [
+      {
+        "id": "h0-drift",
+        "reference_sha256": "993b080c1bba407b795e2ac354a7df84c17f9915600a903ca12d0723a8656ff8",
+        "candidate_available": true,
+        "adaptive_changes_distribution": false,
+        "axes": [
+          {
+            "name": "px",
+            "mean_SD": -0.8252133118330529,
+            "mean_difference_over_descriptive_reference_MC_SE": -23.699359849412673,
+            "truth_CDF_difference": 0.2788844027081823,
+            "variance_ratio": 0.7125203356583436,
+            "max_quantile_SD": 1.1814533286307964,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "py",
+            "mean_SD": 0.834454995550511,
+            "mean_difference_over_descriptive_reference_MC_SE": 26.012863732237815,
+            "truth_CDF_difference": -0.2795607839566121,
+            "variance_ratio": 0.6603117542468092,
+            "max_quantile_SD": 1.175344292252008,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vx",
+            "mean_SD": -0.6939353226123772,
+            "mean_difference_over_descriptive_reference_MC_SE": -20.781396157953473,
+            "truth_CDF_difference": 0.258330782814617,
+            "variance_ratio": 0.6420823054947012,
+            "max_quantile_SD": 1.1228383127399375,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vy",
+            "mean_SD": 0.6242356160742911,
+            "mean_difference_over_descriptive_reference_MC_SE": 21.96159449659996,
+            "truth_CDF_difference": -0.1537094686888597,
+            "variance_ratio": 0.7850669979512446,
+            "max_quantile_SD": 0.8853913139037595,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_x",
+            "mean_SD": -0.061622754622101164,
+            "mean_difference_over_descriptive_reference_MC_SE": -2.5823870847952066,
+            "truth_CDF_difference": 0.002139977679266894,
+            "variance_ratio": 0.9393353845523207,
+            "max_quantile_SD": 0.10128446517084845,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_y",
+            "mean_SD": 0.13510921108581536,
+            "mean_difference_over_descriptive_reference_MC_SE": 5.964492927834204,
+            "truth_CDF_difference": -0.009124179400037402,
+            "variance_ratio": 0.9836136573909471,
+            "max_quantile_SD": 0.1415538808868992,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "relative_yaw",
+            "mean_SD": 0.3576104263036042,
+            "mean_difference_over_descriptive_reference_MC_SE": 9.483068202770006,
+            "truth_CDF_difference": -0.13951373889392693,
+            "variance_ratio": 0.9561050925488089,
+            "max_quantile_SD": 0.42890438057452823,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_x",
+            "mean_SD": -0.29211095103997814,
+            "mean_difference_over_descriptive_reference_MC_SE": -7.09494506243046,
+            "truth_CDF_difference": 0.06514239673029576,
+            "variance_ratio": 0.9055887806687486,
+            "max_quantile_SD": 0.3288654966333782,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_y",
+            "mean_SD": 0.3006356336986934,
+            "mean_difference_over_descriptive_reference_MC_SE": 7.678229310668698,
+            "truth_CDF_difference": -0.06951398395413495,
+            "variance_ratio": 0.935441385254926,
+            "max_quantile_SD": 0.3285461432431922,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_z",
+            "mean_SD": -0.29804507907161587,
+            "mean_difference_over_descriptive_reference_MC_SE": -7.419446022679555,
+            "truth_CDF_difference": 0.07682023423335527,
+            "variance_ratio": 0.9135325670710748,
+            "max_quantile_SD": 0.3369830109657569,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "height_error",
+            "mean_SD": 0.8031321866108465,
+            "mean_difference_over_descriptive_reference_MC_SE": 23.964958425314318,
+            "truth_CDF_difference": -0.20393358603606837,
+            "variance_ratio": 0.6628317542042103,
+            "max_quantile_SD": 1.1730200063654548,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "roll_error",
+            "mean_SD": -0.2956295451385625,
+            "mean_difference_over_descriptive_reference_MC_SE": -7.288479056596228,
+            "truth_CDF_difference": 0.07751256889328562,
+            "variance_ratio": 0.9081244942827943,
+            "max_quantile_SD": 0.3384576952206196,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "pitch_error",
+            "mean_SD": -0.7396978915049118,
+            "mean_difference_over_descriptive_reference_MC_SE": -21.8366784865111,
+            "truth_CDF_difference": 0.2594201000027577,
+            "variance_ratio": 0.7267919980368366,
+            "max_quantile_SD": 1.0366338671021946,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_x",
+            "mean_SD": 0.021454511836494838,
+            "mean_difference_over_descriptive_reference_MC_SE": 0.5914522908309844,
+            "truth_CDF_difference": 0.017183432978235713,
+            "variance_ratio": 0.8434787375751411,
+            "max_quantile_SD": 0,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_y",
+            "mean_SD": -0.1503985448349026,
+            "mean_difference_over_descriptive_reference_MC_SE": -3.9732879754171875,
+            "truth_CDF_difference": 0.049493310950455754,
+            "variance_ratio": 0.918032256909752,
+            "max_quantile_SD": 0,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          }
+        ],
+        "max_mean_SD": 0.834454995550511,
+        "max_truth_CDF": 0.2795607839566121,
+        "max_quantile_SD": 1.1814533286307964,
+        "min_variance_ratio": 0.6420823054947012,
+        "max_variance_ratio": 0.9836136573909471,
+        "projections": [
+          {
+            "grouping": "node",
+            "components": 6,
+            "max_mean_SD": 3.5682791480444256e-14,
+            "max_covariance_absolute_error": 8.847089727481716e-17,
+            "max_truth_CDF": 0.00502999432893092,
+            "max_quantile_SD": 0.0635437012493043,
+            "max_quantile_CDF": 0.008533759502846072
+          },
+          {
+            "grouping": "node_and_last_four_raw_labels",
+            "components": 16,
+            "max_mean_SD": 3.5682791480444256e-14,
+            "max_covariance_absolute_error": 8.847089727481716e-17,
+            "max_truth_CDF": 0.005067509918905255,
+            "max_quantile_SD": 0.061084552026563876,
+            "max_quantile_CDF": 0.008672255002252327
+          }
+        ],
+        "withheld_frames": []
+      },
+      {
+        "id": "h1-drift",
+        "reference_sha256": "d7bff9d2dddeab97526993d4d732af5236fd49a1857de8d7fd68c0e4c9f1981e",
+        "candidate_available": true,
+        "adaptive_changes_distribution": false,
+        "axes": [
+          {
+            "name": "px",
+            "mean_SD": 0.8572854853820628,
+            "mean_difference_over_descriptive_reference_MC_SE": 23.686027598058445,
+            "truth_CDF_difference": -0.11313751271182751,
+            "variance_ratio": 1.0855567178772267,
+            "max_quantile_SD": 1.083206071131445,
+            "candidate_truth_outside_95": true,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "py",
+            "mean_SD": 1.2380668945821058,
+            "mean_difference_over_descriptive_reference_MC_SE": 36.10290856990466,
+            "truth_CDF_difference": -0.4333030453906521,
+            "variance_ratio": 0.7700825072430271,
+            "max_quantile_SD": 1.5256270833635976,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vx",
+            "mean_SD": 0.816303126774214,
+            "mean_difference_over_descriptive_reference_MC_SE": 23.196120119751775,
+            "truth_CDF_difference": -0.19440515784236093,
+            "variance_ratio": 0.9164382335376197,
+            "max_quantile_SD": 0.9596038723151177,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vy",
+            "mean_SD": 0.6746439131681752,
+            "mean_difference_over_descriptive_reference_MC_SE": 21.09018840975673,
+            "truth_CDF_difference": -0.2646614469587066,
+            "variance_ratio": 0.9335254894830939,
+            "max_quantile_SD": 0.7510200806790481,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_x",
+            "mean_SD": 0.07685921402738126,
+            "mean_difference_over_descriptive_reference_MC_SE": 2.8330850248362855,
+            "truth_CDF_difference": -0.03139028762072349,
+            "variance_ratio": 1.0089898610852643,
+            "max_quantile_SD": 0.08315243606923142,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_y",
+            "mean_SD": -0.09051495093762989,
+            "mean_difference_over_descriptive_reference_MC_SE": -3.7731143345825675,
+            "truth_CDF_difference": 0.019449957441634774,
+            "variance_ratio": 0.9838260267012936,
+            "max_quantile_SD": 0.10802738535913423,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "relative_yaw",
+            "mean_SD": 0.016986507036261544,
+            "mean_difference_over_descriptive_reference_MC_SE": 0.43465872763170454,
+            "truth_CDF_difference": 0.016944438980236787,
+            "variance_ratio": 0.8735706426924597,
+            "max_quantile_SD": 0.25377914855749917,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_x",
+            "mean_SD": -0.04415930342478087,
+            "mean_difference_over_descriptive_reference_MC_SE": -1.0484585567414901,
+            "truth_CDF_difference": 0.0023445416905463756,
+            "variance_ratio": 0.8773599878232524,
+            "max_quantile_SD": 0.16232403816933316,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_y",
+            "mean_SD": 0.014790901060761835,
+            "mean_difference_over_descriptive_reference_MC_SE": 0.3647483077005698,
+            "truth_CDF_difference": 0.0064504397046993844,
+            "variance_ratio": 0.8978762254538002,
+            "max_quantile_SD": 0.1509934098139178,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_z",
+            "mean_SD": -0.028512200179524043,
+            "mean_difference_over_descriptive_reference_MC_SE": -0.683834756357936,
+            "truth_CDF_difference": 0.0005644075365097145,
+            "variance_ratio": 0.8836829482475528,
+            "max_quantile_SD": 0.15013452377335018,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "height_error",
+            "mean_SD": -0.9658652126249125,
+            "mean_difference_over_descriptive_reference_MC_SE": -27.02750340541028,
+            "truth_CDF_difference": 0.387867545244023,
+            "variance_ratio": 0.7156899149574497,
+            "max_quantile_SD": 1.3089456954788898,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "roll_error",
+            "mean_SD": -0.03392349710410864,
+            "mean_difference_over_descriptive_reference_MC_SE": -0.8081242834443163,
+            "truth_CDF_difference": 9.269267115546986e-05,
+            "variance_ratio": 0.8804653453791929,
+            "max_quantile_SD": 0.14472314891465013,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "pitch_error",
+            "mean_SD": 0.8815503480569574,
+            "mean_difference_over_descriptive_reference_MC_SE": 25.029293274212517,
+            "truth_CDF_difference": -0.35256918545445365,
+            "variance_ratio": 0.7633558708744371,
+            "max_quantile_SD": 1.193681088555356,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_x",
+            "mean_SD": 0.034998966516130416,
+            "mean_difference_over_descriptive_reference_MC_SE": 0.8368469920557826,
+            "truth_CDF_difference": -0.02993392351690899,
+            "variance_ratio": 1.012066466928769,
+            "max_quantile_SD": 0,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_y",
+            "mean_SD": 0.05312037736076336,
+            "mean_difference_over_descriptive_reference_MC_SE": 1.3287110190581528,
+            "truth_CDF_difference": -0.03145408476212774,
+            "variance_ratio": 0.9774799585852589,
+            "max_quantile_SD": 0,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          }
+        ],
+        "max_mean_SD": 1.2380668945821058,
+        "max_truth_CDF": 0.4333030453906521,
+        "max_quantile_SD": 1.5256270833635976,
+        "min_variance_ratio": 0.7156899149574497,
+        "max_variance_ratio": 1.0855567178772267,
+        "projections": [
+          {
+            "grouping": "node",
+            "components": 6,
+            "max_mean_SD": 4.128856433815794e-14,
+            "max_covariance_absolute_error": 2.177077962350893e-16,
+            "max_truth_CDF": 0.014814815674913051,
+            "max_quantile_SD": 0.10352719637405408,
+            "max_quantile_CDF": 0.012843579842277297
+          },
+          {
+            "grouping": "node_and_last_four_raw_labels",
+            "components": 18,
+            "max_mean_SD": 3.211332781856728e-14,
+            "max_covariance_absolute_error": 2.1684043449710089e-16,
+            "max_truth_CDF": 0.01498984833940542,
+            "max_quantile_SD": 0.10747555723974486,
+            "max_quantile_CDF": 0.01267959755710174
+          }
+        ],
+        "withheld_frames": []
+      },
+      {
+        "id": "h2-missing",
+        "reference_sha256": "f5baa419574dab0117322b3f4784f1b01327c29c50cea8f865e0e2efdb0b7e36",
+        "candidate_available": true,
+        "adaptive_changes_distribution": false,
+        "axes": [
+          {
+            "name": "px",
+            "mean_SD": 0.20467614430375244,
+            "mean_difference_over_descriptive_reference_MC_SE": 4.5326378650827115,
+            "truth_CDF_difference": -0.09488025941329492,
+            "variance_ratio": 0.9733453589024134,
+            "max_quantile_SD": 0.3172907096544078,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "py",
+            "mean_SD": -0.1940469662055344,
+            "mean_difference_over_descriptive_reference_MC_SE": -4.06820935808252,
+            "truth_CDF_difference": 0.07369311587432742,
+            "variance_ratio": 0.8956023504041648,
+            "max_quantile_SD": 0.27431198736412227,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vx",
+            "mean_SD": -0.20797163263030216,
+            "mean_difference_over_descriptive_reference_MC_SE": -4.5958662499704435,
+            "truth_CDF_difference": 0.048158292347000115,
+            "variance_ratio": 0.914013762363505,
+            "max_quantile_SD": 0.3830201052239295,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vy",
+            "mean_SD": -0.07589497608675878,
+            "mean_difference_over_descriptive_reference_MC_SE": -1.9645800306579664,
+            "truth_CDF_difference": 0.05960027186776884,
+            "variance_ratio": 0.8979702369840681,
+            "max_quantile_SD": 0.21782489106773242,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_x",
+            "mean_SD": 0.14496727519750985,
+            "mean_difference_over_descriptive_reference_MC_SE": 4.97050630180087,
+            "truth_CDF_difference": -0.05387570156120136,
+            "variance_ratio": 0.9639972071677753,
+            "max_quantile_SD": 0.18749581876822283,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_y",
+            "mean_SD": -0.07701026848999343,
+            "mean_difference_over_descriptive_reference_MC_SE": -2.8081213780297065,
+            "truth_CDF_difference": 0.026432522576530393,
+            "variance_ratio": 0.9568904735313005,
+            "max_quantile_SD": 0.12917158379507845,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "relative_yaw",
+            "mean_SD": -0.2649123827586714,
+            "mean_difference_over_descriptive_reference_MC_SE": -5.240594140630368,
+            "truth_CDF_difference": 0.02798749041910728,
+            "variance_ratio": 0.8711906185522664,
+            "max_quantile_SD": 0.41054095005997765,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_x",
+            "mean_SD": 0.13201594520598978,
+            "mean_difference_over_descriptive_reference_MC_SE": 2.4325773310040013,
+            "truth_CDF_difference": -0.022387860861285525,
+            "variance_ratio": 1.0082742920688261,
+            "max_quantile_SD": 0.25648269574865756,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_y",
+            "mean_SD": -0.19030251958607286,
+            "mean_difference_over_descriptive_reference_MC_SE": -3.6844384481009054,
+            "truth_CDF_difference": 0.027298127604945363,
+            "variance_ratio": 0.9683355722602353,
+            "max_quantile_SD": 0.2611950233710423,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_z",
+            "mean_SD": 0.15242186464631063,
+            "mean_difference_over_descriptive_reference_MC_SE": 2.842231802317897,
+            "truth_CDF_difference": -0.02380694633503444,
+            "variance_ratio": 0.986981687824675,
+            "max_quantile_SD": 0.25568859250115683,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "height_error",
+            "mean_SD": 0.30303373297083697,
+            "mean_difference_over_descriptive_reference_MC_SE": 6.482723684100107,
+            "truth_CDF_difference": -0.10577597554043405,
+            "variance_ratio": 0.9086888928705565,
+            "max_quantile_SD": 0.3538950801755611,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "roll_error",
+            "mean_SD": 0.1411033860934871,
+            "mean_difference_over_descriptive_reference_MC_SE": 2.607478767230732,
+            "truth_CDF_difference": -0.022656133123916344,
+            "variance_ratio": 0.994243549074057,
+            "max_quantile_SD": 0.2505504718758016,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "pitch_error",
+            "mean_SD": -0.3003066182448095,
+            "mean_difference_over_descriptive_reference_MC_SE": -6.776323892973412,
+            "truth_CDF_difference": 0.10614340693540703,
+            "variance_ratio": 0.9246009324462099,
+            "max_quantile_SD": 0.3267504609204962,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_x",
+            "mean_SD": 0.09756860406723278,
+            "mean_difference_over_descriptive_reference_MC_SE": 1.9898483925584802,
+            "truth_CDF_difference": -0.012144023992795128,
+            "variance_ratio": 1.0265453391793473,
+            "max_quantile_SD": 0.4109283322815514,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_y",
+            "mean_SD": 0.06655201170384302,
+            "mean_difference_over_descriptive_reference_MC_SE": 1.3759971696281363,
+            "truth_CDF_difference": 0.0,
+            "variance_ratio": 0.9722873239228345,
+            "max_quantile_SD": 0.5363188829906612,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          }
+        ],
+        "max_mean_SD": 0.30303373297083697,
+        "max_truth_CDF": 0.10614340693540703,
+        "max_quantile_SD": 0.5363188829906612,
+        "min_variance_ratio": 0.8711906185522664,
+        "max_variance_ratio": 1.0265453391793473,
+        "projections": [
+          {
+            "grouping": "node",
+            "components": 6,
+            "max_mean_SD": 3.3027955971141323e-14,
+            "max_covariance_absolute_error": 1.205632815803881e-16,
+            "max_truth_CDF": 0.02385951386148011,
+            "max_quantile_SD": 0.14220209592158617,
+            "max_quantile_CDF": 0.02401067450224076
+          },
+          {
+            "grouping": "node_and_last_four_raw_labels",
+            "components": 27,
+            "max_mean_SD": 3.312099246683468e-14,
+            "max_covariance_absolute_error": 1.1882855810441129e-16,
+            "max_truth_CDF": 0.012657497177100296,
+            "max_quantile_SD": 0.08489213058078045,
+            "max_quantile_CDF": 0.010952960538111567
+          }
+        ],
+        "withheld_frames": [
+          10,
+          12
+        ]
+      },
+      {
+        "id": "h3-missing",
+        "reference_sha256": "1d8d91d0608d4f66ae4a904887ee5982b75afc6898d94acc1b5a21467a7f3392",
+        "candidate_available": true,
+        "adaptive_changes_distribution": false,
+        "axes": [
+          {
+            "name": "px",
+            "mean_SD": 1.6107751052441621,
+            "mean_difference_over_descriptive_reference_MC_SE": 48.81817115425774,
+            "truth_CDF_difference": -0.2755124539036189,
+            "variance_ratio": 1.1358787941804869,
+            "max_quantile_SD": 1.7179063017012906,
+            "candidate_truth_outside_95": true,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "py",
+            "mean_SD": -1.759763393933312,
+            "mean_difference_over_descriptive_reference_MC_SE": -57.156536651801716,
+            "truth_CDF_difference": 0.5750604429643091,
+            "variance_ratio": 0.8809591814494123,
+            "max_quantile_SD": 1.8327070193602883,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vx",
+            "mean_SD": 1.5723322013844478,
+            "mean_difference_over_descriptive_reference_MC_SE": 54.105100886276766,
+            "truth_CDF_difference": -0.2330306677310962,
+            "variance_ratio": 1.1204401581019923,
+            "max_quantile_SD": 1.7164998234701132,
+            "candidate_truth_outside_95": true,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "vy",
+            "mean_SD": -1.3602609122618219,
+            "mean_difference_over_descriptive_reference_MC_SE": -50.60462449046259,
+            "truth_CDF_difference": 0.30662471831051386,
+            "variance_ratio": 0.8415443576236148,
+            "max_quantile_SD": 1.4902879212364706,
+            "candidate_truth_outside_95": true,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_x",
+            "mean_SD": 0.11817558805125838,
+            "mean_difference_over_descriptive_reference_MC_SE": 5.346298294490039,
+            "truth_CDF_difference": -0.013577587434344549,
+            "variance_ratio": 1.0174502386243454,
+            "max_quantile_SD": 0.1259025581830492,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "flow_bias_y",
+            "mean_SD": -0.10366022887656545,
+            "mean_difference_over_descriptive_reference_MC_SE": -4.2535839234502655,
+            "truth_CDF_difference": 0.03703429232999078,
+            "variance_ratio": 1.0228565638650429,
+            "max_quantile_SD": 0.12085592722577922,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "relative_yaw",
+            "mean_SD": 0.3940515295009665,
+            "mean_difference_over_descriptive_reference_MC_SE": 11.190489863137822,
+            "truth_CDF_difference": -0.14514666487335848,
+            "variance_ratio": 0.9463765509017876,
+            "max_quantile_SD": 0.4971420361790729,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_x",
+            "mean_SD": -0.41972777543102574,
+            "mean_difference_over_descriptive_reference_MC_SE": -11.876056332823143,
+            "truth_CDF_difference": 0.15304101515096408,
+            "variance_ratio": 0.956829344168146,
+            "max_quantile_SD": 0.4779047297127412,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_y",
+            "mean_SD": 0.36411239053461386,
+            "mean_difference_over_descriptive_reference_MC_SE": 10.443113580092776,
+            "truth_CDF_difference": -0.1261116858642558,
+            "variance_ratio": 0.9797943988455199,
+            "max_quantile_SD": 0.370787326334775,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gyro_error_z",
+            "mean_SD": -0.38320855556421884,
+            "mean_difference_over_descriptive_reference_MC_SE": -10.890873291229926,
+            "truth_CDF_difference": 0.13767875846915417,
+            "variance_ratio": 0.9732182521884377,
+            "max_quantile_SD": 0.4180420638998708,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "height_error",
+            "mean_SD": -1.6828813878007698,
+            "mean_difference_over_descriptive_reference_MC_SE": -62.100724822897696,
+            "truth_CDF_difference": 0.20182609231888216,
+            "variance_ratio": 0.8778564715550861,
+            "max_quantile_SD": 1.7995711600733013,
+            "candidate_truth_outside_95": true,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "roll_error",
+            "mean_SD": -0.39260094260514333,
+            "mean_difference_over_descriptive_reference_MC_SE": -11.128131558638733,
+            "truth_CDF_difference": 0.142437203355128,
+            "variance_ratio": 0.9690858575707368,
+            "max_quantile_SD": 0.42490269253527013,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "pitch_error",
+            "mean_SD": 1.5510374881608266,
+            "mean_difference_over_descriptive_reference_MC_SE": 56.12442425780737,
+            "truth_CDF_difference": -0.25310676445591584,
+            "variance_ratio": 0.9385294699140487,
+            "max_quantile_SD": 1.610701155944233,
+            "candidate_truth_outside_95": true,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_x",
+            "mean_SD": 0.07732177400051428,
+            "mean_difference_over_descriptive_reference_MC_SE": 2.105927650489756,
+            "truth_CDF_difference": -0.07085877616402675,
+            "variance_ratio": 1.0058342070346575,
+            "max_quantile_SD": 0.3924280294941044,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          },
+          {
+            "name": "gain_y",
+            "mean_SD": 0.07211264514878649,
+            "mean_difference_over_descriptive_reference_MC_SE": 1.8813166599653066,
+            "truth_CDF_difference": -0.06528834109095694,
+            "variance_ratio": 1.0316238208323778,
+            "max_quantile_SD": 0,
+            "candidate_truth_outside_95": false,
+            "reference_truth_outside_95": false
+          }
+        ],
+        "max_mean_SD": 1.759763393933312,
+        "max_truth_CDF": 0.5750604429643091,
+        "max_quantile_SD": 1.8327070193602883,
+        "min_variance_ratio": 0.8415443576236148,
+        "max_variance_ratio": 1.1358787941804869,
+        "projections": [
+          {
+            "grouping": "node",
+            "components": 6,
+            "max_mean_SD": 2.1948326146075077e-14,
+            "max_covariance_absolute_error": 2.3071822230491534e-16,
+            "max_truth_CDF": 0.007502056359922876,
+            "max_quantile_SD": 0.04063345687307952,
+            "max_quantile_CDF": 0.007125123093751462
+          },
+          {
+            "grouping": "node_and_last_four_raw_labels",
+            "components": 15,
+            "max_mean_SD": 2.7487741588022884e-14,
+            "max_covariance_absolute_error": 2.2985086056692694e-16,
+            "max_truth_CDF": 0.007690849010760531,
+            "max_quantile_SD": 0.03931654569647124,
+            "max_quantile_CDF": 0.007652334719438714
+          }
+        ],
+        "withheld_frames": [
+          10,
+          12
+        ]
+      }
+    ],
+    "independent_truths": 4,
+    "new_truth_histories": 0,
+    "new_sampling_draws": 0,
+    "qualified": false,
+    "no_acceptance_threshold_selected_after_results": true,
+    "MC_metrics_are_descriptive_not_bounds": true,
+    "decision": "retain diagnostics; neither existing chronological candidate is uncertainty-qualified; reference compression is not a runnable filter",
+    "next_direction": "original-prior paired-window moment/evidence oracle before any new chronological closure; preserve fault alternatives and retrospective information; not more step subdivision or a single MAP/Hessian"
+  },
+  "verification": {
+    "schema_version": 1,
+    "results": [
+      {
+        "id": "release-contracts",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate"
+        ],
+        "exit_code": 0,
+        "expected_success": true
+      },
+      {
+        "id": "release-invalid0",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "release-invalid1",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "domain-safe"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "release-invalid2",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "finite"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "release-invalid3",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source",
+          "/does-not-exist",
+          "--update",
+          "single-linearization"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "asan-contracts",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01"
+        ],
+        "exit_code": 0,
+        "expected_success": true
+      },
+      {
+        "id": "asan-invalid0",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "asan-invalid1",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "domain-safe"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "asan-invalid2",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "finite"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "asan-invalid3",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source",
+          "/does-not-exist",
+          "--update",
+          "single-linearization"
+        ],
+        "exit_code": 1,
+        "expected_success": false
+      },
+      {
+        "id": "release-h1-drift-single-linearization",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "single-linearization"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      },
+      {
+        "id": "release-h1-drift-adaptive-fractions",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "adaptive-fractions"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      },
+      {
+        "id": "release-h3-missing-single-linearization",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h3-missing.json",
+          "--update",
+          "single-linearization"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      },
+      {
+        "id": "release-h3-missing-adaptive-fractions",
+        "argv": [
+          "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_matched_candidate",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h3-missing.json",
+          "--update",
+          "adaptive-fractions"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      },
+      {
+        "id": "asan-h1-drift-single-linearization",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "single-linearization"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      },
+      {
+        "id": "asan-h1-drift-adaptive-fractions",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h1-drift.json",
+          "--update",
+          "adaptive-fractions"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      },
+      {
+        "id": "asan-h3-missing-single-linearization",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h3-missing.json",
+          "--update",
+          "single-linearization"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      },
+      {
+        "id": "asan-h3-missing-adaptive-fractions",
+        "argv": [
+          "/var/tmp/hexapod-matched-asan-20261018-01",
+          "--source",
+          "/var/tmp/hexapod-gram-cost-full-20261018-01/h3-missing.json",
+          "--update",
+          "adaptive-fractions"
+        ],
+        "exit_code": 0,
+        "expected_success": true,
+        "complete_screen_output_matches_outside_timing": true
+      }
+    ],
+    "binary_sha256": "0a10d2fce40f57b37e1fc82719d3be9dcde706610da8c9c4e551bc9edd2d72b7",
+    "sanitizer_binary_sha256": "65893c1ff4743bd8f9d28730b8dad639cec1e42838f8937e562a12be03be6a32",
+    "sanitizers": "address,undefined,leak",
+    "all_success": true,
+    "full_outputs_match_outside_timing": 8,
+    "invalid_cases": 8,
+    "release_contract_checks": 666,
+    "sanitizer_contract_checks": 666,
+    "qualified": false
+  },
+  "focused_ctests": {
+    "passed": 24,
+    "attempted": 24
+  },
+  "new_truth_histories": 0,
+  "new_sampling_draws": 0,
+  "original_reference_artifacts": {
+    "fusion-gram-cost-report-2026-10-18-01.json": "7a51fed6a13bbdbb2c80778e5954ed0d6744330e83028d3f04f51e3662a4d5dd",
+    "fusion-gram-cost-2026-10-18-01.files.json": "47024d689ba2db21b586c172111defd4a2cf031d64de29cb1db07361e444bebc",
+    "fusion-gram-cost-2026-10-18-01.parts.json": "ea8eafef777907c3d9c526c1eac7cb61d7face2cc93e5796db458bdad4053536"
+  },
+  "production_unchanged_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "final_source_sha256": {
+    "AGENTS.md": "04086f175a81132cbfd809d755617096c25d7a993be90343e398c81f295e3fd3",
+    "hexapod-server/CMakeLists.txt": "4b34461601b2114b8ba70c7acc040288da046153007ab4814f2bcea1c4a6a03c",
+    "hexapod-server/README.md": "f97943ea5763668ca6522d300f89795118c1b2e8d0db006f95f63c58f1486409",
+    "docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": "cc240e4f172fa824a0ccb3cd8edcc2629d9724718fd58c79806d1e20a2e75c94",
+    "hexapod-server/tests/test_relative_navigation_matched_candidate.cpp": "8d4424a6b38cdf2388e839ca190c62b73e2558d58a2922369890d6cfb4ca5030",
+    "hexapod-server/tests/test_relative_navigation_temperature_bridge.py": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860",
+    "hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": "e5648d0ebc336142c44d1752906185e4c6a567b09ce8d325d390e09ee28f4ad7",
+    "hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f",
+    "hexapod-server/tests/test_relative_navigation_tail_pilot.py": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff",
+    "hexapod-server/tools/run_relative_navigation_temperature_bridge.py": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a",
+    "hexapod-server/tools/run_relative_navigation_tail_pilot.py": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1",
+    "hexapod-server/tools/run_relative_navigation_coverage_pilot.py": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d",
+    "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+    "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+    "hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e",
+    "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+    "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+    "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+    "hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86",
+    "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+    "hexapod-server/tests/support/relative_navigation_history_search.hpp": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394",
+    "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417",
+    "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+    "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+    "hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+    "hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+    "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+    "hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a",
+    "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+    "hexapod-server/tests/support/relative_navigation_latent_slice.hpp": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d",
+    "hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3",
+    "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+    "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+    "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+    "hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8",
+    "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+    "hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4",
+    "hexapod-server/tests/support/relative_navigation_sensor_model.cpp": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b",
+    "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+    "hexapod-server/tests/support/relative_navigation_matched_candidate.hpp": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+    "hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+    "hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf",
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+    "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+    "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f",
+    "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+    "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+    "hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225",
+    "hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0",
+    "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+    "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+    "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+    "hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487",
+    "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+    "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+    "hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe",
+    "hexapod-server/tests/support/relative_navigation_fault_context.hpp": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+    "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "frozen_screen_source_may_differ_only_by_extra_contracts_and_results_documentation": true,
+  "archive": {
+    "path": "fusion-matched-candidate-2026-10-18-01.tar.xz",
+    "bytes": 8190532,
+    "sha256": "dde884f7e638bc3f388c1a50bb41d7a16d097c4b56ac9056efa6c8f0c51a5cd2",
+    "files": 204,
+    "all_members_verified": true
+  },
+  "index": {
+    "path": "fusion-matched-candidate-2026-10-18-01.files.json",
+    "sha256": "afc39eb4c92c3e55dfb873aca87a851527d0557543016a5e0c12837905116917"
+  },
+  "decision": "retain comparison and projection diagnostics; do not qualify chronological candidates or promote a reference projection",
+  "next": "original-prior local-window moment/evidence oracle, then chronological retention ablation",
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "physical_qualified": false
+}

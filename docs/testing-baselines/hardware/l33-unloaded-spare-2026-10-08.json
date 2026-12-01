@@ -1,0 +1,176 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-08",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; existing campaign preserved, bench diagnostics edited",
+  "test": "unloaded_same_model_spare_on_L33_output",
+  "joint_index": 5,
+  "hardware_context": {
+    "servo": "same model as installed L33; model label not yet recorded",
+    "mounting": "spare connected to L33 socket, unmounted",
+    "operator_health_report": "spare tested on a servo tester and appeared healthy immediately before capture",
+    "shaft_observation": "not visible; movement unverified",
+    "initial_angle": "unknown"
+  },
+  "settings": {
+    "start_rad": 0,
+    "delta_rad": 0,
+    "hold_only": true,
+    "hold_ms": 100,
+    "max_current_a": 1
+  },
+  "hold_tool_sha256": "3a8cd88d6e5b37b2ebc7aac79f3ce2608ad4ade087fc62be2aefd1b593cf8c04",
+  "hold": {
+    "angle_step_acknowledged": false,
+    "error": "supply outside bench envelope during start at 0.000 rad, 0.115 s: 4.844 V, 1.748 A",
+    "joint_index": 5,
+    "sample_history": [
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0,
+        "elapsed_s": 0.010011243633925915,
+        "phase": "relay_startup",
+        "voltage_v": 0.05742938444018364
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.07852600514888763,
+        "elapsed_s": 0.02303087804466486,
+        "phase": "relay_startup",
+        "voltage_v": 5.220331192016602
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.0045761591754853725,
+        "elapsed_s": 0.027009415440261364,
+        "phase": "start",
+        "voltage_v": 5.194487571716309
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.08241810649633408,
+        "elapsed_s": 0.07103019021451473,
+        "phase": "start",
+        "voltage_v": 5.211716651916504
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 1.7482354640960693,
+        "elapsed_s": 0.11503181513398886,
+        "phase": "start",
+        "voltage_v": 4.844168663024902
+      }
+    ],
+    "shutdown_confirmed": true,
+    "status": "bench_trial_stopped"
+  },
+  "relay_only_settings": {
+    "pulse_ms": 200,
+    "max_current_a": 0.5,
+    "pwm_outputs_enabled": 0
+  },
+  "relay_only_tool_sha256": "0a3adbf95646d1e4ff8374cd95ccbfd368a9a669353252b07bf8dd815abaf693",
+  "relay_only": {
+    "error": "during_pulse={'rail_voltage_v': 5.2059736251831055, 'rail_current_a': 0.06684970110654831}; after_open_2s={'rail_voltage_v': 0.6776667237281799, 'rail_current_a': 0.0}; capacitor discharge versus relay fault is undetermined; use physical cutoff",
+    "relay_open_acknowledged": true,
+    "sample_history": [
+      {
+        "elapsed_s": 0.003055259585380554,
+        "rail_current_a": 0,
+        "rail_voltage_v": 0.06317232549190521
+      },
+      {
+        "elapsed_s": 0.01604609750211239,
+        "rail_current_a": 0,
+        "rail_voltage_v": 5.211716651916504
+      },
+      {
+        "elapsed_s": 0.029045713134109974,
+        "rail_current_a": 0.09409438818693161,
+        "rail_voltage_v": 5.197359561920166
+      },
+      {
+        "elapsed_s": 0.04204706847667694,
+        "rail_current_a": 0.04738922789692879,
+        "rail_voltage_v": 5.220331192016602
+      },
+      {
+        "elapsed_s": 0.05504440609365702,
+        "rail_current_a": 0.09798649698495865,
+        "rail_voltage_v": 5.197359561920166
+      },
+      {
+        "elapsed_s": 0.06804568786174059,
+        "rail_current_a": 0.04738922789692879,
+        "rail_voltage_v": 5.2346882820129395
+      },
+      {
+        "elapsed_s": 0.08104028459638357,
+        "rail_current_a": 0.03182084485888481,
+        "rail_voltage_v": 5.223202228546143
+      },
+      {
+        "elapsed_s": 0.09404191747307777,
+        "rail_current_a": 0.08241810649633408,
+        "rail_voltage_v": 5.22607421875
+      },
+      {
+        "elapsed_s": 0.10706186667084694,
+        "rail_current_a": 0.07463390380144119,
+        "rail_voltage_v": 5.231817245483398
+      },
+      {
+        "elapsed_s": 0.12004222255200148,
+        "rail_current_a": 0.06295762211084366,
+        "rail_voltage_v": 5.211716651916504
+      },
+      {
+        "elapsed_s": 0.13303526397794485,
+        "rail_current_a": 0.07463390380144119,
+        "rail_voltage_v": 5.214588165283203
+      },
+      {
+        "elapsed_s": 0.14604780450463295,
+        "rail_current_a": 0.08241810649633408,
+        "rail_voltage_v": 5.200230598449707
+      },
+      {
+        "elapsed_s": 0.15903516113758087,
+        "rail_current_a": 0.008468260057270527,
+        "rail_voltage_v": 5.2031025886535645
+      },
+      {
+        "elapsed_s": 0.17204710841178894,
+        "rail_current_a": 0.06295762211084366,
+        "rail_voltage_v": 5.214588165283203
+      },
+      {
+        "elapsed_s": 0.18504592776298523,
+        "rail_current_a": 0.08241810649633408,
+        "rail_voltage_v": 5.228945255279541
+      },
+      {
+        "elapsed_s": 0.19803367275744677,
+        "rail_current_a": 0.09020228683948517,
+        "rail_voltage_v": 5.211716651916504
+      },
+      {
+        "elapsed_s": 0.2030477300286293,
+        "rail_current_a": 0.06684970110654831,
+        "rail_voltage_v": 5.2059736251831055
+      }
+    ],
+    "status": "relay_only_observation_stopped"
+  },
+  "final_readback": {
+    "capabilities": 4,
+    "joint_angles": "command_echo_not_measured",
+    "outputs_disabled": 18,
+    "protocol": 4,
+    "rail_current_a": 0,
+    "rail_voltage_v": 0.24407489597797394,
+    "status": "rail_off_read_only_pass"
+  },
+  "bridge_services": "inactive",
+  "decision": "Unloaded spare reproduces current stop. No-PWM timed samples stay below 0.10 A. Initial centering demand versus PWM/measurement defect remains unresolved. Preserve the relay-only discharge gate miss; later readback passes rail-off."
+}

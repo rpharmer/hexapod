@@ -32,15 +32,18 @@ double swingHeightFloorForPreset(const GaitPresetTemplate& preset) {
 double normalizedWalkCommandMag(const double vx_mps,
                                 const double vy_mps,
                                 const double yaw_rate_radps,
-                                const control_config::GaitConfig& gait_cfg) {
+                                const control_config::GaitConfig& gait_cfg,
+                                GaitYawNormalization yaw_normalization) {
     const double v_nom = std::max(gait_cfg.nominal_planar_speed_mps, 1e-6);
     const double w_nom = std::max(gait_cfg.nominal_yaw_rate_radps, 1e-6);
     const double r_turn = std::max(gait_cfg.turn_nominal_radius_m, 1e-6);
 
     const double planar = std::hypot(vx_mps, vy_mps);
     const double turn_equiv = std::abs(yaw_rate_radps) * r_turn;
+    const double normalized_turn = yaw_normalization==GaitYawNormalization::Dimensionless
+        ? std::abs(yaw_rate_radps)/w_nom : turn_equiv/w_nom;
     const double cmd_mag =
-        std::hypot(planar / v_nom, turn_equiv / w_nom) / 1.4142135623730951;
+        std::hypot(planar / v_nom, normalized_turn) / 1.4142135623730951;
     const double cmd_clamped = std::clamp(cmd_mag, 0.0, 1.5);
     const double fallback_norm = std::clamp(gait_cfg.fallback_speed_mag.value / v_nom, 0.0, 1.0);
     return std::max(cmd_clamped, fallback_norm);
@@ -128,13 +131,14 @@ UnifiedGaitDescription buildTargetUnifiedGait(const GaitType gait,
                                              const double yaw_rate_radps,
                                              const control_config::GaitConfig& gait_cfg,
                                              const double cmd_ax_mps2,
-                                             const double cmd_ay_mps2) {
+                                             const double cmd_ay_mps2,
+                                             GaitYawNormalization yaw_normalization) {
     const GaitPresetTemplate preset = gaitPresetTemplate(gait);
     UnifiedGaitDescription desc{};
     desc.duty_factor = std::clamp(preset.duty_factor, 0.08, 0.95);
     desc.phase_offset = preset.phase_offset;
 
-    const double speed_mag = normalizedWalkCommandMag(vx_mps, vy_mps, yaw_rate_radps, gait_cfg);
+    const double speed_mag = normalizedWalkCommandMag(vx_mps, vy_mps, yaw_rate_radps, gait_cfg,yaw_normalization);
     const double a_planar = std::hypot(cmd_ax_mps2, cmd_ay_mps2);
     const double accel_cadence_boost = 1.0 + 0.12 * std::clamp(a_planar / 0.55, 0.0, 1.2);
     const double accel_stride_boost = 1.0 + 0.08 * std::clamp(a_planar / 0.55, 0.0, 1.2);
@@ -188,9 +192,10 @@ UnifiedGaitDescription buildAdaptiveTripodCrawlGait(const double vx_mps,
                                                     const double yaw_rate_radps,
                                                     const double cmd_ax_mps2,
                                                     const double cmd_ay_mps2,
-                                                    const control_config::GaitConfig& gait_cfg) {
+                                                    const control_config::GaitConfig& gait_cfg,
+                                                    GaitYawNormalization yaw_normalization) {
     UnifiedGaitDescription out =
-        buildTargetUnifiedGait(GaitType::TRIPOD, vx_mps, vy_mps, yaw_rate_radps, gait_cfg, cmd_ax_mps2, cmd_ay_mps2);
+        buildTargetUnifiedGait(GaitType::TRIPOD, vx_mps, vy_mps, yaw_rate_radps, gait_cfg, cmd_ax_mps2, cmd_ay_mps2,yaw_normalization);
     const double planar_speed_mps = std::hypot(vx_mps, vy_mps);
     const double lat_frac =
         (planar_speed_mps > 1e-6) ? std::clamp(std::abs(vy_mps) / planar_speed_mps, 0.0, 1.0) : 0.0;
@@ -213,9 +218,10 @@ UnifiedGaitDescription buildAdaptiveRippleCrawlGait(const double vx_mps,
                                                     const double yaw_rate_radps,
                                                     const double cmd_ax_mps2,
                                                     const double cmd_ay_mps2,
-                                                    const control_config::GaitConfig& gait_cfg) {
+                                                    const control_config::GaitConfig& gait_cfg,
+                                                    GaitYawNormalization yaw_normalization) {
     UnifiedGaitDescription out =
-        buildTargetUnifiedGait(GaitType::RIPPLE, vx_mps, vy_mps, yaw_rate_radps, gait_cfg, cmd_ax_mps2, cmd_ay_mps2);
+        buildTargetUnifiedGait(GaitType::RIPPLE, vx_mps, vy_mps, yaw_rate_radps, gait_cfg, cmd_ax_mps2, cmd_ay_mps2,yaw_normalization);
     out.swing_height_m = std::max(out.swing_height_m, swingHeightFloorForPreset(gaitPresetTemplate(GaitType::RIPPLE)));
     return out;
 }
@@ -225,9 +231,10 @@ UnifiedGaitDescription buildAdaptiveWaveCrawlGait(const double vx_mps,
                                                   const double yaw_rate_radps,
                                                   const double cmd_ax_mps2,
                                                   const double cmd_ay_mps2,
-                                                  const control_config::GaitConfig& gait_cfg) {
+                                                  const control_config::GaitConfig& gait_cfg,
+                                                  GaitYawNormalization yaw_normalization) {
     UnifiedGaitDescription out =
-        buildTargetUnifiedGait(GaitType::WAVE, vx_mps, vy_mps, yaw_rate_radps, gait_cfg, cmd_ax_mps2, cmd_ay_mps2);
+        buildTargetUnifiedGait(GaitType::WAVE, vx_mps, vy_mps, yaw_rate_radps, gait_cfg, cmd_ax_mps2, cmd_ay_mps2,yaw_normalization);
     out.swing_height_m = std::max(out.swing_height_m, swingHeightFloorForPreset(gaitPresetTemplate(GaitType::WAVE)));
     return out;
 }

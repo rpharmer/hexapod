@@ -1,0 +1,118 @@
+{
+  "schema": "practical-interval-observation-integration-v1",
+  "date": "2026-11-04",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "decision": "keep_explicit_default_off_completed_interval_observation",
+  "profile": "world_mean_imu_endpoint_body_reconstruction_v1",
+  "state_kind": "completed_interval_state",
+  "query_policy": "each_new_completed_acquisition_endpoint_not_wall_clock_prediction",
+  "future_prediction": false,
+  "cli": "--probabilistic-observe-replay INPUTS.json --probabilistic-observe-interval",
+  "runtime_mode": "sim_only_for_replay",
+  "source_scope": "declared_synthetic_public_packets_independent_of_displayed_plant",
+  "control_selector_added": false,
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "tilt_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false,
+  "joint_package_admission": false,
+  "new_qualification_trajectories": 0,
+  "physical_work": "deferred_not_run",
+  "long_integrated_soak": "deferred_not_run",
+  "fences": [
+    "source_operator_domain_required_on_reset_and_every_event",
+    "strictly_increasing_reset_epochs_including_failed_attempts",
+    "generation_cancellation_and_no_held_result_reuse",
+    "input_queue_64_result_queue_16_history_256",
+    "dequeue_completion_consumption_and_projection_deadlines",
+    "original_estimate_and_evidence_expiry_not_renewed_by_serialization",
+    "point_control_consumer_rejects_interval_settings_and_snapshots",
+    "unsupported_physical_transports_do_not_start_worker"
+  ],
+  "verification": {
+    "final_broader_server": {
+      "passed": 73,
+      "selected": 73,
+      "elapsed_s": 89.66,
+      "log": "/var/tmp/practical-interval-integration-regression-20261104-03.log",
+      "sha256": "9e5cdfa8dc4ce76565db8dcb895551e75e882021f55a6d0da2163d985562655e",
+      "junit_sha256": "456fd8a4be55ab27394b14537564bf5630e98ed3f725c36cc8ff317b1480d258",
+      "scope": "selected_regressions_not_full_repository_or_active_interval_feedback"
+    },
+    "final_focused": {
+      "passed": 7,
+      "selected": 7,
+      "interval_integration_checks": 4818,
+      "point_consumer_checks": 132,
+      "log": "/var/tmp/practical-interval-integration-final-tests-20261104-02.log",
+      "sha256": "4349e0cd113a86da47a9c0a33f6cccf1c65b087b4e85467a942eb18af4e4b174",
+      "junit_sha256": "853ab86f211255001631d5639a13e6e6b2caec66f2722e273edbedb9faccf84a"
+    },
+    "viewer": {
+      "built": true,
+      "passed": 21,
+      "selected": 21,
+      "elapsed_s": 0.34,
+      "log": "/var/tmp/practical-interval-integration-viewer-tests-20261104-02.log",
+      "sha256": "648f9d17498ce98b3c8f1980815d0251763b1a85e4ef347d4784dce18bf659e7"
+    },
+    "production_server": {
+      "built": true,
+      "sha256": "f694fb8c6e9851e26e69e043a9fe76a485ff51eea2c57a9278f275d0f7cf97ee",
+      "interval_launch_checks_passed": 4,
+      "point_launch_checks_passed": 4,
+      "interval_log_sha256": "053e5041c29c5beb43d2cd0ac780c19f4872652ae199ad4c2ecee55bfcd3d7a7",
+      "point_log_sha256": "6fb62e93b942a069796ea9636dba94c3d087294588c1c30aa368ebbf1f3bb0e1",
+      "interval_short_screen": {
+        "duration_s": 4,
+        "cpu_load_processes": 2,
+        "packets": 115,
+        "useful_completed_observations": 81,
+        "max_estimate_age_us": 37453,
+        "reported_deadline_misses": 0,
+        "latency_or_soak_admission": false
+      }
+    },
+    "earlier_build_coherence_failure": {
+      "passed": 72,
+      "selected": 73,
+      "log": "/var/tmp/practical-interval-integration-regression-20261104-01.log",
+      "failure": "launch_test_required_tilt_qualified_field_while_server_binary_predated_serializer_change",
+      "resolution": "coherent_rebuild_and_final_73_suite_rerun",
+      "not_regraded_or_deleted": true
+    }
+  },
+  "preserved": {
+    "point_filter_sha256": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "point_worker_sha256": "0edebedb07d8fd230a24f0189f502ab5bac8a2feb6b722afb2ff10f13d0b600a",
+    "point_candidate_sha256": "27b8f3a8cb2618ab4db86ad8c9ff9484d0653b06848e13ac3422323da98b32f1",
+    "v16_sha256": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "point_component_evidence_not_extended_to_interval_profile": true,
+    "physics_solver_gait_and_gate_thresholds_unchanged": true
+  },
+  "sources": {
+    "interval_worker_sha256": "478efef295f83bc30a3dff38ed17bbd0a84d65fedc1d69be99e2dde9c9cfae38",
+    "interval_session_sha256": "07dd294b0394b6e575c51bd90f3141455988074e5482851f2051cbcc29862d53",
+    "observer_sha256": "635257b2b7cbd5e115bba1d0b71e72717ec07682058f33ea6f42fc9acc7a1625",
+    "replay_source_sha256": "fbe7a5dc6e6b9b0e2a0621dda4f954f04a855590bebcc6ecf73b425637e12766",
+    "integration_test_sha256": "6e350c7ea8c9374141cfa1e1cc9915d9687e8f64ecf0ada00f921db3115ac849",
+    "launch_test_sha256": "e73dda4acf4b3cc0a7f68e5aeddedaebdeb269237352f527566ac3ac632e120f"
+  },
+  "retained_evidence": {
+    "archive": "/home/volly/pico/hexapod-evidence/practical-interval-observation-integration-20261104-01.tar.gz",
+    "sha256": "ab7664f97d557be1dff488ecce94d17305c75b84d89d632f9f27f46bae652368",
+    "bytes": 43864801,
+    "manifest": "/home/volly/pico/hexapod-evidence/practical-interval-observation-integration-20261104-01.manifest.json",
+    "manifest_sha256": "d99f6e3bf1434b50af92fef80bd4704858536fa17a6307cc26d648977dac6936",
+    "scope": "integration_source_subset_binaries_and_logs_not_full_transitive_whole_tree_build_freeze"
+  },
+  "remaining": [
+    "unresolved_interval_position_moment_and_flow_exposure_review",
+    "weak_tilt_coverage_path_not_resolved_or_hidden",
+    "prospective_interval_statistical_component_evidence_max_200_total_trajectories_if_authorized",
+    "explicit_active_simulation_consumer_after_evidence_then_unchanged_locomotion_and_safety_gates",
+    "full_software_admission_long_soak_and_physical_validation_still_unmet"
+  ]
+}

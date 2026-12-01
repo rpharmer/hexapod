@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "kind": "E33_complete_temporal_comparison_E34_derived_box_pilot_not_qualification",
+  "date": "2026-11-01",
+  "head_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree": "Existing large dirty tree preserved; no reset, commit or push.",
+  "source_sha256": {
+    "hexapod-server/tools/audit_native_rotation_graph.py": "a3a8fbba2874038c58c19a55d41417390e03a843fba8fa469968272ad3a382f5",
+    "hexapod-server/tools/audit_native_gait_force_graph.py": "7045dd3a72abf2cc1401cd2904277beac63b2cfff00dd8613138b96de7df036d",
+    "hexapod-server/tools/audit_native_temporal_angular_graph.py": "112de943cade03e3dc45dd5c80fd584420455ba5d16518a7e5ecd75f586f6f74",
+    "hexapod-server/tools/audit_native_linear_bound_propagation.py": "3e7a51b0b3c492f4a6164f18190102fe68808800b37074e706fb0ad59003aa36",
+    "hexapod-server/tools/audit_native_refined_angular_graph.py": "c8d3d74f4b67cd320df004f7a5d7f05fcac80497ae4868cd2e59963351749c33",
+    "hexapod-server/tools/support/native_small_angle_lift.py": "29ad9b85aae23f4d3eadbd75e2f00b63d3e9192e7253fb88fb9e0a689bd92083",
+    "hexapod-server/tools/support/native_shared_angular_graph.py": "391b09c47232a6712eebaaaba048613e892131e81bb1e6326e5aecb3e8650f3e",
+    "hexapod-server/tools/support/native_linked_gyro_graph.py": "9d684c8df277661cdabb4507e36c216fdb110b0e31ee8dce90bd681588002179",
+    "hexapod-server/tools/support/native_endpoint_gyro_lift.py": "2126c3939d6bed4a2b02e2903556f692f906067d6d58e767c5de06bdf8197714",
+    "hexapod-server/tools/support/native_temporal_angular_graph.py": "8f85848b88d885928b76681751390fac76b5eb7627197ec2531286ed4d88693d",
+    "hexapod-server/tools/support/native_linear_bound_propagation.py": "690371fcbf79772eba3eef24b7d4086f5b0cdc0dffa30fb6812ec566b011b646",
+    "hexapod-server/tools/support/native_refined_angular_graph.py": "2ec3af32bf839ab774b5108153a88fc5bd4e2de49029eae1d345b5f0fce33748",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tests/test_native_set_control_runtime.cpp": "620aab08e20be777f1d5a623c6226ba04badd1f333775ffcd9a7dbb1c40f21dc",
+    "hexapod-server/CMakeLists.txt": "cd0e6d9f385e5bf54c60ce294154ce59128641f0d7b8932d0c65e9cd425344cb",
+    "docs/testing-baselines/gates/native-temporal-angular-lift-development-v1.json": "2431dbbc23eab2f11e4ae80fc44b1c62e61a09eb7fdd39b1ecb751efe05dccbb",
+    "docs/testing-baselines/gates/native-derived-box-refinement-development-v1.json": "e1e96d71a8d0d7dad3ef1c95a06e75cfa870dbdafd38760f39731e4bdd373caf"
+  },
+  "measurement_profile_revision": 1226,
+  "measurement_semantics": "Hypothetical additional force integral; not verified device capability; original raw packets unchanged.",
+  "comparisons": {
+    "forward": {
+      "E33_complete": {
+        "path": "/var/tmp/native-e33-forward-shared-temporal-full-v1-20261101.json",
+        "sha256": "b093a98780636d2cf8902a347edc4fb3b0e529b806b762ce663c88625c9347a0",
+        "frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "unavailable": 0,
+        "interval_reference_misses": 0,
+        "maximum_velocity_full_width_mps": 0.1988559002033459,
+        "elapsed_s": 1289.5417185240076,
+        "workers": 4,
+        "historical_guarded_sources_in_snapshot": [
+          "hexapod-server/tools/audit_native_gait_force_graph.py"
+        ]
+      },
+      "E34_single_exposure_pilot": {
+        "path": "/var/tmp/native-e34-forward-shared-refined-pilot-v1-20261101.json",
+        "sha256": "0ce3e2dd33865bc550743caef53c966aba94367b12d3ed690cacdf46ba165294",
+        "attempted_frames": 7,
+        "sequence_widths_mps": {
+          "1": 0.14611352540443112,
+          "2": 0.1479767590505439,
+          "100": 0.14985479081511355,
+          "300": 0.1615746263999144,
+          "444": 0.1729093837289089,
+          "500": 0.15839201764252728,
+          "638": 0.16732086526162887
+        },
+        "failures": 0,
+        "elapsed_s": 24.71743796899682,
+        "complete_E34_score": false,
+        "mixed_original_reference_score": "pass; only selected queries replaced, other queries remain archived E32"
+      }
+    },
+    "turn": {
+      "E33_complete": {
+        "path": "/var/tmp/native-e33-turn-shared-temporal-full-v1-20261101.json",
+        "sha256": "9d729cea4769cdf8cd8303967de901cbb5014dcf7d150528c99b5001becf38d9",
+        "frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "unavailable": 0,
+        "interval_reference_misses": 0,
+        "maximum_velocity_full_width_mps": 0.33331755859531714,
+        "elapsed_s": 1344.9043632299872,
+        "workers": 4,
+        "historical_guarded_sources_in_snapshot": [
+          "hexapod-server/tools/audit_native_gait_force_graph.py"
+        ]
+      },
+      "E34_single_exposure_pilot": {
+        "path": "/var/tmp/native-e34-turn-shared-refined-pilot-v1-20261101.json",
+        "sha256": "2031a81282948ebedd716c6b4d044db3bfa992920b97f2f0b23ee61780bfeed2",
+        "attempted_frames": 7,
+        "sequence_widths_mps": {
+          "1": 0.24307578607413816,
+          "2": 0.2454435111586377,
+          "100": 0.2519466772243969,
+          "300": 0.37156772473343463,
+          "314": 0.4225843434840466,
+          "500": 0.33064740977053986,
+          "638": 0.37175242428521255
+        },
+        "failures": 0,
+        "elapsed_s": 23.098287548986264,
+        "complete_E34_score": false,
+        "mixed_original_reference_score": "pass; only selected queries replaced, other queries remain archived E32"
+      }
+    }
+  },
+  "E33_single_frame_E32_compatibility_frames_bit_identical": 1276,
+  "E33_oldest_original_fast_support_us": {
+    "startup": 22000,
+    "subsequent_two_exposure_windows": 42000
+  },
+  "E33_guard_preservation": {
+    "all_guarded_bytes_verified_before_source_changes": true,
+    "pre_E34_snapshot": "/var/tmp/native-e33-pre-e34-sources-20261101.tar.gz",
+    "snapshot_sha256": "9cf83b8576d36fd929b6ff5933f1dad78e2d2a357cf23e4fb7e2dcb67048e191"
+  },
+  "E34_read_only_derived_point_census": {
+    "path": "/var/tmp/native-e34-retained-bound-census-v1-20261101.json",
+    "point_width_forward_mps": [
+      0.3975258330081516,
+      0.06416730574459152
+    ],
+    "point_width_turn_mps": [
+      0.38647991748979293,
+      0.06389727673236867
+    ],
+    "not_final_chassis_bounds": true
+  },
+  "independent_challenges": {
+    "E33_invalid_histories_rejected": 8,
+    "E33_input_order_exact_graph_identity_cases": 4,
+    "E33_closed_form_nonzero_origins_and_errors_consistent": true,
+    "E34_rational_grid_cases": 5832,
+    "E34_feasible_points_retained": 1768,
+    "E34_whole_cell_affine_checks": 126,
+    "E34_invalid_domains_rejected": 5,
+    "integral_mean_substitution_rejected": true,
+    "E34_nonlinear_source_and_fixed_moment_witnesses_pass": true
+  },
+  "verification": {
+    "E33_checkpoint_selected_tests_passed": 88,
+    "E33_checkpoint_elapsed_s": 730.99,
+    "E33_checkpoint_under_concurrent_analysis_load": true,
+    "runtime_common_clock_test_passed_elapsed_s": 2.02,
+    "E34_final_focused_schema_fidelity_integrity_tests_passed": 14,
+    "E34_focused_elapsed_s": 1.7,
+    "normal_server_build": "pass",
+    "earlier_scoped_CXX_sanitizer_sources_unchanged": true,
+    "full_E34_selected_regression_run": false,
+    "complete_repository_verification_run": false
+  },
+  "artifacts": {
+    "/var/tmp/native-e33-normal-build-20261101.log": "bc53bf7571bfcb05b54ed5b24c36d18b5fc30d75364769a0f7cec191b70756e4",
+    "/var/tmp/native-e33-turn-shared-temporal-pilot-v1-20261101.progress": "d9b44d2215d8f7286d1d76722e3e471774983b451f4f39d7b8dc7fb22fe7dfdd",
+    "/var/tmp/native-e33-pilot-independent-score-20261101.json": "fd422964312c25a8225a5b685d79c19c790c4ddb2db9ffd7fd83aec179e9dcb9",
+    "/var/tmp/native-e33-configure-20261101.log": "e8c311b4f5c7e7af27408e1b3e3fedaede027a99603f7c19cf607eef44a5b5d2",
+    "/var/tmp/native-e33-temporal-source-schema-v2-20261101.json": "ce68747310784b86d6f0ad7bb829755e8e3cad1a5aceb2192009d3633097a96d",
+    "/var/tmp/native-e33-forward-shared-cloned-temporal-pilot-v1-20261101.progress": "6048a6f903f40b797c579dd40269b68ae893e0cc013b32ee716af30bc3222533",
+    "/var/tmp/native-e33-forward-shared-temporal-pilot-v1-20261101.json": "abe0c384fbc4a58976601bede64d6ce03aea88ac6d346f249e5dbd730e2b9ca3",
+    "/var/tmp/native-e33-temporal-source-solver-v2-20261101.json": "aa83517a04c3a9af4446f3701e541d60799947db6e6e3c14599af44cbd6ddc03",
+    "/var/tmp/native-e33-driver-schema-v2-20261101.log": "018c8805d9fbabe3c1c87ad54c92527d0f462d59a2e2b7f5591001e62b33714f",
+    "/var/tmp/native-e33-focused-v2-20261101.log": "f2fdb909e3eff0b7106854f88fc0f0a39c2c45abac78058c305fda8e8c1463b4",
+    "/var/tmp/native-e33-turn-shared-temporal-pilot-v1-20261101.json": "cdd37342326e80ac77949b409f1d1dc2812ed4a40353086221666b93e9410e48",
+    "/var/tmp/native-e33-forward-shared-cloned-temporal-pilot-v1-20261101.json": "41000d468a409d83b335d4e2b834c92014bbcd13cf0e449ace52aa01f3ebd50f",
+    "/var/tmp/native-e33-forward-shared-temporal-full-v1-20261101.json": "b093a98780636d2cf8902a347edc4fb3b0e529b806b762ce663c88625c9347a0",
+    "/var/tmp/native-e33-forward-shared-temporal-full-v1-20261101.progress": "2d23028afd711acff69d0562afc123e9a567134e105c2ff1604705b8118675c2",
+    "/var/tmp/native-e33-order-identity-20261101.json": "39f7152edcdbd5e63319e46415d055e1678816264168ecc407fae48e8c68ad57",
+    "/var/tmp/native-e33-source-fidelity-20261101.log": "900b6b4cc51ea54872192ab20526167c425a24a883b0d07ac0119bd5127d52be",
+    "/var/tmp/native-e33-targeted-under-analysis-load-20261101.xml": "88e8e78d6008bd0dae1e4172ea85f61647b23f10f0f8a8b8960db2a80c18e74e",
+    "/var/tmp/native-e33-temporal-source-solver-v3-20261101.json": "9d199f7579a3f4c2884d9068633b4336895956f2be5183324cc5c25a06c3ed45",
+    "/var/tmp/native-e33-pre-e34-sources-20261101.tar.gz": "9cf83b8576d36fd929b6ff5933f1dad78e2d2a357cf23e4fb7e2dcb67048e191",
+    "/var/tmp/native-e33-driver-schema-20261101.log": "018c8805d9fbabe3c1c87ad54c92527d0f462d59a2e2b7f5591001e62b33714f",
+    "/var/tmp/native-e33-turn-shared-cloned-temporal-pilot-v1-20261101.progress": "75697a24a8871429b196f59428e1c2a6a47db58d6516ddb3d48a59937c4b71c2",
+    "/var/tmp/native-e33-forward-shared-temporal-pilot-v1-20261101.progress": "923377ed98a68292e73b643e383c514a3dc9e705dadd0e88f88074bc04bac114",
+    "/var/tmp/native-e33-temporal-source-solver-v5-20261101.json": "926b17091a352e9a114045ff80552b0ab1fdbaa886485704e7cc7a4ea839c036",
+    "/var/tmp/native-e33-turn-shared-temporal-full-v1-20261101.progress": "31ad0ab1c219130810ec4a9f50ab616088e0c4231a1a5fdc322179c5b93be807",
+    "/var/tmp/native-e33-temporal-source-schema-v4-20261101.json": "8a1203991ab6a5bb75f984ea06e65860ad5ed214b6a19dfebd975cbcd17b2c24",
+    "/var/tmp/native-e33-turn-shared-cloned-temporal-pilot-v1-20261101.json": "d556059a57ee068317e942520878d0a9fa8d678c86c521f0b68f7a660aef62cf",
+    "/var/tmp/native-e33-temporal-source-solver-v4-20261101.json": "08dd403b98ba3f572457cf09e9005e7f27ae731379b04e1e7f889ac362ec0363",
+    "/var/tmp/native-e33-temporal-source-schema-v1-20261101.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-e33-focused-20261101.log": "143c4ff84feccdcc09b779f8477decbc5ef26fce7f4667e37dd04bba3968767a",
+    "/var/tmp/native-e33-targeted-under-analysis-load-20261101.log": "1506421cb03e14f04bcdd4b05b319786ba01bc08433f3b0679a98347da5e539d",
+    "/var/tmp/native-e33-turn-shared-temporal-full-v1-20261101.json": "9d729cea4769cdf8cd8303967de901cbb5014dcf7d150528c99b5001becf38d9",
+    "/var/tmp/native-e34-focused-20261101.log": "d55ee8ea2f762b443f5a088be302561e761c2270090c2aea84243f0189326d6b",
+    "/var/tmp/native-e34-linear-source-solver-v1-20261101.json": "fd9a00d63e62e00c4676fcb1e08941520236c4813b013467a3f7f299b72a2bbd",
+    "/var/tmp/native-e34-refined-source-schema-v1-20261101.json": "ed146e8b3dd72f9747601ad70cfed1d9ad8c7f01594b0f5f6b0f8f3bdbede5b0",
+    "/var/tmp/native-e34-refined-source-solver-v1-20261101.json": "b3fc3171451b425f8bf3a90ee349852692a400c218526d2893acbe1882545d93",
+    "/var/tmp/native-e34-forward-shared-refined-pilot-v1-20261101.progress": "b1c804babcdf8e66b9b3a2af047e7e681b90fe933ea2fc83f022823563abd89f",
+    "/var/tmp/native-e34-configure-20261101.log": "bad9b34c6b9ee6bc232711e8daeb562179a606694fdf18fa46b84fa9fc9f8b25",
+    "/var/tmp/native-e34-final-normal-build-20261101.log": "bc53bf7571bfcb05b54ed5b24c36d18b5fc30d75364769a0f7cec191b70756e4",
+    "/var/tmp/native-e34-turn-shared-refined-pilot-v1-20261101.progress": "03559c3af7f33c4dab6ba02689a2fca6a495b0b9866557c4612fd2e4257f3b65",
+    "/var/tmp/native-e34-driver-schema-20261101.log": "018c8805d9fbabe3c1c87ad54c92527d0f462d59a2e2b7f5591001e62b33714f",
+    "/var/tmp/native-e34-linear-source-schema-v2-20261101.json": "3fd99d0039c3a15af2c70ad8556336d7e125fc1e23cd4a3afb61f1474ddac4cd",
+    "/var/tmp/native-e34-pilot-independent-score-20261101.json": "7c43398b0abfa625b625c9a4f45329056821b53f42c6be0b5dac9159cedcf4e0",
+    "/var/tmp/native-e34-forward-shared-refined-pilot-v1-20261101.json": "0ce3e2dd33865bc550743caef53c966aba94367b12d3ed690cacdf46ba165294",
+    "/var/tmp/native-e34-retained-bound-census-v1-20261101.json": "614f94df8423250358ae3760d6e2092b0e7878ca7ea89ebc7f16b004b717acb3",
+    "/var/tmp/native-e34-turn-shared-refined-pilot-v1-20261101.json": "2031a81282948ebedd716c6b4d044db3bfa992920b97f2f0b23ee61780bfeed2",
+    "/var/tmp/native-e34-linear-source-schema-v1-20261101.json": "19f08f6c8c63f190fb2fc5e587b67a5c9f8e41fc9e591cceaa2db5de75a5641a",
+    "/var/tmp/native-e34-final-focused-20261101.log": "c412eb67c6e90df00485c48dc08bd4578b9203e9d8dce4322647fac5a5ae8532",
+    "/var/tmp/native-e34-linear-source-solver-v2-20261101.json": "0bda2034232e7344b8ae8977d2735a7cf5d4d70b366b280247b68f3dcf805533"
+  },
+  "previous_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-shared-angular-e30-e32-2026-11-01.tar.gz",
+    "sha256": "685cda7bfcb55bd7a312ebca896ffc5f6feb7b3e61c6f9d8c93ed8636042a89b"
+  },
+  "selected_archive": "/home/volly/pico/hexapod-evidence/native-temporal-angular-e33-e34-2026-11-01.tar.gz",
+  "archive_scope": "Selected current and exact historical guarded sources, proof inputs, full E33 reports, E34 pilot/source reports, loaded and focused verification, prior evidence archive; not a complete build capsule.",
+  "decision": "Keep valid offline constraints. E33 improves turning about 22.8 percent but remains too wide. E34 point boxes shrink about sixfold, final selected single-frame gain about 14.1 percent forward and 2.1 percent turning; not the sole unblock. No production selection.",
+  "next_batch": "E35 common physical moment identities across hull refinements, then bounded late propagation after E33 chronological linking. Independent nonlinear/covariance checks, retained pilots and material-gain gate before full scoring.",
+  "control_velocity_full_width_limit_mps": 0.12,
+  "invariants": {
+    "production_estimator_changed": false,
+    "worker_selection_changed": false,
+    "control_admission": false,
+    "native_qualified": false,
+    "uncertainty_qualified": false,
+    "physical_operations": false,
+    "hardware_semantics_verified": false,
+    "old_packets_modified": false,
+    "sensor_errors_relaxed": false,
+    "motion_limits_relaxed": false,
+    "gate_numbers_relaxed": false,
+    "frozen_v16_modified": false,
+    "research_F_opened": false
+  }
+}

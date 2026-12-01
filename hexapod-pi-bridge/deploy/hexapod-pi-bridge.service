@@ -6,9 +6,12 @@ After=network-online.target time-sync.target
 [Service]
 Type=simple
 User=hexapod
-SupplementaryGroups=dialout
+# Raspberry Pi OS grants this board's ttyACM device to plugdev; retain dialout
+# for distributions that use the standard serial-device group.
+SupplementaryGroups=dialout plugdev
 EnvironmentFile=/etc/hexapod-bridge/bridge.env
-ExecStart=/usr/local/bin/hexapod-pi-bridge --serial-device ${SERIAL_DEVICE} --client-ca ${CLIENT_CA} --bridge-cert ${BRIDGE_CERT} --bridge-key ${BRIDGE_KEY} --listen ${LISTEN_ADDRESS} --port ${LISTEN_PORT} $ACTUATION_OPTION
+ExecStartPre=/usr/bin/python3 /usr/local/libexec/hexapod-bridge/credentials.py check --role pi --issuer-ca ${PI_CA} --peer-ca ${CLIENT_CA} --cert ${BRIDGE_CERT} --key ${BRIDGE_KEY} --pi-dns ${PI_DNS}
+ExecStart=/usr/local/bin/hexapod-pi-bridge --serial-device ${SERIAL_DEVICE} --client-ca ${CLIENT_CA} --bridge-cert ${BRIDGE_CERT} --bridge-key ${BRIDGE_KEY} --listen-interface ${LISTEN_INTERFACE} --port ${LISTEN_PORT}
 Restart=on-failure
 RestartSec=3
 TimeoutStopSec=2
@@ -18,9 +21,7 @@ ProtectHome=true
 PrivateTmp=true
 DevicePolicy=closed
 DeviceAllow=char-ttyACM rw
-RestrictAddressFamilies=AF_INET AF_UNIX
+# getifaddrs() uses AF_NETLINK to inspect/recheck the bound Wi-Fi interface.
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
 CapabilityBoundingSet=
 UMask=0077
-
-[Install]
-WantedBy=multi-user.target

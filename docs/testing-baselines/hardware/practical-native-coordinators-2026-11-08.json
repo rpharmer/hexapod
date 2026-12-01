@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-08",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "scope": "Dirty WSL tree, simulation engineering only. No host qualification or physical admission.",
+  "decision": "lockstep_preview_available_pipeline_opt_in",
+  "step_us": 5000,
+  "lockstep": {
+    "control_evidence_age_us": 2000,
+    "handoff_watchdog_us": 250000,
+    "accepted_handoffs_over_5ms_in_stall_test": 1
+  },
+  "pipelined": {
+    "control_evidence_age_us": 5000,
+    "scheduled_release_to_handoff_limit_us": 5000,
+    "wait_for_worker": false
+  },
+  "engineering_matrix": [
+    {
+      "policy": "lockstep",
+      "profile": "transitions",
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "source_losses": 0,
+      "runtime_faults": 0,
+      "bus_failures": 0,
+      "native_runtime_peak_completed_age_us": 2000,
+      "height_rmse_m": 0.000359459884223601,
+      "velocity_rmse_mps": 0.0013660537672169283,
+      "collection_ratio": 0.8940343270242277,
+      "yaw_progress_rad": 0.6680525519682645,
+      "commanded_yaw_rad": 0.8767500000000028,
+      "net_translation_m": 0.15821207792706066,
+      "phase_handoff_wall_p99_us": 2183.62,
+      "phase_handoff_wall_max_us": 3019.127
+    },
+    {
+      "policy": "lockstep",
+      "profile": "turn",
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "source_losses": 0,
+      "runtime_faults": 0,
+      "bus_failures": 0,
+      "native_runtime_peak_completed_age_us": 2000,
+      "height_rmse_m": 0.0008070131765099555,
+      "velocity_rmse_mps": 0.0015827506953364852,
+      "collection_ratio": 0.0,
+      "yaw_progress_rad": 2.9603487298668516,
+      "commanded_yaw_rad": 3.501749999999888,
+      "net_translation_m": 0.0004395000756860037,
+      "phase_handoff_wall_p99_us": 2293.223,
+      "phase_handoff_wall_max_us": 2978.729
+    },
+    {
+      "policy": "lockstep",
+      "profile": "wave",
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "source_losses": 0,
+      "runtime_faults": 0,
+      "bus_failures": 0,
+      "native_runtime_peak_completed_age_us": 2000,
+      "height_rmse_m": 0.0003562612587260506,
+      "velocity_rmse_mps": 0.0011727904232097085,
+      "collection_ratio": 0.9084282681662154,
+      "yaw_progress_rad": 0.04638971064576751,
+      "commanded_yaw_rad": 0.0,
+      "net_translation_m": 0.36383867496015987,
+      "phase_handoff_wall_p99_us": 2228.821,
+      "phase_handoff_wall_max_us": 3328.145
+    },
+    {
+      "policy": "pipelined",
+      "profile": "transitions",
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "source_losses": 0,
+      "runtime_faults": 0,
+      "bus_failures": 0,
+      "native_runtime_peak_completed_age_us": 5000,
+      "height_rmse_m": 0.0004016230414247166,
+      "velocity_rmse_mps": 0.0013476377157462566,
+      "collection_ratio": 0.9061100602210729,
+      "yaw_progress_rad": 0.670655696556831,
+      "commanded_yaw_rad": 0.8767500000000028,
+      "net_translation_m": 0.16202697015209555,
+      "phase_handoff_wall_p99_us": 2374.73,
+      "phase_handoff_wall_max_us": 3540.347
+    },
+    {
+      "policy": "pipelined",
+      "profile": "turn",
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "source_losses": 0,
+      "runtime_faults": 0,
+      "bus_failures": 0,
+      "native_runtime_peak_completed_age_us": 5000,
+      "height_rmse_m": 0.0008433448099713243,
+      "velocity_rmse_mps": 0.0016384876122992034,
+      "collection_ratio": 0.0,
+      "yaw_progress_rad": 2.9586161948645775,
+      "commanded_yaw_rad": 3.501749999999888,
+      "net_translation_m": 0.0001754893359703856,
+      "phase_handoff_wall_p99_us": 2339.41,
+      "phase_handoff_wall_max_us": 3804.88
+    },
+    {
+      "policy": "pipelined",
+      "profile": "wave",
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "source_losses": 0,
+      "runtime_faults": 0,
+      "bus_failures": 0,
+      "native_runtime_peak_completed_age_us": 5000,
+      "height_rmse_m": 0.00046330754856989463,
+      "velocity_rmse_mps": 0.0012240359511329116,
+      "collection_ratio": 0.9133519286936287,
+      "yaw_progress_rad": 0.039555653881872176,
+      "commanded_yaw_rad": 0.0,
+      "net_translation_m": 0.36607544535721837,
+      "phase_handoff_wall_p99_us": 2374.74,
+      "phase_handoff_wall_max_us": 3376.123
+    }
+  ],
+  "public_cli_runs": {
+    "lockstep-native_fusion_preview-stall": {
+      "exit": 0,
+      "applied_packets": 450,
+      "walking_packets": 357,
+      "ages_us": [
+        2000
+      ],
+      "simulator_stall_injected": true
+    },
+    "pipelined-native_fusion_preview": {
+      "exit": 0,
+      "applied_packets": 450,
+      "walking_packets": 357,
+      "ages_us": [
+        5000
+      ],
+      "simulator_stall_injected": false
+    },
+    "pipelined-native_fusion_preview-stall": {
+      "exit": 1,
+      "applied_packets": 51,
+      "walking_packets": 1,
+      "ages_us": [
+        5000
+      ],
+      "simulator_stall_injected": true
+    },
+    "lockstep-01_nominal_stand_walk": {
+      "exit": 1,
+      "applied_packets": 795,
+      "walking_packets": 714,
+      "ages_us": [
+        2000
+      ],
+      "simulator_stall_injected": false
+    },
+    "pipelined-checked": {
+      "exit": 1,
+      "applied_packets": 796,
+      "walking_packets": 714,
+      "ages_us": [
+        5000
+      ],
+      "simulator_stall_injected": false
+    }
+  },
+  "nominal_transition_rejection": {
+    "lockstep_simulation_ms": 28100,
+    "pipeline_simulation_ms": 28110,
+    "lockstep_result_query_us": 29105000,
+    "lockstep_flow_us": 29105000,
+    "lockstep_mean_planar_mps": 0.25356,
+    "domain_max_planar_mps": 0.25,
+    "height_available": false,
+    "velocity_available": false,
+    "tilt_available": true,
+    "bus_ok": true
+  },
+  "focused_tests": {
+    "server_passed": 9,
+    "visualiser_passed": 3
+  },
+  "guards_checked": [
+    "nonphysics_runtime",
+    "missing_scenario"
+  ],
+  "binary_sha256": {
+    "simulator": "00fab4293210ca65415d39142aa074e4b6c64ad544152595f270d1ce8cd5e1be",
+    "server": "267f4c9d720090efcdcc9c48ee5eb38bc6f92a5c19ebe7f6a075201c50d4b1c3",
+    "harness": "71da71a6ba1b8deef25134e3f2ba954057d908457bb736185807a8340a49fe62",
+    "visualiser": "d7322c474479aa86e9d8b50ac03b07fd6c99fce9aed4e5edf7fad2a8ab5684ac"
+  },
+  "frozen_input_sha256": {
+    "practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "practical_probabilistic_tilt.hpp": "471950ef2dbc3eafe85020bebdb25d04d106edc05b650f3660ff0cfb103cefae",
+    "hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-coordinator-20261108-01",
+  "defaults_changed": false,
+  "full_visualiser_window_exercised": false
+}

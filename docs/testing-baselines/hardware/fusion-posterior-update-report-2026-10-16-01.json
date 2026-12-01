@@ -1,0 +1,1524 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-16",
+  "campaign": "Posterior-aware frozen update",
+  "decision": "Keep offline original-likelihood integration as a local comparator; reject pure posterior-SLR updates; trajectory rollout remains blocked",
+  "scope": {
+    "software_only": true,
+    "hardware_used": false,
+    "production_changed": false,
+    "trajectory_bank_integrated": false,
+    "worker_integrated": false,
+    "all_bank_hypotheses_exercised": false,
+    "hypotheses_pruned": false,
+    "bounds_relaxed": false,
+    "camera_noise_retuned": false,
+    "confidence_qualified": false,
+    "control_qualified": false,
+    "deadline_qualified": false
+  },
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "existing_work_preserved": true,
+    "committed_or_pushed_this_batch": false
+  },
+  "fixture": {
+    "path": "docs/testing-baselines/hardware/fusion-nonlinear-frozen-updates-2026-10-16-01.jsonl",
+    "sha256": "601d666719481211878f170ad45f0803b9b8b9dc75b0c99b164c26d22b25d35b",
+    "unchanged_from_prior_report": true,
+    "history_seed": 990901,
+    "frames": [
+      4,
+      12,
+      32,
+      64
+    ],
+    "selection": "strongest parent component at the predeclared frozen frames",
+    "prior": "same coordinatewise bounded tangent prior as the recorded conditional oracle; not the original additive physical Gaussian process",
+    "dimensions": 46,
+    "baseline_reconstruction_tolerance": 1e-10
+  },
+  "implementation": {
+    "prior": "fixed whitened standard-normal prior throughout each update",
+    "regression_error": "positive cubature residual covariance, separate from unchanged camera R",
+    "mean_comparators": [
+      "statistical-regression slope",
+      "finite-difference derivative of the same fixed-covariance cubature expected-measurement objective"
+    ],
+    "numerical_work_limits": {
+      "outer": 20,
+      "inner": 30,
+      "backtracks": 24,
+      "mean_and_covariance_tolerance": 1e-7,
+      "derivative_step": 0.00001,
+      "inner_significant_decrease_ratio": 0.9,
+      "outer_proxy_significant_improvement_factor": 0.999
+    },
+    "proxy_stop_is_fixed_point": false,
+    "surrogate_normalizer_is_nonlinear_evidence": false,
+    "typed_separation": "PosteriorUpdateResult is not GaussianUpdate and has no log_likelihood member",
+    "integration": {
+      "mixture": "0.5 original latent prior + 0.5 differentiated posterior proposal",
+      "weight": "p0(z) times original normalized camera likelihood divided by exact mixture proposal density",
+      "draws_per_batch": 262144,
+      "batches_per_snapshot": 2,
+      "seeds_base": [
+        451001,
+        951017
+      ],
+      "seed_rule": "base plus frozen frame",
+      "importance_resampling": false,
+      "partial_draw_deletion": false,
+      "unsupported_draw_policy": "reject whole integral",
+      "moments": "all 46 physical coordinates and full covariance; finite/PSD checked",
+      "error_interpretation": "self-normalized Monte Carlo standard errors/effective sizes are diagnostics, not rigorous finite-sample posterior bounds"
+    }
+  },
+  "experiments": {
+    "posterior_slr": {
+      "records": [
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 392,
+            "fixed_point": false,
+            "inner": 3,
+            "last_covariance_change": 0.004492159224438685,
+            "last_mean_change": 0.010920137827526911,
+            "outer": 2,
+            "prior_root_error": 5.4210108624274855e-20,
+            "proxy_score_not_evidence": 9.010319885412176,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.0009977397252548537,
+              "baseline_variance": 0.00003705991531434366,
+              "mean": 0.0016969885939577684,
+              "reference_mean": 0.0011930035016023293,
+              "reference_variance": 0.00004186899691404207,
+              "variance": 0.00003716989360508858
+            },
+            "pitch_error": {
+              "baseline_mean": -0.0008638953838758789,
+              "baseline_variance": 0.000015002189918947603,
+              "mean": -0.0013109165691660984,
+              "reference_mean": -0.0011407928375626103,
+              "reference_variance": 0.000017053271051939656,
+              "variance": 0.00001526638996442081
+            },
+            "px": {
+              "baseline_mean": 0.006194203577126713,
+              "baseline_variance": 3.5387389200774846e-8,
+              "mean": 0.006179231424775677,
+              "reference_mean": 0.006184237386733971,
+              "reference_variance": 3.7136049573472475e-8,
+              "variance": 3.371964092354691e-8
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.010699533339247695,
+              "baseline_variance": 0.0000013111945646535313,
+              "mean": 0.01070349760044789,
+              "reference_mean": 0.010702429206591754,
+              "reference_variance": 0.000001321594586344295,
+              "variance": 0.0000013111992077449447
+            },
+            "vx": {
+              "baseline_mean": 0.0658189898595242,
+              "baseline_variance": 0.000027885665800672768,
+              "mean": 0.06567789165219974,
+              "reference_mean": 0.06570055208290584,
+              "reference_variance": 0.000027285716443445525,
+              "variance": 0.00002654194231365743
+            }
+          },
+          "baseline_log_evidence": 3.5506499289864406,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": false,
+          "frame": 4,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 3.6081015346986662,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 3.601615929088183,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 680,
+            "fixed_point": false,
+            "inner": 4,
+            "last_covariance_change": 0.00004758005290866896,
+            "last_mean_change": 0.0003595754594875371,
+            "outer": 3,
+            "prior_root_error": 2.451480122182547e-16,
+            "proxy_score_not_evidence": 9.78994650804626,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.00032775007022353697,
+              "baseline_variance": 0.00009167001832155802,
+              "mean": 0.0005349104451236458,
+              "reference_mean": -0.00023272758821940633,
+              "reference_variance": 0.00007803454963720374,
+              "variance": 0.000090832517015009
+            },
+            "pitch_error": {
+              "baseline_mean": -0.0003355940764191989,
+              "baseline_variance": 0.00003463532693304865,
+              "mean": -0.00046349035641540803,
+              "reference_mean": -0.00025077224372665574,
+              "reference_variance": 0.000029104935375155103,
+              "variance": 0.00003447457484929046
+            },
+            "px": {
+              "baseline_mean": 0.017523153022234828,
+              "baseline_variance": 4.097317876361194e-7,
+              "mean": 0.017505145821174104,
+              "reference_mean": 0.01754129545843949,
+              "reference_variance": 3.6572999224333065e-7,
+              "variance": 4.1325056000803844e-7
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.03399329850861383,
+              "baseline_variance": 0.000016705554536321102,
+              "mean": 0.03395297684036242,
+              "reference_mean": 0.03400535094179036,
+              "reference_variance": 0.000016482207254271426,
+              "variance": 0.00001669840647853734
+            },
+            "vx": {
+              "baseline_mean": 0.08893566877805056,
+              "baseline_variance": 0.00003950078938779772,
+              "mean": 0.08854440815636833,
+              "reference_mean": 0.0893917278863469,
+              "reference_variance": 0.00003996565123916447,
+              "variance": 0.00004434154784746324
+            }
+          },
+          "baseline_log_evidence": 5.332618597002358,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": false,
+          "frame": 12,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 5.242441367813582,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 5.249263174271758,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 24,
+            "evaluations": 2520,
+            "fixed_point": false,
+            "inner": 5,
+            "last_covariance_change": 0.005389043672664911,
+            "last_mean_change": 0.00010946127977025823,
+            "outer": 4,
+            "prior_root_error": 5.140221549403953e-18,
+            "proxy_score_not_evidence": 7.260839874063706,
+            "reason": "posterior_mean_line_search_failed"
+          },
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": false,
+          "frame": 32,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "valid": false
+        },
+        {
+          "audit": {
+            "backtracks": 25,
+            "evaluations": 2178,
+            "fixed_point": false,
+            "inner": 4,
+            "last_covariance_change": 0.014573456760596244,
+            "last_mean_change": 0.027450570425971606,
+            "outer": 3,
+            "prior_root_error": 5.050735940762925e-16,
+            "proxy_score_not_evidence": 4.584375801815714,
+            "reason": "posterior_mean_line_search_failed"
+          },
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": false,
+          "frame": 64,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 4,
+          "qualified": false,
+          "valid": false
+        },
+        {
+          "all_local_experiment_screens_passed": false,
+          "case": "frozen_posterior_update_complete",
+          "checks": 400,
+          "integration_correction": false,
+          "joint_covariance_reference_qualified": false,
+          "long_history_qualified": false,
+          "qualified": false
+        }
+      ],
+      "stdout_sha256": "99292c70d82d0196820882ea8cdcdc2159f046b4cc7959e9e6f83a8a6f954296",
+      "stderr": "posterior comparator rejected: at least one frozen solve failed or worsened a reported moment/evidence; no trajectory campaign authorized by this screen\n",
+      "elapsed_and_peak_rss": "Command exited with non-zero status 1\n0.05 seconds; 5300 peak_rss_kb\n",
+      "exit_code": 1
+    },
+    "differentiated_posterior_slr": {
+      "records": [
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 9800,
+            "fixed_point": false,
+            "inner": 3,
+            "last_covariance_change": 0.004373164644289829,
+            "last_mean_change": 0.010431277364415738,
+            "outer": 2,
+            "prior_root_error": 5.4210108624274855e-20,
+            "proxy_score_not_evidence": 9.010245455518866,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.0009977397252548537,
+              "baseline_variance": 0.00003705991531434366,
+              "mean": 0.0016301451077626317,
+              "reference_mean": 0.0011930035016023293,
+              "reference_variance": 0.00004186899691404207,
+              "variance": 0.00003721416420062297
+            },
+            "pitch_error": {
+              "baseline_mean": -0.0008638953838758789,
+              "baseline_variance": 0.000015002189918947603,
+              "mean": -0.0012685945998711645,
+              "reference_mean": -0.0011407928375626103,
+              "reference_variance": 0.000017053271051939656,
+              "variance": 0.00001526138288548497
+            },
+            "px": {
+              "baseline_mean": 0.006194203577126713,
+              "baseline_variance": 3.5387389200774846e-8,
+              "mean": 0.006180802619918138,
+              "reference_mean": 0.006184237386733971,
+              "reference_variance": 3.7136049573472475e-8,
+              "variance": 3.3731142605553415e-8
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.010699533339247695,
+              "baseline_variance": 0.0000013111945646535313,
+              "mean": 0.010700316361064924,
+              "reference_mean": 0.010702429206591754,
+              "reference_variance": 0.000001321594586344295,
+              "variance": 0.0000013111982312722043
+            },
+            "vx": {
+              "baseline_mean": 0.0658189898595242,
+              "baseline_variance": 0.000027885665800672768,
+              "mean": 0.06569553698554965,
+              "reference_mean": 0.06570055208290584,
+              "reference_variance": 0.000027285716443445525,
+              "variance": 0.000026554595584188247
+            }
+          },
+          "baseline_log_evidence": 3.5506499289864406,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 4,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 3.6087018218603317,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 3.601615929088183,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 19176,
+            "fixed_point": false,
+            "inner": 4,
+            "last_covariance_change": 0.00007273884150767879,
+            "last_mean_change": 0.0004401882707136695,
+            "outer": 3,
+            "prior_root_error": 2.451480122182547e-16,
+            "proxy_score_not_evidence": 9.7914151237461,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.00032775007022353697,
+              "baseline_variance": 0.00009167001832155802,
+              "mean": 0.0008341269248587635,
+              "reference_mean": -0.00023272758821940633,
+              "reference_variance": 0.00007803454963720374,
+              "variance": 0.0000902548127498693
+            },
+            "pitch_error": {
+              "baseline_mean": -0.0003355940764191989,
+              "baseline_variance": 0.00003463532693304865,
+              "mean": -0.0006474240539919296,
+              "reference_mean": -0.00025077224372665574,
+              "reference_variance": 0.000029104935375155103,
+              "variance": 0.00003448055987150704
+            },
+            "px": {
+              "baseline_mean": 0.017523153022234828,
+              "baseline_variance": 4.097317876361194e-7,
+              "mean": 0.017487671248453414,
+              "reference_mean": 0.01754129545843949,
+              "reference_variance": 3.6572999224333065e-7,
+              "variance": 4.127214275504031e-7
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.03399329850861383,
+              "baseline_variance": 0.000016705554536321102,
+              "mean": 0.03399012261880551,
+              "reference_mean": 0.03400535094179036,
+              "reference_variance": 0.000016482207254271426,
+              "variance": 0.00001669805952196961
+            },
+            "vx": {
+              "baseline_mean": 0.08893566877805056,
+              "baseline_variance": 0.00003950078938779772,
+              "mean": 0.08840130019304991,
+              "reference_mean": 0.0893917278863469,
+              "reference_variance": 0.00003996565123916447,
+              "variance": 0.0000441422469251811
+            }
+          },
+          "baseline_log_evidence": 5.332618597002358,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 12,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 5.240918063263623,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 5.249263174271758,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 26856,
+            "fixed_point": false,
+            "inner": 5,
+            "last_covariance_change": 0.00012278711256957786,
+            "last_mean_change": 0.00012157963349894739,
+            "outer": 4,
+            "prior_root_error": 5.140221549403953e-18,
+            "proxy_score_not_evidence": 7.2574810147352,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.013693014046572416,
+              "baseline_variance": 0.00011181227721945753,
+              "mean": 0.016704939445132697,
+              "reference_mean": 0.01558487220097026,
+              "reference_variance": 0.00009860514741493731,
+              "variance": 0.00010856161230143203
+            },
+            "pitch_error": {
+              "baseline_mean": -0.008888587258507996,
+              "baseline_variance": 0.000054975470629886965,
+              "mean": -0.011034909334592946,
+              "reference_mean": -0.010669295496831582,
+              "reference_variance": 0.00005108790428541853,
+              "variance": 0.000057362409496680635
+            },
+            "px": {
+              "baseline_mean": 0.05816644057610408,
+              "baseline_variance": 0.000006703854214620295,
+              "mean": 0.057579636493135744,
+              "reference_mean": 0.0577117215699466,
+              "reference_variance": 0.000006276558440944683,
+              "variance": 0.000006697318888624433
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.09802535136201095,
+              "baseline_variance": 0.0002009837457099326,
+              "mean": 0.0983886741743684,
+              "reference_mean": 0.09832616718744294,
+              "reference_variance": 0.0001920098084697815,
+              "variance": 0.00019943773637514034
+            },
+            "vx": {
+              "baseline_mean": 0.12449481820414306,
+              "baseline_variance": 0.00010735358851002725,
+              "mean": 0.12227172671797862,
+              "reference_mean": 0.12325515228464379,
+              "reference_variance": 0.0000890993397754435,
+              "variance": 0.00009649253631861988
+            }
+          },
+          "baseline_log_evidence": 2.7688446599850822,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 32,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 2.7383978015988424,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 2.8465838797929,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 22638,
+            "fixed_point": false,
+            "inner": 5,
+            "last_covariance_change": 0.012578169440621017,
+            "last_mean_change": 0.04020213567038688,
+            "outer": 4,
+            "prior_root_error": 5.050735940762925e-16,
+            "proxy_score_not_evidence": 4.598580111641163,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.02150831920000104,
+              "baseline_variance": 0.00018413501004205663,
+              "mean": 0.02958788716755542,
+              "reference_mean": 0.028845450541048777,
+              "reference_variance": 0.00008499981133279201,
+              "variance": 0.0001446502592015485
+            },
+            "pitch_error": {
+              "baseline_mean": -0.017810213324652546,
+              "baseline_variance": 0.00006141304428279449,
+              "mean": -0.02272871005645566,
+              "reference_mean": -0.02267559356421272,
+              "reference_variance": 0.000036269976950390284,
+              "variance": 0.0000617831256429417
+            },
+            "px": {
+              "baseline_mean": 0.08966603178576552,
+              "baseline_variance": 0.000011362592457393036,
+              "mean": 0.0883000414934723,
+              "reference_mean": 0.08854228599607586,
+              "reference_variance": 0.000010170102040237688,
+              "variance": 0.000011493086809294817
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.14428559554006481,
+              "baseline_variance": 0.0011601147782698848,
+              "mean": 0.1439657278774268,
+              "reference_mean": 0.1450917086728693,
+              "reference_variance": 0.001143604301476104,
+              "variance": 0.001170123194691674
+            },
+            "vx": {
+              "baseline_mean": 0.08825508187530463,
+              "baseline_variance": 0.00006189415197150527,
+              "mean": 0.08004483628165988,
+              "reference_mean": 0.08492352884400414,
+              "reference_variance": 0.00005616042787976155,
+              "variance": 0.00007487854993081035
+            }
+          },
+          "baseline_log_evidence": -1.4217161846341329,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 64,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": -0.6947482853818574,
+          "no_worse_than_baseline_on_all_reported_moments_and_surrogate": false,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 4,
+          "qualified": false,
+          "reference_log_evidence": -1.709016088841656,
+          "valid": true
+        },
+        {
+          "all_local_experiment_screens_passed": false,
+          "case": "frozen_posterior_update_complete",
+          "checks": 402,
+          "integration_correction": false,
+          "joint_covariance_reference_qualified": false,
+          "long_history_qualified": false,
+          "qualified": false
+        }
+      ],
+      "stdout_sha256": "3cd4573e818aeb648f5f0982a78af159022891bf91d6df79ebce4bd99b958b71",
+      "stderr": "posterior comparator rejected: at least one frozen solve failed or worsened a reported moment/evidence; no trajectory campaign authorized by this screen\n",
+      "elapsed_and_peak_rss": "Command exited with non-zero status 1\n0.39 seconds; 5452 peak_rss_kb\n",
+      "exit_code": 1
+    },
+    "nonlinear_integrated": {
+      "records": [
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 9800,
+            "fixed_point": false,
+            "inner": 3,
+            "last_covariance_change": 0.004373164644289829,
+            "last_mean_change": 0.010431277364415738,
+            "outer": 2,
+            "prior_root_error": 5.4210108624274855e-20,
+            "proxy_score_not_evidence": 9.010245455518866,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.0009977397252548537,
+              "baseline_variance": 0.00003705991531434366,
+              "mean": 0.0016301451077626317,
+              "reference_mean": 0.0011930035016023293,
+              "reference_variance": 0.00004186899691404207,
+              "variance": 0.00003721416420062297
+            },
+            "pitch_error": {
+              "baseline_mean": -0.0008638953838758789,
+              "baseline_variance": 0.000015002189918947603,
+              "mean": -0.0012685945998711645,
+              "reference_mean": -0.0011407928375626103,
+              "reference_variance": 0.000017053271051939656,
+              "variance": 0.00001526138288548497
+            },
+            "px": {
+              "baseline_mean": 0.006194203577126713,
+              "baseline_variance": 3.5387389200774846e-8,
+              "mean": 0.006180802619918138,
+              "reference_mean": 0.006184237386733971,
+              "reference_variance": 3.7136049573472475e-8,
+              "variance": 3.3731142605553415e-8
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.010699533339247695,
+              "baseline_variance": 0.0000013111945646535313,
+              "mean": 0.010700316361064924,
+              "reference_mean": 0.010702429206591754,
+              "reference_variance": 0.000001321594586344295,
+              "variance": 0.0000013111982312722043
+            },
+            "vx": {
+              "baseline_mean": 0.0658189898595242,
+              "baseline_variance": 0.000027885665800672768,
+              "mean": 0.06569553698554965,
+              "reference_mean": 0.06570055208290584,
+              "reference_variance": 0.000027285716443445525,
+              "variance": 0.000026554595584188247
+            }
+          },
+          "baseline_log_evidence": 3.5506499289864406,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 4,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 3.6087018218603317,
+          "integral_screen_not_posterior_slr_screen": true,
+          "integrals": [
+            {
+              "axes": {
+                "height_error": {
+                  "mean": 0.0011463533188790734,
+                  "mean_monte_carlo_se_diagnostic": 0.000029883909244656656,
+                  "reference_mean": 0.0011930035016023293,
+                  "reference_variance": 0.00004186899691404207,
+                  "variance": 0.00004186169236094029,
+                  "variance_monte_carlo_se_diagnostic": 5.545951889434733e-7
+                },
+                "pitch_error": {
+                  "mean": -0.0011111556511455897,
+                  "mean_monte_carlo_se_diagnostic": 0.000018198165979999484,
+                  "reference_mean": -0.0011407928375626103,
+                  "reference_variance": 0.000017053271051939656,
+                  "variance": 0.00001700525037260733,
+                  "variance_monte_carlo_se_diagnostic": 1.8522110733634694e-7
+                },
+                "px": {
+                  "mean": 0.0061858365263494485,
+                  "mean_monte_carlo_se_diagnostic": 8.45720923394673e-7,
+                  "reference_mean": 0.006184237386733971,
+                  "reference_variance": 3.7136049573472475e-8,
+                  "variance": 3.7560150762399005e-8,
+                  "variance_monte_carlo_se_diagnostic": 4.1188140302651315e-10
+                },
+                "relative_yaw": {
+                  "mean": 0.010698836205757963,
+                  "mean_monte_carlo_se_diagnostic": 0.0000035461416230765495,
+                  "reference_mean": 0.010702429206591754,
+                  "reference_variance": 0.000001321594586344295,
+                  "variance": 0.0000013155457189869403,
+                  "variance_monte_carlo_se_diagnostic": 6.226373160494883e-9
+                },
+                "vx": {
+                  "mean": 0.0657407792751005,
+                  "mean_monte_carlo_se_diagnostic": 0.000020912562240582856,
+                  "reference_mean": 0.06570055208290584,
+                  "reference_variance": 0.000027285716443445525,
+                  "variance": 0.00002768540194566867,
+                  "variance_monte_carlo_se_diagnostic": 2.67143503013457e-7
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 108528.07849237243,
+              "log_evidence_monte_carlo_se_diagnostic": 0.0023236841590080766,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": 3.6026985112797982,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 451005,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            },
+            {
+              "axes": {
+                "height_error": {
+                  "mean": 0.0011404128035433718,
+                  "mean_monte_carlo_se_diagnostic": 0.00002607963988016628,
+                  "reference_mean": 0.0011930035016023293,
+                  "reference_variance": 0.00004186899691404207,
+                  "variance": 0.000042206827016796715,
+                  "variance_monte_carlo_se_diagnostic": 3.304628663358882e-7
+                },
+                "pitch_error": {
+                  "mean": -0.001106948839268928,
+                  "mean_monte_carlo_se_diagnostic": 0.0000165792126782122,
+                  "reference_mean": -0.0011407928375626103,
+                  "reference_variance": 0.000017053271051939656,
+                  "variance": 0.000017198094779092036,
+                  "variance_monte_carlo_se_diagnostic": 1.3326347103865055e-7
+                },
+                "px": {
+                  "mean": 0.006186582638136397,
+                  "mean_monte_carlo_se_diagnostic": 7.627481153954081e-7,
+                  "reference_mean": 0.006184237386733971,
+                  "reference_variance": 3.7136049573472475e-8,
+                  "variance": 3.780277829412166e-8,
+                  "variance_monte_carlo_se_diagnostic": 2.8039892086940294e-10
+                },
+                "relative_yaw": {
+                  "mean": 0.01069441659212812,
+                  "mean_monte_carlo_se_diagnostic": 0.000003453166350755714,
+                  "reference_mean": 0.010702429206591754,
+                  "reference_variance": 0.000001321594586344295,
+                  "variance": 0.00000131823284492097,
+                  "variance_monte_carlo_se_diagnostic": 5.552007236388855e-9
+                },
+                "vx": {
+                  "mean": 0.06573941729202248,
+                  "mean_monte_carlo_se_diagnostic": 0.00001767680008723392,
+                  "reference_mean": 0.06570055208290584,
+                  "reference_variance": 0.000027285716443445525,
+                  "variance": 0.000027443706277972977,
+                  "variance_monte_carlo_se_diagnostic": 1.5818876465430164e-7
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 110026.39167742772,
+              "log_evidence_monte_carlo_se_diagnostic": 0.0022965259018988453,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": 3.603349208662297,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 951021,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            }
+          ],
+          "mean_and_evidence_integral_screen_passed": true,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 3.601615929088183,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 19176,
+            "fixed_point": false,
+            "inner": 4,
+            "last_covariance_change": 0.00007273884150767879,
+            "last_mean_change": 0.0004401882707136695,
+            "outer": 3,
+            "prior_root_error": 2.451480122182547e-16,
+            "proxy_score_not_evidence": 9.7914151237461,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.00032775007022353697,
+              "baseline_variance": 0.00009167001832155802,
+              "mean": 0.0008341269248587635,
+              "reference_mean": -0.00023272758821940633,
+              "reference_variance": 0.00007803454963720374,
+              "variance": 0.0000902548127498693
+            },
+            "pitch_error": {
+              "baseline_mean": -0.0003355940764191989,
+              "baseline_variance": 0.00003463532693304865,
+              "mean": -0.0006474240539919296,
+              "reference_mean": -0.00025077224372665574,
+              "reference_variance": 0.000029104935375155103,
+              "variance": 0.00003448055987150704
+            },
+            "px": {
+              "baseline_mean": 0.017523153022234828,
+              "baseline_variance": 4.097317876361194e-7,
+              "mean": 0.017487671248453414,
+              "reference_mean": 0.01754129545843949,
+              "reference_variance": 3.6572999224333065e-7,
+              "variance": 4.127214275504031e-7
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.03399329850861383,
+              "baseline_variance": 0.000016705554536321102,
+              "mean": 0.03399012261880551,
+              "reference_mean": 0.03400535094179036,
+              "reference_variance": 0.000016482207254271426,
+              "variance": 0.00001669805952196961
+            },
+            "vx": {
+              "baseline_mean": 0.08893566877805056,
+              "baseline_variance": 0.00003950078938779772,
+              "mean": 0.08840130019304991,
+              "reference_mean": 0.0893917278863469,
+              "reference_variance": 0.00003996565123916447,
+              "variance": 0.0000441422469251811
+            }
+          },
+          "baseline_log_evidence": 5.332618597002358,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 12,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 5.240918063263623,
+          "integral_screen_not_posterior_slr_screen": true,
+          "integrals": [
+            {
+              "axes": {
+                "height_error": {
+                  "mean": -0.0002601282316454164,
+                  "mean_monte_carlo_se_diagnostic": 0.000039659493340576074,
+                  "reference_mean": -0.00023272758821940633,
+                  "reference_variance": 0.00007803454963720374,
+                  "variance": 0.00007987874424811727,
+                  "variance_monte_carlo_se_diagnostic": 6.317963401864404e-7
+                },
+                "pitch_error": {
+                  "mean": -0.00023515955688401205,
+                  "mean_monte_carlo_se_diagnostic": 0.00002364769302491979,
+                  "reference_mean": -0.00025077224372665574,
+                  "reference_variance": 0.000029104935375155103,
+                  "variance": 0.000029745940797162482,
+                  "variance_monte_carlo_se_diagnostic": 2.0651560619612656e-7
+                },
+                "px": {
+                  "mean": 0.017543832706159633,
+                  "mean_monte_carlo_se_diagnostic": 0.000002619041925417373,
+                  "reference_mean": 0.01754129545843949,
+                  "reference_variance": 3.6572999224333065e-7,
+                  "variance": 3.7382957553524557e-7,
+                  "variance_monte_carlo_se_diagnostic": 2.4891021956521694e-9
+                },
+                "relative_yaw": {
+                  "mean": 0.03396973931552408,
+                  "mean_monte_carlo_se_diagnostic": 0.00001647109759543896,
+                  "reference_mean": 0.03400535094179036,
+                  "reference_variance": 0.000016482207254271426,
+                  "variance": 0.00001652650848358021,
+                  "variance_monte_carlo_se_diagnostic": 9.608764815881514e-8
+                },
+                "vx": {
+                  "mean": 0.08940571464217419,
+                  "mean_monte_carlo_se_diagnostic": 0.000027422258879496978,
+                  "reference_mean": 0.0893917278863469,
+                  "reference_variance": 0.00003996565123916447,
+                  "variance": 0.00004048504671940711,
+                  "variance_monte_carlo_se_diagnostic": 3.0452173677844935e-7
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 62738.175488367684,
+              "log_evidence_monte_carlo_se_diagnostic": 0.003482034072689092,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": 5.251576698512665,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 451013,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            },
+            {
+              "axes": {
+                "height_error": {
+                  "mean": -0.00019996977273279844,
+                  "mean_monte_carlo_se_diagnostic": 0.00003892250780117082,
+                  "reference_mean": -0.00023272758821940633,
+                  "reference_variance": 0.00007803454963720374,
+                  "variance": 0.00007975992066435398,
+                  "variance_monte_carlo_se_diagnostic": 5.889317227718584e-7
+                },
+                "pitch_error": {
+                  "mean": -0.0002737508448297315,
+                  "mean_monte_carlo_se_diagnostic": 0.000023330413485714186,
+                  "reference_mean": -0.00025077224372665574,
+                  "reference_variance": 0.000029104935375155103,
+                  "variance": 0.000029807606150515487,
+                  "variance_monte_carlo_se_diagnostic": 1.9812187406701566e-7
+                },
+                "px": {
+                  "mean": 0.017538396264823956,
+                  "mean_monte_carlo_se_diagnostic": 0.000002557681501397221,
+                  "reference_mean": 0.01754129545843949,
+                  "reference_variance": 3.6572999224333065e-7,
+                  "variance": 3.714322626010403e-7,
+                  "variance_monte_carlo_se_diagnostic": 2.3418098835333343e-9
+                },
+                "relative_yaw": {
+                  "mean": 0.033986424309430524,
+                  "mean_monte_carlo_se_diagnostic": 0.000016278176177503486,
+                  "reference_mean": 0.03400535094179036,
+                  "reference_variance": 0.000016482207254271426,
+                  "variance": 0.000016436975051371624,
+                  "variance_monte_carlo_se_diagnostic": 9.42293003228195e-8
+                },
+                "vx": {
+                  "mean": 0.08937365602625683,
+                  "mean_monte_carlo_se_diagnostic": 0.00002686094689693988,
+                  "reference_mean": 0.0893917278863469,
+                  "reference_variance": 0.00003996565123916447,
+                  "variance": 0.00004074020473869227,
+                  "variance_monte_carlo_se_diagnostic": 2.6708451030536e-7
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 63045.483157197086,
+              "log_evidence_monte_carlo_se_diagnostic": 0.0034708597311784778,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": 5.25020468862202,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 951029,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            }
+          ],
+          "mean_and_evidence_integral_screen_passed": true,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 5.249263174271758,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 26856,
+            "fixed_point": false,
+            "inner": 5,
+            "last_covariance_change": 0.00012278711256957786,
+            "last_mean_change": 0.00012157963349894739,
+            "outer": 4,
+            "prior_root_error": 5.140221549403953e-18,
+            "proxy_score_not_evidence": 7.2574810147352,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.013693014046572416,
+              "baseline_variance": 0.00011181227721945753,
+              "mean": 0.016704939445132697,
+              "reference_mean": 0.01558487220097026,
+              "reference_variance": 0.00009860514741493731,
+              "variance": 0.00010856161230143203
+            },
+            "pitch_error": {
+              "baseline_mean": -0.008888587258507996,
+              "baseline_variance": 0.000054975470629886965,
+              "mean": -0.011034909334592946,
+              "reference_mean": -0.010669295496831582,
+              "reference_variance": 0.00005108790428541853,
+              "variance": 0.000057362409496680635
+            },
+            "px": {
+              "baseline_mean": 0.05816644057610408,
+              "baseline_variance": 0.000006703854214620295,
+              "mean": 0.057579636493135744,
+              "reference_mean": 0.0577117215699466,
+              "reference_variance": 0.000006276558440944683,
+              "variance": 0.000006697318888624433
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.09802535136201095,
+              "baseline_variance": 0.0002009837457099326,
+              "mean": 0.0983886741743684,
+              "reference_mean": 0.09832616718744294,
+              "reference_variance": 0.0001920098084697815,
+              "variance": 0.00019943773637514034
+            },
+            "vx": {
+              "baseline_mean": 0.12449481820414306,
+              "baseline_variance": 0.00010735358851002725,
+              "mean": 0.12227172671797862,
+              "reference_mean": 0.12325515228464379,
+              "reference_variance": 0.0000890993397754435,
+              "variance": 0.00009649253631861988
+            }
+          },
+          "baseline_log_evidence": 2.7688446599850822,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 32,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": 2.7383978015988424,
+          "integral_screen_not_posterior_slr_screen": true,
+          "integrals": [
+            {
+              "axes": {
+                "height_error": {
+                  "mean": 0.015534949333759079,
+                  "mean_monte_carlo_se_diagnostic": 0.00006437571255498816,
+                  "reference_mean": 0.01558487220097026,
+                  "reference_variance": 0.00009860514741493731,
+                  "variance": 0.00009896811551078726,
+                  "variance_monte_carlo_se_diagnostic": 0.0000012499055043564352
+                },
+                "pitch_error": {
+                  "mean": -0.010635335907154465,
+                  "mean_monte_carlo_se_diagnostic": 0.000045433909508916236,
+                  "reference_mean": -0.010669295496831582,
+                  "reference_variance": 0.00005108790428541853,
+                  "variance": 0.00005132125982673934,
+                  "variance_monte_carlo_se_diagnostic": 6.168295575709656e-7
+                },
+                "px": {
+                  "mean": 0.05770520975523168,
+                  "mean_monte_carlo_se_diagnostic": 0.000015211895648348917,
+                  "reference_mean": 0.0577117215699466,
+                  "reference_variance": 0.000006276558440944683,
+                  "variance": 0.0000062844032811269345,
+                  "variance_monte_carlo_se_diagnostic": 6.643306384299354e-8
+                },
+                "relative_yaw": {
+                  "mean": 0.09840771073264748,
+                  "mean_monte_carlo_se_diagnostic": 0.00008289492141774031,
+                  "reference_mean": 0.09832616718744294,
+                  "reference_variance": 0.0001920098084697815,
+                  "variance": 0.00018737245215148186,
+                  "variance_monte_carlo_se_diagnostic": 0.0000020384557623669756
+                },
+                "vx": {
+                  "mean": 0.12328821210603144,
+                  "mean_monte_carlo_se_diagnostic": 0.00005912510911805774,
+                  "reference_mean": 0.12325515228464379,
+                  "reference_variance": 0.0000890993397754435,
+                  "variance": 0.00008847941871800977,
+                  "variance_monte_carlo_se_diagnostic": 0.0000010832993638222562
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 32786.109872362926,
+              "log_evidence_monte_carlo_se_diagnostic": 0.005165851724812553,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": 2.8345865324576343,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 451033,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            },
+            {
+              "axes": {
+                "height_error": {
+                  "mean": 0.015582022311460568,
+                  "mean_monte_carlo_se_diagnostic": 0.00006211730737482213,
+                  "reference_mean": 0.01558487220097026,
+                  "reference_variance": 0.00009860514741493731,
+                  "variance": 0.000098177020491149,
+                  "variance_monte_carlo_se_diagnostic": 0.0000010776566717447746
+                },
+                "pitch_error": {
+                  "mean": -0.010663088712751671,
+                  "mean_monte_carlo_se_diagnostic": 0.000043667484431109844,
+                  "reference_mean": -0.010669295496831582,
+                  "reference_variance": 0.00005108790428541853,
+                  "variance": 0.000050813627614231164,
+                  "variance_monte_carlo_se_diagnostic": 4.941319078173813e-7
+                },
+                "px": {
+                  "mean": 0.05771841429391287,
+                  "mean_monte_carlo_se_diagnostic": 0.00001468033313108279,
+                  "reference_mean": 0.0577117215699466,
+                  "reference_variance": 0.000006276558440944683,
+                  "variance": 0.000006170210633711752,
+                  "variance_monte_carlo_se_diagnostic": 5.489010909363287e-8
+                },
+                "relative_yaw": {
+                  "mean": 0.09823827584427118,
+                  "mean_monte_carlo_se_diagnostic": 0.00008453086211030683,
+                  "reference_mean": 0.09832616718744294,
+                  "reference_variance": 0.0001920098084697815,
+                  "variance": 0.0001914328712290461,
+                  "variance_monte_carlo_se_diagnostic": 0.0000018638598778016647
+                },
+                "vx": {
+                  "mean": 0.12324512105573784,
+                  "mean_monte_carlo_se_diagnostic": 0.00005831952382850258,
+                  "reference_mean": 0.12325515228464379,
+                  "reference_variance": 0.0000890993397754435,
+                  "variance": 0.00008889010206644724,
+                  "variance_monte_carlo_se_diagnostic": 9.427532271945958e-7
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 32515.30571389042,
+              "log_evidence_monte_carlo_se_diagnostic": 0.005190380497414695,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": 2.83219808409783,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 951049,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            }
+          ],
+          "mean_and_evidence_integral_screen_passed": true,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 3,
+          "qualified": false,
+          "reference_log_evidence": 2.8465838797929,
+          "valid": true
+        },
+        {
+          "audit": {
+            "backtracks": 0,
+            "evaluations": 22638,
+            "fixed_point": false,
+            "inner": 5,
+            "last_covariance_change": 0.012578169440621017,
+            "last_mean_change": 0.04020213567038688,
+            "outer": 4,
+            "prior_root_error": 5.050735940762925e-16,
+            "proxy_score_not_evidence": 4.598580111641163,
+            "reason": "posterior_proxy_stopped_not_fixed_point"
+          },
+          "axes": {
+            "height_error": {
+              "baseline_mean": 0.02150831920000104,
+              "baseline_variance": 0.00018413501004205663,
+              "mean": 0.02958788716755542,
+              "reference_mean": 0.028845450541048777,
+              "reference_variance": 0.00008499981133279201,
+              "variance": 0.0001446502592015485
+            },
+            "pitch_error": {
+              "baseline_mean": -0.017810213324652546,
+              "baseline_variance": 0.00006141304428279449,
+              "mean": -0.02272871005645566,
+              "reference_mean": -0.02267559356421272,
+              "reference_variance": 0.000036269976950390284,
+              "variance": 0.0000617831256429417
+            },
+            "px": {
+              "baseline_mean": 0.08966603178576552,
+              "baseline_variance": 0.000011362592457393036,
+              "mean": 0.0883000414934723,
+              "reference_mean": 0.08854228599607586,
+              "reference_variance": 0.000010170102040237688,
+              "variance": 0.000011493086809294817
+            },
+            "relative_yaw": {
+              "baseline_mean": 0.14428559554006481,
+              "baseline_variance": 0.0011601147782698848,
+              "mean": 0.1439657278774268,
+              "reference_mean": 0.1450917086728693,
+              "reference_variance": 0.001143604301476104,
+              "variance": 0.001170123194691674
+            },
+            "vx": {
+              "baseline_mean": 0.08825508187530463,
+              "baseline_variance": 0.00006189415197150527,
+              "mean": 0.08004483628165988,
+              "reference_mean": 0.08492352884400414,
+              "reference_variance": 0.00005616042787976155,
+              "variance": 0.00007487854993081035
+            }
+          },
+          "baseline_log_evidence": -1.4217161846341329,
+          "case": "frozen_posterior_update",
+          "comparison_is_not_statistical_qualification": true,
+          "differentiated_mean": true,
+          "frame": 64,
+          "frozen_surrogate_log_normalizer_not_nonlinear_evidence": -0.6947482853818574,
+          "integral_screen_not_posterior_slr_screen": true,
+          "integrals": [
+            {
+              "axes": {
+                "height_error": {
+                  "mean": 0.02885715674633705,
+                  "mean_monte_carlo_se_diagnostic": 0.00015253032696701686,
+                  "reference_mean": 0.028845450541048777,
+                  "reference_variance": 0.00008499981133279201,
+                  "variance": 0.00008618585846993938,
+                  "variance_monte_carlo_se_diagnostic": 0.0000028995595333036886
+                },
+                "pitch_error": {
+                  "mean": -0.022702732088267265,
+                  "mean_monte_carlo_se_diagnostic": 0.00009374887878044666,
+                  "reference_mean": -0.02267559356421272,
+                  "reference_variance": 0.000036269976950390284,
+                  "variance": 0.000036514593712230884,
+                  "variance_monte_carlo_se_diagnostic": 9.29373272978873e-7
+                },
+                "px": {
+                  "mean": 0.08854279469901839,
+                  "mean_monte_carlo_se_diagnostic": 0.00004598005919731586,
+                  "reference_mean": 0.08854228599607586,
+                  "reference_variance": 0.000010170102040237688,
+                  "variance": 0.000009887989429689418,
+                  "variance_monte_carlo_se_diagnostic": 2.2365293278555274e-7
+                },
+                "relative_yaw": {
+                  "mean": 0.14459545159861775,
+                  "mean_monte_carlo_se_diagnostic": 0.0005149200795588811,
+                  "reference_mean": 0.1450917086728693,
+                  "reference_variance": 0.001143604301476104,
+                  "variance": 0.0011371141581990834,
+                  "variance_monte_carlo_se_diagnostic": 0.00002457288714967114
+                },
+                "vx": {
+                  "mean": 0.08482186996910053,
+                  "mean_monte_carlo_se_diagnostic": 0.00011488461230459383,
+                  "reference_mean": 0.08492352884400414,
+                  "reference_variance": 0.00005616042787976155,
+                  "variance": 0.00005604541901331344,
+                  "variance_monte_carlo_se_diagnostic": 0.0000014689513865716393
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 5260.01557230376,
+              "log_evidence_monte_carlo_se_diagnostic": 0.013649132146099198,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": -1.701093924725817,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 451065,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            },
+            {
+              "axes": {
+                "height_error": {
+                  "mean": 0.028808017346192077,
+                  "mean_monte_carlo_se_diagnostic": 0.0001822107356732457,
+                  "reference_mean": 0.028845450541048777,
+                  "reference_variance": 0.00008499981133279201,
+                  "variance": 0.000084123211420201,
+                  "variance_monte_carlo_se_diagnostic": 0.000002590581413547959
+                },
+                "pitch_error": {
+                  "mean": -0.022594752417958535,
+                  "mean_monte_carlo_se_diagnostic": 0.00011135196942782869,
+                  "reference_mean": -0.02267559356421272,
+                  "reference_variance": 0.000036269976950390284,
+                  "variance": 0.00003588658946325447,
+                  "variance_monte_carlo_se_diagnostic": 8.627287985060645e-7
+                },
+                "px": {
+                  "mean": 0.08861924290546838,
+                  "mean_monte_carlo_se_diagnostic": 0.00004927254648676418,
+                  "reference_mean": 0.08854228599607586,
+                  "reference_variance": 0.000010170102040237688,
+                  "variance": 0.000010052208919156836,
+                  "variance_monte_carlo_se_diagnostic": 1.9113019642518697e-7
+                },
+                "relative_yaw": {
+                  "mean": 0.14488037672190926,
+                  "mean_monte_carlo_se_diagnostic": 0.0005226596838462522,
+                  "reference_mean": 0.1450917086728693,
+                  "reference_variance": 0.001143604301476104,
+                  "variance": 0.0011514873951398016,
+                  "variance_monte_carlo_se_diagnostic": 0.000029008925043029858
+                },
+                "vx": {
+                  "mean": 0.08494904193864078,
+                  "mean_monte_carlo_se_diagnostic": 0.00011874246919844845,
+                  "reference_mean": 0.08492352884400414,
+                  "reference_variance": 0.00005616042787976155,
+                  "variance": 0.00005563859434521185,
+                  "variance_monte_carlo_se_diagnostic": 0.0000017232427542223541
+                }
+              },
+              "draws": 262144,
+              "effective_sample_size_diagnostic": 4215.946732484264,
+              "log_evidence_monte_carlo_se_diagnostic": 0.015276778143651549,
+              "mean_and_evidence_three_se_diagnostic_agreement": true,
+              "nonlinear_log_evidence": -1.720423671626813,
+              "qualified": false,
+              "reason": "fixed_budget_integral_not_confidence_qualified",
+              "seed": 951081,
+              "valid": true,
+              "variance_reference_se_unavailable_no_variance_qualification": true
+            }
+          ],
+          "mean_and_evidence_integral_screen_passed": true,
+          "nonlinear_evidence_available": false,
+          "prior_kind": "same_coordinatewise_tangent_prior_as_frozen_reference",
+          "prior_node": 4,
+          "qualified": false,
+          "reference_log_evidence": -1.709016088841656,
+          "valid": true
+        },
+        {
+          "all_local_experiment_screens_passed": true,
+          "case": "frozen_posterior_update_complete",
+          "checks": 402,
+          "integration_correction": true,
+          "joint_covariance_reference_qualified": false,
+          "long_history_qualified": false,
+          "qualified": false
+        }
+      ],
+      "stdout_sha256": "26ba19cba9a38cf100357d65f05acf5b69f79e4e34ba5bf0a034f56327be48f5",
+      "stderr": "",
+      "elapsed_and_peak_rss": "20.53 seconds; 111512 peak_rss_kb\n",
+      "exit_code": 0
+    }
+  },
+  "contracts": [
+    {
+      "case": "posterior_update_contracts",
+      "checks": 53,
+      "differentiated_mean": false,
+      "qualified": false
+    },
+    {
+      "case": "posterior_update_contracts",
+      "checks": 297,
+      "differentiated_mean": true,
+      "qualified": false
+    },
+    {
+      "case": "bounded_prior_reanchoring_negative_control",
+      "checks": 541037,
+      "endpoints": [
+        {
+          "fixed_prior_mean": -0.000047520068311491066,
+          "fixed_prior_variance": 0.00009825085054971363,
+          "height_error_mean": -0.000047520068311491066,
+          "height_error_variance": 0.00009825085054971363,
+          "reanchors": 1
+        },
+        {
+          "fixed_prior_mean": -0.000047520068311491066,
+          "fixed_prior_variance": 0.00009825085054971363,
+          "height_error_mean": -0.00009377927556385889,
+          "height_error_variance": 0.00009656243350180458,
+          "reanchors": 2
+        },
+        {
+          "fixed_prior_mean": -0.000047520068311491066,
+          "fixed_prior_variance": 0.00009825085054971363,
+          "height_error_mean": -0.00018273116417175144,
+          "height_error_variance": 0.00009335554178985087,
+          "reanchors": 4
+        },
+        {
+          "fixed_prior_mean": -0.000047520068311491066,
+          "fixed_prior_variance": 0.00009825085054971363,
+          "height_error_mean": -0.0004976418190860799,
+          "height_error_variance": 0.00008242447196510398,
+          "reanchors": 12
+        },
+        {
+          "fixed_prior_mean": -0.000047520068311491066,
+          "fixed_prior_variance": 0.00009825085054971363,
+          "height_error_mean": -0.0016943080349532873,
+          "height_error_variance": 0.00004696370564195541,
+          "reanchors": 64
+        }
+      ],
+      "normal_integration_limit_sigma": 9,
+      "observations": 0,
+      "quadrature_panels": 8192,
+      "qualified": false
+    }
+  ],
+  "verification": {
+    "focused_passed": 24,
+    "focused_total": 24,
+    "focused_elapsed_s": 319.1,
+    "focused_log_sha256": "fcf01a51a947b27b3af76d8bcb87d8740049e98c3ca3e38c96a666897e6b5c42",
+    "final_posterior_contracts_log": "Test project /home/volly/pico/hexapod/hexapod-server/build-tests\n    Start 150: relative_navigation_posterior_update_contracts\n1/1 Test #150: relative_navigation_posterior_update_contracts ...   Passed    0.14 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.15 sec\n",
+    "final_contracts_sha256": "b6d5e830eb3962acbf14324fd8ca3429f11c8877e4697bcc7d410ddc25210124",
+    "asan_ubsan_leak_detection": true,
+    "sanitizer_metrics": [
+      {
+        "case": "posterior_update_contracts",
+        "checks": 53,
+        "differentiated_mean": false,
+        "qualified": false
+      },
+      {
+        "case": "posterior_update_contracts",
+        "checks": 297,
+        "differentiated_mean": true,
+        "qualified": false
+      },
+      {
+        "case": "bounded_prior_reanchoring_negative_control",
+        "checks": 541037,
+        "endpoints": [
+          {
+            "fixed_prior_mean": -0.000047520068311491066,
+            "fixed_prior_variance": 0.00009825085054971363,
+            "height_error_mean": -0.000047520068311491066,
+            "height_error_variance": 0.00009825085054971363,
+            "reanchors": 1
+          },
+          {
+            "fixed_prior_mean": -0.000047520068311491066,
+            "fixed_prior_variance": 0.00009825085054971363,
+            "height_error_mean": -0.00009377927556385889,
+            "height_error_variance": 0.00009656243350180458,
+            "reanchors": 2
+          },
+          {
+            "fixed_prior_mean": -0.000047520068311491066,
+            "fixed_prior_variance": 0.00009825085054971363,
+            "height_error_mean": -0.00018273116417175144,
+            "height_error_variance": 0.00009335554178985087,
+            "reanchors": 4
+          },
+          {
+            "fixed_prior_mean": -0.000047520068311491066,
+            "fixed_prior_variance": 0.00009825085054971363,
+            "height_error_mean": -0.0004976418190860799,
+            "height_error_variance": 0.00008242447196510398,
+            "reanchors": 12
+          },
+          {
+            "fixed_prior_mean": -0.000047520068311491066,
+            "fixed_prior_variance": 0.00009825085054971363,
+            "height_error_mean": -0.0016943080349532873,
+            "height_error_variance": 0.00004696370564195541,
+            "reanchors": 64
+          }
+        ],
+        "normal_integration_limit_sigma": 9,
+        "observations": 0,
+        "quadrature_panels": 8192,
+        "qualified": false
+      }
+    ],
+    "sanitizer_stderr_bytes": 0,
+    "sanitizer_scope": "final standalone contracts including affine integration, joint scale/constant-likelihood paired integrals and no-information reanchoring control; not the large frozen integration, whole server, concurrency, hardware or deadline qualification",
+    "invalid_fixtures": [
+      {
+        "case": "invalid-bad_checksum",
+        "exit_code": 1,
+        "reason": "frozen history identity mismatch"
+      },
+      {
+        "case": "invalid-bad_covariance",
+        "exit_code": 1,
+        "reason": "frozen covariance dimension mismatch"
+      },
+      {
+        "case": "invalid-bad_dimension",
+        "exit_code": 1,
+        "reason": "frozen frame/layout/node mismatch"
+      },
+      {
+        "case": "invalid-changed_raw",
+        "exit_code": 1,
+        "reason": "frozen raw packet mismatch"
+      },
+      {
+        "case": "invalid-duplicate",
+        "exit_code": 1,
+        "reason": "duplicate frozen frame"
+      },
+      {
+        "case": "invalid-missing",
+        "exit_code": 1,
+        "reason": "[json.exception.out_of_range.403] key 'frame' not found"
+      },
+      {
+        "case": "invalid-nonfinite_prior",
+        "exit_code": 1,
+        "reason": "[json.exception.type_error.302] type must be number, but is null"
+      }
+    ],
+    "whole_repo_verify_run": false
+  },
+  "provenance": {
+    "final_source_sha256": {
+      "README.md": "cc7f440dc27cad79d7cba1d1727b473ccf6a6693942bcba1a6e038272031165e",
+      "docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": "8003bf7e7f16478aceb7919c831b123d74cd0d38c4e273e39d53f3fa5b434db1",
+      "hexapod-server/README.md": "2a8c387d1a6154047bb465aef022334fc7d42c51eaef43b6ca11876e3c4471dc",
+      "hexapod-server/CMakeLists.txt": "15afd14c4ef8a86afd0229dd679597f0fef43ead9d2b02e24634c530f2307459",
+      "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417",
+      "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+      "hexapod-server/tests/test_relative_navigation_posterior_update.cpp": "18c35b153026d0669d31941f6db923b785ad20e7f24633abc1be5887da935dbc",
+      "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+      "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+      "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+      "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+    },
+    "final_binary_sha256": {
+      "hexapod-server/build-tests/test_relative_navigation_posterior_update": "d53a55b2bba3d08a17b7fdb48fdc3df4d30faa536326a5f6a5c6ce92020f99e3",
+      "hexapod-server/build-tests/test_relative_navigation_continuous_inputs": "065644977d6e69ea4f1cd6658c8be0d1bfff7afe64a326b22d313c17f8af3a68",
+      "hexapod-server/build-tests/test_relative_navigation_shared_coverage": "f541665e80fd493ea065bd18abd1c4b5138b804180d0cfc721c463f556d0e12e",
+      "hexapod-server/build-tests/test_relative_navigation_nonlinear_moments": "0c22589f53a3b381855a7ce79c27ba0980082948defc918644a561749192aa0c"
+    },
+    "sanitized_binary_sha256": "73210bffb947d43c1c48f535206a19f1e45f9b0bc18025911d61d88354b24a0c",
+    "all_reported_comparison_records_recomputed_with_final_binary": true,
+    "reruns_reuse_same_seeds_not_pooled": true,
+    "initial_exploratory_hashes": "bbb46b85ae86569bab9e950a0c1f85a1d1ddbe5f0e15d8ec5b99993c44061a0c  hexapod-server/tests/support/relative_navigation_posterior_update.hpp\n09a42e0c1abcc55e866fea3f608933bec5038af253f87428035bd3be962aec04  hexapod-server/tests/test_relative_navigation_posterior_update.cpp\n629327eda0bf31675e352e89d75877eb2b173ee1fa0c53e5500f5d015d1507f9  hexapod-server/build-tests/test_relative_navigation_posterior_update\n",
+    "intermediate_integrated_hashes": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a  hexapod-server/tests/support/relative_navigation_posterior_update.hpp\n5cf280dbfc9f85d6875bae3f38b494b509cb872d9ba859e352d12e7982bd19e5  hexapod-server/tests/test_relative_navigation_posterior_update.cpp\n51b933bf30012653e7a9778d1b6568b6a8503cb5ed509c35ccc676cb318c3a16  hexapod-server/build-tests/test_relative_navigation_posterior_update\n"
+  },
+  "remaining_blockers": [
+    "Persistent prior/representation across successive updates: exporting physical moments must not instantiate a fresh bounded prior.",
+    "Independent nonlinear full joint/cross-time covariance reference and variance uncertainty; existing frozen oracle reports selected marginal diagonals only.",
+    "All prior/gain/fault components and unchanged short/missing/delayed/independent/64-frame cohorts have not been run on an integrated new backend.",
+    "The local Monte Carlo correction is too expensive for per-component live use; conditional analytic motion integration / bounded deterministic work remains to implement."
+  ],
+  "findings": [
+    "Differentiating the actual cubature objective removes the two late descent failures, but the posterior-SLR surrogate still gives wrong nonlinear evidence and some moments.",
+    "Defensive integration of the unchanged original likelihood matches independent mean/evidence diagnostics at all four frozen updates; every draw remains in N.",
+    "The zero-observation reanchoring negative control loses about 52% variance after 64 fresh-prior substitutions; preserving the original latent law keeps moments identical. This does not claim production executed that exact sequence.",
+    "No experimental update is promoted and the earlier 75% longer-history screen remains open, unrescored."
+  ],
+  "next_batch": [
+    "Persist the latent prior rather than the exported Gaussian physical summary; test repeated constant likelihood, cloning/marginalization, time-varying nominal inputs and copy/replay.",
+    "Add nonlinear full joint/cross-time covariance and variance-SE reference checks.",
+    "Keep original-likelihood normalization when reducing integration cost using conditional analytic motion.",
+    "Only after the above, exercise every retained component and unchanged original cohorts before resource/worker qualification."
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "case": "exact_small_Gaussian_fault_cavity_foundation_v1",
+  "build_record_sha256": "478ba8b93514fa755d2fac72bc7201a008082b60ecb386f77ffa1fafe32c7453",
+  "results": [
+    {
+      "mode": "release",
+      "contract": {
+        "passed": true,
+        "checks": 2141,
+        "exact_scalar_Gaussian_oracle": true,
+        "all_fault_branches_summed": true,
+        "original_model_adapter_connected": false,
+        "reference_qualified": false,
+        "production_connected": false
+      },
+      "binary_sha256": "7cc510d10f2346f401c05b258d0c808b7ce9056df620b51652bb280790c645b0"
+    },
+    {
+      "mode": "asan-ubsan",
+      "contract": {
+        "passed": true,
+        "checks": 2141,
+        "exact_scalar_Gaussian_oracle": true,
+        "all_fault_branches_summed": true,
+        "original_model_adapter_connected": false,
+        "reference_qualified": false,
+        "production_connected": false
+      },
+      "binary_sha256": "972841c9dd546774b3444c55a813f4ae40892b5c6bbbe7e7c7e5a77fa20f93aa"
+    },
+    {
+      "mode": "tsan",
+      "contract": {
+        "passed": true,
+        "checks": 2141,
+        "exact_scalar_Gaussian_oracle": true,
+        "all_fault_branches_summed": true,
+        "original_model_adapter_connected": false,
+        "reference_qualified": false,
+        "production_connected": false
+      },
+      "binary_sha256": "c9eb8f50d381a35b9179c343911a758781b2ddd4c44ad0e48d39cfb1a3ed8d41"
+    }
+  ],
+  "archives": [
+    {
+      "file": "fusion-gaussian-fault-cavity-source-2026-10-21-01.tar.xz",
+      "sha256": "0565ca82e1ab1de283bcfcfb78d3f41af18c779a67e27268c01845e23ac03dff",
+      "bytes": 6352,
+      "members": {
+        "hexapod-server/tests/support/relative_navigation_gaussian_fault_cavity.hpp": {
+          "sha256": "3e97f3ee05ab8c8e58b6a67634eb819a6807c8037adfd9ec7b85026d765942d6",
+          "bytes": 7886
+        },
+        "hexapod-server/tests/test_relative_navigation_gaussian_fault_cavity.cpp": {
+          "sha256": "b19117ee9e6ed936a5e3d376ad423cdda943a2061b0976f6c0a7152c7671cf2a",
+          "bytes": 6737
+        },
+        "source-manifest.json": {
+          "sha256": "02db384e58e1e521b9a2108b25d8af6bbcaabdfaf6fd7104f378f27cd4df4816",
+          "bytes": 403
+        },
+        "validate.py": {
+          "sha256": "94a702c080d2ac951d0fda679e8901ef4c1f6ff3320e0483b26b39adb61903e4",
+          "bytes": 4156
+        }
+      },
+      "all_members_physically_verified": true
+    },
+    {
+      "file": "fusion-gaussian-fault-cavity-evidence-2026-10-21-01.tar.xz",
+      "sha256": "0e5a61e96c469ecbe06f9873819033a0e1a1b134b51939ca20fbd4ce77c88b23",
+      "bytes": 1300,
+      "members": {
+        "asan-ubsan/build.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "asan-ubsan/contracts.json": {
+          "sha256": "1a329456f4e01a51f2a8575a65955ba123fab703ad9e9f5542d1c1cd1361bf21",
+          "bytes": 197
+        },
+        "build-record.json": {
+          "sha256": "478ba8b93514fa755d2fac72bc7201a008082b60ecb386f77ffa1fafe32c7453",
+          "bytes": 2724
+        },
+        "release/build.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "release/contracts.json": {
+          "sha256": "1a329456f4e01a51f2a8575a65955ba123fab703ad9e9f5542d1c1cd1361bf21",
+          "bytes": 197
+        },
+        "source-manifest.json": {
+          "sha256": "02db384e58e1e521b9a2108b25d8af6bbcaabdfaf6fd7104f378f27cd4df4816",
+          "bytes": 403
+        },
+        "tsan/build.log": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "tsan/contracts.json": {
+          "sha256": "1a329456f4e01a51f2a8575a65955ba123fab703ad9e9f5542d1c1cd1361bf21",
+          "bytes": 197
+        }
+      },
+      "all_members_physically_verified": true
+    }
+  ],
+  "original_model_adapter_connected": false,
+  "new_original_model_draws": false,
+  "reference_qualified": false,
+  "production_changed": false
+}

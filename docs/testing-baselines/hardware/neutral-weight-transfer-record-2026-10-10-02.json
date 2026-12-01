@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "artifact_type": "caught_transfer_attempt_record",
+  "date": "2026-10-10",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; prior work preserved",
+  "firmware_elf_sha256": "9ae82dcd069e08b735e0bd60e32c4e2705eeb0c5db780e0bff1a04172d5b3924",
+  "neutral_tool_sha256": "b784678a0e5a966fbfb9e007c09f2cd119bbc61402757a249929c28f155fba01",
+  "source_capture": {
+    "pi_path": "/home/volly/pico/neutral-weight-transfer-20261010-02.json",
+    "local_path": "docs/testing-baselines/hardware/neutral-weight-transfer-2026-10-10-02.json",
+    "sha256": "e27e8c50b572727c35d227e6ed7d2405d87ecaf7dc8528d0ae629cd9374de24c",
+    "preserved_unchanged": true
+  },
+  "hardware_context": {
+    "regulator_setting_v": 5.2,
+    "targets": "all 18 sequentially centred to zero; no gait",
+    "actual_joint_angles_measured": false,
+    "body_height_sag_measured": false,
+    "exact_loaded_interval_measured": false
+  },
+  "operator_observation": {
+    "robot_now_supported": true,
+    "weight_support_observed": true,
+    "statement": "it is now supported. it did appear to hold weight as expected, motors had some give (could be back driven) but appears to be an expected/acceptable amount",
+    "compliance": "qualitative; operator-judged acceptable; not measured"
+  },
+  "timing": {
+    "neutral_ready_elapsed_s": 9.716623036190867,
+    "raise_cue_elapsed_s": 19.725064341910183,
+    "raised_confirmation_reached_tool": false,
+    "hold_limit_s": 30
+  },
+  "summary": {
+    "status": "bench_neutral_stopped",
+    "reason": "30-second transfer limit: no raised confirmation; safety shutdown",
+    "censored": true,
+    "no_recorded_current_or_voltage_trip": true,
+    "immediate_aggregate_sampled_stop_a": 3,
+    "allowed_powered_voltage_v": [4.5, 5.5],
+    "peak_sampled_current_a": 0.7518587112426758,
+    "min_powered_voltage_v": 5.036556720733643,
+    "hold_window": {
+      "observed_duration_s": 29.988614102825522,
+      "samples": 2099,
+      "mean_current_a": 0.4375863158061736,
+      "peak_current_a": 0.7518587112426758,
+      "min_voltage_v": 5.036556720733643,
+      "max_sample_gap_s": 0.016019966453313828,
+      "interpretation": "mixed lowering, weight support, raising and external support; not steady loaded current"
+    }
+  },
+  "shutdown": {
+    "tool_confirmed": true,
+    "tool_sequence": "relay open and all outputs disabled with mask verification",
+    "independent_post_reset_readback": null
+  },
+  "decision": "Keep qualitative bounded weight-support evidence and unchanged censored capture. Guided confirmation sequence incomplete; continuous loaded stance and gait not qualified. Propose improving and testing the local confirmation interface before a separately approved repeat; no automatic actuation."
+}

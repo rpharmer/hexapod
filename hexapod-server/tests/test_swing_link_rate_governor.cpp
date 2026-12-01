@@ -1,4 +1,5 @@
 #include "config/geometry_config.hpp"
+#include "control/native_coxa_handoff_screen.hpp"
 #include "control/servo_dynamics_clamp.hpp"
 #include "control/swing_link_rate_governor.hpp"
 #include "hardware/physics_sim_bridge.hpp"
@@ -23,11 +24,49 @@ bool identical(const JointTargets& a, const JointTargets& b) {
     }
     return true;
 }
+
+bool contact_gates_coxa_handoff_release() {
+    NativeCoxaHandoffScreen handoff;
+    std::array<CoxaHandoffObservation, kNumLegs> feet{};
+    feet[0] = {true, true, true, false, true};
+    feet[1] = {true, true, false, false, true};
+    feet[5] = {true, true, false, false, true};
+    std::uint64_t now_us = 100'000;
+    const auto tick = [&](GaitType gait = GaitType::TRIPOD, double yaw = 0.2) {
+        now_us += 5'000;
+        return handoff.update(now_us, gait, yaw, 0.005, feet);
+    };
+    for (int i = 0; i < 12; ++i) tick(GaitType::WAVE, -0.3);
+    feet[1].stability_hold = true;
+    feet[5].measured_contact = true;
+    tick(GaitType::WAVE, -0.3);
+    const auto armed = tick();
+    if (!expect(armed[5] == 1.0 && armed[0] == 0.0 && armed[1] == 0.0,
+                "arm only the recently landed foot")) return false;
+    auto after_gap = handoff;
+    if (!expect(after_gap.update(now_us + 30'000, GaitType::TRIPOD, 0.2, 0.005, feet)[5] == 0.0,
+                "timing gap clears the active handoff")) return false;
+    feet[5].planned_stance = false;
+    for (int i = 0; i < 10; ++i) {
+        if (!expect(tick()[5] == 1.0, "loaded swing must retain the handoff bound")) return false;
+    }
+    feet[5].measured_contact = false;
+    feet[5].stability_hold = true;
+    if (!expect(tick()[5] == 1.0, "support hold postpones release")) return false;
+    feet[5].stability_hold = false;
+    if (!expect(tick()[5] == 1.0 && std::abs(tick()[5] - 0.875) < 1e-12,
+                "fade starts at measured unload")) return false;
+    feet[5].measured_contact = true;
+    if (!expect(tick()[5] == 1.0, "returning contact cancels the fade")) return false;
+    feet[5].measured_contact = false;
+    for (int i = 0; i < 9; ++i) tick();
+    return expect(tick()[5] == 0.0, "unloaded foot completes the fade");
+}
 }
 
 int main() {
     auto geometry = geometry_config::buildDefaultHexapodGeometry();
-    bool ok = true;
+    bool ok = contact_gates_coxa_handoff_release();
     {
         physics_sim_test_utils::StoredMotionExperiment limiter(.005);
         RobotState live{};

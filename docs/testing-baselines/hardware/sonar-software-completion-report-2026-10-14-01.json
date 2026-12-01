@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_dirty": true,
+  "scope": "Sonar observation-only mounting, physics simulation, display and service packaging",
+  "implemented": [
+    "Paired acoustic-origin and beam-axis CLI settings with finite/bounded validation",
+    "Explicit physical_unqualified versus simulated provenance",
+    "Versioned read-only scene query without changes to existing config/state packet layouts",
+    "Terrain/obstacle/leg first return from mounted chassis beam",
+    "Control Room sonar display with local freshness expiry and range nulling",
+    "Separate opt-in continuous reader and confined service/env/firewall templates",
+    "Bounded continuous-mode summary storage"
+  ],
+  "verification": {
+    "pi_component_focused_ctests_passed": 7,
+    "server_focused_ctests_passed": 6,
+    "physics_focused_ctests_passed": 6,
+    "visualiser_focused_ctests_passed": 4,
+    "total_focused_ctests_passed": 23,
+    "wsl_builds": ["hexapod-server", "hexapod-physics-sim", "hexapod-opengl-visualiser", "hexapod-hcsr04"],
+    "actual_physics_to_server_udp_telemetry": "pass",
+    "git_diff_check": "pass",
+    "full_repository_verification": "not run",
+    "native_pi_continuous_service": "not activated or qualified"
+  },
+  "unchanged": {
+    "robot_estimator_or_height_control": true,
+    "gait_or_servo_or_relay_behaviour": true,
+    "live_pi_configuration_services_keys_and_firewall": true,
+    "existing_physics_config_state_wire_sizes": true,
+    "sonar_freshness_limit_us": 300000,
+    "motor_transport_and_leases": true
+  },
+  "deferred": [
+    "MTF shadow comparison",
+    "Physical acoustic-origin/mount qualification",
+    "Pi account/leaf credential provisioning and explicit service installation/activation",
+    "Sonar fusion or control promotion"
+  ],
+  "sensor_or_motor_hardware_commands_sent": false,
+  "service_defaults": {"wiring_reviewed": "no", "restart": "no", "installed_or_enabled": false},
+  "decision": "Keep observation-only implementation; no physical/control qualification implied",
+  "commit_or_push_performed": false
+}

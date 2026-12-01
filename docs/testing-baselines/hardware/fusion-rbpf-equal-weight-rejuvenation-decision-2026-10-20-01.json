@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "case": "equal_weight_path_rejuvenation_long_history_v1",
+  "short_screen": {
+    "original_passes": "24/24",
+    "diagnostic_passes": "8/8",
+    "worst_mean_over_reference_SD": 0.09398635609329047,
+    "worst_truth_CDF": 0.039893696870800466
+  },
+  "long_history": {
+    "completed": "16/16",
+    "baseline_worst_cdf_sd": {
+      "stochastic_drift": 0.2597,
+      "stochastic_drift_gaps": 0.3067
+    },
+    "worst_cdf_sd": {
+      "stochastic_drift": 0.2904,
+      "stochastic_drift_gaps": 0.2612
+    },
+    "worst_model_weight_sd": {
+      "stochastic_drift": 0.2904,
+      "stochastic_drift_gaps": 0.2849
+    },
+    "minimum_original_ancestors_f512": 1,
+    "minimum_path_identities_f512": {
+      "stochastic_drift": 237,
+      "stochastic_drift_gaps": 242
+    },
+    "improved_both_profiles": false
+  },
+  "decision": "reject_as_long_history_solution",
+  "reason": "f512 CDF SD improved only in the missing profile; drift worsened versus the independent baseline",
+  "reference_resolved": false,
+  "deadline_qualified": false,
+  "held_out_opened": false,
+  "production_changed": false
+}

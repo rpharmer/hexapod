@@ -1,0 +1,700 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "state-aware omitted-fault bounds and anchored families",
+  "decision": "keep test-local diagnostic; fixed 12-observation regression resolved; long-history availability still fails",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true,
+    "committed": false,
+    "pushed": false
+  },
+  "scope": {
+    "software_only": true,
+    "production_estimator_changed": false,
+    "production_runtime_changed": false,
+    "physical_aiding_promoted": false,
+    "physical_operations_performed": false,
+    "continuous_gain_confidence_qualified": false,
+    "control_qualified": false,
+    "formal_floating_point_certificate": false
+  },
+  "model": {
+    "gain_prior": "nine declared finite Gaussian-quadrature nodes, not certified continuous integration",
+    "camera_standard_deviation_rad_s": 0.003,
+    "fault_probability": 0.15,
+    "fault_standard_deviation_rad_s": 0.15,
+    "fault_mode_shared_by_image_axes": true,
+    "independent_packet_noise_declared": true,
+    "ordered_camera_fault_covariance_required_for_interior_probability": true,
+    "known_geometry_and_gyro": true,
+    "acceleration_density": 0.05,
+    "fixed_regression": {
+      "seed": 461,
+      "observations": 12,
+      "cadence_us": 10000,
+      "overlapping_exposures": true
+    },
+    "broader_screen": {
+      "prespecified_seed_rule": "751000 + 1000 * observations + seed_offset",
+      "cadence_us": 20000,
+      "maximum_knots": 4,
+      "maneuver": "acceleration/deceleration/reversal; yaw rate 0.45 rad/s",
+      "truth_node_drawn_once_from_prior": true,
+      "simultaneous_credible_mass": 0.95,
+      "unavailable_pit_interval": [
+        0,
+        1
+      ],
+      "each_rule_dkw_family_delta": 0.000001,
+      "two_rule_union_risk_upper": 0.000002,
+      "small_ensembles_inconclusive": true
+    },
+    "reproducibility": {
+      "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "generated_seed_fixtures_portable_across_standard_libraries": false,
+      "arrival_order_test": "bitwise equality for identical fixed inputs within this build"
+    }
+  },
+  "bounds": {
+    "retained_component_cap": 1024,
+    "temporary_child_cap": 2048,
+    "event_error_allowance": 0.005,
+    "maximum_error_families_hard_cap": 128,
+    "screen_error_families": 64,
+    "global_auxiliary_gaussians_for_nine_nodes": 18,
+    "anchored_auxiliary_gaussians_for_screen": 128,
+    "families_are_not_posterior_components": true,
+    "eviction_transfers_all_upper_mass": true,
+    "default_exact_path_unchanged": true,
+    "defaults_off": [
+      "conditional_covariance_error_bound",
+      "conditional_mean_error_bound",
+      "maximum_error_families"
+    ],
+    "summary_moments_are_not_bounded_moment_errors": true
+  },
+  "rule_legend": {
+    "0": "original scalar noise-only peak",
+    "2": "all-camera covariance floor, arbitrary mean",
+    "3": "coupled mean/covariance family",
+    "4": "coupled family with bounded separately anchored omitted branches"
+  },
+  "fixed_regression_results": [
+    {
+      "case": "controlled_fault_history",
+      "rule": 0,
+      "cap": 128,
+      "steps": 6,
+      "reason": "posterior_error_budget",
+      "components": 128,
+      "auxiliary_models": 0,
+      "pruned": 272,
+      "last_committed_error_upper": 0.00056019392696,
+      "staged_old_error": 0.0298631137161,
+      "staged_new_drop_error": 0.00000967623538119,
+      "staged_total_error": 0.0298722206584,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 0,
+      "cap": 512,
+      "steps": 8,
+      "reason": "posterior_error_budget",
+      "components": 512,
+      "auxiliary_models": 0,
+      "pruned": 1088,
+      "last_committed_error_upper": 0.000338116886505,
+      "staged_old_error": 0.0427035054543,
+      "staged_new_drop_error": 1.01936653645e-7,
+      "staged_total_error": 0.0427035988707,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 0,
+      "cap": 1024,
+      "steps": 10,
+      "reason": "posterior_error_budget",
+      "components": 1024,
+      "auxiliary_models": 0,
+      "pruned": 3200,
+      "last_committed_error_upper": 0.000201855921876,
+      "staged_old_error": 0.0224588732256,
+      "staged_new_drop_error": 1.81627878981e-7,
+      "staged_total_error": 0.0224590467868,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 2,
+      "cap": 128,
+      "steps": 7,
+      "reason": "posterior_error_budget",
+      "components": 128,
+      "auxiliary_models": 9,
+      "pruned": 400,
+      "last_committed_error_upper": 0.0000810792611868,
+      "staged_old_error": 0.0957093690497,
+      "staged_new_drop_error": 6.56095321284e-10,
+      "staged_total_error": 0.0957093695862,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 2,
+      "cap": 512,
+      "steps": 11,
+      "reason": "posterior_error_budget",
+      "components": 512,
+      "auxiliary_models": 9,
+      "pruned": 2624,
+      "last_committed_error_upper": 0.00200786349827,
+      "staged_old_error": 0.974237695091,
+      "staged_new_drop_error": 7.23268543738e-17,
+      "staged_total_error": 0.974237695091,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 2,
+      "cap": 1024,
+      "steps": 11,
+      "reason": "posterior_error_budget",
+      "components": 1024,
+      "auxiliary_models": 9,
+      "pruned": 4224,
+      "last_committed_error_upper": 3.79072123412e-7,
+      "staged_old_error": 0.00676468708816,
+      "staged_new_drop_error": 1.1340751691e-16,
+      "staged_total_error": 0.00676468708816,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 3,
+      "cap": 128,
+      "steps": 7,
+      "reason": "posterior_error_budget",
+      "components": 128,
+      "auxiliary_models": 18,
+      "pruned": 400,
+      "last_committed_error_upper": 0.0000616403572394,
+      "staged_old_error": 0.0232077475035,
+      "staged_new_drop_error": 6.56095321284e-10,
+      "staged_total_error": 0.0232077481295,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 3,
+      "cap": 512,
+      "steps": 11,
+      "reason": "posterior_error_budget",
+      "components": 512,
+      "auxiliary_models": 18,
+      "pruned": 2624,
+      "last_committed_error_upper": 0.00029479619713,
+      "staged_old_error": 0.795843076322,
+      "staged_new_drop_error": 7.23268543738e-17,
+      "staged_total_error": 0.795843076322,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 3,
+      "cap": 1024,
+      "steps": 12,
+      "reason": "accepted_raw_likelihood",
+      "components": 1024,
+      "auxiliary_models": 18,
+      "pruned": 5248,
+      "last_committed_error_upper": 0.00381740068436,
+      "staged_old_error": 0.00381740068436,
+      "staged_new_drop_error": 1.1340751691e-16,
+      "staged_total_error": 0.00381740068436,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 4,
+      "cap": 128,
+      "steps": 8,
+      "reason": "posterior_error_budget",
+      "components": 128,
+      "auxiliary_models": 146,
+      "pruned": 528,
+      "last_committed_error_upper": 0.00327077335852,
+      "staged_old_error": 0.010291394067,
+      "staged_new_drop_error": 0.0000341460867652,
+      "staged_total_error": 0.0103248409604,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 4,
+      "cap": 512,
+      "steps": 11,
+      "reason": "posterior_error_budget",
+      "components": 512,
+      "auxiliary_models": 146,
+      "pruned": 2624,
+      "last_committed_error_upper": 0.000111198824275,
+      "staged_old_error": 0.59284654293,
+      "staged_new_drop_error": 7.23268543738e-17,
+      "staged_total_error": 0.59284654293,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "rule": 4,
+      "cap": 1024,
+      "steps": 12,
+      "reason": "accepted_raw_likelihood",
+      "components": 1024,
+      "auxiliary_models": 146,
+      "pruned": 5248,
+      "last_committed_error_upper": 0.00266448123614,
+      "staged_old_error": 0.00266448123614,
+      "staged_new_drop_error": 1.1340751691e-16,
+      "staged_total_error": 0.00266448123614,
+      "qualification": false
+    }
+  ],
+  "independent_audits": [
+    {
+      "case": "independent_gaussian_family_audit",
+      "density_comparisons": 3200,
+      "mean_direction_comparisons": 2816,
+      "maximum_log_density_excess": -1.00000008274e-9,
+      "formal_floating_point_certificate": false
+    },
+    {
+      "case": "gaussian_family_replay_order",
+      "delivery_permutations": 96,
+      "component_cap": 8,
+      "error_budget": 0.005,
+      "unordered_noise_rejected": true,
+      "probability_endpoints_exact": true
+    }
+  ],
+  "new_small_history_checks": [
+    "full unpruned mixture CDF enclosure and lost-evidence bound through eight observations",
+    "actual omission, family eviction and window retirement",
+    "independent raw-history innovation NIS identity",
+    "old nuisance, odds and NIS preserved across independent synthetic reacquisition",
+    "unordered/asymmetric noise rejected transactionally",
+    "single active probability endpoints remain exact",
+    "strict auxiliary allocation limits"
+  ],
+  "broader_screen_results": {
+    "global": [
+      {
+        "steps": 12,
+        "runs": 64,
+        "available": 56,
+        "withheld": 8,
+        "simultaneously_covered_available": 55,
+        "minimum_completed_steps": 9,
+        "maximum_completed_steps": 12,
+        "maximum_committed_error_upper": 0.00498104735096,
+        "maximum_rejected_error_upper": 0.340493770735,
+        "pruned_components": 325632,
+        "all_run_pit_bracket_discrepancy": 0.0625,
+        "family_dkw_allowance": 0.364365505754,
+        "wall_seconds": 57.097592543,
+        "withheld_seed_offsets": [
+          15,
+          25,
+          27,
+          30,
+          41,
+          44,
+          46,
+          59
+        ],
+        "maximum_error_families": 0,
+        "seed_base": 763000,
+        "availability_gate_passed": false,
+        "qualified": false
+      },
+      {
+        "steps": 24,
+        "runs": 8,
+        "available": 0,
+        "withheld": 8,
+        "simultaneously_covered_available": 0,
+        "minimum_completed_steps": 11,
+        "maximum_completed_steps": 21,
+        "maximum_committed_error_upper": 0.00456713702396,
+        "maximum_rejected_error_upper": 0.426744871366,
+        "pruned_components": 72704,
+        "all_run_pit_bracket_discrepancy": 0,
+        "family_dkw_allowance": 1.0305812798,
+        "wall_seconds": 13.733575523,
+        "withheld_seed_offsets": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "maximum_error_families": 0,
+        "seed_base": 775000,
+        "availability_gate_passed": false,
+        "qualified": false
+      },
+      {
+        "steps": 48,
+        "runs": 4,
+        "available": 0,
+        "withheld": 4,
+        "simultaneously_covered_available": 0,
+        "minimum_completed_steps": 14,
+        "maximum_completed_steps": 16,
+        "maximum_committed_error_upper": 0.00398692335854,
+        "maximum_rejected_error_upper": 0.252527861773,
+        "pruned_components": 33280,
+        "all_run_pit_bracket_discrepancy": 0,
+        "family_dkw_allowance": 1.45746202302,
+        "wall_seconds": 6.543563552,
+        "withheld_seed_offsets": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "maximum_error_families": 0,
+        "seed_base": 799000,
+        "availability_gate_passed": false,
+        "qualified": false
+      }
+    ],
+    "anchored": [
+      {
+        "case": "state_aware_fault_history_screen",
+        "maximum_error_families": 64,
+        "seed_base": 763000,
+        "steps": 12,
+        "runs": 64,
+        "available": 59,
+        "withheld": 5,
+        "simultaneously_covered_available": 58,
+        "minimum_completed_steps": 10,
+        "maximum_completed_steps": 12,
+        "maximum_committed_error_upper": 0.0045001105479,
+        "maximum_rejected_error_upper": 0.269805887615,
+        "pruned_components": 329728,
+        "all_run_pit_bracket_discrepancy": 0.092,
+        "family_dkw_allowance": 0.364365505754,
+        "wall_seconds": 59.606672419,
+        "availability_gate_passed": false,
+        "qualified": false,
+        "withheld_cases": [
+          {
+            "seed_offset": 27,
+            "accepted_steps": 11,
+            "staged_total_error": 0.0435530455738,
+            "staged_global_error": 0.0435370997366,
+            "staged_anchored_error": 0.0000174305358095,
+            "staged_new_drop_error": 5.02706050084e-7
+          },
+          {
+            "seed_offset": 30,
+            "accepted_steps": 11,
+            "staged_total_error": 0.0126185815639,
+            "staged_global_error": 0.0126145274983,
+            "staged_anchored_error": 0.00000415831399369,
+            "staged_new_drop_error": 0.0000157647345686
+          },
+          {
+            "seed_offset": 41,
+            "accepted_steps": 11,
+            "staged_total_error": 0.269805887615,
+            "staged_global_error": 0.269804095343,
+            "staged_anchored_error": 0.00000336143402128,
+            "staged_new_drop_error": 2.44858897159e-10
+          },
+          {
+            "seed_offset": 44,
+            "accepted_steps": 11,
+            "staged_total_error": 0.0435081297549,
+            "staged_global_error": 0.0435067166295,
+            "staged_anchored_error": 0.00000154460282835,
+            "staged_new_drop_error": 9.90043370492e-9
+          },
+          {
+            "seed_offset": 46,
+            "accepted_steps": 10,
+            "staged_total_error": 0.147735487549,
+            "staged_global_error": 0.147735408849,
+            "staged_anchored_error": 1.08349162842e-7,
+            "staged_new_drop_error": 3.55570843274e-7
+          }
+        ]
+      },
+      {
+        "case": "state_aware_fault_history_screen",
+        "maximum_error_families": 64,
+        "seed_base": 775000,
+        "steps": 24,
+        "runs": 8,
+        "available": 0,
+        "withheld": 8,
+        "simultaneously_covered_available": 0,
+        "minimum_completed_steps": 11,
+        "maximum_completed_steps": 21,
+        "maximum_committed_error_upper": 0.00327467987387,
+        "maximum_rejected_error_upper": 0.328014950324,
+        "pruned_components": 72704,
+        "all_run_pit_bracket_discrepancy": 0,
+        "family_dkw_allowance": 1.0305812798,
+        "wall_seconds": 16.211825755,
+        "availability_gate_passed": false,
+        "qualified": false,
+        "withheld_cases": [
+          {
+            "seed_offset": 0,
+            "accepted_steps": 15,
+            "staged_total_error": 0.0979396077662,
+            "staged_global_error": 0.0979254700791,
+            "staged_anchored_error": 0.0000173737186362,
+            "staged_new_drop_error": 0.0000122204612256
+          },
+          {
+            "seed_offset": 1,
+            "accepted_steps": 18,
+            "staged_total_error": 0.0189925169439,
+            "staged_global_error": 0.018940770018,
+            "staged_anchored_error": 0.0000537642580275,
+            "staged_new_drop_error": 0.0000480230870696
+          },
+          {
+            "seed_offset": 2,
+            "accepted_steps": 15,
+            "staged_total_error": 0.0342555048875,
+            "staged_global_error": 0.0342422587648,
+            "staged_anchored_error": 0.0000142020868977,
+            "staged_new_drop_error": 0.0000245843735937
+          },
+          {
+            "seed_offset": 3,
+            "accepted_steps": 12,
+            "staged_total_error": 0.179766099803,
+            "staged_global_error": 0.179761033367,
+            "staged_anchored_error": 0.00000753045362486,
+            "staged_new_drop_error": 1.15906532972e-7
+          },
+          {
+            "seed_offset": 4,
+            "accepted_steps": 19,
+            "staged_total_error": 0.00651931232819,
+            "staged_global_error": 0.00650836443663,
+            "staged_anchored_error": 0.0000110917998901,
+            "staged_new_drop_error": 0.00000957681583983
+          },
+          {
+            "seed_offset": 5,
+            "accepted_steps": 11,
+            "staged_total_error": 0.0133498759368,
+            "staged_global_error": 0.0133478484882,
+            "staged_anchored_error": 0.0000020826759215,
+            "staged_new_drop_error": 0.0000014051927152
+          },
+          {
+            "seed_offset": 6,
+            "accepted_steps": 15,
+            "staged_total_error": 0.328014950324,
+            "staged_global_error": 0.327990912692,
+            "staged_anchored_error": 0.0000532272223805,
+            "staged_new_drop_error": 3.19305868755e-7
+          },
+          {
+            "seed_offset": 7,
+            "accepted_steps": 21,
+            "staged_total_error": 0.00788357368252,
+            "staged_global_error": 0.00786594792249,
+            "staged_anchored_error": 0.0000179063504711,
+            "staged_new_drop_error": 0.0000177288091334
+          }
+        ]
+      },
+      {
+        "case": "state_aware_fault_history_screen",
+        "maximum_error_families": 64,
+        "seed_base": 799000,
+        "steps": 48,
+        "runs": 4,
+        "available": 0,
+        "withheld": 4,
+        "simultaneously_covered_available": 0,
+        "minimum_completed_steps": 14,
+        "maximum_completed_steps": 16,
+        "maximum_committed_error_upper": 0.00445741519591,
+        "maximum_rejected_error_upper": 0.20528408584,
+        "pruned_components": 34304,
+        "all_run_pit_bracket_discrepancy": 0,
+        "family_dkw_allowance": 1.45746202302,
+        "wall_seconds": 7.75447258,
+        "availability_gate_passed": false,
+        "qualified": false,
+        "withheld_cases": [
+          {
+            "seed_offset": 0,
+            "accepted_steps": 16,
+            "staged_total_error": 0.0120977071444,
+            "staged_global_error": 0.012056947295,
+            "staged_anchored_error": 0.0000417607730334,
+            "staged_new_drop_error": 0.0000803421107048
+          },
+          {
+            "seed_offset": 1,
+            "accepted_steps": 14,
+            "staged_total_error": 0.20528408584,
+            "staged_global_error": 0.205205196418,
+            "staged_anchored_error": 0.000124881356111,
+            "staged_new_drop_error": 0.00000131121278076
+          },
+          {
+            "seed_offset": 2,
+            "accepted_steps": 16,
+            "staged_total_error": 0.0260267981354,
+            "staged_global_error": 0.0260256451671,
+            "staged_anchored_error": 0.00000121540864022,
+            "staged_new_drop_error": 9.17311067651e-7
+          },
+          {
+            "seed_offset": 3,
+            "accepted_steps": 15,
+            "staged_total_error": 0.00837906350744,
+            "staged_global_error": 0.00837841324864,
+            "staged_anchored_error": 6.61293562012e-7,
+            "staged_new_drop_error": 0.00000130002395265
+          }
+        ]
+      }
+    ]
+  },
+  "existing_trajectory_result": {
+    "status": "passed",
+    "checks": 2581572,
+    "scope": "conditional_stochastic_cloned_trajectory",
+    "maximum_audit_error": 5.51718670749e-11,
+    "maximum_mean_error": 3.87190279838e-15,
+    "maximum_covariance_error": 3.6903531446e-17,
+    "maximum_log_evidence_error": 8.89599505172e-12,
+    "delivery_permutations": 48,
+    "retirement_steps": 24,
+    "finite_prior_nodes": 9,
+    "ensembles_run": true,
+    "ensembles": [
+      {
+        "name": "matched_stochastic_inlier",
+        "runs": 512,
+        "covered": 491,
+        "eligible": 459,
+        "eligible_covered": 438,
+        "wrong_prior_covered": 491,
+        "ks_all": 0.0471343035336,
+        "ks_eligible": 0.0436306179344
+      },
+      {
+        "name": "matched_epoch_persistent_fault",
+        "runs": 512,
+        "covered": 495,
+        "eligible": 442,
+        "eligible_covered": 429,
+        "wrong_prior_covered": 375,
+        "ks_all": 0.0805060983121,
+        "ks_eligible": 0.0735243392623
+      },
+      {
+        "name": "unmodelled_persistent_bias",
+        "runs": 512,
+        "covered": 0,
+        "eligible": 420,
+        "eligible_covered": 0,
+        "wrong_prior_covered": 0,
+        "ks_all": 0.999698707049,
+        "ks_eligible": 0.999698707049
+      }
+    ],
+    "continuous_prior_confidence_qualified": false,
+    "control_qualified": false
+  },
+  "rejected_experiments": [
+    {
+      "name": "pointwise Gaussian density-majorant merging",
+      "caps": [
+        128,
+        512,
+        1024
+      ],
+      "completed_observations": [
+        4,
+        6,
+        7
+      ],
+      "decision": "rejected as less useful than scalar bound; temporary implementation removed"
+    },
+    {
+      "name": "coordinate mean boxes",
+      "decision": "rejected; lost cross-correlation"
+    },
+    {
+      "name": "covariance inflation/partition refinements",
+      "decision": "retained as valid tighter bound; did not change broader completion counts"
+    }
+  ],
+  "remaining_root_cause": "Pooled global omitted-history evidence upper mass is repeatedly amplified by conservative future peaks. Separately anchored contributions and new-drop mass are small on named failing seeds; upper-bound looseness is not a measurement of true lost mass.",
+  "next_batch": {
+    "implemented": false,
+    "direction": "bounded joint-history fault-subtree evidence search with current-data re-evaluation",
+    "requirements": [
+      "disjoint subtree prior masses; exact-leaf evidence lower normalization and unresolved evidence upper bound",
+      "audit full-history ordered-covariance likelihood bounds against exhaustive histories",
+      "fixed frontier/work/history caps; refuse on unchanged 0.005 event-error allowance",
+      "reuse these same seeds and all-subset/order, retirement and epoch checks",
+      "no prior redraw, forgotten mass, runtime activation or physical promotion"
+    ]
+  },
+  "verification": {
+    "focused_ctests": {
+      "passed": 34,
+      "failed": 0,
+      "wall_seconds": 376.51,
+      "contract_success_is_not_availability_gate_success": true,
+      "log": "hexapod-server/build-tests/Testing/Temporary/LastTest.log"
+    },
+    "sanitizers": {
+      "address": true,
+      "undefined_behavior": true,
+      "leak_detection": true,
+      "scope": "trajectory --algebra-only, final sources",
+      "checks": 2535427,
+      "diagnostics": 0,
+      "ensembles_sanitized": false
+    },
+    "full_repository_verification_run": false,
+    "live_physics_run": false,
+    "hardware_run": false,
+    "production_p99_qualified": false,
+    "source_sha256": {
+      "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+      "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "b9987554a80c74fa3367f16522b1e511cd1cd3a0a9a8f25e80ca91478a0e4c52",
+      "hexapod-server/tests/test_relative_navigation_conditional_trajectory.cpp": "d2b90680930e8cf135ba36b34d7fad06635c08029a3313297da156c172540de2",
+      "hexapod-server/CMakeLists.txt": "32a4b6f9d8ed048f8b45378945ad586c4a25562b16f91ad2980f180f85a3e694",
+      "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+      "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+    }
+  },
+  "references": [
+    "https://new.statlect.com/probability-distributions/multivariate-normal-distribution-partitioning"
+  ],
+  "reference_limit": "Standard Gaussian conditioning reference only; does not validate this implementation's new bound or physical model."
+}

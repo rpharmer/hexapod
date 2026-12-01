@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 #include "body_controller.hpp"
 #include "command_governor.hpp"
 #include "control_config.hpp"
@@ -9,11 +11,15 @@
 #include "locomotion_command.hpp"
 #include "locomotion_feasibility.hpp"
 #include "locomotion_stability.hpp"
+#include "wave_swing_execution.hpp"
 #include "runtime_resource_monitoring.hpp"
 #include "types.hpp"
 #include "in_place_turn_hold.hpp"
+#include "tripod_support_exchange.hpp"
 
 struct PipelineStepResult {
+    BodyTwist shaped_command{};
+    NativeMotionTrackingDiagnostics native_motion_tracking{};
     LegTargets leg_targets{};
     JointTargets joint_targets{};
     ControlStatus status{};
@@ -26,6 +32,8 @@ struct PipelineStepResult {
     std::array<double, kNumLegs> latched_stroke_length_m{};
     std::array<Vec3, kNumLegs> latched_plant_position_m{};
     R2SwingDecompSnapshot r2_swing_decomp{};
+    // The fitted executor owns this leg's trajectory through touchdown.
+    int fitted_wave_swing_leg{-1};
 };
 
 class ControlPipeline {
@@ -50,7 +58,9 @@ public:
                                bool bus_ok,
                                uint64_t loop_counter,
                                const LocalMapSnapshot* terrain_snapshot = nullptr,
-                               double control_dt_s = 0.004);
+                               double control_dt_s = 0.004,
+                               const JointTargets* issued_targets = nullptr,
+                               const RobotState* raw_sim_sample = nullptr);
 
 private:
     /**
@@ -66,6 +76,58 @@ private:
                                          const MotionIntent& intent,
                                          BodyTwist& cmd_twist);
 
+    void applyHeldWaveReleaseClock(const RobotState& estimated, const MotionIntent& intent,
+                                  const SafetyState& safety, TimePointUs clock, double control_dt_s,
+                                  bool walking, bool phase_frozen, GaitState& gait);
+    void applyOrdinaryWaveReleaseGate(const RobotState& estimated, const SafetyState& safety,
+                                      TimePointUs command_clock, bool enabled, bool trace_steps,
+                                      GaitState& gait);
+    void applyWaveReplacementReservation(const RobotState& estimated, const MotionIntent& intent,
+                                         const SafetyState& safety, TimePointUs clock, double control_dt_s,
+                                         bool walking, GaitState& gait);
+
+    struct HeldWaveRelease {
+        std::uint64_t hold_us{};
+        std::uint64_t release_us{};
+        double swing_s{};
+    };
+    std::array<HeldWaveRelease, kNumLegs> held_wave_releases_{};
+    std::optional<GaitType> previous_release_gait_;
+    TimePointUs ripple_to_wave_release_start_{};
+    std::optional<GaitType> previous_reservation_gait_;
+    std::optional<WaveSwingReservation> wave_reservation_;
+    bool wave_reservation_entry_{false};
+    std::uint64_t wave_reservation_tick_us_{};
+    WaveStepExecutor wave_step_{};
+    std::optional<GaitType> wave_step_previous_gait_;
+    bool wave_step_admit_{};
+    struct WaveHandoff {
+        WaveOpeningTouchdowns touchdowns;
+        std::optional<WaveRestartReleaseProof> restart_release;
+        std::optional<BodyTwist> command;
+        std::uint64_t deadline_us{};
+        bool opening{};
+        bool waiting_for_schedule{};
+        std::uint64_t height_until_us{};
+        double supported_height_m{};
+        std::array<bool, kNumLegs> partial{};
+        bool restarting_from_stance{};
+        bool after_stop{};
+    } wave_handoff_;
+    bool wave_restart_after_stop_{};
+    std::uint64_t wave_opening_return_traction_until_us_{};
+    bool wave_opening_return_after_stop_{};
+    enum class OrdinaryWaveRelease { Scheduled, Waiting, Cancelled };
+    std::array<OrdinaryWaveRelease, kNumLegs> ordinary_wave_releases_{};
+    std::uint64_t contact_referenced_landing_us_{};
+    std::optional<double> tripod_entry_body_height_m_;
+    std::optional<double> outgoing_wave_height_m_;
+    std::uint64_t tripod_height_descend_after_us_{};
+    std::uint64_t last_wave_motion_preview_us_{};
+    std::array<bool, kNumLegs> wave_step_finished_{};
+    std::array<bool, kNumLegs> wave_step_deferred_{};
+    std::array<DeferredWaveSwing, kNumLegs> ordinary_wave_steps_{};
+
     runtime_resource_monitoring::Profiler* profiler_{nullptr};
     CommandGovernor command_governor_{};
     GaitScheduler gait_;
@@ -78,5 +140,6 @@ private:
     GaitState last_gait_state_{};
     bool have_last_gait_state_{false};
     InPlaceTurnHold turn_hold_{};
+    TripodSupportExchange tripod_exchange_{};
     bool absolute_position_feedback_{false};
 };

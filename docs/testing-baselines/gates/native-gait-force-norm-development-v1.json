@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "purpose": "development_not_qualification",
+  "stage": "E29_explicit_complete_source_force_norm_refinement",
+  "profile_revision": 1226,
+  "inherits_profile_revision": 1225,
+  "inherits_declaration_sha256": "25677cde30081c1602491b83fe2939806bee615200a7c70449fa5ea5079c9010",
+  "semantics": "same additional uniform sensor-axis specific-force integrals; original measurements and error unchanged",
+  "force_norm_rule": "ceil of maximum full-source intersected interval norm; one global cap per trace",
+  "original_error_and_geometry_bounds_preserved": true,
+  "approved_norm_reports": [
+    {
+      "source_trace_sha256": "4adfbbba0964b3d38dd7e8846436cb948501ca7aff61df1600c1d6894b0b1155",
+      "force_report_sha256": "4a4213aebbbec344f7a91ff090e6e901689b608199cac6b07418d549f68fc08f",
+      "norm_report_sha256": "f795ec8340b239d8aed194ec3679080b77b2e2c40f5c1cacd323f9455e2b4c77",
+      "global_force_norm_cap_mps2": 36
+    },
+    {
+      "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+      "force_report_sha256": "8a78760ee304723f580d77399664e91ab2db79ff6b718283a1807789feee21e8",
+      "norm_report_sha256": "a04d293c912647925df4994b2b7ec1d74001e8acd42c3a09d6d9a2fe3ffdddf0",
+      "global_force_norm_cap_mps2": 45
+    }
+  ],
+  "hardware_semantics_verified": false,
+  "physical_force_peak_measured": false,
+  "result_fed_to_estimator": false,
+  "control_admission": false,
+  "physical_operations": false
+}

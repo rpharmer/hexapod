@@ -1,0 +1,198 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "id": "practical-native-vertical-software-20261022-01",
+  "scope": "conditional_declared_model_development_not_independent_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true,
+    "committed": false,
+    "full_tree_reproducibility_claimed": false
+  },
+  "decision": {
+    "N1": "software_implemented",
+    "N2": "software_implemented",
+    "N3": "software_implemented",
+    "N4": "software_implemented",
+    "N5": "software_implemented",
+    "N6": "development_screens_pass",
+    "N7": "preflight_only_zero_independent_trials",
+    "N8": "not_started_gated",
+    "production_selection_changed": false
+  },
+  "output_contract": {
+    "set_valued": true,
+    "nominal_point_estimator": false,
+    "statistical_95_region": false,
+    "range_observation_time": "original_interval_not_current",
+    "vertical_state_time": "explicit_analysis_boundary",
+    "flow_time": "whole_exposure_mean",
+    "fast_age_us": 50000,
+    "range_age_us": 150000,
+    "result_age_us": 50000,
+    "maximum_prediction_segment_us": 10000,
+    "lag_us": 200000,
+    "proof_capacity_per_type": 32,
+    "replay_boundary_limit": 64,
+    "initial_height_and_velocity_bounds_required": true
+  },
+  "development": {
+    "profile_count": 7,
+    "engineering_error_bound_screens_pass": true,
+    "point_rmse_scored": false,
+    "statistical_coverage_scored": false,
+    "independent_qualification_trials": 0,
+    "nominal": {
+      "height_error_bound_rms_m": 0.00455878,
+      "velocity_error_bound_rms_mps": 0.0135499,
+      "height_error_bound_p95_m": 0.00605078,
+      "velocity_error_bound_p95_mps": 0.018676,
+      "cycles": 240,
+      "height_ready": 240,
+      "vertical_ready": 240,
+      "flow_queries": 120,
+      "flow_ready": 120
+    },
+    "wider": {
+      "height_error_bound_rms_m": 0.00881901,
+      "velocity_error_bound_rms_mps": 0.0276216,
+      "height_error_bound_p95_m": 0.0123479,
+      "velocity_error_bound_p95_mps": 0.0397964,
+      "cycles": 240,
+      "height_ready": 240,
+      "vertical_ready": 240,
+      "flow_queries": 120,
+      "flow_ready": 120
+    },
+    "reversal_duration_s": 6,
+    "outside_contract_fault": {
+      "flow_bias_mps": 0.05,
+      "truth_outside_flow": 120,
+      "flow_queries": 120,
+      "detection_guaranteed": false
+    },
+    "source_model_evidence": "synthetic_supported_placeholders_not_physical_admission",
+    "old_25hz_frozen_failures_regraded": false
+  },
+  "verification": {
+    "host": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "focused_ctests": 38,
+    "separate_long_ctests": 1,
+    "failures": 0,
+    "long_replay": {
+      "event_time_s": 600,
+      "wall_time_s": 120.48,
+      "vertical_queries": 60000,
+      "flow_exposures": 30000,
+      "checks": 150003,
+      "physical_soak": false
+    },
+    "asan_ubsan_suites": 4,
+    "standalone_checks": {
+      "physical": 24028,
+      "vertical": 13331,
+      "pipeline": 1065,
+      "development": 3488
+    },
+    "python_preflight_test_methods": 5,
+    "junit": [
+      {
+        "path": "/var/tmp/native-vertical-server-height-final-20261022.xml",
+        "tests": "38",
+        "failures": "0",
+        "seconds": "27"
+      },
+      {
+        "path": "/var/tmp/native-vertical-long-height-final-20261022.xml",
+        "tests": "1",
+        "failures": "0",
+        "seconds": "120"
+      }
+    ],
+    "full_repository_build": false,
+    "physics_or_pi_build": false,
+    "heldout_scorer_run": false,
+    "frozen_dependency_count": 21,
+    "frozen_dependencies_unchanged": true,
+    "frozen_scorer_sha256": "4b26244ae140be0b962b088344705cecb01746c8544a9e6b0434a77526683c89",
+    "frozen_scorer_unchanged": true
+  },
+  "authority": {
+    "native_qualified": false,
+    "uncertainty_qualified": false,
+    "continuous_software_admission": false,
+    "control_authority": false,
+    "hardware_access": false,
+    "sensor_settings_changed": false,
+    "pi_services_changed": false,
+    "protocol_changed": false
+  },
+  "remaining": [
+    "Freeze an independent continuous point-or-set output and qualification contract before scoring.",
+    "Keep declared bound/error-model assumptions separate from unqualified physical timing, mounting, ground/surface and flow-unit evidence.",
+    "Do not claim posterior confidence, bias detection or sensor qualification from conditional enclosure properties.",
+    "App/config/telemetry/UI opt-in remains gated; no active control hook.",
+    "Physical P7 remains deferred."
+  ],
+  "archive": {
+    "path": "practical-native-vertical-evidence-2026-10-22.tar.gz",
+    "contents": "selected transitive standalone sources, workflow/docs and retained logs; not entire dirty tree or full server build; archive SHA recorded separately in campaign doc",
+    "historical_source_bytes_before_conservatism_fixes_not_preserved": true
+  },
+  "source_sha256": {
+    "hexapod-common/include/body_imu_observation.hpp": "e95651f0acf8c6eb82b9b5021f6cb5f3c994e103127bd266a4bb044297b03d6c",
+    "hexapod-common/include/native_observation_timing.hpp": "4ba440590e57a500686e411af5de814e597e3140cab52b06a2f37821e281acfa",
+    "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+    "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+    "hexapod-server/CMakeLists.txt": "e65e5a8fdea85cb9ac3047cbd21cd84a7e419d2371c15e420dfcf803f0efd2e4",
+    "hexapod-server/include/observation/native_estimator_pipeline.hpp": "054b454bd53f2d230f7552691cb59570f3b4029dfe2ce7ce388f08eb3f982de2",
+    "hexapod-server/include/observation/native_estimator_session.hpp": "1518edf83cdb96b61e57a3a0f4ded73435b4c692fb5806f4c3b1590454b38a39",
+    "hexapod-server/include/observation/native_evidence.hpp": "3b0eac2b02ab823495abb1017ea11f5a2a9c75fc1e71eb2c38a26d1efd01228f",
+    "hexapod-server/include/observation/native_geometry.hpp": "64ef3a871f931643da7c813ea3886a13ec6c0300636581ca38daad1ae0f63898",
+    "hexapod-server/include/observation/native_history.hpp": "5e0565d84604fd1ecbb29a5e408260aa7399188af2065ed6e29cae3bc0f78241",
+    "hexapod-server/include/observation/native_history_worker.hpp": "0ce70db5bf4061d6af9876d3cec536df97eb37bae5a0d4a66c99b511e2a48336",
+    "hexapod-server/include/observation/native_interval_inputs.hpp": "22232a6ca822a344681086a6583399add895a2aee3d26248dda39df6f58c62ed",
+    "hexapod-server/include/observation/native_output_contract.hpp": "e915b0c4f03208f37a4e58c1878292b9a7952ac27e8cfde3d77ddb164e3adf8b",
+    "hexapod-server/include/observation/native_physical_observations.hpp": "1adcc5d3e0d1db3af345581d1ddb7c42526796af94dfc8e366afee57490c81f9",
+    "hexapod-server/include/observation/native_vertical_provider.hpp": "b9a2e22044a08ef9d6e73963cb4f709473c90765c319bdb792c5b5511cc9e038",
+    "hexapod-server/include/observation/native_vertical_set.hpp": "ac8fb25635ae64eb781599fef60ac7dbbb8a38eaa0398ccc20952628e8c6094c",
+    "hexapod-server/include/utils/observation_worker.hpp": "7e5123623064fd7f00c7e57268ba0c5c0983d456f839e86642d3b289d0c7da80",
+    "hexapod-server/tests/support/native_continuous_motion_fixture.hpp": "95d293a52710c18443b1af95c4bacfe5389191bf5ddd06a798945b0449357bfc",
+    "hexapod-server/tests/support/native_geometry_fixture.hpp": "b65c013c03380dc69612ac2dda1af452a7df382eb6c96101ac56aa8f01520895",
+    "hexapod-server/tests/support/native_history_fixture.hpp": "0bde9f92bf2dbcb0d26549b50ec19c32c384e89e7acb3f80e3c2bb7e96d21016",
+    "hexapod-server/tests/support/native_vertical_fixture.hpp": "0c37e6ce158da2748420be64641ab2b84336f986fb309b32e64e866870ac0ea2",
+    "hexapod-server/tests/test_native_vertical_readiness.py": "e8c687f950233fa3c91af6103a8dbffbb382cf9f1af2877f5bd79c99c32c656a",
+    "hexapod-server/tests/test_practical_native_development.cpp": "8fd9a09ccf35b21802aaf69414f48ca6509715814f0b86ee77b62ded18d7ead5",
+    "hexapod-server/tests/test_practical_native_geometry.cpp": "b28093656ee34c69b2301a5ac7cfa83a91a971625800c55163f0929610dd05fb",
+    "hexapod-server/tests/test_practical_native_physical.cpp": "b446ecba471649d7ff8f29273d6aed73d8b8c97b880022375c79e8a21156fdec",
+    "hexapod-server/tests/test_practical_native_pipeline.cpp": "5b968b145b6ef68412c1e677d920e7e4fa33e5bb978706916f75e28e720479f7",
+    "hexapod-server/tests/test_practical_native_vertical.cpp": "16ecca09b3088cd7e198e33650b8aa06d15eae34d63b09a52f2175d422fffd82",
+    "hexapod-server/tools/audit_native_vertical_readiness.py": "ddc0f115f1d26b086b16a4bc0f808ef1a30331f981f452d4be3dabe68f1e6e1f"
+  },
+  "documentation_snapshot_sha256": {
+    "docs/PRACTICAL_FUSION_DELIVERY_PLAN.md": "b82c00eff049c2a8475dfccdbceb1560e650a31b995c522443e67dbff2e6c6e2",
+    "docs/PRACTICAL_FUSION_P1_INVENTORY.md": "eac38ea97b869feef1b49f14ffe3defdcfdb9a2f91724fea7beaf693e7d3dc46",
+    "docs/STATE_ESTIMATION_FUSION_PROMOTION_STATUS.md": "13d8a6ccb3ba0e3a52da4fd885f0831704251cbceb78ab16537dad5940a19646",
+    "docs/HARDWARE_IMU_CAMPAIGN.md": "f26b0e3dd43a9f743009cdde1862558d9bba93baeb48e0973c714ee495019b37",
+    "hexapod-server/README.md": "cb9dae17ec7315e1392f27c23d16fc2a925c7a9967b96c18b2181d25f60d728a"
+  },
+  "artifact_sha256": {
+    "/var/tmp/native-development-before-directional-20261022.jsonl": "63ddbd03655b271ff05e333af82c45e485ea3b8b43d5d713a250afd570f89a4b",
+    "/var/tmp/native-development-before-secant-20261022.jsonl": "f81ac96969b35ad31fe28da26b5fde11b3b66a2b36edf209bf8dc0772fcd9c84",
+    "/var/tmp/native-development-seven-final-20261022.jsonl": "2b47b766710d6f819463f44e933d4358a009730567c3a3bf8f0ab8140571bc06",
+    "/var/tmp/native-development-height-final-20261022.jsonl": "6e3fea0124b4a3b099c2196ff971df09f774a2a84795fce966f55eb05fc1e0fb",
+    "/var/tmp/native-vertical-preflight-height-final-20261022.json": "8d3e102d9d4755eec634cc2b4f3988271c4b9a5476faf82ddfdc94744b2853c3",
+    "/var/tmp/native-vertical-server-height-final-20261022.xml": "7cdd04be1c948aa6ac6069e00e7f2f936fd0febe46b4bbd21d9a6fcac03a3158",
+    "/var/tmp/native-vertical-long-height-final-20261022.xml": "1488ba1597a888fff27dc539ff951ab51f61650a4ff2371790a128c8e47a40cb",
+    "/var/tmp/native-vertical-asan-20261022.Q7Mim9/physical-height.log": "b14d3fa614232d62f4bfc2ab5758951e54cb67cc7abb04263c189db9b4fe8c92",
+    "/var/tmp/native-vertical-asan-20261022.Q7Mim9/vertical-height.log": "9bd81aa905fc0347006207111f5e473cbc9c0c367eb8667614ff1ab5b5113709",
+    "/var/tmp/native-vertical-asan-20261022.Q7Mim9/pipeline-height.log": "22c807995b2f0a99ff00184e950f862cdd2e669eef919e6240189f7b0a83a853",
+    "/var/tmp/native-vertical-asan-20261022.Q7Mim9/development-height.log": "6e2f69b3fe84303dc4a6fa3a8d66e8e46c7b791ba413089a5e668c961f423f0e"
+  },
+  "active_sources_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  }
+}

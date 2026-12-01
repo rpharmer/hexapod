@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "D4_interval_linear_constraint_contractor_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v2.json",
+  "change": "intersect_Cramer_outer_solution_with_eight_preconditioned_interval_Gauss_Seidel_sweeps",
+  "preconditioner": "finite_nonsingular_inverse_of_interval_matrix_center_as_arithmetic_constant_not_selected_geometry",
+  "proof": "each_true_Ax_equals_b_also_satisfies_RAx_equals_Rb_and_each_row_update_contains_every_solution_in_previous_outer_box",
+  "singular_preconditioner": "leave_initial_outer_box_unchanged",
+  "zero_containing_row_diagonal": "skip_that_row_not_divide_through_zero",
+  "empty_intersection": "unavailable_not_clip_or_fallback",
+  "input_model_or_sensor_bounds_changed": false,
+  "hypothesis_or_fault_branch_selection": false,
+  "source_timestamp_renewal": false,
+  "runtime_registration": false,
+  "qualification_admitted": false,
+  "production_default_changed": false
+}

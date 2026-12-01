@@ -1,0 +1,27 @@
+{
+  "contract": "practical-local-v1",
+  "date": "2026-10-21",
+  "software_only": true,
+  "developer_host": {
+    "uname": "Linux 6.18.40.1-microsoft-standard-WSL2 x86_64 GNU/Linux",
+    "is_performance_host": false
+  },
+  "production_changed": false,
+  "practical_baseline_qualified": false,
+  "held_out_generated": false,
+  "research_f_sealed": true,
+  "harness": "hexapod-server/tests/test_practical_local_v1_baseline.cpp",
+  "development_cases": [
+    {"name": "sonar_stationary_height", "rmse_m": 0.014999996, "target_rmse_m": 0.01, "pass": false},
+    {"name": "flow_translation", "rmse_m_s": 0.00089442718, "target_rmse_m_s": 0.03, "pass": true},
+    {"name": "flow_rotation_lever_arm", "rmse_m_s": 0.00072111026, "target_rmse_m_s": 0.03, "pass": true},
+    {"name": "state_fusion_without_flow", "rmse_m_s": 0.08, "target_rmse_m_s": 0.03, "pass": false, "expected_fail": true}
+  ],
+  "negative_controls": {
+    "stale_sonar": true,
+    "range_offset_rejected": true,
+    "duplicate_flow_not_refused": true,
+    "unaided_fusion_misses_velocity_target": true
+  },
+  "interpretation": "Existing simulated flow aid meets the planar-velocity RMSE target on the two development motions after the 1 s startup exclusion. The sonar aid's 10 mm/s slew leaves stationary height RMSE at 15 mm, above the 10 mm target. StateFusion without the flow aid keeps the unaided 0.08 m/s velocity error. This is not practical qualification."
+}

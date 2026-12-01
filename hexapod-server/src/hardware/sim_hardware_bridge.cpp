@@ -82,6 +82,7 @@ bool SimHardwareBridge::read(RobotState& out) {
         quality.confidence = 1.0;
     }
     out = state_;
+    out.estimation_evidence.simulated = true;
     return true;
 }
 

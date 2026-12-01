@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "name": "E21 fixed-attitude analytic information ablation, not qualification",
+  "profile_revision": 1222,
+  "base_declaration": "native-force-exposure-flow-development-v1.json",
+  "base_sha256": "9d478b4405ae92e3928fb8142869b1d82e517d5e3039a85e5e0fe078658b5d6b",
+  "additional_assumption": "orientation is constant for the entire continuous source; not inferred from equal sampled attitudes",
+  "attitude_rate_bound_radps": 0,
+  "angular_acceleration_bound_radps2": 0,
+  "hardware_semantics_verified": false,
+  "control_authority": false,
+  "native_qualified": false,
+  "uncertainty_qualified": false
+}

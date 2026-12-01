@@ -2,9 +2,12 @@
 
 #include "foothold_planner.hpp"
 #include "swing_trajectory.hpp"
+#include "native_motion_tracking_screen.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <string>
 
 namespace {
 
@@ -13,6 +16,7 @@ constexpr double kWRefRadps = 0.42;
 constexpr double kCaptureLimitScale = 0.35;
 constexpr double kCaptureLimitMinM = 0.008;
 constexpr double kCaptureLimitMaxM = 0.032;
+constexpr double kSwingMedialYMaxInsideM = 0.040;
 
 // z_rel(tau) = swing_h * 64 * (tau*(1-tau))^3  => dz/dtau = 0 at tau in {0,1} (smooth liftoff/touchdown).
 void swingVerticalShape(const double swing_h, const double tau01, double* z_rel, double* dz_dtau) {
@@ -64,6 +68,26 @@ BodyVelocityCommand bodyVelocityForFootPlanning(const RobotState& est,
     out.angular_radps = intent_only.angular_radps;
     out.angular_radps.z = intent_only.angular_radps.z * (1.0 - k) + ang_est.z * k;
     out.linear_mps.z = intent_only.linear_mps.z;
+    // Explicit test-local screen, never a default or physical feedback path.
+    // The production path has no linear speed-error correction. Test unity
+    // command-minus-measured feedback, rather than averaging away the command,
+    // only with the explicitly selected native simulation velocity estimate.
+    static const bool velocityErrorScreen=[] {
+        const char* value=std::getenv("HEXAPOD_NATIVE_VELOCITY_ERROR_SCREEN");
+        return value&&std::string{value}=="1";
+    }();
+    const auto& evidence=est.probabilistic_control;
+    const bool native_policy=!evidence.native_simulation_bundle&&!nativeMotionPiSelected()&&velocityErrorScreen&&evidence.policy &&
+        (std::string{evidence.policy}=="native_atomic_completed_state_probe_v1"||
+         std::string{evidence.policy}=="native_completed_delayed_state_probe_v1");
+    if(est.estimation_evidence.simulated&&native_policy&&
+       evidence.enabled&&evidence.applied&&evidence.velocity&&evidence.consistent_samples>=3&&
+       evidence.expires_at_us>=est.timestamp_us.value&&std::isfinite(lin_est.x)&&std::isfinite(lin_est.y)){
+        if(velocityErrorScreen){
+            out.linear_mps.x += intent_only.linear_mps.x-lin_est.x;
+            out.linear_mps.y += intent_only.linear_mps.y-lin_est.y;
+        }
+    }
     return out;
 }
 
@@ -170,7 +194,32 @@ SwingPlanCommit resolveSwingPlan(const RobotState& est,
     return plan;
 }
 
-void evalSwingPlan(const SwingPlanCommit& plan, const double tau01, Vec3& pos_body, Vec3& vel_body) {
+SwingPlanCommit retimeSwingFromPlantedTarget(SwingPlanCommit plan, const Vec3& start,
+                                          const double remaining_fraction) {
+    const double budget = remaining_fraction * std::hypot(plan.p3x - plan.p0x, plan.p3y - plan.p0y);
+    const double dx = plan.p3x - start.x;
+    const double dy = plan.p3y - start.y;
+    const double length = std::hypot(dx, dy);
+    const double scale = length > budget ? budget / length : 1.0;
+    plan.p0x = start.x;
+    plan.p0y = start.y;
+    plan.p3x = start.x + scale * dx;
+    plan.p3y = start.y + scale * dy;
+    // Keep the medial floor continuous with the previously reachable target.
+    plan.anchor_y = std::copysign(
+        std::min(std::abs(plan.anchor_y), std::abs(start.y) + kSwingMedialYMaxInsideM), plan.anchor_y);
+    plan.anchor_z = start.z;
+    plan.swing_span *= remaining_fraction;
+    plan.swing_height_m *= remaining_fraction;
+    plan.m0x *= remaining_fraction;
+    plan.m0y *= remaining_fraction;
+    plan.m1x *= remaining_fraction;
+    plan.m1y *= remaining_fraction;
+    return plan;
+}
+
+void evalSwingPlan(const SwingPlanCommit& plan, const double tau01, Vec3& pos_body, Vec3& vel_body,
+                   const bool ease_liftoff) {
     const double tau = clamp01(tau01);
     const double chain = (1.0 / std::max(plan.swing_span, 1e-6)) * std::max(plan.f_hz, 1e-6);
 
@@ -185,7 +234,6 @@ void evalSwingPlan(const SwingPlanCommit& plan, const double tau01, Vec3& pos_bo
     // Keep the cubic from tucking more than 40 mm inside the hip-signed anchor Y.
     // Capture/stability already bound the foothold; this floor only stops the realized
     // swing XY from running through the hip relative to that anchor.
-    constexpr double kSwingMedialYMaxInsideM = 0.040;
     const double min_abs_y = std::max(0.0, std::abs(plan.anchor_y) - kSwingMedialYMaxInsideM);
     if (std::abs(plan.anchor_y) > 1e-9 && std::abs(sy) < min_abs_y) {
         const bool inward_vel = (plan.anchor_y >= 0.0) ? (dpy_dtau < 0.0) : (dpy_dtau > 0.0);
@@ -198,8 +246,9 @@ void evalSwingPlan(const SwingPlanCommit& plan, const double tau01, Vec3& pos_bo
     const double vx_s = dpx_dtau * chain;
     const double vy_s = dpy_dtau * chain;
 
-    const double s_vert = swing_trajectory::timeWarp(tau, plan.time_ease);
-    const double ds_vert_dtau = swing_trajectory::timeWarpDeriv(tau, plan.time_ease);
+    const double vertical_ease = ease_liftoff || tau >= 0.5 ? plan.time_ease : 0.0;
+    const double s_vert = swing_trajectory::timeWarp(tau, vertical_ease);
+    const double ds_vert_dtau = swing_trajectory::timeWarpDeriv(tau, vertical_ease);
     double z_rel = 0.0;
     double dz_ds = 0.0;
     swingVerticalShape(plan.swing_height_m, s_vert, &z_rel, &dz_ds);

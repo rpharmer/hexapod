@@ -1,6 +1,6 @@
 # Physical robot link architecture
 
-Status: **Pi 5 TLS/USB bridge selected; rail-off Pi-local and cross-host async benches passed, powered qualification open**. Updated 2026-10-02. The current
+Status: **Pi 5 TLS/USB bridge selected; rail-off Pi-local and cross-host async benches passed, diagnostics-only Pi service installed but inactive, powered qualification open**. Updated 2026-10-06. The current
 production hardware path is still Linux USB serial directly to the Pimoroni
 Servo 2040. Dual-port framing and ownership now have native tests, and an
 opt-in Servo 2040 UART build exists; an opt-in server arming sequence,
@@ -115,14 +115,15 @@ also distinguishes the onboard USB serial interface from the external UART.
 |---|---|---|
 | Wire protocol | `hexapod-common` frames `STX/LEN/SEQ/CMD/PAYLOAD/CRC16/ETX`; `HELLO`, ACK/NACK, heartbeat, joint targets and state reads are shared. | Preserve the framed protocol and version check end to end. A Wi-Fi socket is a transport, not a new command namespace. |
 | Servo 2040 | Both USB-only and opt-in UART builds now keep servos disabled at boot. The UART build polls independent USB/UART frame buffers and gives the first valid `HELLO` exclusive ownership. An acknowledged complete target and explicit enable are needed before output. | Qualify the UART cable and baud rate, and test host arming and loss-of-link behavior with motors isolated. |
-| Server | `Runtime.Mode = "serial"` constructs `SimpleHardwareBridge`; `BridgeLinkManager` creates `SerialCommsServer` unless an `IPacketEndpoint` is injected. `--arm-servos-after-first-target` is opt-in. `tcp-loopback` is local-only; `wifi` uses mutual TLS, CA and numeric IP SAN validation. A new `HELLO` invalidates arming and requires explicit re-arm. | Qualify RTT, failures and command-age behavior on the actual robot. |
-| Pi 5 (selected) | `hexapod-pi-bridge/` serves mutual TLS to exclusive USB CDC, with shared age/framing/owner policy, startup quarantine and diagnostics-only default. Pi-native build and rail-off USB/Wi-Fi benches passed; no supervised service is installed. | Robot-specific credential/firewall/clock setup, powered safety and physical fault-injection tests. |
+| Server | `Runtime.Mode = "serial"` constructs `SimpleHardwareBridge`; `BridgeLinkManager` creates `SerialCommsServer` unless an `IPacketEndpoint` is injected. `--arm-servos-after-first-target` is opt-in. `tcp-loopback` is local-only; `wifi` uses mutual TLS, CA and DNS/IP SAN validation. A new `HELLO` invalidates arming and requires explicit re-arm. | Qualify RTT, failures and command-age behavior on the actual robot. |
+| Pi 5 (selected) | `hexapod-pi-bridge/` serves mutual TLS to exclusive USB CDC, with shared age/framing/owner policy, startup quarantine and diagnostics-only default. Pi-native build and rail-off USB/Wi-Fi benches passed. Robot-specific credentials and a diagnostics-only unit are installed (`static`/inactive); the narrow allowlist firewall is active. | Move CA private keys offline; recheck DNS, DHCP allowlist and clock after sleep/restart and before use; qualify loaded Wi-Fi, powered safety and physical faults. No actuation-capable service is installed. |
 | ESP32-S3 (alternative) | ESP-IDF mutual-TLS listener, encrypted-NVS provisioning, reconnect quarantine and age gate. Shared policy matches Pi; default listener off. | Optional only; ESP secure provisioning and UART qualification are not Pi deployment requirements. |
 
 The operator interface has `--hardware-link usb` (default),
 `--hardware-link tcp-loopback --hardware-port N` (bench only), or
 `--hardware-link wifi` with an IPv4 host, port, CA and Linux client
-certificate/key. The server verifies the robot bridge certificate's IP SAN;
+certificate/key. The server verifies the robot bridge certificate's selected
+DNS or IP SAN;
 the bridge verifies the Linux client certificate against its provisioned CA.
 The separate `--arm-servos-after-first-target` flag is available for bench use
 with disabled-at-boot firmware only. Keep `Runtime.Mode = "serial"`
@@ -196,9 +197,12 @@ reconnection and socket state explicitly:
 - Qualify Pi logic supply, USB cable/enumeration/by-id path, total downstream
   USB sensor/logic load, Servo 2040 power separation and backfeeding. No
   servo-rail current flows through the Pi USB power budget.
-- Reserve the Pi address, provision robot-specific mutual-TLS certificates,
-  synchronise both clocks and restrict the listener to the control server.
-  The server initiates the connection; address discovery is not implemented.
+- Maintain the Pi's verified `raspberrypi.ultrahub` DNS resolution and the
+  firewall allowlist for the control host's current DHCP address. Robot-specific
+  mutual-TLS leaf credentials and the diagnostics-only firewall are installed;
+  move CA private keys offline and remeasure the cross-host clock bound before
+  every trial, including after sleep/restart. The server initiates the
+  connection; automatic address discovery is not implemented.
 - Measure USB and Wi-Fi round-trip latency and target age with the selected
   firmware before accepting an actuator cadence.
 - ESP alternative only: confirm connector revisions, 3.3 V levels and UART

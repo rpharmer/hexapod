@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E3b_typed_IMU_point_E3c_collected_camera_offset_E4ab_shared_gyro_integral_development",
+  "tree": {"head": "bee95cd4b87831ef6c807e8f270130232448fa9a", "dirty": true, "preexisting_work_preserved": true},
+  "scope": {
+    "software_only": true, "physical_operations": false, "device_settings_changed": false,
+    "app_worker_or_production_selection_changed": false,
+    "sensor_error_freshness_or_motion_budgets_changed": false,
+    "frozen_fixture_component_scorer_or_qualification_recaptured": false,
+    "qualification_admitted": false, "control_authority": false,
+    "commit_or_push": false
+  },
+  "policies_sha256": {
+    "IMU_point_v5": "b37c675da72ac1298a03cf476ce532c01308d356c3c0071598e29325e4937f53",
+    "collected_camera_v6": "d8b4241370694eac79c4ec0c19d73803462e11ef2fa30a3cf12a847baad77f6e",
+    "unchanged_200Hz_input": "1e26b81fff9e589b6dc8823717db226e133eb80b5296992e321cb81a1bfe13bb",
+    "unchanged_analysis_schedule": "d114f2feaf3e75d5282e4dcf2d3d4652ac957d701fc6a6d186634c7770b44c91"
+  },
+  "E3b": {
+    "explicit_point_types": true,
+    "original_body_projector_and_acceleration_caps_retained": true,
+    "body_acceleration_cap_applied_to_IMU_point": false,
+    "original_camera_and_body_vertical_geometry_retained": true,
+    "independent_body_result_mandatory": true,
+    "missing_invalid_stale_or_disjoint_point_result": "unavailable_no_body_only_fallback",
+    "streams": 14, "input_IMU_hz": 200, "analysis_hz": 100, "partition_us": 1000,
+    "source_packets_processed": 82334,
+    "vertical_ready": 17892, "vertical_queries": 17892,
+    "flow_ready": 8932, "flow_queries": 8932,
+    "internal_point_ready_analysis_queries": 17864,
+    "initial_queries_without_flow": 28,
+    "height_or_chassis_reference_containment_misses": 0,
+    "IMU_point_gait_reference_separately_scored": false,
+    "both_point_references_checked_on_independent_continuous_unit_motion": true,
+    "each_stream_maximum_chassis_width_unchanged_from_E2": true,
+    "all_interval_endpoints_byte_identical_claimed": false,
+    "max_current_chassis_velocity_full_width_mps": 3.5988373514812464,
+    "max_height_full_width_m": 0.07328507498414187,
+    "max_internal_IMU_point_velocity_full_width_mps": 16.32392240221197,
+    "all_estimator_operation_time_over_trace_duration_range": [0.7211315193270754, 0.756023541627543],
+    "group_compute_p99_us_range": [8305.58, 12486.022],
+    "compute_scope": "WSL_development_load_all_estimator_calls_excludes_JSON_queue_and_physical_latency_not_controlled_speedup_or_deadline_qualification",
+    "decision": "correct_typed_mechanism_no_useful_worst_case_chassis_gain_not_admitted"
+  },
+  "E3c_pilots": {
+    "collected_shared_gyro_coefficients_before_interval_evaluation": true,
+    "original_point_offset_and_body_result_remain_mandatory_constraints": true,
+    "shared_errors_independently_averaged": false,
+    "forward_baseline": {
+      "previous_internal_point_width_mps": 4.24630464586175,
+      "recentered_internal_point_width_mps": 4.004822384472618,
+      "chassis_width_both_mps": 1.4155864350862908
+    },
+    "turn_baseline": {
+      "previous_internal_point_width_mps": 16.32392240221197,
+      "recentered_internal_point_width_mps": 15.1885299509158,
+      "chassis_width_both_mps": 3.5988373514812464
+    },
+    "all_pilot_queries_available_with_zero_chassis_reference_misses": true,
+    "full_14_stream_or_qualification_campaign_claimed": false,
+    "decision": "internal_point_improves_but_final_maximum_unchanged_stop_scaling_algebra_only_recentring"
+  },
+  "E4ab": {
+    "declared_kernel_and_original_attitude_source_factory_implemented": true,
+    "flow_solver_or_runtime_integration_implemented": false,
+    "identity": "norm(integral_body_omega_dt_minus_2_vec_qrel)<=W_squared_T_squared_over_4_plus_endpoint_chord_errors",
+    "W_semantics": "bound_on_norm_of_body_angular_velocity_over_entire_span_not_component_bound",
+    "short_lift_domain": "W_times_T_plus_endpoint_angle_errors_less_than_pi",
+    "orientation_log_substituted_for_exact_body_gyro_integral": false,
+    "endpoint_mount_reference_temporal_and_base_errors_preserved": true,
+    "original_endpoint_source_ids_times_clock_epoch_and_profile_hashes_retained": true,
+    "freshness_us": 50000,
+    "independent_finite_axis_order_rotations_tested": true,
+    "fixed_axis_antipodal_endpoint_error_and_fault_cases_tested": true,
+    "forward_20ms_coning_term_only_rad": 0.00008512006928711188,
+    "turn_20ms_coning_term_only_rad": 0.00017558485279301416,
+    "budget_estimates_are_walking_scores": false,
+    "floating_point_arithmetic_certified": false,
+    "checks": 6021,
+    "decision": "retain_groundwork_for_typed_whole_exposure_offset_constraint_no_admission"
+  },
+  "tests": {
+    "targeted_regressions_passed": 45, "targeted_regressions_total": 45,
+    "historical_source_fidelity_passed": true,
+    "retained_qualification_adapter_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "typed_point_proof_checks": 8137,
+    "integrated_pipeline_checks": 16681,
+    "expanded_alias_family_checks": 6478,
+    "gyro_integral_and_source_checks": 6021,
+    "ASan_UBSan_point_proofs_pipeline_and_gyro_translation_units_passed": true,
+    "whole_core_instrumentation_claimed": false,
+    "normal_server_build_passed": true,
+    "full_repository_verification_run": false,
+    "Pi_live_or_mechanical_feedback_qualification_run": false
+  },
+  "information_limit": {
+    "100Hz_velocity_alias_gap_mps": 0.17777777777777781,
+    "200Hz_velocity_alias_gap_mps": 0.088888888888888906,
+    "both_point_candidates_retain_both_aliases_at_both_cadences": true,
+    "analytic_family_common_force_rate_mps3": 16000,
+    "observer_alias_tests_use_cadence_specific_rate_budgets": true,
+    "higher_rate_alone_implies_qualification": false
+  },
+  "reports": [
+    {"path": "/var/tmp/native-e3b-imu-point-gait-20261031.jsonl", "sha256": "c97b60927ff162936c52e65195d33af219a4fc6b23a9414e3d65cb9d857ca7c0"},
+    {"path": "/var/tmp/native-e3c-forward-20261031.jsonl", "sha256": "1ffeb538d35a74127c01fe88b37309350d55fd7bff5f3510a14cc5818ed6a7bc"},
+    {"path": "/var/tmp/native-e3c-turn-20261031.jsonl", "sha256": "9ab0cdc2d97466194b14c4394bc547f642f8127b59b3044a8ccfb0249e1c4ff1"},
+    {"path": "/var/tmp/native-e3c-alias-20261031.jsonl", "sha256": "46984f0ea129e03c681db1bf938c8e392baa9e0751c11cd3a3d8b9849ba79f4b"},
+    {"path": "/var/tmp/native-e4ab-source-20261031.log", "sha256": "2e104468af979fe91dc728b8e8de1b47d3a80229c39f05d5ae76d4a2014ead90"},
+    {"path": "/var/tmp/native-e3-e4ab-final-regressions-20261031.xml", "sha256": "9d6ad05ca567973d9a89691950890c735a73c8569b4516498aee10524f75cb4b"}
+  ],
+  "source_hashes": {
+    "native_imu_point.hpp": "8c1908cbd02790721885a13026489d4a70942ae5ee41c8f00fbdc6aeb7e38946",
+    "native_gyro_integral.hpp": "42c0a919ea99c806ffb066f36478b136fd8432e9c2adb008571c37f6e243a710",
+    "native_integrated_pipeline.hpp": "02a45faa4996bf080be1e29bc4acce9ff0ffa0e740d834ebacc71aea51f951b6",
+    "test_native_gyro_integral.cpp": "d7b22ebbf6f5811cfb4505395e8b11c6892757cf5adea38ff6ec872168745de3",
+    "test_native_imu_point_proofs.cpp": "794053ea1f4ac1f490d27c16cc0de3f1e977064faa37560a29be7d948cd6ec8d",
+    "test_native_integrated_pipeline.cpp": "f535239e0af61ff9af8b93f2fd068833aa66ab07e73c1885697b436b6404f1df",
+    "replay_native_gait_packets.cpp": "de76ea8a1f8b8c63a04e74be3773aed082e48ae54131a2c9da31306f08394854"
+  },
+  "previous_bundle_preserved": {
+    "path": "/home/volly/pico/hexapod-evidence/native-rate-local-e1-e3-2026-10-31.tar.gz",
+    "sha256": "58f10d8b01460771b6c346718f03c33fa4333d799d3458a5cd0accba80c12497"
+  },
+  "bundle": {
+    "path": "/home/volly/pico/hexapod-evidence/native-imu-point-e3-e4-2026-10-31.tar.gz",
+    "checksum_record": "/home/volly/pico/hexapod-evidence/native-imu-point-e3-e4-2026-10-31.tar.gz.sha256",
+    "type": "selected_development_sources_inputs_reports_not_complete_build_capsule"
+  },
+  "next": "E4c_source_pinned_whole_exposure_shared_gyro_offset_integral_plus_changing_coefficient_remainder_then_forward_turn_pilots_before_any_full_campaign"
+}

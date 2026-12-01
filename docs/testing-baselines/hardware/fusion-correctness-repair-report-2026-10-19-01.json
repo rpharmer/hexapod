@@ -1,0 +1,2562 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-19",
+  "kind": "fusion_correctness_repair",
+  "status": "correctness_foundation_repaired_long_horizon_fusion_still_blocked",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "production_changed": false,
+  "hardware_used": false,
+  "gates_relaxed": false,
+  "new_physical_truth_histories": 0,
+  "source_archive_metadata": "fusion-correctness-repair-source-2026-10-19-02.archive.json",
+  "preliminary_numerical_controls_rejected": [
+    {
+      "control": "Finite-differencing analytic linear motion columns",
+      "outcome": "Linear oracle solve stalled near the unchanged gradient tolerance (1.25749e-8). Replaced with original-law analytic motion columns; strict Gaussian oracle gates retained.",
+      "source_snapshot_retained": false
+    },
+    {
+      "control": "Three-point nonlinear-input differences, relative step 1e-5",
+      "slot": "h0-drift-f16, node 2, all-good mask",
+      "computed": false,
+      "gradient_max": 1.103442441585667e-8,
+      "reason": "joint_step_not_decreasing_original_objective",
+      "decision": "Replace cancellation-prone derivative with five-point epsilon^(1/5) stencil and guard-digit reductions; no physical noise, gradient gate or iteration limit change.",
+      "source_snapshot_retained": false
+    }
+  ],
+  "evidence_archive": {
+    "path": "fusion-correctness-repair-evidence-2026-10-19-01.tar.xz",
+    "sha256": "6f1529a7e040a9617073a7ddc97f3c0150491be9517eb96f4a98b0493512881b",
+    "scope": "Both complete CTest logs, original pre-repair counterexample binary/driver, repeatable post-run role audit and both source-member lists. Original pre-repair CSMC header not retained; driver rebuilt with repaired header intentionally behaves differently."
+  },
+  "binary_and_log_sha256": {
+    "hexapod-server/build-tests/test_relative_navigation_chronological_csmc": "1b0a9a06f958172868861c63b9679cfea682e6e199cc3dd58ffe6556a5f9b286",
+    "hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver": "08f7974737d97eba1de711d1347fa09686c7df18e0830faa5ecb43e978c007ab",
+    "hexapod-server/build-tests/test_relative_navigation_stage4_worker": "af5ddccaf5ad52029ff13aa6f357da69d0c3252d7882f111f7cb113c27b8978b",
+    "hexapod-server/build-tests/test_relative_navigation_phase_l_approximate": "ead83a957db40d904ab6eb1ab5d4b5cab4d1e0ff542202588e0bb526c92ad032",
+    "/var/tmp/hexapod-fusion-repair-csmc-asan-20261019-01": "5c40f785cfd0fbdd10356631e5026eda1cab4f16ae7d394dab293f895d65f58e",
+    "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02": "274a8ea146533bfac3837b3fc29b868c908c95f8ceb8506de5e23cb1299fcd9f",
+    "/var/tmp/hexapod-fusion-repair-worker-asan-20261019-01": "3bb7696695b39ec3e29beb774da47f482b60cf162adad9cb73e35b2147de62f6",
+    "/var/tmp/hexapod-fusion-review-csmc-20261019-01": "d410e6ab143e5b94eb534b31a90ae5865939f6888365ef55fc82407fb78ba8f1",
+    "/var/tmp/hexapod-fusion-repair-contracts-20261019-01.log": "10593c69ceedc70dc186244fa8e5d621c89fe0badb8aae7634518a94a5946fad",
+    "/var/tmp/hexapod-fusion-repair-contracts-20261019-02.log": "a73516692db1feb28f74729f6dc77f0bdfb495f2b844b42cd0e39068a2614795"
+  },
+  "reference_sha256": {
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json": "c05ddefc67885b8ab532232d7771194c4ab9490029f20dcfd1adfb8c7936b1f5",
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json": "fc63ba89700d4bbed8bd039790cc2761b614f462790087305e2c781a4accf17b",
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json": "7b5d12db182730d826b83a54eb23dbf413b4efe2241b61a4ec7aebe995073f31",
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a",
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json": "7ecb05456fe9d771dfeeb93433448c2631639a9ffac763e0c93dbad49751ac87",
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json": "68bdf7d1eedbbbcedf2be1b41a413cb4a2240b1cb57c37fbd71cffb55851cfc1",
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json": "519a92ff2f9441df3b9b34a6518156b2b017c4365f1ed3404a77261c3f9cfede",
+    "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json": "fdf0adac596adfad4160dd2c9b9d7dbd33a9e6198c3060c0a2ef85be8698b324"
+  },
+  "initial_review_reproducer": {
+    "exact_probability": 0.019230769230769232,
+    "old_one_step_empirical_probability": 0.00337,
+    "independent_exact_reference_draws": 100000,
+    "binary": "/var/tmp/hexapod-fusion-review-csmc-20261019-01",
+    "original_header_source_not_archived_with_review_binary": true
+  },
+  "repairs": [
+    "conditional multinomial resampling, complete non-Markovian suffix ancestor weights, importance terminal selection, carry unequal weights without resampling",
+    "retired evidence-reapplying batch/IPLS APIs and node-merged bias-omitting RTS path fail closed without distribution mutation",
+    "positive measurement-noise inflation rejected, original-noise joint LM step penalty implemented in original orthogonal Gaussian coordinates",
+    "all raw packet fault labels keyed by persistent full-history ID; missing records have no label bit",
+    "worker models retain admitted prediction knots/plans/records; no nominal regeneration in worker path",
+    "real queue/thread/publication check with controlled monotonic clock; explicit cancellation and authority fences",
+    "nonfinite axis scores rejected, not omitted from maxima"
+  ],
+  "contract_records": [
+    {
+      "case": "csmc_probability_conservation",
+      "confidence_qualified": false,
+      "draws": 100000,
+      "empirical_fault_probability_one_packet": 0.01879,
+      "exact_fault_probability_one_packet": 0.019230769230769232,
+      "maximum_probability_difference": 0.0004407692307693001,
+      "packets": 1,
+      "particles": 2,
+      "resample": false
+    },
+    {
+      "case": "csmc_probability_conservation",
+      "confidence_qualified": false,
+      "draws": 100000,
+      "empirical_fault_probability_one_packet": 0.0202,
+      "exact_fault_probability_one_packet": 0.019230769230769232,
+      "maximum_probability_difference": 0.0009692307692307639,
+      "packets": 1,
+      "particles": 2,
+      "resample": true
+    },
+    {
+      "case": "csmc_probability_conservation",
+      "confidence_qualified": false,
+      "draws": 20000,
+      "empirical_fault_probability_one_packet": 0,
+      "exact_fault_probability_one_packet": 0,
+      "maximum_probability_difference": 0.0013219840930636106,
+      "packets": 3,
+      "particles": 4,
+      "resample": false
+    },
+    {
+      "case": "csmc_probability_conservation",
+      "confidence_qualified": false,
+      "draws": 20000,
+      "empirical_fault_probability_one_packet": 0,
+      "exact_fault_probability_one_packet": 0,
+      "maximum_probability_difference": 0.0029280159069363654,
+      "packets": 3,
+      "particles": 4,
+      "resample": true
+    },
+    {
+      "accuracy_qualified": false,
+      "case": "chronological_conditional_smc_ancestor_rejuvenation",
+      "checks": 721966,
+      "confidence_qualified": false,
+      "cost_qualified": false,
+      "fixed_lag_deletion_rejected": true,
+      "fixed_lag_negative_draws": 84,
+      "frozen_early_negative_draws": 48,
+      "frozen_old_fault_rejected": true,
+      "hidden_domain_skip_rejected": true,
+      "longer_than_exhaustive_rejuvenations": 36,
+      "models": 54,
+      "passed": true,
+      "resampling_promoted": false,
+      "revised_early_reference": true,
+      "short_prefix_exhaustive_bridges": 48,
+      "worker_integration_qualified": false
+    },
+    {
+      "case": "original_joint_trajectory_solver_contracts",
+      "checks": 5522,
+      "confidence_qualified": false,
+      "control_qualified": false,
+      "likelihood_reapplied": false,
+      "noise_changed": false,
+      "posterior_mixture_qualified": false
+    },
+    {
+      "accuracy_qualified": true,
+      "authority_isolation_ok": true,
+      "campaign_stages_1_to_4_complete": true,
+      "case": "stage4_worker_integration_screen",
+      "checks": 80,
+      "confidence_qualified": false,
+      "control_qualified": false,
+      "cost_qualified": true,
+      "cost_qualified_method": "sobol2048_shape_preserving",
+      "gates": {
+        "forbid_production_promotion": true,
+        "max_whole_request_wall_s": 600,
+        "require_approximate_uncertified": true,
+        "require_confidence_unqualified": true,
+        "require_control_unqualified": true,
+        "require_cost_method_hosted_in_shadow_worker": true
+      },
+      "gates_retuned": false,
+      "histories": [
+        {
+          "authority_ok": true,
+          "host_total_seconds": 0.65976242,
+          "hosted": true,
+          "id": "h0-drift-f4",
+          "model_reason": "sobol2048_shape_preserving",
+          "wall_pass": true
+        },
+        {
+          "authority_ok": true,
+          "host_total_seconds": 0.652312743,
+          "hosted": true,
+          "id": "h1-drift-f4",
+          "model_reason": "sobol2048_shape_preserving",
+          "wall_pass": true
+        },
+        {
+          "authority_ok": true,
+          "host_total_seconds": 0.688654197,
+          "hosted": true,
+          "id": "h2-missing-f4",
+          "model_reason": "sobol2048_shape_preserving",
+          "wall_pass": true
+        },
+        {
+          "authority_ok": true,
+          "host_total_seconds": 0.715571021,
+          "hosted": true,
+          "id": "h3-missing-f4",
+          "model_reason": "sobol2048_shape_preserving",
+          "wall_pass": true
+        }
+      ],
+      "host_invocations": 4,
+      "hostability_blocker": false,
+      "max_host_wall_s": 0.715571021,
+      "method_hosted_in_shadow_worker": true,
+      "production_fusion_unchanged": true,
+      "production_promotion": false,
+      "reason": "stage4_passed_sobol2048_hosted_in_shadow_worker_without_authority_leak",
+      "stage2_retention_ok": true,
+      "stage3_retention_ok": true,
+      "stage4_passed": true,
+      "worker_integration_qualified": true
+    }
+  ],
+  "verification": {
+    "all_45_cpp_targets_built": true,
+    "initial_ctest": {
+      "requested": 72,
+      "passed": 71,
+      "failed": 1,
+      "wall_seconds": 463.27,
+      "log": "/var/tmp/hexapod-fusion-repair-contracts-20261019-01.log",
+      "failure": "Phase R capacity fixture used empty records, now rejected earlier as invalid history",
+      "kept_in_audit": true
+    },
+    "final_focused_ctest": {
+      "requested": 53,
+      "passed": 53,
+      "failed": 0,
+      "wall_seconds": 66.41,
+      "log": "/var/tmp/hexapod-fusion-repair-contracts-20261019-02.log",
+      "includes_repaired_phase_r_fixture": true,
+      "excludes_unchanged_19_supplemental_tests_already_passed": true
+    },
+    "single_final_full_72_run": false,
+    "final_unique_test_coverage": 72,
+    "sanitizers": {
+      "address": true,
+      "undefined": true,
+      "leak_detection": true,
+      "scope": [
+        "CSMC contracts",
+        "5522 final strengthened joint solver contracts",
+        "80 worker-host contracts including real queue"
+      ],
+      "all_passed": true
+    },
+    "sanitized_actual_replays": [
+      {
+        "h": "h0-drift",
+        "f": 16,
+        "exit_code": 0,
+        "bit_identical": true,
+        "result": {
+          "accepted_objectives": [
+            38787.49623921549,
+            48.695812359770805,
+            17.82603063280526,
+            17.57895811999481,
+            17.5694984712831,
+            17.56940481844848,
+            17.569404640325665,
+            17.56940464007417,
+            17.569404640073323,
+            17.569404640073312
+          ],
+          "accepted_steps": 9,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 102,
+          "evaluations": 1371,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 6.015802000210874e-9,
+          "linearizations": 10,
+          "local_Gauss_Newton_log_evidence_NOT_a_mixture_normalizer": 70.8420693737037,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "physical_MAP_state": [
+            0.044334530264595336,
+            -0.0027335713025694007,
+            0.15455374247926273,
+            -0.028875742815689123,
+            0.04826525725018397,
+            -0.0001821711656939302,
+            0.00024997054967066274,
+            -0.0007286846627757208,
+            0.013528652433655634,
+            -0.00024068374319229606,
+            -0.008504099085490425,
+            -0.0021410995085620606,
+            -0.0012538195397813249
+          ],
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "reason": "fixed_branch_joint_MAP_local_Gaussian_NOT_mixture_or_CDF",
+          "rejected_steps": 1,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+          "status": "completed"
+        }
+      },
+      {
+        "h": "h2-missing",
+        "f": 16,
+        "exit_code": 1,
+        "bit_identical": true,
+        "result": {
+          "accepted_objectives": [
+            42209.24187344646,
+            433.97325887988535,
+            255.09868448544034,
+            216.1770541504961,
+            215.63967321893327,
+            215.49867599326734,
+            215.4572757685367,
+            215.33743316143833,
+            215.30192082539824,
+            215.29130663204018,
+            215.2597187870312,
+            215.25027193597228,
+            215.22212133559935,
+            215.2136988875573,
+            215.21117460768744,
+            215.21041751027064,
+            215.20814743691895,
+            215.20746656252493,
+            215.207446136776,
+            215.20738486041685,
+            215.20736647761694,
+            215.20736096278713,
+            215.20734441836117,
+            215.20733945504134,
+            215.2073245651341
+          ],
+          "accepted_steps": 24,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": false,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 102,
+          "evaluations": 3442,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 9.657848180990767,
+          "linearizations": 25,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "reason": "joint_solver_iteration_limit",
+          "rejected_steps": 17,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+          "status": "numerically_unresolved"
+        }
+      }
+    ],
+    "invalid_cli_final_binaries": [
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--unknown",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /no/such/reference.json",
+        "exit_code": 1,
+        "output": "joint solver: joint replay source unreadable\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node -1",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 6",
+        "exit_code": 1,
+        "output": "joint solver: source and original node 0..5 required\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node nan",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 18446744073709551616",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 1extra",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 0 --node 0",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --fault-mask -1",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --fault-mask 18446744073709551616",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --fault-mask 256",
+        "exit_code": 1,
+        "output": "{\"accepted_objectives\":[],\"accepted_steps\":0,\"case\":\"original_joint_trajectory_fixed_branch_MAP\",\"computed\":false,\"confidence_qualified\":false,\"control_qualified\":false,\"dimension\":54,\"evaluations\":0,\"fault_mask\":\"256\",\"full_fault_history_fixed_not_latest_bit\":true,\"gradient_max\":0.0,\"linearizations\":0,\"node\":0,\"original_noise_unchanged\":true,\"posterior_CDF_available\":false,\"posterior_mean_available\":false,\"posterior_mixture_qualified\":false,\"raw_ids_in_bit_order\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\"],\"reason\":\"invalid_joint_solver_contract\",\"rejected_steps\":0,\"source\":\"/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json\",\"status\":\"numerically_unresolved\"}\n"
+      },
+      {
+        "binary": "/home/volly/pico/hexapod/hexapod-server/build-tests/test_relative_navigation_joint_trajectory_solver",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--unknown",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /no/such/reference.json",
+        "exit_code": 1,
+        "output": "joint solver: joint replay source unreadable\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node -1",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 6",
+        "exit_code": 1,
+        "output": "joint solver: source and original node 0..5 required\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node nan",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 18446744073709551616",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 1extra",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --node 0 --node 0",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --fault-mask -1",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --fault-mask 18446744073709551616",
+        "exit_code": 1,
+        "output": "joint solver: invalid unsigned replay option\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --fault-mask 256",
+        "exit_code": 1,
+        "output": "{\"accepted_objectives\":[],\"accepted_steps\":0,\"case\":\"original_joint_trajectory_fixed_branch_MAP\",\"computed\":false,\"confidence_qualified\":false,\"control_qualified\":false,\"dimension\":54,\"evaluations\":0,\"fault_mask\":\"256\",\"full_fault_history_fixed_not_latest_bit\":true,\"gradient_max\":0.0,\"linearizations\":0,\"node\":0,\"original_noise_unchanged\":true,\"posterior_CDF_available\":false,\"posterior_mean_available\":false,\"posterior_mixture_qualified\":false,\"raw_ids_in_bit_order\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\",\"8\"],\"reason\":\"invalid_joint_solver_contract\",\"rejected_steps\":0,\"source\":\"/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json\",\"status\":\"numerically_unresolved\"}\n"
+      },
+      {
+        "binary": "/var/tmp/hexapod-fusion-repair-joint-asan-20261019-02",
+        "args": "--source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json --source /var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+        "exit_code": 1,
+        "output": "joint solver: usage: --source reference.json [--node 0..5] [--fault-mask DECIMAL]\n"
+      }
+    ],
+    "standalone_rebuild_from_extracted_112_file_archive": {
+      "passed": true,
+      "joint_checks": 5522,
+      "scope": "joint target only; no full CMake reconstruction claimed"
+    },
+    "full_repository_verify": false,
+    "physical_confidence_qualified": false,
+    "control_qualified": false,
+    "deadline_qualified": false
+  },
+  "random_stream_audit": {
+    "unit_seed": "1810601377507184665",
+    "reserved_words": "4294967296",
+    "minimum_historical_cycle_gap": "45574023824485",
+    "historical_reservations": 186259,
+    "scope": "captured mathematical manifests, documented legacy sweeps, completed bridge and public smoke roles; old/old overlap remains unqualified",
+    "post_run_audit_not_predeclaration": true,
+    "finite_separation_not_independence_certificate": true
+  },
+  "unit_fixture_scope": "Scalar/linear/nonlinear synthetic algebra controls; fixture seed 991019 is a reused unit history, not a fresh qualification truth. Probability check is an empirical stationarity regression, not a convergence certificate.",
+  "unchanged_baseline": {
+    "method": "continuous_input_chronological_prefix_horizon",
+    "requests": [
+      {
+        "h": "h0-drift",
+        "f": 8,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 9,
+          "mean": [
+            0.022953402332668738,
+            -0.0006515100069661394,
+            0.16484354773712406,
+            0.008701902554061672,
+            0.0006301917678283216,
+            0.0008886831452472213,
+            0.02186112025183446,
+            0.0005837162691262695,
+            -0.0009245096037447202,
+            0.0033404557193734293,
+            0.0083518780134795,
+            0.0011007122229936281,
+            -0.005486856229911218,
+            0.02238913068166905,
+            -0.0061666121264927435
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "drift",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 3059804497880929000,
+          "status": "completed",
+          "steps": 8,
+          "stimulus_fnv1a64": "10686921996939081178",
+          "total_seconds": 0.31522339,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.9749268605794975,
+                "cdf_difference": 0.012547712597471006,
+                "mean_difference_over_reference_SD": 0.020673713687696143,
+                "name": "px",
+                "reference_cdf_at_truth": 0.9623791479820265
+              },
+              {
+                "candidate_cdf_at_truth": 0.154381894901089,
+                "cdf_difference": 0.007342075930616171,
+                "mean_difference_over_reference_SD": 0.023231590358238862,
+                "name": "py",
+                "reference_cdf_at_truth": 0.16172397083170517
+              },
+              {
+                "candidate_cdf_at_truth": 0.8087794379985314,
+                "cdf_difference": 0.015563443154406276,
+                "mean_difference_over_reference_SD": 0.021681700328089866,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.7932159948441251
+              },
+              {
+                "candidate_cdf_at_truth": 0.1348246051165074,
+                "cdf_difference": 0.003984174803522866,
+                "mean_difference_over_reference_SD": 0.019339322208668516,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.13880877992003027
+              },
+              {
+                "candidate_cdf_at_truth": 0.13007083989621854,
+                "cdf_difference": 0.0025445306454437433,
+                "mean_difference_over_reference_SD": 0.009310718802368284,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.13261537054166228
+              },
+              {
+                "candidate_cdf_at_truth": 0.977598732440178,
+                "cdf_difference": 0.00041540230241032816,
+                "mean_difference_over_reference_SD": 0.011596989490044786,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.9780141347425884
+              },
+              {
+                "candidate_cdf_at_truth": 0.7280020463852384,
+                "cdf_difference": 0.005834077635238355,
+                "mean_difference_over_reference_SD": 0.0051514550627265315,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.72216796875
+              },
+              {
+                "candidate_cdf_at_truth": 0.22123158959054473,
+                "cdf_difference": 0.0038660666594552695,
+                "mean_difference_over_reference_SD": 0.004339320028476786,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.22509765625
+              },
+              {
+                "candidate_cdf_at_truth": 0.7069233235923204,
+                "cdf_difference": 0.006483870467320352,
+                "mean_difference_over_reference_SD": 0.010969545891119526,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.700439453125
+              },
+              {
+                "candidate_cdf_at_truth": 0.1760555331372542,
+                "cdf_difference": 0.0014949862622541943,
+                "mean_difference_over_reference_SD": 0.0042027463515735535,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.174560546875
+              },
+              {
+                "candidate_cdf_at_truth": 0.08662695175973335,
+                "cdf_difference": 0.012494141990266647,
+                "mean_difference_over_reference_SD": 0.055013501517263065,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.09912109375
+              },
+              {
+                "candidate_cdf_at_truth": 0.16187186125309405,
+                "cdf_difference": 0.0007257949969059485,
+                "mean_difference_over_reference_SD": 0.0026680700813331896,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.16259765625
+              },
+              {
+                "candidate_cdf_at_truth": 0.9332426217994897,
+                "cdf_difference": 0.010146918674489691,
+                "mean_difference_over_reference_SD": 0.04848323585655691,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.923095703125
+              },
+              {
+                "candidate_cdf_at_truth": 0.4914919230121392,
+                "cdf_difference": 0.009484639487860824,
+                "mean_difference_over_reference_SD": 0.01841232299126624,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.5009765625
+              },
+              {
+                "candidate_cdf_at_truth": 0.10448852612431102,
+                "cdf_difference": 0.000491942625688982,
+                "mean_difference_over_reference_SD": 0.01658683999140884,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 0.10498046875
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.055013501517263065,
+            "maximum_truth_CDF_difference": 0.015563443154406276
+          }
+        }
+      },
+      {
+        "h": "h0-drift",
+        "f": 16,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 17,
+          "mean": [
+            0.05151317832828064,
+            -0.0026950636019938494,
+            0.18003803186792355,
+            -0.02731689902125674,
+            0.001005383602474279,
+            0.0017035793457463914,
+            0.04790077158712218,
+            -0.00008569903163970355,
+            0.000012943510778430405,
+            0.00008067506360041619,
+            0.009251936272209365,
+            0.000009092245289238055,
+            -0.0058729672838272965,
+            0.04487466926153409,
+            -0.020319978679970898
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "drift",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 3059804497880929000,
+          "status": "completed",
+          "steps": 16,
+          "stimulus_fnv1a64": "14390969097581610875",
+          "total_seconds": 2.986088019,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.7641042705847532,
+                "cdf_difference": 0.15312902507904913,
+                "mean_difference_over_reference_SD": 0.25636345838802094,
+                "name": "px",
+                "reference_cdf_at_truth": 0.610975245505704
+              },
+              {
+                "candidate_cdf_at_truth": 0.16823245353143337,
+                "cdf_difference": 0.0285690777793966,
+                "mean_difference_over_reference_SD": 0.07635292061787179,
+                "name": "py",
+                "reference_cdf_at_truth": 0.19680153131082997
+              },
+              {
+                "candidate_cdf_at_truth": 0.21658823544697794,
+                "cdf_difference": 0.052202908315067326,
+                "mean_difference_over_reference_SD": 0.2926904532668227,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.16438532713191062
+              },
+              {
+                "candidate_cdf_at_truth": 0.48770147302813566,
+                "cdf_difference": 0.050410930888118266,
+                "mean_difference_over_reference_SD": 0.12502523896364995,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.5381124039162539
+              },
+              {
+                "candidate_cdf_at_truth": 0.10354649687091147,
+                "cdf_difference": 0.0019172976394450092,
+                "mean_difference_over_reference_SD": 0.00684624926485329,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.10546379451035648
+              },
+              {
+                "candidate_cdf_at_truth": 0.9685306491258695,
+                "cdf_difference": 0.000884888609332779,
+                "mean_difference_over_reference_SD": 0.00005720484745826781,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.9676457605165367
+              },
+              {
+                "candidate_cdf_at_truth": 0.7548056964921558,
+                "cdf_difference": 0.0067588214921557865,
+                "mean_difference_over_reference_SD": 0.01469630629648528,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.748046875
+              },
+              {
+                "candidate_cdf_at_truth": 0.33971891355890993,
+                "cdf_difference": 0.00451936769109007,
+                "mean_difference_over_reference_SD": 0.0232564340901038,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.34423828125
+              },
+              {
+                "candidate_cdf_at_truth": 0.6057704581067787,
+                "cdf_difference": 0.004940379981778653,
+                "mean_difference_over_reference_SD": 0.02076969022336552,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.600830078125
+              },
+              {
+                "candidate_cdf_at_truth": 0.2796683737820557,
+                "cdf_difference": 0.010370688717944276,
+                "mean_difference_over_reference_SD": 0.02405497233386403,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.2900390625
+              },
+              {
+                "candidate_cdf_at_truth": 0.6706072908557345,
+                "cdf_difference": 0.11894349039426555,
+                "mean_difference_over_reference_SD": 0.3675039302357631,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.78955078125
+              },
+              {
+                "candidate_cdf_at_truth": 0.2678437513202626,
+                "cdf_difference": 0.010964842429737387,
+                "mean_difference_over_reference_SD": 0.024543216921464356,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.27880859375
+              },
+              {
+                "candidate_cdf_at_truth": 0.4969729144620957,
+                "cdf_difference": 0.13125025821209568,
+                "mean_difference_over_reference_SD": 0.33070482687559843,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.36572265625
+              },
+              {
+                "candidate_cdf_at_truth": 0.3888887212661371,
+                "cdf_difference": 0.017849559983862895,
+                "mean_difference_over_reference_SD": 0.007556537393106807,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.40673828125
+              },
+              {
+                "candidate_cdf_at_truth": 0.15801242584288716,
+                "cdf_difference": 0.01728054290711284,
+                "mean_difference_over_reference_SD": 0.006675901398704252,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 0.17529296875
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.3675039302357631,
+            "maximum_truth_CDF_difference": 0.15312902507904913
+          }
+        }
+      },
+      {
+        "h": "h1-drift",
+        "f": 8,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 9,
+          "mean": [
+            0.025806202091238874,
+            -0.0020728700265500322,
+            0.17757895496605935,
+            0.0005747251079983034,
+            0.0006968255493525037,
+            -0.00011602034595386533,
+            0.02205044087405485,
+            0.00038873843907161833,
+            -0.0006197772931553665,
+            0.0023148119752420524,
+            0.004892756145832674,
+            0.0007647742479890882,
+            -0.0033924154913729937,
+            -0.009345581405906758,
+            0.008472081797731287
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "drift",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 3857211082905273300,
+          "status": "completed",
+          "steps": 8,
+          "stimulus_fnv1a64": "1927667637677102024",
+          "total_seconds": 0.313673375,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.2866704935332488,
+                "cdf_difference": 0.03663440981307109,
+                "mean_difference_over_reference_SD": 0.06195635269435387,
+                "name": "px",
+                "reference_cdf_at_truth": 0.2500360837201777
+              },
+              {
+                "candidate_cdf_at_truth": 0.5075773949594904,
+                "cdf_difference": 0.010451556843081189,
+                "mean_difference_over_reference_SD": 0.0073795244633392655,
+                "name": "py",
+                "reference_cdf_at_truth": 0.5180289518025716
+              },
+              {
+                "candidate_cdf_at_truth": 0.3910536582010689,
+                "cdf_difference": 0.018208853727738505,
+                "mean_difference_over_reference_SD": 0.06247120762759872,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.3728448044733304
+              },
+              {
+                "candidate_cdf_at_truth": 0.04097649584110458,
+                "cdf_difference": 0.0023689210950621556,
+                "mean_difference_over_reference_SD": 0.01568053086024082,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.03860757474604242
+              },
+              {
+                "candidate_cdf_at_truth": 0.7344393136777235,
+                "cdf_difference": 0.004687587750369815,
+                "mean_difference_over_reference_SD": 0.019680373423913815,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.7297517259273537
+              },
+              {
+                "candidate_cdf_at_truth": 0.15699278740383613,
+                "cdf_difference": 0.0037576325934919608,
+                "mean_difference_over_reference_SD": 0.014015422579022949,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.1607504199973281
+              },
+              {
+                "candidate_cdf_at_truth": 0.5842734278288787,
+                "cdf_difference": 0.0053261815461213,
+                "mean_difference_over_reference_SD": 0.027561870391297556,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.589599609375
+              },
+              {
+                "candidate_cdf_at_truth": 0.4658775038102116,
+                "cdf_difference": 0.007137269435211591,
+                "mean_difference_over_reference_SD": 0.03061518123417025,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.458740234375
+              },
+              {
+                "candidate_cdf_at_truth": 0.5572011542148111,
+                "cdf_difference": 0.00798439266018891,
+                "mean_difference_over_reference_SD": 0.02387826675661129,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.565185546875
+              },
+              {
+                "candidate_cdf_at_truth": 0.46037194798498354,
+                "cdf_difference": 0.007002807359983543,
+                "mean_difference_over_reference_SD": 0.032512201554821395,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.453369140625
+              },
+              {
+                "candidate_cdf_at_truth": 0.5703952146708736,
+                "cdf_difference": 0.030434863454126382,
+                "mean_difference_over_reference_SD": 0.08422326517642784,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.600830078125
+              },
+              {
+                "candidate_cdf_at_truth": 0.4653846391092694,
+                "cdf_difference": 0.010306514109269416,
+                "mean_difference_over_reference_SD": 0.034059091402460676,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.455078125
+              },
+              {
+                "candidate_cdf_at_truth": 0.4589554293267471,
+                "cdf_difference": 0.0321976168267471,
+                "mean_difference_over_reference_SD": 0.08018296393981522,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.4267578125
+              },
+              {
+                "candidate_cdf_at_truth": 0.4114182795227475,
+                "cdf_difference": 0.00614484202274751,
+                "mean_difference_over_reference_SD": 0.004084888164163309,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.4052734375
+              },
+              {
+                "candidate_cdf_at_truth": 0.8326550505852341,
+                "cdf_difference": 0.008436300585234147,
+                "mean_difference_over_reference_SD": 0.015521244811541745,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 0.82421875
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.08422326517642784,
+            "maximum_truth_CDF_difference": 0.03663440981307109
+          }
+        }
+      },
+      {
+        "h": "h1-drift",
+        "f": 16,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 17,
+          "mean": [
+            0.05660860190117924,
+            0.0012616471091292359,
+            0.21052067481229206,
+            0.0381796559393339,
+            0.0006265555744922064,
+            -0.0003224901214426613,
+            0.046453028364557294,
+            0.00041668324877649164,
+            -0.0007564668181348473,
+            0.0025999431584166374,
+            0.004541524807570412,
+            0.0008344213823322441,
+            -0.0031723493571138932,
+            -0.014229526115473033,
+            0.011780813874289931
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "drift",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 3857211082905273300,
+          "status": "completed",
+          "steps": 16,
+          "stimulus_fnv1a64": "12092591461667507611",
+          "total_seconds": 2.999065456,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.21906025342202168,
+                "cdf_difference": 0.03246630620912161,
+                "mean_difference_over_reference_SD": 0.05503635896127726,
+                "name": "px",
+                "reference_cdf_at_truth": 0.2515265596311433
+              },
+              {
+                "candidate_cdf_at_truth": 0.5929964742674079,
+                "cdf_difference": 0.01456348420056619,
+                "mean_difference_over_reference_SD": 0.03023947166053059,
+                "name": "py",
+                "reference_cdf_at_truth": 0.5784329900668417
+              },
+              {
+                "candidate_cdf_at_truth": 0.20659289075813342,
+                "cdf_difference": 0.03637419774092471,
+                "mean_difference_over_reference_SD": 0.07797079942196844,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.24296708849905813
+              },
+              {
+                "candidate_cdf_at_truth": 0.9554085462311015,
+                "cdf_difference": 0.00916259071692338,
+                "mean_difference_over_reference_SD": 0.08412887674808898,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.9645711369480249
+              },
+              {
+                "candidate_cdf_at_truth": 0.7419672459262646,
+                "cdf_difference": 0.008852324230393727,
+                "mean_difference_over_reference_SD": 0.04418918259786033,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.7331149216958709
+              },
+              {
+                "candidate_cdf_at_truth": 0.16888320308339125,
+                "cdf_difference": 0.010486275199836498,
+                "mean_difference_over_reference_SD": 0.03840256068080074,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.17936947828322775
+              },
+              {
+                "candidate_cdf_at_truth": 0.6037317451859556,
+                "cdf_difference": 0.042752629814044374,
+                "mean_difference_over_reference_SD": 0.1013400928802365,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.646484375
+              },
+              {
+                "candidate_cdf_at_truth": 0.34191404759147054,
+                "cdf_difference": 0.031123031966470538,
+                "mean_difference_over_reference_SD": 0.09709212371739595,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.310791015625
+              },
+              {
+                "candidate_cdf_at_truth": 0.6534261104220559,
+                "cdf_difference": 0.039444983327944105,
+                "mean_difference_over_reference_SD": 0.10449766967604494,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.69287109375
+              },
+              {
+                "candidate_cdf_at_truth": 0.34527638611456357,
+                "cdf_difference": 0.03717091736456357,
+                "mean_difference_over_reference_SD": 0.10257632367309062,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.30810546875
+              },
+              {
+                "candidate_cdf_at_truth": 0.4846301761439863,
+                "cdf_difference": 0.06251103551898629,
+                "mean_difference_over_reference_SD": 0.14101739362607638,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.422119140625
+              },
+              {
+                "candidate_cdf_at_truth": 0.3448520027261676,
+                "cdf_difference": 0.03552583085116762,
+                "mean_difference_over_reference_SD": 0.10079802075166255,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.309326171875
+              },
+              {
+                "candidate_cdf_at_truth": 0.5291978498654064,
+                "cdf_difference": 0.05478652513459359,
+                "mean_difference_over_reference_SD": 0.1288339291218778,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.583984375
+              },
+              {
+                "candidate_cdf_at_truth": 0.42969835227543013,
+                "cdf_difference": 0.01758897727543013,
+                "mean_difference_over_reference_SD": 0.012446016859871366,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.412109375
+              },
+              {
+                "candidate_cdf_at_truth": 0.8157671132507591,
+                "cdf_difference": 0.023774925750759124,
+                "mean_difference_over_reference_SD": 0.04386476940228182,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 0.7919921875
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.14101739362607638,
+            "maximum_truth_CDF_difference": 0.06251103551898629
+          }
+        }
+      },
+      {
+        "h": "h2-missing",
+        "f": 8,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 9,
+          "mean": [
+            0.02587969631858498,
+            -0.003922222583119131,
+            0.17098592476566637,
+            -0.0242809688034667,
+            0.0008550179462270825,
+            -0.0007459768960758975,
+            0.021276953914283876,
+            0.0015570081629016613,
+            -0.0019712793509733214,
+            0.00789862598419781,
+            0.003137839631258635,
+            0.0027202959757222944,
+            -0.0023450871206343775,
+            -0.021383590060030166,
+            0.019044761692970882
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "missing",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 14873335523508836000,
+          "status": "completed",
+          "steps": 8,
+          "stimulus_fnv1a64": "11045301355941823894",
+          "total_seconds": 0.177418096,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.05236473732405118,
+                "cdf_difference": 0.0348111359742939,
+                "mean_difference_over_reference_SD": 0.11661883162694103,
+                "name": "px",
+                "reference_cdf_at_truth": 0.08717587329834509
+              },
+              {
+                "candidate_cdf_at_truth": 0.7953488237760731,
+                "cdf_difference": 0.028261550281702852,
+                "mean_difference_over_reference_SD": 0.09854995257722242,
+                "name": "py",
+                "reference_cdf_at_truth": 0.7670872734943702
+              },
+              {
+                "candidate_cdf_at_truth": 0.18123887847252482,
+                "cdf_difference": 0.029606215525270485,
+                "mean_difference_over_reference_SD": 0.08671754618378712,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.2108450939977953
+              },
+              {
+                "candidate_cdf_at_truth": 0.5189214752642842,
+                "cdf_difference": 0.013876103571758835,
+                "mean_difference_over_reference_SD": 0.034957993737971885,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.5050453716925254
+              },
+              {
+                "candidate_cdf_at_truth": 0.3783145964378892,
+                "cdf_difference": 0.004877323840903891,
+                "mean_difference_over_reference_SD": 0.012970482824859311,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.3734372725969853
+              },
+              {
+                "candidate_cdf_at_truth": 0.6747441665175835,
+                "cdf_difference": 0.0026263342956983626,
+                "mean_difference_over_reference_SD": 0.006378855634679367,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.6721178322218851
+              },
+              {
+                "candidate_cdf_at_truth": 0.060452795362458726,
+                "cdf_difference": 0.004732751512541274,
+                "mean_difference_over_reference_SD": 0.021873664902199167,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.065185546875
+              },
+              {
+                "candidate_cdf_at_truth": 0.8650771782483477,
+                "cdf_difference": 0.0064346001233477335,
+                "mean_difference_over_reference_SD": 0.014224697403482468,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.858642578125
+              },
+              {
+                "candidate_cdf_at_truth": 0.10446715119394849,
+                "cdf_difference": 0.0034430050560515096,
+                "mean_difference_over_reference_SD": 0.015624048520846793,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.10791015625
+              },
+              {
+                "candidate_cdf_at_truth": 0.873868890835426,
+                "cdf_difference": 0.00497240646042596,
+                "mean_difference_over_reference_SD": 0.016357895544409785,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.868896484375
+              },
+              {
+                "candidate_cdf_at_truth": 0.8544297063271274,
+                "cdf_difference": 0.04339455007712745,
+                "mean_difference_over_reference_SD": 0.1876995341994684,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.81103515625
+              },
+              {
+                "candidate_cdf_at_truth": 0.866422285040638,
+                "cdf_difference": 0.004605878790638007,
+                "mean_difference_over_reference_SD": 0.016090973839446708,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.86181640625
+              },
+              {
+                "candidate_cdf_at_truth": 0.14440775139058662,
+                "cdf_difference": 0.04162740485941338,
+                "mean_difference_over_reference_SD": 0.18971328389818595,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.18603515625
+              },
+              {
+                "candidate_cdf_at_truth": 0.6783954735695945,
+                "cdf_difference": 0.01140328606959451,
+                "mean_difference_over_reference_SD": 0.029635926175856076,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.6669921875
+              },
+              {
+                "candidate_cdf_at_truth": 1,
+                "cdf_difference": 0,
+                "mean_difference_over_reference_SD": 0.014689844946648016,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 1
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.18971328389818595,
+            "maximum_truth_CDF_difference": 0.04339455007712745
+          }
+        }
+      },
+      {
+        "h": "h2-missing",
+        "f": 16,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 17,
+          "mean": [
+            0.05402341307888822,
+            -0.010619573018820851,
+            0.19356421245593833,
+            -0.05065563089173606,
+            0.0008404183259927505,
+            -0.000326063483516172,
+            0.04615334759653662,
+            0.0011686883959584403,
+            -0.001322385275722325,
+            0.0056982448476616465,
+            0.006662819970721555,
+            0.0020066302033438926,
+            -0.004251373811135988,
+            -0.015211234549052528,
+            0.012723073593665674
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "missing",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 14873335523508836000,
+          "status": "completed",
+          "steps": 16,
+          "stimulus_fnv1a64": "10549954351537989970",
+          "total_seconds": 2.177840391,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.08317841637370092,
+                "cdf_difference": 0.006334535323711435,
+                "mean_difference_over_reference_SD": 0.035661084577611586,
+                "name": "px",
+                "reference_cdf_at_truth": 0.07684388104998949
+              },
+              {
+                "candidate_cdf_at_truth": 0.8557284833569514,
+                "cdf_difference": 0.008442373034249329,
+                "mean_difference_over_reference_SD": 0.0013448840518507884,
+                "name": "py",
+                "reference_cdf_at_truth": 0.8472861103227021
+              },
+              {
+                "candidate_cdf_at_truth": 0.03356199656146316,
+                "cdf_difference": 0.005704549287008715,
+                "mean_difference_over_reference_SD": 0.1191306339805919,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.027857447274454442
+              },
+              {
+                "candidate_cdf_at_truth": 0.4121944222925398,
+                "cdf_difference": 0.04015308554809316,
+                "mean_difference_over_reference_SD": 0.09701307622930704,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.45234750784063293
+              },
+              {
+                "candidate_cdf_at_truth": 0.38108929875543873,
+                "cdf_difference": 0.003113931344639942,
+                "mean_difference_over_reference_SD": 0.007439299823354773,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.3779753674107988
+              },
+              {
+                "candidate_cdf_at_truth": 0.630567891330299,
+                "cdf_difference": 0.004781877918681898,
+                "mean_difference_over_reference_SD": 0.01290477778459834,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.6353497692489809
+              },
+              {
+                "candidate_cdf_at_truth": 0.04005664341144837,
+                "cdf_difference": 0.0014472628385516287,
+                "mean_difference_over_reference_SD": 0.01740236489904754,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.04150390625
+              },
+              {
+                "candidate_cdf_at_truth": 0.9480423103670308,
+                "cdf_difference": 0.004594408382969206,
+                "mean_difference_over_reference_SD": 0.03952970949666985,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.95263671875
+              },
+              {
+                "candidate_cdf_at_truth": 0.042620906917989365,
+                "cdf_difference": 0.003558406917989365,
+                "mean_difference_over_reference_SD": 0.027454654515419393,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.0390625
+              },
+              {
+                "candidate_cdf_at_truth": 0.9521275511749303,
+                "cdf_difference": 0.003438855075069691,
+                "mean_difference_over_reference_SD": 0.030903146038350305,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.95556640625
+              },
+              {
+                "candidate_cdf_at_truth": 0.9289513978305742,
+                "cdf_difference": 0.012943133419425767,
+                "mean_difference_over_reference_SD": 0.1396763616353191,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.94189453125
+              },
+              {
+                "candidate_cdf_at_truth": 0.949564843164426,
+                "cdf_difference": 0.00502500058557398,
+                "mean_difference_over_reference_SD": 0.033127436254131344,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.95458984375
+              },
+              {
+                "candidate_cdf_at_truth": 0.07137487523745036,
+                "cdf_difference": 0.009851437737450355,
+                "mean_difference_over_reference_SD": 0.09100509360357223,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.0615234375
+              },
+              {
+                "candidate_cdf_at_truth": 0.6224851604983961,
+                "cdf_difference": 0.001049995751603916,
+                "mean_difference_over_reference_SD": 0.007482513012565273,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.62353515625
+              },
+              {
+                "candidate_cdf_at_truth": 1,
+                "cdf_difference": 0,
+                "mean_difference_over_reference_SD": 0.014635978057976524,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 1
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.1396763616353191,
+            "maximum_truth_CDF_difference": 0.04015308554809316
+          }
+        }
+      },
+      {
+        "h": "h3-missing",
+        "f": 8,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 9,
+          "mean": [
+            0.013785133352181893,
+            -0.006452340108820046,
+            0.09096128223937812,
+            -0.037314258036446876,
+            -0.002498103599819535,
+            -0.00019983870629998994,
+            0.024011018186018324,
+            -0.0017550980813441374,
+            0.002373735296499407,
+            -0.009118776554855023,
+            -0.0033903783739474254,
+            -0.003097787874773117,
+            0.0028103495001859094,
+            -0.0429366622158511,
+            0.010976409960533208
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "missing",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 13924334524659650000,
+          "status": "completed",
+          "steps": 8,
+          "stimulus_fnv1a64": "3033366763460820730",
+          "total_seconds": 0.175899897,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.11649214875788272,
+                "cdf_difference": 0.03499884487543696,
+                "mean_difference_over_reference_SD": 0.0948037916969617,
+                "name": "px",
+                "reference_cdf_at_truth": 0.08149330388244576
+              },
+              {
+                "candidate_cdf_at_truth": 0.09055202849241972,
+                "cdf_difference": 0.017688430735882693,
+                "mean_difference_over_reference_SD": 0.07024857771927226,
+                "name": "py",
+                "reference_cdf_at_truth": 0.10824045922830242
+              },
+              {
+                "candidate_cdf_at_truth": 0.06691954690590944,
+                "cdf_difference": 0.008712565033616275,
+                "mean_difference_over_reference_SD": 0.059417186059188144,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.058206981872293166
+              },
+              {
+                "candidate_cdf_at_truth": 0.15972397740059266,
+                "cdf_difference": 0.006259593121505258,
+                "mean_difference_over_reference_SD": 0.02463153683425881,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.16598357052209792
+              },
+              {
+                "candidate_cdf_at_truth": 0.07668006311934243,
+                "cdf_difference": 0.0006867076813769774,
+                "mean_difference_over_reference_SD": 0.013767096352044464,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.07599335543796545
+              },
+              {
+                "candidate_cdf_at_truth": 0.6172215163400299,
+                "cdf_difference": 0.0068532107964625055,
+                "mean_difference_over_reference_SD": 0.0156416486816444,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.6240747271364924
+              },
+              {
+                "candidate_cdf_at_truth": 0.6357319681183449,
+                "cdf_difference": 0.01148482875665513,
+                "mean_difference_over_reference_SD": 0.00617704434475117,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.647216796875
+              },
+              {
+                "candidate_cdf_at_truth": 0.5703681182298993,
+                "cdf_difference": 0.0002997588548993013,
+                "mean_difference_over_reference_SD": 0.0026436354331657724,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.570068359375
+              },
+              {
+                "candidate_cdf_at_truth": 0.5417206345673057,
+                "cdf_difference": 0.004177802932694319,
+                "mean_difference_over_reference_SD": 0.0030294509319309646,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.5458984375
+              },
+              {
+                "candidate_cdf_at_truth": 0.5031962737890565,
+                "cdf_difference": 0.005393539414056514,
+                "mean_difference_over_reference_SD": 0.0017128362951582038,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.497802734375
+              },
+              {
+                "candidate_cdf_at_truth": 0.39085669890168967,
+                "cdf_difference": 0.03663353547331033,
+                "mean_difference_over_reference_SD": 0.1189966718731619,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.427490234375
+              },
+              {
+                "candidate_cdf_at_truth": 0.5258415308600436,
+                "cdf_difference": 0.008263405860043593,
+                "mean_difference_over_reference_SD": 0.0006089219364862749,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.517578125
+              },
+              {
+                "candidate_cdf_at_truth": 0.6611501706735149,
+                "cdf_difference": 0.026140405048514892,
+                "mean_difference_over_reference_SD": 0.11206697499373285,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.635009765625
+              },
+              {
+                "candidate_cdf_at_truth": 0.2857417018394879,
+                "cdf_difference": 0.0015620143394878827,
+                "mean_difference_over_reference_SD": 0.0024873802662162686,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.2841796875
+              },
+              {
+                "candidate_cdf_at_truth": 0.5735942834228791,
+                "cdf_difference": 0.003770064672879103,
+                "mean_difference_over_reference_SD": 0.014170141629311859,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 0.56982421875
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.1189966718731619,
+            "maximum_truth_CDF_difference": 0.03663353547331033
+          }
+        }
+      },
+      {
+        "h": "h3-missing",
+        "f": 16,
+        "exit_code": 0,
+        "result": {
+          "CDF_probes_use_mixture_posterior_not_single_gaussian": true,
+          "approximate_uncertified": true,
+          "case": "phase_l_online_approximate_probe",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "ieks_dominant_path": false,
+          "ieks_joint_cubature_base": false,
+          "ieks_measurement_lambda": 0,
+          "ieks_outer_iterations": 0,
+          "ieks_path_blend": 1,
+          "ieks_process_relin": true,
+          "ipls_citations": [
+            "Garcia-Fernandez Svensson Sarkka Iterated Posterior Linearization Smoother",
+            "Garcia-Fernandez et al Posterior Linearization Filter"
+          ],
+          "ipls_height_local": false,
+          "ipls_inner": 2,
+          "ipls_nonheight_gain": 0,
+          "ipls_step_scale": 1,
+          "ipls_sweeps": 0,
+          "ipls_update_cov": false,
+          "maximum_knots": 17,
+          "mean": [
+            0.02996181792978261,
+            -0.011164058904737218,
+            0.11382506321768421,
+            -0.02512846911219851,
+            -0.0023511019562357334,
+            0.000123258800822467,
+            0.05075173354016827,
+            -0.0017566560290882384,
+            0.0024484215065374033,
+            -0.00937699867834668,
+            -0.007038047000296661,
+            -0.0031694213036984747,
+            0.005150755485641324,
+            -0.0339683447887297,
+            0.005232299584396218
+          ],
+          "method": "continuous_input_chronological_prefix_horizon",
+          "model_reason": "test_only_correlated_continuous_input_gaussian_sum",
+          "predecessor_method_rejected_for_L": "approximate_conditional_trajectory_fixed_lag",
+          "profile": "missing",
+          "rts": false,
+          "rts_citations": [
+            "Rauch Tung Striebel 1965",
+            "Sarkka Bayesian Filtering and Smoothing RTS chapter",
+            "Bell IEKS / LM-IEKS about RTS-smoothed path (re-filter)"
+          ],
+          "rts_component_wise": true,
+          "rts_refilter_about_smoothed_path": false,
+          "schema_version": 1,
+          "scored_axes": 15,
+          "seed": 13924334524659650000,
+          "status": "completed",
+          "steps": 16,
+          "stimulus_fnv1a64": "8306784450431698264",
+          "total_seconds": 2.18929537,
+          "truncation": "continuous_input_maximum_knots_prefix_plus_origin",
+          "versus_reference": {
+            "axes": [
+              {
+                "candidate_cdf_at_truth": 0.22634809253151897,
+                "cdf_difference": 0.004439226540304403,
+                "mean_difference_over_reference_SD": 0.014087776200376812,
+                "name": "px",
+                "reference_cdf_at_truth": 0.22190886599121457
+              },
+              {
+                "candidate_cdf_at_truth": 0.14466822534432436,
+                "cdf_difference": 0.006348974542290747,
+                "mean_difference_over_reference_SD": 0.011957821629523021,
+                "name": "py",
+                "reference_cdf_at_truth": 0.1510171998866151
+              },
+              {
+                "candidate_cdf_at_truth": 0.47005196045081515,
+                "cdf_difference": 0.005907904608139225,
+                "mean_difference_over_reference_SD": 0.03191112438372514,
+                "name": "vx",
+                "reference_cdf_at_truth": 0.4759598650589544
+              },
+              {
+                "candidate_cdf_at_truth": 0.21495061120412162,
+                "cdf_difference": 0.0062137129088219445,
+                "mean_difference_over_reference_SD": 0.008902860604870996,
+                "name": "vy",
+                "reference_cdf_at_truth": 0.22116432411294357
+              },
+              {
+                "candidate_cdf_at_truth": 0.07329409140454492,
+                "cdf_difference": 0.0014815209041177252,
+                "mean_difference_over_reference_SD": 0.01611831310769734,
+                "name": "flow_bias_x",
+                "reference_cdf_at_truth": 0.07181257050042719
+              },
+              {
+                "candidate_cdf_at_truth": 0.5809665948926868,
+                "cdf_difference": 0.006986495537854465,
+                "mean_difference_over_reference_SD": 0.018766622897571646,
+                "name": "flow_bias_y",
+                "reference_cdf_at_truth": 0.5879530904305412
+              },
+              {
+                "candidate_cdf_at_truth": 0.5623310342235377,
+                "cdf_difference": 0.0016338095264623043,
+                "mean_difference_over_reference_SD": 0.010055408191796228,
+                "name": "relative_yaw",
+                "reference_cdf_at_truth": 0.56396484375
+              },
+              {
+                "candidate_cdf_at_truth": 0.4535419890634538,
+                "cdf_difference": 0.0044658234365462235,
+                "mean_difference_over_reference_SD": 0.005452731574003271,
+                "name": "gyro_error_x",
+                "reference_cdf_at_truth": 0.4580078125
+              },
+              {
+                "candidate_cdf_at_truth": 0.6133469069091242,
+                "cdf_difference": 0.0015305006591241899,
+                "mean_difference_over_reference_SD": 0.0062812362723356305,
+                "name": "gyro_error_y",
+                "reference_cdf_at_truth": 0.61181640625
+              },
+              {
+                "candidate_cdf_at_truth": 0.40900314027370543,
+                "cdf_difference": 0.0043269378512945655,
+                "mean_difference_over_reference_SD": 0.0002991337680488574,
+                "name": "gyro_error_z",
+                "reference_cdf_at_truth": 0.413330078125
+              },
+              {
+                "candidate_cdf_at_truth": 0.19921336583550647,
+                "cdf_difference": 0.017816881460506473,
+                "mean_difference_over_reference_SD": 0.07019767375124887,
+                "name": "height_error",
+                "reference_cdf_at_truth": 0.181396484375
+              },
+              {
+                "candidate_cdf_at_truth": 0.42219298004300104,
+                "cdf_difference": 0.0035882699569989573,
+                "mean_difference_over_reference_SD": 0.0006560159258619695,
+                "name": "roll_error",
+                "reference_cdf_at_truth": 0.42578125
+              },
+              {
+                "candidate_cdf_at_truth": 0.8145439509352036,
+                "cdf_difference": 0.010651361564796402,
+                "mean_difference_over_reference_SD": 0.05767792774271123,
+                "name": "pitch_error",
+                "reference_cdf_at_truth": 0.8251953125
+              },
+              {
+                "candidate_cdf_at_truth": 0.2754234826633367,
+                "cdf_difference": 0.006868795163336716,
+                "mean_difference_over_reference_SD": 0.003903339403852196,
+                "name": "gain_x",
+                "reference_cdf_at_truth": 0.2685546875
+              },
+              {
+                "candidate_cdf_at_truth": 0.6260777892157523,
+                "cdf_difference": 0.0098668517157523,
+                "mean_difference_over_reference_SD": 0.018956608538905635,
+                "name": "gain_y",
+                "reference_cdf_at_truth": 0.6162109375
+              }
+            ],
+            "maximum_abs_mean_over_reference_SD": 0.07019767375124887,
+            "maximum_truth_CDF_difference": 0.017816881460506473
+          }
+        }
+      }
+    ],
+    "frame8_pass": 4,
+    "frame8_denominator": 4,
+    "frame16_pass": 2,
+    "frame16_denominator": 4,
+    "locked_gates": {
+      "mean_reference_sd": 0.25,
+      "absolute_CDF_difference": 0.05,
+      "evidence_nat": 0.1,
+      "conditional_output_state_budget": 300000
+    },
+    "phase_l_passed": false
+  },
+  "joint_branch_development_screen": {
+    "node": 2,
+    "fault_mask": "0",
+    "requested": 8,
+    "converged": 5,
+    "withheld": 3,
+    "retries": 0,
+    "posterior_mean_or_CDF_claimed": false,
+    "settings": {
+      "maximum_iterations": 24,
+      "maximum_trials": 10,
+      "initial_damping": 0.001,
+      "gradient_tolerance": 1e-8,
+      "difference_step_rule": "epsilon^(1/5), five-point central differences; analytic motion columns"
+    },
+    "requests": [
+      {
+        "h": "h0-drift",
+        "f": 8,
+        "exit_code": 0,
+        "result": {
+          "accepted_objectives": [
+            17072.19848731752,
+            15.253991149560763,
+            10.267425590079496,
+            10.22581554920639,
+            10.225253944793964,
+            10.225252575562278,
+            10.225252574759383,
+            10.225252574758466,
+            10.225252574758464,
+            10.225252574758455
+          ],
+          "accepted_steps": 9,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 54,
+          "evaluations": 733,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 2.1516963944368406e-9,
+          "linearizations": 10,
+          "local_Gauss_Newton_log_evidence_NOT_a_mixture_normalizer": 32.68781560791534,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "physical_MAP_state": [
+            0.020522098741175037,
+            -0.0006346404335881798,
+            0.14751262697034304,
+            0.00948271375757799,
+            0.022669693864712567,
+            -0.0004034677623106689,
+            0.00036136489519741325,
+            -0.0016138710492426757,
+            0.0087307419194857,
+            -0.0005931420542944788,
+            -0.005471538522768623,
+            -0.002124337935639471,
+            -0.0012552769029471151
+          ],
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "reason": "fixed_branch_joint_MAP_local_Gaussian_NOT_mixture_or_CDF",
+          "rejected_steps": 3,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json",
+          "status": "completed"
+        }
+      },
+      {
+        "h": "h0-drift",
+        "f": 16,
+        "exit_code": 0,
+        "result": {
+          "accepted_objectives": [
+            38787.49623921549,
+            48.695812359770805,
+            17.82603063280526,
+            17.57895811999481,
+            17.5694984712831,
+            17.56940481844848,
+            17.569404640325665,
+            17.56940464007417,
+            17.569404640073323,
+            17.569404640073312
+          ],
+          "accepted_steps": 9,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 102,
+          "evaluations": 1371,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 6.015802000210874e-9,
+          "linearizations": 10,
+          "local_Gauss_Newton_log_evidence_NOT_a_mixture_normalizer": 70.8420693737037,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "physical_MAP_state": [
+            0.044334530264595336,
+            -0.0027335713025694007,
+            0.15455374247926273,
+            -0.028875742815689123,
+            0.04826525725018397,
+            -0.0001821711656939302,
+            0.00024997054967066274,
+            -0.0007286846627757208,
+            0.013528652433655634,
+            -0.00024068374319229606,
+            -0.008504099085490425,
+            -0.0021410995085620606,
+            -0.0012538195397813249
+          ],
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "reason": "fixed_branch_joint_MAP_local_Gaussian_NOT_mixture_or_CDF",
+          "rejected_steps": 1,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json",
+          "status": "completed"
+        }
+      },
+      {
+        "h": "h1-drift",
+        "f": 8,
+        "exit_code": 0,
+        "result": {
+          "accepted_objectives": [
+            26675.91215019535,
+            79.63631581897532,
+            34.155205661458965,
+            34.12353806160958,
+            34.123144172770324,
+            34.123142821178774,
+            34.123142812937644,
+            34.123142812792416,
+            34.12314281279016,
+            34.12314281279006,
+            34.123142812789936
+          ],
+          "accepted_steps": 10,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 54,
+          "evaluations": 805,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 2.7293675225679824e-9,
+          "linearizations": 11,
+          "local_Gauss_Newton_log_evidence_NOT_a_mixture_normalizer": 8.563948689645109,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "physical_MAP_state": [
+            0.023094512724084283,
+            -0.0021860647225321215,
+            0.155074248474603,
+            -0.0015006996321939138,
+            0.022667286535873188,
+            -0.00032283608417875816,
+            0.00031503815750273033,
+            -0.0012913443367150326,
+            0.01001858969778562,
+            -0.00046651372309322337,
+            -0.006463420582393346,
+            -0.001375884182046504,
+            -0.0015929635975988408
+          ],
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8"
+          ],
+          "reason": "fixed_branch_joint_MAP_local_Gaussian_NOT_mixture_or_CDF",
+          "rejected_steps": 2,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json",
+          "status": "completed"
+        }
+      },
+      {
+        "h": "h1-drift",
+        "f": 16,
+        "exit_code": 1,
+        "result": {
+          "accepted_objectives": [
+            86371.7460167569,
+            525.5294377762427,
+            70.86641130256602,
+            70.00390829925016,
+            69.99533020506459,
+            69.99521983739731,
+            69.99521787582356,
+            69.99521780581267,
+            69.99521780322782,
+            69.99521780313252,
+            69.99521780312946,
+            69.99521780312789
+          ],
+          "accepted_steps": 11,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": false,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 102,
+          "evaluations": 1654,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 4.924746951348108e-8,
+          "linearizations": 12,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "reason": "joint_step_not_decreasing_original_objective",
+          "rejected_steps": 10,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+          "status": "numerically_unresolved"
+        }
+      },
+      {
+        "h": "h2-missing",
+        "f": 8,
+        "exit_code": 1,
+        "result": {
+          "accepted_objectives": [
+            23010.955986088982,
+            303.83378766183137,
+            204.59898594161447,
+            189.4987989939854,
+            188.00714390220685,
+            187.74634260020315,
+            187.69580564608032,
+            187.6858528626817,
+            187.68467054589658,
+            187.68444131557433,
+            187.68438007721497,
+            187.68436266946225,
+            187.68431610377857,
+            187.68430273964006,
+            187.68429875637415,
+            187.684298636756,
+            187.6842982782783,
+            187.68429817075713,
+            187.68429813850307,
+            187.68429804176643,
+            187.684298012747,
+            187.68429792571027,
+            187.68429789960038,
+            187.68429789176764,
+            187.68429786827082
+          ],
+          "accepted_steps": 24,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": false,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 54,
+          "evaluations": 1841,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 0.0881302851161038,
+          "linearizations": 25,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "reason": "joint_solver_iteration_limit",
+          "rejected_steps": 16,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json",
+          "status": "numerically_unresolved"
+        }
+      },
+      {
+        "h": "h2-missing",
+        "f": 16,
+        "exit_code": 1,
+        "result": {
+          "accepted_objectives": [
+            42209.24187344646,
+            433.97325887988535,
+            255.09868448544034,
+            216.1770541504961,
+            215.63967321893327,
+            215.49867599326734,
+            215.4572757685367,
+            215.33743316143833,
+            215.30192082539824,
+            215.29130663204018,
+            215.2597187870312,
+            215.25027193597228,
+            215.22212133559935,
+            215.2136988875573,
+            215.21117460768744,
+            215.21041751027064,
+            215.20814743691895,
+            215.20746656252493,
+            215.207446136776,
+            215.20738486041685,
+            215.20736647761694,
+            215.20736096278713,
+            215.20734441836117,
+            215.20733945504134,
+            215.2073245651341
+          ],
+          "accepted_steps": 24,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": false,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 102,
+          "evaluations": 3442,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 9.657848180990767,
+          "linearizations": 25,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "reason": "joint_solver_iteration_limit",
+          "rejected_steps": 17,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json",
+          "status": "numerically_unresolved"
+        }
+      },
+      {
+        "h": "h3-missing",
+        "f": 8,
+        "exit_code": 0,
+        "result": {
+          "accepted_objectives": [
+            10715.531861621475,
+            14.921531672791355,
+            4.743296554972921,
+            4.678020760288846,
+            4.6775738873275525,
+            4.6775732893811695,
+            4.6775732892781345,
+            4.6775732892780795
+          ],
+          "accepted_steps": 7,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 54,
+          "evaluations": 584,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 5.643991130767714e-9,
+          "linearizations": 8,
+          "local_Gauss_Newton_log_evidence_NOT_a_mixture_normalizer": 27.031521997675732,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "physical_MAP_state": [
+            0.013035569045026792,
+            -0.0063218000265445,
+            0.08609568607631532,
+            -0.036513313006809954,
+            0.02236165785059795,
+            0.00030529422925559645,
+            -0.00028253799406043815,
+            0.0012211769170223858,
+            0.0008456325145951533,
+            0.0004459717780534068,
+            -0.0005522663123679361,
+            -0.0027824928685528656,
+            -0.00199790390585088
+          ],
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6"
+          ],
+          "reason": "fixed_branch_joint_MAP_local_Gaussian_NOT_mixture_or_CDF",
+          "rejected_steps": 0,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json",
+          "status": "completed"
+        }
+      },
+      {
+        "h": "h3-missing",
+        "f": 16,
+        "exit_code": 0,
+        "result": {
+          "accepted_objectives": [
+            22398.058117647204,
+            44.95217063345946,
+            8.087042532468187,
+            7.747571661412352,
+            7.744022399585257,
+            7.74400800080445,
+            7.74400799201934,
+            7.744007992014618,
+            7.744007992014422
+          ],
+          "accepted_steps": 8,
+          "case": "original_joint_trajectory_fixed_branch_MAP",
+          "computed": true,
+          "confidence_qualified": false,
+          "control_qualified": false,
+          "dimension": 102,
+          "evaluations": 1233,
+          "fault_mask": "0",
+          "full_fault_history_fixed_not_latest_bit": true,
+          "gradient_max": 7.412415352955198e-9,
+          "linearizations": 9,
+          "local_Gauss_Newton_log_evidence_NOT_a_mixture_normalizer": 43.243085216140415,
+          "node": 2,
+          "original_noise_unchanged": true,
+          "physical_MAP_state": [
+            0.027288723455365503,
+            -0.010772782127684555,
+            0.10281001188186434,
+            -0.02450272382019549,
+            0.047318156898005975,
+            0.0003197675283148342,
+            -0.00029252491974198,
+            0.0012790701132593368,
+            0.003937837954467078,
+            0.00046817913713159085,
+            -0.0024772391447665893,
+            -0.002790246353061771,
+            -0.0019932542858176663
+          ],
+          "posterior_CDF_available": false,
+          "posterior_mean_available": false,
+          "posterior_mixture_qualified": false,
+          "raw_ids_in_bit_order": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "13",
+            "14",
+            "15",
+            "16"
+          ],
+          "reason": "fixed_branch_joint_MAP_local_Gaussian_NOT_mixture_or_CDF",
+          "rejected_steps": 0,
+          "source": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json",
+          "status": "completed"
+        }
+      }
+    ]
+  },
+  "remaining": [
+    "complete and qualify full nonlinear posterior integration over all six nodes and original fault histories; MAP/local Gaussian cannot replace this",
+    "new fixed-method Phase L score before online performance, coverage, confidence or control qualification",
+    "runtime wall-time queue/age/latency testing separate from controlled-clock functional hosting"
+  ],
+  "production_hashes": {
+    "state_fusion_cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "flow_velocity_aid_cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  }
+}

@@ -69,6 +69,13 @@ def main():
     parser.add_argument("--max-rail-v", type=float, default=0.5)
     parser.add_argument("--require-watchdog", action="store_true",
                         help="request both grants without targets; Pico may latch after 2 s until reset")
+    bench_flags = parser.add_mutually_exclusive_group()
+    bench_flags.add_argument("--require-bench", action="store_true",
+                        help="also require isolated one-servo bench capability; no target is sent")
+    bench_flags.add_argument("--require-neutral", action="store_true",
+                        help="require zero-only sequential bench, watchdog and safe boot; no stage is sent")
+    bench_flags.add_argument("--require-neutral-cues", action="store_true",
+                        help="also read neutral LED shutdown-override contract; no stage or LED write is sent")
     args = parser.parse_args()
     if Path(args.serial_device).parent != Path("/dev/serial/by-id"):
         parser.error("use an explicit /dev/serial/by-id device")
@@ -80,12 +87,14 @@ def main():
         fcntl.ioctl(fd, termios.TIOCEXCL)
         tty.setraw(fd)
         termios.tcflush(fd, termios.TCIOFLUSH)
-        requested_capabilities = 6 if args.require_watchdog else 0
+        requested_capabilities = 134 if args.require_neutral or args.require_neutral_cues else (14 if args.require_bench else \
+            (6 if args.require_watchdog else 0))
         hello = request(fd, 1, 0x10, bytes((4, requested_capabilities)))
         if len(hello) != 4 or hello[:3] != bytes((4, 0, 1)):
             raise RuntimeError("unexpected Pico protocol/version/status")
-        if args.require_watchdog and hello[3] & 6 != 6:
-            raise RuntimeError("Pico did not grant watchdog and safe boot")
+        if requested_capabilities and hello[3] & requested_capabilities != \
+                requested_capabilities:
+            raise RuntimeError("Pico did not grant requested safe-boot capabilities")
         outputs = request(fd, 2, 0x16)
         if len(outputs) != 18 or any(outputs):
             raise RuntimeError("servo outputs are not all disabled")
@@ -94,13 +103,21 @@ def main():
             raise RuntimeError("unexpected Pico full-state size")
         joint_echo = struct.unpack_from("<18f", state)
         voltage, current = struct.unpack_from("<ff", state, 78)
-        if not all(math.isfinite(value) for value in (*joint_echo, voltage, current)) or \
-                not 0 <= voltage < args.max_rail_v:
-            raise RuntimeError("non-finite state or servo rail is not disconnected")
+        if not all(math.isfinite(value) for value in (*joint_echo, voltage, current)):
+            raise RuntimeError("non-finite Pico state")
+        if not 0 <= voltage < args.max_rail_v:
+            raise RuntimeError(f"servo rail is not disconnected: {voltage:.6f} V, "
+                               f"{current:.6f} A; required 0 <= voltage < "
+                               f"{args.max_rail_v:.6f} V")
+        cue_info = {}
+        if args.require_neutral_cues:
+            if request(fd, 4, 0x1E) != b"\x01\x06\x01":
+                raise RuntimeError("neutral cue firmware shutdown-red override unavailable")
+            cue_info = {"neutral_cue_contract_version": 1, "neutral_shutdown_red_override": True}
         print(json.dumps({"status": "rail_off_read_only_pass", "protocol": hello[0],
                           "capabilities": hello[3], "outputs_disabled": 18,
                           "rail_voltage_v": voltage, "rail_current_a": current,
-                          "joint_angles": "command_echo_not_measured"}, sort_keys=True))
+                          "joint_angles": "command_echo_not_measured", **cue_info}, sort_keys=True))
     finally:
         fcntl.ioctl(fd, termios.TIOCNXCL)
         os.close(fd)

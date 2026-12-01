@@ -1,0 +1,41 @@
+{
+  "event": "tilt_development_comparator_not_qualification",
+  "date": "2026-11-03",
+  "scope": "software_only_explicit_95_and_99_percent_gaussian_regions",
+  "design_audit": {
+    "path": "/var/tmp/practical-tilt-design-20261103-01.json",
+    "sha256": "842f91d3b5ee1142f1c0f938ac624bce39b6ff8c495aa0435b83e9ead7b95058",
+    "hypothetical_three_regime_gate_power_at_true_95_coverage": 0.04141712848280862,
+    "hypothetical_three_regime_gate_power_at_true_99_coverage": 0.91422794934797,
+    "gaussian_region_radius_ratio_99_vs_95": 1.2398562713800667,
+    "is_measurement_of_actual_filter_coverage": false
+  },
+  "tests": {"focused_ctests_passed": 7, "focused_ctests_total": 7, "seconds": 11.62,
+    "native_tilt_checks": 1626, "correlated_psd_projection_cases": 125, "binomial_design_cases": 4},
+  "development_screen": {
+    "directory": "/var/tmp/practical-tilt-explicit-region-development-20261103-01",
+    "manifest_sha256": "9c5e40ac8337e8cf6e9bf83588c691a396bb6323d865984c11210e83945f47b0",
+    "summary_sha256": "eb12c773a832ab4e4741b2f00013f627743743e267002330b07645c21d233ece",
+    "trials": 12,
+    "regimes": 3,
+    "cases_per_regime": ["nominal_stationary", "nominal_reverse", "tilt_turn_changing_velocity", "rapid_changes_changing_velocity"],
+    "elapsed_seconds": 23.515766828029882,
+    "required_height_velocity_checks_passed": 12,
+    "worst_tilt_p95_deg": 0.24798164594227415,
+    "maximum_99_region_radius_deg": 0.31780942580413957,
+    "minimum_99_region_useful_post_startup_fraction": 1.0,
+    "preselected_diagnostic_coverage_95": 12,
+    "preselected_diagnostic_coverage_99": 12,
+    "point_estimate_and_covariance_identical_between_regions": true,
+    "qualification_trials": 0
+  },
+  "decision": "keep_test_local_comparator_prepare_separate_prospective_tilt_contract_and_explicit_replay_metadata_before_new_qualification",
+  "known_limitations": ["twelve_development_queries_do_not_qualify_coverage", "local_projection_is_not_proof_of_nonlinear_filter_consistency", "nominal_99_region_is_not_a_certified_99_coverage_guarantee"],
+  "old_95_profile_failure_preserved": true,
+  "runtime_selected": false,
+  "tilt_qualified": false,
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false
+}

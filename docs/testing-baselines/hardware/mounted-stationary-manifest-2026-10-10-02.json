@@ -1,0 +1,102 @@
+{
+  "read_only_sensors": true,
+  "servo_commands": false,
+  "duration_s": 30,
+  "readers": {
+    "imu": {
+      "command": [
+        "/usr/bin/python3",
+        "/tmp/hexapod-mounted-sensors.qHCoY7/read_imu_linux.py",
+        "--serial-device",
+        "/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0",
+        "--duration-s",
+        "30"
+      ],
+      "pid": 1675,
+      "exit_code": 0,
+      "sha256": "8d6250fb332561ba415ca43d291e2ce68101c3feb6c95fb0d6fc9f613a0e765a",
+      "bytes": 2049702
+    },
+    "mtf02p": {
+      "command": [
+        "/usr/bin/python3",
+        "/tmp/hexapod-mounted-sensors.qHCoY7/read_mtf02p_linux.py",
+        "--pi5-gpio-uart0",
+        "--protocol",
+        "msp-v2",
+        "--include-raw-chunks",
+        "--duration-s",
+        "30"
+      ],
+      "pid": 1676,
+      "exit_code": 0,
+      "sha256": "23924a2db2bf237c4d51deadca1841492335cbe8aed05ee8b14bd49a738fd7c4",
+      "bytes": 2871224
+    }
+  },
+  "cleanup": {
+    "overlay_remove_exit": 0,
+    "stderr": ""
+  },
+  "uart_preflight": {
+    "schema_version": 1,
+    "device": "mtf02p",
+    "platform": "pi5-gpio-uart0",
+    "expected_header_pins": {
+      "gpio14_txd0": 8,
+      "gpio15_rxd0": 10
+    },
+    "checks": [
+      {
+        "name": "pi5_model",
+        "ok": true,
+        "detail": "Raspberry Pi 5 Model B Rev 1.0"
+      },
+      {
+        "name": "gpio14_mux",
+        "ok": true,
+        "detail": "14: a4    pn | hi // GPIO14 = TXD0"
+      },
+      {
+        "name": "gpio15_mux",
+        "ok": true,
+        "detail": "15: a4    pu | hi // GPIO15 = RXD0"
+      },
+      {
+        "name": "uart0_tty",
+        "ok": true,
+        "detail": "/dev/ttyAMA0 -> /dev/ttyAMA0; character_device=True; readable=True"
+      },
+      {
+        "name": "no_uart0_kernel_console",
+        "ok": true,
+        "detail": "no ttyAMA0/serial0 console"
+      },
+      {
+        "name": "no_uart0_getty",
+        "ok": true,
+        "detail": {
+          "serial-getty@ttyAMA0.service": "inactive",
+          "serial-getty@serial0.service": "inactive",
+          "getty@ttyAMA0.service": "inactive"
+        }
+      }
+    ],
+    "ready_to_open_tty": true,
+    "electrical_level_verified": false,
+    "sensor_protocol_verified": false,
+    "control_qualified": false
+  },
+  "tool_sha256": {
+    "analyze_mtf02p_capture.py": "02f44ef47918368c6cf7dd297dfe3fe83ddc3604666939f43dbdc10a6a41585f",
+    "check_mtf02p_gpio_uart0.py": "b0d1fe532fc63e75550c215eb2bfbd8a21c1fb3f8663c14350d317fc186a674f",
+    "hexapod-stationary-capture-20261010.py": "b735cde6c826611cd4396628f84219ce781cbfb520be8233c0b4a2558134f092",
+    "mtf02p.py": "2edc8eb6d657344d045aeb16fc02f401507050f9b7f11700b63f62ea5f113aa3",
+    "mtf02p_msp.py": "cb26d2b82c40162e1927239096139c1de8dfefe0e92538af5b338fc81d591e7c",
+    "read_imu_linux.py": "c851fd77f37b2d1ac81ca4eda1ab7edcf9afb04e3eaeb824471be88e34af6923",
+    "read_mtf02p_linux.py": "f21c886891b20944cc5a35adda639b5976092a759431fad277bf2a1dece18d8e",
+    "yahboom_imu.py": "15af5765f7c054e719329be8674b4e297cfbabeb2287d330adf3106fb31a746e"
+  },
+  "start_unix_ns": 1791666231532134725,
+  "end_unix_ns": 1791666261642743750
+}

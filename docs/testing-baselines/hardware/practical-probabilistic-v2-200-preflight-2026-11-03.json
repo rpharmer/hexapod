@@ -1,0 +1,32 @@
+{
+  "event": "frozen_pre_execution_checkpoint_not_result",
+  "date": "2026-11-03",
+  "scope": "synthetic_statistical_component_only",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree": true,
+  "scheduled_trajectories": 200,
+  "regime_allocation_in_contract_order": [67, 67, 66],
+  "sampling_amendment": "User-approved 200-total cap supersedes the historical 400-per-regime minimum; other acceptance thresholds unchanged",
+  "manifest": "/var/tmp/practical-probabilistic-b4-v2-200-20261103-01.manifest.json",
+  "canonical_manifest_sha256": "a181e6e143300d3a69211b3113bc38f80520f2e016439286281185bee4e398c3",
+  "archive": "/home/volly/pico/hexapod-evidence/practical-probabilistic-b4-v2-200-20261103-01.tar.gz",
+  "archive_sha256": "4b30821734cf02135508529472027fac23624f4d884626458fee2b0240294109",
+  "full_preflight_record": "/var/tmp/practical-probabilistic-b4-v2-200-20261103-01.preflight.json",
+  "regressions": {
+    "tests": 59,
+    "passed": 59,
+    "seconds": 73.08,
+    "junit": "/var/tmp/practical-v2-broad-postbuild.xml",
+    "scope": "server safety/gait/navigation/configuration/telemetry plus walking distance, walk entry, slow-forward clearance and canonical locomotion; not the complete repository suite"
+  },
+  "visible_prior_seed_inventory": {
+    "manifests": 580,
+    "excluded_distinct_seeds": 1599,
+    "overlap": 0,
+    "scope": "visible local manifests plus known smoke seeds, not every historical seed"
+  },
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false
+}

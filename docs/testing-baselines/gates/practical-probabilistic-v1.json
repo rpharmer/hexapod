@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "contract_id": "practical-probabilistic-v1",
+  "status": "frozen_prospective_software_contract",
+  "qualification_state": "not_scored",
+  "scope": "software_only",
+  "candidate": {
+    "choice": "reduced_height_planar_filter_with_declared_attitude",
+    "implementation_state": "planned",
+    "attitude_path": "declared_external_attitude_with_shared_uncertainty",
+    "raw_imu_and_onboard_attitude_independent": false,
+    "baseline": "versioned_practical_v1_exposure_projection",
+    "baseline_is_current_velocity": false,
+    "process_noise_settings": "freeze_after_development_before_qualification"
+  },
+  "frames": {
+    "navigation": "local_gravity_aligned_initial_heading",
+    "body": "server_x_forward_y_left_z_up",
+    "height": "chassis_reference_above_fixed_local_ground",
+    "velocity": "chassis_reference_at_estimate_time",
+    "displacement": "relative_navigation_xy_with_epoch_reset",
+    "absolute_yaw_claim": false
+  },
+  "envelope": {
+    "max_planar_speed_mps": 0.20,
+    "max_yaw_rate_radps": 1.0,
+    "max_tilt_deg": 15.0,
+    "min_chassis_height_m": 0.10,
+    "max_chassis_height_m": 0.20,
+    "ground": "stationary_locally_flat",
+    "texture_light_and_unobstructed_range_required": true,
+    "physical_capability_claim": false
+  },
+  "timing": {
+    "imu_period_us": 5000,
+    "flow_exposure_us": 20000,
+    "range_period_us": 100000,
+    "query_period_us": 5000,
+    "max_nominal_delivery_delay_us": 20000,
+    "retained_lag_us": 200000,
+    "fast_evidence_max_age_us": 50000,
+    "range_evidence_max_age_us": 150000,
+    "completion_deadline_us": 50000,
+    "delayed_observation_is_current_velocity": false,
+    "receipt_time_is_acquisition_time": false
+  },
+  "resources": {
+    "max_imu_knots": 64,
+    "max_flow_observations": 32,
+    "max_range_observations": 8,
+    "max_buffered_events": 256,
+    "max_event_applications_per_update": 256,
+    "overflow_policy": "affected_output_unavailable",
+    "peak_memory_bytes": "measure_candidate_before_qualification"
+  },
+  "targets": {
+    "height_rmse_m": 0.010,
+    "height_abs_error_p95_m": 0.020,
+    "planar_vector_rmse_mps": 0.030,
+    "planar_error_norm_p95_mps": 0.060,
+    "tilt_error_p95_deg": 2.0,
+    "displacement_window_us": 10000000,
+    "displacement_base_m": 0.050,
+    "displacement_path_fraction": 0.10,
+    "minimum_nominal_availability": 0.95,
+    "worker_completion_p99_us": 50000,
+    "invalid_publication_count": 0
+  },
+  "useful_uncertainty": {
+    "region_probability": 0.95,
+    "height_region_half_width_max_m": 0.040,
+    "planar_joint_region_major_radius_max_mps": 0.120,
+    "tilt_region_radius_max_deg": 5.0,
+    "basis": "publication_caps_twice_error_p95_for_height_velocity_not_hard_bounds",
+    "old_native_width_gate_is_required": false
+  },
+  "coverage": {
+    "unit": "independent_trajectory_preselected_query",
+    "minimum_trajectories_per_regime": 400,
+    "nominal_region_probability": 0.95,
+    "wilson_one_sided_confidence": 0.95,
+    "wilson_lower_bound_minimum": 0.90,
+    "one_sided_normal_quantile": 1.6448536269514722,
+    "unavailable_counts_as_success": false,
+    "correlated_ticks_are_independent_trials": false,
+    "joint_velocity_region_dimension": 2,
+    "time_selection": "before_candidate_run_balanced_post_startup_time_strata",
+    "truth_access": "independent_scorer_only"
+  },
+  "startup": {
+    "allowance_us": 2000000,
+    "trial_duration_us": 12000000,
+    "discard_startup_records": false,
+    "moving_start_required": true,
+    "zero_commands_prove_rest": false,
+    "closed_contacts_prove_zero_velocity": false
+  },
+  "profiles": {
+    "software": {
+      "id": "declared_point_imu_integrated_flow_range_v1",
+      "acquisition": "explicit_synthetic_host_monotonic_epoch",
+      "imu_operator": "declared_point_not_manufacturer_timing_claim",
+      "flow_operator": "angular_integral_over_explicit_exposure",
+      "nominal_range_noise_sd_m": 0.005,
+      "twice_variance_range_noise": "required_supported_regime",
+      "persistent_errors_redrawn_each_tick": false,
+      "generator_distributions": "freeze_before_qualification_after_development"
+    },
+    "physical": {
+      "admitted": false,
+      "imu_temporal_response": "unknown",
+      "flow_exposure_and_clock_registration": "unknown",
+      "calibrated_noise_and_mount_covariance": "unknown"
+    }
+  },
+  "scenarios": [
+    "stationary", "forward", "reverse", "strafe_left", "strafe_right",
+    "diagonal", "turn_in_place", "changing_velocity", "heave_tilt", "moving_start"
+  ],
+  "regimes": ["nominal", "twice_variance_range", "persistent_shared_errors"],
+  "fault_policy": {
+    "integrity_faults": ["nonfinite", "invalid_covariance", "conflicting_identity", "wrong_epoch", "invalid_geometry", "unsupported_timing"],
+    "invalidate_integrity_at_next_query": true,
+    "late_completion_is_fresh": false,
+    "recovery_requires_new_distinct_evidence": true,
+    "recovery_fresh_imu_samples": 2,
+    "recovery_distinct_flow_exposures": 2,
+    "recovery_distinct_range_samples": 3,
+    "recovery_stable_us": 250000,
+    "indistinguishable_flow_bias_detection_guaranteed": false,
+    "broad_consistent_native_interval_vetoes_statistics": false
+  },
+  "authority": {
+    "production_default_changed": false,
+    "runtime_selected": false,
+    "software_qualified": false,
+    "uncertainty_qualified": false,
+    "hardware_qualified": false,
+    "control_authority": false,
+    "old_native_flags_satisfied": false,
+    "physical_work_authorized": false,
+    "research_f_opened": false,
+    "v16_recaptured": false
+  }
+}

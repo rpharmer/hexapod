@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "role": "software_continuation_development_not_production_admission",
+  "candidate": "practical_joint_ci_source_profile_v3",
+  "tree_head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_dirty": true,
+  "tree_scope": "large_preexisting_campaign_preserved_no_reset_or_commit",
+  "host": {"role": "separate_control_and_fusion_server_not_pi_bridge", "os": "Ubuntu_WSL2_x86_64", "cpu": "Intel_Core_i7_8750H", "compiler": "GCC_15.2.0"},
+  "source_sha256": {
+    "hexapod-server/tests/support/practical_joint_geometry.hpp": "dbcc22ebc5c95acf6e83c4b6fdea8753eee7db69bd559bd15a30ee913eaf04ae",
+    "hexapod-server/tests/support/practical_joint_estimator.hpp": "a79abf8d853ca6048253770941b07f5b3577b7ad4474971de5630efba8ed2ec7",
+    "hexapod-server/tests/support/practical_joint_worker.hpp": "951a0559be013275fc2dedce1644dbe6a2980f225e3de894d9a6525b600fd229",
+    "hexapod-server/tests/support/practical_joint_joiner.hpp": "8e0156031b8bc3bd15c435fe8bd497a389383b429bdbd7d723a26d48fb16c225",
+    "hexapod-server/tests/support/practical_joint_telemetry.hpp": "1abf5ece14d1d21a620d5585081931e689f00a587ebefede15bc69a2b790325b",
+    "hexapod-server/tests/support/practical_joint_motion_fixture.hpp": "e3cab653ac839a261a81be7be7c391de37706ca400aaa0141b3350c567921946",
+    "hexapod-server/tests/test_practical_joint_joiner.cpp": "4d61df7e580b9ce60e49afded867428b1dd4e5e11300ec54a1f2bdc444b61e66",
+    "hexapod-server/tests/test_practical_joint_noise_challenge.cpp": "dbd5488075c0fee7a0664ec11cd8052e397e751d19bdfc69711f41ac2e21db7c"
+  },
+  "active_sources_unchanged_during_continuation_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "production_scope": "telemetry_config_api_json_and_visualiser_changed_active_estimator_selection_and_defaults_unchanged",
+  "source_profile": {
+    "source_period_us": 20000,
+    "maximum_nominal_exposure_us": 20000,
+    "delivery_bound_us": 5000,
+    "combined_queue_plus_compute_bound_us": 5000,
+    "oldest_supporting_evidence_limit_us": 50000,
+    "geometry_offline_maximum_exposure_us": 40000,
+    "recovery": "three_fresh_inputs_after_fault_silent_gap_cadence_gap_or_late_computation",
+    "cached_covariance": "includes_process_growth_over_remaining_source_freshness_window",
+    "physical_source_profile_qualified": false
+  },
+  "continuous_time_boundary": {
+    "20ms_exposure_50Hz_1ms_delivery_availability": 1.0,
+    "40ms_exposure_50Hz_1ms_delivery_availability": 0.45,
+    "30ms_exposure_40Hz_2.5ms_delivery_availability": 0.70,
+    "long_profiles_admitted": false
+  },
+  "heldout_v2": {
+    "launches": 1,
+    "historical_accuracy_and_coverage_metric_gates_passed": true,
+    "availability_was_only_packet_sampled": true,
+    "continuous_availability_admitted": false,
+    "v3_fresh_heldout_scored": false,
+    "old_manifest_sha256": "aefb4989ab97a1c6a35de298d343798526d02b273c8efd6e1cea54d930eb1ecc",
+    "old_source_binary_archive": "practical-joint-frozen-v2-source-2026-10-21.tar.gz",
+    "old_source_binary_archive_sha256": "50ee052f3bdd05622e71b74fb221fd12260872aa38b71efe77170558a99531d8",
+    "raw_report_sha256": "b813623f52d135c3b9ba65cde47a813c5bd998e408650cea3f8aada4554121fa"
+  },
+  "noise_challenge": {
+    "role": "prospective_stationary_range_only_development_not_holdout",
+    "manifest_sha256": "52abdef45c33674e175c748304709919c8aa400b659a5d413fe5fb4a41e745e4",
+    "trials_per_case": 200,
+    "assumed_range_sd_m": 0.005,
+    "actual_range_sd_m": 0.007071067811865476,
+    "other_input_means": "exact_with_declared_covariance_retained",
+    "white_range": {"height_rmse_m": 0.00585397, "height_p95_m": 0.0115749, "height_coverage_lower": 0.977903, "continuous_availability": 1, "gates_passed": true},
+    "persistent_range": {"height_rmse_m": 0.00713771, "height_p95_m": 0.0130091, "height_coverage_lower": 0.970235, "continuous_availability": 1, "gates_passed": true},
+    "unmodelled_flow_bias": {"bias_m_s": 0.05, "velocity_rmse_m_s": 0.05, "velocity_coverage_lower": 0, "available": true, "bias_detected": false, "gates_passed": false},
+    "retuned_after_results": false
+  },
+  "server_host_profile": {
+    "elapsed_wall_s": 20,
+    "in_memory_bridge_only": true,
+    "actual_robot_control_and_physics_sim_estimator_loops": true,
+    "pinocchio_physics_load": false,
+    "source_samples": 1000,
+    "observed_results": 1000,
+    "continuous_snapshots_after_startup": 19900,
+    "continuous_availability": 1,
+    "stand_fraction": 1,
+    "compute_p99_us": 548,
+    "queue_p99_us": 135,
+    "joint_udp_packets": 385,
+    "input_lost": 0,
+    "active_estimate_polluted": false,
+    "profile_gates_passed": true,
+    "raw_log_sha256": "53b73d40654325ac93d6e3605f4cd725e1630300c01a0ef92d08c46167b3c1f7"
+  },
+  "accelerated_soak": {
+    "updates": 30000, "simulated_duration_s": 600, "elapsed_wall_s": 9.94895,
+    "segments_per_exposure": 16, "exposure_us": 40000,
+    "update_p99_us": 547, "update_max_us": 10334,
+    "fixed_estimator_storage_bytes": 61320, "peak_retained": 4, "peak_replays": 4,
+    "availability_scored_only_at_updates": true,
+    "continuous_profile_admission": false,
+    "physical_or_pi_qualification": false
+  },
+  "validation": {
+    "focused_current_server_ctests": {"passed": 17, "failed": 0, "elapsed_s": 27.53},
+    "runtime_safety_navigation_configuration_regressions": {"passed": 10, "failed": 0, "elapsed_s": 6.05},
+    "visualiser_ctests": {"passed": 20, "failed": 0},
+    "geometry_checks": 17049,
+    "motion_checks": 72009,
+    "boundary_checks": 2221,
+    "joiner_checks": 847,
+    "noise_challenge_contract_checks": 144001,
+    "worker_checks": 447,
+    "asan_ubsan": "geometry_motion_boundary_joiner_noise_challenge_pass",
+    "tsan": "new_worker_adapter_code_pass_existing_linked_core_not_wholly_instrumented",
+    "full_server_physics_locomotion_suite_run": false,
+    "git_diff_check": "pass",
+    "core_library_sha256": "8453b71c1ff4c4627425792d7b21b3b16be538b63f1c8e30f001565c89868607",
+    "focused_ctest_log_sha256": "004734189d103ba88c7d37d289a943887a442c5973f897c292bc42ff1c8bd760"
+  },
+  "evidence_archive": {
+    "file": "practical-joint-v3-source-evidence-2026-10-21.tar.gz",
+    "sha256": "9d55b77c8c29ba9546cba338bbf00405f76249ac5fc66b18f6a507f85de2ff31",
+    "scope": "explicit_selected_sources_and_raw_logs_not_complete_preexisting_dirty_tree"
+  },
+  "math_sanitizer_logs_archive": {
+    "file": "practical-joint-v3-math-sanitizer-logs-2026-10-21.tar.gz",
+    "sha256": "e3e2892c5cd636f245fb1d9f06a552f7019e3e20cf5112710404ca93f3a192b1"
+  },
+  "remaining": [
+    "native_exposure_time_and_supporting_input_contract_without_invented_host_timestamps",
+    "recorded_native_IMU_range_frame_and_calibration_provenance_joining",
+    "native_relative_yaw_and_missing_full_covariance_must_not_be_treated_as_synthetic_world_attitude",
+    "fresh_v3_source_profile_admission_and_complete_relevant_regression",
+    "ordinary_server_observe_only_producer_not_yet_selected",
+    "physical_mount_timing_bias_calibration_and_P7_deferred"
+  ],
+  "software_admission_passed": false,
+  "control_authority": false,
+  "uncertainty_qualified": false,
+  "research_F_opened": false,
+  "physical_work": false,
+  "decision": "keep_joint_comparator_and_bounded_replay_joiner_continue_native_source_contract_no_promotion"
+}

@@ -30,12 +30,20 @@ LocomotionStability::LocomotionStability(LocomotionStabilityConfig config)
     : config_(config) {}
 
 void LocomotionStability::reset() {
+    pending_pair_hold_ticks_.fill(0);
+    pending_receiver_budget_freeze_ = false;
+    pending_group_release_.fill(false);
+    approved_group_release_.fill(false);
 }
 
 void LocomotionStability::apply(const RobotState& est,
                                 const MotionIntent& intent,
                                 GaitState& gait,
-                                const LocomotionFeasibility* feasibility) {
+                                const LocomotionFeasibility* feasibility,
+                                const SafetyState& safety) {
+    // Preserve prior-tick holds for layered membership (hold-protected / pending) before
+    // clearing this tick's output flags.
+    const std::array<bool, kNumLegs> previous_holds = gait.stability_hold_stance;
     gait.stability_hold_stance.fill(false);
     gait.support_liftoff_clearance_m.fill(0.0);
     gait.support_liftoff_safe_to_lift.fill(false);
@@ -43,12 +51,20 @@ void LocomotionStability::apply(const RobotState& est,
 
     const bool walking = (intent.requested_mode == RobotMode::WALK);
     if (!walking) {
+        reset();
         return;
     }
 
     const HexapodGeometry geo = geometry_config::activeHexapodGeometry();
-    const SupportAssessment support =
-        feasibility != nullptr ? feasibility->support : assessSupportState(est, intent, gait, geo);
+    SupportAssessment support;
+    if (waveSupportMembershipScreenEnabled()) {
+        GaitState membership_gait = gait;
+        membership_gait.stability_hold_stance = previous_holds;
+        support = assessSupportState(est, intent, membership_gait, geo, safety);
+    } else {
+        support = feasibility != nullptr ? feasibility->support
+                                         : assessSupportState(est, intent, gait, geo, safety);
+    }
     SupportAssessment liftoff_support = support;
     if (feasibility == nullptr) {
         // The default controller is explicitly configured around the nominal support
@@ -115,6 +131,10 @@ void LocomotionStability::apply(const RobotState& est,
 
     const double duty = std::clamp(gait.duty_factor, 0.06, 0.94);
     const double gate_span = std::clamp(config_.liftoff_gate_phase_span, 0.0, 0.5);
+    const bool membership_screen = support.layered_membership_active;
+    const int max_pair_hold_ticks = std::max(1, config_.pending_receiver_max_hold_ticks);
+    bool any_pending_receiver = false;
+    bool any_pair_budget_expired = false;
     for (int leg = 0; leg < kNumLegs; ++leg) {
         const std::size_t leg_index = static_cast<std::size_t>(leg);
         const double lift_clearance_m =
@@ -122,10 +142,36 @@ void LocomotionStability::apply(const RobotState& est,
                 ? feasibility->lift_clearance_m[leg_index]
                 : supportPolygonClearanceExcludingLeg(
                     liftoff_support, leg, margin_need, config_.support_inset_m);
-        const bool can_lift =
+        bool can_lift =
             feasibility != nullptr
                 ? feasibility->safe_to_lift[leg_index]
                 : (lift_clearance_m >= 0.0 && !emergency_tilt_hold);
+
+        bool pair_gate_active = false;
+        if (membership_screen) {
+            const int partner = contralateralSameRowPartner(leg);
+            const bool partner_pending =
+                partner >= 0 && support.pending_receiver[static_cast<std::size_t>(partner)];
+            any_pending_receiver = any_pending_receiver || support.pending_receiver[leg_index];
+            if (partner_pending) {
+                pair_gate_active = true;
+                if (pending_pair_hold_ticks_[leg_index] < max_pair_hold_ticks) {
+                    ++pending_pair_hold_ticks_[leg_index];
+                    can_lift = false;
+                } else {
+                    // Bound expired: do not silently clear the hold. Keep the lift blocked and
+                    // request an explicit cadence freeze below.
+                    can_lift = false;
+                    any_pair_budget_expired = true;
+                }
+            } else {
+                pending_pair_hold_ticks_[leg_index] = 0;
+            }
+        } else {
+            pending_pair_hold_ticks_[leg_index] = 0;
+        }
+
+        can_lift = can_lift && safety.leg_enabled[leg_index];
         gait.support_liftoff_clearance_m[leg_index] = lift_clearance_m;
         gait.support_liftoff_safe_to_lift[leg_index] = can_lift;
         // A raw contact at the start of a planned swing is normal: the leg must first receive
@@ -140,9 +186,75 @@ void LocomotionStability::apply(const RobotState& est,
         const bool in_liftoff_window =
             phase >= std::max(0.0, duty - gate_span) &&
             phase <= std::min(1.0, duty + gate_span);
+        // Batch F: while a contralateral pending receiver is designated, extend the hold past
+        // the default ±gate window up to one swing-slot tick budget (not uncapped).
+        const bool in_extended_pair_window =
+            membership_screen && pair_gate_active &&
+            phase >= std::max(0.0, duty - gate_span) &&
+            phase <= std::min(1.0, duty + std::max(gate_span, 1.0 - duty));
         gait.stability_hold_stance[leg_index] =
             !disableStabilityHolds() &&
-            (emergency_tilt_hold || (in_liftoff_window && !can_lift));
+            (emergency_tilt_hold ||
+             ((in_liftoff_window || in_extended_pair_window) && !can_lift));
+    }
+
+    // The release check stays at the stance-to-swing boundary. Once a foot
+    // leaves the ground it keeps its flight, even if it touches during descent.
+    std::array<bool, kNumLegs> departing{};
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        if (!support.observations_available || !liftoff_support.effective_support[leg] ||
+            gait.phase[leg] < duty) {
+            pending_group_release_[leg] = false;
+            approved_group_release_[leg] = false;
+            continue;
+        }
+        const bool individually_approved = gait.phase[leg] <= duty + gate_span &&
+            gait.support_liftoff_safe_to_lift[leg];
+        departing[leg] = individually_approved || pending_group_release_[leg];
+        if (!departing[leg] && approved_group_release_[leg]) {
+            // This release has been issued but still carries contact. Other
+            // departures cannot count on the foot remaining under load.
+            liftoff_support.effective_support[leg] = false;
+        }
+    }
+    const double required = feasibility != nullptr
+        ? feasibility->liftoff_required_margin_m
+        : std::max(0.0, margin_need + config_.support_inset_m);
+    auto remaining_supports = std::count(liftoff_support.effective_support.begin(),
+                                         liftoff_support.effective_support.end(), true);
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        if (!departing[leg]) continue;
+        if (gait.support_liftoff_safe_to_lift[leg]) {
+            const double clearance = supportPolygonClearanceExcludingLeg(liftoff_support, leg, required, 0.0);
+            gait.support_liftoff_clearance_m[leg] = clearance;
+            gait.support_liftoff_safe_to_lift[leg] = remaining_supports > 3 && clearance >= 0.0;
+        }
+        if (gait.support_liftoff_safe_to_lift[leg]) {
+            liftoff_support.effective_support[leg] = false;
+            --remaining_supports;
+            approved_group_release_[leg] = true;
+            pending_group_release_[leg] = false;
+        } else {
+            approved_group_release_[leg] = false;
+            pending_group_release_[leg] = true;
+            if (!disableStabilityHolds()) gait.stability_hold_stance[leg] = true;
+        }
+    }
+
+    if (!membership_screen || !any_pending_receiver) {
+        pending_receiver_budget_freeze_ = false;
+    } else if (any_pair_budget_expired) {
+        pending_receiver_budget_freeze_ = true;
+    }
+    if (membership_screen && pending_receiver_budget_freeze_) {
+        // Explicit recovery on hold-budget expiry: stand-in-place cadence freeze, not a silent
+        // window release while the designated receiver is still pending.
+        gait.step_length_m = 0.0;
+        gait.stride_phase_rate_hz.value = 0.0;
+        gait.in_stance.fill(true);
+        if (!disableStabilityHolds()) {
+            gait.stability_hold_stance.fill(true);
+        }
     }
 
     const bool no_leg_safe_to_lift = std::none_of(

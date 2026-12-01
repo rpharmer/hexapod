@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E2_numerical_partition_and_multi_support_acceleration_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v3.json",
+  "numerical_partition_us": 1000,
+  "variants": {
+    "integrated-fine": "same_single_support_projection_finer_partition_only",
+    "integrated-local": "finer_partition_plus_two_nearest_canonical_raw_and_quaternion_supports_all_four_cross_pairs"
+  },
+  "original_proofs": "retain_every_whole_span_projector_result_and_original_evidence",
+  "combination": "intersection_of_valid_outer_constraints_not_independent_error_averaging",
+  "consumption": "validate_all_witnesses_before_internal_numerical_intersection_no_public_single_sample_relabelling",
+  "selection": "temporal_separation_then_canonical_source_sequence_not_residual_or_scored_truth",
+  "empty_intersection_or_invalid_selected_witness": "unavailable_not_drop_the_witness",
+  "bounds_or_source_timestamps_modified": false,
+  "additional_sensor_samples_invented": false,
+  "runtime_registration": false,
+  "qualification_admitted": false,
+  "production_default_changed": false
+}

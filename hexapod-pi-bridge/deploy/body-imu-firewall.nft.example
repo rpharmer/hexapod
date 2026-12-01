@@ -1,0 +1,9 @@
+# Reviewed site policy: fail closed if the server's DHCP address changes.
+# Stop paired units before reload; never flush unrelated tables.
+table inet hexapod_body_imu {
+  chain input {
+    type filter hook input priority filter; policy accept;
+    iifname "wlan0" tcp dport 9876 ip saddr 192.168.1.15 accept
+    tcp dport 9876 drop
+  }
+}

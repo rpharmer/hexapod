@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "practical-native-phase-screen-v1",
+  "frozen_before_first_execution": true,
+  "scope": "separate prospective software phase characterization; does not change the prior rate-screen contract",
+  "duration_s": 10,
+  "imu_period_and_phase_ms": [[10, 3], [10, 9], [20, 3]],
+  "range_period_ms": 100,
+  "flow_period_ms": 20,
+  "exposure_ms": 20,
+  "delivery_delay_ms": 1,
+  "query_period_ms": 1,
+  "fast_evidence_age_ms_max": 50,
+  "range_evidence_age_ms_max": 150,
+  "availability_target": 0.99,
+  "hypothesis": "aligned 50Hz can pass while a phase-shifted 50Hz stream fails; faster cadence has more freshness budget",
+  "optimistic_context": "exact attitude/exposure context; unknown native timing/jitter/error law remains unqualified",
+  "failure_policy": "retain failures, do not loosen freshness or availability gates, do not change live module rate",
+  "physical_access": false,
+  "control_authority": false
+}

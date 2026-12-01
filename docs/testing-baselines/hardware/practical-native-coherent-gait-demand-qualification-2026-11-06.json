@@ -1,0 +1,130 @@
+{
+  "schema_version": 3,
+  "date": "2026-11-06",
+  "candidate": "coherent_gait_demand_v1",
+  "scope": "declared_combined_noise_six_closed_loop_profiles_marginal_components_simulation_only",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "default_off": true,
+  "correction": "Coordinate existing gait preview/update laws with last issued bounded tracker output. No gain, gate, model, source-authority or solver change.",
+  "pilot": {
+    "passed": 14,
+    "total": 14,
+    "result_sha256": "8dc7038233983e182815aece0134a5ce9b40bb7003a11158a965b771550a81dc",
+    "default_off_trajectory_identical": true,
+    "exposed_seed": 202611061171,
+    "off_peak_speed_mps": 0.266465793463116,
+    "on_peak_speed_mps": 0.1676660237723086
+  },
+  "development": {
+    "passed": 24,
+    "total": 24,
+    "result_sha256": "5ed859eb40ef584f6e9431b551cc5a964a8b22250bc0b138f86e4d9995cca8a3"
+  },
+  "qualification": {
+    "passed": 200,
+    "total": 200,
+    "reruns": 0,
+    "seed_range": [
+      202611062000,
+      202611062199
+    ],
+    "components": {
+      "height": {
+        "covered": 199,
+        "total": 200,
+        "wilson_lower": 0.9779025635562981
+      },
+      "tilt": {
+        "covered": 199,
+        "total": 200,
+        "wilson_lower": 0.9779025635562981
+      },
+      "velocity": {
+        "covered": 200,
+        "total": 200,
+        "wilson_lower": 0.9866528393452244
+      }
+    },
+    "all_behaviour_accuracy_integrity_pass": true,
+    "statistical_component_gates_pass": true,
+    "simulation_promotion_eligible": true,
+    "manifest_sha256": "31b0b2d8e4cff066a7f790bb3e8de516bd3a0282efc6d8e9699a2e0ff8c965a0",
+    "result_sha256": "89056c0ef1f5602dfd34f3bc8e62a06f42740a14419e428a697c9bf42b6a0054",
+    "audit_sha256": "bfa69b287c86c6dcc67b5d1ca1e025a6260a2882deb922b89236f0326da62fd9",
+    "archive_sha256": "33c38640758a91c0fc8c6404cc81e8159e28ec784ce81b94ca79cab9527cc92a",
+    "prospective_contract_sha256": "58f7cdf060747c1da230511ba123f3382e7d4f48c0867f451eb8fe689bba1a8e",
+    "pins": 24,
+    "all_pins_match": true,
+    "raw_artifacts_verified": 600,
+    "profiles": {
+      "wave": 35,
+      "turn_reverse": 31,
+      "transitions": 37,
+      "turn": 33,
+      "curve": 30,
+      "transitions_yaw_reverse": 34
+    },
+    "failures": []
+  },
+  "extremes": {
+    "minimum_transition_segment_collection_ratios": [
+      0.8202022280420752,
+      0.7827431933731114,
+      1.037387191295942
+    ],
+    "peak_planar_speed_mps": 0.2145216503911374,
+    "height_rmse_m": 0.006811764064856211,
+    "height_p95_m": 0.011493418141826778,
+    "velocity_rmse_mps": 0.0028903885959127517,
+    "tilt_p95_deg": 0.33667668737570916,
+    "bus_failures": 0,
+    "runtime_faults": 0,
+    "source_losses": 0
+  },
+  "regressions": {
+    "passed": 10,
+    "total": 10,
+    "default_path": true,
+    "canonical_locomotion_included": true,
+    "aggressive_governor_stride_gate_unchanged": true,
+    "server_build": true,
+    "log": "/var/tmp/native-gait-demand-focused-20261106.log",
+    "log_sha256": "1b7639f59a4017157d97522ef17e4db4686c942b1aa263f509d77699eeea3ab5"
+  },
+  "protected_unchanged": {
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "hexapod-server/tools/support/practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "hexapod-server/build-tests/replay_practical_interval_imu": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "docs/testing-baselines/hardware/practical-native-conditional-200-result-2026-11-05.json": "0e9627556c4caa1553e2f1a5ddf531492b70a6eea6f1fa607cf438772fb36d15"
+  },
+  "prior_199_of_200": {
+    "unchanged": true,
+    "result_sha256": "5c24d1b96427d3dbb6cc27a965c87a4a96ae427f9c21769ea3bb7b0aa1856d28",
+    "disposition": "failed, not regraded"
+  },
+  "authority": {
+    "ordinary_server_admission": false,
+    "production_default_changed": false,
+    "physical_control": false,
+    "hardware_testing": false,
+    "real_asynchronous_timing_qualified": false,
+    "global_uncertainty_qualified": false
+  },
+  "decision": "Keep explicit default-off simulation candidate; proceed to async integration gates.",
+  "next": "Exact completed-time native cache and nonblocking simulation consumer, independent current raw safety, original expiry and <=5ms age; no ideal-state fallback. Physical work and long soak deferred.",
+  "next_batch_preparation": {
+    "component": "native_completed_state::BaseCache",
+    "wired_into_runtime": false,
+    "part_of_qualified_candidate": false,
+    "control_capability": false,
+    "maximum_age_us": 5000,
+    "capacity": 4,
+    "test": {
+      "name": "native_completed_base_cache",
+      "passed": true,
+      "log": "/var/tmp/native-completed-base-cache-test-20261106.log"
+    }
+  }
+}

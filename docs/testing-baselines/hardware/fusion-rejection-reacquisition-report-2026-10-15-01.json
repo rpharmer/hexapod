@@ -1,0 +1,284 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "rejection_availability_and_independent_reacquisition",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "implementation_scope": "Existing test-local exposure reference and synthetic stream-fault test harness only; no production linkage",
+  "contract": {
+    "innovation_gate_unchanged": 9.21,
+    "flow_evidence_max_age_us": 50000,
+    "gyro_evidence_max_age_us": 50000,
+    "freshness_policy_scope": "test_local_only",
+    "prediction_or_duplicate_renews_flow": false,
+    "plain_restart_clears_quarantine": false,
+    "rejected_unsafe_factor_consumed_once": true,
+    "altered_consumed_identity_fences_epoch": true,
+    "explicit_reacquisition": "Later, fresh, non-replayed, source/sequence/time/calibration-bound independent synthetic joint prior; new relative origin and new-epoch flow evidence.",
+    "independent_prior_motion_dimension": 9,
+    "calibration_dimension": 9,
+    "prior_validation": "Finite bounded mean, relative origin, full joint PSD, immutable calibration marginal.",
+    "independent_prior_available_physically": false,
+    "missing_observation_assumption": "Exogenous dropout independent of state/noise; not arbitrary fault-dependent loss.",
+    "gross_fault_likelihood": "Not specified; retained quarantine is fail-closed, not statistically qualified fault identification.",
+    "recovery_monte_carlo_scope": "Zero uncertain calibration/gyro-error priors, independent generated velocity prior; nonzero calibration cross recovery has algebra tests only.",
+    "small_bias_negative_control": "Synthetic +0.02 rad/s image-rate offset from frame 20; not a measured MTF fault.",
+    "state_eligibility_is_statistical_qualification": false
+  },
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "47a901f47a8510c46710f3604f3af61f4c462eba0a1240b8c3ab59b5b5f285bf",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "ff0d4b2f2e5e28dadae632c3c4429104d810fdb834f741a50621233a0086a7f0",
+    "hexapod-server/tests/test_relative_navigation_exposure.cpp": "b05920486144ea9827068ce776e6f3eee4eae766a9800f042bde3cd94a3862ae",
+    "hexapod-server/tests/test_sonar_stream_faults.py": "dcd07604fec1d76be9ee92e4c5c0acc117ba9b028f6d52e65a5bc2ff3a046feb"
+  },
+  "metrics": {
+    "status": "passed",
+    "scope": "test_local_raw_exposure_cloned_trajectory",
+    "control_qualified": false,
+    "shadow_integrated": false,
+    "seeds_per_case": 256,
+    "checks": 233760,
+    "recovery_contract": {
+      "flow_age_limit_us": 50000,
+      "gyro_age_limit_us": 50000,
+      "innovation_gate": 9.21,
+      "plain_restart_allowed": false,
+      "independent_prior_source": "generated_test_oracle_only",
+      "physical_prior_available": false,
+      "persistent_flow_bias_qualified": false
+    },
+    "matched_acceleration_gaussian_oracle": {
+      "mean_nis_2d": 2.00671902751,
+      "joint_nees_4d": 4.04574188166,
+      "joint_95_coverage": 0.93359375,
+      "mean_position_error_m": 0.000088307561022,
+      "candidate_usable_fraction": 1,
+      "innovation_rejections": 0,
+      "independent_reacquisitions": 0,
+      "flow_unavailable_steps": 0,
+      "eligible_population": {
+        "count": 256,
+        "joint_nees_4d": 4.04574188166,
+        "joint_95_coverage": 0.93359375,
+        "mean_position_error_m": 0.000088307561022
+      }
+    },
+    "incorrect_instantaneous": {
+      "mean_nis_2d": 1.37410895685,
+      "joint_nees_4d": 146.941043498,
+      "joint_95_coverage": 0.05078125,
+      "mean_position_error_m": 0.000617060614765,
+      "candidate_usable_fraction": 1,
+      "innovation_rejections": 0,
+      "independent_reacquisitions": 0,
+      "flow_unavailable_steps": 0,
+      "eligible_population": {
+        "count": 256,
+        "joint_nees_4d": 146.941043498,
+        "joint_95_coverage": 0.05078125,
+        "mean_position_error_m": 0.000617060614765
+      }
+    },
+    "guarded_gaussian_tails": {
+      "mean_nis_2d": 2.11195203176,
+      "joint_nees_4d": 5.51062728986,
+      "joint_95_coverage": 0.83203125,
+      "mean_position_error_m": 0.000259556739314,
+      "candidate_usable_fraction": 0.5859375,
+      "innovation_rejections": 205,
+      "independent_reacquisitions": 0,
+      "flow_unavailable_steps": 0,
+      "eligible_population": {
+        "count": 150,
+        "joint_nees_4d": 3.84802522423,
+        "joint_95_coverage": 0.953333333333,
+        "mean_position_error_m": 0.0000891091124577
+      }
+    },
+    "contamination": {
+      "seeds_per_case": 128,
+      "isolated_spike": {
+        "mean_nis_2d": 290.480933057,
+        "joint_nees_4d": 5.10078417857,
+        "joint_95_coverage": 0.8515625,
+        "mean_position_error_m": 0.00027691627746,
+        "candidate_usable_fraction": 0,
+        "innovation_rejections": 226,
+        "independent_reacquisitions": 0,
+        "flow_unavailable_steps": 0,
+        "eligible_population": {
+          "count": 0,
+          "joint_nees_4d": null,
+          "joint_95_coverage": null,
+          "mean_position_error_m": null
+        }
+      },
+      "fault_burst": {
+        "mean_nis_2d": 562.326038312,
+        "joint_nees_4d": 4.39128160782,
+        "joint_95_coverage": 0.921875,
+        "mean_position_error_m": 0.00078099709967,
+        "candidate_usable_fraction": 0,
+        "innovation_rejections": 737,
+        "independent_reacquisitions": 0,
+        "flow_unavailable_steps": 0,
+        "eligible_population": {
+          "count": 0,
+          "joint_nees_4d": null,
+          "joint_95_coverage": null,
+          "mean_position_error_m": null
+        }
+      },
+      "small_persistent_bias": {
+        "mean_nis_2d": 2.12798761568,
+        "joint_nees_4d": 629.141416031,
+        "joint_95_coverage": 0.0078125,
+        "mean_position_error_m": 0.00212462855781,
+        "candidate_usable_fraction": 0.5546875,
+        "innovation_rejections": 107,
+        "independent_reacquisitions": 0,
+        "flow_unavailable_steps": 0,
+        "eligible_population": {
+          "count": 71,
+          "joint_nees_4d": 858.895292989,
+          "joint_95_coverage": 0,
+          "mean_position_error_m": 0.00211056844824
+        }
+      },
+      "exogenous_dropout": {
+        "mean_nis_2d": 2.10772959369,
+        "joint_nees_4d": 4.61185155014,
+        "joint_95_coverage": 0.90625,
+        "mean_position_error_m": 0.00103538445855,
+        "candidate_usable_fraction": 0.625,
+        "innovation_rejections": 93,
+        "independent_reacquisitions": 0,
+        "flow_unavailable_steps": 512,
+        "eligible_population": {
+          "count": 80,
+          "joint_nees_4d": 3.60544447039,
+          "joint_95_coverage": 0.9625,
+          "mean_position_error_m": 0.00088534260161
+        }
+      },
+      "independent_new_epoch": {
+        "mean_nis_2d": 296.357397048,
+        "joint_nees_4d": 5.1922489334,
+        "joint_95_coverage": 0.8515625,
+        "mean_position_error_m": 0.000193644057763,
+        "candidate_usable_fraction": 0.75,
+        "innovation_rejections": 225,
+        "independent_reacquisitions": 128,
+        "flow_unavailable_steps": 0,
+        "eligible_population": {
+          "count": 96,
+          "joint_nees_4d": 4.09947328847,
+          "joint_95_coverage": 0.927083333333,
+          "mean_position_error_m": 0.0000583335779578
+        }
+      },
+      "ongoing_bias_after_new_epoch": {
+        "mean_nis_2d": 2.12105667132,
+        "joint_nees_4d": 680.49567239,
+        "joint_95_coverage": 0,
+        "mean_position_error_m": 0.00132826671253,
+        "candidate_usable_fraction": 0.75,
+        "innovation_rejections": 106,
+        "independent_reacquisitions": 128,
+        "flow_unavailable_steps": 0,
+        "eligible_population": {
+          "count": 96,
+          "joint_nees_4d": 847.646909146,
+          "joint_95_coverage": 0,
+          "mean_position_error_m": 0.00129203754696
+        }
+      }
+    },
+    "changing_motion": {
+      "worst_position_error_m": 0.00000406085238984,
+      "worst_delayed_difference_m": 1.46465495628e-12,
+      "worst_heading_error_rad": 0.00000255963933987
+    },
+    "colored_gyro": {
+      "seeds": 128,
+      "heading_nees": 1.25469204206,
+      "heading_95_coverage": 0.9140625
+    },
+    "incorrect_iid_gyro": {
+      "heading_nees": 9.23477907989,
+      "heading_95_coverage": 0.4765625
+    },
+    "guarded_uncertainty_qualified": false
+  },
+  "verification": {
+    "initial_focused_run": {
+      "passed": 25,
+      "total": 26,
+      "failed": "optical_flow_stream_faults / long_delay_recovery",
+      "elapsed_s": 64.56
+    },
+    "harness_fix": "Buffer 16-byte queries across partial reads/timeouts, handle EOF, and continuously emit genuinely new recovery sample identities after the deliberate delay. Keep stale/fresh requirements and four-second deadline unchanged.",
+    "deterministic_framing_self_test": "Fragmented header/payload, injected timeout with retained bytes, successive queries and EOF, for both sonar and flow variants.",
+    "stream_fault_repeat": {
+      "tests": [
+        "sonar_tls_stream_faults",
+        "optical_flow_stream_faults"
+      ],
+      "repetitions_each": 5,
+      "passed_executions": 10,
+      "elapsed_s": 27.85
+    },
+    "final_focused_run": {
+      "passed": 26,
+      "total": 26,
+      "elapsed_s": 60.59
+    },
+    "tests": [
+      "safety_supervisor_transitions",
+      "state_fusion",
+      "joint_angle_gravity_feedforward",
+      "simple_estimator_ground_plane",
+      "physics_sim_estimator",
+      "telemetry_json_serialization",
+      "body_imu_shadow",
+      "body_imu_tls_telemetry",
+      "body_imu_uart_capture",
+      "flow_velocity_aid",
+      "fusion_evidence_integrity",
+      "flow_velocity_runtime",
+      "flow_velocity_physical_guard",
+      "sonar_height_aid",
+      "sonar_walking_height_aid",
+      "optical_flow_tls_telemetry",
+      "optical_flow_uart_capture",
+      "sonar_tls_telemetry",
+      "sonar_tls_stream_telemetry",
+      "sonar_tls_stream_faults",
+      "optical_flow_stream_faults",
+      "replay_logging",
+      "relative_navigation_filter",
+      "relative_navigation_sensor_comparison",
+      "relative_navigation_exposure",
+      "joint_feedback_estimator"
+    ],
+    "production_estimator_and_runtime_hashes_match_previous_checkpoint": true,
+    "full_repository_verification": false,
+    "performance_qualified": false,
+    "hardware_operations": false,
+    "pi_operations": false
+  },
+  "decision": {
+    "keep": "Test-local evidence freshness, sticky quarantine and explicit independent new-epoch contract; contaminated-stream negative controls and robust test framing.",
+    "guarded_uncertainty_qualified": false,
+    "control_qualified": false,
+    "continuous_shadow_integrated": false,
+    "next": "Model persistent flow bias/scale uncertainty without claiming unobservable self-calibration. Preserve realized errors across resets. Rejection-conditioned covariance still needs a declared likelihood and matched population tests.",
+    "defaults_changed": false,
+    "gate_or_white_R_enlarged": false,
+    "wire_or_configuration_changed": false
+  }
+}

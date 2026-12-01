@@ -1,10 +1,15 @@
 #include "gait_scheduler.hpp"
 
 #include "gait_params.hpp"
+#include "geometry_config.hpp"
+#include "leg_fk.hpp"
 #include "motion_intent_utils.hpp"
+#include "native_foot_tracking_screen.hpp"
+#include "native_motion_tracking_screen.hpp"
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <string>
 
@@ -57,13 +62,95 @@ bool loadAwarePhaseEnabled() {
     return enabled;
 }
 
+bool waveInterleavedOrderEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_INTERLEAVE_SCREEN");
+        return value != nullptr && std::string{value} == "1";
+    }();
+    return enabled;
+}
+
+bool rippleInterleavedOrderEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_RIPPLE_INTERLEAVE_SCREEN");
+        return value != nullptr && std::string{value} == "1";
+    }();
+    return enabled;
+}
+
+bool measuredLiftClockEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_WAVE_MEASURED_LIFT_CLOCK");
+        return value != nullptr && std::string{value} == "1";
+    }();
+    return enabled;
+}
+
+constexpr double kFootSphereRadiusM = 0.018;
+
+constexpr std::array<double, kNumLegs> kInterleavedPhaseOffsets = {
+    0.0, 3.0 / 6.0, 4.0 / 6.0, 1.0 / 6.0, 2.0 / 6.0, 5.0 / 6.0};
+
 } // namespace
+
+bool nativeGaitHandoffScreenEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_GAIT_HANDOFF_SCREEN");
+        return value && value[0] == '1' && value[1] == '\0';
+    }();
+    return enabled;
+}
+
+bool nativeWaveReleaseClockEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_RELEASE_CLOCK");
+        return value && value[0] == '1' && value[1] == '\0';
+    }();
+    return enabled;
+}
+
+namespace gait_scheduler_detail {
+
+double measuredLiftClockScale(const bool screen_enabled,
+                              const bool native_wave,
+                              const double swing_tau,
+                              const double measured_clearance_m,
+                              const double stretch_age_s) {
+    if (!screen_enabled || !native_wave) {
+        return 1.0;
+    }
+    if (!(swing_tau < 0.40)) {
+        return 1.0;
+    }
+    if (!(measured_clearance_m < 0.010)) {
+        return 1.0;
+    }
+    if (!(stretch_age_s < 0.150)) {
+        return 1.0;
+    }
+    return 0.5;
+}
+
+} // namespace gait_scheduler_detail
 
 GaitScheduler::GaitScheduler(control_config::GaitConfig config)
     : config_(config) {}
 
 double GaitScheduler::wrap01(const double x) const {
     return gaitWrap01(x);
+}
+
+bool GaitScheduler::adoptTripodTouchdown(const GaitState& scheduled, int landed_leg) {
+    if (!committed_initialized_ || committed_gait_ != GaitType::TRIPOD || !was_walking_ ||
+        !transition_start_us_.isZero() || scheduled.timestamp_us.value != last_update_us_.value ||
+        landed_leg < 0 || landed_leg >= kNumLegs || scheduled.in_stance[landed_leg]) {
+        return false;
+    }
+    const double phase = scheduled.phase[landed_leg];
+    if (!(phase >= scheduled.duty_factor && phase < 1.0)) return false;
+    phase_accum_ = wrap01(phase_accum_ + (1.0 - phase));
+    drag_hold_s_ = 0.0;
+    return true;
 }
 
 void GaitScheduler::reset() {
@@ -76,9 +163,16 @@ void GaitScheduler::reset() {
     transition_start_us_ = TimePointUs{};
     have_last_blended_ = false;
     walk_entry_blend_ = false;
+    transition_duration_s_ = config_.transition_blend_s;
+    transition_delay_s_ = 0.0;
+    finite_tripod_entry_ = false;
+    wave_to_tripod_blend_ = false;
+    previous_raw_phase_.fill(0.0);
+    reverse_wrap_hold_.fill(false);
     was_walking_ = false;
     last_cmd_vx_mps_ = 0.0;
     last_cmd_vy_mps_ = 0.0;
+    measured_lift_stretch_s_ = 0.0;
 }
 
 void GaitScheduler::debugRestore(const GaitState& gait) {
@@ -87,7 +181,14 @@ void GaitScheduler::debugRestore(const GaitState& gait) {
     committed_gait_ = GaitType::TRIPOD;
     committed_initialized_ = true;
     have_last_blended_ = false;
+    transition_start_us_ = {};
     walk_entry_blend_ = false;
+    transition_duration_s_ = config_.transition_blend_s;
+    transition_delay_s_ = 0.0;
+    finite_tripod_entry_ = false;
+    wave_to_tripod_blend_ = false;
+    previous_raw_phase_.fill(0.0);
+    reverse_wrap_hold_.fill(false);
     was_walking_ = true;
 }
 
@@ -119,6 +220,7 @@ GaitState GaitScheduler::compute(const RobotState& est,
 
     double phase_accum = phase_accum_;
     double drag_hold_s = drag_hold_s_;
+    double measured_lift_stretch_s = measured_lift_stretch_s_;
     TimePointUs last_update_us = last_update_us_;
     GaitType committed_gait = committed_gait_;
     bool committed_initialized = committed_initialized_;
@@ -127,6 +229,11 @@ GaitState GaitScheduler::compute(const RobotState& est,
     TimePointUs transition_start_us = transition_start_us_;
     bool have_last_blended = have_last_blended_;
     bool walk_entry_blend = walk_entry_blend_;
+    double transition_duration_s = transition_duration_s_;
+    double transition_delay_s = transition_delay_s_;
+    bool finite_tripod_entry = finite_tripod_entry_;
+    bool wave_to_tripod_blend = wave_to_tripod_blend_;
+    auto reverse_wrap_hold = reverse_wrap_hold_;
     bool was_walking = was_walking_;
     double last_cmd_vx_mps = last_cmd_vx_mps_;
     double last_cmd_vy_mps = last_cmd_vy_mps_;
@@ -163,6 +270,8 @@ GaitState GaitScheduler::compute(const RobotState& est,
             last_cmd_vx_mps_ = last_cmd_vx_mps;
             last_cmd_vy_mps_ = last_cmd_vy_mps;
             was_walking_ = was_walking;
+            wave_to_tripod_blend_ = false;
+            reverse_wrap_hold_.fill(false);
             drag_hold_s_ = drag_hold_s;
             last_update_us_ = out.timestamp_us;
         }
@@ -188,18 +297,35 @@ GaitState GaitScheduler::compute(const RobotState& est,
     last_cmd_vy_mps = cmd.vy_mps;
 
     UnifiedGaitDescription target{};
+    const auto yaw_normalization = (est.probabilistic_control.native_simulation_bundle||
+        (nativeYawNormalizationSelected()&&nativeMotionPiSelected()&&nativeFootTrackingSelected()))&&nativeMotionTrackingEvidence(est)
+        ? GaitYawNormalization::Dimensionless : GaitYawNormalization::LegacyRadiusWeighted;
     if (intent.gait == GaitType::TRIPOD) {
-        target = buildAdaptiveTripodCrawlGait(cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, cmd_ax, cmd_ay, config_);
+        target = buildAdaptiveTripodCrawlGait(cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, cmd_ax, cmd_ay, config_,yaw_normalization);
     } else if (intent.gait == GaitType::RIPPLE) {
-        target = buildAdaptiveRippleCrawlGait(cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, cmd_ax, cmd_ay, config_);
+        target = buildAdaptiveRippleCrawlGait(cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, cmd_ax, cmd_ay, config_,yaw_normalization);
+        if (rippleInterleavedOrderEnabled() && est.probabilistic_control.native_simulation_bundle) {
+            target.phase_offset = kInterleavedPhaseOffsets;
+        }
     } else if (intent.gait == GaitType::WAVE) {
-        target = buildAdaptiveWaveCrawlGait(cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, cmd_ax, cmd_ay, config_);
+        target = buildAdaptiveWaveCrawlGait(cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, cmd_ax, cmd_ay, config_,yaw_normalization);
+        if (waveInterleavedOrderEnabled() && est.probabilistic_control.native_simulation_bundle) {
+            // Alternate sides and longitudinal stations so two adjacent
+            // swing slots leave a support polygon around the chassis centre.
+            target.phase_offset = kInterleavedPhaseOffsets;
+        }
     } else {
         target = buildTargetUnifiedGait(
-            intent.gait, cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, config_, cmd_ax, cmd_ay);
+            intent.gait, cmd.vx_mps, cmd.vy_mps, cmd.yaw_rate_radps, config_, cmd_ax, cmd_ay,yaw_normalization);
     }
 
+    const bool handoff_screen = nativeGaitHandoffScreenEnabled() &&
+        est.probabilistic_control.native_simulation_bundle;
     const bool walk_entry = !was_walking;
+    if (walk_entry || !handoff_screen || now.value < last_update_us_.value) {
+        reverse_wrap_hold.fill(false);
+        wave_to_tripod_blend = false;
+    }
     if (walk_entry) {
         // The scheduler is dormant in STAND.  Blend into WALK from a common all-stance phase,
         // just as we blend when changing gait types, to preserve foot-target continuity.
@@ -216,10 +342,30 @@ GaitState GaitScheduler::compute(const RobotState& est,
         transition_start_us = now;
         have_last_blended = true;
         walk_entry_blend = true;
+        finite_tripod_entry = handoff_screen && !yaw_dominant && intent_planar_mps > 1e-6 &&
+            intent.gait == GaitType::TRIPOD;
     } else if (committed_initialized && intent.gait != committed_gait) {
+        reverse_wrap_hold.fill(false);
+        wave_to_tripod_blend = handoff_screen &&
+            committed_gait == GaitType::WAVE && intent.gait == GaitType::TRIPOD;
         transition_from_snap = have_last_blended ? last_blended : target;
         transition_start_us = now;
         walk_entry_blend = false;
+        finite_tripod_entry = false;
+        transition_duration_s = config_.transition_blend_s;
+        transition_delay_s = 0.0;
+        if (handoff_screen) {
+            if (intent.gait == GaitType::WAVE) {
+                transition_duration_s += 0.080;
+            } else if (intent.gait == GaitType::TRIPOD || intent.gait == GaitType::RIPPLE) {
+                if (intent.gait == GaitType::TRIPOD && committed_gait == GaitType::WAVE) {
+                    transition_duration_s *= 1.45;
+                } else {
+                    transition_duration_s *= 1.5;
+                }
+                if (intent.gait == GaitType::RIPPLE) transition_delay_s = 0.010;
+            }
+        }
     }
     if (!committed_initialized && !walk_entry) {
         transition_from_snap = target;
@@ -233,12 +379,36 @@ GaitState GaitScheduler::compute(const RobotState& est,
         const double elapsed_s = static_cast<double>((now - transition_start_us).value) * 1e-6;
         const double blend_s = walk_entry_blend
             ? config_.walk_entry_blend_s
-            : config_.transition_blend_s;
-        alpha = std::clamp(elapsed_s / std::max(blend_s, 1e-4), 0.0, 1.0);
+            : transition_duration_s;
+        const double delay_s = walk_entry_blend ? 0.0 : transition_delay_s;
+        alpha = std::clamp((elapsed_s - delay_s) / std::max(blend_s, 1e-4), 0.0, 1.0);
     }
 
-    const UnifiedGaitDescription blended =
+    UnifiedGaitDescription blended =
         (alpha >= 1.0 - 1e-9) ? target : blendUnifiedGait(transition_from_snap, target, alpha);
+    if (handoff_screen && finite_tripod_entry) {
+        if (!transition_start_us.isZero()) {
+            constexpr std::uint64_t kInitialSupportUs = 5'000;
+            const auto elapsed = (now - transition_start_us).value;
+            if (elapsed < kInitialSupportUs || governor.freeze_phase) {
+                blended = transition_from_snap;
+                phase_accum = 0.0;
+                alpha = 0.0;
+            } else {
+                blended = target;
+                phase_accum = 0.0;
+                alpha = 1.0;
+            }
+        }
+        if (alpha == 1.0 && !governor.freeze_phase) {
+            constexpr double kOpeningSwingS = 0.300;
+            if (phase_accum < 0.5) {
+                blended.step_frequency_hz = std::max(blended.step_frequency_hz, 0.5 / kOpeningSwingS);
+            } else {
+                finite_tripod_entry = false;
+            }
+        }
+    }
     if (alpha >= 1.0 - 1e-9) {
         transition_start_us = {};
     }
@@ -288,15 +458,77 @@ GaitState GaitScheduler::compute(const RobotState& est,
         }
     }
 
-    if (!governor.freeze_phase) {
-        phase_accum = wrap01(phase_accum + dt.value * step_hz * load_phase_scale);
+    double measured_lift_scale = 1.0;
+    const bool native_wave = est.probabilistic_control.native_simulation_bundle
+        && intent.gait == GaitType::WAVE;
+    const bool pose_ok = est.has_body_twist_state
+        && std::isfinite(est.body_twist_state.body_trans_m.z)
+        && std::isfinite(est.body_twist_state.twist_pos_rad.x)
+        && std::isfinite(est.body_twist_state.twist_pos_rad.y)
+        && std::isfinite(est.body_twist_state.twist_pos_rad.z);
+    if (measuredLiftClockEnabled() && native_wave && pose_ok && !governor.freeze_phase) {
+        const Mat3 measured_rotation = Mat3::rotZ(est.body_twist_state.twist_pos_rad.z)
+            * Mat3::rotY(est.body_twist_state.twist_pos_rad.y)
+            * Mat3::rotX(est.body_twist_state.twist_pos_rad.x);
+        const double duty = std::clamp(blended.duty_factor, 0.0, 1.0);
+        const double swing_span = std::max(1.0 - duty, 1e-6);
+        LegFK fk;
+        const HexapodGeometry geometry = defaultHexapodGeometry();
+        bool low_foot = false;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            const std::size_t leg_index = static_cast<std::size_t>(leg);
+            const double p = wrap01(phase_accum + blended.phase_offset[leg_index]);
+            if (p < duty) {
+                continue;
+            }
+            const double tau = (p - duty) / swing_span;
+            const Vec3 foot = fk.footInBodyFrame(
+                est.leg_states[leg], geometry.legGeometry[leg]).pos_body_m.raw();
+            const double clearance = est.body_twist_state.body_trans_m.z
+                + (measured_rotation * foot).z - kFootSphereRadiusM;
+            const double leg_scale = gait_scheduler_detail::measuredLiftClockScale(
+                true, true, tau, clearance, measured_lift_stretch_s);
+            measured_lift_scale = std::min(measured_lift_scale, leg_scale);
+            if (tau < 0.40 && clearance < 0.010) {
+                low_foot = true;
+            }
+        }
+        if (low_foot) {
+            measured_lift_stretch_s += std::max(0.0, dt.value);
+        } else {
+            measured_lift_stretch_s = 0.0;
+        }
+    } else {
+        measured_lift_stretch_s = 0.0;
     }
 
+    if (!governor.freeze_phase) {
+        phase_accum = wrap01(phase_accum + dt.value * step_hz * load_phase_scale * measured_lift_scale);
+    }
+
+    static const bool trace_reverse_wrap = [] {
+        const char* value = std::getenv("HEXAPOD_FOOTHOLD_REACH_TRACE");
+        return value && value[0] != '\0' && value[0] != '0';
+    }();
+    std::array<double, kNumLegs> raw_phase{};
     for (int leg = 0; leg < kNumLegs; ++leg) {
         const double off = blended.phase_offset[static_cast<std::size_t>(leg)];
         const double p = wrap01(phase_accum + off);
-        out.phase[leg] = p;
-        out.in_stance[leg] = (p < blended.duty_factor);
+        raw_phase[leg] = p;
+        const bool in_stance = p < blended.duty_factor;
+        const double previous = previous_raw_phase_[leg];
+        // The blend can move a planted foot backward through phase zero.
+        // Keep stance until the raw schedule returns to stance, so the
+        // next launch comes from a forward crossing of the duty boundary.
+        const bool reverse_wrap = wave_to_tripod_blend && alpha < 1.0 &&
+            previous < last_blended_.duty_factor && p - previous > 0.5;
+        reverse_wrap_hold[leg] = !in_stance && (reverse_wrap_hold[leg] || reverse_wrap);
+        if (commit_state && reverse_wrap && !in_stance && trace_reverse_wrap) {
+            std::fprintf(stderr, "[tripod-reverse-wrap] time_us=%llu leg=%d prior=%.9f scheduled=%.9f\n",
+                static_cast<unsigned long long>(now.value), leg, previous, p);
+        }
+        out.phase[leg] = reverse_wrap_hold[leg] ? 0.0 : p;
+        out.in_stance[leg] = in_stance || reverse_wrap_hold[leg];
         out.stability_hold_stance[static_cast<std::size_t>(leg)] = false;
         out.support_liftoff_clearance_m[static_cast<std::size_t>(leg)] = 0.0;
         out.support_liftoff_safe_to_lift[static_cast<std::size_t>(leg)] = false;
@@ -308,6 +540,7 @@ GaitState GaitScheduler::compute(const RobotState& est,
     if (commit_state) {
         phase_accum_ = phase_accum;
         drag_hold_s_ = drag_hold_s;
+        measured_lift_stretch_s_ = measured_lift_stretch_s;
         last_update_us_ = last_update_us;
         committed_gait_ = committed_gait;
         committed_initialized_ = committed_initialized;
@@ -316,6 +549,12 @@ GaitState GaitScheduler::compute(const RobotState& est,
         transition_start_us_ = transition_start_us;
         have_last_blended_ = have_last_blended;
         walk_entry_blend_ = walk_entry_blend;
+        transition_duration_s_ = transition_duration_s;
+        transition_delay_s_ = transition_delay_s;
+        finite_tripod_entry_ = finite_tripod_entry;
+        wave_to_tripod_blend_ = wave_to_tripod_blend && alpha < 1.0;
+        previous_raw_phase_ = raw_phase;
+        reverse_wrap_hold_ = reverse_wrap_hold;
         was_walking_ = was_walking;
         last_cmd_vx_mps_ = last_cmd_vx_mps;
         last_cmd_vy_mps_ = last_cmd_vy_mps;

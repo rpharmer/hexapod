@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "role": "prospective_exposed_development_challenge_not_holdout",
+  "decision_before_run": "report_all_cases_without_retuning_covariance_or_gates",
+  "trials_per_case": 200,
+  "updates_per_trial": 120,
+  "seed_base": 1509949440,
+  "assumed_range_sd_m": 0.005,
+  "actual_range_sd_m": 0.007071067811865476,
+  "process_density": [0.0036, 0.01, 0.01],
+  "source_period_us": 20000,
+  "exposure_us": 20000,
+  "delivery_us": 1000,
+  "height_rmse_limit_m": 0.01,
+  "height_p95_limit_m": 0.02,
+  "velocity_rmse_limit_m_s": 0.03,
+  "velocity_p95_limit_m_s": 0.06,
+  "coverage_wilson_lower_limit": 0.90,
+  "continuous_availability_limit": 0.95,
+  "cases": [
+    "twice_variance_white_range",
+    "twice_variance_stream_persistent_range",
+    "unmodelled_persistent_flow_bias_0.05m_s_negative_control"
+  ],
+  "coverage_unit": "one_prespecified_terminal_output_per_independent_trial",
+  "intervals": "unchanged_95percent_marginals_and_planar_ellipse",
+  "control_authority": false,
+  "software_admission_passed": false,
+  "physical_work": false,
+  "research_F_opened": false
+}

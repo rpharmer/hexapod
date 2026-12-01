@@ -3,6 +3,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
+#include <string>
 
 namespace {
 
@@ -20,7 +21,37 @@ bool nearlyEqual(double lhs, double rhs, double eps = 1e-9) {
 
 } // namespace
 
-int main() {
+int main(int argc,char** argv) {
+    if(argc==2&&std::string{argv[1]}=="--native-error-screen"){
+#ifdef _WIN32
+        _putenv_s("HEXAPOD_NATIVE_VELOCITY_ERROR_SCREEN","1");
+#else
+        setenv("HEXAPOD_NATIVE_VELOCITY_ERROR_SCREEN","1",1);
+#endif
+        RobotState state{};state.valid=true;state.has_body_twist_state=true;state.timestamp_us.value=100000;
+        state.estimation_evidence.simulated=true;state.body_twist_state.body_trans_mps=VelocityMps3{.03,.01,0};
+        auto& evidence=state.probabilistic_control;evidence.enabled=true;evidence.applied=true;evidence.velocity=true;
+        evidence.policy="native_atomic_completed_state_probe_v1";evidence.consistent_samples=3;evidence.expires_at_us=150000;
+        const BodyTwist command{Vec3{.08,-.02,0},Vec3{0,0,.2}};
+        const auto corrected=bodyVelocityForFootPlanning(state,command,0);
+        if(!expect(nearlyEqual(corrected.linear_mps.x,.13)&&nearlyEqual(corrected.linear_mps.y,-.05)&&
+                   nearlyEqual(corrected.angular_radps.z,.2),"native speed-error correction sign or angular isolation"))return EXIT_FAILURE;
+        for(unsigned variant=0;variant<8;++variant){
+            auto denied=state;
+            if(variant==0)denied.estimation_evidence.simulated=false;
+            if(variant==1)denied.probabilistic_control.applied=false;
+            if(variant==2)denied.probabilistic_control.velocity=false;
+            if(variant==3)denied.probabilistic_control.policy="simulation_statistical_mean_v1";
+            if(variant==4)denied.probabilistic_control.expires_at_us=99999;
+            if(variant==5)denied.probabilistic_control.consistent_samples=2;
+            if(variant==6)denied.valid=false;
+            if(variant==7)denied.probabilistic_control.enabled=false;
+            const auto result=bodyVelocityForFootPlanning(denied,command,0);
+            if(!expect(nearlyEqual(result.linear_mps.x,.08)&&nearlyEqual(result.linear_mps.y,-.02),
+                       "unavailable, physical, point-profile or expired data enabled native speed screen"))return EXIT_FAILURE;
+        }
+        return EXIT_SUCCESS;
+    }
     const BodyTwist cmd_twist{
         Vec3{0.08, 0.015, 0.01},
         Vec3{0.02, -0.03, 0.25},

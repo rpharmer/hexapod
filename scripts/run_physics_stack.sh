@@ -17,6 +17,7 @@ VIS_HOST="127.0.0.1"
 UDP_PORT=9870
 PHYSICS_HOST="127.0.0.1"
 PHYSICS_PORT=9871
+SERVE_PREVIEW_STRIDE=1
 COMMAND_ENABLE=1
 COMMAND_PORT=9872
 COMMAND_SCENARIOS_DIR="scenarios"
@@ -55,6 +56,7 @@ Options:
   --visualiser-host <host>    Host/IP that receives visualiser UDP packets (default: 127.0.0.1).
   --physics-host <host>       Host/IP that hexapod-server uses for physics IPC (default: 127.0.0.1).
   --physics-port <port>       UDP port for hexapod-physics-sim --serve (default: 9871).
+  --serve-preview-stride <n>  Emit a visualiser frame every n physics steps (default: 1).
   --command-enable            Enable visualiser->server command UDP (default for this stack).
   --command-disable           Disable the command channel.
   --command-port <port>       Command UDP listen/send port (default: 9872).
@@ -244,6 +246,14 @@ while [[ $# -gt 0 ]]; do
       SCENE_FILE="$2"
       shift 2
       ;;
+    --serve-preview-stride)
+      if [[ ! "${2:-}" =~ ^[1-9][0-9]*$ ]]; then
+        msg_error "--serve-preview-stride requires a positive integer"
+        exit 1
+      fi
+      SERVE_PREVIEW_STRIDE="$2"
+      shift 2
+      ;;
     --scenario)
       SCENARIO_FILE="$2"
       shift 2
@@ -388,7 +398,8 @@ if ! kill -0 "$VIS_PID" >/dev/null 2>&1; then
   exit 1
 fi
 
-SIM_CMD=("$SIM_BIN" --serve --sink udp --udp-host "$VIS_HOST" --udp-port "$UDP_PORT" --serve-port "$PHYSICS_PORT")
+SIM_CMD=("$SIM_BIN" --serve --sink udp --udp-host "$VIS_HOST" --udp-port "$UDP_PORT" --serve-port "$PHYSICS_PORT"
+  --serve-preview-stride "$SERVE_PREVIEW_STRIDE")
 if [[ -n "$SCENE_FILE_PATH" ]]; then
   SIM_CMD+=(--scene-file "$SCENE_FILE_PATH")
 fi

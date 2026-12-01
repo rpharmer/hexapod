@@ -1,0 +1,599 @@
+#include "support_exchange_preview.hpp"
+
+#include "foot_reachability.hpp"
+#include "geometry_config.hpp"
+#include "ground_recovery_descent.hpp"
+#include "leg_fk.hpp"
+#include "leg_ik.hpp"
+#include "rate_feasible_swing.hpp"
+#include "support_assessment.hpp"
+#include "twist_field.hpp"
+#include "wave_swing_execution.hpp"
+
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+#include <limits>
+
+namespace {
+
+bool near(double a, double b) {
+    return std::abs(a - b) < 1e-8;
+}
+
+int fail(const char* reason) {
+    std::cerr << "FAIL: " << reason << '\n';
+    return EXIT_FAILURE;
+}
+
+int testGroundRecoveryDescent(const HexapodGeometry& geometry) {
+    // An interrupted lift recovers vertically in world coordinates, even when
+    // the body is tilted and the last issued joints differ from observation.
+    const SupportExchangePose recovery_pose{{.2, -.1, .14}, {.06, -.08, .31}, {}, {}};
+    const auto& recovery_leg = geometry.legGeometry[5];
+    const Vec3 recovery_ground = recovery_pose.toWorld({-.141518, -.125350, -.109591}, 0.0);
+    const auto recovery_measured = LegIK::solveReachableFoot(
+        FootTarget{recovery_pose.toBody(recovery_ground + Vec3{0, 0, .012}, 0.0)}, recovery_leg);
+    if (!recovery_measured) return fail("recovery fixture's measured toe must be reachable");
+    auto recovery_issued = *recovery_measured;
+    recovery_issued.joint_state[COXA].pos_rad.value += .015;
+    const auto descent = fitGroundRecoveryDescent(recovery_pose, recovery_leg, recovery_issued,
+        *recovery_measured, recovery_ground.z, .250, .005, 1.0);
+    if (!descent || !(descent->arrival_s < .250) ||
+        descent->start.joint_state[COXA].pos_rad.value != recovery_issued.joint_state[COXA].pos_rad.value) {
+        return fail("recovery must fit from the last issued joints within the remaining slot");
+    }
+    const Vec3 landed = recovery_pose.toWorld(
+        LegFK{}.footInBodyFrame(descent->landing, recovery_leg).pos_body_m, 0.0);
+    if (!near(landed.x, recovery_ground.x) || !near(landed.y, recovery_ground.y) ||
+        !near(landed.z, recovery_ground.z)) {
+        return fail("recovery must target the measured toe's horizontal location at ground height");
+    }
+    if (fitGroundRecoveryDescent(recovery_pose, recovery_leg, recovery_issued,
+            *recovery_measured, recovery_ground.z, .005, .005, 1.0) ||
+        fitGroundRecoveryDescent(recovery_pose, recovery_leg, recovery_issued,
+            *recovery_measured, recovery_ground.z + .020, .250, .005, 1.0)) {
+        return fail("recovery must reject expired slots and upward targets");
+    }
+    return EXIT_SUCCESS;
+}
+
+} // namespace
+
+int main() {
+    auto geometry = defaultHexapodGeometry();
+
+    if (const int status = testGroundRecoveryDescent(geometry); status != EXIT_SUCCESS) return status;
+
+    RobotState loaded_pose{};
+    loaded_pose.body_twist_state.twist_pos_rad = EulerAnglesRad3{.004398, -.042379, .389863};
+    SupportAssessment loaded_support{};
+    loaded_support.observations_available = true;
+    constexpr unsigned backup_mask = (1u << 2) | (1u << 3) | (1u << 5);
+    constexpr std::array<int, 3> backup_legs{2, 3, 5};
+    const std::array<Vec3, 3> measured_feet{{
+        {.022598, .209243, -.118455},
+        {-.000249, -.195266, -.115640},
+        {-.141518, -.125350, -.109591},
+    }};
+    for (std::size_t i = 0; i < backup_legs.size(); ++i) {
+        const int leg = backup_legs[i];
+        const auto& toe = measured_feet[i];
+        const auto q = LegIK::solveReachableFoot(FootTarget{toe}, geometry.legGeometry[leg]);
+        if (!q) return fail("captured backup foot must be reachable");
+        loaded_pose.leg_states[leg] = *q;
+        loaded_support.foot_xy_body_m[leg] = {toe.x, toe.y};
+        loaded_support.support_point_source[leg] = SupportPointSource::JointFk;
+    }
+    constexpr double required_margin_m = .0097;
+    constexpr double inset_m = .002;
+    if (waveLoadedTriangles(loaded_support, backup_mask, backup_mask, required_margin_m, inset_m)) {
+        return fail("captured backup is outside its required margin in the tilted XY slice");
+    }
+    projectWaveSupportToGravityPlane(loaded_support, loaded_pose, geometry);
+    if (waveLoadedTriangles(loaded_support, backup_mask, backup_mask, required_margin_m, inset_m) !=
+        (std::uint64_t{1} << backup_mask)) {
+        return fail("measured backup must qualify in the gravity-horizontal plane");
+    }
+
+    WaveRestartReleaseProof release_proof;
+    WaveRestartReleaseProof::Triangles stance{};
+    constexpr std::uint64_t backup_triangle = std::uint64_t{1} << backup_mask;
+    constexpr std::uint64_t other_triangle = std::uint64_t{1} << 35u;
+    stance[4] = backup_triangle;
+    if (release_proof.observe(10, stance)[4] || release_proof.observe(10, stance)[4]) {
+        return fail("one sample or its duplicate cannot authorize a restart departure");
+    }
+    stance[4] = other_triangle;
+    if (release_proof.observe(11, stance)[4] || release_proof.observe(13, stance)[4] ||
+        release_proof.observe(14, stance)[4] != other_triangle) {
+        return fail("restart departure needs the same triangle on successive observations");
+    }
+    if (release_proof.observe(0, {})[4] || release_proof.observe(15, stance)[4] ||
+        release_proof.observe(16, stance)[4] != other_triangle) {
+        return fail("invalid proof must clear the restart departure's evidence");
+    }
+
+    SupportExchangeRequest request{};
+    request.pose.origin_world = {0.2, -0.1, 0.15};
+    request.duty = 0.8;
+    request.swing_s = 0.2;
+    request.control_dt_s = 0.005;
+    LegFK fk;
+    const std::array<double, kNumLegs> phase{0.75, 0.65, 0.91, 0.40, 0.43, 0.45};
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        auto& foot = request.feet[leg];
+        foot.phase = phase[leg];
+        foot.enabled = true;
+        foot.contact = true;
+        foot.planted_this_stance = true;
+        foot.has_joint_state = true;
+        foot.has_joint_velocity = true;
+        const Vec3 toe = fk.footInBodyFrame(foot.issued, geometry.legGeometry[leg]).pos_body_m;
+        foot.nominal_apex_body = toe;
+        foot.nominal_landing_body = toe;
+        foot.planted_world = request.pose.toWorld(toe, 0.0);
+        foot.landing_world = foot.planted_world;
+        for (auto& limits : geometry.legGeometry[leg].servoDynamics) {
+            limits.positive_direction.vmax_radps = 4.0;
+            limits.negative_direction.vmax_radps = 2.0;
+        }
+    }
+    request.feet[2].planted_this_stance = false;
+    request.feet[2].issued.joint_state[COXA].pos_rad.value = 0.08;
+    request.feet[3].contact = false;
+    request.feet[5].contact = false;
+    request.feet[5].phase = 0.97;
+    request.feet[5].planted_this_stance = false;
+
+    const auto first = previewSupportExchanges(request, geometry);
+    if (first[0].outgoing != 0 || first[1].outgoing != 1 ||
+        !near(first[0].lead_s, 0.05) || !near(first[1].lead_s, 0.15)) {
+        return fail("sort the two scheduled releases using the current cycle");
+    }
+    if (first[0].feet[2].role != ExchangeSupportRole::InSwing ||
+        first[1].feet[2].role != ExchangeSupportRole::Receiving ||
+        !near(first[1].feet[2].scheduled_contact_s, 0.09) ||
+        !first[1].feet[2].issued_travel_s ||
+        !near(*first[1].feet[2].issued_travel_s, 0.04)) {
+        return fail("a scheduled future receiver has a directional command travel estimate");
+    }
+    if (first[0].feet[3].role != ExchangeSupportRole::Recovering ||
+        first[0].feet[4].role != ExchangeSupportRole::Continuing ||
+        first[0].feet[5].role != ExchangeSupportRole::Receiving) {
+        return fail("distinguish a lost support from a receiver with no prior load");
+    }
+    if (first[0].feet[5].shared_landing_shift_m != std::optional<double>{0.0} ||
+        first[1].feet[5].shared_landing_shift_m != first[0].feet[5].shared_landing_shift_m) {
+        return fail("an unloaded receiver uses the same landing solution at both releases");
+    }
+    if (!first[0].outgoing_travel_s || !near(*first[0].outgoing_travel_s, 0.0)) {
+        return fail("a fixed nominal waypoint requires zero travel");
+    }
+
+    auto overlapping_lift = request;
+    overlapping_lift.feet[4].phase = 0.65;
+    const auto overlap = previewSupportExchanges(overlapping_lift, geometry)[0];
+    if (!first[0].feet[4].continuing_through_swing ||
+        !overlap.feet[4].conditional_support || overlap.feet[4].continuing_through_swing ||
+        first[0].feet[5].continuing_through_swing) {
+        return fail("a continuing stance must outlast the swing and a receiver cannot replace it");
+    }
+
+    auto planted_hull = request;
+    for (int leg = 1; leg < kNumLegs; ++leg) {
+        auto& foot = planted_hull.feet[leg];
+        foot.phase = 0.40;
+        foot.contact = true;
+        foot.planted_this_stance = true;
+    }
+    const auto persistent = previewSupportExchanges(planted_hull, geometry)[0];
+    if (!persistent.continuing_swing_margin_m || *persistent.continuing_swing_margin_m <= 0.0 ||
+        !near(*persistent.continuing_swing_margin_m, persistent.continuing_margin_m) ||
+        overlap.continuing_swing_margin_m) {
+        return fail("score the persistent hull only with enough observed supports");
+    }
+
+    if (!persistent.conditional_swing_margin_m ||
+        !near(*persistent.conditional_swing_margin_m, persistent.continuing_margin_m) ||
+        persistent.first_swing_support_shortfall_s) {
+        return fail("the conditional swing hull preserves a fully planted support set");
+    }
+
+    auto replacement = planted_hull;
+    replacement.feet[1].phase = 0.74;
+    replacement.feet[3].phase = 0.87;
+    replacement.feet[3].planted_this_stance = false;
+    replacement.feet[3].contact = false;
+    replacement.feet[5].enabled = false;
+    const auto gap = previewSupportExchanges(replacement, geometry)[0];
+    if (!gap.first_swing_support_shortfall_s ||
+        !near(*gap.first_swing_support_shortfall_s, .06) || gap.conditional_swing_margin_m) {
+        return fail("report the scheduled support loss before the replacement can arrive");
+    }
+
+    auto sliding = planted_hull;
+    sliding.pose.velocity_world = {0.03, -0.04, 0.0};
+    const auto untraced = previewSupportExchanges(sliding, geometry)[0].feet[4];
+    sliding.audit_shared_landing_support = true;
+    const auto observed = previewSupportExchanges(sliding, geometry)[0].feet[4];
+    if (untraced.observed_planar_speed_mps || !observed.observed_planar_speed_mps ||
+        !near(*observed.observed_planar_speed_mps, 0.05) ||
+        observed.conditional_support != untraced.conditional_support ||
+        observed.descent_eta_s != untraced.descent_eta_s) {
+        return fail("trace world motion even when an observed contact is on the plane");
+    }
+    sliding.feet[4].has_joint_velocity = false;
+    if (previewSupportExchanges(sliding, geometry)[0].feet[4].observed_planar_speed_mps) {
+        return fail("do not infer world slip without measured joint rates");
+    }
+
+    auto stance_reach = planted_hull;
+    auto& loaded = stance_reach.feet[4];
+    const auto& leg4 = geometry.legGeometry[4];
+    const Vec3 nominal_foot = stance_reach.pose.toBody(*loaded.planted_world, 0.0);
+    const Vec3 radial = nominal_foot - leg4.bodyCoxaOffset;
+    const Vec3 direction = Vec3{radial.x, radial.y, 0.0} * (1.0 / std::hypot(radial.x, radial.y));
+    const double z = nominal_foot.z - leg4.bodyCoxaOffset.z;
+    const double link_limit = leg4.femurLength.value + leg4.tibiaLength.value -
+        foot_reachability::kPlanningInsetM;
+    const double outer = leg4.coxaLength.value + std::sqrt(link_limit * link_limit - z * z);
+    const Vec3 stance_edge = leg4.bodyCoxaOffset + direction * outer + Vec3{0.0, 0.0, z};
+    stance_reach.pose.velocity_world = direction * -0.20;
+    loaded.resolved_stance_world = stance_reach.pose.toWorld(stance_edge - direction * 0.004, 0.0);
+    loaded.planted_world = stance_reach.pose.toWorld(stance_edge - direction * 0.020, 0.0);
+    const auto stance_preview = previewSupportExchanges(stance_reach, geometry)[0];
+    const auto& reach = stance_preview.feet[4];
+    if (!reach.resolved_stance_inset_horizon_s ||
+        std::abs(*reach.resolved_stance_inset_horizon_s - 0.020) > 0.0001 ||
+        !reach.observed_stance_inset_horizon_s ||
+        !near(*reach.observed_stance_inset_horizon_s, stance_preview.lead_s)) {
+        return fail("trace resolved stance reach separately from measured support reach");
+    }
+
+    auto short_slot = request;
+    LegState apex{};
+    apex.joint_state[COXA].pos_rad.value = 0.4;
+    short_slot.feet[0].nominal_apex_body = fk.footInBodyFrame(apex, geometry.legGeometry[0]).pos_body_m;
+    const auto timing = previewSupportExchanges(short_slot, geometry)[0];
+    if (first[0].cadence_scale_from_travel || !timing.outgoing_travel_s ||
+        !near(*timing.outgoing_travel_s, 0.3) || !timing.cadence_scale_from_travel ||
+        !near(*timing.cadence_scale_from_travel, 2.0 / 3.0)) {
+        return fail("cadence estimate uses the sum of directional travel in an over-budget swing");
+    }
+
+    if (!timing.outgoing_smoothstep_slot_s || !timing.outgoing_trapezoid_slot_s ||
+        !near(*timing.outgoing_smoothstep_slot_s, (0.3 + request.control_dt_s) / 0.65) ||
+        !near(*timing.outgoing_trapezoid_slot_s, 0.3 / 0.82 + request.control_dt_s)) {
+        return fail("the preview includes profile timing and arrival reserve");
+    }
+    short_slot.control_dt_s = 0.0;
+    const auto no_tick = previewSupportExchanges(short_slot, geometry)[0];
+    if (no_tick.outgoing_smoothstep_slot_s || no_tick.outgoing_trapezoid_slot_s ||
+        no_tick.outgoing_travel_s != timing.outgoing_travel_s) {
+        return fail("an unavailable control tick invalidates only the fitted slot estimates");
+    }
+
+    auto late_landing = request;
+    late_landing.audit_shared_landing_support = true;
+    auto& late = late_landing.feet[5];
+    late.issued.joint_state[COXA].pos_rad.value = 0.08;
+    late.measured.joint_state[COXA].pos_rad.value = 0.03;
+    const auto late_preview = previewSupportExchanges(late_landing, geometry)[0].feet[5];
+    if (!first[0].feet[5].conditional_support || !late_preview.reachable ||
+        !late_preview.issued_travel_s || !near(*late_preview.issued_travel_s, 0.04) ||
+        !late_preview.arrival_issued_travel_s || !near(*late_preview.arrival_issued_travel_s, 0.04) ||
+        !late_preview.arrival_measured_travel_s || !near(*late_preview.arrival_measured_travel_s, 0.015) ||
+        !near(late_preview.scheduled_contact_s, 0.03) || late_preview.shared_landing_world ||
+        late_preview.conditional_support) {
+        return fail("a late receiver must not enlarge the conditional hull");
+    }
+
+    late_landing.audit_shared_landing_support = false;
+    late_landing.need_measured_arrival_travel = true;
+    const auto control_preview = previewSupportExchanges(late_landing, geometry)[0].feet[5];
+    if (control_preview.arrival_measured_travel_s != late_preview.arrival_measured_travel_s ||
+        control_preview.conditional_support != late_preview.conditional_support ||
+        control_preview.observed_planar_speed_mps || control_preview.shared_landing_coverage_delta_s) {
+        return fail("the controller can compare arrival times with tracing disabled");
+    }
+
+    auto bounded = request;
+    bounded.audit_shared_landing_support = true;
+    bounded.feet[0].phase = 0.65;
+    bounded.feet[1].phase = 0.55;
+    bounded.feet[5].phase = 0.88;
+    const auto& geo = geometry.legGeometry[5];
+    const Vec3 neutral = bounded.pose.toBody(*bounded.feet[5].landing_world, 0.0);
+    const Vec3 from_coxa = neutral - geo.bodyCoxaOffset;
+    const Vec3 outward = Vec3{from_coxa.x, from_coxa.y, 0.0} *
+        (1.0 / std::hypot(from_coxa.x, from_coxa.y));
+    const double links = geo.femurLength.value + geo.tibiaLength.value;
+    const double radius = geo.coxaLength.value + std::sqrt(links * links - from_coxa.z * from_coxa.z);
+    const Vec3 edge = geo.bodyCoxaOffset + Vec3{0.0, 0.0, from_coxa.z} + outward * radius;
+    const auto seed = LegIK::solveReachableFoot(FootTarget{edge - outward * 0.005}, geo);
+    if (!seed) {
+        return fail("reach-bound fixture setup");
+    }
+    bounded.feet[5].issued = *seed;
+    bounded.feet[5].landing_world = bounded.pose.toWorld(edge + outward * 0.002, 0.0);
+    const auto refined = previewSupportExchanges(bounded, geometry);
+    const auto& first_landing = refined[0].feet[5];
+    const auto& next_landing = refined[1].feet[5];
+    if (first_landing.reachable || first_landing.shared_landing_shift_m != std::optional<double>{0.009} ||
+        !first_landing.shared_landing_world || !next_landing.shared_landing_world ||
+        vecNorm(*first_landing.shared_landing_world - *next_landing.shared_landing_world) > 1e-10 ||
+        !near(first_landing.shared_landing_world->z, bounded.feet[5].landing_world->z)) {
+        return fail("select one inward receiver correction and preserve its world height");
+    }
+
+    if (!first_landing.shared_landing_coverage_delta_s ||
+        first_landing.shared_landing_coverage_delta_s != next_landing.shared_landing_coverage_delta_s) {
+        return fail("one receiver alternative reports its effect on both exchanges");
+    }
+    auto with_alternate = bounded;
+    with_alternate.audit_shared_landing_support = false;
+    with_alternate.feet[5].landing_world = first_landing.shared_landing_world;
+    const auto changed = previewSupportExchanges(with_alternate, geometry);
+    for (std::size_t index = 0; index < changed.size(); ++index) {
+        const double end_s = refined[index].lead_s + bounded.swing_s;
+        const double expected = changed[index].first_swing_support_shortfall_s.value_or(end_s) -
+            refined[index].first_swing_support_shortfall_s.value_or(end_s);
+        if (!near((*first_landing.shared_landing_coverage_delta_s)[index], expected)) {
+            return fail("recompute the support interval with the alternate landing substituted");
+        }
+    }
+
+    auto sweep = request;
+    // This contact stays inside the outer limit and its endpoints clear the
+    // inner limit. The straight forecast crosses the inner annulus in between.
+    const auto& sweep_leg = geometry.legGeometry[4];
+    const Vec3 end_a = sweep_leg.bodyCoxaOffset + bodyFromLegFrame(sweep_leg) * Vec3{0.043, -0.082, 0.02};
+    const Vec3 end_b = sweep_leg.bodyCoxaOffset + bodyFromLegFrame(sweep_leg) * Vec3{0.043, 0.082, 0.02};
+    sweep.feet[4].planted_world = sweep.pose.toWorld(end_a, 0.0);
+    sweep.pose.velocity_world = (end_a - end_b) * (1.0 / first[0].lead_s);
+    const auto sweep_preview = previewSupportExchanges(sweep, geometry)[0].feet[4];
+    sweep.feet[4].contact = false;
+    const auto recovering = previewSupportExchanges(sweep, geometry)[0].feet[4];
+    if (!sweep_preview.conditional_support || recovering.conditional_support) {
+        return fail("keep an observed continuing support distinct from an infeasible recovery");
+    }
+    if (!sweep_preview.reach_margin_m || *sweep_preview.reach_margin_m <= 0.004 ||
+        !sweep_preview.support_path_min_inset_margin_m || *sweep_preview.support_path_min_inset_margin_m >= 0.0) {
+        return fail("report an inset violation along the stance even when its endpoint clears");
+    }
+
+    auto descending = request;
+    descending.pose.velocity_world.z = -0.02;
+    descending.feet[5].landing_world->z -= 0.01;
+    const auto descent = previewSupportExchanges(descending, geometry)[0].feet[5];
+    if (!descent.observed_ground_gap_m || !near(*descent.observed_ground_gap_m, 0.01) ||
+        !descent.descent_eta_s || !near(*descent.descent_eta_s, 0.5)) {
+        return fail("observed descent includes world-frame body motion");
+    }
+
+    const auto descent_preview = previewSupportExchanges(descending, geometry)[0];
+    const auto selected = selectSupportExchangeCandidates(descent_preview);
+    if (!selected.continuing_with_reach_reserve[4] || selected.continuing_with_reach_reserve[3] ||
+        selected.continuing_with_reach_reserve[0] || !selected.receivers_needing_observation[5]) {
+        return fail("report continuing reach reserve and a late unloaded receiver independently");
+    }
+
+    auto unavailable = descent_preview;
+    unavailable.feet[4].support_path_min_inset_margin_m = 0.0;
+    unavailable.feet[5].descent_eta_s = unavailable.lead_s;
+    const auto on_time = selectSupportExchangeCandidates(unavailable);
+    if (on_time.continuing_with_reach_reserve[4] || on_time.receivers_needing_observation[5]) {
+        return fail("zero reach reserve and an on-time descent do not request intervention");
+    }
+    unavailable.feet[5].descent_eta_s.reset();
+    if (!selectSupportExchangeCandidates(unavailable).receivers_needing_observation[5]) {
+        return fail("a positive measured receiver gap with unknown descent needs observation");
+    }
+    unavailable.feet[5].observed_contact = true;
+    if (selectSupportExchangeCandidates(unavailable).receivers_needing_observation[5]) {
+        return fail("a current contact overrides a positive estimated height gap");
+    }
+    unavailable.feet[5].observed_contact = false;
+    unavailable.feet[5].observed_ground_gap_m.reset();
+    if (selectSupportExchangeCandidates(unavailable).receivers_needing_observation[5]) {
+        return fail("a receiver with unknown height cannot be classified as airborne");
+    }
+
+    request.feet[1].phase = request.feet[0].phase;
+    request.feet[3].planted_world = Vec3{10.0, 0.0, 0.0};
+    request.feet[5].landing_world.reset();
+    const auto tie = previewSupportExchanges(request, geometry);
+    if (tie[0].feet[1].role != ExchangeSupportRole::InSwing ||
+        tie[1].feet[0].role != ExchangeSupportRole::InSwing ||
+        tie[0].feet[3].reachable || tie[0].feet[5].target_body) {
+        return fail("simultaneous lifts do not support one another, and missing or unreachable goals stay explicit");
+    }
+
+    request.pose.orientation = {0.08, -0.11, 0.4};
+    request.pose.velocity_world = {0.02, -0.08, 0.01};
+    request.pose.angular_rate_body = {0.18, -0.04, 0.12};
+    const Vec3 point{0.06, -0.19, -0.13};
+    if (vecNorm(request.pose.toBody(request.pose.toWorld(point, 0.17), 0.17) - point) > 1e-10) {
+        return fail("transport a fixed world reference through the forecast pose");
+    }
+    request.pose.velocity_world.z = std::numeric_limits<double>::quiet_NaN();
+    if (previewSupportExchanges(request, geometry)[0].outgoing != -1) {
+        return fail("invalid pose motion cannot produce a preview");
+    }
+
+    RobotState robot{};
+    robot.valid = robot.bus_ok = robot.has_body_twist_state = true;
+    robot.has_foot_contact_observation = robot.has_foot_normal_impulse = true;
+    robot.body_twist_state.body_trans_m.z = .14;
+    robot.foot_contacts.fill(true);
+    robot.foot_normal_impulse_ns.fill(.020);
+    GaitState next{};
+    next.duty_factor = .80;
+    next.swing_duration_s = .25;
+    next.in_stance.fill(true);
+    next.phase.fill(.40);
+    next.phase[0] = .79;
+    SafetyState enabled{};
+    SupportAssessment support{};
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        const auto& geo = geometry.legGeometry[leg];
+        const Vec3 plant = geo.bodyCoxaOffset + bodyFromLegFrame(geo) * Vec3{.135, 0.0, -.125};
+        const auto joints = LegIK::solveReachableFoot(FootTarget{plant}, geo);
+        if (!joints) return fail("the shadow test requires a reachable plant");
+        robot.leg_states[leg] = *joints;
+        robot.joint_state_quality[leg].position_valid = true;
+        robot.joint_state_quality[leg].source = JointStateSource::Simulated;
+        support.support_point_source[leg] = SupportPointSource::JointFk;
+        support.actual_foot_xy_body_m[leg] = {plant.x, plant.y};
+        enabled.leg_enabled[leg] = true;
+    }
+    BodyTwist motion{};
+    motion.linear_mps.x = .25;
+    robot.body_twist_state.body_trans_mps.x = .25;
+    const auto shadow = previewWaveMotion(robot, next, enabled, support, geometry, motion, .005);
+    if (!shadow || shadow->donor != 0 || shadow->receivers[0] <= 0 || !near(shadow->lead_s, .0125) ||
+        !near(shadow->measured_twist.duration_s, shadow->settling_to_request.duration_s) ||
+        shadow->settling_to_half_planar_request.duration_s <= shadow->measured_twist.duration_s) {
+        return fail("the motion preview must compare body paths on the same measured triangle");
+    }
+    const SupportExchangePose moving{{}, {}, {.25, 0.0, 0.0}, {}};
+    std::array<Vec3, 3> anchors{};
+    for (std::size_t i = 0; i < anchors.size(); ++i) {
+        const int foot = shadow->receivers[i];
+        anchors[i] = LegFK{}.footInBodyFrame(robot.leg_states[foot], geometry.legGeometry[foot]).pos_body_m;
+    }
+    const auto continuing = forecastWaveSupport(moving, geometry.legGeometry, shadow->receivers,
+        anchors, {}, .580, .015, .008);
+    const auto braking = forecastBrakedSupport(moving, geometry.legGeometry, shadow->receivers,
+        anchors, {}, .580, .015, .008, .080);
+    if (braking.duration_s <= continuing.duration_s) {
+        return fail("braking must preserve the measured stance reach longer than continuing at the same speed");
+    }
+    FollowingWaveStepRequest following_case{};
+    following_case.first_donor = shadow->receivers[0];
+    following_case.second_donor = 0;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        following_case.anchors_world[leg] = LegFK{}.footInBodyFrame(robot.leg_states[leg],
+            geometry.legGeometry[leg]).pos_body_m;
+    }
+    following_case.first_landing_body = *following_case.anchors_world[following_case.first_donor];
+    following_case.first_ground_world_z = following_case.first_landing_body.z;
+    const auto all_plants = following_case.anchors_world;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        if (leg != following_case.second_donor &&
+            leg != shadow->receivers[1] && leg != shadow->receivers[2]) {
+            following_case.anchors_world[leg].reset();
+        }
+    }
+    following_case.second_landing_body = *following_case.anchors_world[following_case.second_donor];
+    following_case.second_lift_body = following_case.second_landing_body + Vec3{0.0, 0.0, .018};
+    following_case.first_arrival_s = .110;
+    following_case.first_loaded_s = .160;
+    following_case.second_release_s = .240;
+    following_case.second_deadline_s = .590;
+    following_case.landing_grace_s = .050;
+    following_case.dt_s = .005;
+    following_case.margin_m = .015;
+    following_case.inset_m = .008;
+    const auto fitted_pair = fitFollowingWaveStep(following_case, geometry);
+    if (!fitted_pair || fitted_pair->supports[0] != following_case.first_donor ||
+        fitted_pair->supports[1] == following_case.second_donor || fitted_pair->supports[2] == following_case.second_donor ||
+        !near(fitted_pair->swing_s, .3)) {
+        return fail("the pair must reserve a feasible follow-up excluding its donor and using the first landing");
+    }
+    auto unconfirmed = following_case;
+    unconfirmed.second_release_s = .140;
+    if (fitFollowingWaveStep(unconfirmed, geometry)) {
+        return fail("the second foot cannot leave until the first has budgeted its loaded touchdown");
+    }
+    auto no_followup_travel = following_case;
+    no_followup_travel.second_deadline_s = no_followup_travel.second_release_s + no_followup_travel.landing_grace_s;
+    if (fitFollowingWaveStep(no_followup_travel, geometry)) {
+        return fail("a valid support polygon alone cannot admit a second swing with no travel time");
+    }
+    auto faster_intent = following_case;
+    faster_intent.issued_linear_body_mps = {1.0, 0.0, 0.0};
+    if (fitFollowingWaveStep(faster_intent, geometry)) {
+        return fail("the stance must cover the issued body motion as well as the present measured pose");
+    }
+
+    SupportExchangeRequest pair_screen{};
+    pair_screen.duty = .8;
+    pair_screen.swing_s = .300;
+    pair_screen.rate_scale = 1.0;
+    pair_screen.control_dt_s = .005;
+    auto plants = all_plants;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        auto& foot = pair_screen.feet[leg];
+        foot.phase = .79;
+        foot.enabled = foot.contact = foot.has_joint_state = foot.has_joint_velocity = true;
+        foot.issued = foot.measured = robot.leg_states[leg];
+        foot.nominal_landing_body = *plants[leg];
+        foot.nominal_apex_body = *plants[leg] + Vec3{0.0, 0.0, .018};
+    }
+    const auto serial = previewWavePair(pair_screen, geometry, plants,
+        {following_case.first_donor, following_case.second_donor}, {}, {}, {});
+    if (serial.outcome != WavePairPreview::Outcome::Complete || !serial.following ||
+        !serial.first_current_slot_s || !(*serial.first_current_slot_s > 0.0) ||
+        !(serial.first_swing_s > 0.0 && serial.following->swing_s > 0.0)) {
+        return fail("the serial preview must provide two timed swings for a measured standing fixture");
+    }
+    plants[following_case.second_donor].reset();
+    if (previewWavePair(pair_screen, geometry, plants, serial.donors, {}, {}, {}).outcome !=
+        WavePairPreview::Outcome::MissingContact) {
+        return fail("an unobserved plant cannot be scheduled as the second donor");
+    }
+
+    for (int leg : shadow->receivers) robot.foot_normal_impulse_ns[leg] = 0.0;
+    const auto unloaded = previewWaveMotion(robot, next, enabled, support, geometry, motion, .005);
+    if (!unloaded || unloaded->receivers[0] >= 0) {
+        return fail("the upstream preview must exclude unloaded contacts");
+    }
+    robot.body_twist_state.body_trans_mps.z = std::numeric_limits<double>::quiet_NaN();
+    if (previewWaveMotion(robot, next, enabled, support, geometry, motion, .005)) {
+        return fail("nonfinite body rates must not generate a shadow preview");
+    }
+    // A force-ready release in which the calibrated command reference is
+    // ahead of the actual swing joint state. Keep the WSL 4 rad/s cap.
+    RateFeasibleSwingRequest sampled{};
+    sampled.dt_s = .005;
+    sampled.available_s = .165;
+    sampled.world_up_body = {.007815412, -.013549185, .999877662};
+    sampled.ground_projection_m = -.146248438;
+    const std::array issued{-.390471795, .049116381, .958952369};
+    const std::array measured{-.228771663, -.067239796, .775076897};
+    const std::array rate{-1.412991898, .421887839, 1.777210233};
+    auto sampled_geometry = geometry.legGeometry[0];
+    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+        sampled.issued.joint_state[joint].pos_rad.value = issued[joint];
+        sampled.measured.joint_state[joint].pos_rad.value = measured[joint];
+        sampled.measured.joint_state[joint].vel_radps.value = rate[joint];
+        auto& limits = sampled_geometry.servoDynamics[joint];
+        limits.positive_direction.vmax_radps = limits.negative_direction.vmax_radps = 4.0;
+    }
+    const EulerAnglesRad3 attitude{-.013550013, -.007815491, .300991903};
+    const AngularVelocityRadPerSec3 angular{-.115469757, .186051847, .063464038};
+    const auto sampled_fit = fitSampledWaveSwing(
+        sampled, sampled_geometry, attitude, angular, -.006891005, .050);
+    if (!sampled_fit || sampled_fit->commands.empty() ||
+        sampled_fit->predicted_middle_clearance_m < .002 ||
+        sampled_fit->predicted_arrival_s > sampled.available_s + .050) {
+        return fail("a sampled launch must predict clearance and arrival in the booked support window");
+    }
+    LegState previous = sampled.issued;
+    for (const auto& command : sampled_fit->commands) {
+        const auto travel = swingJointTravelTime(previous, command, sampled_geometry, 1.0);
+        if (!travel || *travel > sampled.dt_s + 1e-8) {
+            return fail("a sampled swing must respect the configured rate from the preceding issued command");
+        }
+        previous = command;
+    }
+    auto too_short = sampled;
+    too_short.available_s = .090;
+    if (fitSampledWaveSwing(too_short, sampled_geometry, attitude, angular, -.006891005, .050) ||
+        fitSampledWaveSwing(sampled, sampled_geometry, attitude, angular, .250, .050)) {
+        return fail("a sampled swing must reject a spent window and motion that prevents arrival");
+    }
+    return EXIT_SUCCESS;
+}

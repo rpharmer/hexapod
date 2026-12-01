@@ -1,4 +1,5 @@
 #include "hardware/physics_sim_bridge.hpp"
+#include "geometry_config.hpp"
 #include "math_types.hpp"
 #include "physics_sim_protocol.hpp"
 #include "types.hpp"
@@ -160,7 +161,12 @@ private:
                 rsp.body_linear_velocity = {0.4f, 0.0f, 0.0f};
                 rsp.body_angular_velocity = {0.0f, 0.2f, 0.0f};
                 rsp.joint_angles.fill(0.0f);
-                rsp.joint_velocities.fill(0.0f);
+                for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+                    const std::size_t base = leg * kJointsPerLeg;
+                    rsp.joint_velocities[base + COXA] = 2.0f;
+                    rsp.joint_velocities[base + FEMUR] = -1.0f;
+                    rsp.joint_velocities[base + TIBIA] = 0.5f;
+                }
                 for (std::size_t i = 0; i < 18; ++i)
                     rsp.actuator_stiffness_nm_per_rad[i] = static_cast<float>(0.25 + i * 0.03125);
                 rsp.solver_status = solver_status_.load();
@@ -262,6 +268,18 @@ int main() {
     if (!expect(bridge.read(out), "bridge read should succeed against the stub sim")) {
         return EXIT_FAILURE;
     }
+    const auto& geometry = geometry_config::activeHexapodGeometry();
+    for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+        const auto& cal = geometry.legGeometry[leg].servo;
+        const auto& measured = out.leg_states[leg].joint_state;
+        if (!expect(nearlyEqual(measured[COXA].vel_radps.value, -2.0 * cal.coxaSign),
+                    "received coxa rate must reverse the wire sign before servo calibration") ||
+            !expect(nearlyEqual(measured[FEMUR].vel_radps.value, -1.0 * cal.femurSign) &&
+                    nearlyEqual(measured[TIBIA].vel_radps.value, 0.5 * cal.tibiaSign),
+                    "received pitch joint rates must follow servo calibration")) {
+            return EXIT_FAILURE;
+        }
+    }
     const auto healthy_solver = bridge.latestSolverTelemetry();
     SimpleEstimator simpleEstimator;
     PhysicsSimEstimator physicsEstimator;
@@ -314,6 +332,10 @@ int main() {
 
     constexpr std::array<bool, kNumLegs> kExpectedFootContacts{
         true, false, true, false, true, false};
+    if (!expect(out.has_foot_contact_observation,
+                "A physics step must declare its contact observations")) {
+        return EXIT_FAILURE;
+    }
     for (int leg = 0; leg < kNumLegs; ++leg) {
         if (!expect(out.foot_contacts[static_cast<std::size_t>(leg)] ==
                          kExpectedFootContacts[static_cast<std::size_t>(leg)],

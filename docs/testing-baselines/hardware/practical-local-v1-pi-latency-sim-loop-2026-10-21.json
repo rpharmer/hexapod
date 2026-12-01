@@ -1,0 +1,47 @@
+{
+  "contract": "practical-local-v1",
+  "workload": "practical-local-v1-pi-latency-2-sim-control-loop",
+  "date": "2026-10-21",
+  "software_only": true,
+  "production_changed": false,
+  "research_filter_timed": false,
+  "control_authority": false,
+  "server": {
+    "binary": "hexapod-server/build/hexapod-server",
+    "config": "config.sim.txt",
+    "mode": "sim",
+    "state": "SAFE_IDLE",
+    "hardware": false,
+    "log": "Starting robot control loops"
+  },
+  "host": {
+    "name": "raspberrypi.ultrahub",
+    "uname": "Linux 6.12.20+rpt-rpi-2712 aarch64 GNU/Linux"
+  },
+  "workload_definition": {
+    "observations": 500,
+    "period_us": 10000,
+    "update": "one_height_update",
+    "worker": "existing_observation_worker_capacity_16",
+    "burst": 16,
+    "late_after_us": 50000,
+    "alongside": "sim_control_loop"
+  },
+  "compute_p50_us": 0,
+  "compute_p95_us": 1,
+  "compute_p99_us": 1,
+  "compute_max_us": 54,
+  "queue_p99_us": 8,
+  "age_p50_us": 108,
+  "age_p95_us": 109,
+  "age_p99_us": 110,
+  "age_max_us": 115,
+  "worker_max_processing_us": 54,
+  "late": 0,
+  "unavailable_after_startup": 0,
+  "authority": 0,
+  "burst_queue_delay_us": 16,
+  "burst_compute_us": 0,
+  "burst_age_us": 108,
+  "burst_max_processing_us": 3
+}

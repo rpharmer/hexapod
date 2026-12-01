@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E3b_typed_IMU_point_candidate_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v4.json",
+  "candidate": "integrated-imu-point",
+  "numerical_partition_us": 1000,
+  "multiple_acceleration_support": false,
+  "new_state_point": "physical_accelerometer_origin_not_body_origin",
+  "IMU_acceleration": "R_local_from_IMU_specific_force_minus_gravity_no_body_lever_subtraction",
+  "body_model": "original_body_origin_proofs_and_caps_retained_unchanged_as_mandatory_independent_constraint",
+  "flow_equation": "A_times_IMU_horizontal_velocity_plus_original_body_offset_minus_A_times_horizontal_IMU_lever_velocity",
+  "camera_geometry": "original_camera_position_depth_and_body_vertical_support_not_shifted_to_IMU",
+  "current_chassis_output": "IMU_point_velocity_minus_current_R_omega_cross_IMU_origin_then_intersect_independent_body_constraint",
+  "body_acceleration_cap_applied_to_IMU_acceleration": false,
+  "zero_lever_or_alpha_retagging_of_original_profile": false,
+  "shared_errors": "retained_outer_interval_products_not_independent_noise",
+  "missing_invalid_stale_or_conflicting_point_result": "unavailable_no_body_only_fallback",
+  "sensor_motion_freshness_bounds_changed": false,
+  "runtime_registration": false,
+  "qualification_admitted": false,
+  "production_default_changed": false
+}

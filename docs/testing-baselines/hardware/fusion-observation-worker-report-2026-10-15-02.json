@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "scope": "test_local_ordered_per_record_capture_and_worker_continuity",
+  "base_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "worktree_dirty": true,
+  "production_live_sensor_hookup": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "event_error_certificate_available": false,
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": "3000fcc19c6f7b6b4f8c76f7f630892033ce09843211202c60defa1c5dc3ce25",
+    "hexapod-server/tests/test_relative_navigation_conditional_trajectory.cpp": "523932abeaee27ed0e35df85535c377e2a1ed93dfcf74ecee3906d72b9394e46",
+    "hexapod-server/CMakeLists.txt": "215391de552b96ebd88e2e3f2851edc2ca3131a9346ce4e86c4e1e231cd1eb62"
+  },
+  "unchanged_from_batch_start_sha256": {
+    "hexapod-server/include/utils/observation_worker.hpp": "1eaf3634072f44aaf44b280221dbbd579c61ee3b3b7e3ed1a3abdb2b8a283ec9",
+    "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "4ce1e5de8c52d0b457de6ed219995b959bfa88c4d3481e69354034794474b7f3",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  },
+  "contract": {
+    "capture_mode": "OrderedPerRecord_explicit_test_local_option",
+    "legacy_constructor_mode": "FixedWindow_preserved",
+    "maximum_outstanding_capture_declarations": 8,
+    "committed_identity_cache_entries": 8,
+    "default_worker_queue_events": 16,
+    "maximum_original_overflow_items": 1,
+    "maximum_raw_age_us": 50000,
+    "nominal_cadence_us": 20000,
+    "default_trajectory_knots": 4,
+    "delayed_delivery_test_knots": 8,
+    "recent_raw_fault_slots": 4,
+    "gain_prior_nodes": 9,
+    "maximum_live_components": 144,
+    "inference_equations_changed": false,
+    "automatic_prior_reset": false,
+    "missing_prefix_policy": "hold_bounded_prefix_and_suppress_new_publication",
+    "retention_exhaustion_policy": "reject_and_fence_SourceFault",
+    "lost_input_policy": "unchanged_sticky_InputLost",
+    "flow_sequence_diagnostic": "last_genuine_raw_sequence_persists_across_missing_transactions"
+  },
+  "functional": {
+    "capture_boundary_audit_checks": 47687,
+    "motion_covariance_gain_and_recent_fault_probability_absolute_tolerance": 1e-12,
+    "profiles": [
+      {"profile": "nominal_changing_motion", "steps": 128, "computed": 128, "withheld": 0},
+      {"profile": "mixed_cadence_undeclared_bursts_robustness_only", "steps": 128, "computed": 128, "withheld": 0},
+      {"profile": "qualified_missingness_and_recovery", "steps": 128, "computed": 118, "withheld": 10}
+    ],
+    "delayed_delivery_orders": 3,
+    "negative_controls": [
+      "missing_declared_prefix_cannot_be_bypassed",
+      "cross_transaction_duplicate_is_idempotent_after_cache_wrap",
+      "altered_duplicate_rejected",
+      "expired_identity_rejected",
+      "future_receipt_rejected_before_holding",
+      "unqualified_raw_noise_rejected",
+      "unqualified_missingness_rejected",
+      "gate_only_censoring_rejected",
+      "undeclared_sequence_rejected",
+      "changed_calibration_rejected",
+      "ninth_outstanding_declaration_rejected",
+      "expired_exposure_rejected_despite_available_reorder_buffer",
+      "missing_gyro_interval_cannot_be_recreated_from_later_flow"
+    ],
+    "long_outage": {
+      "checks": 13613,
+      "steps": 1024,
+      "consecutive_declared_missing_flow_records": 641,
+      "blind_interval_s": 12.82,
+      "gyro_continues": true,
+      "withheld_stale_records": 639,
+      "recovered_fresh_results": 304,
+      "processed_events": 3072,
+      "lost_events": 0,
+      "nuisance_restart": false
+    },
+    "sustained_pressure": {
+      "checks_in_recorded_run": 2427,
+      "steps": 257,
+      "processed_events": 771,
+      "peak_queued_events": 8,
+      "overloads_in_recorded_run": 759,
+      "exact_retries_in_recorded_run": 759,
+      "stale_completions_in_recorded_run": 256,
+      "lost_events": 0,
+      "nuisance_restart": false,
+      "matches_full_synchronous_history_after_fresh_recovery": true,
+      "consecutive_repetitions_passed": 5,
+      "repetition_campaign_elapsed_s": 44.29,
+      "qualification": "injected_work_permits_and_logical_age_clock_policy_test_not_OS_CPU_qualification"
+    }
+  },
+  "paired_standalone_identical_binary_and_synthetic_seed": {
+    "seed": 940001,
+    "steps_per_mode": 1024,
+    "nominal_input_rate_hz": 50,
+    "four_record_baseline": {
+      "elapsed_s": 20.492268438,
+      "processed_events": 2304,
+      "publications": 256,
+      "stale_completions": 0,
+      "ready_polls": 510,
+      "unavailable_polls": 514,
+      "peak_queued_events": 3,
+      "overloads": 0,
+      "lost_events": 0,
+      "previous_frame_ready_polls": 255,
+      "previous_frame_late_polls": 768,
+      "timely_50hz_screen_passed": false,
+      "admission_p99_us": 54.8,
+      "admission_max_us": 85.601,
+      "max_published_age_us": 40283,
+      "max_single_processor_call_us": 11781
+    },
+    "ordered_per_record": {
+      "elapsed_s": 20.490541568,
+      "processed_events": 3072,
+      "publications": 1024,
+      "stale_completions": 0,
+      "ready_polls": 1023,
+      "unavailable_polls": 1,
+      "unavailable_only_at_initial_priming": true,
+      "peak_queued_events": 3,
+      "overloads": 0,
+      "lost_events": 0,
+      "previous_frame_ready_polls": 1023,
+      "previous_frame_late_polls": 0,
+      "timely_50hz_screen_passed": true,
+      "admission_p99_us": 52.001,
+      "admission_max_us": 103.702,
+      "max_published_age_us": 20350,
+      "max_single_processor_call_us": 12326
+    }
+  },
+  "ordered_per_record_during_concurrent_verification": {
+    "elapsed_s": 20.492498351,
+    "steps": 1024,
+    "processed_events": 3072,
+    "publications": 1024,
+    "stale_completions": 0,
+    "ready_polls": 1023,
+    "unavailable_polls": 1,
+    "peak_queued_events": 4,
+    "overloads": 0,
+    "lost_events": 0,
+    "previous_frame_ready_polls": 881,
+    "previous_frame_late_polls": 142,
+    "timely_50hz_screen_passed": false,
+    "admission_p99_us": 46.301,
+    "admission_max_us": 96.601,
+    "max_published_age_us": 40114,
+    "max_single_processor_call_us": 26503,
+    "qualification": "freshness_preserved_but_strict_next_frame_timing_not_qualified"
+  },
+  "verification": {
+    "focused_ctests_passed": 33,
+    "focused_ctests_failed": 0,
+    "parallel_ctest_jobs": 2,
+    "elapsed_s": 406.43,
+    "address_undefined_and_leak_sanitizers": {
+      "capture_boundary_and_delayed_identity_audit": "passed",
+      "sustained_pressure_and_fresh_recovery": "passed"
+    },
+    "thread_sanitizer": {
+      "capture_boundary_and_delayed_identity_audit": "passed",
+      "sustained_pressure_and_fresh_recovery": "passed"
+    },
+    "long_outage_and_paced_trials_sanitized": false,
+    "full_repository_or_hardware_suite_run": false
+  },
+  "remaining_limits": [
+    "Strict next-frame scheduling fails under concurrent verification despite preserved 50 ms freshness; production CPU/resource qualification remains open.",
+    "No hard operating-system deadline, Pi timing or extended real-time soak qualification.",
+    "Real acquisition/exposure, shared gyro/geometry/noise uncertainty and continuous calibration contracts remain unqualified.",
+    "A genuine unretained input or gyro gap cannot be repaired by inventing missingness or resetting a prior; complete-history recovery or independent reacquisition remains explicit work.",
+    "No live RobotRuntime, estimator, navigation, motor, protocol, service or hardware activation."
+  ]
+}

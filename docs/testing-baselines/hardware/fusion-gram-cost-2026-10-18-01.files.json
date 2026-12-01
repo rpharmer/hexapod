@@ -1,0 +1,2293 @@
+{
+  "schema_version": 1,
+  "files": {
+    "audit-sanitizer-binary": {
+      "bytes": 10289504,
+      "sha256": "71ee339ebfdcaf7a05803b3722989b2c6d9f078a1ba55d9756cca80de9946aa9"
+    },
+    "build/compiler-version.txt": {
+      "bytes": 239,
+      "sha256": "ac55452791ddd9d6e55f5e1f3dbcd5ee40f34b0b55ae18baade542748b008022"
+    },
+    "build/dirty-tree-status.txt": {
+      "bytes": 14178,
+      "sha256": "edddb542fff12524bba84475dfebc59c2aeeb4a73dbef9373181633c1b849d24"
+    },
+    "build/flags.make": {
+      "bytes": 490,
+      "sha256": "7942ab667f34e9f9bfafd8565ebba8e26da4aee843b30ebfdbbc62f5fe3f71fb"
+    },
+    "build/link.txt": {
+      "bytes": 579,
+      "sha256": "bd1062d215da1b8b594eb36669dbf8868c052088958e1a584005632e52426e68"
+    },
+    "final-audit-binary": {
+      "bytes": 6736656,
+      "sha256": "160e0de4056d3968d59e71f084eba5e117d113976df8e3104324e274464e7988"
+    },
+    "final-binary": {
+      "bytes": 19438760,
+      "sha256": "47daf128213dc18cb9e9d1371845842c274eeebf87fd76f9c3c3de9b266f7d9d"
+    },
+    "final_source/AGENTS.md": {
+      "bytes": 2501,
+      "sha256": "04086f175a81132cbfd809d755617096c25d7a993be90343e398c81f295e3fd3"
+    },
+    "final_source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 521633,
+      "sha256": "dbd1164c7cfb59c74a51d664fc99cc3da19b1ef6dd79d658657b344b037feaa1"
+    },
+    "final_source/hexapod-common/include/hexapod_dynamics_constants.hpp": {
+      "bytes": 2249,
+      "sha256": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e"
+    },
+    "final_source/hexapod-common/include/optical_flow_observation.hpp": {
+      "bytes": 11544,
+      "sha256": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42"
+    },
+    "final_source/hexapod-common/include/protocol_layout.hpp": {
+      "bytes": 1478,
+      "sha256": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8"
+    },
+    "final_source/hexapod-common/include/sonar_observation.hpp": {
+      "bytes": 11425,
+      "sha256": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52"
+    },
+    "final_source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "final_source/hexapod-server/CMakePresets.json": {
+      "bytes": 936,
+      "sha256": "d2f20999bce8dbe07c0733782f05f03b171eb231714de1a43f4bd73fcee7dcd5"
+    },
+    "final_source/hexapod-server/README.md": {
+      "bytes": 205998,
+      "sha256": "3a35d0f88320ab26ebe2ec9e35448482d9a6fb6e89165a0b4d7d89679b9455bc"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": {
+      "bytes": 2279,
+      "sha256": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": {
+      "bytes": 3533,
+      "sha256": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": {
+      "bytes": 3807,
+      "sha256": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": {
+      "bytes": 18880,
+      "sha256": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": {
+      "bytes": 38562,
+      "sha256": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": {
+      "bytes": 16274,
+      "sha256": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": {
+      "bytes": 9267,
+      "sha256": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": {
+      "bytes": 4016,
+      "sha256": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": {
+      "bytes": 103146,
+      "sha256": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": {
+      "bytes": 17402,
+      "sha256": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": {
+      "bytes": 21420,
+      "sha256": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": {
+      "bytes": 54569,
+      "sha256": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": {
+      "bytes": 19661,
+      "sha256": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": {
+      "bytes": 958,
+      "sha256": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": {
+      "bytes": 1071,
+      "sha256": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": {
+      "bytes": 24046,
+      "sha256": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": {
+      "bytes": 8238,
+      "sha256": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": {
+      "bytes": 1757,
+      "sha256": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": {
+      "bytes": 3861,
+      "sha256": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": {
+      "bytes": 3227,
+      "sha256": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": {
+      "bytes": 1178,
+      "sha256": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": {
+      "bytes": 37143,
+      "sha256": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": {
+      "bytes": 1811,
+      "sha256": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": {
+      "bytes": 43639,
+      "sha256": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": {
+      "bytes": 1252,
+      "sha256": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": {
+      "bytes": 453,
+      "sha256": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": {
+      "bytes": 451,
+      "sha256": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": {
+      "bytes": 5178,
+      "sha256": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": {
+      "bytes": 2109,
+      "sha256": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": {
+      "bytes": 526,
+      "sha256": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": {
+      "bytes": 6960,
+      "sha256": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": {
+      "bytes": 766,
+      "sha256": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": {
+      "bytes": 29454,
+      "sha256": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": {
+      "bytes": 597,
+      "sha256": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": {
+      "bytes": 71152,
+      "sha256": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": {
+      "bytes": 4067,
+      "sha256": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": {
+      "bytes": 40163,
+      "sha256": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": {
+      "bytes": 5951,
+      "sha256": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": {
+      "bytes": 2168,
+      "sha256": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": {
+      "bytes": 4326,
+      "sha256": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": {
+      "bytes": 198618,
+      "sha256": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": {
+      "bytes": 2541,
+      "sha256": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": {
+      "bytes": 11692,
+      "sha256": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": {
+      "bytes": 86068,
+      "sha256": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": {
+      "bytes": 5500,
+      "sha256": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146"
+    },
+    "final_source/hexapod-server/include/kinematics/math_types.hpp": {
+      "bytes": 4593,
+      "sha256": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca"
+    },
+    "final_source/hexapod-server/include/kinematics/types.hpp": {
+      "bytes": 16177,
+      "sha256": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063"
+    },
+    "final_source/hexapod-server/include/sensors/imu_source.hpp": {
+      "bytes": 925,
+      "sha256": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab"
+    },
+    "final_source/hexapod-server/src/kinematics/types.cpp": {
+      "bytes": 7045,
+      "sha256": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 18481,
+      "sha256": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 6862,
+      "sha256": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 175265,
+      "sha256": "e5648d0ebc336142c44d1752906185e4c6a567b09ce8d325d390e09ee28f4ad7"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_coverage_pilot.py": {
+      "bytes": 13517,
+      "sha256": "8128fcfae9c470ac7d49bfd9f8b7acb640f6aa3f6e5dc678657c950cef07555d"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 12993,
+      "sha256": "9d796ef211605517887f8c17457db80da1872ea8c8e039b6e16a8489e288ab81"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 17894,
+      "sha256": "83edcfe534464f5c61167b0f20a64026c0b9a178f5e20328dea1eb3e4e53aa2d"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/analysis.py": {
+      "bytes": 630,
+      "sha256": "ddc3d2417a69c01f778afc74ab70c069f6a653eb2b1c9fdbbd8fbb34777ba233"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/audit-binary": {
+      "bytes": 6736656,
+      "sha256": "160e0de4056d3968d59e71f084eba5e117d113976df8e3104324e274464e7988"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h0-drift.fault-context.json": {
+      "bytes": 18671181,
+      "sha256": "e9ab602c545ddae75907faa182a6a0ee6fc182c06563105b08f4c963b763b867"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h0-drift.fault-context.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h0-drift.outcome.json": {
+      "bytes": 186082,
+      "sha256": "90d1fa920dbfe0556ffb5078c6fdca58737d29524e83c65ea5701c9a3b949409"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h0-drift.source.json": {
+      "bytes": 28411827,
+      "sha256": "993b080c1bba407b795e2ac354a7df84c17f9915600a903ca12d0723a8656ff8"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h0-drift.uncertainty.json": {
+      "bytes": 462,
+      "sha256": "8db07f90227249e2f9fda808d6c8be80ac77f164b0aee7996c55ba4635b69b96"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h0-drift.uncertainty.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h1-drift.fault-context.json": {
+      "bytes": 18263410,
+      "sha256": "6b1bb154a4898299a85c01a4ce0acc1887c1a218bcc8c667fa9224bc7f7b3c9c"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h1-drift.fault-context.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h1-drift.outcome.json": {
+      "bytes": 185689,
+      "sha256": "59e34b81182370a5b9592a4bce668630b67828f28261b219ef7fecadf80efad6"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h1-drift.source.json": {
+      "bytes": 28656235,
+      "sha256": "d7bff9d2dddeab97526993d4d732af5236fd49a1857de8d7fd68c0e4c9f1981e"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h1-drift.uncertainty.json": {
+      "bytes": 462,
+      "sha256": "59a1cf6fa8c254b59c0373e9c5c8d7b6a71a70bada362c2cc4410d33dba0c850"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h1-drift.uncertainty.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h2-missing.fault-context.json": {
+      "bytes": 16099369,
+      "sha256": "81cadf0c144c2b1056ec4eaf0650779719a7fe5971429c6883df3606643b8b15"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h2-missing.fault-context.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h2-missing.outcome.json": {
+      "bytes": 170194,
+      "sha256": "debc0a09bc8bc9ca6d1148c45a1712bc998f6b2603428262feb76be409389bc5"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h2-missing.source.json": {
+      "bytes": 28500677,
+      "sha256": "f5baa419574dab0117322b3f4784f1b01327c29c50cea8f865e0e2efdb0b7e36"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h2-missing.uncertainty.json": {
+      "bytes": 464,
+      "sha256": "f8b36620faf0938935f8d1fc34e501d5604e5c7f8e9630699ba13fed56ce556f"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h2-missing.uncertainty.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h3-missing.fault-context.json": {
+      "bytes": 16761641,
+      "sha256": "2cf450e88bdb134dbd733f492a61f9b7d0a85e26ec536cf69906983a197b0b75"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h3-missing.fault-context.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h3-missing.outcome.json": {
+      "bytes": 170767,
+      "sha256": "3a07337f2ba8197c8438df49c6f8eb6fbdb22004a29997294e89484885afac06"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h3-missing.source.json": {
+      "bytes": 28422007,
+      "sha256": "1d8d91d0608d4f66ae4a904887ee5982b75afc6898d94acc1b5a21467a7f3392"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h3-missing.uncertainty.json": {
+      "bytes": 464,
+      "sha256": "19c915048217fb26a499ed21716c01fe9bc16f1045c862d343f38f1a3689e0a0"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/h3-missing.uncertainty.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/manifest.json": {
+      "bytes": 9936,
+      "sha256": "8c1d3c7b2f1192dbf352be837c70ab973273b7b78f9d478ac85adb45e615b650"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/original-audit-driver.py": {
+      "bytes": 7873,
+      "sha256": "b3e7266e25b9dc359b0215c39f4b56cacdf18846d82ea51eca5ddc3757db0ac9"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/results.json": {
+      "bytes": 810723,
+      "sha256": "ec94ce06e45ec711cd3512d884301abcf19dd97755f550e028ea14d3c9fda92d"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/screen-binary": {
+      "bytes": 19438760,
+      "sha256": "47daf128213dc18cb9e9d1371845842c274eeebf87fd76f9c3c3de9b266f7d9d"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 515360,
+      "sha256": "38941a910eb74af08dc10fe0ef48cbaa34784422abc85faf46b5af6c377dec33"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 205998,
+      "sha256": "3a35d0f88320ab26ebe2ec9e35448482d9a6fb6e89165a0b4d7d89679b9455bc"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 18481,
+      "sha256": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 6862,
+      "sha256": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 175265,
+      "sha256": "e5648d0ebc336142c44d1752906185e4c6a567b09ce8d325d390e09ee28f4ad7"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 12993,
+      "sha256": "9d796ef211605517887f8c17457db80da1872ea8c8e039b6e16a8489e288ab81"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 17894,
+      "sha256": "83edcfe534464f5c61167b0f20a64026c0b9a178f5e20328dea1eb3e4e53aa2d"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-gram-cost-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/manifest.json": {
+      "bytes": 8461,
+      "sha256": "af810067cc7d003a1bed8efed7cef9ccba854238a5198f6026c90c43729c4a4a"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/screen-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 514338,
+      "sha256": "1f5eb691b2d6b796b271a8a987ada10eb65bafaaf1243acdc70521252e7126fe"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 205031,
+      "sha256": "58eb56931e0e630a79d237aff0001917d628080ac16c4766f43f8cb32807d501"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 6862,
+      "sha256": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 173352,
+      "sha256": "edc986de4f91216307d9443566a03383bbab8ee759bbf4197bafa4cf633850d2"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 9134,
+      "sha256": "b93f348552f02d4b1287438ce7bb06eab65b029516f48aa4e5f6afda81fda23d"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15274,
+      "sha256": "ff39a8df263f599cc388138f2942cdbbfe22bbf6be56e8142a9d9189d215fb27"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-gram-cost-baseline-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/0-old.json": {
+      "bytes": 1335910,
+      "sha256": "83ab06196cdcbde1a9f67bd5c9ac30af8bf53f3b6afc0396a80b04d86bee6c02"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/0-old.outcome.json": {
+      "bytes": 135,
+      "sha256": "aaddf825a5ee043b22ad2d163d477a9a90f23e11503304f6de4b8455f4b5589f"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/0-old.processes.txt": {
+      "bytes": 1015,
+      "sha256": "1a9d7ec2a79b70dd5afcecc629930555331895d6ca89e87428d2f4da4ed9664b"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/0-old.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/1-new.json": {
+      "bytes": 1335910,
+      "sha256": "e3e04ffb32628edaf6d016e6689b554f051363609360fc013b74b30d0f0ddd75"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/1-new.outcome.json": {
+      "bytes": 144,
+      "sha256": "a119ca175f34df6dc9a1e1fd048edf838bb78ed800c3fc799d04cd3ae2b54a5e"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/1-new.processes.txt": {
+      "bytes": 899,
+      "sha256": "3cd21dea8b4f500ebfb4d9bcd121d1787b46b8d97ddb2a81e78c2a3b656671d9"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/1-new.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/2-new.json": {
+      "bytes": 1335910,
+      "sha256": "059cf9ae81a4dd96eac573bb13f7999f4609ed3d752f9f3363d53eb9f1ffff70"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/2-new.outcome.json": {
+      "bytes": 143,
+      "sha256": "9c3033b7368e015752b9630ff70c064075f453b1e8ba7895e0529a3c9459d997"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/2-new.processes.txt": {
+      "bytes": 899,
+      "sha256": "3c8918b855b7d8e3f3434e1a0da05f96a6ea2e95a77d5ac1a8c8f379aa5ba8f1"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/2-new.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/3-old.json": {
+      "bytes": 1335909,
+      "sha256": "cb963bcc1a82666f221d60ec0e0e278efe8a89cc8855d6917d423c3aa9cd1c16"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/3-old.outcome.json": {
+      "bytes": 143,
+      "sha256": "c8d25ac5e7f592be6458a434c2215b9b8e0486ce65093e4f9726b8cd9c7dd51b"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/3-old.processes.txt": {
+      "bytes": 899,
+      "sha256": "e30220c278d8f1d00d912f52bce057ed6f32ecd5c687a7adb63938c0d7c8095e"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/3-old.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/benchmark.py": {
+      "bytes": 3504,
+      "sha256": "1bf1926ae9441a6dbfd7155e4571e67378bc129a54355327504657c97523a17d"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/manifest.json": {
+      "bytes": 8928,
+      "sha256": "d6cbbfd35643c5730039bea82ca6f681a3c8ee375d3f4e7b6d471ef95b9ddd9a"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/old-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/results.json": {
+      "bytes": 997,
+      "sha256": "776effea27d43832bd99d0fef9739c69167891b85549e42fe56d867ecfa12392"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/screen-binary": {
+      "bytes": 19438760,
+      "sha256": "47daf128213dc18cb9e9d1371845842c274eeebf87fd76f9c3c3de9b266f7d9d"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 514338,
+      "sha256": "1f5eb691b2d6b796b271a8a987ada10eb65bafaaf1243acdc70521252e7126fe"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 205031,
+      "sha256": "58eb56931e0e630a79d237aff0001917d628080ac16c4766f43f8cb32807d501"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 18481,
+      "sha256": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 6862,
+      "sha256": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 175265,
+      "sha256": "e5648d0ebc336142c44d1752906185e4c6a567b09ce8d325d390e09ee28f4ad7"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 9134,
+      "sha256": "b93f348552f02d4b1287438ce7bb06eab65b029516f48aa4e5f6afda81fda23d"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15274,
+      "sha256": "ff39a8df263f599cc388138f2942cdbbfe22bbf6be56e8142a9d9189d215fb27"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-gram-cost-benchmark-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/__pycache__/borrowed-verifier.cpython-314.pyc": {
+      "bytes": 8157,
+      "sha256": "d4d553f8172f7c04d2dac7c747283db3fb983bab9e9a5c9fde4bd997cb83b2c9"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/borrowed-verifier.py": {
+      "bytes": 3936,
+      "sha256": "691a781e85885cee5eb55e57d07fe2173516853acc69855bd0d385eda48b76ca"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/compatibility-results.json": {
+      "bytes": 2458,
+      "sha256": "ae9c7298489111fb53dcb6d3b03e4c4d9d8faf1a728ba2c0cd2238cb6d44a639"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h0-fixed-slice.json": {
+      "bytes": 773921,
+      "sha256": "12d9065b62e5cc343f46f3a98af4db05229927b2a4dffab16dd9539ef976b2ae"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h0-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h0-marginal-slice.json": {
+      "bytes": 774022,
+      "sha256": "929b247268f202b6eb25ae634e0bb0511af3aa31c25cc182749d58cbd1de1468"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h0-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h1-fixed-slice.json": {
+      "bytes": 1335293,
+      "sha256": "789fb28ccfd4a6d1dcd4276d0ee5d3952e613e1d4117995afb3383833baa2680"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h1-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h1-marginal-slice.json": {
+      "bytes": 1335910,
+      "sha256": "b48e005453b24f6fc50538f9fbf6943ba3f78820d268a77fc776d40a8e893fef"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/h1-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/legacy-compatibility.log": {
+      "bytes": 1448,
+      "sha256": "5edfb691f25d47a168b09fed6df633d421869d536edb11e5f82b03e34519cd14"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/legacy-compatibility.py": {
+      "bytes": 4521,
+      "sha256": "4f62c13c25b2139529e4bebde0916e88384e1d26bc9ad6105253b367d4bcbec3"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-drift-990913-swaps-0.json": {
+      "bytes": 758520,
+      "sha256": "188b0c77f541ad21a38e4cb8a55ffb42dce7e3b70d1c0c23be612f4e5cdb2c47"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-drift-990913-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-drift-990913-swaps-1.json": {
+      "bytes": 758932,
+      "sha256": "73a57d8dbb42f7d6cd38162a62779157b0635afa70a93a9bc1c5789dc1d7aa49"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-drift-990913-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-fixed.pcn.json": {
+      "bytes": 772204,
+      "sha256": "4617ff07acc6062ffc5373550c4cc5b8bc938ec3a9a8cb86a3a89b7f68279378"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-fixed.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-marginal.pcn.json": {
+      "bytes": 772226,
+      "sha256": "264fa33bde028eab2fc698f7ea4c602ab2a3456cc293dcd093f6980c7fca2f7c"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-marginal.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-width4.current.json": {
+      "bytes": 763195,
+      "sha256": "60f4af07827771c215f48e6138c408f71071dc6385c643943ae1366c1bb009d1"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-width4.current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-width4.previous.json": {
+      "bytes": 763195,
+      "sha256": "2c4c7d8d5f006a864a05d0167ba742a06236dd204caef0d722be551daaa4f192"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h0-width4.previous.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-drift-990902-swaps-0.json": {
+      "bytes": 1316279,
+      "sha256": "ca16e756e6206a8d834f6a9e8517f2e1b2ea565a68115bde6e55299ba4c1ac6c"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-drift-990902-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-drift-990902-swaps-1.json": {
+      "bytes": 1320652,
+      "sha256": "fc99a3d63ca4b6b79dd16935506884c3154e6f50c78c79adefa921322b25713c"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-drift-990902-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-fixed.pcn.json": {
+      "bytes": 1331938,
+      "sha256": "68cc6efbb36b039bb27bd63b7ba9947de177ee33a9db68bf53c2fd528e847a14"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-fixed.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-marginal.pcn.json": {
+      "bytes": 1331686,
+      "sha256": "0142b5a43001360b372a471376f60e35992c48195338f3a7bd517bddaa517906"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-marginal.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-width4.current.json": {
+      "bytes": 1312121,
+      "sha256": "ae940976026e4ef4b8a6db0831bfc120e4d219b16bb73fc47f3c8c6b47da6026"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-width4.current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-width4.previous.json": {
+      "bytes": 1312121,
+      "sha256": "f67e50180bc779fe225037c8ee4e8ced2fc4d1eecea9b4e4d5b0e1804285d5db"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/h1-width4.previous.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/results.json": {
+      "bytes": 2080,
+      "sha256": "2a138cafa118b54e5adaf3f20d49daca9bfd8106cc079dbbb04fca2fb6334e29"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/old-prefixes/screen-binary": {
+      "bytes": 19438760,
+      "sha256": "47daf128213dc18cb9e9d1371845842c274eeebf87fd76f9c3c3de9b266f7d9d"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/run.py": {
+      "bytes": 1149,
+      "sha256": "5b97e2e7dc7e1d4f3016fe31d1e4d87990ff9c465a01029a57232845c41946f4"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/screen-binary": {
+      "bytes": 19438760,
+      "sha256": "47daf128213dc18cb9e9d1371845842c274eeebf87fd76f9c3c3de9b266f7d9d"
+    },
+    "hexapod-gram-cost-compatibility-20261018-01/summary.json": {
+      "bytes": 2631,
+      "sha256": "879216ed48f75dbc031753639e75f70e16fb83ba04dd070efce1580179ff8ff8"
+    },
+    "hexapod-gram-cost-full-20261018-01/h0-drift.fixture.json": {
+      "bytes": 7004,
+      "sha256": "88e6638e89b2ad4a05977988c1805613540feab3160534ade88bfd3e4f4c91dd"
+    },
+    "hexapod-gram-cost-full-20261018-01/h0-drift.json": {
+      "bytes": 28411827,
+      "sha256": "993b080c1bba407b795e2ac354a7df84c17f9915600a903ca12d0723a8656ff8"
+    },
+    "hexapod-gram-cost-full-20261018-01/h0-drift.outcome.json": {
+      "bytes": 861,
+      "sha256": "57ba0f024e31ed5ddc2e7d86a3a5e6cdf215bb96876503ca90762f94f495ada0"
+    },
+    "hexapod-gram-cost-full-20261018-01/h0-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-full-20261018-01/h1-drift.fixture.json": {
+      "bytes": 7010,
+      "sha256": "14f4fca1ff7ac1a33e09923e13d95304a3813135f928dec88415655f1790cb9a"
+    },
+    "hexapod-gram-cost-full-20261018-01/h1-drift.json": {
+      "bytes": 28656235,
+      "sha256": "d7bff9d2dddeab97526993d4d732af5236fd49a1857de8d7fd68c0e4c9f1981e"
+    },
+    "hexapod-gram-cost-full-20261018-01/h1-drift.outcome.json": {
+      "bytes": 860,
+      "sha256": "9d7494c4f0fed1e87d6b867610b4090077478687d5b84dec4dbc942c7dfc0562"
+    },
+    "hexapod-gram-cost-full-20261018-01/h1-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-full-20261018-01/h2-missing.fixture.json": {
+      "bytes": 7009,
+      "sha256": "356c88bede21eec47b7140c8033e1c82873397de54c6fe9de064ddb56a632c4b"
+    },
+    "hexapod-gram-cost-full-20261018-01/h2-missing.json": {
+      "bytes": 28500677,
+      "sha256": "f5baa419574dab0117322b3f4784f1b01327c29c50cea8f865e0e2efdb0b7e36"
+    },
+    "hexapod-gram-cost-full-20261018-01/h2-missing.outcome.json": {
+      "bytes": 892,
+      "sha256": "cc499d1617bc8cff36f1d46ae77f60874f83a80f0f5b963aaa1af2987da5e284"
+    },
+    "hexapod-gram-cost-full-20261018-01/h2-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-full-20261018-01/h3-missing.fixture.json": {
+      "bytes": 7017,
+      "sha256": "da1b4061ea8f06d4b4f1fb92fefe871e262f5b0988562304bcaaab9100264ed7"
+    },
+    "hexapod-gram-cost-full-20261018-01/h3-missing.json": {
+      "bytes": 28422007,
+      "sha256": "1d8d91d0608d4f66ae4a904887ee5982b75afc6898d94acc1b5a21467a7f3392"
+    },
+    "hexapod-gram-cost-full-20261018-01/h3-missing.outcome.json": {
+      "bytes": 892,
+      "sha256": "7d7edd942e3b0df3de52284fb476ef42eaebdb080f11b75db9726c38fbdca655"
+    },
+    "hexapod-gram-cost-full-20261018-01/h3-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-full-20261018-01/manifest.json": {
+      "bytes": 12039,
+      "sha256": "4730b8b4e37a0bf702564d66bd0d45f9ff02e76c5292bbc24c75efa07e11956c"
+    },
+    "hexapod-gram-cost-full-20261018-01/outcomes.json": {
+      "bytes": 28081,
+      "sha256": "e437fba6a44cccffecfb5a6fdfb893cea74f2aa6d0bba06a99fe82943c228a0d"
+    },
+    "hexapod-gram-cost-full-20261018-01/run.py": {
+      "bytes": 3901,
+      "sha256": "1ed22307f89978d89b744e3625400769dcb6c0e440f383f3677a4990239241c3"
+    },
+    "hexapod-gram-cost-full-20261018-01/screen-binary": {
+      "bytes": 19438760,
+      "sha256": "47daf128213dc18cb9e9d1371845842c274eeebf87fd76f9c3c3de9b266f7d9d"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 514733,
+      "sha256": "af47b35e29f9c8838e3a5e328819b86a79f72f5b1c409ca8275913d1500566bb"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 205407,
+      "sha256": "b0f508dedbfaf400d90698524d1676e8647c0fbf483f6e5c0e9023c43006a608"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 18481,
+      "sha256": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 6862,
+      "sha256": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 175265,
+      "sha256": "e5648d0ebc336142c44d1752906185e4c6a567b09ce8d325d390e09ee28f4ad7"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 9134,
+      "sha256": "b93f348552f02d4b1287438ce7bb06eab65b029516f48aa4e5f6afda81fda23d"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15274,
+      "sha256": "ff39a8df263f599cc388138f2942cdbbfe22bbf6be56e8142a9d9189d215fb27"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-gram-cost-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/collapsed-block-contracts.json": {
+      "bytes": 90,
+      "sha256": "ac45ecf08c0f94fa17ccd227cbbd9bc28b8591a266f199c69851b7652e36725d"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/collapsed-block-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/collapsed-temperature-contracts.json": {
+      "bytes": 264,
+      "sha256": "0d60772edae31c31d5d12821c0d61e67c763807e5080fa4defab2977459ec8b0"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/collapsed-temperature-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/comparison-audit.json": {
+      "bytes": 84,
+      "sha256": "f9825358e70f1940fa6d42ef20970da5700b589eb7caccd344da80979f8d3110"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/comparison-audit.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/conditional-block-contracts.json": {
+      "bytes": 659,
+      "sha256": "3ee6d7c0e59859890adfa10f57b66ea5ed4e869c7daf23b254d57285d469cf06"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/conditional-block-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/context-move-contracts.json": {
+      "bytes": 139,
+      "sha256": "569a24029155324e92378f7d049d22d35488671a4ec2b19f73113f8b815e4893"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/context-move-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/context-slice-contracts.json": {
+      "bytes": 86,
+      "sha256": "b524f02b78ff1034e744076aec56f01c7b7522ec173322cfe3aa2c93fdc49cec"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/context-slice-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/fault-context-contracts.json": {
+      "bytes": 84,
+      "sha256": "a14e297da13b9f4bb9060f1d5e7cebafd44d88f4b15de776283bfe5de20188b7"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/fault-context-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/fixture-description-contracts.json": {
+      "bytes": 79,
+      "sha256": "1ff0d9c355db4fe506e332bc184e807ab71e34fb63b01b40239a6583395e290f"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/fixture-description-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/joint-contracts.json": {
+      "bytes": 335,
+      "sha256": "22fc56cd686cb35108c5997acb14ed4fabeb931dcc51fc5a48006fbd0449bcda"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/joint-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/motion-feature-contracts.json": {
+      "bytes": 397,
+      "sha256": "f1a2a1543ea127b1ce87123f12853fde2d6631759baa605458eb42d60d358631"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/motion-feature-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/reference-contracts.json": {
+      "bytes": 82,
+      "sha256": "8d2f5be8e6729067be69b584edfec74d2a2992c09a31755aa37bdc583579b9bd"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/reference-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/results.json": {
+      "bytes": 1279,
+      "sha256": "e9fed5a46dcbcc92025cfe2db28c7df20bde49fd4bb7d9a0cfd1a8cec5a82ab8"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/temperature-contracts.json": {
+      "bytes": 252,
+      "sha256": "f08f2e330218d2b763210c38d9a98da3a63b4ad42a2eb12bee378f073b8b1eba"
+    },
+    "hexapod-gram-cost-sanitizers-20261018-01/temperature-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "original-full-reference/h0-drift.fixture.json": {
+      "bytes": 7004,
+      "sha256": "88e6638e89b2ad4a05977988c1805613540feab3160534ade88bfd3e4f4c91dd"
+    },
+    "original-full-reference/h1-drift.fixture.json": {
+      "bytes": 7010,
+      "sha256": "14f4fca1ff7ac1a33e09923e13d95304a3813135f928dec88415655f1790cb9a"
+    },
+    "original-full-reference/h2-missing.fixture.json": {
+      "bytes": 7009,
+      "sha256": "356c88bede21eec47b7140c8033e1c82873397de54c6fe9de064ddb56a632c4b"
+    },
+    "original-full-reference/h2-missing.json": {
+      "bytes": 28500672,
+      "sha256": "6b6a220f07e91e057a321eea63a9a0cf04a622592d08f7a78ab96962a14344eb"
+    },
+    "original-full-reference/h3-missing.fixture.json": {
+      "bytes": 7017,
+      "sha256": "da1b4061ea8f06d4b4f1fb92fefe871e262f5b0988562304bcaaab9100264ed7"
+    },
+    "original-full-reference/h3-missing.json": {
+      "bytes": 28422007,
+      "sha256": "202315bd0d3aebadfe696a98d7557dd15c40e42cea948d526650cac8b5afbfeb"
+    },
+    "original-full-reference/historical-ledger.json": {
+      "bytes": 16761,
+      "sha256": "ef2cacf4cf313e5ad4cb9c194c9a9ff0106c360cc451b6ad678ace58e0be796e"
+    },
+    "original-full-reference/historical-manifests/000.json": {
+      "bytes": 9986,
+      "sha256": "346ca195c49abf50ba5676fe560cc40c4f6b79c94774499bbd9d6a0a93a69bea"
+    },
+    "original-full-reference/historical-manifests/001.json": {
+      "bytes": 10210,
+      "sha256": "a2baff093444ee76c86b062c441eaf40bdbd314b80eb7044c1f15874c6023db4"
+    },
+    "original-full-reference/historical-manifests/002.json": {
+      "bytes": 9796,
+      "sha256": "8c129c916a659a198b3b19fac7beece1ae6c075f2bcf80ea1688350b721cb967"
+    },
+    "original-full-reference/historical-manifests/003.json": {
+      "bytes": 11340,
+      "sha256": "98f9c20a2b84ffba69ba356398d2359fb356bbcba9ed5e6f690e209edce47eab"
+    },
+    "original-full-reference/historical-manifests/004.json": {
+      "bytes": 9175,
+      "sha256": "054119a6e346e8c4a4b0a1faad36d1b9e627bd350551cc99f0d62fce37420c87"
+    },
+    "original-full-reference/historical-manifests/005.json": {
+      "bytes": 10186,
+      "sha256": "ebbc0f3fd13ce80f56b15fc3f0be84fb8721d3a4e95cd9da375e7590166107a3"
+    },
+    "original-full-reference/historical-manifests/006.json": {
+      "bytes": 2171,
+      "sha256": "791052bcd2e8405f8aca6834f552e4ad24d1fec49f4d4a815fbb40601d2b739d"
+    },
+    "original-full-reference/historical-manifests/007.json": {
+      "bytes": 2813,
+      "sha256": "72bce77a25b212806486fa8818fae8e38f5e685b387f0672212cf7ede04028da"
+    },
+    "original-full-reference/historical-manifests/008.json": {
+      "bytes": 2203,
+      "sha256": "d27325eb0462f71765369e8181b06a3bd4205be8a944dcb5db80849d8a0d4f94"
+    },
+    "original-full-reference/historical-manifests/009.json": {
+      "bytes": 2845,
+      "sha256": "3715fd2a02fef75f2a4265a6c83c1eefac5ec3ff9d16d59b982aabd342691873"
+    },
+    "original-full-reference/historical-manifests/010.json": {
+      "bytes": 25993,
+      "sha256": "cf8eb2fbbcfc67c60b074ca2ce96cb5bd17cd96c07e5c993edcd709f03aaacab"
+    },
+    "original-full-reference/historical-manifests/011.json": {
+      "bytes": 26505,
+      "sha256": "369593105d694e05cdede24f324b08b59a969268a77fb78c12e1798a51dd8370"
+    },
+    "original-full-reference/historical-manifests/012.json": {
+      "bytes": 4531,
+      "sha256": "70e9add0797885841b7e735e770a9cfb671d2e0831f14c010cf21313ecfd4fd1"
+    },
+    "original-full-reference/historical-manifests/013.json": {
+      "bytes": 9133,
+      "sha256": "97329127760b0586cec01a84ada4251e2ce719dfc9f7493fad1e44257051c3d5"
+    },
+    "original-full-reference/historical-manifests/014.json": {
+      "bytes": 9133,
+      "sha256": "ed95d3f7eea9437ece15466c86a9ad5dae6135db1d54cb352e559fe07cd16e89"
+    },
+    "original-full-reference/historical-manifests/015.json": {
+      "bytes": 8865,
+      "sha256": "fa18f6d93bd6af3e2e66b22c6e4748691fc6f3856fc088d152074b5a254514ea"
+    },
+    "original-full-reference/historical-manifests/016.json": {
+      "bytes": 8865,
+      "sha256": "9006ede4f2857c0f33dcb5192ff5586ccb598f5b92b4fa5f2c8d06d265c463cf"
+    },
+    "original-full-reference/historical-manifests/017.json": {
+      "bytes": 9850,
+      "sha256": "6934344e9c2d27f67540ec3cf43bee16cb33601e925ee0920c1f62fbc8436a82"
+    },
+    "original-full-reference/historical-manifests/018.json": {
+      "bytes": 11648,
+      "sha256": "c7cc39f6855fbb6073925bd9a036534c0d52c1b143ccde03a34064891095f30f"
+    },
+    "original-full-reference/historical-manifests/019.json": {
+      "bytes": 11625,
+      "sha256": "f7b0dc8196f1a2f7b3aeeef11b934d6b6e3e8657cf72648b7fe416460587a049"
+    },
+    "original-full-reference/historical-manifests/020.json": {
+      "bytes": 16316,
+      "sha256": "8cf3f0210b3b2c079675faf934fc329cf016ca902d655239fc744ae383cc38c6"
+    },
+    "original-full-reference/historical-manifests/021.json": {
+      "bytes": 3727,
+      "sha256": "a2e47cb2cb5c140abb2b19e54484ae468b37633fd828e566e9c19f6c865335d9"
+    },
+    "original-full-reference/historical-manifests/022.json": {
+      "bytes": 1325,
+      "sha256": "be572b4f38778d8686b493c0e398eadb9b2bdf7ccc6382069fbb423c1b303507"
+    },
+    "original-full-reference/historical-manifests/023.json": {
+      "bytes": 3375,
+      "sha256": "0cc209dd2c2809387c3337750ce2a02612c650b767144674cda4eed6e06ce38f"
+    },
+    "original-full-reference/historical-manifests/024.json": {
+      "bytes": 14194,
+      "sha256": "f84cb32910bf797a87709dbcd62064b7df3566503ed029e0efba4f61021d4925"
+    },
+    "original-full-reference/historical-manifests/025.json": {
+      "bytes": 3353,
+      "sha256": "ab612ca0dab7b12989662c5af1b8e91c00d00027aa0093ec9df6d983fa86ec60"
+    },
+    "original-full-reference/historical-manifests/026.json": {
+      "bytes": 14162,
+      "sha256": "eed3b44a4237c94b8043acc986d69d25c75cc5d2bd15b07e1eedf204db9ec7ab"
+    },
+    "original-full-reference/historical-manifests/027.json": {
+      "bytes": 3092,
+      "sha256": "29a9cd2accb7595bec11279ea8d69659727d68642a0fa0591d5c9d21e05851d8"
+    },
+    "original-full-reference/historical-manifests/028.json": {
+      "bytes": 2822,
+      "sha256": "194b5246eee9be6ad2263621176898a219378c61a0eb0f97c6737b2f1f0bb106"
+    },
+    "original-full-reference/historical-manifests/029.json": {
+      "bytes": 11744,
+      "sha256": "a8a65f44c749d88a6a45cd93392fd56a5917fa957307ec9d87946397b6e20dfc"
+    },
+    "original-full-reference/historical-manifests/030.json": {
+      "bytes": 11730,
+      "sha256": "8c8054515fec4dd6d53b0f3e2fb6a661658ca3fda32795a77bb080f0a39a24e8"
+    },
+    "original-full-reference/historical-manifests/031.json": {
+      "bytes": 9232,
+      "sha256": "ede258dc3132ef11e3340736b42819110584f91ba2a7d6bab104250cd6271eda"
+    },
+    "original-full-reference/historical-manifests/032.json": {
+      "bytes": 9476,
+      "sha256": "a19e57609719fc4130075da30395fe1d26cf114637c03c3fa490392b671193ab"
+    },
+    "original-full-reference/historical-manifests/033.json": {
+      "bytes": 9203,
+      "sha256": "3284f952eacf430ca84f11ea199c51bf2274dc780c41703ae8794fa983abc401"
+    },
+    "original-full-reference/historical-manifests/034.json": {
+      "bytes": 9934,
+      "sha256": "e6871f8a1a34957633dd32b23752c351b5fb76baf9e5a9ed50de99c7b8b88bbc"
+    },
+    "original-full-reference/historical-manifests/035.json": {
+      "bytes": 10594,
+      "sha256": "801ae5bd10ea85eb5dde620a89816070520781b784491ea0a8db669e57f6437f"
+    },
+    "original-full-reference/historical-manifests/036.json": {
+      "bytes": 10529,
+      "sha256": "46d16f6b8053b65d3b6364656f850f503f0ff215801e547612d1c09b75f0a6f7"
+    },
+    "original-full-reference/historical-manifests/037.json": {
+      "bytes": 10263,
+      "sha256": "7b72cd280c255b2114c9f788d0d9388cd26a79b0131f5b6331e893468d915860"
+    },
+    "original-full-reference/historical-manifests/038.json": {
+      "bytes": 11487,
+      "sha256": "0c629fe2d97585415e1410aa001367297a2297dcbe08c0b9290a31958d7bdf2f"
+    },
+    "original-full-reference/historical-manifests/039.json": {
+      "bytes": 11477,
+      "sha256": "15be695ffe58b880d973ac55d6de868a2987f54ff35e1ac49c7535661e96845c"
+    },
+    "original-full-reference/historical-manifests/040.json": {
+      "bytes": 9215,
+      "sha256": "dc3fc8171cc67a5bd0c8af8cf2db75bd17fbe0a0d86a8ddf3bf3f0b42af9c972"
+    },
+    "original-full-reference/historical-manifests/041.json": {
+      "bytes": 9850,
+      "sha256": "3f08aac13f86e9b90d53ee09bfeeb5e45b547fe5f5fb985b2cde7b33c1bed83c"
+    },
+    "original-full-reference/historical-manifests/042.json": {
+      "bytes": 10337,
+      "sha256": "c93a8e97bfd28fc3e6edaf09df72d83099a36c238b5e5944c2afcac4cc93e9e4"
+    },
+    "original-full-reference/manifest.json": {
+      "bytes": 10785,
+      "sha256": "3142df5921ad5a2ebb5efa16b069c2c73ac202b2b6e9a1cdf152ccf1957bc95e"
+    },
+    "original-full-reference/outcomes.json": {
+      "bytes": 27482,
+      "sha256": "3c7912961e24ba018869ec640503a2972e3d763aff609a515be16166a5e5a39b"
+    },
+    "original-reference/fusion-heldout-report-2026-10-18-01.json": {
+      "bytes": 925691,
+      "sha256": "0b35834052bfad30d797dd4c2890b23767e816203f04b129514c0bf069829c92"
+    },
+    "original-reference/hexapod-heldout-analysis-20261018-01.py": {
+      "bytes": 7873,
+      "sha256": "b3e7266e25b9dc359b0215c39f4b56cacdf18846d82ea51eca5ddc3757db0ac9"
+    },
+    "original-reference/hexapod-heldout-effects-20261018-01.py": {
+      "bytes": 3556,
+      "sha256": "a7b96f5c75bc18cc556897ccaae36a4c6a52f56e55875f7179edd23f0da84066"
+    },
+    "sampler-sanitizer-binary": {
+      "bytes": 34520120,
+      "sha256": "96b488bb941d790d504f7d1335b2a59e35c85c3e7850777f41e69130240cea76"
+    },
+    "verification/hexapod-gram-cost-analysis-20261018-01.log": {
+      "bytes": 212,
+      "sha256": "b144315702fb0809c7a4cae3e36b09d30f7b623fef04d2f928cf37ef2179423e"
+    },
+    "verification/hexapod-gram-cost-analysis-20261018-01.py": {
+      "bytes": 630,
+      "sha256": "ddc3d2417a69c01f778afc74ab70c069f6a653eb2b1c9fdbbd8fbb34777ba233"
+    },
+    "verification/hexapod-gram-cost-asan-build-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-audit-asan-build-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-benchmark-20261018-01.log": {
+      "bytes": 627,
+      "sha256": "69d1a80d9be46ba5bd0717780b70659db823c0912e7f74d4588e8bcc12291cc2"
+    },
+    "verification/hexapod-gram-cost-benchmark-20261018-01.py": {
+      "bytes": 3504,
+      "sha256": "1bf1926ae9441a6dbfd7155e4571e67378bc129a54355327504657c97523a17d"
+    },
+    "verification/hexapod-gram-cost-build-20261018-01.log": {
+      "bytes": 280,
+      "sha256": "abc05d869017e3ee449c470136705448a5d3d8d71c1af08483fe87b040411cae"
+    },
+    "verification/hexapod-gram-cost-compatibility-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-compatibility-20261018-01.py": {
+      "bytes": 1149,
+      "sha256": "5b97e2e7dc7e1d4f3016fe31d1e4d87990ff9c465a01029a57232845c41946f4"
+    },
+    "verification/hexapod-gram-cost-contracts-20261018-01.json": {
+      "bytes": 397,
+      "sha256": "f1a2a1543ea127b1ce87123f12853fde2d6631759baa605458eb42d60d358631"
+    },
+    "verification/hexapod-gram-cost-contracts-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-ctest-20261018-01.log": {
+      "bytes": 3758,
+      "sha256": "de3696287c3429e1886fc35ad1ddddea42c2edb844bf9a5c943e63ec4c531949"
+    },
+    "verification/hexapod-gram-cost-ctest-20261018-02.log": {
+      "bytes": 3758,
+      "sha256": "75c4afe8f5bf94b04fc4ff2ab7a9c778051791645a443d900948ec37a6bc4d93"
+    },
+    "verification/hexapod-gram-cost-decision-20261018-01.json": {
+      "bytes": 1464,
+      "sha256": "3fa14c85cd60c2bdad5833b36efe472ae7341b7ef8f6f4176038c583076bd853"
+    },
+    "verification/hexapod-gram-cost-decision-20261018-01.py": {
+      "bytes": 2747,
+      "sha256": "a0bc54bfe34120d8d936af81c98862d6e2152f9c0b64cc285438c96569ec2bd7"
+    },
+    "verification/hexapod-gram-cost-early-h0-audit-20261018-01.json": {
+      "bytes": 451,
+      "sha256": "1274d110122822b618126f9c479c65fb3c8e6a74b995b884f03d55b0eac185f4"
+    },
+    "verification/hexapod-gram-cost-early-h0-audit-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-early-h1-audit-20261018-01.json": {
+      "bytes": 451,
+      "sha256": "b9422cafb736c4bd64bef1ff5c6c98bc9a5ab8b8a3c5fbb5de2aef6c3b497f59"
+    },
+    "verification/hexapod-gram-cost-early-h1-audit-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-effects-20261018-01.json": {
+      "bytes": 902021,
+      "sha256": "f4ef7831276a8eff43edabf2f5873ccc0b904e6f31446ba5d26b8e6e31d1a5ff"
+    },
+    "verification/hexapod-gram-cost-effects-20261018-01.log": {
+      "bytes": 498,
+      "sha256": "345f54c0e90d9ca7f3cf9882907305af0d4d31943f80027227204e55c6ec977b"
+    },
+    "verification/hexapod-gram-cost-effects-20261018-01.py": {
+      "bytes": 416,
+      "sha256": "01bd694184054706cce06128c5510017844bf9d1b5487465e7082d704f25c572"
+    },
+    "verification/hexapod-gram-cost-full-20261018-01.log": {
+      "bytes": 2977,
+      "sha256": "271576ad6c5a3331ee90803230506fe71092dbc5c50c9728c2ea87deb93b878e"
+    },
+    "verification/hexapod-gram-cost-full-20261018-01.py": {
+      "bytes": 3901,
+      "sha256": "1ed22307f89978d89b744e3625400769dcb6c0e440f383f3677a4990239241c3"
+    },
+    "verification/hexapod-gram-cost-gate-validation-20261018-01.json": {
+      "bytes": 711,
+      "sha256": "0e3dfb229f4df9d5863a0971d28ed0c84c158895c3b1cbffc2af64dbce6495be"
+    },
+    "verification/hexapod-gram-cost-gate-validation-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-gate-validation-20261018-01.py": {
+      "bytes": 1299,
+      "sha256": "cb14be083a88e2b5d1b443a966b154d2a1117afac8e82412ccc86671cf73541f"
+    },
+    "verification/hexapod-gram-cost-package-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-gram-cost-package-20261018-01.py": {
+      "bytes": 7721,
+      "sha256": "30f9ec2d52a859cf509b68751df350423d1f1e0094c0603af261d0815798b577"
+    },
+    "verification/hexapod-gram-cost-python-20261018-01.log": {
+      "bytes": 242,
+      "sha256": "9ea537477d4cda9e65b59d64dd459ea9ecb3965eb20ac2120e4fbe505e50cf9c"
+    },
+    "verification/hexapod-gram-cost-python-20261018-02.log": {
+      "bytes": 247,
+      "sha256": "f128bfaf8861275bd6c462691ee55d75d679af1db27bdecebe4c8efbd29ef809"
+    },
+    "verification/hexapod-gram-cost-python-20261018-03.log": {
+      "bytes": 247,
+      "sha256": "8a399009c2d75f66c1b613426ef611746f65f05084be40acc71f436db303a0cf"
+    },
+    "verification/hexapod-gram-cost-sanitizers-20261018-01.log": {
+      "bytes": 827,
+      "sha256": "0fe0182e8c5bd2838371a3bbf608b89ee0ba419dc8c2e321ad8436a660c3b6f9"
+    },
+    "verification/hexapod-gram-cost-sanitizers-20261018-01.py": {
+      "bytes": 1594,
+      "sha256": "fb5aa978c94e78492fe448a436895e552c582ce81a65bb5bb2ae734304e3c703"
+    },
+    "verification/hexapod-gram-cost-support-build-20261018-01.log": {
+      "bytes": 796,
+      "sha256": "be2fe34f06672adee3425dd817b5e15c2e88830d32aae78864952846cd3d6133"
+    }
+  }
+}

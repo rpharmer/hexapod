@@ -1,0 +1,42 @@
+{
+  "contract": "practical-local-v1",
+  "workload": "practical-local-v1-pi-latency-1",
+  "date": "2026-10-21",
+  "software_only": true,
+  "production_changed": false,
+  "research_filter_timed": false,
+  "control_loop_running": false,
+  "host": {
+    "name": "raspberrypi.ultrahub",
+    "address": "192.168.1.21",
+    "uname": "Linux 6.12.20+rpt-rpi-2712 aarch64 GNU/Linux",
+    "load_average_1m": 0.09,
+    "hexapod_process": false
+  },
+  "workload_definition": {
+    "observations": 500,
+    "period_us": 10000,
+    "update": "one_height_update",
+    "worker": "existing_observation_worker_capacity_16",
+    "burst": 16,
+    "late_after_us": 50000
+  },
+  "compute_p50_us": 0,
+  "compute_p95_us": 1,
+  "compute_p99_us": 1,
+  "compute_max_us": 28,
+  "queue_p99_us": 6,
+  "age_p50_us": 104,
+  "age_p95_us": 107,
+  "age_p99_us": 107,
+  "age_max_us": 112,
+  "worker_max_processing_us": 29,
+  "late": 0,
+  "unavailable_after_startup": 0,
+  "authority": 0,
+  "burst_queue_delay_us": 11,
+  "burst_compute_us": 0,
+  "burst_age_us": 107,
+  "burst_max_processing_us": 1,
+  "control_authority": false
+}

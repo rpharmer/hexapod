@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_dirty": true,
+  "feature": "Explicit experimental stationary-STAND flat-ground sonar height aid",
+  "default_enabled": false,
+  "physical_activation_performed": false,
+  "required_flags": ["--sonar-height-aid", "--sonar-ground-z-m", "--confirm-sonar-ground-return"],
+  "requires_explicit_mount_and_mode_matched_source": true,
+  "shared_observation_reader": true,
+  "limits": {
+    "minimum_raw_and_fused_confirmed_contacts": 3,
+    "minimum_contact_confidence": 0.8,
+    "maximum_raw_state_age_us": 100000,
+    "maximum_aiding_range_age_us": 150000,
+    "observation_freshness_us_unchanged": 300000,
+    "maximum_translation_rate_mps": 0.02,
+    "maximum_body_angular_rate_radps": 0.2,
+    "maximum_beam_angle_from_down_rad": 0.35,
+    "maximum_height_innovation_m": 0.05,
+    "distinct_consistent_samples_required": 3,
+    "maximum_sample_height_change_m": 0.01,
+    "measurement_weight": 0.25,
+    "absolute_offset_limit_m": 0.02,
+    "offset_ramp_and_release_rate_mps": 0.01
+  },
+  "verification": {
+    "focused_server_ctests_passed": 12,
+    "focused_visualiser_ctests_passed": 2,
+    "height_aid_policy_checks": 35,
+    "actual_physics_scene_server_height_aid": "pass",
+    "default_observation_only_path": "pass",
+    "cadences_tested_us": [5000, 10000, 20000],
+    "full_repository_verification": "not run",
+    "physical_qualification": "not performed"
+  },
+  "failure_policy": {
+    "ordinary_rejection": "Stop accepting range and ramp offset toward zero",
+    "mode_change": "No new aiding outside STAND; bounded previous offset fades",
+    "invalid_state_or_timing": "Clear aiding without renewing validity or robot timestamps",
+    "bus_loss": "Mark aiding unaccepted; preserve existing held estimate/timestamp and bus fault"
+  },
+  "unchanged": ["arming", "motor leases", "bus health", "contacts", "source qualification", "requested height", "default config files", "live Pi services/keys/firewall"],
+  "deferred": ["MTF comparison", "physical mount/ground-return qualification", "walking height fusion", "terrain classification", "navigation/odometry from sonar"],
+  "hardware_commands_sent": false,
+  "decision": "Keep software opt-in; no default or physical promotion"
+}

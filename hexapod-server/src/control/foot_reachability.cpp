@@ -136,32 +136,37 @@ std::optional<double> planarTravelToReachBoundaryM(const LegGeometry& leg,
         || !inAnnulus(leg, foot_pos_body_m, inset_m)) {
         return std::nullopt;
     }
-    const Vec3 direction{direction_body_xy.x / direction_norm,
-                         direction_body_xy.y / direction_norm, 0.0};
-    // Scan before bisecting: along a radial ray the annulus may have an inner
-    // unreachable interval followed by a second reachable interval. We want
-    // the first boundary of the continuous stroke, not the final reachable point.
-    constexpr double kProbeSpacingM = 0.001;
-    const int probes = static_cast<int>(std::ceil(max_travel_m / kProbeSpacingM));
-    double last_inside_m = 0.0;
-    for (int i = 1; i <= probes; ++i) {
-        const double distance_m = std::min(max_travel_m, i * kProbeSpacingM);
-        if (!inAnnulus(leg, foot_pos_body_m + direction * distance_m, inset_m)) {
-            double lo = last_inside_m;
-            double hi = distance_m;
-            for (int iteration = 0; iteration < 20; ++iteration) {
-                const double mid = 0.5 * (lo + hi);
-                if (inAnnulus(leg, foot_pos_body_m + direction * mid, inset_m)) {
-                    lo = mid;
-                } else {
-                    hi = mid;
-                }
-            }
-            return lo;
+    // At fixed height, the femur annulus cuts the horizontal plane into
+    // radial intervals around the coxa. Keep the interval containing the
+    // starting foot so a narrow unreachable pocket cannot be skipped.
+    const AnnulusLimits limits = annulusLimits(leg, inset_m);
+    const Vec3 relative = foot_pos_body_m - leg.bodyCoxaOffset;
+    const double radius_m = std::hypot(relative.x, relative.y);
+    const double coxa_m = leg.coxaLength.value;
+    const double z2 = relative.z * relative.z;
+    const double outer_band_m = std::sqrt(std::max(0.0, limits.d_max * limits.d_max - z2));
+    double inner_m = std::max(0.0, coxa_m - outer_band_m);
+    double outer_m = coxa_m + outer_band_m;
+    if (z2 < limits.d_min * limits.d_min) {
+        const double gap_m = std::sqrt(limits.d_min * limits.d_min - z2);
+        if (radius_m < coxa_m) {
+            outer_m = coxa_m - gap_m;
+        } else {
+            inner_m = coxa_m + gap_m;
         }
-        last_inside_m = distance_m;
     }
-    return max_travel_m;
+
+    const double dx = direction_body_xy.x / direction_norm;
+    const double dy = direction_body_xy.y / direction_norm;
+    const double along_m = relative.x * dx + relative.y * dy;
+    const double cross_m = relative.x * dy - relative.y * dx;
+    const double cross2 = cross_m * cross_m;
+    const double outer_exit_m = -along_m + std::sqrt(std::max(0.0, outer_m * outer_m - cross2));
+    double limit_m = outer_exit_m;
+    if (along_m < 0.0 && inner_m > 0.0 && cross2 < inner_m * inner_m) {
+        limit_m = -along_m - std::sqrt(inner_m * inner_m - cross2);
+    }
+    return std::clamp(limit_m, 0.0, max_travel_m);
 }
 
 Vec3 clampFootPositionBody(const LegGeometry& leg, const Vec3& foot_pos_body_m, const double inset_m) {
@@ -231,14 +236,11 @@ StrokeAlongStrokeResult clampPlantedFootPosition(const LegGeometry& leg,
     const auto lim = annulusLimits(leg, inset_m);
     const auto f = toFemurPlane(leg, desired_body_m);
     if (std::abs(f.z) <= lim.d_max) {
-        if (last_in_reach_body_m) {
-            Vec3 start = *last_in_reach_body_m;
-            start.z = desired_body_m.z;
-            if (inAnnulus(leg, start, inset_m)) {
-                return classifyAlongStroke(desired_body_m,
-                    intersectSegmentWithAnnulus(leg, start, desired_body_m, inset_m));
-            }
-        }
+        // Project onto the fixed-height planar annulus, not the segment from
+        // the previous point. At an outer boundary even a tangent step lies
+        // outside; segment bisection then pins XY and discards feasible travel.
+        // Radial projection preserves its tangent while respecting the same
+        // inset, requested height, and inner/outer reach limits.
         const double rho_max = std::sqrt(std::max(0.0, lim.d_max * lim.d_max - f.z * f.z));
         const double rho_min = std::sqrt(std::max(0.0, lim.d_min * lim.d_min - f.z * f.z));
         const double rho = std::copysign(std::clamp(std::abs(f.rho), rho_min, rho_max), f.rho);

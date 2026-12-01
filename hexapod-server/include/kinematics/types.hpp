@@ -9,6 +9,8 @@
 #include "protocol_layout.hpp"
 #include "kinematics/math_types.hpp"
 #include "sensors/imu_source.hpp"
+#include "control/native_set_control_settings.hpp"
+#include "control/probabilistic_control_settings.hpp"
 
 // ============================================================
 
@@ -202,6 +204,10 @@ struct ImuSample {
     bool valid{false};
     // Diagnostic provenance only. Never automatically switches the active source.
     ImuSourceKind source{ImuSourceKind::Unknown};
+    ImuAccelerationOperator acceleration_operator{ImuAccelerationOperator::Unknown};
+    // Duration from the simulated acquisition operator, not a receipt-derived
+    // start/end timestamp and not proof of physical sensor bandwidth.
+    double integration_interval_s{};
 };
 
 /** Matrix ToF LiDAR ranges in millimetres (invalid cells use `0xFFFF`, same as physics wire format). */
@@ -268,6 +274,48 @@ struct MotionIntent {
 };
 
 struct RobotState {
+  probabilistic_control::Diagnostics probabilistic_control{};
+  native_control::Diagnostics native_set_control{};
+  struct BodyImuShadowDiagnostics {
+    bool enabled{false},accepted{false},recorded{false},attitude_available{false},position_enabled{false},position_available{false};
+    const char* reason{"disabled"};
+    uint64_t raw_sequence{},gyro_age_upper_us{},segment{},timestamp_us{};
+    uint32_t initial_samples{};
+    Vec3 gyro_body_radps{},specific_force_body_mps2{},relative_orientation_rad{},relative_position_m{},velocity_world_mps{};
+    double gyro_std_radps{.01};
+  };
+  BodyImuShadowDiagnostics body_imu_shadow{};
+  struct EstimationEvidence {
+    bool contact_plane_proxy{false}, simulated{false};
+    bool planar_position_measured{false}, planar_velocity_measured{false}, heading_measured{false};
+    bool planar_velocity_aided{false}, independent_body_gyro{false};
+    uint32_t command_echo_legs{0};
+  };
+  struct FlowVelocityAidDiagnostics {
+    bool enabled{false},shadow{true},accepted{false},measurement_update{false},applied{false},independent_gyro{false};
+    const char* reason{"disabled"};
+    ImuSourceKind gyro_source{ImuSourceKind::Unknown};
+    uint64_t flow_sequence{0},accepted_updates{0},rejected_updates{0};
+    uint32_t support_count{0},history_samples{0},distinct_consistent_samples{0};
+    double height_scale_m{0},range_residual_m{0},temporal_span_mps{0},normalized_innovation_squared{0};
+    Vec3 innovation_world_mps{},correction_world_mps{};
+    std::array<double,2> measurement_variance_mps2{},covariance_diagonal_mps2{};
+    double covariance_xy_mps2{0};
+  };
+  EstimationEvidence estimation_evidence{};
+  FlowVelocityAidDiagnostics flow_velocity_aid{};
+  struct SonarHeightAidDiagnostics {
+    bool enabled{false}, accepted{false}, applied{false}, has_height{false};
+    bool walking_enabled{false}, walking{false}, has_temporal_bound{false};
+    // Fixed vocabulary supplied by SonarHeightAid; no untrusted sensor strings.
+    const char* reason{"disabled"};
+    uint64_t sample_sequence{0};
+    uint32_t consistent_samples{0};
+    uint32_t history_samples{0}, support_count{0};
+    double temporal_uncertainty_m{0};
+    double measured_body_z_m{0}, innovation_m{0}, correction_m{0};
+  };
+  SonarHeightAidDiagnostics sonar_height_aid{};
   std::array<LegState, kNumLegs> leg_states{};
   std::array<JointStateQuality, kNumLegs> joint_state_quality{};
   // Optional actuator calibration, Nm/rad, in the same leg/joint order as
@@ -277,6 +325,12 @@ struct RobotState {
   std::array<bool, kNumLegs> joint_stiffness_valid{};
   /** Fused controller-facing contact estimate; raw bridge snapshots are reconciled before use. */
   std::array<bool, kNumLegs> foot_contacts{};
+  /// Optional per-leg normal impulse from the simulator, newton-seconds over the
+  /// completed step. Absent unless the physics bridge filled this sample.
+  bool has_foot_normal_impulse{false};
+  std::array<double, kNumLegs> foot_normal_impulse_ns{};
+  /** This sample carries contact observations, including six clear contacts. */
+  bool has_foot_contact_observation{false};
   std::array<FootContactFusion, kNumLegs> foot_contact_fusion{};
   BodyTwistState body_twist_state{};
   FusionDiagnostics fusion{};

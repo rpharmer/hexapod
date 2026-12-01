@@ -5,7 +5,67 @@ import json
 import socket
 import statistics
 import struct
+import sys
 import time
+
+
+def filetime_to_unix_ns(ticks):
+    return (ticks - 116444736000000000) * 100
+
+
+def precise_wall_clock():
+    # Python <=3.12 uses a coarse Windows wall clock (typically 15.625 ms).
+    # Fast round trips can have identical endpoints and appear impossible.
+    if sys.platform == "win32":
+        import ctypes
+        kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+        read = kernel.GetSystemTimePreciseAsFileTime
+        read.argtypes = [ctypes.POINTER(ctypes.c_uint64)]
+        read.restype = None
+
+        def clock():
+            value = ctypes.c_uint64()
+            read(ctypes.byref(value))
+            return filetime_to_unix_ns(value.value)
+        return clock, "GetSystemTimePreciseAsFileTime"
+    return time.time_ns, time.get_clock_info("time").implementation
+
+
+wall_ns, WALL_CLOCK = precise_wall_clock()
+
+
+def offset_interval(client_send_ns, pi_receive_ns, pi_send_ns, client_receive_ns):
+    if client_receive_ns < client_send_ns or pi_send_ns < pi_receive_ns:
+        raise RuntimeError("wall clock moved backwards during clock query")
+    lower = pi_send_ns - client_receive_ns
+    upper = pi_receive_ns - client_send_ns
+    if lower > upper:
+        raise RuntimeError("clock step or impossible network timing")
+    return lower, upper, client_receive_ns - client_send_ns
+
+
+def summarize(estimates):
+    best = min(estimates, key=lambda value: value[1] - value[0])
+    common_lower = max(lower for lower, _, _ in estimates)
+    common_upper = min(upper for _, upper, _ in estimates)
+    return {
+        "status": "bench_clock_bounds_only",
+        "samples": len(estimates),
+        "wall_clock": WALL_CLOCK,
+        "pi_minus_host_best_lower_ms": best[0] / 1e6,
+        "pi_minus_host_best_upper_ms": best[1] / 1e6,
+        "best_interval_width_ms": (best[1] - best[0]) / 1e6,
+        "pi_minus_host_observed_envelope_lower_ms": min(lower for lower, _, _ in estimates) / 1e6,
+        "pi_minus_host_observed_envelope_upper_ms": max(upper for _, upper, _ in estimates) / 1e6,
+        "all_samples_consistent_with_constant_offset": common_lower <= common_upper,
+        "pi_minus_host_common_lower_ms": common_lower / 1e6 if common_lower <= common_upper else None,
+        "pi_minus_host_common_upper_ms": common_upper / 1e6 if common_lower <= common_upper else None,
+        "median_interval_midpoint_ms": statistics.median(
+            (lower + upper) / 2e6 for lower, upper, _ in estimates),
+        "rtt_ms_p50": statistics.median(rtt / 1e6 for _, _, rtt in estimates),
+        "rtt_ms_max": max(rtt for _, _, rtt in estimates) / 1e6,
+        "qualifies_future_clock_drift_or_control": False,
+    }
 
 
 def receive_exact(peer, count):
@@ -31,8 +91,8 @@ def serve(address, port, samples):
             for _ in range(samples):
                 if receive_exact(peer, 1) != b"\x01":
                     raise RuntimeError("invalid clock request")
-                received_ns = time.time_ns()
-                sent_ns = time.time_ns()
+                received_ns = wall_ns()
+                sent_ns = wall_ns()
                 peer.sendall(struct.pack("<QQ", received_ns, sent_ns))
 
 
@@ -43,28 +103,13 @@ def probe(address, port, samples, period_ms):
         peer.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         for _ in range(samples):
             start = time.monotonic()
-            client_send_ns = time.time_ns()
+            client_send_ns = wall_ns()
             peer.sendall(b"\x01")
             pi_receive_ns, pi_send_ns = struct.unpack("<QQ", receive_exact(peer, 16))
-            client_receive_ns = time.time_ns()
-            lower = pi_send_ns - client_receive_ns
-            upper = pi_receive_ns - client_send_ns
-            if lower > upper:
-                raise RuntimeError("clock step or impossible network timing")
-            estimates.append((lower, upper, client_receive_ns - client_send_ns))
+            client_receive_ns = wall_ns()
+            estimates.append(offset_interval(client_send_ns, pi_receive_ns, pi_send_ns, client_receive_ns))
             time.sleep(max(0, period_ms / 1000 - (time.monotonic() - start)))
-    best = min(estimates, key=lambda value: value[1] - value[0])
-    print(json.dumps({
-        "status": "bench_clock_bounds_only",
-        "samples": samples,
-        "pi_minus_host_best_lower_ms": best[0] / 1e6,
-        "pi_minus_host_best_upper_ms": best[1] / 1e6,
-        "best_interval_width_ms": (best[1] - best[0]) / 1e6,
-        "median_interval_midpoint_ms": statistics.median(
-            (lower + upper) / 2e6 for lower, upper, _ in estimates),
-        "rtt_ms_p50": statistics.median(rtt / 1e6 for _, _, rtt in estimates),
-        "rtt_ms_max": max(rtt for _, _, rtt in estimates) / 1e6,
-    }, sort_keys=True))
+    print(json.dumps(summarize(estimates), sort_keys=True))
 
 
 def main():

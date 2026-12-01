@@ -1,0 +1,700 @@
+{
+  "schema_version": 1,
+  "kind": "native_same_contract_dependency_and_frame_audit_development_not_qualification",
+  "date": "2026-11-02",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "large preexisting dirty campaign preserved; scoped offline additions and development-checker repair; no commit/push",
+  "scope": {
+    "physical_operations": false,
+    "production_equations_changed": false,
+    "production_scorer_changed": false,
+    "qualification_helpers_changed": false,
+    "production_settings_changed": false,
+    "wire_protocol_changed": false,
+    "sensor_bounds_or_gates_loosened": false,
+    "runtime_worker_selection_changed": false,
+    "research_F_opened": false,
+    "v16_recaptured": false,
+    "physical_P7_deferred": true
+  },
+  "pilots": [
+    {
+      "path": "/var/tmp/native-projected-products-20261102-a/forward-444-original.json",
+      "sha256": "3c09aa994461f2cf026fdd27fd8a6654f4019d8c95c16f8413824d2a3bdd7ca9",
+      "kind": "projected_same_error_ball_products_pilot_not_qualification",
+      "sequence": 444,
+      "attitude_error_factor": "1",
+      "baseline_full_width_mps": 0.13093180829792944,
+      "full_width_mps": 0.13073861782094928,
+      "gain_percent": 0.1475504535464471,
+      "elapsed_s": 473.5029814010486,
+      "status": "certified_projected_product_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 15936,
+      "numerical_census": [
+        {
+          "violated_projected_rows": 2874,
+          "maximum_raw_row_violation": 0.0011830514127038072,
+          "violated_families": 652,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2747,
+          "maximum_raw_row_violation": 0.0011856369217467925,
+          "violated_families": 663,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2743,
+          "maximum_raw_row_violation": 0.0014584991669173433,
+          "violated_families": 661,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2724,
+          "maximum_raw_row_violation": 0.001438351299881533,
+          "violated_families": 663,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        }
+      ]
+    },
+    {
+      "path": "/var/tmp/native-projected-products-20261102-a/turn-314-original.json",
+      "sha256": "74931bebc9f80265752b824842a136bdfee49c7bf118539207a3673e6c269bb2",
+      "kind": "projected_same_error_ball_products_pilot_not_qualification",
+      "sequence": 314,
+      "attitude_error_factor": "1",
+      "baseline_full_width_mps": 0.2265513470197298,
+      "full_width_mps": 0.22558390338646747,
+      "gain_percent": 0.4270306250609332,
+      "elapsed_s": 384.8028085940168,
+      "status": "certified_projected_product_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 15936,
+      "numerical_census": [
+        {
+          "violated_projected_rows": 2668,
+          "maximum_raw_row_violation": 0.0029814517113127717,
+          "violated_families": 660,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2778,
+          "maximum_raw_row_violation": 0.003236805793376998,
+          "violated_families": 663,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2658,
+          "maximum_raw_row_violation": 0.003081927074479482,
+          "violated_families": 662,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2602,
+          "maximum_raw_row_violation": 0.0023313589766362965,
+          "violated_families": 662,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        }
+      ]
+    },
+    {
+      "path": "/var/tmp/native-projected-products-20261102-a/turn-314-quarter.json",
+      "sha256": "9b487ee364c0b477daf74f45083a0d07f1e24ecdef2fa6ca7ec5280dacbd2863",
+      "kind": "projected_same_error_ball_products_pilot_not_qualification",
+      "sequence": 314,
+      "attitude_error_factor": "1/4",
+      "baseline_full_width_mps": 0.19892009018936083,
+      "full_width_mps": 0.19848486042241426,
+      "gain_percent": 0.21879628474542545,
+      "elapsed_s": 371.9424356750096,
+      "status": "certified_projected_product_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 15936,
+      "numerical_census": [
+        {
+          "violated_projected_rows": 2676,
+          "maximum_raw_row_violation": 0.0012560834008805708,
+          "violated_families": 663,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2679,
+          "maximum_raw_row_violation": 0.0012101618144864492,
+          "violated_families": 664,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2653,
+          "maximum_raw_row_violation": 0.0012075352444874527,
+          "violated_families": 663,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 2673,
+          "maximum_raw_row_violation": 0.0012526403782558175,
+          "violated_families": 664,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        }
+      ]
+    },
+    {
+      "path": "/var/tmp/native-two-sided-force-20261102-a/turn-314-original.json",
+      "sha256": "9f91694e63738d8b8b621f4492d4c7fb90c5dc8f38fd3dc39fdde366e261cba0",
+      "kind": "two_sided_force_transport_pilot_not_qualification",
+      "sequence": 314,
+      "attitude_error_factor": "1",
+      "baseline_full_width_mps": 0.2265513470197298,
+      "full_width_mps": 0.22135106371177213,
+      "gain_percent": 2.2954104561138537,
+      "elapsed_s": 231.57565572304884,
+      "status": "certified_two_sided_transport_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 128,
+      "numerical_census": null
+    },
+    {
+      "path": "/var/tmp/native-two-sided-force-20261102-a/turn-314-quarter.json",
+      "sha256": "08a5f74030d76b181f8b736e65328087d2c91a11563b6e3050add5e0600ae4ee",
+      "kind": "two_sided_force_transport_pilot_not_qualification",
+      "sequence": 314,
+      "attitude_error_factor": "1/4",
+      "baseline_full_width_mps": 0.19892009018936083,
+      "full_width_mps": 0.19534666390540437,
+      "gain_percent": 1.796412961885729,
+      "elapsed_s": 245.44187940802658,
+      "status": "certified_two_sided_transport_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 128,
+      "numerical_census": null
+    },
+    {
+      "path": "/var/tmp/native-gyro-norms-20261102-a/forward-444-original.json",
+      "sha256": "b67a3a705af6cb0dbea2d449cff320b6309b240f24c4bc72d2919d84b81db3bc",
+      "kind": "same_gyro_acceleration_norm_pilot_not_qualification",
+      "sequence": 444,
+      "attitude_error_factor": "1",
+      "baseline_full_width_mps": 0.13093180829792944,
+      "full_width_mps": 0.1308920612791394,
+      "gain_percent": 0.030357037993082,
+      "elapsed_s": 463.24937580298865,
+      "status": "certified_same_gyro_norm_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 4848,
+      "numerical_census": [
+        {
+          "violated_norm_halfspaces": 1166,
+          "violated_vector_relations": 432,
+          "maximum_raw_angular_halfspace_violation": 0.08921785573787766,
+          "by_relation": {
+            "endpoint_rate_change": 281,
+            "mean_minus_start": 441,
+            "mean_minus_end": 444
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 904,
+          "violated_vector_relations": 380,
+          "maximum_raw_angular_halfspace_violation": 0.08921785573787759,
+          "by_relation": {
+            "endpoint_rate_change": 201,
+            "mean_minus_start": 352,
+            "mean_minus_end": 351
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 888,
+          "violated_vector_relations": 384,
+          "maximum_raw_angular_halfspace_violation": 0.08921785573787759,
+          "by_relation": {
+            "endpoint_rate_change": 212,
+            "mean_minus_start": 338,
+            "mean_minus_end": 338
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 860,
+          "violated_vector_relations": 389,
+          "maximum_raw_angular_halfspace_violation": 0.08921785573788003,
+          "by_relation": {
+            "mean_minus_start": 335,
+            "mean_minus_end": 329,
+            "endpoint_rate_change": 196
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        }
+      ]
+    },
+    {
+      "path": "/var/tmp/native-gyro-norms-20261102-a/turn-314-original.json",
+      "sha256": "ec4a54bb4331fc1e2035ad9969e3ecabab613c9550e22e4ec89159aa7a18be18",
+      "kind": "same_gyro_acceleration_norm_pilot_not_qualification",
+      "sequence": 314,
+      "attitude_error_factor": "1",
+      "baseline_full_width_mps": 0.2265513470197298,
+      "full_width_mps": 0.2263019796973556,
+      "gain_percent": 0.11007099523114576,
+      "elapsed_s": 507.33997925400035,
+      "status": "certified_same_gyro_norm_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 4848,
+      "numerical_census": [
+        {
+          "violated_norm_halfspaces": 801,
+          "violated_vector_relations": 356,
+          "maximum_raw_angular_halfspace_violation": 0.380382225015821,
+          "by_relation": {
+            "endpoint_rate_change": 92,
+            "mean_minus_end": 354,
+            "mean_minus_start": 350,
+            "instantaneous_rate": 2,
+            "integral_mean_rate": 3
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 792,
+          "violated_vector_relations": 340,
+          "maximum_raw_angular_halfspace_violation": 0.36750483181095406,
+          "by_relation": {
+            "mean_minus_start": 361,
+            "mean_minus_end": 361,
+            "endpoint_rate_change": 65,
+            "instantaneous_rate": 2,
+            "integral_mean_rate": 3
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 791,
+          "violated_vector_relations": 339,
+          "maximum_raw_angular_halfspace_violation": 0.20877329198927158,
+          "by_relation": {
+            "mean_minus_start": 365,
+            "mean_minus_end": 350,
+            "endpoint_rate_change": 73,
+            "integral_mean_rate": 3
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 820,
+          "violated_vector_relations": 345,
+          "maximum_raw_angular_halfspace_violation": 0.2177617644163582,
+          "by_relation": {
+            "endpoint_rate_change": 84,
+            "mean_minus_end": 368,
+            "mean_minus_start": 365,
+            "integral_mean_rate": 3
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        }
+      ]
+    },
+    {
+      "path": "/var/tmp/native-gyro-norms-20261102-a/turn-314-quarter.json",
+      "sha256": "a49d511b0d35d9d935a039c68d343f3a77c2b45b15582e3cdee3c668981f9c70",
+      "kind": "same_gyro_acceleration_norm_pilot_not_qualification",
+      "sequence": 314,
+      "attitude_error_factor": "1/4",
+      "baseline_full_width_mps": 0.19892009018936083,
+      "full_width_mps": 0.19890868147532298,
+      "gain_percent": 0.005735325188615538,
+      "elapsed_s": 384.022758082021,
+      "status": "certified_same_gyro_norm_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 4848,
+      "numerical_census": [
+        {
+          "violated_norm_halfspaces": 775,
+          "violated_vector_relations": 319,
+          "maximum_raw_angular_halfspace_violation": 0.2087732919892712,
+          "by_relation": {
+            "mean_minus_end": 374,
+            "mean_minus_start": 353,
+            "endpoint_rate_change": 48
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 788,
+          "violated_vector_relations": 332,
+          "maximum_raw_angular_halfspace_violation": 0.20877329198927125,
+          "by_relation": {
+            "mean_minus_start": 375,
+            "mean_minus_end": 357,
+            "endpoint_rate_change": 56
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 780,
+          "violated_vector_relations": 329,
+          "maximum_raw_angular_halfspace_violation": 0.20877329198995503,
+          "by_relation": {
+            "mean_minus_end": 363,
+            "mean_minus_start": 370,
+            "endpoint_rate_change": 47
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        },
+        {
+          "violated_norm_halfspaces": 791,
+          "violated_vector_relations": 320,
+          "maximum_raw_angular_halfspace_violation": 0.2087732919892712,
+          "by_relation": {
+            "endpoint_rate_change": 40,
+            "mean_minus_start": 371,
+            "mean_minus_end": 380
+          },
+          "scope": "stored numerical LP extremum only, not a physical trajectory or velocity attribution"
+        }
+      ]
+    },
+    {
+      "path": "/var/tmp/native-combined-dependencies-20261102-a/turn-314-quarter.json",
+      "sha256": "70414997f732cf3161420586dffe109da52de62d4baba377ee2f24dc57af1383",
+      "kind": "combined_same_contract_dependencies_pilot_not_qualification",
+      "sequence": 314,
+      "attitude_error_factor": "1/4",
+      "baseline_full_width_mps": 0.19892009018936083,
+      "full_width_mps": 0.19489328588599755,
+      "gain_percent": 2.024332635044545,
+      "elapsed_s": 338.31192405702313,
+      "status": "certified_combined_dependency_outer_bounds_only",
+      "baseline_exactly_reproduced": true,
+      "added_rows": 20912,
+      "numerical_census": [
+        {
+          "violated_projected_rows": 3557,
+          "maximum_raw_row_violation": 0.2087732919892712,
+          "violated_families": 1088,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 3551,
+          "maximum_raw_row_violation": 0.20877329198927125,
+          "violated_families": 1080,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 3519,
+          "maximum_raw_row_violation": 0.20877329198995503,
+          "violated_families": 1078,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        },
+        {
+          "violated_projected_rows": 3549,
+          "maximum_raw_row_violation": 0.2087732919892712,
+          "violated_families": 1069,
+          "scope": "numerical LP-point diagnostic; mixed product units, not velocity attribution or physical witness"
+        }
+      ]
+    }
+  ],
+  "independent_fixed_local_checks": [
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-444.json",
+      "sha256": "9991ba920f75d81618c7914a9a42125f120c24aa7cfe09c9a2029d031977a769",
+      "sequence": 444,
+      "pilot_kind": "calibrated_historical_conditioning_pilot_not_qualification",
+      "axes_contained_without_epsilon": 4,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-449.json",
+      "sha256": "1bf5a3f0ebc4b2c363aa1a0c15e948624c8cba6e54192c7b6d1f0356cf93f1ed",
+      "sequence": 449,
+      "pilot_kind": "calibrated_historical_conditioning_pilot_not_qualification",
+      "axes_contained_without_epsilon": 4,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-turn-314.json",
+      "sha256": "ef0878c365d6d39ef887d279b37920030cff03c9ca3fe67348b34c7495659828",
+      "sequence": 314,
+      "pilot_kind": "calibrated_historical_conditioning_pilot_not_qualification",
+      "axes_contained_without_epsilon": 4,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-combined-dependencies-turn-314-quarter.json",
+      "sha256": "70242c084696b312b4044a6f902be6432afaf9974500d5742a2834763e8face7",
+      "sequence": 314,
+      "pilot_kind": "combined_same_contract_dependencies_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-forward-444-original.json",
+      "sha256": "a249303298b76113cbacd7d7ddff222b757013e44e8a9b00b5d7174324636069",
+      "sequence": 444,
+      "pilot_kind": "same_gyro_acceleration_norm_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-original.json",
+      "sha256": "cb15cd2a5412f07500c3826e543bf2a3af4dd8a23c5b5c98adb2830aef7eabef",
+      "sequence": 314,
+      "pilot_kind": "same_gyro_acceleration_norm_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-quarter.json",
+      "sha256": "54152164b1d3281b3d11c6d7dbe2d0a6fdaf5ac8adc03149234c4a89ecb1fac5",
+      "sequence": 314,
+      "pilot_kind": "same_gyro_acceleration_norm_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-forward-444-original.json",
+      "sha256": "14876208b0ba0cbcf97b65d77abba90e3985ec5adef45c88bfca72b391b17f0c",
+      "sequence": 444,
+      "pilot_kind": "projected_same_error_ball_products_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-original.json",
+      "sha256": "ec373fa1ce6229f14a863422b0de8c6d361abf0b77e0a08f75232bed7337f38b",
+      "sequence": 314,
+      "pilot_kind": "projected_same_error_ball_products_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-quarter.json",
+      "sha256": "38e0855e2fc6b1c5541489c47219a38e71ab01f2329ea43fcd70ec7164693ce7",
+      "sequence": 314,
+      "pilot_kind": "projected_same_error_ball_products_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-original.json",
+      "sha256": "0be52e5e6f8d9663b74778c77d9cdc5bb9d2307617e960ee83b54e04f4a9b474",
+      "sequence": 314,
+      "pilot_kind": "two_sided_force_transport_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    },
+    {
+      "path": "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-quarter.json",
+      "sha256": "8138ebd96bebd5261e8fc24f92eb954d8e425f1099c8d211319b7b79c715deda",
+      "sequence": 314,
+      "pilot_kind": "two_sided_force_transport_pilot_not_qualification",
+      "axes_contained_without_epsilon": 2,
+      "velocity_frame": "fixed_local_gravity_frame_identity_local_from_vendor_not_body"
+    }
+  ],
+  "unique_horizontal_axis_checks": 30,
+  "corrected_previous_checker_cli": {
+    "schema_version": 2,
+    "reports": 3,
+    "all_pass": true
+  },
+  "checker_frame_correction": {
+    "defect": "development checker used R^T velocity_world for fixed-local graph enclosures",
+    "fix": "exact fixed-local position-polynomial derivative; pinned local_from_vendor is identity; legacy BODY utilities no longer used as containment target",
+    "production_scorer_was_correct": true,
+    "prior_C3_width_results_unchanged": true,
+    "new_nonzero_translation_heading_counterexamples": true,
+    "pre_fix_snapshot": "/var/tmp/native-development-checker-frame-before-fix-20261102.tar.gz"
+  },
+  "verification": {
+    "server_native_regressions": {
+      "passed": 113,
+      "total": 113,
+      "elapsed_s": 429.97,
+      "note": "Before final two combined-adapter unit cases; final focus covers additions."
+    },
+    "final_focused_ctests": {
+      "passed": 11,
+      "total": 11,
+      "elapsed_s": 1.75
+    },
+    "kernel_and_frame_unit_cases": {
+      "products": 7,
+      "force": 5,
+      "gyro": 5,
+      "dependency_frame_and_combination": 5,
+      "corrected_calibrated_checker": 8
+    },
+    "analytical_original_error_zero_nonzero_cases": 8,
+    "normal_server_build": "pass",
+    "physics_source_changed_or_requalified": false,
+    "new_sanitizers_or_Pi_deadline_check": false,
+    "full_repository_verification": false,
+    "hardware_or_control_qualification": false
+  },
+  "retained_setup_failures": [
+    "Initial projected-product analytical test shared its witness-ID set across independent builds; fixed by resetting test-local state and verifying exact row equality.",
+    "Initial development reference/check versions are preserved, not relabelled as fixed-local checks."
+  ],
+  "decision": {
+    "keep": [
+      "necessary kernels and exact baseline/row-prefix checks",
+      "lightweight two-sided force transport as an offline improvement",
+      "fixed-local checker repair and regression tests"
+    ],
+    "stop": [
+      "broad direction-grid expansion of these local product/norm families",
+      "larger history or tighter numerical tolerances as the primary lever"
+    ],
+    "not_claimed": [
+      "physical feasibility of LP extrema",
+      "information-theoretic impossibility from loose upper bounds",
+      "achieved physical 0.001-rad attitude accuracy",
+      "native/control qualification"
+    ],
+    "next": "Guarded relaxed-extremum bundle; bounded multi-scalar shared-moment/PSD pilot and independent nonlinear retained-history challenge, with all hypotheses retained and fallback to broader certificates."
+  },
+  "source_sha256": {
+    "/home/volly/pico/hexapod/hexapod-server/tools/support/native_projected_product_cuts.py": "12f32ff4ac3655e4dd17509d1f8a7e48fecfdb42bb52af24afe76fac1c982811",
+    "/home/volly/pico/hexapod/hexapod-server/tools/support/native_two_sided_force_transport.py": "81929e28e07c72bc48bfd7fbda39c55606b744e6ca7ba104ad948e86233b86ee",
+    "/home/volly/pico/hexapod/hexapod-server/tools/support/native_gyro_norm_constraints.py": "5b3f4e85a04aa048e26f859ee941d361601e097b54fe1b8c0446e851f88df372",
+    "/home/volly/pico/hexapod/hexapod-server/tools/support/native_combined_dependency_cuts.py": "2d6f24b1033efe47330d2fc5301398a30dd486c4cb1d0dddbbd6dc2c3c410c23",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_projected_products.py": "09fde1f060d039c1788e01c3fc8c05ac0d416884c503031ccd29b0b744f75fea",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_two_sided_force.py": "56e1f93066ba11cf424d58f1004be2a2be3f5ab722fc6a9a291e0be0f41c1e2a",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_gyro_norms.py": "417491fd1cc152c63ac338b44df220ba035f811ba18b774f54bf12e3f37c1f3a",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_combined_dependencies.py": "dc6d0c1e7bcf419d1f2e1c2fc7fa8d932d3986c68c8fb0db8ce93602935bc9a5",
+    "/home/volly/pico/hexapod/hexapod-server/tools/check_native_dependency_bounds.py": "a23926fe076d09b72e32dce9daf505a97cbfc1421c2db65c8dfdff6ce5cc94ff",
+    "/home/volly/pico/hexapod/hexapod-server/tools/check_native_calibrated_history.py": "756fbcbcc3504c7bfd1c6129957d21a85a068e7b412d9e93d2e5066b41acf6bf",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_projected_products.py": "716b932292aa6c8d2ed3a0e2c2863812a0562caccc8a4369ffba5615e8e15acd",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_two_sided_force.py": "c60b527b8a17accb53177283400685609628402aa4c09b2deebe8b49fde3d42b",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_gyro_norms.py": "caa20f5fb9568ff8d3258a3f9e9337c6a8df79054d076a69f3b2362e018f527a",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_dependency_bounds.py": "32c8becb60a4cc55e97586a050f3deb5e6f6f344a67f6fc21d454806e0b6a11d",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_calibrated_history.py": "7814be5accc7887a43670f0381267bdf687f5e66227a9571412c62d70c01dfac",
+    "/home/volly/pico/hexapod/hexapod-server/CMakeLists.txt": "4b75b6c6bda48d324a53368974e507ad53f9ca55448e0749ae2163e794bc9e5e",
+    "/home/volly/pico/hexapod/hexapod-server/README.md": "9c1a67dd5040147095ced46d5b704da678b156ab7fd65d6eb619e6283dda537f",
+    "/home/volly/pico/hexapod/docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md": "b68441d29b28641968cc5bcd446859b97394c2fc13d7489cd094f7437aaf2e8c",
+    "/home/volly/pico/hexapod/docs/STATE_ESTIMATION_FUSION_PROMOTION_STATUS.md": "7d152ec36d61c1a6b9c9f259761aae76c1755bc7d51458b4788dd94fa467a1da",
+    "/home/volly/pico/hexapod/docs/NATIVE_FUSION_CONTROL_INTEGRATION.md": "8798508d26496b3a94d51273ba39e5276e13b052eb67f768922dd2be78619284",
+    "/home/volly/pico/hexapod/docs/PRACTICAL_FUSION_DELIVERY_PLAN.md": "ec572943a798ef06455b6f36a37272fb39d8b5819b05ef4de7d952bae3cee349"
+  },
+  "frozen_guard_sha256": {
+    "/home/volly/pico/hexapod/hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "/home/volly/pico/hexapod/hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "/home/volly/pico/hexapod/hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "immutable_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-same-contract-dependency-and-frame-audit-2026-11-02.tar.gz",
+    "sha256": "eca9cbd08242edcb31affb22367d75cda2c1236a1a9aa7965f95d40fdd854968",
+    "bytes": 38593438,
+    "file_members": 236,
+    "every_member_byte_verified": true,
+    "sources_and_inputs_unchanged_after_archive": true,
+    "embedded_record_omits_archive_identity_to_avoid_circular_hash": true
+  },
+  "artifact_sha256": {
+    "/var/tmp/native-combined-dependencies-20261102-a/turn-314-quarter.command.json": "1e2e192f288993fa79019071074cb96ab9c87bb17ffa8d1288818e253c1743f5",
+    "/var/tmp/native-combined-dependencies-20261102-a/turn-314-quarter.json": "70414997f732cf3161420586dffe109da52de62d4baba377ee2f24dc57af1383",
+    "/var/tmp/native-combined-dependencies-20261102-a/turn-314-quarter.run.json": "2e986bbecb8e254be9595426a785af521405199b63b3fd79f3525bc63f277728",
+    "/var/tmp/native-combined-dependencies-20261102-a/turn-314-quarter.stderr": "d6088980d54458763f06ae715ac36b1e3f825c53f6b30aa9d32f01fdb9a5dc7a",
+    "/var/tmp/native-combined-dependencies-analytical-20261102-a.json": "01400b9a25f2dd9ef997dade2588a8194d13fb74028e0263dda9e6df708b7195",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-444.cli-v2.json": "c17bec017cf81c98fd54cf33135e0b4aa5d4d0573c6d3459b5707e88da68a5f1",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-444.cli-v2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-444.command.json": "26f75c06edc01d6e604f0aa8ba38a2438601846275cbbb7288f31365f4446003",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-444.json": "9991ba920f75d81618c7914a9a42125f120c24aa7cfe09c9a2029d031977a769",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-444.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-449.cli-v2.json": "7d6c13193f0256b6a4331623a8d6ad7581ada7b0f8a2010429552f8770e2bcf0",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-449.cli-v2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-449.command.json": "8a09b2735082bda74657232502a27276f531ef143fc01d9683ae2aec5e19c629",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-449.json": "1bf5a3f0ebc4b2c363aa1a0c15e948624c8cba6e54192c7b6d1f0356cf93f1ed",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-forward-449.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-turn-314.cli-v2.json": "b33826ca8c41068e1da05133371d80b599fa3dea7aab5a73fa472cd0aa0a75da",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-turn-314.cli-v2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-turn-314.command.json": "878c8d842c592376b332e82a5a88642de46ee8762a0ab0a18a07849d6af66a48",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-turn-314.json": "ef0878c365d6d39ef887d279b37920030cff03c9ca3fe67348b34c7495659828",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-calibrated-history-turn-314.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-combined-dependencies-turn-314-quarter.command.json": "bfa37e4ec40df3ac1729f930688dbccb0188602591d2d76ea34163a8e63f39b4",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-combined-dependencies-turn-314-quarter.json": "70242c084696b312b4044a6f902be6432afaf9974500d5742a2834763e8face7",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-combined-dependencies-turn-314-quarter.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-forward-444-original.command.json": "832d5d335d153fda647e96263b31d14b4536a077d11b68df620e39c493d97258",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-forward-444-original.json": "a249303298b76113cbacd7d7ddff222b757013e44e8a9b00b5d7174324636069",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-forward-444-original.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-original.command.json": "4e8850aad1fe7daa698a52b2ad5eea253d0311444af50ac58d64d1359fa81e12",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-original.json": "cb15cd2a5412f07500c3826e543bf2a3af4dd8a23c5b5c98adb2830aef7eabef",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-original.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-quarter.command.json": "66a1e4a2538b1e96ccf4ab5855672ab48fa5705ab17fb5e896f7cd08ba01086a",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-quarter.json": "54152164b1d3281b3d11c6d7dbe2d0a6fdaf5ac8adc03149234c4a89ecb1fac5",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-gyro-norms-turn-314-quarter.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-forward-444-original.command.json": "9b67069e3cae02d5685a3f4a1c0339346eeb561f5643a76f45657e465abfc951",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-forward-444-original.json": "14876208b0ba0cbcf97b65d77abba90e3985ec5adef45c88bfca72b391b17f0c",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-forward-444-original.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-original.command.json": "079e8bd5e3b6e99c3cfba95bc32e1e52b6dd6bf5b5f18843a2a813b02ef33d36",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-original.json": "ec373fa1ce6229f14a863422b0de8c6d361abf0b77e0a08f75232bed7337f38b",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-original.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-quarter.command.json": "f81b8e065dff09c1069e85ddd5af0c1da3430df4f772ab7c73e7c128ecfb52a3",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-quarter.json": "38e0855e2fc6b1c5541489c47219a38e71ab01f2329ea43fcd70ec7164693ce7",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-projected-products-turn-314-quarter.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-original.command.json": "150f36fba05664f116fb9a2b798102c252a287df0a5559632a25cb70df6c4d46",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-original.json": "0be52e5e6f8d9663b74778c77d9cdc5bb9d2307617e960ee83b54e04f4a9b474",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-original.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-quarter.command.json": "338ed6923448a37eeb6efb5e8fc92dce848635dbaa9e73d1acf8780dd1f14b62",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-quarter.json": "8138ebd96bebd5261e8fc24f92eb954d8e425f1099c8d211319b7b79c715deda",
+    "/var/tmp/native-dependency-bound-checks-20261102-b/native-two-sided-force-turn-314-quarter.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/combined.json": "01400b9a25f2dd9ef997dade2588a8194d13fb74028e0263dda9e6df708b7195",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/combined.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/commands.json": "9f3bb4fb15553e8986c5ce89352c0a4c8b67fe48955124563d42ef0b1636dc2f",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/force.json": "cf19f14f1df49a8cf84a37a4b4997769f47647c0a7f0b53d74052f423e4935b8",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/force.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/gyro.json": "305f9fcf2fc9a292ee5e1692ad9f73f6b8c7ba458ec9aaf6a95bc07679e8e88c",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/gyro.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/products.json": "15ea8e8ee74cdc1bd5d37a4bed13ea1204dd8fcabb248ede43070dc8f0461652",
+    "/var/tmp/native-dependency-bounds-analytical-final-20261102/products.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-dependency-bounds-final-configure-20261102.log": "1d7a2bed33eb203fdeed538388a20059ecbe606e9bd670db8e128e45845f8e9c",
+    "/var/tmp/native-dependency-bounds-focused-20261102.log": "3be8834c9bd06619e486f45af19671c196833d963fbe6be17a105ad5df1e83cc",
+    "/var/tmp/native-dependency-bounds-focused-20261102.xml": "96d118691a405efb61729bedcf83205be560db9a17d3ab0692abad875a565247",
+    "/var/tmp/native-dependency-bounds-focused-final-20261102.log": "d9871d0f5672c70d0c847a1b9a47e46e294dafed42e2ef0801b848313457078c",
+    "/var/tmp/native-dependency-bounds-focused-final-20261102.xml": "a4e7bde7b1bf1b7c19c190299e997126040999da850a808dcc8a27f5f80ec202",
+    "/var/tmp/native-dependency-bounds-regression-20261102.log": "2351562694a30d8b12fb39f991549eadb11eb244005e4ec77ce2b4f169c07307",
+    "/var/tmp/native-dependency-bounds-regression-20261102.xml": "f9662f68ac22dc636bf049069c1b2da609ffa79818cdcf657411a43b64eaee3f",
+    "/var/tmp/native-dependency-bounds-regression-command-20261102.json": "52a8c224b358db11345e83c4aad599ee836fbb6d8ae9e5efc55683de12526483",
+    "/var/tmp/native-dependency-bounds-server-build-20261102.log": "4417aeb89ad413bba4f6bfab4e00427482ce86654445a683cf1c5d903d1575b3",
+    "/var/tmp/native-dependency-bounds-server-configure-20261102.log": "af881ae794a54964fbd90e465d282514a9983fafb4b92a53665fc9293dbd13d0",
+    "/var/tmp/native-development-checker-frame-before-fix-20261102.tar.gz": "881505b30b96c24593f7d4add8d40267485cadc1cd82dfc22f022b8a5849fce7",
+    "/var/tmp/native-gyro-norms-20261102-a/forward-444-original.command.json": "2f3867514a8cd08966cc55effb31d2dbb50b98ce318bed50185e0668a183cab6",
+    "/var/tmp/native-gyro-norms-20261102-a/forward-444-original.json": "b67a3a705af6cb0dbea2d449cff320b6309b240f24c4bc72d2919d84b81db3bc",
+    "/var/tmp/native-gyro-norms-20261102-a/forward-444-original.run.json": "b0bebd1b4c6de4eb98f3f4010a91192feca2719047afa4682e66c05abbd0e0d5",
+    "/var/tmp/native-gyro-norms-20261102-a/forward-444-original.stderr": "7297323ac37e6ecb04bcb783f4b45d49677086c4e9177f0f2fbbc35adcf6028c",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-original.command.json": "3fee3f289c1a7d93ae9522f6c7146e7f8451110c633af881858933ae4ab0f3b0",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-original.json": "ec4a54bb4331fc1e2035ad9969e3ecabab613c9550e22e4ec89159aa7a18be18",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-original.run.json": "978c12da62aca8de673355435eaa286b0657635f1eefd12cd2f300a28d2b403f",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-original.stderr": "f2a0d6b90ce9885cdb26afe9fb87f3715ad2216b069b914869059800eb532341",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-quarter.command.json": "3ed3c4010ce09e91188cffe1759d4608d5a647885e191578747133df233f614e",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-quarter.json": "a49d511b0d35d9d935a039c68d343f3a77c2b45b15582e3cdee3c668981f9c70",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-quarter.run.json": "dfbe1442bbe143eb2e8ea190aa3a21f82b1b247fd251b12b092bc45387dd64ff",
+    "/var/tmp/native-gyro-norms-20261102-a/turn-314-quarter.stderr": "bd67a2856ef838b8de992689205ae8d4c19f53f0787a7f34e33d5ce5d9e2cd63",
+    "/var/tmp/native-gyro-norms-analytical-20261102-a.json": "305f9fcf2fc9a292ee5e1692ad9f73f6b8c7ba458ec9aaf6a95bc07679e8e88c",
+    "/var/tmp/native-projected-products-20261102-a/forward-444-original.command.json": "fd1c026b4b2bd2abe1db322e569a59f6fbc7d1ab6c56376dde6e01ed2b533920",
+    "/var/tmp/native-projected-products-20261102-a/forward-444-original.json": "3c09aa994461f2cf026fdd27fd8a6654f4019d8c95c16f8413824d2a3bdd7ca9",
+    "/var/tmp/native-projected-products-20261102-a/forward-444-original.run.json": "246fd9867fc44ce262b546e9e1ec7e5e6e5c56851c0d39e2057052874c963003",
+    "/var/tmp/native-projected-products-20261102-a/forward-444-original.stderr": "46621349c20c71966367d7d0f9f3ed9c697c6586933307c6d7a034e94fe8b765",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-original.command.json": "af6869da65e75920d05239964278c7256de4d4662f75d13fccc2c712b5917e4a",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-original.json": "74931bebc9f80265752b824842a136bdfee49c7bf118539207a3673e6c269bb2",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-original.run.json": "118f5c022365e7479cc93ef2153c8719168313d7d50a3bd2369e28029e68598b",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-original.stderr": "b9bf14d9b89cd13636f5c24220e412cf7a5ee663fb090ff24a5bf9c9e1fd2f41",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-quarter.command.json": "16d2efe2773cd9abe89e470a53feecb5e148abde9448496fffcb331e50afc3b2",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-quarter.json": "9b487ee364c0b477daf74f45083a0d07f1e24ecdef2fa6ca7ec5280dacbd2863",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-quarter.run.json": "371c9fd4bf8e3e023cb27f404fc5aeb3d78825da0fe909235abadf36b2756fa7",
+    "/var/tmp/native-projected-products-20261102-a/turn-314-quarter.stderr": "80672910d206cea687a5271d555b4066b77ea7ebfa23bfc30a6692a31845932b",
+    "/var/tmp/native-projected-products-analytical-20261102-a.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-projected-products-analytical-20261102-b.json": "15ea8e8ee74cdc1bd5d37a4bed13ea1204dd8fcabb248ede43070dc8f0461652",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-original.command.json": "236cc531561c7eabf237def116794055301adbf76ff1bb831af700187235ff08",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-original.json": "9f91694e63738d8b8b621f4492d4c7fb90c5dc8f38fd3dc39fdde366e261cba0",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-original.run.json": "113d83556df9c62d8cf1fb5b099e343b5ed8060b72eb14e21f5ddb36a1dd18e6",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-original.stderr": "5c42755e6ef31c910957edf1622074c5ac18e86ca6d31d4f9cbd7602a8088b59",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-quarter.command.json": "b61a054361d587404c6572804c0d09b5c2879e4415cfc3b71b47a36f87935320",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-quarter.json": "08a5f74030d76b181f8b736e65328087d2c91a11563b6e3050add5e0600ae4ee",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-quarter.run.json": "71193c0763448c019995a2d36ee04d40a7bf6c537f6ac1cd99dafd25a84afd45",
+    "/var/tmp/native-two-sided-force-20261102-a/turn-314-quarter.stderr": "29a3a0176588906750db19be972bd6581f853bfcfabee2acf1808ce2d8ec440f",
+    "/var/tmp/native-two-sided-force-analytical-20261102-a.json": "cf19f14f1df49a8cf84a37a4b4997769f47647c0a7f0b53d74052f423e4935b8"
+  }
+}

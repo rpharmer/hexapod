@@ -1,0 +1,99 @@
+{
+  "archive": {
+    "bytes": 1419275,
+    "created_before_candidate_trials": true,
+    "path": "/home/volly/pico/hexapod-evidence/practical-probabilistic-b4-statistical-launch-20261103-01.tar.gz",
+    "sha256": "bfd6f3188b4ac98438cdfbb3189a80524aeadb1fed99e2df524a49cae6e4021c"
+  },
+  "artifact_directory": "/var/tmp/practical-probabilistic-b4-20261103-01",
+  "candidate": {
+    "path": "hexapod-server/build-tests/replay_practical_probabilistic_filter",
+    "sha256": "40817fec3b17b0ce000a0c6000cf15f93a5b4a93e570e2d969990c8b7e1d037f"
+  },
+  "contract_id": "practical-probabilistic-v1",
+  "control_authority": false,
+  "date": "2026-11-03",
+  "development_exclusion": {
+    "inventory_glob": "/var/tmp/practical-probabilistic-b1-20261103/**/manifest.json",
+    "qualification_seed_overlap": 0,
+    "visible_distinct_seeds": 196,
+    "visible_manifests": 227
+  },
+  "estimator_binary_unchanged_from_previous_checkpoint": true,
+  "event": "frozen_launch_preflight_not_result",
+  "hardware_qualified": false,
+  "host": {
+    "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "platform": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+    "python": "3.14.4"
+  },
+  "interpretation": "No result inferred from launch; await seal and raw rescore, component pass cannot grant full software/physical/control admission.",
+  "launch_id": "practical-probabilistic-b4-20261103-01",
+  "manifest": {
+    "file_sha256": "234f719246ed5b5b8aaaca8b38e28c826c8cf530be7acf3181951325c43bdbf3",
+    "manifest_sha256": "341da0669514c63a54badc217fcf438a4b8e7f33ef6433e351d6b229c2bad9a8",
+    "path": "/var/tmp/practical-probabilistic-b4-20261103-01.manifest.json",
+    "trials": 1200
+  },
+  "old_native_flags_satisfied": false,
+  "physical_work_authorized": false,
+  "policy": {
+    "candidate_timeout_s": 30,
+    "control_authority": false,
+    "coverage_query_rule": "midpoint_of_replicate_poststartup_time_stratum_before_candidate",
+    "disk_budget_bytes": 21474836480,
+    "execution_workers": 2,
+    "failed_or_unavailable_coverage_success": false,
+    "free_space_reserve_bytes": 2147483648,
+    "physical_work": false,
+    "replicates_per_case": 20,
+    "rerun_failed_trials": false,
+    "runtime_selection": false,
+    "time_strata": 20,
+    "trials_per_regime": 400
+  },
+  "preflight": {
+    "errors": 0,
+    "failures": 0,
+    "qualification_harness_cases": 14,
+    "selected_ctests": 28,
+    "source_sha256": {
+      "b4-full-setup-regression.xml": "bebf81af17ad4b83880abc184917970423f84e272be08786224b97ab4e264ae7",
+      "b4-preflight-inventory.json": "92980c1b5bcb574d8bbe455761808e9c0379dd47a69e6bd89a9dfeacde45acf3"
+    }
+  },
+  "production_default_changed": false,
+  "protected_sha256": {
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2"
+  },
+  "research_f_opened": false,
+  "runtime_selected": false,
+  "schema_version": 1,
+  "scope": "synthetic_candidate_accuracy_coverage_component_only",
+  "software_qualified": false,
+  "source_sha256": {
+    "docs/testing-baselines/gates/practical-probabilistic-v1.json": "4c3184da77666dc0e20f75efbd3f7f126e9b85b95b5b7e26ed803b3473120560",
+    "hexapod-server/CMakeLists.txt": "9907b5c7e9290bbb6d1d317d20c1a8a88799b2c62f12d767b871e43a7880bc5e",
+    "hexapod-server/build-tests/CMakeFiles/replay_practical_probabilistic_filter.dir/flags.make": "5aff42087f586a41fede8501b3809e997ace82cf4958486acf5d871da1f527c6",
+    "hexapod-server/include/observation/practical_v1/relative_navigation_covariance.hpp": "9a8f10321b976e06783c2fdf96afcd0d00037c96fedb8c09fbaeeacc6892dd5d",
+    "hexapod-server/tests/test_practical_probabilistic_qualification.py": "911b497e99a584218cc8856020a4682987bcee7b0d1b5ba008839dbf6a0f1367",
+    "hexapod-server/tools/audit_native_point_alias.py": "eff22041d6b05b8487cf96e6801ce3c72b0429e4d157a652382b45af1473b141",
+    "hexapod-server/tools/audit_practical_probabilistic_contract.py": "7be664a3897c8d11eae792596c8f0600609797ea21d4a0173980f952d368a3d9",
+    "hexapod-server/tools/check_native_point_alias.py": "8b8118f14e66ec4072a89e88ea5827a0c80cd14aa1636052373479c9febbdc46",
+    "hexapod-server/tools/check_practical_probabilistic_trial.py": "af5f7cc4873484c2df20377e246ce300a080b0c47075ca064f2a732e04023923",
+    "hexapod-server/tools/generate_practical_probabilistic_trial.py": "95e7cd302ec02356af35dea795fc6a1d326db416f5e93f17fe01343d502ea42e",
+    "hexapod-server/tools/practical_probabilistic_qualification.py": "4b7bacfd57f3ed771f6a8fb9b0b23dddb88b1f4e9cb324449e76012ba0c43008",
+    "hexapod-server/tools/replay_practical_probabilistic_filter.cpp": "979e7be5d4bd97ef4818227fb297b2fb125db792b404ddaf46ac4882d9786905",
+    "hexapod-server/tools/run_practical_probabilistic_development.py": "e77080253ef8d3691381fb92efa4814d0a856234534ce0f3e065d7ace571c58c",
+    "hexapod-server/tools/score_practical_probabilistic_replay.py": "88258967616819aa3e3a5d358907b9b9c3667972c125abd98c12aa9d35de605c",
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "hexapod-server/tools/support/practical_probabilistic_json.hpp": "65696f0bca62f7bb353f2f545a7db2a1b9fa26fb4c372646158b8284a37c3059",
+    "hexapod-server/tools/support/practical_probabilistic_publication.hpp": "ced48c7b1cd440f7b201c0580bbec46c529f04157fd11f83482b4367ea38b816",
+    "hexapod-server/tools/support/practical_probabilistic_session.hpp": "9e428854e0e0d18f15e44c186b945b5a3f6bb30e3d3ad7db4870be168face934",
+    "hexapod-server/tools/support/practical_probabilistic_worker.hpp": "0edebedb07d8fd230a24f0189f502ab5bac8a2feb6b722afb2ff10f13d0b600a"
+  },
+  "uncertainty_qualified": false,
+  "v16_recaptured": false
+}

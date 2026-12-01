@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "analysis": "mtf02p_offline_capture",
+  "stream_id": "acb788452ba342d8a75f940fd20ad6bf",
+  "protocol": "msp-v2",
+  "record_counts": {
+    "startup": 1,
+    "connection": 2,
+    "status": 121,
+    "raw_chunk": 2876,
+    "sample": 2874
+  },
+  "status_counts": {
+    "waiting": 1,
+    "fresh": 119,
+    "disconnected": 1
+  },
+  "invalid_sample_counts": {},
+  "latest_decoder_counts": {
+    "noise_bytes": 19,
+    "flow_frames": 1437,
+    "range_frames": 1437
+  },
+  "raw_chunk_bytes": 46003,
+  "range_mm": {
+    "min": 93,
+    "median": 95,
+    "max": 96
+  },
+  "flow_quality": {
+    "min": 13,
+    "median": 16,
+    "max": 18
+  },
+  "sensor_frame_velocity_candidates": 0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "samples": 2874,
+      "sensor_rate_hz": null,
+      "msp_by_kind": {
+        "range": {
+          "samples": 1437,
+          "host_receipt_rate_hz": 47.930691317815516,
+          "host_receipt_gap_ms": {
+            "min": 19.850895,
+            "median": 20.945613,
+            "max": 21.990149
+          }
+        },
+        "flow": {
+          "samples": 1437,
+          "host_receipt_rate_hz": 47.930691317815516,
+          "host_receipt_gap_ms": {
+            "min": 19.850895,
+            "median": 20.945613,
+            "max": 21.990149
+          }
+        }
+      },
+      "missing_sample_sequence_count": 0
+    }
+  ],
+  "qualified_for_control": false,
+  "decision": "diagnostic_only_no_threshold_or_physical_qualification",
+  "experiment": {
+    "date": "2026-10-11",
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "tree_state": "dirty campaign worktree",
+    "surface": "wood with slight sheen, returned to original height",
+    "reference_distance_mm": 130,
+    "reference_provenance": "Operator returned robot to original reported 130 mm height on preceding wood setup; no new independent absolute-distance survey",
+    "operator_reported_pi_and_servo2040_restart": false,
+    "comparison_confounds": [
+      "No further restart/remount reported; Pi uptime consistent with preceding raised capture, but mounting/absolute geometry and target reflectivity not independently surveyed"
+    ],
+    "imu_captured": false,
+    "imu_omission_reason": "No USB devices enumerated on Pi (root hubs only); Servo2040 also unavailable",
+    "servo_commands": false,
+    "relay_commands": false,
+    "device_settings_changed": false,
+    "prior_captures": {
+      "carpet_range_median_mm": 108,
+      "paper_range_median_mm": 88,
+      "wood_range_median_mm": 92,
+      "surface_only_comparison_valid": false,
+      "confounder": "ranger removed/replaced with possible orientation change; exact timing unmeasured"
+    },
+    "range_error_mm": -35,
+    "range_change_from_wood_baseline_mm": 3,
+    "flow_quality_note": "Raw device indicator, not a percentage or control-validity threshold; stationary capture is not a flow scale/sign/velocity qualification",
+    "decision": "diagnostic_only; return near original reading and near-one-for-one down-step strengthen approximate additive-offset/datum candidate; no calibration or control enable",
+    "operator_reported_height_change_from_raised_mm": -31,
+    "range_change_from_raised_mm": -30,
+    "range_change_minus_reported_height_change_mm": 1,
+    "pi_boot_id_at_capture": "48af5a33-7b10-4c4b-9af0-b8b838be5d5c"
+  },
+  "raw_audit": {
+    "capture_sha256": "713bffddea278bda54bea596c97baa36a300bb54a2ce239ee4c85ed23839668d",
+    "manifest_sha256": "8024dda9a7d23935a3f97c50f4a920bc9afcb1dac5e5b1b3ab98ebaf249a3928",
+    "all_sample_crcs_valid": true,
+    "decoded_wire_mismatches": 0,
+    "record_sequence_gaps": 0,
+    "first_range": {
+      "wire_hex": "24583c00011f0500ff5e000000e5",
+      "distance_payload_hex": "5e000000",
+      "direct_signed_little_endian_distance_mm": 94
+    },
+    "range_quality": {
+      "min": 255,
+      "median": 255,
+      "max": 255
+    },
+    "nonzero_flow_frames": 0,
+    "flow_frames": 1437,
+    "raw_motion_x_range": [
+      0,
+      0
+    ],
+    "raw_motion_y_range": [
+      0,
+      0
+    ],
+    "reader_stderr_bytes": 0,
+    "uart_cleanup": {
+      "overlay_remove_exit": 0,
+      "stderr": ""
+    },
+    "first_raw_chunks": [
+      "80808080804c49564f40405404f45e00",
+      "0000e5",
+      "24583c00021f09001000000000000000"
+    ],
+    "range_windows_10_s": [
+      {
+        "window": 0,
+        "samples": 480,
+        "min": 93,
+        "median": 95,
+        "max": 96
+      },
+      {
+        "window": 1,
+        "samples": 479,
+        "min": 93,
+        "median": 95,
+        "max": 96
+      },
+      {
+        "window": 2,
+        "samples": 478,
+        "min": 93,
+        "median": 95,
+        "max": 96
+      }
+    ]
+  }
+}

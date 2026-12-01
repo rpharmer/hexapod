@@ -1,0 +1,6 @@
+# Hexapod WSL host: allow chrony to discipline the Linux VM clock.
+# Ubuntu's WSL default is SYNC_IN_CONTAINER="no" and starts chronyd -x,
+# which can observe an offset but cannot correct it.
+# Only enable this when this WSL distro is the sole system-clock owner.
+DAEMON_OPTS="-F 1"
+SYNC_IN_CONTAINER="yes"

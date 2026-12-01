@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "changing_motion_persistent_gain_product_moments",
+  "status": "restricted_second_moments_verified_gaussian_confidence_rejected",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "Standalone test-local mathematical oracle plus CTest registration and documentation. Existing cloned exposure reference and production core unchanged.",
+  "model": {
+    "state_order": [
+      "px",
+      "py",
+      "vx",
+      "vy",
+      "gain_x",
+      "gain_y",
+      "bias_x",
+      "bias_y",
+      "gain_x_px",
+      "gain_x_py",
+      "gain_x_vx",
+      "gain_x_vy",
+      "gain_y_px",
+      "gain_y_py",
+      "gain_y_vx",
+      "gain_y_vy"
+    ],
+    "measurement": "z_a=(1-g_a)*(T_a*(p_end-p_start)/dt+d_a)-b_a+white_camera_noise_a",
+    "covariance": "Exact unconditional linear-estimator error second moments under the declared independent primitive model, not a conditional Gaussian posterior.",
+    "product_transition": "(g*x)_new=F*(g*x)+u*g+g*w; Q_product_ab=Cov(g_a,g_b)*Q_motion",
+    "process_observation_cross": "Previous exposure endpoint clone retains integrated acceleration/process and product cross covariance.",
+    "nuisance_updates": false,
+    "parameter_prior_immutable": true,
+    "covariance_form": "Full Joseph. Symmetric bilinear forms evaluated once; no post-hoc averaging, jitter or eigenvalue repair. Existing shared PSD check unchanged.",
+    "independence": "Initial motion independent of joint persistent gain/bias. Acceleration increments independent across intervals and of static parameters. Camera noise independent across exposures and of both groups.",
+    "known_geometry": "T and d are known, piecewise constant inside each exposure; change between exposures. Height, camera yaw and lever/gyro image offset are not uncertain.",
+    "camera_projection": "T=[[cos(yaw+mount),sin(yaw+mount)],[sin(yaw+mount),-cos(yaw+mount)]]/range",
+    "parameter_units": {
+      "gain": "dimensionless nominal-minus-true",
+      "bias": "rad/s nominal-minus-true"
+    }
+  },
+  "experiments": {
+    "seeds_per_case": 4096,
+    "cases": 6,
+    "seed": "mt19937(431000+trial); paired across cases; not pooled",
+    "duration_s": 1.2,
+    "fixed_step_us": 20000,
+    "mixed_step_us": [
+      5000,
+      20000,
+      10000
+    ],
+    "final_mixed_interval": "Clipped to end at exactly 1.2 s.",
+    "initial_motion_mean": [
+      0,
+      0,
+      0.1,
+      0.04
+    ],
+    "initial_velocity_std_mps": 0.06,
+    "acceleration_density_m_s_neg_3_over_2": 0.12,
+    "known_acceleration_mps2": [
+      "0.65*cos(5*t)",
+      "-0.45*sin(4*t)"
+    ],
+    "camera_noise_std_radps": 0.003,
+    "persistent_parameter_lower_factor": [
+      [
+        0.1,
+        0,
+        0,
+        0
+      ],
+      [
+        0.025,
+        0.08,
+        0,
+        0
+      ],
+      [
+        0.006,
+        0,
+        0.015,
+        0
+      ],
+      [
+        0,
+        -0.004,
+        0,
+        0.02
+      ]
+    ],
+    "variants": "Gain-only sets the last two lower-factor rows to zero. Zero-gain control zeros gain rows and their bias-correlated entries, retaining independent bias.",
+    "turning": {
+      "yaw_rad": "1.2*t+0.2*sin(3*t)",
+      "mount_yaw_rad": 0.3,
+      "range_m": "0.18+0.02*sin(4*t)",
+      "lever_xy_m": [
+        0.03,
+        -0.015
+      ],
+      "known_additive_image_rotation_radps": [
+        "0.04*cos(2*t)",
+        "-0.025*sin(2*t)"
+      ]
+    },
+    "no_turning": {
+      "range_m": 0.17,
+      "offset": [
+        0,
+        0
+      ],
+      "mount_yaw_rad": 0
+    },
+    "dropout": "No updates for exposure midpoints 0.4<t<0.6 s; actual parameter error retained. No eligibility/reacquisition API in this oracle.",
+    "covariance_tests": "Mean NEES within 4 empirical standard errors of 4; each motion second-moment element within 5 empirical standard errors. Independent trials, not correlated frames; no Gaussian variance assumption for product errors.",
+    "nominal_gaussian_region": "Unchanged chi-square(4) 95% threshold 9.48772903678, reported as a failed confidence candidate for gain cases, not enlarged.",
+    "gaussian_control": "Zero-gain bias-only nominal coverage within 3*sqrt(.95*.05/4096)."
+  },
+  "audits": {
+    "dense_basis": "Independent original Gaussian primitives and orthonormal parameter-primitive times motion-primitive products. True readings and estimator-error coefficients constructed without recursive F/P/Q/Joseph covariance.",
+    "full_matrix_dimension": 16,
+    "cadences_us": [
+      5000,
+      10000,
+      20000
+    ],
+    "short_profiles": "First 24 intervals at each cadence, both static/turning geometry, with intervals 8..12 missing.",
+    "full_profiles": "Full 1.2 s turning/dropout and mixed cadence.",
+    "mean_oracle": "Independent average-velocity prediction with arbitrary deterministic readings on mixed cadence.",
+    "covariance_absolute_tolerance": 1e-10,
+    "analytic_expected_nees_tolerance": 1e-7
+  },
+  "results": {
+    "status": "passed",
+    "scope": "test_local_exact_changing_motion_product_moments",
+    "checks": 37089,
+    "seeds_per_case": 4096,
+    "dense_primitive_oracle_max_error": 9.68604536855e-15,
+    "expected_nees_4d": {
+      "exact": 4,
+      "wrong_first_order": 14.0065310395,
+      "wrong_white_product": 9.60490969121,
+      "wrong_world_axis_gain": 3.83984567345,
+      "wrong_omitted_gain_offset": 3.83470084926,
+      "wrong_missing_product_process": 7.11354612895,
+      "wrong_endpoint_velocity": 6.99982473222
+    },
+    "negative_control_max_covariance_errors": {
+      "first_order": 0.0002088,
+      "white_product": 0.0002088,
+      "missing_product_process": 0.0001728,
+      "world_axis_gain": 0.00136427221189,
+      "omitted_gain_offset": 0.000421080248926,
+      "endpoint_velocity": 0.000144322687871
+    },
+    "conditional_gaussian_confidence_qualified": false,
+    "uncertain_geometry_qualified": false,
+    "guarded_uncertainty_qualified": false,
+    "confidence_candidate_decision": "reject_gaussian_ellipse_for_gain_products",
+    "exposure_filter_integrated": false,
+    "shadow_integrated": false,
+    "control_qualified": false,
+    "changing_velocity_gain_only": {
+      "mean_nees_4d": 3.97681246447,
+      "nees_empirical_se": 0.0696169989184,
+      "nominal_95_ellipse_coverage": 0.912353515625,
+      "coverage_empirical_se": 0.00441843887451,
+      "maximum_covariance_element_z": 1.98564918439,
+      "position_rmse_m": 0.0208724811654
+    },
+    "turning_known_geometry_gain_only": {
+      "mean_nees_4d": 4.05600527975,
+      "nees_empirical_se": 0.0830084594464,
+      "nominal_95_ellipse_coverage": 0.91015625,
+      "coverage_empirical_se": 0.00446809027544,
+      "maximum_covariance_element_z": 2.48774557134,
+      "position_rmse_m": 0.0176218031779
+    },
+    "turning_correlated_bias_gain": {
+      "mean_nees_4d": 4.04372038229,
+      "nees_empirical_se": 0.0795172875552,
+      "nominal_95_ellipse_coverage": 0.912109375,
+      "coverage_empirical_se": 0.00442399637269,
+      "maximum_covariance_element_z": 2.50589501109,
+      "position_rmse_m": 0.0180029274207
+    },
+    "same_error_across_dropout": {
+      "mean_nees_4d": 4.06506347178,
+      "nees_empirical_se": 0.0788412027432,
+      "nominal_95_ellipse_coverage": 0.91455078125,
+      "coverage_empirical_se": 0.00436795330285,
+      "maximum_covariance_element_z": 2.5028128787,
+      "position_rmse_m": 0.0186059663634
+    },
+    "variable_timestep": {
+      "mean_nees_4d": 4.01440161487,
+      "nees_empirical_se": 0.0791687144219,
+      "nominal_95_ellipse_coverage": 0.907470703125,
+      "coverage_empirical_se": 0.00452768248827,
+      "maximum_covariance_element_z": 1.49396212481,
+      "position_rmse_m": 0.0184313873909
+    },
+    "zero_gain_bias_only_gaussian_control": {
+      "mean_nees_4d": 3.97385667857,
+      "nees_empirical_se": 0.0439729514554,
+      "nominal_95_ellipse_coverage": 0.94873046875,
+      "coverage_empirical_se": 0.00344604642181,
+      "maximum_covariance_element_z": 1.26110496695,
+      "position_rmse_m": 0.0050994780524
+    }
+  },
+  "qualification": {
+    "exact_moments_in_declared_model": true,
+    "gaussian_confidence": false,
+    "general_gain_solution": false,
+    "uncertain_geometry": false,
+    "guarded_uncertainty": false,
+    "delayed_out_of_order_products": false,
+    "independent_product_epoch_reacquisition": false,
+    "exposure_filter_integration": false,
+    "physical_prior_measurement": false,
+    "shadow_integration": false,
+    "control": false,
+    "decision": "Keep restricted exact-moment oracle; reject Gaussian confidence interpretation. Keep existing first-order exposure candidate explicitly unqualified.",
+    "next": [
+      "Non-Gaussian confidence/likelihood with independent probability checks.",
+      "Bounded-domain port into existing cloned exposure reference and delayed factors.",
+      "Uncertain geometry/gyro and intra-exposure rotation products; persistent-error reset prior.",
+      "Rejection-conditioned confidence, bounded compute and continuous-shadow isolation."
+    ]
+  },
+  "verification": {
+    "new_target": "Built with -Wall -Wextra -Werror; direct run passed 37089 checks.",
+    "focused_ctest_bundle": "28/28 passed on final source.",
+    "focused_ctest_elapsed_s": 79.04,
+    "production_source_hashes_unchanged": true,
+    "previous_exposure_and_flow_parameter_source_hashes_unchanged": true,
+    "not_run": [
+      "Full repository suite",
+      "Live physics locomotion",
+      "240 Hz performance qualification",
+      "Pi/hardware"
+    ]
+  },
+  "source_sha256": {
+    "hexapod-server/tests/test_relative_navigation_changing_motion.cpp": "97d3b5df551df53169a33848586698bef39496ceec8e24672c7c3c0c9c8f2999",
+    "hexapod-server/CMakeLists.txt": "68bfbaf9da1662f1eb216edfb4e561e0b64945a8626769ad6aaed93686a71775",
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "c70785b188006a54f7af5f28e82d5f57b94f4bab1a0f5ac17c98359280226f2c",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "c153d177957fd9f520313ed335d4a580713625a9e354d024824d959e006f2121",
+    "hexapod-server/tests/test_relative_navigation_flow_parameters.cpp": "214ed2ad80a062856dd6607d8b7b18584802ac860f17ca3fdade97d4122cf56f",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  }
+}

@@ -46,6 +46,20 @@ FreshnessPolicy::Evaluation RuntimeFreshnessGate::evaluate(EvaluationMode mode,
         relaxLenientNonMonotonicOnly(evaluation.estimator);
         relaxLenientNonMonotonicOnly(evaluation.intent);
     }
+    const auto& native=est.native_set_control;
+    const auto& statistical=est.probabilistic_control;
+    if(statistical.enabled&&(!est.valid||!statistical.applied||!statistical.expires_at_us||
+       now.value<statistical.mapped_at_us||now.value>statistical.expires_at_us)){
+        evaluation.estimator.valid=false;
+        evaluation.estimator.stale_age=now.value>statistical.expires_at_us;
+    }
+    if (native.enabled && (!est.valid || !native.applied || !native.expires_at_us ||
+        now.value<native.mapped_at_us || now.value>native.expires_at_us)) {
+        // Both control and safety recheck the ORIGINAL evidence deadline,
+        // including when the estimator worker stops or raw bus stays fresh.
+        evaluation.estimator.valid=false;
+        evaluation.estimator.stale_age=now.value>native.expires_at_us;
+    }
     return evaluation;
 }
 

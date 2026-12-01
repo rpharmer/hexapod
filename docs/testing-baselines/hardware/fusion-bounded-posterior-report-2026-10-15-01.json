@@ -1,0 +1,376 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "scope": "offline_bounded_posterior_and_joint_prior_reacquisition",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "Inherited dirty/untracked campaign preserved. No commit, reset, cleanup or push.",
+  "decision": {
+    "keep_offline_audits": true,
+    "rejection_sampler_runtime_candidate": false,
+    "scalar_omitted_mass_runtime_candidate": false,
+    "all_confidence_gates_cleared": false,
+    "physical_confidence_qualified": false,
+    "control_qualified": false,
+    "production_files_unchanged_from_turn_start": true
+  },
+  "implementation": [
+    "Continuous standard-normal calibration proposals with affine conditional mean and exposure rows, analytic conditional Gaussian motion, independent iid packet-fault histories, known density-envelope rejection.",
+    "Posterior exterior-mass upper bound, fixed-proposal Bernoulli Chernoff acceptance lower bound, four-coordinate DKW sampling bound and error-aware credible intervals. Numerical risk separate from posterior risk.",
+    "Known-geometry finite-node trajectory reacquisition retains conditioned image bias, gain weights, evidence and omitted-history odds. New independent synthetic velocity prior; new relative origin; no raw freshness renewal.",
+    "Opt-in finite-node retained-subdensity approximation, default off. Log omitted-evidence odds survive future Bayes updates, retirement and reacquisition. CDF/event errors bounded; moment errors not bounded.",
+    "Zero-variance mixture quantile regression fixed using the left limit at an atom."
+  ],
+  "model": {
+    "synthetic_only": true,
+    "initial_velocity_mean_mps": [
+      0.12,
+      -0.04
+    ],
+    "initial_velocity_std_mps": 0.04,
+    "gain_primitives": [
+      [
+        0.08,
+        0
+      ],
+      [
+        0.02,
+        0.06
+      ]
+    ],
+    "conditional_bias_mean_coefficients_radps": [
+      [
+        0.003,
+        0
+      ],
+      [
+        0,
+        -0.002
+      ]
+    ],
+    "conditional_bias_residual_std_radps": [
+      0.015,
+      0.012
+    ],
+    "camera_noise_std_radps": 0.003,
+    "iid_packet_fault_probability": 0.15,
+    "fault_noise_std_radps": 0.15,
+    "known_geometry": true,
+    "static_output_coordinates": [
+      "initial_vx_mps",
+      "initial_vy_mps",
+      "image_bias_x_radps",
+      "image_bias_y_radps"
+    ],
+    "stochastic_output_coordinates": [
+      "px_m",
+      "py_m",
+      "vx_mps",
+      "vy_mps"
+    ],
+    "continuous_sampling_prior": "continuous 2-D standard normal calibration primitives; sampled box with posterior exterior-mass bound",
+    "controlled_trajectory_prior": "declared finite nine-node synthetic prior, not a certified continuous calibration prior"
+  },
+  "bounds": {
+    "sampling": {
+      "conditional_coordinates_max": 14,
+      "history_steps_max": 128,
+      "fixed_proposals_max": 32000000,
+      "stored_samples_max": 262144,
+      "default_box": 6,
+      "box_allowed": [
+        3,
+        8
+      ],
+      "numerical_failure_probability": 0.000001,
+      "cdf_formula": "sqrt(log(16/delta)/(2*n_stored)) + exterior_posterior_mass_upper",
+      "assumptions": [
+        "declared model",
+        "independent idealized random draws",
+        "valid covariance"
+      ],
+      "not_formally_verified": [
+        "floating point and libm enclosures",
+        "deterministic PRNG distribution"
+      ]
+    },
+    "trajectory": {
+      "exact_default_components": 128,
+      "default_maximum_posterior_error": 0,
+      "experimental_components_max": 1024,
+      "experimental_temporary_components_max": 2048,
+      "screen_event_error_budget": 0.005,
+      "error_odds_recursion": "(old_odds * likelihood_max + newly_dropped_evidence) / retained_evidence",
+      "new_evidence_can_amplify_old_omitted_mass": true
+    }
+  },
+  "final_metrics": [
+    {
+      "status": "passed",
+      "checks": 45533,
+      "scope": "offline_conditional_likelihood_oracle",
+      "dense_batch_max_error": 3.71924713249e-15,
+      "censored_reject_variance": 6.03087663619,
+      "naive_drop_variance": 1,
+      "gaussian_prior_refinement_delta": 4.08284517306e-14,
+      "unobservable_velocity_variance": 0.00000656217532148,
+      "ensembles": [
+        {
+          "name": "matched_finite_inlier",
+          "runs": 2048,
+          "covered": 1949,
+          "eligible": 2012,
+          "eligible_covered": 1916,
+          "wrong_inlier_only_covered": 1949,
+          "ks_all_max": 0.0191214468771,
+          "ks_eligible_max": 0.0209833224984,
+          "max_mass_error": 4.4408920985e-16
+        },
+        {
+          "name": "matched_finite_iid_fault",
+          "runs": 2048,
+          "covered": 1939,
+          "eligible": 1220,
+          "eligible_covered": 1156,
+          "wrong_inlier_only_covered": 1354,
+          "ks_all_max": 0.018367422257,
+          "ks_eligible_max": 0.0160787929282,
+          "max_mass_error": 1.22124532709e-15
+        },
+        {
+          "name": "unmodelled_persistent_bias",
+          "runs": 2048,
+          "covered": 19,
+          "eligible": 1172,
+          "eligible_covered": 0,
+          "wrong_inlier_only_covered": 2,
+          "ks_all_max": 0.971628458864,
+          "ks_eligible_max": 0.999880943567,
+          "max_mass_error": 1.55431223448e-15
+        }
+      ],
+      "censored_general_likelihood_implemented": false,
+      "continuous_prior_confidence_qualified": false,
+      "physical_confidence_qualified": false,
+      "control_qualified": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "cap": 128,
+      "steps": 6,
+      "reason": "posterior_error_budget",
+      "components": 128,
+      "pruned": 272,
+      "last_committed_error_upper": 0.000560194,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "cap": 512,
+      "steps": 8,
+      "reason": "posterior_error_budget",
+      "components": 512,
+      "pruned": 1088,
+      "last_committed_error_upper": 0.000338117,
+      "qualification": false
+    },
+    {
+      "case": "controlled_fault_history",
+      "cap": 1024,
+      "steps": 10,
+      "reason": "posterior_error_budget",
+      "components": 1024,
+      "pruned": 3200,
+      "last_committed_error_upper": 0.000201856,
+      "qualification": false
+    },
+    {
+      "status": "passed",
+      "checks": 2563473,
+      "scope": "conditional_stochastic_cloned_trajectory",
+      "maximum_audit_error": 5.51718670749e-11,
+      "maximum_mean_error": 3.87190279838e-15,
+      "maximum_covariance_error": 3.6903531446e-17,
+      "maximum_log_evidence_error": 8.89599505172e-12,
+      "delivery_permutations": 48,
+      "retirement_steps": 24,
+      "finite_prior_nodes": 9,
+      "ensembles_run": true,
+      "ensembles": [
+        {
+          "name": "matched_stochastic_inlier",
+          "runs": 512,
+          "covered": 491,
+          "eligible": 459,
+          "eligible_covered": 438,
+          "wrong_prior_covered": 491,
+          "ks_all": 0.0471343035336,
+          "ks_eligible": 0.0436306179344
+        },
+        {
+          "name": "matched_epoch_persistent_fault",
+          "runs": 512,
+          "covered": 495,
+          "eligible": 442,
+          "eligible_covered": 429,
+          "wrong_prior_covered": 375,
+          "ks_all": 0.0805060983121,
+          "ks_eligible": 0.0735243392623
+        },
+        {
+          "name": "unmodelled_persistent_bias",
+          "runs": 512,
+          "covered": 0,
+          "eligible": 420,
+          "eligible_covered": 0,
+          "wrong_prior_covered": 0,
+          "ks_all": 0.999698707049,
+          "ks_eligible": 0.999698707049
+        }
+      ],
+      "continuous_prior_confidence_qualified": false,
+      "control_qualified": false
+    },
+    {
+      "case": "gaussian_stochastic_exposure",
+      "bound_available": true,
+      "reason": "offline_randomized_cdf_bound_only",
+      "proposals": 600000,
+      "accepted": 35721,
+      "stored": 35721,
+      "factor_evaluations": 1194720,
+      "cdf_error": 0.0152377908452,
+      "sampling_error": 0.015237773402,
+      "outside_mass_upper": 1.74431486563e-8,
+      "acceptance_lower": 0.0579036424322,
+      "seconds": 4.314379556
+    },
+    {
+      "case": "continuous_joint_intervals",
+      "bound_available": true,
+      "reason": "offline_randomized_cdf_bound_only",
+      "proposals": 4000000,
+      "accepted": 309139,
+      "stored": 262144,
+      "factor_evaluations": 5509739,
+      "cdf_error": 0.0057004587102,
+      "sampling_error": 0.00562488119724,
+      "outside_mass_upper": 0.0000755775129641,
+      "acceptance_lower": 0.0765675450142,
+      "seconds": 3.055647081
+    },
+    {
+      "case": "changing_motion_12_iid_faults",
+      "bound_available": false,
+      "reason": "posterior_sampling_budget",
+      "proposals": 300000,
+      "accepted": 0,
+      "stored": 0,
+      "factor_evaluations": 348214,
+      "cdf_error": 1,
+      "sampling_error": 1,
+      "outside_mass_upper": 1,
+      "acceptance_lower": 0,
+      "seconds": 1.289960867
+    },
+    {
+      "case": "static_128_iid_faults",
+      "bound_available": true,
+      "reason": "offline_randomized_cdf_bound_only",
+      "proposals": 300000,
+      "accepted": 602,
+      "stored": 602,
+      "factor_evaluations": 691462,
+      "cdf_error": 0.120985879344,
+      "sampling_error": 0.117377557891,
+      "outside_mass_upper": 0.00360832145235,
+      "acceptance_lower": 0.00159806709478,
+      "seconds": 0.373993721
+    },
+    {
+      "case": "continuous_model_calibration",
+      "fault_probability": 0,
+      "runs": 128,
+      "available": 107,
+      "negative_available": 94,
+      "all_run_dkw_error": 0.249177961785,
+      "matched_pit_band_miss": 0,
+      "negative_pit_band_miss": 0.49375,
+      "qualification": false
+    },
+    {
+      "case": "continuous_model_calibration",
+      "fault_probability": 0.15,
+      "runs": 64,
+      "available": 22,
+      "negative_available": 20,
+      "all_run_dkw_error": 0.352390853001,
+      "matched_pit_band_miss": 0,
+      "negative_pit_band_miss": 0.0625,
+      "qualification": false
+    },
+    {
+      "scope": "offline_bounded_posterior_sampling",
+      "checks": 11322,
+      "ensembles_run": true,
+      "physical_qualification": false,
+      "control_authority": false
+    }
+  ],
+  "controlled_metrics_rounding": "controlled_fault_history error bounds printed to 6 significant digits; not exact bitwise bounds in this report",
+  "verification": {
+    "focused_ctests": {
+      "passed": 33,
+      "failed": 0,
+      "seconds": 294.11
+    },
+    "post_atom_fix_recheck": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 101.69
+    },
+    "sanitizers": {
+      "address": true,
+      "undefined_behavior": true,
+      "leak_detection": true,
+      "scope": "--algebra-only; ensembles and 1024-component exploratory histories not sanitized",
+      "conditional_likelihood_checks": 746,
+      "conditional_trajectory_checks": 2517373,
+      "bounded_sampling_checks": 10842,
+      "diagnostics": 0
+    },
+    "git_diff_check": "clean",
+    "new_sampling_files_trailing_whitespace": "none",
+    "not_run": [
+      "full repository verification",
+      "production latency/memory qualification",
+      "physical timing/noise/mount/gyro qualification",
+      "Pi or hardware operation"
+    ]
+  },
+  "blocking_findings": [
+    "Independent rejection accepts zero complete twelve-observation changing-motion/fault histories in the fixed 300000-proposal screen.",
+    "Only 22/64 matched iid-fault generated runs have an available sampling bound; all unavailable runs are included as unknown [0,1] PIT intervals.",
+    "The 128-observation static CDF bound is about 0.121, too loose for joint 95-percent four-coordinate tails.",
+    "Finite-node controlled omission with 128/512/1024 retained components reaches 6/8/10 observations, then exceeds the unchanged 0.005 predeclared event-error budget.",
+    "Scalar global-peak omitted-state likelihood bounds are valid but amplify too conservatively. Larger budgets do not constitute a fix.",
+    "Geometry/gyro/timing/shared noise, arbitrary persistent faults, independently qualified physical joint priors and runtime performance remain unqualified."
+  ],
+  "next_direction": "Data-conditioned joint-history proposal with an auditable likelihood-ratio envelope, or a state-aware density envelope for omitted hypotheses; require full chronological/arrival-subset tests, long-history calibration and cost gates before runtime isolation.",
+  "sources": [
+    "https://www.stat.berkeley.edu/~aldous/205B/chewi_notes.pdf",
+    "https://ocw.mit.edu/courses/18-200-principles-of-discrete-applied-mathematics-spring-2024/resources/mit18_200_s24_lec_chernoff_pdf/",
+    "https://people.csail.mit.edu/jayadev/papers/testing-families.pdf"
+  ],
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225",
+    "hexapod-server/tests/test_relative_navigation_bounded_sampling.cpp": "22cad8a0d3fd53d35cae8a82c49a0af5c84c9ea87dceea61ec4ae3f2c818d9fe",
+    "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "e610754b5021e6be2a9e89b6351b72926d084f5d85b0d6ccde99139d5b9d0fa4",
+    "hexapod-server/tests/test_relative_navigation_conditional_likelihood.cpp": "a4751cab233631bf3ed961c5cd141c43225b7a2e7403790d129372563bbd5bf2",
+    "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "aedeae7801c3f9758712b4163b6e182ea90139cd88f07f92aa33c581b2351267",
+    "hexapod-server/tests/test_relative_navigation_conditional_trajectory.cpp": "f02090cc516ef683d96afe727e1dde54871e6f0d19e09a1b0baf93beef6910a4",
+    "hexapod-server/CMakeLists.txt": "937a2de76bb7925b065c56902452c0a932fefdab18370a317f4fe4a4173acd07",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  }
+}

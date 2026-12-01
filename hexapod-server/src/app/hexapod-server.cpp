@@ -8,6 +8,7 @@
 #include <string>
 
 #include "control_config.hpp"
+#include "observation/probabilistic_replay_source.hpp"
 #include "estimator.hpp"
 #include "geometry_config.hpp"
 #include "hardware_bridge.hpp"
@@ -240,6 +241,9 @@ void signalHandler(int)
 
 int main(int argc, char** argv)
 {
+  // A disconnected TLS telemetry peer must produce a diagnostic fault, not
+  // terminate the robot server while OpenSSL writes to its closed socket.
+  std::signal(SIGPIPE, SIG_IGN);
   std::signal(SIGINT, signalHandler);
   std::signal(SIGTERM, signalHandler);
 
@@ -283,6 +287,122 @@ int main(int argc, char** argv)
   applyInvestigationCliOverrides(config, options);
 
   control_config::ControlConfig control_cfg = control_config::fromParsedToml(config);
+  const bool physics_scenario = config.runtimeMode == "physics-sim" &&
+      options.mode == ServerMode::Scenario && !options.lintScenarioOnly;
+  const bool explicit_native = options.nativeFusionMode == NativeFusionMode::Lockstep ||
+      options.nativeFusionMode == NativeFusionMode::Pipelined;
+  if (explicit_native || (physics_scenario && options.nativeFusionMode == NativeFusionMode::Automatic)) {
+    std::string reason;
+    ScenarioDefinition scenario;
+    constexpr auto period = std::chrono::microseconds{native_completed_state::PhasedCycle::PeriodUs};
+    const auto& loops = control_cfg.loop_timing;
+    if (!physics_scenario || config.physicsSimHost != "127.0.0.1" ||
+        config.physicsSimSolverMode != static_cast<int>(physics_sim::PhysicsSolverMode::PinocchioProximal) ||
+        config.physicsSimSolverIterations != 24 ||
+        loops.bus_loop_period != period || loops.estimator_loop_period != period ||
+        loops.control_loop_period != period || loops.safety_loop_period != period ||
+        options.hardwareLink!="usb" || options.armServosAfterFirstTarget || options.operatorArmAsync ||
+        options.commandEnabledOverride.value_or(false) || options.sonarObservation.enabled() ||
+        options.opticalFlow.enabled() || options.bodyImu.enabled() || options.sonarHeightAid.enabled ||
+        options.flowVelocityAid.enabled || options.bodyImuShadow.enabled ||
+        !options.probabilisticObserveReplay.empty() || options.probabilisticObserveInterval ||
+        options.probabilisticObserveTilt99 || options.probabilisticObserveCollect20ms ||
+        control_cfg.replay_log.enabled) {
+      reason = "requires a motion scenario with loopback physics-sim, proximal solver cap 24, "
+               "5 ms loops, and no competing sensor, command, hardware or replay mode";
+    } else if (loadNativeFusionScenario(options.scenarioFile, scenario, reason)) {
+      const auto timing = options.nativeFusionMode == NativeFusionMode::Pipelined
+          ? native_completed_state::Timing::Pipelined : native_completed_state::Timing::Lockstep;
+      geometry_config::loadFromParsedToml(config);
+      auto hardware = makeHardwareBridge(config, logger, options);
+      const int rc = runNativeFusionScenario(std::move(hardware), scenario, timing,
+                                             std::move(control_cfg), logger, g_exit);
+      logger->Flush();
+      logger->Stop();
+      return rc;
+    }
+    if (explicit_native) {
+      LOG_ERROR(logger, "Native fusion selection rejected: ", reason);
+      logger->Flush();
+      return 1;
+    }
+    LOG_INFO(logger, "Physics-sim scenario fusion policy=legacy. Native selection unavailable: ", reason);
+  } else if (physics_scenario) {
+    LOG_INFO(logger, "Physics-sim scenario fusion policy=legacy (explicit selection)");
+  }
+  if(options.probabilisticObserveCollect20ms&&!options.probabilisticObserveInterval){
+    LOG_ERROR(logger,"20 ms collection requires the explicit completed-interval replay profile; no hardware opened");return 1;
+  }
+  if((options.probabilisticObserveTilt99||options.probabilisticObserveInterval||options.probabilisticObserveCollect20ms)&&options.probabilisticObserveReplay.empty()){
+    LOG_ERROR(logger,"Tilt99/interval observation requires an explicit public probabilistic replay; no hardware opened");return 1;
+  }
+  if(!options.probabilisticObserveReplay.empty()){
+    if(config.runtimeMode!="sim"||!control_cfg.telemetry.enabled||options.sonarObservation.enabled()||options.opticalFlow.enabled()||options.bodyImu.enabled()){
+      LOG_ERROR(logger,"Probabilistic replay requires Runtime.Mode=sim, telemetry, and no live/physics sensor options; no hardware opened");return 1;
+    }
+    try{
+      auto source=std::make_shared<probabilistic_observer::ReplayInputSource>(options.probabilisticObserveReplay,
+        options.probabilisticObserveInterval?probabilistic_observer::Profile::DeclaredSyntheticCompletedInterval:
+          probabilistic_observer::Profile::DeclaredSyntheticPointImuFlowRange);
+      control_cfg.probabilistic_observation=source->settings();control_cfg.probabilistic_input=source;
+      control_cfg.probabilistic_observation.tilt99_observation=options.probabilisticObserveTilt99;
+      control_cfg.probabilistic_observation.collect_interval_endpoints=options.probabilisticObserveCollect20ms;
+      LOG_WARN(logger,"Probabilistic observation replay trial=",source->trial()," input_sha256=",source->inputSha256()," original_start_us=",source->originalStartUs(),
+               "; sensor timestamps rebased by one constant, independent of simulated body; observe-only, unqualified, no control authority");
+    }catch(const std::exception& e){LOG_ERROR(logger,"Probabilistic replay rejected before hardware init: ",e.what());return 1;}
+  }
+  if(options.bodyImu.enabled()&&!control_cfg.telemetry.enabled){
+    LOG_ERROR(logger,"Body IMU diagnostics requires telemetry; no hardware connection started");return 1;
+  }
+  control_cfg.telemetry.body_imu=options.bodyImu;
+  control_cfg.body_imu_shadow=options.bodyImuShadow;
+  if(options.bodyImuShadow.enabled)
+    LOG_WARN(logger,"Experimental mapped IMU/relative odometry shadow only; no control, heading or navigation authority");
+  if (options.sonarObservation.enabled() && !control_cfg.telemetry.enabled) {
+    LOG_ERROR(logger, "Sonar diagnostics requires telemetry enabled; no hardware connection started");
+    return 1;
+  }
+  control_cfg.telemetry.sonar_observation = options.sonarObservation;
+  if(options.opticalFlow.enabled() && !control_cfg.telemetry.enabled) {
+    LOG_ERROR(logger,"Optical-flow observation requires telemetry; no hardware connection started");
+    return 1;
+  }
+  if(options.opticalFlow.physics_sim && (config.runtimeMode!="physics-sim" ||
+      config.physicsSimHost!="127.0.0.1" || options.opticalFlow.port!=config.physicsSimPort)) {
+    LOG_ERROR(logger,"Simulated flow must use this runtime's loopback physics-sim endpoint");
+    return 1;
+  }
+  control_cfg.telemetry.optical_flow=options.opticalFlow;
+  if(options.flowVelocityAid.enabled &&
+      config.runtimeMode!=(options.opticalFlow.physics_sim?"physics-sim":"serial")){
+    LOG_ERROR(logger,"Velocity fusion source must match physical serial or simulated physics runtime");
+    return 1;
+  }
+  if(options.flowVelocityAid.apply_to_estimate&&!options.opticalFlow.physics_sim){
+    LOG_ERROR(logger,"Physical velocity aiding awaits qualified mapped IMU/flow timing and calibration; use shadow only");
+    return 1; // Before any motor transport or sensor connection.
+  }
+  control_cfg.flow_velocity_aid=options.flowVelocityAid;
+  if(options.flowVelocityAid.enabled)
+    LOG_WARN(logger,"Experimental planar flow ",options.flowVelocityAid.apply_to_estimate?"aiding":"shadow",
+             "; conditional assumed uncertainty; not position or heading fusion");
+  control_cfg.sonar_height_aid = options.sonarHeightAid;
+  if (options.sonarHeightAid.enabled &&
+      config.runtimeMode != (options.sonarObservation.physics_sim ? "physics-sim" : "serial")) {
+    LOG_ERROR(logger, "Height aiding requires physical sonar with serial runtime, or simulated sonar with physics-sim runtime");
+    return 1;
+  }
+  if (options.sonarHeightAid.enabled) {
+    LOG_WARN(logger, "Experimental sonar height aid enabled: ",
+        options.sonarHeightAid.walking_enabled ? "STAND and guarded WALK" : "stationary STAND",
+        "/flat ground; mount and return are operator assertions");
+  }
+  if (options.sonarObservation.physics_sim &&
+      (config.runtimeMode != "physics-sim" || config.physicsSimHost != "127.0.0.1" ||
+       options.sonarObservation.port != config.physicsSimPort)) {
+    LOG_ERROR(logger, "Simulated sonar must use this runtime's loopback physics-sim endpoint");
+    return 1;
+  }
   control_cfg.control_loop_trace_enabled = options.traceControlLoop;
   geometry_config::loadFromParsedToml(config);
 

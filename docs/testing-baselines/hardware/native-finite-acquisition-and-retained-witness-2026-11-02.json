@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "kind": "finite_acquisition_and_original_history_witness_development_not_qualification",
+  "date": "2026-11-02",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "large pre-existing dirty campaign preserved; no commit or push",
+  "campaign_section": "docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md#13-finite-acquisition-and-original-history-witness-foundation--2026-11-02",
+  "scope": {
+    "software_only": true,
+    "production_selection_changed": false,
+    "common_timing_or_wire_changed": false,
+    "original_packet_errors_or_gates_changed": false,
+    "unknown_response_or_timing_discarded": false,
+    "native_profile_admitted": false,
+    "control_admission": false,
+    "physical_operations": false,
+    "research_F_accessed": false,
+    "P7": "deferred"
+  },
+  "unchanged_guards": {
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "implementation_sha256": {
+    "hexapod-server/tools/native_acquisition_contract.py": "de7de231052bdd5f7b95a6172ecd25e353630b3d36f6f897ca1d71e0800f6668",
+    "hexapod-server/tools/audit_native_finite_acquisition.py": "d7e85bb8951963270b1f0d121fbe1c98e86f71eb0419114ad235b40495626afe",
+    "hexapod-server/tools/audit_native_retained_velocity_witness.py": "7612c014353b4c56f1a68670d7e84e29b864de04c668853894d23e16b03646f4",
+    "hexapod-server/tests/test_native_finite_acquisition.py": "b53699192e2a707e18cf173e3595ba3ab808e53f1af41a94d6b40fa52f707e40"
+  },
+  "finite_acquisition": {
+    "final_directory": "/var/tmp/native-finite-acquisition-20261102-b",
+    "earlier_a_directory": "superseded by final schema/one-sided-history checks; not final evidence",
+    "malformed_contract_rejections": 15,
+    "unit_tests": 9,
+    "response_alternatives": ["one_sided_regular_point", "uniform_mean", "uniform_integral", "unknown_response", "point_or_uniform_hypothetical_family"],
+    "unknown_or_native_unqualified_or_bounded_end_time": "represented; unavailable for exact source evaluation; never guessed",
+    "overlapping_windows_claimed_independent": false,
+    "quadrature_error_certified": false,
+    "results": [
+      {
+        "source": "tripod-stroke-2000us",
+        "exposures": 200,
+        "report_sha256": "89a30d3529c527c66fb19ee163753f939c389ab9c303dfbf53a99f1338fd0b1b",
+        "max_payload_residual": 1.3877787807814457e-17,
+        "max_nonlinear_transport_residual_mps": 9.71445146547012e-17,
+        "max_endpoint_rotated_mean_error_mps": 4.468883247601952e-05,
+        "max_lever_velocity_change_mps": 0.0071771670499789254
+      },
+      {
+        "source": "tripod-stroke-5000us",
+        "exposures": 200,
+        "report_sha256": "a51afbb8af7507f76ba9b0d282d05710b31e8b24ff956934ea8362056e4a832d",
+        "max_payload_residual": 1.3877787807814457e-17,
+        "max_nonlinear_transport_residual_mps": 3.122502256758253e-17,
+        "max_endpoint_rotated_mean_error_mps": 4.087473318931979e-05,
+        "max_lever_velocity_change_mps": 0.015867109280179308
+      },
+      {
+        "source": "freefall-1000us",
+        "exposures": 16,
+        "report_sha256": "ad53c19cb8c55ad327a0cca65a7f934741b1926b6a0f4be5f6a54dc60ef0f06d",
+        "max_payload_residual": 3.0814879110195774e-33,
+        "max_nonlinear_transport_residual_mps": 1.6653345369377348e-16,
+        "max_endpoint_rotated_mean_error_mps": 6.938893903907228e-18,
+        "max_lever_velocity_change_mps": 1.6315797999687687e-17
+      }
+    ],
+    "decision": "keep offline contract and checked transport; not evidence of real IMU response or a fix for E38"
+  },
+  "retained_witness": {
+    "final_directory": "/var/tmp/native-retained-velocity-witness-20261102-b",
+    "earlier_a_directory": "superseded by explicit original authority/noise/prior proof checks",
+    "family": "p_plus_minus(t)=p(t)+/-epsilon*(t-t0)*world_axis; quaternion and acceleration unchanged",
+    "proof": "exact polynomial identities plus original source proof and conservative analytic optical error bound",
+    "sensor_axis_force_integrals": "identical for both signs through the source interval",
+    "full_packet_counts_each_trace": {"sonar": 128, "imu_raw": 2557, "imu_quaternion": 2557, "flow": 639},
+    "exact_endpoint_checks_each_trace": 20448,
+    "forward": {
+      "report_sha256": "c5a724226b8ca5d9c8cce9a3a8ab6c5e1fe39dfa7a7a4fbb350b2608bbf1975f",
+      "pair_velocity_separation_mps_lower_bound": 1.2341045179946053e-05
+    },
+    "turn": {
+      "report_sha256": "bf565fbb56e5a2fbf09117d3a62faf257b81f0cbb7b5ce4c74d74e5ee26e5e39",
+      "pair_velocity_separation_mps_lower_bound": 1.2321155447698034e-05
+    },
+    "upper_bound_on_ambiguity": false,
+    "E38_large_width_proved_attainable": false,
+    "articulated_physical_feasibility": "unresolved",
+    "decision": "keep as full-history analytic seed; general angular nonlinear witness remains open"
+  },
+  "verification": {
+    "selected_server_regression": {"passed": 112, "total": 112, "elapsed_s": 354.62},
+    "physics_source_checks": {"passed": 7, "total": 7, "elapsed_s": 15.15},
+    "normal_server_build": "passed",
+    "full_repository_suite": "not run",
+    "new_sanitizer_campaign": "not run",
+    "physical_qualification": "not run"
+  },
+  "evidence_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-finite-acquisition-and-retained-witness-2026-11-02.tar.gz",
+    "sha256": "b5cc3d334597390301f343463b39464d3586afc70fdbb7e997180d9fb47b5a4c",
+    "members": 82,
+    "bytes": 11369723,
+    "all_member_bytes_verified": true,
+    "source_guards_before_after_verified": true,
+    "record_snapshot": "record-snapshot.json excludes this external archive identity to avoid a self-checksum cycle",
+    "supersedes_a_directories": true
+  },
+  "remaining": [
+    "bounded angular/translation numerical candidates on original packets with all unchanged constraints, followed by independent certification",
+    "seven accepted retry histories still missing from 1ms moving-support source",
+    "E36 full-articulated physical realizability unresolved",
+    "native/control qualification unresolved; original 0.12m/s gate unchanged"
+  ]
+}

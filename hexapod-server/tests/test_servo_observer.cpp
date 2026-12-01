@@ -1,4 +1,6 @@
+#include "servo_dynamics_clamp.hpp"
 #include "servo_observer.hpp"
+#include "geometry_config.hpp"
 
 #include <cmath>
 #include <cstdlib>
@@ -56,5 +58,19 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    JointTargets previous{};
+    JointTargets requested{};
+    const LegGeometry leg = defaultHexapodGeometry().legGeometry[0];
+    const double femur_max = leg.servoDynamics[FEMUR].positive_direction.vmax_radps * 0.005;
+    const double tibia_max = leg.servoDynamics[TIBIA].positive_direction.vmax_radps * 0.005;
+    previous.leg_states[1].joint_state[FEMUR].pos_rad = AngleRad{0.0};
+    previous.leg_states[1].joint_state[TIBIA].pos_rad = AngleRad{0.0};
+    requested.leg_states[1].joint_state[FEMUR].pos_rad = AngleRad{femur_max * 0.5};
+    requested.leg_states[1].joint_state[TIBIA].pos_rad = AngleRad{tibia_max * 2.0};
+    const double step_scale = uniformLegStepScale(previous, requested, 1, leg, 0.005, 1.0);
+    if (!expect(std::abs(step_scale - 0.5) < 1e-9,
+                "uniform leg scale should follow the most clipped joint")) {
+        return EXIT_FAILURE;
+    }
     return EXIT_SUCCESS;
 }

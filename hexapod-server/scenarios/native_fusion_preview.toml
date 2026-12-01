@@ -1,0 +1,53 @@
+name = "native_fusion_preview"
+duration_ms = 16000
+tick_ms = 20
+refresh_motion_intent = true
+
+[[events]]
+at_ms = 0
+mode = "STAND"
+gait = "TRIPOD"
+body_height_m = 0.14
+
+[[events]]
+at_ms = 2000
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+vx_mps = 0.08
+vy_mps = 0.0
+
+[[events]]
+at_ms = 4500
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+vx_mps = -0.06
+vy_mps = 0.0
+
+[[events]]
+at_ms = 7000
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+vx_mps = 0.0
+vy_mps = 0.06
+
+[[events]]
+at_ms = 9500
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+yaw_rate_radps = 0.35
+
+[[events]]
+at_ms = 12000
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+
+[[events]]
+at_ms = 14500
+mode = "STAND"
+gait = "TRIPOD"
+body_height_m = 0.14

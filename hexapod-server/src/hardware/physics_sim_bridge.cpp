@@ -1,4 +1,6 @@
 #include "physics_sim_bridge.hpp"
+#include "simulation_runtime_clock.hpp"
+#include "observation/physics_interval_source.hpp"
 
 #include "geometry_config.hpp"
 #include "body_controller.hpp"
@@ -88,12 +90,17 @@ double computeStandingBodyHeightM() {
 }
 
 Vec3 computeFootVelocityInBodyFrame(const LegState& leg_state, const LegGeometry& leg_geometry) {
-    const double q1 = leg_state.joint_state[COXA].pos_rad.value;
-    const double q2 = leg_state.joint_state[FEMUR].pos_rad.value;
-    const double q3 = leg_state.joint_state[TIBIA].pos_rad.value;
-    const double dq1 = leg_state.joint_state[COXA].vel_radps.value;
-    const double dq2 = leg_state.joint_state[FEMUR].vel_radps.value;
-    const double dq3 = leg_state.joint_state[TIBIA].vel_radps.value;
+    const auto& servo = leg_geometry.servo;
+    const auto mechanical = servo.toJointAngles(leg_state);
+    const double q1 = mechanical.joint_state[COXA].pos_rad.value;
+    const double q2 = mechanical.joint_state[FEMUR].pos_rad.value;
+    const double q3 = mechanical.joint_state[TIBIA].pos_rad.value;
+    const double dq1 = physics_sim_joint_wire_mapping::normalizedServoSign(servo.coxaSign) *
+        leg_state.joint_state[COXA].vel_radps.value;
+    const double dq2 = physics_sim_joint_wire_mapping::normalizedServoSign(servo.femurSign) *
+        leg_state.joint_state[FEMUR].vel_radps.value;
+    const double dq3 = physics_sim_joint_wire_mapping::normalizedServoSign(servo.tibiaSign) *
+        leg_state.joint_state[TIBIA].vel_radps.value;
     const double q23 = q2 + q3;
 
     const double r = leg_geometry.coxaLength.value +
@@ -280,6 +287,8 @@ PhysicsSimBridge::PhysicsSimBridge(std::string host,
       logger_(std::move(logger)) {}
 
 PhysicsSimBridge::~PhysicsSimBridge() {
+    if(interval_observation_source_)interval_observation_source_->sourceLost();
+    if(interval_sensor_sock_>=0)::close(interval_sensor_sock_);
     if (sock_ >= 0) {
         ::close(sock_);
         sock_ = -1;
@@ -287,6 +296,7 @@ PhysicsSimBridge::~PhysicsSimBridge() {
 }
 
 void PhysicsSimBridge::setLastError(BridgeError err, BridgeFailurePhase phase) {
+    if(err!=BridgeError::None&&interval_observation_source_)interval_observation_source_->sourceLost();
     last_result_.error = err;
     last_result_.phase = phase;
 }
@@ -511,6 +521,40 @@ bool PhysicsSimBridge::sendStateCorrection(const physics_sim::StateCorrection& c
     return true;
 }
 
+void PhysicsSimBridge::setSimulationAcquisitionClock(std::shared_ptr<const ISimulationRuntimeClock> clock){
+    if(interval_observation_source_&&clock!=simulation_clock_)interval_observation_source_->sourceLost();
+    simulation_clock_=std::move(clock);
+}
+bool PhysicsSimBridge::setIntervalObservationSource(std::shared_ptr<probabilistic_observer::PhysicsIntervalInputSource> source){
+    if(initialized_||!simulation_clock_||bus_loop_period_us_!=5000||!source)return false;
+    interval_observation_source_=std::move(source);return true;
+}
+bool PhysicsSimBridge::collectIntervalSensors(uint32_t step,physics_sim::acquisition::Reply& out){
+    namespace a=physics_sim::acquisition;
+    if(interval_sensor_failed_)return false;
+    auto fail=[&]{interval_sensor_failed_=true;interval_observation_source_->sourceLost();return false;};
+    if(interval_sensor_sock_<0){
+        sockaddr_in peer{};socklen_t length=sizeof(peer);
+        if(::getpeername(sock_,reinterpret_cast<sockaddr*>(&peer),&length)<0)return fail();
+        interval_sensor_sock_=::socket(AF_INET,SOCK_DGRAM,0);
+        if(interval_sensor_sock_<0||::connect(interval_sensor_sock_,reinterpret_cast<sockaddr*>(&peer),length)<0)return fail();
+    }
+    a::Query q;q.session=interval_observation_source_->clockDomain();q.step=step;
+    q.sonar_m=interval_observation_source_->model().sonar;q.camera_m=interval_observation_source_->model().camera;
+    if(interval_sensor_started_){q.action=a::Action::Read;q.boot=interval_sensor_last_.boot;q.generation=interval_sensor_last_.generation;}
+    // Separate optional socket: a late diagnostic reply must never poison the
+    // ordinary state/control datagram stream or change its bus_ok result.
+    if(::send(interval_sensor_sock_,&q,sizeof(q),0)!=ssize_t(sizeof(q)))return fail();
+    pollfd pfd{};pfd.fd=interval_sensor_sock_;pfd.events=POLLIN;
+    if(::poll(&pfd,1,20)<=0)return fail();
+    a::Reply packet;
+    if(::recv(interval_sensor_sock_,&packet,sizeof(packet),MSG_TRUNC)!=ssize_t(sizeof(packet))||
+       !a::decode_reply(&packet,sizeof(packet),out)||out.status!=a::Status::Ok||out.session!=q.session||out.step!=step)return fail();
+    if(interval_sensor_started_&&(out.boot!=q.boot||out.generation!=q.generation||
+       out.endpoint_us!=interval_sensor_last_.endpoint_us+5000))return fail();
+    if(!interval_sensor_started_&&out.endpoint_us!=0)return fail();
+    interval_sensor_started_=true;interval_sensor_last_=out;return true;
+}
 bool PhysicsSimBridge::read(RobotState& out) {
     if (!initialized_) {
         return false;
@@ -542,6 +586,9 @@ bool PhysicsSimBridge::read(RobotState& out) {
             step.joint_target_velocities[static_cast<std::size_t>(base + 2)]);
     }
 
+    using WallClock=std::chrono::steady_clock;
+    native_exchange_timing_={};
+    const auto step_started=interval_observation_source_?WallClock::now():WallClock::time_point{};
     if (::send(sock_, &step, physics_sim::kStepCommandBytes, 0) !=
         static_cast<ssize_t>(physics_sim::kStepCommandBytes)) {
         setLastError(BridgeError::TransportFailure, BridgeFailurePhase::CommandTransport);
@@ -555,6 +602,8 @@ bool PhysicsSimBridge::read(RobotState& out) {
         }
         return false;
     }
+    if(interval_observation_source_)native_exchange_timing_.step_us=
+        std::chrono::duration<double,std::micro>(WallClock::now()-step_started).count();
     physics_sim::StateResponse rsp{};
     if (!physics_sim::tryDecodeStateResponse(rsp_buf, physics_sim::kStateResponseBytes, rsp)) {
         setLastError(BridgeError::ProtocolFailure, BridgeFailurePhase::CommandDecode);
@@ -669,7 +718,8 @@ bool PhysicsSimBridge::read(RobotState& out) {
     }
 
     out = RobotState{};
-    out.timestamp_us = now_us();
+    out.estimation_evidence.simulated = true;
+    out.timestamp_us = simulation_clock_ ? simulation_clock_->now() : now_us();
     out.sample_id = static_cast<std::uint64_t>(step.sequence_id);
     out.bus_ok = true;
     out.valid = true;
@@ -695,17 +745,13 @@ bool PhysicsSimBridge::read(RobotState& out) {
 
         out.leg_states[leg] =
             physics_sim_joint_wire_mapping::servoLegFromSimWireAngles(cal, leg, sim_c, sim_f, sim_t);
-        const double v_c = static_cast<double>(rsp.joint_velocities[static_cast<std::size_t>(base + 0)]);
-        const double v_f = static_cast<double>(rsp.joint_velocities[static_cast<std::size_t>(base + 1)]);
-        const double v_t = static_cast<double>(rsp.joint_velocities[static_cast<std::size_t>(base + 2)]);
-        // Servo positions are affine in mechanical joint angles:
-        // servo = sign * joint + offset, and sim wire carries the mechanical joint directly.
-        out.leg_states[leg].joint_state[COXA].vel_radps =
-            AngularRateRadPerSec{cal.coxaSign * v_c};
-        out.leg_states[leg].joint_state[FEMUR].vel_radps =
-            AngularRateRadPerSec{cal.femurSign * v_f};
-        out.leg_states[leg].joint_state[TIBIA].vel_radps =
-            AngularRateRadPerSec{cal.tibiaSign * v_t};
+        const auto rates = physics_sim_joint_wire_mapping::servoRatesFromSimWire(cal,
+            rsp.joint_velocities[static_cast<std::size_t>(base + 0)],
+            rsp.joint_velocities[static_cast<std::size_t>(base + 1)],
+            rsp.joint_velocities[static_cast<std::size_t>(base + 2)]);
+        for (std::size_t joint = 0; joint < rates.size(); ++joint) {
+            out.leg_states[leg].joint_state[joint].vel_radps = AngularRateRadPerSec{rates[joint]};
+        }
         out.joint_state_quality[leg].position_valid = true;
         out.joint_state_quality[leg].velocity_valid = true;
         out.joint_state_quality[leg].source = JointStateSource::Simulated;
@@ -716,6 +762,14 @@ bool PhysicsSimBridge::read(RobotState& out) {
     for (std::size_t i = 0; i < kNumLegs; ++i) {
         out.foot_contacts[i] = rsp.foot_contacts[i] != 0;
     }
+    out.has_foot_normal_impulse = rsp.solver_leg_normal_impulse_valid != 0;
+    if (out.has_foot_normal_impulse) {
+        for (std::size_t i = 0; i < kNumLegs; ++i) {
+            out.foot_normal_impulse_ns[i] = rsp.solver_leg_normal_impulse[i];
+        }
+    }
+
+    out.has_foot_contact_observation = true;
 
     imuSampleFromPhysicsStateResponse(rsp, out.timestamp_us, out.imu);
     out.has_imu = out.imu.valid;
@@ -733,6 +787,30 @@ bool PhysicsSimBridge::read(RobotState& out) {
     // the server frame used by locomotion/navigation (+X forward, +Y left, +Z up).
     const Mat3d R_srv = matMul(R_ws, matMul(R_sim, matTranspose(R_ws)));
     out.body_twist_state.twist_pos_rad = matToRollPitchYawZyx(R_srv);
+    if(interval_observation_source_){
+        probabilistic_observer::NativeImuAcquisition a;
+        a.native_sequence=rsp.sequence_id;a.clock_domain=interval_observation_source_->clockDomain();
+        // Only the explicitly registered simulation clock defines acquisition.
+        // Never back-date from the host receipt clock in the ordinary bridge.
+        a.end_us=simulation_clock_?simulation_clock_->now().value:0;
+        a.start_us=a.end_us>=5000?a.end_us-5000:0;a.delivered_us=a.end_us;
+        a.valid=out.imu.valid&&std::abs(out.imu.integration_interval_s-.005)<1e-8;
+        a.source=out.imu.source;a.op=out.imu.acceleration_operator;
+        const auto rpy=matToRollPitchYawZyx(R_srv);const auto gyro=out.imu.gyro_radps.raw();
+        a.rpy={rpy.x,rpy.y,rpy.z};a.gyro={gyro.x,gyro.y,gyro.z};
+        a.specific_force={out.imu.accel_mps2.x,out.imu.accel_mps2.y,out.imu.accel_mps2.z};
+        const auto gravity=simVecToServer(rsp.world_gravity[0],rsp.world_gravity[1],rsp.world_gravity[2]);
+        a.world_gravity={gravity.x,gravity.y,gravity.z};
+        if(interval_observation_source_->includesRangeFlow()){
+            physics_sim::acquisition::Reply sensors;
+            const auto sensor_started=WallClock::now();
+            const bool received=collectIntervalSensors(rsp.sequence_id,sensors);
+            native_exchange_timing_.sensor_us=std::chrono::duration<double,std::micro>(WallClock::now()-sensor_started).count();
+            if(received)
+                (void)interval_observation_source_->publishNativeAcquisition(a,sensors);
+        }else (void)interval_observation_source_->publishNativeImu(a);
+        // Optional observation failures cannot alter the base bus/control result.
+    }
 
     // The IMU adapter already performs the axial-vector basis conversion and
     // world-to-body rotation. Keep both views of chassis rate identical.

@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_hcsr04_mounted_floor_reference_report",
+  "date": "2026-10-12",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty hardware campaign; bounded sonar-only capture",
+  "qualified_for_control": false,
+  "timing_qualified": false,
+  "ground_return_verified": false,
+  "reference": {
+    "distance_mm": 174,
+    "source": "operator approximate measurement originally described as front faces; later clarified as external shield to smooth wood",
+    "reference_datum_clarification": "Acoustic sensing origin behind shield has not been measured; no recess calibration applied",
+    "surface": "smooth wood",
+    "placement": "newly mounted sonar intended to face ground",
+    "uncertainty_quantified": false,
+    "body_frame_origin_measured": false,
+    "orientation_and_unobstructed_beam_verified": false
+  },
+  "operator_followup": {
+    "message": "It may be measuring the support. I will check now",
+    "near_support_return_confirmed": false,
+    "further_capture_paused_until_view_checked": true
+  },
+  "pi": {
+    "boot_id": "c8edc063-9b39-4102-be6a-76bc954bf6da",
+    "gpio_chip": "/dev/gpiochip0",
+    "trigger_gpio": 17,
+    "echo_gpio": 27,
+    "bridge_services_before_and_after": "both inactive",
+    "metadata_preflight_passed": true
+  },
+  "source": {
+    "native_staging": "/tmp/hexapod-sonar-guard-20261012.t6Mu2Z",
+    "native_binary_sha256": "9f62692f4fee0af03f97542805ab2d019083506e1bf16a55addd4b99fd59b402",
+    "source_hash_reference": "sonar-trigger-idle-followup-2026-10-12-01.json"
+  },
+  "capture": {
+    "directory": "sonar-floor-174-wood-20261012-01",
+    "file": "sonar.jsonl",
+    "sha256": "e0d3a56acb0f02964eca74d8704090cd2855486a4a830f8da7420af1fa087ff4",
+    "raw_pi_and_local_sha256_match": true,
+    "stream_id": "cabc902a535104f5fb6239e4104ba157",
+    "duration_s": 30,
+    "period_ms": 100,
+    "timeout_ms": 30,
+    "trigger_hold_request_us": 20,
+    "assumed_sound_speed_mps": 343,
+    "samples": 299,
+    "plausible_samples": 299,
+    "range_mm": {
+      "min": 79.242604,
+      "median": 79.44566,
+      "max": 79.53484,
+      "mean": 79.44368287458182,
+      "population_stddev": 0.023310716414366398,
+      "first": 79.242604,
+      "last": 79.452177
+    },
+    "median_minus_reference_mm": -94.55434,
+    "echo_pulse_us": {"min": 462.056, "max": 463.76},
+    "expected_echo_for_174_mm_at_343_mps_us": 1014.5772594752186,
+    "trigger_command_us": {"min": 78.945, "max": 100.667},
+    "spacing_ms": {"min": 100.050687, "max": 100.060743},
+    "receipt_after_fall_ms": {"min": 0.01013, "max": 0.017241},
+    "rise_after_trigger_us": {"min": 542.686, "max": 550.481},
+    "startup_settling": {"status": "startup_edges_drained", "edges": 2, "distance_m": null},
+    "status_counts": {"pulse_plausible_unqualified": 299},
+    "stderr_bytes": 0,
+    "process_exit_code": 0
+  },
+  "audit": {
+    "integer_timestamps_preserved": true,
+    "sample_sequence_errors": 0,
+    "edge_sequence_or_timestamp_order_errors": 0,
+    "raw_pair_mismatches": 0,
+    "pulse_and_distance_arithmetic_errors_at_1e_minus_12_m": 0,
+    "qualification_metadata_errors": 0,
+    "nonfinite_ranges": 0,
+    "physical_waveform_measured": false,
+    "persistent_mismatch_not_just_first_sample": true
+  },
+  "shutdown": {
+    "low_and_input_requests_succeeded": true,
+    "gpio_request_released": true,
+    "gpio17": "input pulldown reads HIGH",
+    "gpio27": "input pulldown reads LOW",
+    "hardware_idle_correction_applied": false
+  },
+  "scope": {"servo_relay_or_target_commands": false, "pico_imu_or_mtf_opened": false, "service_or_boot_changes": false, "sensor_power_cycle": false},
+  "decision": "Retain raw data as a stable but incorrect-for-ground return. Do not apply a 94.55 mm calibration offset, treat 79 mm as body height, or compare it to MTF as ground truth. Check support/robot obstruction first; mounting/acoustic/electrical hypotheses remain unresolved.",
+  "next": "Operator checks support and unobstructed downward view while keeping robot safely supported. Repeat a new stationary capture after confirmation; retain both traces and record actual geometry changes.",
+  "followup": {
+    "report": "sonar-floor-support-clearance-report-2026-10-12-01.json",
+    "operator_change": "Increased support clearance",
+    "new_median_mm": 176.457722,
+    "interpretation": "Strong evidence for earlier support/near-obstacle return; present ground height confirmation pending. Original trace is retained, not recalibrated."
+  }
+}

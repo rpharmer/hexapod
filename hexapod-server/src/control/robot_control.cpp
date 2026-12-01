@@ -1,6 +1,20 @@
 #include "robot_control.hpp"
+#include "sonar_observer.hpp"
+#include "optical_flow_observer.hpp"
+#include "body_imu_observer.hpp"
 
 namespace {
+
+control_config::ControlConfig prepareRuntimeConfig(control_config::ControlConfig config) {
+    if(config.telemetry.enabled&&config.telemetry.body_imu.enabled()&&!config.telemetry.body_imu_observer)
+        config.telemetry.body_imu_observer=std::make_shared<BodyImuObserver>(config.telemetry.body_imu);
+    if (config.telemetry.enabled && config.telemetry.sonar_observation.enabled() &&
+        !config.telemetry.sonar_observer)
+        config.telemetry.sonar_observer = std::make_shared<SonarObserver>(config.telemetry.sonar_observation);
+    if(config.telemetry.enabled&&config.telemetry.optical_flow.enabled()&&!config.telemetry.optical_flow_observer)
+        config.telemetry.optical_flow_observer=std::make_shared<OpticalFlowObserver>(config.telemetry.optical_flow);
+    return config;
+}
 
 std::unique_ptr<telemetry::ITelemetryPublisher> makeRuntimeTelemetryPublisher(
     const control_config::ControlConfig& config,
@@ -10,12 +24,21 @@ std::unique_ptr<telemetry::ITelemetryPublisher> makeRuntimeTelemetryPublisher(
     }
 
     telemetry::TelemetryPublisherConfig telemetry_config{};
+    telemetry_config.relative_navigation_shadow=config.telemetry.relative_navigation_shadow;
+    telemetry_config.practical_local_observer=config.telemetry.practical_local_observer;
+    telemetry_config.native_set_observer=config.telemetry.native_set_observer;
     telemetry_config.enabled = config.telemetry.enabled;
     telemetry_config.udp_host = config.telemetry.udp_host;
     telemetry_config.udp_port = config.telemetry.udp_port;
     telemetry_config.publish_period_ms = static_cast<int>(config.telemetry.publish_period.count());
     telemetry_config.geometry_refresh_period_ms =
         static_cast<int>(config.telemetry.geometry_refresh_period.count());
+    telemetry_config.sonar_observation = config.telemetry.sonar_observation;
+    telemetry_config.optical_flow = config.telemetry.optical_flow;
+    telemetry_config.optical_flow_observer = config.telemetry.optical_flow_observer;
+    telemetry_config.body_imu=config.telemetry.body_imu;
+    telemetry_config.body_imu_observer=config.telemetry.body_imu_observer;
+    telemetry_config.sonar_observer = config.telemetry.sonar_observer;
     return telemetry::makeUdpTelemetryPublisher(telemetry_config, logger);
 }
 
@@ -26,7 +49,7 @@ RobotControl::RobotControl(std::unique_ptr<IHardwareBridge> hw,
                            std::shared_ptr<logging::AsyncLogger> logger,
                            control_config::ControlConfig config,
                            std::unique_ptr<replay::IReplayLogger> replay_logger)
-    : config_(config),
+    : config_(prepareRuntimeConfig(std::move(config))),
       runtime_(std::move(hw),
                std::move(estimator),
                logger,
@@ -40,6 +63,11 @@ RobotControl::~RobotControl() {
 }
 
 bool RobotControl::init() {
+    // Independent periodic threads cannot satisfy the single-owner phase API.
+    if (config_.native_completed_control.phased_timing) {
+        if (logger_) LOG_ERROR(logger_, "Phased native fusion needs a simulation coordinator");
+        return false;
+    }
     return runtime_.init();
 }
 

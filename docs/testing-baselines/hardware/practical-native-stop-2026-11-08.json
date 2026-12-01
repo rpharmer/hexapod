@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-08",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "scope": "Opt-in coordinated simulation modes on a dirty WSL tree",
+  "scenario_sha256": "9aa05146cac51309fecdd8aa93012f0fe10ef39dfa27b9fe4e6e24bce575dae4",
+  "simulator_sha256": "00fab4293210ca65415d39142aa074e4b6c64ad544152595f270d1ce8cd5e1be",
+  "server_sha256_before": "a5c47fc975e2d5b1f8a91ca2af1f5dd21601a80b6160730fa22f55801b718d8e",
+  "server_sha256_after": "2971c8f9b529f00994bd9280d57f8d3b4b29d9aaf4faa0f87a9b6c330b881cce",
+  "original_lockstep_rejection": {
+    "simulation_ms": 28100,
+    "query_us": 29105000,
+    "raw_body_planar_mps": 0.252932,
+    "previous_raw_body_planar_mps": 0.243253,
+    "observation_planar_mps": 0.25356,
+    "observer_domain_max_mps": 0.25,
+    "flow_current": true,
+    "bus_ok": true
+  },
+  "change": {
+    "stand_target_blend_s": 0.35,
+    "safety_and_forced_stand_bypass": true,
+    "estimator_domain_changed": false
+  },
+  "after": {
+    "lockstep_nominal": {
+      "exit": 0,
+      "applied_packets": 850,
+      "walking_packets": 714,
+      "ages_us": [
+        2000
+      ],
+      "simulator_stall_injected": false,
+      "accepted_handoffs": 5948,
+      "post_stand_raw_planar_peak_mps": 0.183931
+    },
+    "lockstep_preview": {
+      "exit": 0,
+      "applied_packets": 450,
+      "walking_packets": 357,
+      "ages_us": [
+        2000
+      ],
+      "simulator_stall_injected": false,
+      "simulator_udp_preview_packets": 0,
+      "accepted_handoffs": 3148,
+      "post_stand_raw_planar_peak_mps": 0.00771753
+    },
+    "lockstep_nominal_stride_3_with_initial_hidden_render": {
+      "exit": 0,
+      "accepted_handoffs": 5948,
+      "accepted_over_5ms": 13,
+      "observed_panel_age_us": 2000,
+      "post_stand_raw_planar_peak_mps": 0.183931
+    },
+    "pipelined_nominal_stride_1": {
+      "exit": 1,
+      "applied_packets": 750,
+      "walking_packets": 672,
+      "ages_us": [
+        5000
+      ],
+      "simulator_stall_injected": false,
+      "simulator_udp_preview_packets": 120273,
+      "rejected_at_simulation_ms": 26525,
+      "observation_ready": true
+    },
+    "pipelined_nominal_stride_1_followup": {
+      "exit": 1,
+      "applied_packets": 660,
+      "walking_packets": 582,
+      "ages_us": [
+        5000
+      ],
+      "simulator_stall_injected": false,
+      "simulator_udp_preview_packets": 105905,
+      "rejected_at_simulation_ms": 23355,
+      "step_exchange_us": 5105,
+      "dispatch_us": 5665.72,
+      "observation_ready": true
+    },
+    "pipelined_nominal_stride_3": {
+      "exit": 0,
+      "applied_packets": 850,
+      "walking_packets": 714,
+      "ages_us": [
+        5000
+      ],
+      "simulator_stall_injected": false,
+      "simulator_udp_preview_packets": 45341,
+      "accepted_handoffs": 5947,
+      "post_stand_raw_planar_peak_mps": 0.150401
+    }
+  },
+  "focused_server_tests_passed": 6,
+  "decision": "stop_blend_kept_real_time_pipeline_opt_in",
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-stop-20261108-01"
+}

@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "analysis": "mtf02p_offline_capture",
+  "stream_id": "980896c8311a4310bf9a641f1b9779c5",
+  "protocol": "msp-v2",
+  "record_counts": {
+    "startup": 1,
+    "connection": 2,
+    "status": 121,
+    "raw_chunk": 2865,
+    "sample": 2864
+  },
+  "status_counts": {
+    "waiting": 1,
+    "fresh": 119,
+    "disconnected": 1
+  },
+  "invalid_sample_counts": {},
+  "latest_decoder_counts": {
+    "flow_frames": 1432,
+    "range_frames": 1432
+  },
+  "raw_chunk_bytes": 45840,
+  "range_mm": {
+    "min": 149,
+    "median": 150,
+    "max": 151
+  },
+  "flow_quality": {
+    "min": 13,
+    "median": 16,
+    "max": 19
+  },
+  "sensor_frame_velocity_candidates": 0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "samples": 2864,
+      "sensor_rate_hz": null,
+      "msp_by_kind": {
+        "range": {
+          "samples": 1432,
+          "host_receipt_rate_hz": 47.74052687916179,
+          "host_receipt_gap_ms": {
+            "min": 19.755656,
+            "median": 20.94503,
+            "max": 22.040718
+          }
+        },
+        "flow": {
+          "samples": 1432,
+          "host_receipt_rate_hz": 47.74052687916179,
+          "host_receipt_gap_ms": {
+            "min": 19.755656,
+            "median": 20.94503,
+            "max": 22.040718
+          }
+        }
+      },
+      "missing_sample_sequence_count": 0
+    }
+  ],
+  "qualified_for_control": false,
+  "decision": "diagnostic_only_no_threshold_or_physical_qualification",
+  "experiment": {
+    "date": "2026-10-11",
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "tree_state": "dirty campaign worktree",
+    "surface": "wood with slight sheen, third distinct measured height",
+    "reference_distance_mm": 185,
+    "reference_provenance": "Operator reports optical-window height now 185 mm; previous fixed downward sensor, supported robot and wood target carried forward, not independently surveyed",
+    "operator_reported_raise_mm": 55,
+    "operator_reported_pi_and_servo2040_restart": false,
+    "comparison_confounds": [
+      "Fixed mount/same target assumed from preceding setup; no new restart/remount reported; same Pi boot ID as return capture; reference uncertainty and target reflectivity unmeasured"
+    ],
+    "imu_captured": false,
+    "imu_omission_reason": "No USB devices enumerated on Pi (root hubs only); Servo2040 also unavailable",
+    "servo_commands": false,
+    "relay_commands": false,
+    "device_settings_changed": false,
+    "prior_captures": {
+      "carpet_range_median_mm": 108,
+      "paper_range_median_mm": 88,
+      "wood_range_median_mm": 92,
+      "surface_only_comparison_valid": false,
+      "confounder": "ranger removed/replaced with possible orientation change; exact timing unmeasured"
+    },
+    "range_error_mm": -35,
+    "range_change_from_wood_baseline_mm": 58,
+    "range_change_minus_reported_raise_mm": 3,
+    "flow_quality_note": "Raw device indicator, not a percentage or control-validity threshold; stationary capture is not a flow scale/sign/velocity qualification",
+    "decision": "diagnostic_only; three post-restart heights support approximately unit gain and 35-36 mm additive shortfall locally; inspect datum/calibration/settings before correction or control qualification",
+    "range_change_from_return_baseline_mm": 55,
+    "range_change_minus_return_height_change_mm": 0,
+    "pi_boot_id_at_capture": "48af5a33-7b10-4c4b-9af0-b8b838be5d5c",
+    "post_restart_comparison": [
+      {
+        "reference_mm": 161,
+        "range_median_mm": 125,
+        "error_mm": -36,
+        "fixture": "wood-raised31-stationary-20261011-01"
+      },
+      {
+        "reference_mm": 130,
+        "range_median_mm": 95,
+        "error_mm": -35,
+        "fixture": "wood-return-stationary-20261011-01"
+      },
+      {
+        "reference_mm": 185,
+        "range_median_mm": 150,
+        "error_mm": -35,
+        "fixture": "wood-185-stationary-20261011-01"
+      }
+    ],
+    "offline_offset_candidate": {
+      "correction_mm": 35,
+      "applied_to_runtime": false,
+      "applied_to_raw": false,
+      "residuals_mm": [
+        -1,
+        0,
+        0
+      ],
+      "qualification": "Local diagnostic candidate only; three operator-measured setups, not independent calibration/held-out validation or general surface/range qualification"
+    }
+  },
+  "raw_audit": {
+    "capture_sha256": "81f69e6b068451c305af25a93d49a6bb0f3c6fac9e76e4bae5ba674417bdba1a",
+    "manifest_sha256": "184ea4a5589f7a256d195ababe224edd6a78fbca607dcbe1c5f9f02ebe8ffdbd",
+    "all_sample_crcs_valid": true,
+    "decoded_wire_mismatches": 0,
+    "record_sequence_gaps": 0,
+    "first_range": {
+      "wire_hex": "24583c00011f0500ff95000000e1",
+      "distance_payload_hex": "95000000",
+      "direct_signed_little_endian_distance_mm": 149
+    },
+    "range_quality": {
+      "min": 255,
+      "median": 255,
+      "max": 255
+    },
+    "nonzero_flow_frames": 0,
+    "flow_frames": 1432,
+    "raw_motion_x_range": [
+      0,
+      0
+    ],
+    "raw_motion_y_range": [
+      0,
+      0
+    ],
+    "reader_stderr_bytes": 0,
+    "uart_cleanup": {
+      "overlay_remove_exit": 0,
+      "stderr": ""
+    },
+    "first_raw_chunks": [
+      "24583c00021f09000f00000000000000",
+      "000324583c00011f0500ff95000000e1",
+      "24583c00021f09000f00000000000000"
+    ],
+    "range_windows_10_s": [
+      {
+        "window": 0,
+        "samples": 478,
+        "min": 149,
+        "median": 150,
+        "max": 151
+      },
+      {
+        "window": 1,
+        "samples": 477,
+        "min": 149,
+        "median": 150,
+        "max": 151
+      },
+      {
+        "window": 2,
+        "samples": 477,
+        "min": 149,
+        "median": 150,
+        "max": 151
+      }
+    ]
+  }
+}

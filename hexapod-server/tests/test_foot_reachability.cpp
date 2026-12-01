@@ -17,6 +17,24 @@ bool nearlyEq(double a, double b, double eps = 1e-6) {
 int main() {
     const HexapodGeometry geo = geometry_config::buildDefaultHexapodGeometry();
     const LegGeometry& leg0 = geo.legGeometry[0];
+    // A tangent request at the outer fixed-height boundary has a feasible
+    // tangential component. Segment bisection from the boundary freezes it;
+    // nearest planar projection must remove only the unreachable radial part.
+    for (const auto& leg : geo.legGeometry) {
+        constexpr double z = -.13, step = .0002;
+        const double dmax = leg.femurLength.value + leg.tibiaLength.value - .004;
+        const double radius = leg.coxaLength.value + std::sqrt(dmax*dmax-z*z);
+        const auto body_from_leg = bodyFromLegFrame(leg);
+        const Vec3 start = leg.bodyCoxaOffset + body_from_leg * Vec3{radius,0,z};
+        const Vec3 desired = start + body_from_leg * Vec3{0,step,0};
+        const auto out = foot_reachability::clampPlantedFootPosition(leg,&start,desired,.004);
+        const Vec3 local = legFromBodyFrame(leg)*(out.pos_body_m-leg.bodyCoxaOffset);
+        if (!out.planar_xy_hit || !nearlyEq(local.z,z,1e-10) || local.y < .99*step ||
+            !foot_reachability::footInReachAnnulus(leg,out.pos_body_m,.004)) {
+            std::cerr << "FAIL: planted reach boundary must preserve feasible tangent travel\n";
+            return EXIT_FAILURE;
+        }
+    }
 
     constexpr double inset = 0.004;
     for (const auto& leg : geo.legGeometry) {
@@ -180,6 +198,24 @@ int main() {
             return EXIT_FAILURE;
         }
     }
+    // A 0.2 mm inner-hole chord lies entirely between the previous 1 mm
+    // scan points. The continuous stroke ends at the front edge of the chord.
+    const double inner_radius_m = leg0.coxaLength.value
+        + std::abs(leg0.femurLength.value - leg0.tibiaLength.value) + inset;
+    constexpr double chord_half_m = 0.0001;
+    const double offset_m = std::sqrt(inner_radius_m * inner_radius_m - chord_half_m * chord_half_m);
+    const Vec3 start = leg0.bodyCoxaOffset + Vec3{-0.0105, offset_m, 0.0};
+    const auto inner_limit = foot_reachability::planarTravelToReachBoundaryM(
+        leg0, start, Vec3{1.0, 0.0, 0.0}, 0.10, inset);
+    const auto tangent = foot_reachability::planarTravelToReachBoundaryM(
+        leg0, leg0.bodyCoxaOffset + Vec3{-0.0105, inner_radius_m, 0.0},
+        Vec3{1.0, 0.0, 0.0}, 0.10, inset);
+    if (!inner_limit || std::abs(*inner_limit - (0.0105 - chord_half_m)) > 1e-8 ||
+        !tangent || *tangent <= 0.0105) {
+        std::cerr << "FAIL: continuous reach must stop at a narrow inner chord and pass a tangent\n";
+        return EXIT_FAILURE;
+    }
+
     constexpr double lean_pitch_rad = 0.13;
     const Mat3 body_rotation =
         (Mat3::rotZ(0.0) * Mat3::rotY(lean_pitch_rad) * Mat3::rotX(0.0)).transpose();

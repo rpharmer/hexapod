@@ -1,0 +1,27 @@
+{
+  "report": "fusion-held-out-freeze-2026-10-19-01",
+  "date": "2026-10-19",
+  "held_out_opened": false,
+  "reason": "Batch E diagnostic report exists, but F requires a frozen online method that already meets declared accuracy/runtime gates on development data. Those gates remain unmet.",
+  "frozen_method_candidates_not_qualified": {
+    "offline_reference": "exact six-node joint proposal (reused-history development screen 24/24 only)",
+    "online_approximate": "bounded_knot_summary (D1 contracts/policy only; development_screen_passed=false; deadline_wall_clock_achieved=false)"
+  },
+  "retained_gates_not_retuned": {
+    "mean_over_reference_sd": 0.25,
+    "cdf_gate": 0.05,
+    "observation_worker_freshness_us": 50000
+  },
+  "prerequisites_still_open": [
+    "A: independent reference resolution / mixing_qualified still false",
+    "D1-screen v1+v2 2026-10-19: both 0/24 (v2 worst mean 3.032, CDF 0.398); deadline 16/24 (f16 63-68ms); hard user blocker A/B/C",
+    "E: observability utility report is diagnostic guidance, not practical fusion qualification",
+    "F cohort size / power / stop rules not predeclared because held-out stays sealed"
+  ],
+  "claims": {
+    "confidence_qualified": false,
+    "control_qualified": false,
+    "practical_fusion_unblocked": false,
+    "production_authority": false
+  }
+}

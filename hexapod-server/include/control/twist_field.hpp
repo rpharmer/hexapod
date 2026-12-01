@@ -1,6 +1,7 @@
 #pragma once
 
 #include "kinematics/math_types.hpp"
+#include <cmath>
 
 /**
  * Body-frame rigid twist used for locomotion (roadmap: twist-field layer).
@@ -36,5 +37,19 @@ struct TwistField {
     static Vec3 worldFixedContactBodyDelta(const BodyTwist& twist, const Vec3& foot_body, double dt) {
         const double t = dt > 0.0 ? dt : 0.0;
         return stanceFootVelocity(twist, foot_body) * t;
+    }
+    /** Exact constant planar-twist endpoint; the short-step field above remains
+     * unchanged. Nonplanar body-rate overlays retain the first-order fallback. */
+    static Vec3 worldFixedContactBodyPointPlanar(const BodyTwist& twist,const Vec3& p,double dt) {
+        const double t=dt>0?dt:0;
+        if(twist.angular_radps.x!=0||twist.angular_radps.y!=0)
+            return p+worldFixedContactBodyDelta(twist,p,t);
+        const double angle=twist.angular_radps.z*t;
+        const double sinc=std::abs(angle)<1e-8?1-angle*angle/6:std::sin(angle)/angle;
+        const double cosc=std::abs(angle)<1e-8?angle/2-angle*angle*angle/24:2*std::sin(angle/2)*std::sin(angle/2)/angle;
+        const double c=std::cos(angle),s=std::sin(angle);
+        return Vec3{c*p.x+s*p.y-t*(sinc*twist.linear_mps.x+cosc*twist.linear_mps.y),
+                    -s*p.x+c*p.y-t*(-cosc*twist.linear_mps.x+sinc*twist.linear_mps.y),
+                    p.z-t*twist.linear_mps.z};
     }
 };

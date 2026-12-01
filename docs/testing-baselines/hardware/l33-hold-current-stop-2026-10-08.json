@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-08",
+  "test": "supported_L33_hold_current_stop",
+  "joint_index": 5,
+  "tool_sha256": "3a8cd88d6e5b37b2ebc7aac79f3ce2608ad4ade087fc62be2aefd1b593cf8c04",
+  "settings": {
+    "start_rad": 0,
+    "delta_rad": 0,
+    "hold_only": true,
+    "hold_ms": 100,
+    "max_current_a": 1
+  },
+  "capture": {
+    "status": "bench_trial_stopped",
+    "angle_step_acknowledged": false,
+    "shutdown_confirmed": true,
+    "error": "supply outside bench envelope during start at 0.000 rad, 0.115 s: 4.724 V, 2.087 A",
+    "sample_history": [
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0,
+        "elapsed_s": 0.010014450177550316,
+        "phase": "relay_startup",
+        "voltage_v": 0.06317232549190521
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.0006840676651336253,
+        "elapsed_s": 0.02301466092467308,
+        "phase": "relay_startup",
+        "voltage_v": 5.2031025886535645
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.07074180245399475,
+        "elapsed_s": 0.027029644697904587,
+        "phase": "start",
+        "voltage_v": 5.214588165283203
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.0006840676651336253,
+        "elapsed_s": 0.07102594524621964,
+        "phase": "start",
+        "voltage_v": 5.214588165283203
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 2.0868477821350098,
+        "elapsed_s": 0.11501270905137062,
+        "phase": "start",
+        "voltage_v": 4.723567008972168
+      }
+    ]
+  },
+  "operator_observation": "It doesn't look like it has moved, if it has only a small amount",
+  "final_readback": {
+    "outputs_disabled": 18,
+    "rail_current_a": 0,
+    "rail_voltage_v": 0.11773024499416351,
+    "bridge_services": "inactive",
+    "physical_cutoff": "closed; regulator powered"
+  },
+  "decision": "Stop powered trials. Current rise occurred during an unchanged starting-angle hold; physical angle and cause remain unverified."
+}

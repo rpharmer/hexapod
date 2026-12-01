@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-03",
+  "campaign": "practical-probabilistic-v1",
+  "batch_status": {
+    "B0": "completed_prospective_contract_and_inventory",
+    "B1": "partial_height_velocity_scorer_only",
+    "B2": "not_started"
+  },
+  "scope": "software_only_not_qualification",
+  "source_sha256": {
+    "hexapod-server/tools/audit_practical_probabilistic_contract.py": "7be664a3897c8d11eae792596c8f0600609797ea21d4a0173980f952d368a3d9",
+    "hexapod-server/tests/test_practical_probabilistic_contract.py": "a4d28bb26bbc57fb251961bf4ba963060a08c40ef97e6d0fe17ae772cc9547b6",
+    "hexapod-server/tools/score_practical_probabilistic_replay.py": "88258967616819aa3e3a5d358907b9b9c3667972c125abd98c12aa9d35de605c",
+    "hexapod-server/tests/test_practical_probabilistic_replay_score.py": "ef993dbe0de2e50e5f2b25abe8260b49f84c5b466fca8ed26f94bfb44a05e00a",
+    "hexapod-server/CMakeLists.txt": "bb3feb2b7c36383ad0ec6abcbcdda6d6c414c58582cf439543f94637885e4a97",
+    "docs/testing-baselines/gates/practical-probabilistic-v1.json": "4c3184da77666dc0e20f75efbd3f7f126e9b85b95b5b7e26ed803b3473120560",
+    "docs/testing-baselines/hardware/practical-probabilistic-b0-2026-11-03.json": "92980c1b5bcb574d8bbe455761808e9c0379dd47a69e6bd89a9dfeacde45acf3"
+  },
+  "source_inventory_verified": 23,
+  "validation": {
+    "ctests_passed": 18,
+    "contract_unit_cases": 15,
+    "replay_score_unit_cases": 21,
+    "full_repository_verification": false
+  },
+  "artifact_directory": "/var/tmp/practical-probabilistic-b0-20261103",
+  "artifacts_sha256": {
+    "regression.xml": "deec676ad54b259228d58d65ba802a02633682d0c9a0e1fdcb2b2623660ca1d9",
+    "legacy-baseline.json": "201e9af840525a2cbc4a3631b500d7b44ca021b9df5f41225defe167db6695da",
+    "verified-inventory.json": "92980c1b5bcb574d8bbe455761808e9c0379dd47a69e6bd89a9dfeacde45acf3"
+  },
+  "legacy_baseline": {
+    "contract": "practical-local-v1",
+    "software_only": true,
+    "production_changed": false,
+    "development_cases": [
+      {
+        "name": "sonar_stationary_height",
+        "rmse_m": 0.014999996,
+        "target_rmse_m": 0.01,
+        "pass": false
+      },
+      {
+        "name": "flow_translation",
+        "rmse_m_s": 0.00089442718,
+        "target_rmse_m_s": 0.03,
+        "pass": true
+      },
+      {
+        "name": "flow_rotation_lever_arm",
+        "rmse_m_s": 0.00072111026,
+        "target_rmse_m_s": 0.03,
+        "pass": true
+      },
+      {
+        "name": "state_fusion_without_flow",
+        "rmse_m_s": 0.08,
+        "target_rmse_m_s": 0.03,
+        "pass": false,
+        "expected_fail": true
+      }
+    ],
+    "negative_controls": {
+      "stale_sonar": true,
+      "range_offset_rejected": true,
+      "duplicate_flow_not_refused": true,
+      "unaided_fusion_misses_velocity_target": true
+    },
+    "practical_baseline_qualified": false,
+    "held_out_generated": false,
+    "research_f_sealed": true
+  },
+  "remaining_B1": [
+    "independent_motion_and_sensor_generator",
+    "complete_query_schedule_manifest",
+    "tilt_and_relative_displacement_scores",
+    "candidate_independent_packet_input_adapter"
+  ],
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "physical_work_performed": false,
+  "control_authority": false
+}

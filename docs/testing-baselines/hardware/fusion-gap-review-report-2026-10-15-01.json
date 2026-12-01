@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "software-only fusion authority/freshness review and targeted fixes",
+  "findings": [
+    {
+      "id": "F1",
+      "status": "fixed",
+      "issue": "Explicit joint feedback validity and age overwritten",
+      "regression_before": "invalid feedback promoted to valid joints"
+    },
+    {
+      "id": "F2",
+      "status": "fixed",
+      "issue": "Contact receipt refreshed FK from expired positions",
+      "regression_before": "expired joint positions renewed contact-plane evidence"
+    },
+    {
+      "id": "F3",
+      "status": "fixed",
+      "issue": "Sonar correction and warmup survived failed bus read",
+      "regression_before": "bus failure retained active sonar correction diagnostics"
+    },
+    {
+      "id": "F4",
+      "status": "open_blocking_continuous_shadow",
+      "issue": "Rejection-conditioned uncertainty and deliberate reacquisition contract"
+    },
+    {
+      "id": "F5",
+      "status": "physical_qualification_deferred",
+      "issue": "Acquisition/exposure/filter delay, mounts, gyro and image noise correlation"
+    },
+    {
+      "id": "F6",
+      "status": "open_before_navigation_promotion",
+      "issue": "Joint covariance for shared height/attitude/flow evidence and observability"
+    },
+    {
+      "id": "F7",
+      "status": "deferred_after_confidence_contract",
+      "issue": "Bounded compute cost and continuous runtime shadow isolation"
+    }
+  ],
+  "changes": {
+    "joint_metadata": "Preserve supplied source/position-validity/age/confidence; retain None-to-CommandEcho legacy fallback only.",
+    "plane_memory": "Discard invalid-leg support points; stamp valid points at robot_time-age and apply existing memory expiry.",
+    "joint_rates": "Do not differentiate aged feedback or seed a fresh difference from it.",
+    "bus_failure": "Reset sonar correction/history/warmup; clear active diagnostics without renewing held robot pose/time/ID.",
+    "recovery": "First timing-reset robot sample plus three distinct eligible sonar samples required."
+  },
+  "source_sha256": {
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0",
+    "hexapod-server/tests/test_fusion_evidence_integrity.cpp": "972dbdbf495ae4dd6d270c7554899cdb269bfd6c36058b7a86fdc8e034306e18",
+    "hexapod-server/tests/test_flow_velocity_runtime.cpp": "41a2447d2b2277c6de0af17d4dac476f2641962572c75f2c880971195b569035"
+  },
+  "verification": {
+    "status": "passed",
+    "unique_ctests": 29,
+    "focused_run_count": 26,
+    "focused_run_elapsed_s": 61.34,
+    "final_regression_rerun": [
+      "fusion_evidence_integrity",
+      "flow_velocity_runtime"
+    ],
+    "final_evidence_checks": 29,
+    "tests": [
+      "safety_supervisor_transitions",
+      "state_fusion",
+      "joint_angle_gravity_feedforward",
+      "simple_estimator_ground_plane",
+      "physics_sim_estimator",
+      "telemetry_json_serialization",
+      "body_imu_shadow",
+      "body_imu_tls_telemetry",
+      "body_imu_uart_capture",
+      "flow_velocity_aid",
+      "fusion_evidence_integrity",
+      "flow_velocity_runtime",
+      "flow_velocity_physical_guard",
+      "sonar_height_aid",
+      "sonar_walking_height_aid",
+      "optical_flow_tls_telemetry",
+      "optical_flow_uart_capture",
+      "sonar_tls_telemetry",
+      "sonar_tls_stream_telemetry",
+      "sonar_tls_stream_faults",
+      "optical_flow_stream_faults",
+      "replay_logging",
+      "relative_navigation_filter",
+      "relative_navigation_sensor_comparison",
+      "relative_navigation_exposure",
+      "joint_feedback_estimator",
+      "sonar_physics_sim_height_aid",
+      "sonar_physics_walk_tripod",
+      "flow_velocity_sonar_combined"
+    ],
+    "simulated_integration_elapsed_s": 49.46,
+    "full_repository_verification": false,
+    "performance_qualified": false,
+    "physical_qualification": false
+  },
+  "authority": {
+    "defaults_changed": false,
+    "physical_flow_aiding_enabled": false,
+    "new_control_sensor_authority": false,
+    "continuous_navigation_linked": false,
+    "guarded_exposure_confidence_qualified": false,
+    "innovation_gate_changed": false,
+    "wire_or_config_changed": false,
+    "hardware_operations": false
+  },
+  "decision": "Keep targeted evidence/recovery fixes. Keep full-joint navigation reference test-local and confidence quarantine sticky. Next specify and test rejection/reacquisition before continuous shadow."
+}

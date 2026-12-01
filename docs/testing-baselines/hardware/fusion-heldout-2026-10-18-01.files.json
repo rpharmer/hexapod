@@ -1,0 +1,2677 @@
+{
+  "schema_version": 1,
+  "files": {
+    "audit-sanitizer-binary": {
+      "bytes": 10289504,
+      "sha256": "71ee339ebfdcaf7a05803b3722989b2c6d9f078a1ba55d9756cca80de9946aa9"
+    },
+    "build/compiler-version.txt": {
+      "bytes": 239,
+      "sha256": "ac55452791ddd9d6e55f5e1f3dbcd5ee40f34b0b55ae18baade542748b008022"
+    },
+    "build/dirty-tree-status.txt": {
+      "bytes": 14178,
+      "sha256": "edddb542fff12524bba84475dfebc59c2aeeb4a73dbef9373181633c1b849d24"
+    },
+    "build/flags.make": {
+      "bytes": 490,
+      "sha256": "7942ab667f34e9f9bfafd8565ebba8e26da4aee843b30ebfdbbc62f5fe3f71fb"
+    },
+    "build/link.txt": {
+      "bytes": 579,
+      "sha256": "bd1062d215da1b8b594eb36669dbf8868c052088958e1a584005632e52426e68"
+    },
+    "final-audit-binary": {
+      "bytes": 6736656,
+      "sha256": "4a6ae2dbebe5d19b7c2b4fa25ec1cb2fd1954d685d6b20f30cc7c152996c0ea5"
+    },
+    "final-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "final_source/AGENTS.md": {
+      "bytes": 2501,
+      "sha256": "04086f175a81132cbfd809d755617096c25d7a993be90343e398c81f295e3fd3"
+    },
+    "final_source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 512088,
+      "sha256": "fb92da617e0f1690f10a045fe5d5e1dc4cf047bacaf8be87748bd720f3748daa"
+    },
+    "final_source/hexapod-common/include/hexapod_dynamics_constants.hpp": {
+      "bytes": 2249,
+      "sha256": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e"
+    },
+    "final_source/hexapod-common/include/optical_flow_observation.hpp": {
+      "bytes": 11544,
+      "sha256": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42"
+    },
+    "final_source/hexapod-common/include/protocol_layout.hpp": {
+      "bytes": 1478,
+      "sha256": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8"
+    },
+    "final_source/hexapod-common/include/sonar_observation.hpp": {
+      "bytes": 11425,
+      "sha256": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52"
+    },
+    "final_source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "final_source/hexapod-server/CMakePresets.json": {
+      "bytes": 936,
+      "sha256": "d2f20999bce8dbe07c0733782f05f03b171eb231714de1a43f4bd73fcee7dcd5"
+    },
+    "final_source/hexapod-server/README.md": {
+      "bytes": 205031,
+      "sha256": "58eb56931e0e630a79d237aff0001917d628080ac16c4766f43f8cb32807d501"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": {
+      "bytes": 2279,
+      "sha256": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": {
+      "bytes": 3533,
+      "sha256": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": {
+      "bytes": 3807,
+      "sha256": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": {
+      "bytes": 18880,
+      "sha256": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": {
+      "bytes": 38562,
+      "sha256": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": {
+      "bytes": 16274,
+      "sha256": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": {
+      "bytes": 9267,
+      "sha256": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": {
+      "bytes": 4016,
+      "sha256": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": {
+      "bytes": 103146,
+      "sha256": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": {
+      "bytes": 17402,
+      "sha256": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": {
+      "bytes": 21420,
+      "sha256": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": {
+      "bytes": 54569,
+      "sha256": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": {
+      "bytes": 19661,
+      "sha256": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": {
+      "bytes": 958,
+      "sha256": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": {
+      "bytes": 1071,
+      "sha256": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": {
+      "bytes": 24046,
+      "sha256": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": {
+      "bytes": 8238,
+      "sha256": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": {
+      "bytes": 1757,
+      "sha256": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": {
+      "bytes": 3861,
+      "sha256": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": {
+      "bytes": 3227,
+      "sha256": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": {
+      "bytes": 1178,
+      "sha256": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": {
+      "bytes": 37143,
+      "sha256": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": {
+      "bytes": 1811,
+      "sha256": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": {
+      "bytes": 43639,
+      "sha256": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": {
+      "bytes": 1252,
+      "sha256": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": {
+      "bytes": 453,
+      "sha256": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": {
+      "bytes": 451,
+      "sha256": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": {
+      "bytes": 5178,
+      "sha256": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": {
+      "bytes": 2109,
+      "sha256": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": {
+      "bytes": 526,
+      "sha256": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": {
+      "bytes": 6960,
+      "sha256": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": {
+      "bytes": 766,
+      "sha256": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": {
+      "bytes": 29454,
+      "sha256": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": {
+      "bytes": 597,
+      "sha256": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": {
+      "bytes": 71152,
+      "sha256": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": {
+      "bytes": 4067,
+      "sha256": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": {
+      "bytes": 40163,
+      "sha256": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": {
+      "bytes": 5951,
+      "sha256": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": {
+      "bytes": 2168,
+      "sha256": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": {
+      "bytes": 4326,
+      "sha256": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": {
+      "bytes": 198618,
+      "sha256": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": {
+      "bytes": 2541,
+      "sha256": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": {
+      "bytes": 11692,
+      "sha256": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": {
+      "bytes": 86068,
+      "sha256": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": {
+      "bytes": 5500,
+      "sha256": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146"
+    },
+    "final_source/hexapod-server/include/kinematics/math_types.hpp": {
+      "bytes": 4593,
+      "sha256": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca"
+    },
+    "final_source/hexapod-server/include/kinematics/types.hpp": {
+      "bytes": 16177,
+      "sha256": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063"
+    },
+    "final_source/hexapod-server/include/sensors/imu_source.hpp": {
+      "bytes": 925,
+      "sha256": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab"
+    },
+    "final_source/hexapod-server/src/kinematics/types.cpp": {
+      "bytes": 7045,
+      "sha256": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 6862,
+      "sha256": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 173352,
+      "sha256": "edc986de4f91216307d9443566a03383bbab8ee759bbf4197bafa4cf633850d2"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_coverage_pilot.py": {
+      "bytes": 13517,
+      "sha256": "8128fcfae9c470ac7d49bfd9f8b7acb640f6aa3f6e5dc678657c950cef07555d"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 9134,
+      "sha256": "b93f348552f02d4b1287438ce7bb06eab65b029516f48aa4e5f6afda81fda23d"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15274,
+      "sha256": "ff39a8df263f599cc388138f2942cdbbfe22bbf6be56e8142a9d9189d215fb27"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-heldout-analysis-20261018-01/analysis.py": {
+      "bytes": 7873,
+      "sha256": "b3e7266e25b9dc359b0215c39f4b56cacdf18846d82ea51eca5ddc3757db0ac9"
+    },
+    "hexapod-heldout-analysis-20261018-01/audit-binary": {
+      "bytes": 6736656,
+      "sha256": "4a6ae2dbebe5d19b7c2b4fa25ec1cb2fd1954d685d6b20f30cc7c152996c0ea5"
+    },
+    "hexapod-heldout-analysis-20261018-01/h2-missing.fault-context.json": {
+      "bytes": 16099367,
+      "sha256": "33a3ac74876030c140ec080ff04318685094ba7761e8954d839606c5ae50a5f5"
+    },
+    "hexapod-heldout-analysis-20261018-01/h2-missing.fault-context.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-analysis-20261018-01/h2-missing.outcome.json": {
+      "bytes": 170194,
+      "sha256": "95196922c71c976509ccd248dff79426266971eb547991d2b17b55507f32308b"
+    },
+    "hexapod-heldout-analysis-20261018-01/h2-missing.source.json": {
+      "bytes": 28500672,
+      "sha256": "6b6a220f07e91e057a321eea63a9a0cf04a622592d08f7a78ab96962a14344eb"
+    },
+    "hexapod-heldout-analysis-20261018-01/h2-missing.uncertainty.json": {
+      "bytes": 462,
+      "sha256": "e81f83b689800e00c98029ce75fbe6d8dfe3d1ae1a4ebb5faba0069dd4d6b09b"
+    },
+    "hexapod-heldout-analysis-20261018-01/h2-missing.uncertainty.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-analysis-20261018-01/h3-missing.fault-context.json": {
+      "bytes": 16761639,
+      "sha256": "7b03a861a441364a340594186d6bd9deba6497a958dbe8b27c49cebfbff20467"
+    },
+    "hexapod-heldout-analysis-20261018-01/h3-missing.fault-context.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-analysis-20261018-01/h3-missing.outcome.json": {
+      "bytes": 170767,
+      "sha256": "b715418d58e5987148eda49396afbd746f3ccb8ea4286c00783fcec44b899dea"
+    },
+    "hexapod-heldout-analysis-20261018-01/h3-missing.source.json": {
+      "bytes": 28422007,
+      "sha256": "202315bd0d3aebadfe696a98d7557dd15c40e42cea948d526650cac8b5afbfeb"
+    },
+    "hexapod-heldout-analysis-20261018-01/h3-missing.uncertainty.json": {
+      "bytes": 462,
+      "sha256": "0f4f4d59aa7471d4c144f4e20fed432046a2440dc08803a2d18f3caf72ade2b7"
+    },
+    "hexapod-heldout-analysis-20261018-01/h3-missing.uncertainty.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-analysis-20261018-01/manifest.json": {
+      "bytes": 9936,
+      "sha256": "55507dfc3c866ed034a7a540e039a8388e5bb61541a702f506dff23f87c16516"
+    },
+    "hexapod-heldout-analysis-20261018-01/results.json": {
+      "bytes": 402838,
+      "sha256": "db67af5830d91f8cc6b76c1c7e8f4eaa824e824d919de123a3a5dd23362561ff"
+    },
+    "hexapod-heldout-analysis-20261018-01/screen-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 507014,
+      "sha256": "9e907f023b98840e6310039d9a00cd865de314a3692f925c12a7b6ddaf7b3e59"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 205031,
+      "sha256": "58eb56931e0e630a79d237aff0001917d628080ac16c4766f43f8cb32807d501"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 6862,
+      "sha256": "5f124f6d6b6892a32c82b2e4ae8300e281792592fdaaf6322829b22b32d89e3f"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 173352,
+      "sha256": "edc986de4f91216307d9443566a03383bbab8ee759bbf4197bafa4cf633850d2"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 9134,
+      "sha256": "b93f348552f02d4b1287438ce7bb06eab65b029516f48aa4e5f6afda81fda23d"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15274,
+      "sha256": "ff39a8df263f599cc388138f2942cdbbfe22bbf6be56e8142a9d9189d215fb27"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-heldout-analysis-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-heldout-full-20261018-01/h0-drift.fixture.json": {
+      "bytes": 7004,
+      "sha256": "88e6638e89b2ad4a05977988c1805613540feab3160534ade88bfd3e4f4c91dd"
+    },
+    "hexapod-heldout-full-20261018-01/h0-drift.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h0-drift.json": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h0-drift.outcome.json": {
+      "bytes": 651,
+      "sha256": "f18bd04078e790428e803981952d853e0b2efe9bcd7f47ca3cd05df31d05c854"
+    },
+    "hexapod-heldout-full-20261018-01/h0-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h1-drift.fixture.json": {
+      "bytes": 7010,
+      "sha256": "14f4fca1ff7ac1a33e09923e13d95304a3813135f928dec88415655f1790cb9a"
+    },
+    "hexapod-heldout-full-20261018-01/h1-drift.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h1-drift.json": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h1-drift.outcome.json": {
+      "bytes": 651,
+      "sha256": "a05daa420e83c9b52c6b9ceaf7f04dffb73893c78ae0132a1efaad1a017c831f"
+    },
+    "hexapod-heldout-full-20261018-01/h1-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h2-missing.fixture.json": {
+      "bytes": 7009,
+      "sha256": "356c88bede21eec47b7140c8033e1c82873397de54c6fe9de064ddb56a632c4b"
+    },
+    "hexapod-heldout-full-20261018-01/h2-missing.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h2-missing.json": {
+      "bytes": 28500672,
+      "sha256": "6b6a220f07e91e057a321eea63a9a0cf04a622592d08f7a78ab96962a14344eb"
+    },
+    "hexapod-heldout-full-20261018-01/h2-missing.outcome.json": {
+      "bytes": 822,
+      "sha256": "6496d7cee79bdb08340035ffd5c0455923b9c06cf40d95d29044318d45d28864"
+    },
+    "hexapod-heldout-full-20261018-01/h2-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h3-missing.fixture.json": {
+      "bytes": 7017,
+      "sha256": "da1b4061ea8f06d4b4f1fb92fefe871e262f5b0988562304bcaaab9100264ed7"
+    },
+    "hexapod-heldout-full-20261018-01/h3-missing.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/h3-missing.json": {
+      "bytes": 28422007,
+      "sha256": "202315bd0d3aebadfe696a98d7557dd15c40e42cea948d526650cac8b5afbfeb"
+    },
+    "hexapod-heldout-full-20261018-01/h3-missing.outcome.json": {
+      "bytes": 822,
+      "sha256": "06032691d8fd80a5cf947b1d0308ca5959bc33a6f1bd8ac49e3f82137d394363"
+    },
+    "hexapod-heldout-full-20261018-01/h3-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-full-20261018-01/historical-ledger.json": {
+      "bytes": 16761,
+      "sha256": "ef2cacf4cf313e5ad4cb9c194c9a9ff0106c360cc451b6ad678ace58e0be796e"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/000.json": {
+      "bytes": 9986,
+      "sha256": "346ca195c49abf50ba5676fe560cc40c4f6b79c94774499bbd9d6a0a93a69bea"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/001.json": {
+      "bytes": 10210,
+      "sha256": "a2baff093444ee76c86b062c441eaf40bdbd314b80eb7044c1f15874c6023db4"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/002.json": {
+      "bytes": 9796,
+      "sha256": "8c129c916a659a198b3b19fac7beece1ae6c075f2bcf80ea1688350b721cb967"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/003.json": {
+      "bytes": 11340,
+      "sha256": "98f9c20a2b84ffba69ba356398d2359fb356bbcba9ed5e6f690e209edce47eab"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/004.json": {
+      "bytes": 9175,
+      "sha256": "054119a6e346e8c4a4b0a1faad36d1b9e627bd350551cc99f0d62fce37420c87"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/005.json": {
+      "bytes": 10186,
+      "sha256": "ebbc0f3fd13ce80f56b15fc3f0be84fb8721d3a4e95cd9da375e7590166107a3"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/006.json": {
+      "bytes": 2171,
+      "sha256": "791052bcd2e8405f8aca6834f552e4ad24d1fec49f4d4a815fbb40601d2b739d"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/007.json": {
+      "bytes": 2813,
+      "sha256": "72bce77a25b212806486fa8818fae8e38f5e685b387f0672212cf7ede04028da"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/008.json": {
+      "bytes": 2203,
+      "sha256": "d27325eb0462f71765369e8181b06a3bd4205be8a944dcb5db80849d8a0d4f94"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/009.json": {
+      "bytes": 2845,
+      "sha256": "3715fd2a02fef75f2a4265a6c83c1eefac5ec3ff9d16d59b982aabd342691873"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/010.json": {
+      "bytes": 25993,
+      "sha256": "cf8eb2fbbcfc67c60b074ca2ce96cb5bd17cd96c07e5c993edcd709f03aaacab"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/011.json": {
+      "bytes": 26505,
+      "sha256": "369593105d694e05cdede24f324b08b59a969268a77fb78c12e1798a51dd8370"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/012.json": {
+      "bytes": 4531,
+      "sha256": "70e9add0797885841b7e735e770a9cfb671d2e0831f14c010cf21313ecfd4fd1"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/013.json": {
+      "bytes": 9133,
+      "sha256": "97329127760b0586cec01a84ada4251e2ce719dfc9f7493fad1e44257051c3d5"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/014.json": {
+      "bytes": 9133,
+      "sha256": "ed95d3f7eea9437ece15466c86a9ad5dae6135db1d54cb352e559fe07cd16e89"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/015.json": {
+      "bytes": 8865,
+      "sha256": "fa18f6d93bd6af3e2e66b22c6e4748691fc6f3856fc088d152074b5a254514ea"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/016.json": {
+      "bytes": 8865,
+      "sha256": "9006ede4f2857c0f33dcb5192ff5586ccb598f5b92b4fa5f2c8d06d265c463cf"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/017.json": {
+      "bytes": 9850,
+      "sha256": "6934344e9c2d27f67540ec3cf43bee16cb33601e925ee0920c1f62fbc8436a82"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/018.json": {
+      "bytes": 11648,
+      "sha256": "c7cc39f6855fbb6073925bd9a036534c0d52c1b143ccde03a34064891095f30f"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/019.json": {
+      "bytes": 11625,
+      "sha256": "f7b0dc8196f1a2f7b3aeeef11b934d6b6e3e8657cf72648b7fe416460587a049"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/020.json": {
+      "bytes": 16316,
+      "sha256": "8cf3f0210b3b2c079675faf934fc329cf016ca902d655239fc744ae383cc38c6"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/021.json": {
+      "bytes": 3727,
+      "sha256": "a2e47cb2cb5c140abb2b19e54484ae468b37633fd828e566e9c19f6c865335d9"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/022.json": {
+      "bytes": 1325,
+      "sha256": "be572b4f38778d8686b493c0e398eadb9b2bdf7ccc6382069fbb423c1b303507"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/023.json": {
+      "bytes": 3375,
+      "sha256": "0cc209dd2c2809387c3337750ce2a02612c650b767144674cda4eed6e06ce38f"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/024.json": {
+      "bytes": 14194,
+      "sha256": "f84cb32910bf797a87709dbcd62064b7df3566503ed029e0efba4f61021d4925"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/025.json": {
+      "bytes": 3353,
+      "sha256": "ab612ca0dab7b12989662c5af1b8e91c00d00027aa0093ec9df6d983fa86ec60"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/026.json": {
+      "bytes": 14162,
+      "sha256": "eed3b44a4237c94b8043acc986d69d25c75cc5d2bd15b07e1eedf204db9ec7ab"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/027.json": {
+      "bytes": 3092,
+      "sha256": "29a9cd2accb7595bec11279ea8d69659727d68642a0fa0591d5c9d21e05851d8"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/028.json": {
+      "bytes": 2822,
+      "sha256": "194b5246eee9be6ad2263621176898a219378c61a0eb0f97c6737b2f1f0bb106"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/029.json": {
+      "bytes": 11744,
+      "sha256": "a8a65f44c749d88a6a45cd93392fd56a5917fa957307ec9d87946397b6e20dfc"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/030.json": {
+      "bytes": 11730,
+      "sha256": "8c8054515fec4dd6d53b0f3e2fb6a661658ca3fda32795a77bb080f0a39a24e8"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/031.json": {
+      "bytes": 9232,
+      "sha256": "ede258dc3132ef11e3340736b42819110584f91ba2a7d6bab104250cd6271eda"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/032.json": {
+      "bytes": 9476,
+      "sha256": "a19e57609719fc4130075da30395fe1d26cf114637c03c3fa490392b671193ab"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/033.json": {
+      "bytes": 9203,
+      "sha256": "3284f952eacf430ca84f11ea199c51bf2274dc780c41703ae8794fa983abc401"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/034.json": {
+      "bytes": 9934,
+      "sha256": "e6871f8a1a34957633dd32b23752c351b5fb76baf9e5a9ed50de99c7b8b88bbc"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/035.json": {
+      "bytes": 10594,
+      "sha256": "801ae5bd10ea85eb5dde620a89816070520781b784491ea0a8db669e57f6437f"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/036.json": {
+      "bytes": 10529,
+      "sha256": "46d16f6b8053b65d3b6364656f850f503f0ff215801e547612d1c09b75f0a6f7"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/037.json": {
+      "bytes": 10263,
+      "sha256": "7b72cd280c255b2114c9f788d0d9388cd26a79b0131f5b6331e893468d915860"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/038.json": {
+      "bytes": 11487,
+      "sha256": "0c629fe2d97585415e1410aa001367297a2297dcbe08c0b9290a31958d7bdf2f"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/039.json": {
+      "bytes": 11477,
+      "sha256": "15be695ffe58b880d973ac55d6de868a2987f54ff35e1ac49c7535661e96845c"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/040.json": {
+      "bytes": 9215,
+      "sha256": "dc3fc8171cc67a5bd0c8af8cf2db75bd17fbe0a0d86a8ddf3bf3f0b42af9c972"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/041.json": {
+      "bytes": 9850,
+      "sha256": "3f08aac13f86e9b90d53ee09bfeeb5e45b547fe5f5fb985b2cde7b33c1bed83c"
+    },
+    "hexapod-heldout-full-20261018-01/historical-manifests/042.json": {
+      "bytes": 10337,
+      "sha256": "c93a8e97bfd28fc3e6edaf09df72d83099a36c238b5e5944c2afcac4cc93e9e4"
+    },
+    "hexapod-heldout-full-20261018-01/manifest.json": {
+      "bytes": 10785,
+      "sha256": "3142df5921ad5a2ebb5efa16b069c2c73ac202b2b6e9a1cdf152ccf1957bc95e"
+    },
+    "hexapod-heldout-full-20261018-01/outcomes.json": {
+      "bytes": 27482,
+      "sha256": "3c7912961e24ba018869ec640503a2972e3d763aff609a515be16166a5e5a39b"
+    },
+    "hexapod-heldout-full-20261018-01/screen-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-heldout-full-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 501859,
+      "sha256": "158a2742a79d749b30832dd60bcc18376261c2a6fea8b2dbadd1334f52c03b33"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 205031,
+      "sha256": "58eb56931e0e630a79d237aff0001917d628080ac16c4766f43f8cb32807d501"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 173352,
+      "sha256": "edc986de4f91216307d9443566a03383bbab8ee759bbf4197bafa4cf633850d2"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 7608,
+      "sha256": "59594a994ae04716e239f0ca54cac1b1d2958caf3b44e4931882a20d7ea0367f"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15163,
+      "sha256": "de2f834de404b673e48a7dd40f864a50defa4a91bf2ae7ddcaf4123702e0811e"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-heldout-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-heldout-prefix-20261018-01/h0-drift.fixture.json": {
+      "bytes": 7004,
+      "sha256": "88e6638e89b2ad4a05977988c1805613540feab3160534ade88bfd3e4f4c91dd"
+    },
+    "hexapod-heldout-prefix-20261018-01/h0-drift.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/h0-drift.json": {
+      "bytes": 1326078,
+      "sha256": "e412862caf3ab3b89e130905128214a2c6235128d321721c1374a966b2c42b8e"
+    },
+    "hexapod-heldout-prefix-20261018-01/h0-drift.outcome.json": {
+      "bytes": 785,
+      "sha256": "7d88f34bdbd0d6b68ed2a66d52f71ccc81985e981121c0f151784d501fec79c7"
+    },
+    "hexapod-heldout-prefix-20261018-01/h0-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/h1-drift.fixture.json": {
+      "bytes": 7010,
+      "sha256": "14f4fca1ff7ac1a33e09923e13d95304a3813135f928dec88415655f1790cb9a"
+    },
+    "hexapod-heldout-prefix-20261018-01/h1-drift.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/h1-drift.json": {
+      "bytes": 1332507,
+      "sha256": "c730f5b0cda127a1d64cdcfe9b790fc8e7116989b8feec2f6b5b8e9cbc3342d8"
+    },
+    "hexapod-heldout-prefix-20261018-01/h1-drift.outcome.json": {
+      "bytes": 784,
+      "sha256": "ab408ca6e07a21f189e15c96c13a79522630dbe0610db7138dba82a0e2adffe0"
+    },
+    "hexapod-heldout-prefix-20261018-01/h1-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/h2-missing.fixture.json": {
+      "bytes": 7009,
+      "sha256": "356c88bede21eec47b7140c8033e1c82873397de54c6fe9de064ddb56a632c4b"
+    },
+    "hexapod-heldout-prefix-20261018-01/h2-missing.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/h2-missing.json": {
+      "bytes": 1327736,
+      "sha256": "3989bc3d0f0c4b14d1588e1594ce657bf50c44af9355664f8d7dda5b0c97a906"
+    },
+    "hexapod-heldout-prefix-20261018-01/h2-missing.outcome.json": {
+      "bytes": 820,
+      "sha256": "0118d819cfefb2fb58955e775354fa81c3280aae7efa62365416b849c15eb6a9"
+    },
+    "hexapod-heldout-prefix-20261018-01/h2-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/h3-missing.fixture.json": {
+      "bytes": 7017,
+      "sha256": "da1b4061ea8f06d4b4f1fb92fefe871e262f5b0988562304bcaaab9100264ed7"
+    },
+    "hexapod-heldout-prefix-20261018-01/h3-missing.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/h3-missing.json": {
+      "bytes": 1321944,
+      "sha256": "413cc930d1fcf99a28a8d2b32dd68122bcc423b9506cef1e5612c8ff0574c5a5"
+    },
+    "hexapod-heldout-prefix-20261018-01/h3-missing.outcome.json": {
+      "bytes": 819,
+      "sha256": "e1d01bf251ea85919216373a18248fccc135beadfaaf1628bb95e1a4576ef8d7"
+    },
+    "hexapod-heldout-prefix-20261018-01/h3-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-ledger.json": {
+      "bytes": 16543,
+      "sha256": "79fa69478394e89adf832df8644b6fa59e6ca823660a154b7dd2d5ccf6c16f8c"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/000.json": {
+      "bytes": 9986,
+      "sha256": "346ca195c49abf50ba5676fe560cc40c4f6b79c94774499bbd9d6a0a93a69bea"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/001.json": {
+      "bytes": 10210,
+      "sha256": "a2baff093444ee76c86b062c441eaf40bdbd314b80eb7044c1f15874c6023db4"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/002.json": {
+      "bytes": 9796,
+      "sha256": "8c129c916a659a198b3b19fac7beece1ae6c075f2bcf80ea1688350b721cb967"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/003.json": {
+      "bytes": 11340,
+      "sha256": "98f9c20a2b84ffba69ba356398d2359fb356bbcba9ed5e6f690e209edce47eab"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/004.json": {
+      "bytes": 9175,
+      "sha256": "054119a6e346e8c4a4b0a1faad36d1b9e627bd350551cc99f0d62fce37420c87"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/005.json": {
+      "bytes": 10186,
+      "sha256": "ebbc0f3fd13ce80f56b15fc3f0be84fb8721d3a4e95cd9da375e7590166107a3"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/006.json": {
+      "bytes": 2171,
+      "sha256": "791052bcd2e8405f8aca6834f552e4ad24d1fec49f4d4a815fbb40601d2b739d"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/007.json": {
+      "bytes": 2813,
+      "sha256": "72bce77a25b212806486fa8818fae8e38f5e685b387f0672212cf7ede04028da"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/008.json": {
+      "bytes": 2203,
+      "sha256": "d27325eb0462f71765369e8181b06a3bd4205be8a944dcb5db80849d8a0d4f94"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/009.json": {
+      "bytes": 2845,
+      "sha256": "3715fd2a02fef75f2a4265a6c83c1eefac5ec3ff9d16d59b982aabd342691873"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/010.json": {
+      "bytes": 25993,
+      "sha256": "cf8eb2fbbcfc67c60b074ca2ce96cb5bd17cd96c07e5c993edcd709f03aaacab"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/011.json": {
+      "bytes": 26505,
+      "sha256": "369593105d694e05cdede24f324b08b59a969268a77fb78c12e1798a51dd8370"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/012.json": {
+      "bytes": 4531,
+      "sha256": "70e9add0797885841b7e735e770a9cfb671d2e0831f14c010cf21313ecfd4fd1"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/013.json": {
+      "bytes": 9133,
+      "sha256": "97329127760b0586cec01a84ada4251e2ce719dfc9f7493fad1e44257051c3d5"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/014.json": {
+      "bytes": 9133,
+      "sha256": "ed95d3f7eea9437ece15466c86a9ad5dae6135db1d54cb352e559fe07cd16e89"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/015.json": {
+      "bytes": 8865,
+      "sha256": "fa18f6d93bd6af3e2e66b22c6e4748691fc6f3856fc088d152074b5a254514ea"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/016.json": {
+      "bytes": 8865,
+      "sha256": "9006ede4f2857c0f33dcb5192ff5586ccb598f5b92b4fa5f2c8d06d265c463cf"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/017.json": {
+      "bytes": 9850,
+      "sha256": "6934344e9c2d27f67540ec3cf43bee16cb33601e925ee0920c1f62fbc8436a82"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/018.json": {
+      "bytes": 11648,
+      "sha256": "c7cc39f6855fbb6073925bd9a036534c0d52c1b143ccde03a34064891095f30f"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/019.json": {
+      "bytes": 11625,
+      "sha256": "f7b0dc8196f1a2f7b3aeeef11b934d6b6e3e8657cf72648b7fe416460587a049"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/020.json": {
+      "bytes": 16316,
+      "sha256": "8cf3f0210b3b2c079675faf934fc329cf016ca902d655239fc744ae383cc38c6"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/021.json": {
+      "bytes": 3727,
+      "sha256": "a2e47cb2cb5c140abb2b19e54484ae468b37633fd828e566e9c19f6c865335d9"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/022.json": {
+      "bytes": 1325,
+      "sha256": "be572b4f38778d8686b493c0e398eadb9b2bdf7ccc6382069fbb423c1b303507"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/023.json": {
+      "bytes": 3375,
+      "sha256": "0cc209dd2c2809387c3337750ce2a02612c650b767144674cda4eed6e06ce38f"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/024.json": {
+      "bytes": 14194,
+      "sha256": "f84cb32910bf797a87709dbcd62064b7df3566503ed029e0efba4f61021d4925"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/025.json": {
+      "bytes": 3353,
+      "sha256": "ab612ca0dab7b12989662c5af1b8e91c00d00027aa0093ec9df6d983fa86ec60"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/026.json": {
+      "bytes": 14162,
+      "sha256": "eed3b44a4237c94b8043acc986d69d25c75cc5d2bd15b07e1eedf204db9ec7ab"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/027.json": {
+      "bytes": 3092,
+      "sha256": "29a9cd2accb7595bec11279ea8d69659727d68642a0fa0591d5c9d21e05851d8"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/028.json": {
+      "bytes": 2822,
+      "sha256": "194b5246eee9be6ad2263621176898a219378c61a0eb0f97c6737b2f1f0bb106"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/029.json": {
+      "bytes": 11744,
+      "sha256": "a8a65f44c749d88a6a45cd93392fd56a5917fa957307ec9d87946397b6e20dfc"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/030.json": {
+      "bytes": 11730,
+      "sha256": "8c8054515fec4dd6d53b0f3e2fb6a661658ca3fda32795a77bb080f0a39a24e8"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/031.json": {
+      "bytes": 9232,
+      "sha256": "ede258dc3132ef11e3340736b42819110584f91ba2a7d6bab104250cd6271eda"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/032.json": {
+      "bytes": 9476,
+      "sha256": "a19e57609719fc4130075da30395fe1d26cf114637c03c3fa490392b671193ab"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/033.json": {
+      "bytes": 9203,
+      "sha256": "3284f952eacf430ca84f11ea199c51bf2274dc780c41703ae8794fa983abc401"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/034.json": {
+      "bytes": 9934,
+      "sha256": "e6871f8a1a34957633dd32b23752c351b5fb76baf9e5a9ed50de99c7b8b88bbc"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/035.json": {
+      "bytes": 10594,
+      "sha256": "801ae5bd10ea85eb5dde620a89816070520781b784491ea0a8db669e57f6437f"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/036.json": {
+      "bytes": 10263,
+      "sha256": "7b72cd280c255b2114c9f788d0d9388cd26a79b0131f5b6331e893468d915860"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/037.json": {
+      "bytes": 11487,
+      "sha256": "0c629fe2d97585415e1410aa001367297a2297dcbe08c0b9290a31958d7bdf2f"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/038.json": {
+      "bytes": 11477,
+      "sha256": "15be695ffe58b880d973ac55d6de868a2987f54ff35e1ac49c7535661e96845c"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/039.json": {
+      "bytes": 9215,
+      "sha256": "dc3fc8171cc67a5bd0c8af8cf2db75bd17fbe0a0d86a8ddf3bf3f0b42af9c972"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/040.json": {
+      "bytes": 9850,
+      "sha256": "3f08aac13f86e9b90d53ee09bfeeb5e45b547fe5f5fb985b2cde7b33c1bed83c"
+    },
+    "hexapod-heldout-prefix-20261018-01/historical-manifests/041.json": {
+      "bytes": 10337,
+      "sha256": "c93a8e97bfd28fc3e6edaf09df72d83099a36c238b5e5944c2afcac4cc93e9e4"
+    },
+    "hexapod-heldout-prefix-20261018-01/manifest.json": {
+      "bytes": 10529,
+      "sha256": "46d16f6b8053b65d3b6364656f850f503f0ff215801e547612d1c09b75f0a6f7"
+    },
+    "hexapod-heldout-prefix-20261018-01/outcomes.json": {
+      "bytes": 27609,
+      "sha256": "e8c50f710d69628e7593e8b2780063b69f7e704af72d836fda565ae2f1a2fbb8"
+    },
+    "hexapod-heldout-prefix-20261018-01/screen-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 501859,
+      "sha256": "158a2742a79d749b30832dd60bcc18376261c2a6fea8b2dbadd1334f52c03b33"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 204678,
+      "sha256": "e1fb952c7ff4bc9bb0409aefcfb1a1d9895c33a556ca2d29b0bd440de523de19"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 9352,
+      "sha256": "f414a1249a3d9189bd8569999c1939322bdd8c995bdd8dfbc0456fc7f0322623"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 173352,
+      "sha256": "edc986de4f91216307d9443566a03383bbab8ee759bbf4197bafa4cf633850d2"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 7608,
+      "sha256": "59594a994ae04716e239f0ca54cac1b1d2958caf3b44e4931882a20d7ea0367f"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15163,
+      "sha256": "de2f834de404b673e48a7dd40f864a50defa4a91bf2ae7ddcaf4123702e0811e"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-heldout-prefix-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-heldout-smoke-20261018-01/h0-drift.fixture.json": {
+      "bytes": 2357,
+      "sha256": "46446e4bfb41c09dabb730946d340bd443e7683a33237247649fc9e6d25e1a78"
+    },
+    "hexapod-heldout-smoke-20261018-01/h0-drift.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/h0-drift.json": {
+      "bytes": 440045,
+      "sha256": "5a56e7a10e947f9080a58b02b5500302048da4750dc4a84267860c345f7fd924"
+    },
+    "hexapod-heldout-smoke-20261018-01/h0-drift.outcome.json": {
+      "bytes": 838,
+      "sha256": "9ddb250c8be756cdde217ae5fcb15539b048499759bb754495d1929d1aede1de"
+    },
+    "hexapod-heldout-smoke-20261018-01/h0-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/h1-drift.fixture.json": {
+      "bytes": 2354,
+      "sha256": "568a1b1b82c02979413869610632a6a8f2e941627d9447b6c990e316664cba1e"
+    },
+    "hexapod-heldout-smoke-20261018-01/h1-drift.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/h1-drift.json": {
+      "bytes": 440227,
+      "sha256": "14b9f4b53043823c57cd109e0d519ffb144b0d699cff8511db8303e02ff692aa"
+    },
+    "hexapod-heldout-smoke-20261018-01/h1-drift.outcome.json": {
+      "bytes": 840,
+      "sha256": "0add6bec01746cffbc8246738c14ccbef0cf5cd10a39e06354fb9fb6029da809"
+    },
+    "hexapod-heldout-smoke-20261018-01/h1-drift.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/h2-missing.fixture.json": {
+      "bytes": 2362,
+      "sha256": "d8ee4e73d2fce81a9b3db34b1095e1d791e37f659a390be0cb22bdbd8687313f"
+    },
+    "hexapod-heldout-smoke-20261018-01/h2-missing.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/h2-missing.json": {
+      "bytes": 439531,
+      "sha256": "caee10c51790f017d0972da7b7bba88cdffd2e81d2ca860ea900d21813f06e33"
+    },
+    "hexapod-heldout-smoke-20261018-01/h2-missing.outcome.json": {
+      "bytes": 873,
+      "sha256": "bbdbd81010acd847c6d08cb77a5e548d88f2e4ab1a4a3e3ef2f6f336f4954896"
+    },
+    "hexapod-heldout-smoke-20261018-01/h2-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/h3-missing.fixture.json": {
+      "bytes": 2359,
+      "sha256": "f30663c53e00b2e9f4a4506c80bc38677e6141a5f10fe5461d277e2c0e1fdadc"
+    },
+    "hexapod-heldout-smoke-20261018-01/h3-missing.fixture.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/h3-missing.json": {
+      "bytes": 440400,
+      "sha256": "66d54e6744fcbf8e4c4843069a8f89fb9715852c915098f4e6a8220c26588735"
+    },
+    "hexapod-heldout-smoke-20261018-01/h3-missing.outcome.json": {
+      "bytes": 871,
+      "sha256": "9ac9005727906153bd064b28a2ede0cb41a0bd18c96496ce5b71af6d006c3ad3"
+    },
+    "hexapod-heldout-smoke-20261018-01/h3-missing.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-ledger.json": {
+      "bytes": 16326,
+      "sha256": "c2d0fd7ce3cd201e88e77b09802e54fb6e7f531b7261935acb7458e75ee7af59"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/000.json": {
+      "bytes": 9986,
+      "sha256": "346ca195c49abf50ba5676fe560cc40c4f6b79c94774499bbd9d6a0a93a69bea"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/001.json": {
+      "bytes": 10210,
+      "sha256": "a2baff093444ee76c86b062c441eaf40bdbd314b80eb7044c1f15874c6023db4"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/002.json": {
+      "bytes": 9796,
+      "sha256": "8c129c916a659a198b3b19fac7beece1ae6c075f2bcf80ea1688350b721cb967"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/003.json": {
+      "bytes": 11340,
+      "sha256": "98f9c20a2b84ffba69ba356398d2359fb356bbcba9ed5e6f690e209edce47eab"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/004.json": {
+      "bytes": 9175,
+      "sha256": "054119a6e346e8c4a4b0a1faad36d1b9e627bd350551cc99f0d62fce37420c87"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/005.json": {
+      "bytes": 10186,
+      "sha256": "ebbc0f3fd13ce80f56b15fc3f0be84fb8721d3a4e95cd9da375e7590166107a3"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/006.json": {
+      "bytes": 2171,
+      "sha256": "791052bcd2e8405f8aca6834f552e4ad24d1fec49f4d4a815fbb40601d2b739d"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/007.json": {
+      "bytes": 2813,
+      "sha256": "72bce77a25b212806486fa8818fae8e38f5e685b387f0672212cf7ede04028da"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/008.json": {
+      "bytes": 2203,
+      "sha256": "d27325eb0462f71765369e8181b06a3bd4205be8a944dcb5db80849d8a0d4f94"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/009.json": {
+      "bytes": 2845,
+      "sha256": "3715fd2a02fef75f2a4265a6c83c1eefac5ec3ff9d16d59b982aabd342691873"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/010.json": {
+      "bytes": 25993,
+      "sha256": "cf8eb2fbbcfc67c60b074ca2ce96cb5bd17cd96c07e5c993edcd709f03aaacab"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/011.json": {
+      "bytes": 26505,
+      "sha256": "369593105d694e05cdede24f324b08b59a969268a77fb78c12e1798a51dd8370"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/012.json": {
+      "bytes": 4531,
+      "sha256": "70e9add0797885841b7e735e770a9cfb671d2e0831f14c010cf21313ecfd4fd1"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/013.json": {
+      "bytes": 9133,
+      "sha256": "97329127760b0586cec01a84ada4251e2ce719dfc9f7493fad1e44257051c3d5"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/014.json": {
+      "bytes": 9133,
+      "sha256": "ed95d3f7eea9437ece15466c86a9ad5dae6135db1d54cb352e559fe07cd16e89"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/015.json": {
+      "bytes": 8865,
+      "sha256": "fa18f6d93bd6af3e2e66b22c6e4748691fc6f3856fc088d152074b5a254514ea"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/016.json": {
+      "bytes": 8865,
+      "sha256": "9006ede4f2857c0f33dcb5192ff5586ccb598f5b92b4fa5f2c8d06d265c463cf"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/017.json": {
+      "bytes": 9850,
+      "sha256": "6934344e9c2d27f67540ec3cf43bee16cb33601e925ee0920c1f62fbc8436a82"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/018.json": {
+      "bytes": 11648,
+      "sha256": "c7cc39f6855fbb6073925bd9a036534c0d52c1b143ccde03a34064891095f30f"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/019.json": {
+      "bytes": 11625,
+      "sha256": "f7b0dc8196f1a2f7b3aeeef11b934d6b6e3e8657cf72648b7fe416460587a049"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/020.json": {
+      "bytes": 16316,
+      "sha256": "8cf3f0210b3b2c079675faf934fc329cf016ca902d655239fc744ae383cc38c6"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/021.json": {
+      "bytes": 3727,
+      "sha256": "a2e47cb2cb5c140abb2b19e54484ae468b37633fd828e566e9c19f6c865335d9"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/022.json": {
+      "bytes": 1325,
+      "sha256": "be572b4f38778d8686b493c0e398eadb9b2bdf7ccc6382069fbb423c1b303507"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/023.json": {
+      "bytes": 3375,
+      "sha256": "0cc209dd2c2809387c3337750ce2a02612c650b767144674cda4eed6e06ce38f"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/024.json": {
+      "bytes": 14194,
+      "sha256": "f84cb32910bf797a87709dbcd62064b7df3566503ed029e0efba4f61021d4925"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/025.json": {
+      "bytes": 3353,
+      "sha256": "ab612ca0dab7b12989662c5af1b8e91c00d00027aa0093ec9df6d983fa86ec60"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/026.json": {
+      "bytes": 14162,
+      "sha256": "eed3b44a4237c94b8043acc986d69d25c75cc5d2bd15b07e1eedf204db9ec7ab"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/027.json": {
+      "bytes": 3092,
+      "sha256": "29a9cd2accb7595bec11279ea8d69659727d68642a0fa0591d5c9d21e05851d8"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/028.json": {
+      "bytes": 2822,
+      "sha256": "194b5246eee9be6ad2263621176898a219378c61a0eb0f97c6737b2f1f0bb106"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/029.json": {
+      "bytes": 11744,
+      "sha256": "a8a65f44c749d88a6a45cd93392fd56a5917fa957307ec9d87946397b6e20dfc"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/030.json": {
+      "bytes": 11730,
+      "sha256": "8c8054515fec4dd6d53b0f3e2fb6a661658ca3fda32795a77bb080f0a39a24e8"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/031.json": {
+      "bytes": 9232,
+      "sha256": "ede258dc3132ef11e3340736b42819110584f91ba2a7d6bab104250cd6271eda"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/032.json": {
+      "bytes": 9476,
+      "sha256": "a19e57609719fc4130075da30395fe1d26cf114637c03c3fa490392b671193ab"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/033.json": {
+      "bytes": 9203,
+      "sha256": "3284f952eacf430ca84f11ea199c51bf2274dc780c41703ae8794fa983abc401"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/034.json": {
+      "bytes": 9934,
+      "sha256": "e6871f8a1a34957633dd32b23752c351b5fb76baf9e5a9ed50de99c7b8b88bbc"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/035.json": {
+      "bytes": 10594,
+      "sha256": "801ae5bd10ea85eb5dde620a89816070520781b784491ea0a8db669e57f6437f"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/036.json": {
+      "bytes": 11487,
+      "sha256": "0c629fe2d97585415e1410aa001367297a2297dcbe08c0b9290a31958d7bdf2f"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/037.json": {
+      "bytes": 11477,
+      "sha256": "15be695ffe58b880d973ac55d6de868a2987f54ff35e1ac49c7535661e96845c"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/038.json": {
+      "bytes": 9215,
+      "sha256": "dc3fc8171cc67a5bd0c8af8cf2db75bd17fbe0a0d86a8ddf3bf3f0b42af9c972"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/039.json": {
+      "bytes": 9850,
+      "sha256": "3f08aac13f86e9b90d53ee09bfeeb5e45b547fe5f5fb985b2cde7b33c1bed83c"
+    },
+    "hexapod-heldout-smoke-20261018-01/historical-manifests/040.json": {
+      "bytes": 10337,
+      "sha256": "c93a8e97bfd28fc3e6edaf09df72d83099a36c238b5e5944c2afcac4cc93e9e4"
+    },
+    "hexapod-heldout-smoke-20261018-01/manifest.json": {
+      "bytes": 10263,
+      "sha256": "7b72cd280c255b2114c9f788d0d9388cd26a79b0131f5b6331e893468d915860"
+    },
+    "hexapod-heldout-smoke-20261018-01/outcomes.json": {
+      "bytes": 27875,
+      "sha256": "5d55025653cd36048654fd4c1a98b8cf06ae62a757a1103f484c779748393bff"
+    },
+    "hexapod-heldout-smoke-20261018-01/screen-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 501859,
+      "sha256": "158a2742a79d749b30832dd60bcc18376261c2a6fea8b2dbadd1334f52c03b33"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 92312,
+      "sha256": "d624e136580cf5809894ceb9c28b9edc4f8e19255c76fb2b234949ce7993e3ed"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 204678,
+      "sha256": "e1fb952c7ff4bc9bb0409aefcfb1a1d9895c33a556ca2d29b0bd440de523de19"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 9352,
+      "sha256": "f414a1249a3d9189bd8569999c1939322bdd8c995bdd8dfbc0456fc7f0322623"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 173352,
+      "sha256": "edc986de4f91216307d9443566a03383bbab8ee759bbf4197bafa4cf633850d2"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_holdout.py": {
+      "bytes": 7608,
+      "sha256": "59594a994ae04716e239f0ca54cac1b1d2958caf3b44e4931882a20d7ea0367f"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 20539,
+      "sha256": "9803fdf7e5bfdc179790fb7a32d569f18943b5aba7cd59e232f863c75a152860"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24997,
+      "sha256": "05c97e4a3f4f446a98a66c662d6e00af06b6216194f3300f914d310776deaa3d"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_holdout.py": {
+      "bytes": 15163,
+      "sha256": "de2f834de404b673e48a7dd40f864a50defa4a91bf2ae7ddcaf4123702e0811e"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11402,
+      "sha256": "d10f0cf2f5a32c8ac071857d445eb298b1affb9567b029d0cd15d6b162d51aa1"
+    },
+    "hexapod-heldout-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 27361,
+      "sha256": "bcb70d2f8af80377e2d604314f0cad5478b4fed9bca1e4c3a357442e3740490a"
+    },
+    "hexapod-heldout-verification-20261018-01/audit.asan.json": {
+      "bytes": 84,
+      "sha256": "f9825358e70f1940fa6d42ef20970da5700b589eb7caccd344da80979f8d3110"
+    },
+    "hexapod-heldout-verification-20261018-01/audit.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/collapsed-block-contracts.asan.json": {
+      "bytes": 90,
+      "sha256": "ac45ecf08c0f94fa17ccd227cbbd9bc28b8591a266f199c69851b7652e36725d"
+    },
+    "hexapod-heldout-verification-20261018-01/collapsed-block-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/collapsed-temperature-contracts.asan.json": {
+      "bytes": 264,
+      "sha256": "0d60772edae31c31d5d12821c0d61e67c763807e5080fa4defab2977459ec8b0"
+    },
+    "hexapod-heldout-verification-20261018-01/collapsed-temperature-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/compatibility-results.json": {
+      "bytes": 2458,
+      "sha256": "ae9c7298489111fb53dcb6d3b03e4c4d9d8faf1a728ba2c0cd2238cb6d44a639"
+    },
+    "hexapod-heldout-verification-20261018-01/conditional-block-contracts.asan.json": {
+      "bytes": 659,
+      "sha256": "3ee6d7c0e59859890adfa10f57b66ea5ed4e869c7daf23b254d57285d469cf06"
+    },
+    "hexapod-heldout-verification-20261018-01/conditional-block-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/context-move-contracts.asan.json": {
+      "bytes": 139,
+      "sha256": "569a24029155324e92378f7d049d22d35488671a4ec2b19f73113f8b815e4893"
+    },
+    "hexapod-heldout-verification-20261018-01/context-move-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/context-slice-contracts.asan.json": {
+      "bytes": 86,
+      "sha256": "b524f02b78ff1034e744076aec56f01c7b7522ec173322cfe3aa2c93fdc49cec"
+    },
+    "hexapod-heldout-verification-20261018-01/context-slice-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/fault-context-contracts.asan.json": {
+      "bytes": 84,
+      "sha256": "a14e297da13b9f4bb9060f1d5e7cebafd44d88f4b15de776283bfe5de20188b7"
+    },
+    "hexapod-heldout-verification-20261018-01/fault-context-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/fixture-description-contracts.asan.json": {
+      "bytes": 79,
+      "sha256": "1ff0d9c355db4fe506e332bc184e807ab71e34fb63b01b40239a6583395e290f"
+    },
+    "hexapod-heldout-verification-20261018-01/fixture-description-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/h0-fixed-slice.json": {
+      "bytes": 773921,
+      "sha256": "94e0005a724bd0442ba4798fae6546d22b797837254624e09189e6932f58d869"
+    },
+    "hexapod-heldout-verification-20261018-01/h0-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/h0-marginal-slice.json": {
+      "bytes": 774022,
+      "sha256": "4a5011d1b762ac6797202256d228f21420a4c82c7e0a5dd939c9565be5db9f19"
+    },
+    "hexapod-heldout-verification-20261018-01/h0-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/h1-fixed-slice.json": {
+      "bytes": 1335293,
+      "sha256": "f26cb9595d3fe1db8767ec182c65ef1928ca5facab0eb94916ccead2f80869e7"
+    },
+    "hexapod-heldout-verification-20261018-01/h1-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/h1-marginal-slice.json": {
+      "bytes": 1335910,
+      "sha256": "3c57d997e4650e12d1c26fcdfa871e7b320f6fb2b328e4324f835802da18f5c6"
+    },
+    "hexapod-heldout-verification-20261018-01/h1-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/joint-contracts.asan.json": {
+      "bytes": 335,
+      "sha256": "22fc56cd686cb35108c5997acb14ed4fabeb931dcc51fc5a48006fbd0449bcda"
+    },
+    "hexapod-heldout-verification-20261018-01/joint-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/legacy-compatibility.log": {
+      "bytes": 1448,
+      "sha256": "5edfb691f25d47a168b09fed6df633d421869d536edb11e5f82b03e34519cd14"
+    },
+    "hexapod-heldout-verification-20261018-01/legacy-compatibility.py": {
+      "bytes": 4518,
+      "sha256": "9921effd634caa6de4c9af2b249754be60b4956f5908ff66f7cfc04480d38aff"
+    },
+    "hexapod-heldout-verification-20261018-01/motion-feature-contracts.asan.json": {
+      "bytes": 397,
+      "sha256": "ee034e2956da5536ebef8ee41bf3d0cb021b7d103b69e673d6de23ba71f3e326"
+    },
+    "hexapod-heldout-verification-20261018-01/motion-feature-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-drift-990913-swaps-0.json": {
+      "bytes": 758520,
+      "sha256": "0c2dbb07cc165bf5a3cf64ca23af687ec4ae6082e98df2adf35a4b217d350680"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-drift-990913-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-drift-990913-swaps-1.json": {
+      "bytes": 758931,
+      "sha256": "2d56a5dab80984ac1c87f7b489eda0ded475a15ea36814ef8455b2ca4f42e464"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-drift-990913-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-fixed.pcn.json": {
+      "bytes": 772204,
+      "sha256": "826cc7ae6d6ab49dca72800e852fdc6fe832ad57750e4d4e654a9267cc30eeae"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-fixed.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-marginal.pcn.json": {
+      "bytes": 772226,
+      "sha256": "be0dd3422ed351ef2a1d85e2c3f358455857aca0b8a4a3e3f4c273367af1f299"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-marginal.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-width4.current.json": {
+      "bytes": 763195,
+      "sha256": "23fdcebd81eb01f317617450cd91312d0aac7c83790e84b496b7f47ca88ef369"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-width4.current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-width4.previous.json": {
+      "bytes": 763195,
+      "sha256": "85aad663cb6f7f2078787d13c0f41886891d44090d088a70dc12850d8c19a161"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h0-width4.previous.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-drift-990902-swaps-0.json": {
+      "bytes": 1316279,
+      "sha256": "ca4b6e43c74b83a0528454825c63d8e43084e5d165e83b21b48f5fb0f2a62d09"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-drift-990902-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-drift-990902-swaps-1.json": {
+      "bytes": 1320652,
+      "sha256": "66a7d20fcd199727198dd2be797e957c8039d2b2d4a1b71bf2eb2077e5f43ed5"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-drift-990902-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-fixed.pcn.json": {
+      "bytes": 1331938,
+      "sha256": "8a9a03623148fb61f3d537008cb8743abd26b7214be4efeca915d5b69a40da89"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-fixed.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-marginal.pcn.json": {
+      "bytes": 1331686,
+      "sha256": "92226eecab4d654d8e528d4b3b00a547c020a2d6fd7ebd9951f144a953b21a1b"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-marginal.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-width4.current.json": {
+      "bytes": 1312121,
+      "sha256": "78ba7eeac44aa4b84e8c33e9e5cc89db8ed8683595698c41f8401cc51541639a"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-width4.current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-width4.previous.json": {
+      "bytes": 1312120,
+      "sha256": "35fea5d625168bddd40f2e849a94499873bbf81bf243a4c7d1f518ac641df728"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/h1-width4.previous.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/results.json": {
+      "bytes": 2080,
+      "sha256": "2a138cafa118b54e5adaf3f20d49daca9bfd8106cc079dbbb04fca2fb6334e29"
+    },
+    "hexapod-heldout-verification-20261018-01/old-prefixes/screen-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-heldout-verification-20261018-01/reference-contracts.asan.json": {
+      "bytes": 82,
+      "sha256": "8d2f5be8e6729067be69b584edfec74d2a2992c09a31755aa37bdc583579b9bd"
+    },
+    "hexapod-heldout-verification-20261018-01/reference-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-heldout-verification-20261018-01/sanitizer-results.json": {
+      "bytes": 1226,
+      "sha256": "5065b331635221584347ceed98700a76c82f4eddb514be1d9064ec204cac9fe6"
+    },
+    "hexapod-heldout-verification-20261018-01/screen-binary": {
+      "bytes": 19373072,
+      "sha256": "514a9c06e7fd993a56a9d67b8ef581c968a3cac87bba4298d961104571c44cf2"
+    },
+    "hexapod-heldout-verification-20261018-01/temperature-contracts.asan.json": {
+      "bytes": 252,
+      "sha256": "f08f2e330218d2b763210c38d9a98da3a63b4ad42a2eb12bee378f073b8b1eba"
+    },
+    "hexapod-heldout-verification-20261018-01/temperature-contracts.asan.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sampler-sanitizer-binary": {
+      "bytes": 34445280,
+      "sha256": "8a29079cc41665c2677cb85af5eb623cf1e563bbf588a4d84786afc69dd021cc"
+    },
+    "verification/hexapod-heldout-analysis-20261018-01.log": {
+      "bytes": 108,
+      "sha256": "d582f5c6326f218dd07eb59066188dc8ea0b54c3311abc0429ed31890ac7a0cf"
+    },
+    "verification/hexapod-heldout-analysis-20261018-01.py": {
+      "bytes": 7873,
+      "sha256": "b3e7266e25b9dc359b0215c39f4b56cacdf18846d82ea51eca5ddc3757db0ac9"
+    },
+    "verification/hexapod-heldout-asan-build-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-audit-build-20261018-01.log": {
+      "bytes": 535,
+      "sha256": "4678a1a82c351d8268e895ac3c4308affa0646704c8957ed769a533c0857a5f7"
+    },
+    "verification/hexapod-heldout-audit-contracts-20261018-01.json": {
+      "bytes": 84,
+      "sha256": "f9825358e70f1940fa6d42ef20970da5700b589eb7caccd344da80979f8d3110"
+    },
+    "verification/hexapod-heldout-audit-contracts-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-build-20261018-01.log": {
+      "bytes": 543,
+      "sha256": "719f95fa68216294e471ee0c55784c83b2c1a916026e6e32eedbf78a0e2fc3df"
+    },
+    "verification/hexapod-heldout-cli-20261018-01.json": {
+      "bytes": 871,
+      "sha256": "b350f37a729d147d21e013fc66626d9aeb18710ec6808dd24fbb062b8c5acb8c"
+    },
+    "verification/hexapod-heldout-cli-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-cli-20261018-01.py": {
+      "bytes": 787,
+      "sha256": "162af93c3254185d3992f6d35b9faa2dd44d2d7cb35a1a303452a6fd3ce120d4"
+    },
+    "verification/hexapod-heldout-cost-profile-20261018-01.data": {
+      "bytes": 22132888,
+      "sha256": "711bbe8479ea507a27ae85f2436040de1994321a1433edfb5e8feacb2f6c3343"
+    },
+    "verification/hexapod-heldout-cost-profile-20261018-01.json": {
+      "bytes": 1335910,
+      "sha256": "8e03ed95cc5fca2fd5caefc096615df3b1ee55f1170c736c948a5d987964e6b9"
+    },
+    "verification/hexapod-heldout-cost-profile-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-cost-profile-20261018-01.stderr": {
+      "bytes": 165,
+      "sha256": "688f5a10cc919ee0470b7596599007881887a79022f35ab17fa12cc62828cc49"
+    },
+    "verification/hexapod-heldout-cost-profile-20261018-02.log": {
+      "bytes": 10279,
+      "sha256": "3fda6756efcb080a81b5bb0ea5ab2620ea0d4c4663c8c9c546c279b45effe535"
+    },
+    "verification/hexapod-heldout-ctest-20261018-01.log": {
+      "bytes": 3758,
+      "sha256": "c59424da0992806abdb1946a009c9b0e7cf18987ab77aca288ebc884bdc3c696"
+    },
+    "verification/hexapod-heldout-ctest-20261018-02.log": {
+      "bytes": 3758,
+      "sha256": "13be0e9d528943702c9bf6147642040b71b944dcc125ddba30aaee2d373d2017"
+    },
+    "verification/hexapod-heldout-ctest-20261018-03.log": {
+      "bytes": 3758,
+      "sha256": "c846a6e1b36939e0b85623a14fd36aa53692243721fc637a1ee689a225289fe4"
+    },
+    "verification/hexapod-heldout-decision-20261018-01.json": {
+      "bytes": 1614,
+      "sha256": "b3f86d49364ebc5c46be7bda1bc6ebbac5524964d80bd03dd0a14592ebac6f9c"
+    },
+    "verification/hexapod-heldout-decision-20261018-01.py": {
+      "bytes": 2233,
+      "sha256": "87cde91f22febf937512d9a8ff2ac00564bfb926e9506b3b81a348b0f295ac52"
+    },
+    "verification/hexapod-heldout-effects-20261018-01.json": {
+      "bytes": 443485,
+      "sha256": "1bbeaff8b0b9c6cfc338ba0929d1f68d975e09fdbc772c1b77764c7f08a8367f"
+    },
+    "verification/hexapod-heldout-effects-20261018-01.log": {
+      "bytes": 335,
+      "sha256": "093fae0a496095f30e9483e69459beff6b2a421205397ee344ed57786395f2c6"
+    },
+    "verification/hexapod-heldout-effects-20261018-01.py": {
+      "bytes": 3556,
+      "sha256": "a7b96f5c75bc18cc556897ccaae36a4c6a52f56e55875f7179edd23f0da84066"
+    },
+    "verification/hexapod-heldout-fixture-contracts-20261018-01.json": {
+      "bytes": 79,
+      "sha256": "1ff0d9c355db4fe506e332bc184e807ab71e34fb63b01b40239a6583395e290f"
+    },
+    "verification/hexapod-heldout-fixture-contracts-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-full-20261018-01.log": {
+      "bytes": 2442,
+      "sha256": "23e299d327c1881aaab57a83d818fb2248b43aa13b33f8750cabdba76ce267f9"
+    },
+    "verification/hexapod-heldout-missing-asan-audit-20261018-01.json": {
+      "bytes": 453,
+      "sha256": "4bad4a687e88bc2b55fc3ec7983681e8a05d41334f7787bfe748dc56485b8437"
+    },
+    "verification/hexapod-heldout-missing-asan-audit-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-missing-asan-context-20261018-01.json": {
+      "bytes": 158419,
+      "sha256": "2edd4ea0aa7ccf5530257b3aeb248585470a59b2f72b47f2481ec5279991364f"
+    },
+    "verification/hexapod-heldout-missing-asan-context-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-missing-asan-smoke-20261018-01.json": {
+      "bytes": 439532,
+      "sha256": "9e853916e0cc486999c8572007af25089482f061e710c7a5806dbad7bc92a8e8"
+    },
+    "verification/hexapod-heldout-missing-asan-smoke-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-package-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-package-20261018-01.py": {
+      "bytes": 7247,
+      "sha256": "446e84c6f6e01c5c199255af2191fa0cd7fbd23994e08b8ba18122a2a53315cc"
+    },
+    "verification/hexapod-heldout-prefix-20261018-01.log": {
+      "bytes": 2688,
+      "sha256": "4082bdd7cd4ea974d843df84d7d803bb5eff3886ad000e0299d20b90a1f44113"
+    },
+    "verification/hexapod-heldout-profile-validation-20261018-01.json": {
+      "bytes": 712,
+      "sha256": "0ffa488764e636a15c053855ad2100c66979fa3cf2a8ffe492a4aa23c1b722c3"
+    },
+    "verification/hexapod-heldout-profile-validation-20261018-01.log": {
+      "bytes": 638,
+      "sha256": "4dd92a344f67bc2dffd407d176d959b9532ffa595dfd49991afa4ec646cf7555"
+    },
+    "verification/hexapod-heldout-profile-validation-20261018-01.py": {
+      "bytes": 1892,
+      "sha256": "898d8edd8368fdad936956d8c1206975154c833e17b85bcd6d62479df034b92f"
+    },
+    "verification/hexapod-heldout-python-20261018-01.log": {
+      "bytes": 2302,
+      "sha256": "460e554e43f4b44f5af11da9277660352884918c4d9c3923223ddc25412ca48e"
+    },
+    "verification/hexapod-heldout-python-20261018-02.log": {
+      "bytes": 241,
+      "sha256": "3e82b7799c72e1db09d1e1b3d068048d406f62511764dddbdd6e4da2922a7f59"
+    },
+    "verification/hexapod-heldout-python-20261018-03.log": {
+      "bytes": 1121,
+      "sha256": "7287dd98d101781ad3f8a442c7edaa619e63e77caf95bbd4c6508eff45b387ff"
+    },
+    "verification/hexapod-heldout-python-20261018-04.log": {
+      "bytes": 242,
+      "sha256": "148ceeef31130894337f97843fea9ec5e4b73a354f5953aeff331429bd309696"
+    },
+    "verification/hexapod-heldout-python-20261018-05.log": {
+      "bytes": 242,
+      "sha256": "340fcb43ed561ba63299e202856ebe68c9c481635e01c3212c31143d23566925"
+    },
+    "verification/hexapod-heldout-sanitizers-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-smoke-20261018-01.log": {
+      "bytes": 2870,
+      "sha256": "8913240bcc06c2d172837f630170a3268b2d4246469eb9626f17005c4fb400f2"
+    },
+    "verification/hexapod-heldout-smoke-uncertainty-audit-20261018-01.json": {
+      "bytes": 449,
+      "sha256": "19c707863f9a122ecb3e35db4090e42ffd55c73a62077375c8b2485f25bc50ff"
+    },
+    "verification/hexapod-heldout-smoke-uncertainty-audit-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-temperature-python-20261018-01.log": {
+      "bytes": 987,
+      "sha256": "184a4a6927e1ccd0f264d9e4a2e8112f29e00a2927936378495e14ed355f5f85"
+    },
+    "verification/hexapod-heldout-temperature-python-20261018-02.log": {
+      "bytes": 119,
+      "sha256": "b560210a92e2a24856559b90848126449143dcd1f927166cc0fa58b409fecfd2"
+    },
+    "verification/hexapod-heldout-verification-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-heldout-verification-20261018-01.py": {
+      "bytes": 3936,
+      "sha256": "691a781e85885cee5eb55e57d07fe2173516853acc69855bd0d385eda48b76ca"
+    }
+  }
+}

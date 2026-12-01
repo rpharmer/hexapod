@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "scope": "Post-qualification exposed-event work/reach attribution; software simulation only",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "qualification_passed": false,
+  "end_to_end": [
+    199,
+    200
+  ],
+  "new_qualification_runs": 0,
+  "qualification_manifest_sha256": "0c96a7a316dfe056567877450cee0d7e0062187af42c0688567e4bacb11745df",
+  "qualification_result_sha256": "5c24d1b96427d3dbb6cc27a965c87a4a96ae427f9c21769ea3bb7b0aa1856d28",
+  "physical_operations": false,
+  "control_admission_changed": false,
+  "solver_equations_changed": false,
+  "current_pins_match": {
+    "/home/volly/pico/hexapod/hexapod-physics-sim/build/hexapod-physics-sim": false,
+    "/home/volly/pico/hexapod/hexapod-server/build-tests/test_physics_interval_source": false,
+    "/home/volly/pico/hexapod/hexapod-server/include/control/body_controller.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/include/control/contact_foot_response.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/include/control/locomotion_debug.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/include/control/native_foot_tracking_screen.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/include/control/native_height_response_screen.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/include/control/native_motion_tracking_screen.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/include/control/probabilistic_control_settings.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/src/control/body_controller.cpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/src/control/contact_foot_response.cpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/src/control/foot_planners.cpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/src/control/gait_params.cpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/src/control/gait_scheduler.cpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/src/control/robot_runtime.cpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/tests/support/native_acquisition_noise_probe.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/tests/support/native_interval_control_probe.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_physics_interval_source.cpp": false,
+    "/home/volly/pico/hexapod/hexapod-server/tools/run_native_promotion_screen.py": false,
+    "/home/volly/pico/hexapod/hexapod-server/tools/support/practical_interval_imu.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/tools/support/practical_probabilistic_filter.hpp": true,
+    "/home/volly/pico/hexapod/hexapod-server/tools/support/practical_probabilistic_tilt.hpp": true
+  },
+  "pin_changes_scope": "Simulator diagnostic serialization, harness trace, and archived-selector scorer fence only; all pinned controller/math sources match.",
+  "protected_sha256": {
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "hexapod-server/tools/support/practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "hexapod-server/build-tests/replay_practical_interval_imu": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "docs/testing-baselines/hardware/practical-native-conditional-200-result-2026-11-05.json": "0e9627556c4caa1553e2f1a5ddf531492b70a6eea6f1fa607cf438772fb36d15"
+  },
+  "rejected_variants": [
+    {
+      "name": "native-touchdown-handoff-development-20261106-01",
+      "decision": "rejected; implementation removed",
+      "steps": 964,
+      "returncode": 1,
+      "result_sha256": "55862b8ce6ed54a2ecb5518de7f90a420dc80ed6a6f37e7f2268355626a12422",
+      "archive_sha256": "f84e9c8e77d17e34e2dc0830bc43895b07a946bfcc46ab1d60860875a224d280"
+    },
+    {
+      "name": "native-vertical-handoff-development-20261106-01",
+      "decision": "rejected; implementation removed",
+      "steps": 959,
+      "returncode": 1,
+      "result_sha256": "ba9a520083d87c60b8a5ce10d021f577fb7278272b355ca880d50f114bd14071",
+      "archive_sha256": "523268a25b1ab53d23f52d540b81496995f2fd636899f0266cc9db148db2ddd1"
+    },
+    {
+      "name": "native-contact-height-transfer-development-20261106-01",
+      "decision": "rejected; implementation removed",
+      "steps": 1719,
+      "returncode": 1,
+      "result_sha256": "f03db18b0b5d66a56313b409637d567e502d1baf4c94d8790671d747f0aa0d0d",
+      "archive_sha256": "29a96be96a4d1f0f914286471c438998ecf9e31fcc8e579801da450e98f4056e"
+    }
+  ],
+  "exposed_case": {
+    "seed": 202611061171,
+    "case": "transitions_yaw_reverse",
+    "steps": 1853,
+    "peak_speed_mps": 0.266465793463116,
+    "all_prior_trace_fields_identical": true,
+    "journal_rows": 5559,
+    "qv_chain_error": 3.552713678800501e-15,
+    "aggregate_work_difference_j": 4.5004171743412424e-10,
+    "aggregate_energy_difference_j": 4.48205028646953e-10
+  },
+  "rebound": {
+    "indices": [
+      1828,
+      1851
+    ],
+    "actual_substeps": 72,
+    "energy_delta_j": 0.12900408391089768,
+    "prevelocity_actuator_work_j": 0.14057631532265102,
+    "midpoint_actuator_work_j": 0.14383044268006032,
+    "leg_1_work_j": 0.05716122824789876,
+    "leg_5_work_j": 0.054879224165045884,
+    "position_component_work_j": 0.4532460620264392,
+    "damping_component_work_j": -0.30941561934637885,
+    "positive_damping_component_work_j": 1.8875120897922984e-7
+  },
+  "torque_reconstruction_difference_nm": 4.440892098500626e-16,
+  "repeated_tibia_target_is": "existing 4mm reach inset; NOT straight-knee singularity",
+  "interpretation": "Motor-driven rebound is supported; no unexplained solver energy creation is demonstrated. Reach-limited support and contact-consistent feasible references remain the leading coupled-control direction.",
+  "limitations": [
+    "Contact work and kinetic/potential split not closed.",
+    "Algebraic position/damping split is not an independent physical measurement.",
+    "Exposed-seed diagnostics are not held-out qualification."
+  ],
+  "tests": [
+    {
+      "log": "/var/tmp/native-rebound-focused-20261106.log",
+      "passed": 10,
+      "total": 10,
+      "canonical_locomotion": true
+    },
+    {
+      "log": "/var/tmp/native-rebound-trace-tests-20261106.log",
+      "passed": 4,
+      "total": 4
+    },
+    {
+      "log": "/var/tmp/native-rebound-physics-tests-20261106.log",
+      "passed": 4,
+      "total": 4
+    }
+  ],
+  "artifacts": {
+    "/home/volly/pico/hexapod-evidence/native-rebound-joint-work-20261106-01/manifest.json": "9e4c49597c6a126717735c197f8196b895f63ae02aeef6d6b9cc440885afcc1a",
+    "/home/volly/pico/hexapod-evidence/native-rebound-joint-work-20261106-01/result.json": "47066a2ee0f12191823a464c15128b24c88025c896856c20abdec8080f56389d",
+    "/home/volly/pico/hexapod-evidence/native-rebound-joint-work-20261106-01/analysis.json": "0cd9c3547b14d9e60352bf9c81575951596a9fad1a6a8973c74241acb152c3b6",
+    "/home/volly/pico/hexapod-evidence/native-rebound-joint-work-20261106-01/servo-analysis.json": "34f839029e619a228571741ebe1d510929d841809367dc6c8315440b12fb8cea",
+    "/home/volly/pico/hexapod-evidence/native-rebound-joint-work-20261106-01/reach-analysis.json": "de6e4e29fd8bddda209b520097b197687568b0c762b7ed0c8edcd9d8430e1df3",
+    "/home/volly/pico/hexapod-evidence/native-rebound-joint-work-20261106-01/candidate.tar.gz": "fa760519a252e9397dfbe249966207f448a1e618e722cbac21e4ff42f2ef0b76",
+    "/home/volly/pico/hexapod-evidence/native-rebound-energy-census-20261106-01/analysis.json": "25bb894eaa6f1e1ca5d35d0ae16f8dbbef9cde65e1e3905df08c6eb007453f76"
+  },
+  "next": "Audit feasible support-reference generation, then at most one contact-consistent remaining-swing replan with endpoint continuity; exposed-case stop before pilot/development; no new 200-study yet."
+}

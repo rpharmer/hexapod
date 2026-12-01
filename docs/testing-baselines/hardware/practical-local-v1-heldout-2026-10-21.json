@@ -1,0 +1,30 @@
+{
+  "contract": "practical-local-v1",
+  "set": "practical-local-v1-heldout",
+  "date": "2026-10-21",
+  "status": "scored_once_no_retune",
+  "scored": true,
+  "noise_limit": "matches_estimator_measurement_std_not_an_independent_process",
+  "research_f_opened": false,
+  "estimator_constants_changed_for_this_set": false,
+  "seed": "0x6e1d0a11e001",
+  "trials": 200,
+  "cadence_us": 20000,
+  "steps": 200,
+  "score": "last_sample_only",
+  "measurement_noise": "normal_matching_estimator_std",
+  "cases": [
+    {"name": "stationary_height", "truth_m": 0.22, "prediction_m": 0.20, "roll_rad": 0, "ground_m": 0},
+    {"name": "tilted_height", "truth_m": 0.18, "prediction_m": 0.16, "roll_rad": 0.1, "ground_m": 0.01},
+    {"name": "gait_height", "center_m": 0.20, "amplitude_m": 0.008, "frequency_hz": 1.2, "prediction_m": 0.20},
+    {"name": "translation_velocity", "vx_m_s": 0.06, "vy_m_s": -0.04},
+    {"name": "independent_noise_height", "truth_m": 0.19, "prediction_m": 0.17, "noise_std_m": 0.007071067811865475, "filter_noise_std_m": 0.005, "rule": "same_0.90_bound_no_retune_if_missed"}
+  ],
+  "results": {
+    "held_stationary_height": {"rmse_m": 0.00425834, "p95_m": 0.00857336, "availability": 1, "coverage_lower": 0.918108},
+    "held_tilted_height": {"rmse_m": 0.00400085, "p95_m": 0.00803544, "availability": 1, "coverage_lower": 0.949541},
+    "held_gait_height": {"rmse_m": 0.00399232, "p95_m": 0.00788319, "availability": 1, "coverage_lower": 0.936673},
+    "held_translation_velocity": {"rmse_m_s": 0.00274529, "p95_m_s": 0.00465779, "availability": 1, "coverage_lower": 0.970235},
+    "independent_noise_height": {"rmse_m": 0.00554531, "p95_m": 0.0107929, "availability": 1, "coverage_lower": 0.853922, "bound_met": false, "retuned": false}
+  }
+}

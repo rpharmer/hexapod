@@ -1,0 +1,9 @@
+[Unit]
+Description=Hexapod body IMU observation port allowlist
+Before=hexapod-body-imu.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/hexapod-body-imu/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet hexapod_body_imu

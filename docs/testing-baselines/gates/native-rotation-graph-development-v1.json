@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "stage": "E16_shared_body_gyro_offset_lever_motion_graph",
+  "purpose": "development_not_qualification",
+  "profile_revision": 1205,
+  "graph_kind": "E16_shared_rotation_motion_graph_not_qualification",
+  "supported_acquisition_uncertainty_us": 0,
+  "shared_parameters": "true body gyro nodes and span means, not constant sensor errors",
+  "changing_coefficient_remainders_required": true,
+  "node_equals_mean_gyro": false,
+  "old_graph_scopes_replaced": false,
+  "runtime_selection_changed": false,
+  "control_admission": false,
+  "physical_operations": false
+}

@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "kind": "original_history_angular_translation_development_not_control_qualification",
+  "date": "2026-11-02",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "large pre-existing dirty campaign preserved; no commit or push",
+  "campaign_section": "docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md#14-coupled-angulartranslation-search-and-certified-prediction-tail--2026-11-02",
+  "scope": {
+    "software_only": true,
+    "production_default_or_worker_selection_changed": false,
+    "wire_or_common_timing_changed": false,
+    "original_error_or_motion_limits_changed": false,
+    "native_profile_admitted": false,
+    "control_admission": false,
+    "physical_operations": false,
+    "research_F_accessed": false,
+    "P7": "deferred"
+  },
+  "unchanged_guards": {
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "implementation_sha256": {
+    "hexapod-server/tools/probe_native_angular_translation.cpp": "777ac0e13e657e5d84ec277eb6af5e03b04f7b43764e98a682c8c6c30a852e46",
+    "hexapod-server/tools/search_native_angular_translation.py": "9a04f3433b90ee261d9d99b9c63c0c329a04bf2777ca6a4e79f1426cb3880aa4",
+    "hexapod-server/tools/check_native_angular_translation.py": "03eb28977db512e88a832349f32cfe79a711b94e1cb7cc24ecbad5d5add2eb86",
+    "hexapod-server/tools/certify_native_angular_tail.py": "782a36a7f9e882e87dfc0557889cacc3f3d35c0690b331c1cbfe16ed3502e5a2",
+    "hexapod-server/tools/support/native_angular_witness_contract.py": "7806120a82b62dd21508c91b2df862af91be20158f3cd1d4adb3ed9f8a1453da",
+    "hexapod-server/tests/test_native_angular_translation.py": "38b589c2747e215cf7d48cf8ed8f7f00cd9bc41ecce5b1dae6c5bb73be53b3b6"
+  },
+  "final_directory": "/var/tmp/native-angular-translation-20261102-e",
+  "earlier_directories": "a through d exploratory/superseded; final e includes endpoint contrast, compiled bindings and independent original-position/limit validation",
+  "search": {
+    "candidate_proposals": 832,
+    "additional_finer_replays": 6,
+    "all_arrived_original_observations_retained": true,
+    "later_packets_used_as_constraints": false,
+    "family_is_complete_model": false,
+    "failed_search_implies_exclusion": false,
+    "query_delay_us": 2000,
+    "coarse_step_us": 250,
+    "finer_step_us": 50,
+    "independent_step_us": 25,
+    "max_independent_query_velocity_difference_mps": 1.2524703496552547e-15,
+    "results": [
+      {
+        "case": "forward-general",
+        "sequence": 444,
+        "axis": 0,
+        "proposals": 160,
+        "best_coarse_pair_separation_mps": 0.025468576512673674,
+        "latest_acquisition_pair_separation_mps": 8.344144054510394e-05,
+        "independent_numerical_screen_pass": true,
+        "all_time_certified": false,
+        "report_sha256": "041936c355cdd6cd15e83d0a655580a1b7890aad3d71e4dacf5ef739d003ef4f"
+      },
+      {
+        "case": "turn-general",
+        "sequence": 314,
+        "axis": 1,
+        "proposals": 160,
+        "best_coarse_pair_separation_mps": 0.01981707844265065,
+        "latest_acquisition_pair_separation_mps": 9.792496052897764e-05,
+        "independent_numerical_screen_pass": false,
+        "failure": "angular jerk about 744046.833 vs unchanged cap 613395.537 rad/s^3",
+        "all_time_certified": false,
+        "report_sha256": "7834c3e5a66d88c52fea19c846d8dcafd87413fae3b47c1a7c0af33f8161b7a0"
+      },
+      {
+        "case": "forward-tail",
+        "sequence": 444,
+        "axis": 0,
+        "proposals": 96,
+        "best_coarse_pair_separation_mps": 0.02642572175611886,
+        "latest_acquisition_pair_separation_mps": 0,
+        "independent_numerical_screen_pass": false,
+        "failure": "body acceleration 9.961732 vs unchanged cap 9.938146 m/s^2; unscaled coarse candidate not admitted",
+        "report_sha256": "4228d85f8a72c19af672ca57b6eb8bf35155b61a29f71fef46cd00c9032e237b"
+      },
+      {
+        "case": "turn-tail",
+        "sequence": 314,
+        "axis": 1,
+        "proposals": 96,
+        "best_coarse_pair_separation_mps": 0.0240282324463316,
+        "latest_acquisition_pair_separation_mps": 0,
+        "independent_numerical_screen_pass": false,
+        "failure": "body acceleration 9.718640 vs unchanged cap 9.661998 m/s^2; unscaled coarse candidate not admitted",
+        "report_sha256": "8f897b435642f594a4e396d1abb64e5953544ecc9bfaca1803a23193d4a37ee8"
+      },
+      {
+        "case": "forward-endpoint",
+        "sequence": 444,
+        "axis": 0,
+        "proposals": 160,
+        "best_coarse_pair_separation_mps": 8.80237346928131e-05,
+        "independent_numerical_screen_pass": true,
+        "all_time_certified": false,
+        "report_sha256": "3ff640f1546f835e8e0fc988f8d377bd9091c1bdba582a7cbddfb12b6a9f8819"
+      },
+      {
+        "case": "turn-endpoint",
+        "sequence": 314,
+        "axis": 1,
+        "proposals": 160,
+        "best_coarse_pair_separation_mps": 0.00010112425922723968,
+        "independent_numerical_screen_pass": true,
+        "all_time_certified": false,
+        "report_sha256": "a42be425ebc78cc3a97c9ebfb026954c7795964d270d864aef7b04c22c1cd495"
+      }
+    ]
+  },
+  "restricted_tail_certificates": {
+    "scope": "sensor-level unobserved tail; conditional on unchanged original synthetic-source admission proofs; not articulated robot or control qualification",
+    "proof": "exact rational source/angular polynomials, explicit trig remainders, outward interval integration, directed 80-bit dyadic rounding",
+    "panel_us": 10,
+    "panels_per_sign_per_trial": 200,
+    "trial_parameter_scales": ["1", "49/50", "19/20"],
+    "accepted_parameter_scale": "19/20",
+    "thresholds_changed": false,
+    "original_limit_context_mutations_rejected": 8,
+    "forward": {
+      "arrived_original_packets_unchanged": 4087,
+      "horizontal_pair_separation_mps_lower_bound": 0.024712525122631487,
+      "all_time_tail_bounds_pass": true,
+      "report_sha256": "2f49b85deb1988c848925a357766f005c193a80b8871ef59056b54646d6ec64f"
+    },
+    "turn": {
+      "arrived_original_packets_unchanged": 2891,
+      "horizontal_pair_separation_mps_lower_bound": 0.022745073776244736,
+      "all_time_tail_bounds_pass": true,
+      "report_sha256": "be1d7c688aa1f4c44c103cb61e2e872fb0c132bbc9d4584162f46df2a8161f9a"
+    },
+    "upper_bound_on_ambiguity": false,
+    "large_E38_width_proved_attainable": false,
+    "articulated_feasibility": "unresolved",
+    "decision": "keep rigorous modest prediction floor; stop expanding tail-only lever as the main unblock"
+  },
+  "verification": {
+    "selected_server_regression": {"passed": 115, "total": 115, "elapsed_s": 364.14, "note": "run began before final tool hardening; final focused checks follow it"},
+    "final_focused_checks": {"passed": 14, "total": 14, "elapsed_s": 1.76},
+    "physics_source_checks": {"passed": 7, "total": 7, "elapsed_s": 15.34},
+    "independent_unit_cases_within_ctest": 8,
+    "normal_server_build": "passed",
+    "full_repository_suite": "not run",
+    "new_sanitizer_campaign": "not run",
+    "physical_qualification": "deferred"
+  },
+  "evidence_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-angular-translation-search-and-tail-certificates-2026-11-02.tar.gz",
+    "sha256": "5368e917f31b1e419d9e8e3910a32ffae356cedb7b7b447aa70653b80270891f",
+    "members": 167,
+    "bytes": 23565035,
+    "all_member_bytes_verified": true,
+    "source_guards_before_after_verified": true,
+    "record_snapshot": "record-snapshot.json excludes this external archive identity to avoid a self-checksum cycle"
+  },
+  "remaining": [
+    "richer before-acquisition error/motion search, preserving all original available history and original error bounds",
+    "audit longer valid historical conditioning versus the two-exposure closure without retiming stale observations",
+    "general candidate all-time certificates if independently valid and useful",
+    "whole-body feasibility and native/control qualification remain open"
+  ]
+}

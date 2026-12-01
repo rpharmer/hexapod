@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "archive_sha256": "52927a29770e1eeab64e4cd61d987e9acc1fd6d5e24b4a907f7d6c4f861e9fb6",
+  "archive_bytes": 12118508,
+  "file_count": 952,
+  "index_sha256": "6543806c106c7a7e5527070f60972162b7e95d678e942c2dc1daa65f1fcd80b6",
+  "every_member_verified": true,
+  "parts": [],
+  "archive": "fusion-conditional-fault-paths-2026-10-19-01.tar.xz"
+}

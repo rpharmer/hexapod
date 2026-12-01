@@ -5,6 +5,11 @@
 #include <string>
 
 #include "scenario_driver.hpp"
+#include "sonar_observation.hpp"
+#include "optical_flow_observation.hpp"
+#include "sonar_height_aid.hpp"
+#include "flow_velocity_aid.hpp"
+#include "body_imu_shadow.hpp"
 
 enum class ServerMode
 {
@@ -12,12 +17,19 @@ enum class ServerMode
   Scenario,
 };
 
+enum class NativeFusionMode { Automatic, Legacy, Lockstep, Pipelined };
+
 struct CliOptions
 {
   ServerMode mode{ServerMode::Interactive};
   ScenarioDriver::ValidationMode scenarioValidationMode{ScenarioDriver::ValidationMode::Permissive};
   bool lintScenarioOnly{false};
+  NativeFusionMode nativeFusionMode{NativeFusionMode::Automatic};
   std::string configFile{"config.txt"};
+  std::string probabilisticObserveReplay;
+  bool probabilisticObserveTilt99{false};
+  bool probabilisticObserveInterval{false};
+  bool probabilisticObserveCollect20ms{false};
   std::string scenarioFile;
   std::string controllerDevice;
   std::string logFilePath;
@@ -32,6 +44,12 @@ struct CliOptions
   std::string hardwareCaFile;
   std::string hardwareClientCertFile;
   std::string hardwareClientKeyFile;
+  hexapod_bridge::sonar::Settings sonarObservation{};
+  hexapod_bridge::flow::Settings opticalFlow{};
+  hexapod_bridge::body_imu::Settings bodyImu{};
+  server_imu::ShadowSettings bodyImuShadow{};
+  server_flow::VelocityAidSettings flowVelocityAid{};
+  server_sonar::HeightAidSettings sonarHeightAid{};
   std::optional<bool> telemetryEnabledOverride;
   std::optional<std::string> telemetryHostOverride;
   std::optional<int> telemetryPortOverride;

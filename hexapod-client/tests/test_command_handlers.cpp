@@ -175,6 +175,10 @@ bool test_set_angle_calibrations_valid_ack_and_updates_calibration()
     if(!expect(std::fabs(cal.last_pulse() - calibrations[i * 2 + 1]) < 1e-6f,
                "expected last calibration pulse update"))
       return false;
+    if(!expect(std::fabs(cal.first_value + 0.7853981633974483f) < 1e-6f &&
+               std::fabs(cal.last_value - 0.7853981633974483f) < 1e-6f,
+               "wire radians must map to pulse calibration endpoints"))
+      return false;
   }
 
   return true;

@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "experiment": "explicit_main_hub_preference_windows_and_pi",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "commit_or_push_performed": false
+  },
+  "authorization": "User approved main-hub preference on Windows and the same on Pi; extender must remain available to other devices.",
+  "reviewed_main_bssid": "DA:D8:E5:CD:3D:2A",
+  "main_channel": 100,
+  "previous_problem_path_bssid": "62:D8:E5:BE:EA:F1",
+  "previous_problem_path_channel": 36,
+  "windows": {
+    "adapter": "Intel(R) Wireless-AC 9560 160MHz",
+    "driver": "22.100.0.3",
+    "interface_guid": "2e9219f7-669d-4c8c-bac8-97cafe297bdd",
+    "profile": "VodafoneCD2D1A",
+    "ipv4": "192.168.1.15",
+    "actual_bssid": "DA:D8:E5:CD:3D:2A",
+    "roaming_before": {"display": "3. Medium", "registry_value": "2"},
+    "roaming_after": {"display": "1. Lowest", "registry_value": "0"},
+    "registry_keyword": "RoamAggressiveness",
+    "backup_path": "C:\\Users\\Volly\\AppData\\Local\\Hexapod\\wifi-roaming-backup.json",
+    "apply_result_path": "C:\\Users\\Volly\\AppData\\Local\\Hexapod\\wifi-ap-build\\roaming-apply-result-20261014.json",
+    "binary_path": "C:\\Users\\Volly\\AppData\\Local\\Hexapod\\wifi-ap-build\\wifi_ap_control.exe",
+    "binary_sha256": "ed5a86b58107d1755beeb5fee0cca79f3b225a006106ac6c8164eb6c71561b3a",
+    "execution_policy_changed": false,
+    "normal_administrator_consent_used": true,
+    "permanent_bssid_lock": false,
+    "automatic_server_hook": false,
+    "wrong_to_main_reconnect_branch_live_exercised": false,
+    "limitations": "Roaming setting is adapter-global. Lowest does not guarantee initial association or prevent later roaming. Explicit Check/Connect preflight is operator-invoked."
+  },
+  "pi": {
+    "ipv4": "192.168.1.21",
+    "interface": "wlan0",
+    "actual_bssid": "DA:D8:E5:CD:3D:2A",
+    "mac_preserved": "2C:CF:67:24:E5:12",
+    "active_profile": "hexapod-main-hub",
+    "active_profile_uuid": "964dbd1f-563d-493a-8590-69de6852519d",
+    "preferred_profile_priority": 100,
+    "preferred_profile_bssid_locked": true,
+    "original_profile": "VodafoneCD2D1A",
+    "original_profile_uuid": "f41019b4-b487-4163-9e73-0e76b54dc81e",
+    "original_profile_priority": 0,
+    "original_profile_bssid_locked": false,
+    "fallback_original_profile_retained": true,
+    "wifi_power_saving": "on_unchanged",
+    "local_rollback_timer_seconds": 240,
+    "rollback_timer_armed_before_switch": true,
+    "rollback_timer_cancelled_after_verification": true,
+    "remaining_restore_timers": 0,
+    "reboot_qualified": false,
+    "guard_path": "/usr/local/libexec/hexapod/check_main_hub.sh",
+    "guard_owner_mode": "root:root 0755",
+    "guard_uses_active_scan": false,
+    "guard_scope": "startup_only_not_continuous",
+    "dropins": [
+      "/etc/systemd/system/hexapod-pi-bridge.service.d/20-main-hub.conf",
+      "/etc/systemd/system/hexapod-pi-bridge-drive.service.d/20-main-hub.conf"
+    ],
+    "diagnostics_service": "inactive",
+    "drive_service": "not_installed_inactive",
+    "services_restarted": false,
+    "wifi_secrets_exported": false
+  },
+  "network_measurements": [
+    {
+      "path": "Windows_to_Pi",
+      "sent": 20, "received": 20,
+      "minimum_ms": 3, "mean_ms": 8.95, "maximum_ms": 32,
+      "rtt_ms": [6, 6, 5, 5, 6, 6, 6, 6, 5, 3, 8, 5, 6, 6, 25, 32, 20, 15, 5, 3]
+    },
+    {
+      "path": "WSL_to_Pi",
+      "sent": 20, "received": 20,
+      "minimum_ms": 5.718, "mean_ms": 7.288, "maximum_ms": 23.940,
+      "mdev_ms": 3.840
+    },
+    {
+      "path": "Pi_to_router_192.168.1.1",
+      "sent": 40, "received": 40,
+      "minimum_ms": 1.351, "mean_ms": 4.881, "maximum_ms": 6.544,
+      "mdev_ms": 1.062
+    }
+  ],
+  "verification": {
+    "windows_msvc_w4_wx_build": "pass",
+    "native_windows_policy_checks": 11,
+    "wsl_focused_ctest_passed": ["wifi_ap_policy", "main_hub_guard", "pi_bridge_deployment_package"],
+    "mocked_guard_checks": 8,
+    "windows_check_actual_main_ap_ip_roaming": "pass",
+    "windows_wrong_expected_ap_readonly_rejection": "pass",
+    "pi_guard_service_user_actual_main_ap": "pass",
+    "pi_guard_service_user_wrong_expected_ap_rejection": "pass",
+    "systemd_diagnostics_unit_verify": "pass",
+    "existing_credential_preflights_preserved": true,
+    "full_repo_verify_run": false
+  },
+  "source_sha256": {
+    "scripts/wifi_ap_control.cpp": "784bcdb1fef564aa578195215db988a237178ff45d9019836ac8b9881ae8a024",
+    "scripts/check_main_hub.sh": "13da38a5c8d23347fea1725e6016e37cc82ab0d99a52d90a041149e18d2a0477",
+    "scripts/prepare_main_hub.ps1": "966b4fbf56ac7c13c4eaf708f2be83b2ab0f7bd7847724204a5c3fa4aba45c38",
+    "hexapod-pi-bridge/deploy/main-hub-guard.conf.example": "0d0398521b40e3bb5d925482ece1ab18ca48763b88903bf51ef3a37446faecd6"
+  },
+  "unchanged": ["extender_operation", "router_settings", "firewall_allowlist", "100_ms_target_lease", "300_ms_sonar_freshness", "sensor_control_qualification"],
+  "hardware_commands_sent": {"motors": false, "relay": false, "pico": false, "sonar": false, "imu": false, "mtf": false},
+  "decision": "keep_preferences_and_startup_guard_not_driving_qualification",
+  "next": ["repeat_bounded_authenticated_sonar_observation", "repeat_cross_host_clock_and_lease_qualification", "review_coverage_before_robot_mobility"]
+}

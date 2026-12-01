@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-02",
+  "kind": "native_linked_campaign_paired_source_and_partitions_not_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_work_preserved": true
+  },
+  "work_order": [
+    "moving-support capture and paired point/boxcar source",
+    "independent basis/quadrature/admission checks",
+    "exact acquisition point-product census",
+    "bounded all-branches-retained partition pilot"
+  ],
+  "moving_support": {
+    "scenario": "test-local initial-Jacobian tripod stroke, not production gait or locomotion qualification",
+    "linearized_lift_request_m": 0.03,
+    "linearized_support_stroke_request_m": 0.012,
+    "raised_legs": [
+      0,
+      3,
+      4
+    ],
+    "source_scope": "nominal 6V model; no physical encoder or measured bandwidth",
+    "capture_cases": [
+      {
+        "scenario": "tripod-stroke",
+        "dt_us": 1000,
+        "steps": 1000,
+        "healthy": 993,
+        "recovered": 7,
+        "held": 0,
+        "pairing": "refused_missing_seven_actual_internal_substep_histories",
+        "detected_contact_mask38_samples": 163
+      },
+      {
+        "scenario": "tripod-stroke",
+        "dt_us": 2000,
+        "steps": 500,
+        "healthy": 500,
+        "recovered": 0,
+        "held": 0,
+        "pairing": "independently_checked_not_native_admitted",
+        "detected_contact_mask38_samples": 92
+      },
+      {
+        "scenario": "tripod-stroke",
+        "dt_us": 5000,
+        "steps": 200,
+        "healthy": 200,
+        "recovered": 0,
+        "held": 0,
+        "pairing": "independently_checked_not_native_admitted",
+        "detected_contact_mask38_samples": 138
+      },
+      {
+        "scenario": "freefall",
+        "dt_us": 1000,
+        "steps": 80,
+        "healthy": 80,
+        "recovered": 0,
+        "held": 0,
+        "pairing": "independently_checked_not_native_admitted"
+      }
+    ],
+    "total_captured_transitions": 1780,
+    "numerical_impulse_witnesses_on_reconstructible_transitions": 1773,
+    "cadence_equivalence_or_walking_gate_scored": false,
+    "complete_nonlinear_physical_feasibility_proved": false
+  },
+  "fixes": {
+    "new_pairing_angular_transform": {
+      "polar_basis": [
+        [
+          0,
+          0,
+          -1
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ]
+      ],
+      "determinant": -1,
+      "angular": "det(C) C omega",
+      "rotation": "C R C^T",
+      "scope": "new source only; production IMU adapter already correct"
+    },
+    "audit_retry_counter": {
+      "counter_is_cumulative": true,
+      "classification_uses_transition_delta": true,
+      "initially_incorrect_incomplete_count": 467,
+      "correct_unresolved_count": 7,
+      "healthy_steps_after_retry_preserved": true
+    }
+  },
+  "paired_source": {
+    "path": "/var/tmp/native-paired-source-20261102-e/summary.json",
+    "kinematics": "piecewise SE3, constant body twist inside step; net velocity impulses at step start",
+    "point_and_boxcar_separate": true,
+    "boxcar": "uniform sensor-axis [start,end), includes all net velocity jumps; not physical device qualification",
+    "raw_and_attitude_period_us": 5000,
+    "optical_exposure_us": 20000,
+    "delivery_delay_us": 2000,
+    "initial_point_imu_unavailable": true,
+    "paired_cases": 3,
+    "packet_counts": {
+      "tripod_each": {
+        "sonar": 11,
+        "imu_raw": 200,
+        "imu_quaternion": 200,
+        "flow": 50
+      },
+      "freefall": {
+        "sonar": 1,
+        "imu_raw": 16,
+        "imu_quaternion": 16,
+        "flow": 4
+      }
+    },
+    "worst_independent_boxcar_residual": 5.1362386566111695e-12,
+    "worst_independent_optical_difference_rad": 6.938893903907228e-18,
+    "quadrature_error_certified": false,
+    "force_base_plus_bias_allowance_mps2": 0.012,
+    "exposures_point_boxcar_gap_exceeds_allowance": {
+      "tripod2000": 199,
+      "tripod5000": 200,
+      "freefall1000": 16
+    },
+    "real_sensor_error_or_bandwidth_measured": false,
+    "smooth_original_contract_satisfied": false,
+    "existing_native_replay_rejects_new_schema": true,
+    "corruption_or_mislabel_rejections": 12
+  },
+  "D0": {
+    "original_baselines_exactly_reproduced": true,
+    "rows_bounds_identical_with_and_without_instrumentation": true,
+    "all_point_products_retained": true,
+    "integrated_covariance_not_misclassified": true,
+    "ranking_scope": "LP-primal point-product residual heuristic, not physical noise or guaranteed partition benefit",
+    "selected": [
+      {
+        "query": 444,
+        "direction": "forward",
+        "acquisition": 1774,
+        "acquired_us": 9885000,
+        "axis": 2
+      },
+      {
+        "query": 314,
+        "direction": "turn",
+        "acquisition": 1253,
+        "acquired_us": 7280000,
+        "axis": 2
+      }
+    ]
+  },
+  "D1": {
+    "sensor_error_allowance_changed": false,
+    "added_dynamics_prior": false,
+    "branches_per_pilot": 2,
+    "closed_halves_cover_original_coordinate": true,
+    "numerical_failure_retains_original_outer_interval": true,
+    "all_branches_retained": true,
+    "zero_and_nonzero_continuous_source_checks_passed": true,
+    "independent_selected_interval_reference_checks": 2,
+    "pilots": [
+      {
+        "direction": "forward",
+        "sequence": 444,
+        "original_max_width_mps": 0.16970121437708507,
+        "union_max_width_mps": 0.16923233083686706,
+        "relative_improvement": 0.0027629946075466982
+      },
+      {
+        "direction": "turn",
+        "sequence": 314,
+        "original_max_width_mps": 0.2795750489854326,
+        "union_max_width_mps": 0.27888323214462285,
+        "relative_improvement": 0.002474529981557172
+      }
+    ],
+    "effort_screen_relative_improvement": 0.1,
+    "screen_passed": false,
+    "decision": "stop expansion of selected single-coordinate lever; no four/eight-branch or runtime promotion",
+    "full_D2_campaign_complete": false,
+    "control_width_gate_mps": 0.12,
+    "qualification_passed": false
+  },
+  "verification": {
+    "selected_server_regressions": 108,
+    "selected_server_elapsed_s": 354.58,
+    "final_physics_source_checks": 7,
+    "final_focused_checks": 11,
+    "normal_server_build_passed": true,
+    "full_repo_suite_run": false,
+    "new_sanitizer_run": false,
+    "broad_suite_started_before_last_audit_only_fix": true,
+    "final_focused_suite_after_last_source_change": true,
+    "source_and_input_guards_verified": true
+  },
+  "authority": {
+    "production_solver_or_protocol_changed": false,
+    "worker_selection_changed": false,
+    "control_admission": false,
+    "physical_operations": false,
+    "P7": "deferred",
+    "research_F_opened": false,
+    "v16_modified": false,
+    "v16_matches_HEAD": true,
+    "E36": "unresolved; original sensor-level witness retained, full body history not established"
+  },
+  "evidence": {
+    "archive": "/home/volly/pico/hexapod-evidence/native-linked-campaign-paired-source-and-partitions-2026-11-02.tar.gz",
+    "checksum": "adjacent .sha256; not self-referential",
+    "scope": "selected sources, data, reports, logs and binary hashes; not a complete rebuild capsule",
+    "previous_archive": {
+      "path": "/home/volly/pico/hexapod-evidence/native-linked-campaign-windows-and-angular-factors-2026-11-02.tar.gz",
+      "sha256": "4e9e579aacd5652e0b33e910070c8eb244acbc4c362b9d29067a0b3e87b85de7"
+    }
+  },
+  "file_sha256": {
+    "/home/volly/pico/hexapod/hexapod-physics-sim/src/demo/pinocchio_hexapod.cpp": "035ed0590aebc87c7039e8f764854679e363f4316078f7e1e918fb3c1951a989",
+    "/home/volly/pico/hexapod/hexapod-physics-sim/tools/capture_native_dynamics_window.cpp": "a703b00ee7fc76eba8963ed999d085e9ef528d5c62bc3017101f521a4f2f7512",
+    "/home/volly/pico/hexapod/hexapod-server/src/sensors/imu_physics.cpp": "45acc7e5e5641b35755a33c522592c49fdcec2ab0c95231f637322c3c77fc0ac",
+    "/home/volly/pico/hexapod/hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "/home/volly/pico/hexapod/hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_partition_contract.py": "6e6530d167366111f2ae97b74793aa67b14e81e6aac79d74f92ccfb678a81260",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_acquisition_products.py": "9bf8aa5821202017e7ae4818103abda686028c905f471dcd8a37f693f1312cbe",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_dynamics_window.py": "efeab4c97e35260d88a7b90a9e4452cc17122293ad14459bc3cf57b83a900ea6",
+    "/home/volly/pico/hexapod/hexapod-server/tools/check_native_paired_source.py": "89333f1c1cd53e212632895becef650d91486982c362e0872d9e88582fada996",
+    "/home/volly/pico/hexapod/hexapod-server/tools/pair_native_dynamics_packets.py": "94bc943b0cb87f6e27329a994dd0bf206c8cce76b664460d060d518481ea5eba",
+    "/home/volly/pico/hexapod/hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "/var/tmp/native-D0-forward-444-acquisition-products-v2-20261102.json": "eea88fc26032b58955e132ed37bad31661f70a8d09a1a3157d8711eda4c59a28",
+    "/var/tmp/native-D0-turn-314-acquisition-products-v2-20261102.json": "a981414b13c501ace288d78318a5b4aa79db3f8dd8d26c25c1f732aee10bfe56",
+    "/var/tmp/native-D1-forward-444-acquisition-products-v2-20261102.json": "323ea403d0a9d5bcadd6c677721b9744f7aa7d1bc19bfcef465239e4c302266e",
+    "/var/tmp/native-D1-independent-reference-checks-20261102.json": "5a2f47c46e60084cd2212c3b2c71eb9e7eaba258f8a2c1cd90c1be74c29071cc",
+    "/var/tmp/native-D1-source-coverage-and-failure-retention-v2-20261102.json": "467bce7f7758ba7d54c3922db6d194a72e242212278410c33181e247ab941a58",
+    "/var/tmp/native-D1-turn-314-acquisition-products-v2-20261102.json": "6c2cf4fe482459a480d64c3d5c58a664278cb1e77da110decb6388448143f60f",
+    "/var/tmp/native-paired-D1-focused-final-20261102.log": "e3ed05d93bd2a6b469847e48feb68daaf09a5c49150e5833bea0d38493e43cba",
+    "/var/tmp/native-paired-D1-normal-build-final-20261102.log": "bc53bf7571bfcb05b54ed5b24c36d18b5fc30d75364769a0f7cec191b70756e4",
+    "/var/tmp/native-paired-D1-physics-final-20261102.log": "fcde776c2090757ecf1720a9e4b7bb8fe4885583d6c26b365fcf59c983d2a5f1",
+    "/var/tmp/native-paired-D1-server-regression-20261102.log": "458dd83e18cb4fa1fc752a85da32412223c020f4182f95d1ead94bf1ebc34837",
+    "/var/tmp/native-paired-D1-server-regression-20261102.xml": "349c2a26982ced83e44761c0408b337d0f9f1a5a25c674809ea380557f81bc55",
+    "/var/tmp/native-paired-independent-checker-final-20261102.json": "45b27abd6afd0d41db92689914ba549189835d1c48258de5a69aa4f56f90f567",
+    "/var/tmp/native-paired-retry-counter-regression-20261102.json": "5ac7aa33276f9d042354d22b03376db32a4093ac207b2d59e547115dfcd04a24",
+    "/var/tmp/native-paired-source-20261102-d/freefall-1000us-window.jsonl": "216225bab6ec633487cbcdc7b03b7a678b680aff408c45b6913519e6d11487ec",
+    "/var/tmp/native-paired-source-20261102-d/tripod-stroke-1000us-window.jsonl": "ed883595f0c68cba64dbbe7e83ce46ce9e1e454062b44d74673906e095ce252a",
+    "/var/tmp/native-paired-source-20261102-d/tripod-stroke-2000us-window.jsonl": "b2467b7d544c6a3161d54b9edbbfd000f7998d6d827c6178b10ab2c20880d656",
+    "/var/tmp/native-paired-source-20261102-d/tripod-stroke-5000us-window.jsonl": "65c328d9f9138d4db37eb5e02cf982456dd0eb8e00f3550ffbb1a7587c3a22c1",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-exposures.jsonl": "543871096669403d0b1be9815c02d66b0847b3d54ec4b19a217d424ad54c4932",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-generation.json": "20e18b26249e450c1306c4a23e324fd9b94a3f6fcea554dad508f1c20e8cb38d",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-generation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-independent.json": "07d96d06a1ad9d1b98ee5d51a2e9ec1150d795791a009c8089492b37d069d775",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-independent.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-manifest.json": "5140e3032a3fa0ab1b5754b9bf2b16e7076f99490d298afd254a574dc5322b34",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-mechanical.json": "bcdac96fd88adcc9ed1c31e2af3f7eaa88b9436fa3f28de1970307c9dca7c7e8",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-mechanical.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-packets.jsonl": "31c0ce3512cfecffe3ba634fbe8676b55c074a74ef595b6cb30aa08206e5d027",
+    "/var/tmp/native-paired-source-20261102-e/freefall-1000us-truth.jsonl": "15b1b0c517983edac5d9f8787399c650000e0dbc4526b1f30e02f5acf3191111",
+    "/var/tmp/native-paired-source-20261102-e/summary.json": "fed66fbef30a71faea3c2e56ff409e1b3c4325e1f9f6c8a7bb9360cf19d4e0cb",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-1000us-generation.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-1000us-generation.log": "31a3b7646cc776fc52e0e2092cbc00d709f8093047d889248c5dc3b876d1151f",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-1000us-mechanical.json": "23462123d26d745f188e7b20722ba4f417c768d23884b6a5bc8eedfc6825107f",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-1000us-mechanical.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-exposures.jsonl": "61b2395dbd9ebe77380e73fc77832c3e5312aaa4e754d8308099cf559f5bd5c7",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-generation.json": "997ca0c1ca7518ba99fa7f1edc7bba59289703451f9f18ba445b3e01a438ad4d",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-generation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-independent.json": "e9a1701c5cfc2a35a02f5396f4ecc287721e2556dfc3b9f8721def4b47784fdf",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-independent.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-manifest.json": "514dd484487ef9aee67a58fb88ab928f4efae87a3f99364a7b8043635425160b",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-mechanical.json": "1bc6ecc2f058d227750e537afb042e7c36bc30be93571c8ed3efbab81369ec81",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-mechanical.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-packets.jsonl": "8f14e83b685a737c6384726be94ebdac57ae4760e03a98f2a5323e0a097ffe14",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-2000us-truth.jsonl": "729a7052a2fe08bf95eddfb3457f8adde8143f8a508544497a25ed3bacebfb1d",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-exposures.jsonl": "a26ce54dd49225c718b0fce02970996ffafc0705019f73b5c5d0fe750e5e2894",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-generation.json": "1ff9913b610a71781031c15c2ba595419b913c1dff6b10d17f3211842b30e367",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-generation.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-independent.json": "a0c82c6ee33929af7b391504a43884bb0d6692891843bcf22ac1e99a44d4a997",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-independent.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-manifest.json": "7165a2f847e8adaab9eb947121589e35acc1aedf63f52e133cafeba7ac3ec8bb",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-mechanical.json": "ef1f8d1e48cf81810c97936d3693f78cffed0ca031690402583c5006ec4d4a82",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-mechanical.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-packets.jsonl": "e0502fc3338aa023d9c00f41df06346cf70ca2a652b6b56dd8c18c9c924e6f9b",
+    "/var/tmp/native-paired-source-20261102-e/tripod-stroke-5000us-truth.jsonl": "9610d884041b16e611b305f424c555da1cb38ba73adc70815bf2b804ddae3d49"
+  },
+  "next": [
+    "Explicit finite-acquisition/kernel uncertainty contract and source-admission bridge.",
+    "Read-only accepted-substep journal if the refused 1 ms source is needed.",
+    "Stronger nonlinear witness using original retained packets/history, not more expansion of this weak split."
+  ]
+}

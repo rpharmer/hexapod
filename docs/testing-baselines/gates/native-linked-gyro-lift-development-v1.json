@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "purpose": "development_not_qualification",
+  "stage": "E32_link_original_endpoint_errors_to_body_gyro_integrals",
+  "measurement_profile_revision": 1226,
+  "inherits_angular_declaration_sha256": "50c0ae25d42430ce662e70f338196dec3e7cb2804ab95aba055356672411449e",
+  "support": "consecutive available original exact-acquisition quaternions already referenced by the frame, at existing nodes",
+  "quaternion_kinematic_remainder_rad": "W^2*T^2/4 + W^3*T^3/24",
+  "endpoint_error_product_remainder_rad": "b^2, with both independent original endpoint errors retained",
+  "original_IMU_mount_error_retained": true,
+  "unknown_or_unsupported_support_fails_closed": true,
+  "original_constraints_retained": true,
+  "original_error_and_geometry_bounds_preserved": true,
+  "control_admission": false,
+  "physical_operations": false
+}

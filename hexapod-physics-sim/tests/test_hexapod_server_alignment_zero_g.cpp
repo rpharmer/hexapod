@@ -23,7 +23,8 @@ bool expect(bool condition, const char* message) {
 }
 
 ::Vec3 bodyLocalSimToServer(const minphys3d::Vec3& v) {
-    return ::Vec3{static_cast<double>(v.x), static_cast<double>(v.z), static_cast<double>(v.y)};
+    // Use the same body basis as the bridge, with simulator -Z as forward.
+    return ::Vec3{-v.z, v.x, v.y};
 }
 
 minphys3d::Vec3 worldAnchorOnBodyA(const World& world, std::uint32_t joint_id) {
@@ -32,15 +33,13 @@ minphys3d::Vec3 worldAnchorOnBodyA(const World& world, std::uint32_t joint_id) {
     return body_a.position + Rotate(body_a.orientation, joint.localAnchorA);
 }
 
-minphys3d::Vec3 footContactPointWorld(const Body& tibia) {
+const CompoundChild* footSphere(const Body& tibia) {
     for (const CompoundChild& child : tibia.compoundChildren) {
         if (child.shape == ShapeType::Sphere) {
-            const minphys3d::Vec3 center_world = tibia.position + Rotate(tibia.orientation, child.localPosition);
-            const minphys3d::Vec3 foot_axis_world = Rotate(tibia.orientation, minphys3d::Vec3{1.0, 0.0, 0.0});
-            return center_world + foot_axis_world * child.radius;
+            return &child;
         }
     }
-    return tibia.position;
+    return nullptr;
 }
 
 double maxAbsComponent(const ::Vec3& v) {
@@ -59,7 +58,12 @@ ExpectedLegPose computeExpectedLegPose(const ::LegGeometry& leg, const ::LegStat
     const double q2 = mech_leg.joint_state[FEMUR].pos_rad.value;
     const double q3 = mech_leg.joint_state[TIBIA].pos_rad.value;
 
-    const ::Mat3 R_body_from_leg = ::Mat3::rotZ(leg.mountAngle.value);
+    const ::Mat3 R_body_from_leg = bodyFromLegFrame(leg);
+    // The built-in simulation mounts the hip 10 mm outboard of the nominal
+    // server profile. This is a fixed chassis offset, independent of coxa yaw.
+    constexpr double kSimHipMountOutboardM = 0.010;
+    const ::Vec3 sim_hip_body =
+        leg.bodyCoxaOffset + R_body_from_leg * ::Vec3{kSimHipMountOutboardM, 0.0, 0.0};
 
     const ::Vec3 local_coxa_tip{
         leg.coxaLength.value * std::cos(q1),
@@ -80,10 +84,10 @@ ExpectedLegPose computeExpectedLegPose(const ::LegGeometry& leg, const ::LegStat
     };
 
     ExpectedLegPose pose{};
-    pose.coxa_anchor_body = leg.bodyCoxaOffset;
-    pose.coxa_femur_joint_body = leg.bodyCoxaOffset + (R_body_from_leg * local_coxa_tip);
-    pose.femur_tibia_joint_body = leg.bodyCoxaOffset + (R_body_from_leg * local_femur_tip);
-    pose.foot_center_body = leg.bodyCoxaOffset + (R_body_from_leg * local_foot_tip);
+    pose.coxa_anchor_body = sim_hip_body;
+    pose.coxa_femur_joint_body = sim_hip_body + (R_body_from_leg * local_coxa_tip);
+    pose.femur_tibia_joint_body = sim_hip_body + (R_body_from_leg * local_femur_tip);
+    pose.foot_center_body = sim_hip_body + (R_body_from_leg * local_foot_tip);
     return pose;
 }
 
@@ -126,14 +130,20 @@ int main() {
         const ::Vec3 actual_femur_to_tibia =
             bodyLocalSimToServer(Rotate(Conjugate(chassis.orientation),
                                         worldAnchorOnBodyA(world, sim_leg.femurToTibiaJoint) - chassis.position));
-        const ::Vec3 actual_foot_contact =
-            bodyLocalSimToServer(Rotate(Conjugate(chassis.orientation),
-                                        footContactPointWorld(world.GetBody(sim_leg.tibia)) - chassis.position));
+        const Body& tibia = world.GetBody(sim_leg.tibia);
+        const CompoundChild* sphere = footSphere(tibia);
+        if (!expect(sphere != nullptr, "tibia should have a collision sphere")) {
+            return 1;
+        }
+        const minphys3d::Vec3 sphere_center =
+            tibia.position + Rotate(tibia.orientation, sphere->localPosition);
+        const ::Vec3 actual_foot_center =
+            bodyLocalSimToServer(Rotate(Conjugate(chassis.orientation), sphere_center - chassis.position));
 
         const ::Vec3 err_body_to_coxa = actual_body_to_coxa - expected.coxa_anchor_body;
         const ::Vec3 err_coxa_to_femur = actual_coxa_to_femur - expected.coxa_femur_joint_body;
         const ::Vec3 err_femur_to_tibia = actual_femur_to_tibia - expected.femur_tibia_joint_body;
-        const ::Vec3 err_foot = actual_foot_contact - expected.foot_center_body;
+        const ::Vec3 err_foot = actual_foot_center - expected.foot_center_body;
 
         max_anchor_error_m = std::max(max_anchor_error_m,
                                       std::max({maxAbsComponent(err_body_to_coxa),
@@ -150,7 +160,7 @@ int main() {
             !expect(maxAbsComponent(err_femur_to_tibia) <= kAnchorEps,
                     "femur-to-tibia joint anchor should match the server geometry") ||
             !expect(maxAbsComponent(err_foot) <= kFootEps,
-                    "foot contact point should match the server geometry")) {
+                    "sphere centre should match server FK with the fixed sim mount offset")) {
             std::cerr << "leg=" << leg
                       << " sim_wire=(" << sim_q0 << "," << sim_q1 << "," << sim_q2 << ")"
                       << " body_to_coxa_err=(" << err_body_to_coxa.x << "," << err_body_to_coxa.y << ","
@@ -165,7 +175,8 @@ int main() {
     }
 
     if (!ok) {
-        std::cout << "test_hexapod_server_alignment_zero_g assessment detected a frame mismatch; see per-leg errors above\n";
+        std::cerr << "test_hexapod_server_alignment_zero_g found a geometry mismatch\n";
+        return 1;
     }
     std::cout << "test_hexapod_server_alignment_zero_g ok max_anchor_error_m=" << max_anchor_error_m
               << " max_foot_error_m=" << max_foot_error_m << '\n';

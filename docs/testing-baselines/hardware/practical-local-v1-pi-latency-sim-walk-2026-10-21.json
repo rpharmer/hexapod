@@ -1,0 +1,48 @@
+{
+  "contract": "practical-local-v1",
+  "workload": "practical-local-v1-pi-latency-3-sim-walk",
+  "date": "2026-10-21",
+  "software_only": true,
+  "production_changed": false,
+  "research_filter_timed": false,
+  "control_authority": false,
+  "server": {
+    "binary": "hexapod-server/build/hexapod-server",
+    "config": "config.sim.txt",
+    "scenario": "scenarios/01_nominal_stand_walk.toml",
+    "mode": "sim",
+    "state_during_samples": "WALK",
+    "hardware": false,
+    "speed_mps": 0.04
+  },
+  "host": {
+    "name": "raspberrypi.ultrahub",
+    "uname": "Linux 6.12.20+rpt-rpi-2712 aarch64 GNU/Linux"
+  },
+  "workload_definition": {
+    "observations": 500,
+    "period_us": 10000,
+    "update": "one_height_update",
+    "worker": "existing_observation_worker_capacity_16",
+    "burst": 16,
+    "late_after_us": 50000,
+    "alongside": "sim_walk_after_mode_WALK"
+  },
+  "compute_p50_us": 0,
+  "compute_p95_us": 1,
+  "compute_p99_us": 1,
+  "compute_max_us": 54,
+  "queue_p99_us": 21,
+  "age_p50_us": 109,
+  "age_p95_us": 110,
+  "age_p99_us": 113,
+  "age_max_us": 122,
+  "worker_max_processing_us": 55,
+  "late": 0,
+  "unavailable_after_startup": 0,
+  "authority": 0,
+  "burst_queue_delay_us": 14,
+  "burst_compute_us": 1,
+  "burst_age_us": 107,
+  "burst_max_processing_us": 3
+}

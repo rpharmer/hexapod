@@ -1,0 +1,213 @@
+{
+  "schema_version": 1,
+  "kind": "signed_gyro_rotation_transport_development_not_qualification",
+  "date": "2026-11-03",
+  "commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "canonical_document": "docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md section 34",
+  "artifact_directory": "/var/tmp/native-signed-rotation-20261103-a",
+  "context": {
+    "sequence": 314,
+    "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+    "flow_start_us": 7140000,
+    "flow_end_us": 7300000,
+    "query_us_unchanged": 7302000,
+    "flow_exposures": 8,
+    "hypothetical_force_integrals": 32,
+    "force_integrals_not_delivered_by_original_point_IMU": true,
+    "conditional_quarter_changing_attitude_base_error_is_hypothetical": true,
+    "reference_mount_origin_range_and_gyro_errors_not_quartered": true,
+    "width_gate_mps": 0.12,
+    "all_original_errors_motion_caps_receipts_query_tail_and_gates_unchanged": true,
+    "reference_frame": "fixed_local_gravity_frame_not_body",
+    "truth_or_candidate_used_to_compute_bound": false,
+    "earlier_epoch_extension_physical_feasibility_or_uniqueness_proved": false
+  },
+  "method": {
+    "identity": "Delta R_sensor = integral R_sensor * skew(omega_sensor) dt",
+    "whole_cell_interval_derivatives_not_point_samples": true,
+    "sensor_gyro_not_rotated_into_body_a_second_time": true,
+    "point_error_and_angular_acceleration_norm_used_over_maximum_cell_distance": true,
+    "angular_jerk_bound_invented": false,
+    "maximum_integration_cell_us": 500,
+    "direct_sums_not_independent_prefix_subtraction": true,
+    "uncertain_target_time_tail_retained": true,
+    "shared_unknown_calibration_and_independent_point_attitude_errors_retained": true,
+    "strongest_coefficient_prior_replayed_before_conditioning_and_fallback": true,
+    "baseline_rows_variables_and_eight_PSD_blocks_unchanged": true,
+    "old_source_bound_helpers_byte_stable": true,
+    "new_graph_variables_or_readings": 0,
+    "no_runtime_or_control_selection": true
+  },
+  "current_variants": [
+    {
+      "tag": "quarter",
+      "attitude_error_factor": "1/4",
+      "prior_max_full_width_mps": 0.12298546246100296,
+      "max_full_width_mps": 0.11841995005753196,
+      "axis_full_width_mps": [
+        0.1127930728730049,
+        0.11841995005753196
+      ],
+      "combined_enclosure_mps": [
+        [
+          -0.06348548146063487,
+          0.049307591412370025
+        ],
+        [
+          -0.06739932896666251,
+          0.05102062109086945
+        ]
+      ],
+      "improvement_percent": 3.7122374564543814,
+      "selected_width_gate_pass": true,
+      "report": "/var/tmp/native-signed-rotation-20261103-a/quarter.json",
+      "report_sha256": "a215aeffaa3e84aa2148db44213ece87dc567c427de6cb87db64c5db2a4a051d",
+      "artifact": {
+        "path": "/var/tmp/native-signed-rotation-20261103-a/quarter.bundle.json",
+        "sha256": "bc7a85d8a0ec12b1791f0006677df8b1dfdc25be4b75a12e4dc5241326d49f1a"
+      },
+      "checker_report": "/var/tmp/native-signed-rotation-20261103-a/quarter.check.json",
+      "checker_report_sha256": "e8fa74c587e7447c5f532f4fefa33e4d24d5aaf10b6855b906d31c1eff8db0a2",
+      "solver_stage_elapsed_s": 87.01999152702047,
+      "whole_command_elapsed_s": 414.2884990219609,
+      "new_coarse_rows": 31,
+      "original_state_bindings": 161,
+      "additional_graph_variables_or_readings": 0,
+      "derivative_cells": [
+        464
+      ],
+      "final_closure_remainder_m": [
+        [
+          -0.0008172089539355161,
+          0.0008172078029232738
+        ],
+        [
+          -0.000831717819578448,
+          0.0008317182899605515
+        ]
+      ]
+    },
+    {
+      "tag": "original",
+      "attitude_error_factor": "1",
+      "prior_max_full_width_mps": 0.14222084126433887,
+      "max_full_width_mps": 0.13717514237888043,
+      "axis_full_width_mps": [
+        0.13194302068192817,
+        0.13717514237888043
+      ],
+      "combined_enclosure_mps": [
+        [
+          -0.07306017094241242,
+          0.05888284973951576
+        ],
+        [
+          -0.07676614709574346,
+          0.06040899528313696
+        ]
+      ],
+      "improvement_percent": 3.5477914773969443,
+      "selected_width_gate_pass": false,
+      "report": "/var/tmp/native-signed-rotation-20261103-a/original.json",
+      "report_sha256": "54f8c498b439892e4216a9c4519a6a9e48881e3d9c91291b9ddf70cfb9065fa5",
+      "artifact": {
+        "path": "/var/tmp/native-signed-rotation-20261103-a/original.bundle.json",
+        "sha256": "ab09cbca4ddf115ab9f17ca5f91962307981b549609d405a4bea28f355c4ee41"
+      },
+      "checker_report": "/var/tmp/native-signed-rotation-20261103-a/original.check.json",
+      "checker_report_sha256": "96527c93c62df33b5d6df1d5cea890e5894e6fccd3c9199d4986a2ca7bda8305",
+      "solver_stage_elapsed_s": 87.50992757698987,
+      "whole_command_elapsed_s": 392.80670144298347,
+      "new_coarse_rows": 31,
+      "original_state_bindings": 161,
+      "additional_graph_variables_or_readings": 0,
+      "derivative_cells": [
+        464
+      ],
+      "final_closure_remainder_m": [
+        [
+          -0.0009764105141016959,
+          0.0009764068873790094
+        ],
+        [
+          -0.0009965950190036574,
+          0.0009965963513747594
+        ]
+      ]
+    }
+  ],
+  "validation": {
+    "broad_run_precedes_post_bound_assignment_exporter_addition": true,
+    "selected_regression_tests": 123,
+    "selected_regression_failures": 0,
+    "selected_regression_elapsed_s": 408.6,
+    "focused_tests": 16,
+    "focused_failures": 0,
+    "focused_elapsed_s": 6.63,
+    "new_standard_library_analytic_cases": 11,
+    "new_unique_exact_Gram_certificates_replayed": 8,
+    "inherited_unique_shared_component_and_coefficient_certificates_replayed": 24,
+    "independent_source_axes_contained_without_epsilon": 4,
+    "prior_continuous_histories": 3,
+    "continuous_history_comparisons": 6,
+    "continuous_history_axes_contained": 12,
+    "post_checksum_corruption_cases_rejected": 8,
+    "git_diff_check_pass": true,
+    "full_repo_ASAN_Pi_deadline_or_physical_validation_claimed": false
+  },
+  "validation_files": {
+    "regression.command.json": "a28cd755f5214b5ea660e8dc0a40ef8272e8b84b998736aab42aa2b27d6175d8",
+    "regression.log": "68a66cc36208427f3659124578dc47cf2a95c8a4b6f5e99f041be17237076e7d",
+    "regression.xml": "e5fef4532e41e340f16664b24d25ea414897730dcc2f003ea54c4b881a1e2dba",
+    "regression.run.json": "c06589693ec9543da391e64aa582b8f0d772f902a00b938347c2cf1fa35ea10c",
+    "focused.command.json": "f0263c964042ecded21690043e535f9683e17fd3b952ce32bfaa2af5686fd19c",
+    "focused.log": "4ecee073bbcb55e929e04055a6b879370c1b88ba5dc00121a7196bbdcd5bbe25",
+    "focused.xml": "12a454b82600c02856cd278305cc0877499e8a62e6df4c6212325a2a0430d419",
+    "focused.run.json": "ca29f0019f31a60c070968794825f503ac54f7340d4347fb7804b00794bd650c",
+    "adversarial-verifier.json": "6343741415ca4e124c0bc50c5e69fa75d81204adfcfba44b035c2c7d220fbb33",
+    "continuous-history-containment.json": "90ec5cdd9ae058fba66b24af51e77c60709eaf52d37621ac1b3adeeb88a80e4a",
+    "fixed-certificate-budget.json": "df3705d33977d490b3a4d9e8a7d3cb9361660bff15471a54c12702db4f9ff8af",
+    "fixed-certificate-budget.command.json": "82b22d491debcf97ba86074c9fc7802358a8f805321c66875e6768afba3e82ae"
+  },
+  "analytic_fixture_reused": {
+    "path": "hexapod-server/tests/test_native_coefficient_change.py",
+    "sha256": "896a3879ccce66b8dcb2dd793f1786391fa3ef85164fa46897589043f4682785"
+  },
+  "immutable_guards": {
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "remaining_gap_diagnostic": {
+    "kind": "fixed_certificate_sensitivity_not_a_physical_floor_or_admitted_model",
+    "original_Y_gap_mps": 0.01717514237888043,
+    "entire_new_closure_half_width_response_original_Y_mps": 0.012465078953597622,
+    "real_remainders_zeroed_or_gates_changed": false,
+    "conclusion": "Do not rely on finer transport cells alone; audit original-error shared state / force / geometry dependencies and continuous histories. This does not bound the best possible certificate or prove indistinguishability."
+  },
+  "decision": {
+    "keep": "signed gyro transport necessary enclosures, offline only",
+    "conditional_selected_turn_width_gate_passes": true,
+    "original_error_case_still_fails": true,
+    "not_native_or_control_qualified": true,
+    "not_a_sign_observability_or_uniqueness_claim": true,
+    "production_runtime_default_or_authority_changed": false,
+    "research_F_unsealed": false,
+    "physical_P7_deferred": true,
+    "next": "original-Y relaxed assignment and exact binding export, dependency audit and bounded original-error continuous-history validation; no finer transport or stopped moment grids"
+  },
+  "evidence_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-signed-rotation-and-original-error-audit-2026-11-03.tar.gz",
+    "sha256": "b2e917cba369adacce999a601862c010e053ffdf572f75ed82bee5ed45d8bf27",
+    "bytes": 43339512,
+    "file_members": 207,
+    "guarded_files": 150,
+    "all_members_verified": true,
+    "all_guarded_sources_and_inputs_unchanged_before_and_after": true,
+    "embedded_records_exclude_external_archive_identity_to_avoid_circular_hash": true
+  },
+  "uncertainty_qualified": false,
+  "control_admission": false,
+  "physical_operations": false
+}

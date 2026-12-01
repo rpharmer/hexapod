@@ -2,6 +2,266 @@
 
 This is the canonical key reference for `hexapod-server` configuration.
 
+## IMU sampling diagnostics (no new configuration switch)
+
+Control telemetry optionally includes `imu_sampling` when an estimated state
+carries IMU data. `acceleration_operator` distinguishes the physics COM completed
+world-mean/endpoint-body operator, endpoint lever-arm approximation, gravity-only
+proxy and unknown physical timing. `integration_interval_s` is a duration, not a
+receipt-derived acquisition timestamp; `interval_duration_valid` and `valid`
+are separate. Non-finite durations serialize as zero/invalid. The field always
+sets `acquisition_clock_qualified=false`. It cannot authorize fusion selection.
+The [interval-IMU study](PRACTICAL_INTERVAL_IMU_INTEGRATION.md) is test-local;
+there is no interval-control CLI/TOML key or silent point/interval conversion.
+
+## Probabilistic observation (default-off API / explicit replay CLI)
+
+There is also an independent **API-only simulation consumer** in
+`ControlConfig::probabilistic_control`. It is default-off and has no TOML or CLI
+switch. It requires the exact compiled `qualifiedSyntheticModel()`, matching
+observer settings, pinned V3/V5 component evidence, explicitly selected outputs,
+world/local frame and ground mapping, and a source that explicitly declares
+`supportsSimulationControl()`. File replay deliberately cannot declare that
+capability: its recorded motion is not coupled to the controlled simulator.
+Unknown/physical models, non-simulator bridges and competing active aids are
+rejected before transport initialization. Independent safety stays active.
+
+Its distinct telemetry is `probabilistic_control_experiment`; `applied` describes
+only this synthetic experiment, not physical/global qualification. The original
+observation and its authority flags remain observe-only. The user deferred the
+long integrated soak on 2026-11-04; it has **not passed by omission**. See the
+campaign for scoped admission and the rejected interval-as-point physics probe.
+
+`ControlConfig::probabilistic_observation.enabled` defaults to false. Explicit
+synthetic packet producers additionally supply a declared profile, optional
+noise/mount model and `probabilistic_input`. RobotRuntime starts an observer only
+when enabled; unsupported/physical profiles do not create a worker. There is no
+TOML switch or live adapter. `--probabilistic-observe-replay <inputs.json>` is an
+explicit synthetic replay opt-in requiring `Runtime.Mode=sim`, telemetry, and no
+other sensor options; incompatible modes are rejected before transport setup.
+It loads the public input file before runtime starts; no IO occurs in packet
+delivery. Timestamp rebasing preserves intervals rather than making late data
+fresh. See the server README for file/backlog budgets and one-shot EOF behavior.
+This is not active estimator selection or motion authorization. The
+distinct telemetry field is `probabilistic_observation`; all qualification and
+control flags remain false. See the [campaign](PRACTICAL_PROBABILISTIC_FUSION_PLAN.md).
+
+`--probabilistic-observe-tilt99` additionally opts into a nested `tilt99`
+observation. It requires the explicit replay option above, so no physical mode,
+live source or control selection is added. The matching C++ setting is
+`ControlConfig::probabilistic_observation.tilt99_observation` (default false).
+The field carries nominal probability 0.99, its Gaussian contour limit,
+roll/pitch mean and covariance, freshness/availability and fixed false
+qualification/control flags. Projection time counts toward the same 50 ms
+deadline; cached and consumer-delayed tilt cannot become fresh by serialization.
+This is a scoped synthetic statistical component, not certified actual 99%
+coverage, global software qualification or a motion capability. Older packets
+without the optional field remain valid height/velocity observations; the
+updated visualiser checks its explicit confidence metadata before displaying it.
+
+`--probabilistic-observe-interval` is a separate default-off replay modifier.
+It requires `--probabilistic-observe-replay`, the same simulation/telemetry/no-live-
+sensor restrictions, and the strict `practical-interval-development-v1` input
+schema. Without it, interval files are rejected by the point replay loader.
+The C++ profile is `DeclaredSyntheticCompletedInterval`. Reset and event messages
+must carry a nonzero clock domain, `PhysicsSimulation` source and
+`PhysicsWorldMeanEndpointBodyAtCom` operator. Files declare synthetic source
+semantics; this does not qualify physical acquisition clocks.
+
+The separate asynchronous worker queries completed acquisition endpoints, not
+future wall-clock states. Telemetry identifies the interval profile,
+`kind=completed_interval_state`, original `estimate_us`, `query_us`, clock domain,
+`completed_at_query` and `future_prediction=false`. Completion and expiry still
+use the original evidence times. Neither interval settings nor interval snapshots
+can enter the existing point-profile simulation control consumer. All admission
+flags stay false. See the [interval integration report](PRACTICAL_INTERVAL_IMU_INTEGRATION.md).
+
+Late range/flow inputs can revise the same completed endpoint, identified by the
+optional interval `input_revision` counter. The counter is not a fresh timestamp,
+an independent sample or an admission flag. Duplicate packets do not advance it.
+Silence or an unresolved IMU hole beyond the existing 50 ms allowance requires
+an explicit newer source epoch; it does not trigger a fallback estimator.
+
+`--probabilistic-observe-collect-20ms` is an additional default-off interval replay
+modifier (`ControlConfig::probabilistic_observation.collect_interval_endpoints`).
+It requires the explicit interval/replay options and the same sim-only,
+telemetry/no-live-sensor restrictions. Point-profile use is rejected; the existing
+point control consumer cannot accept this setting. It changes scheduling only:
+every 5 ms acquisition endpoint is held until its fixed 20 ms input cutoff,
+future-endpoint events remain outside the worker, and the existing posterior
+equations are unchanged. A host tick may process after the cutoff but cannot
+renew evidence or extend the 50 ms completion/consumption deadline.
+
+The source must preserve nondecreasing original arrival times with delivery
+within 20 ms of acquisition. Missing due IMU, late/retroactive packets,
+source/clock changes, >64 held events or queue loss fence the epoch,
+not silently fall back to variable-lag mode. A cutoff already over 50 ms old
+also fences; an individual worker completion/consumption deadline miss remains
+unavailable and cannot be published as fresh. Source reads remain capped at 16
+per step; no cutoff is queried while that bounded read has not drained. At most
+four cutoff groups are posted per step. Ordinary source gaps still retain the
+existing 50 ms silence guard; a missing due cutoff can be detected sooner.
+
+Interval telemetry adds `collection_allowance_us` (0 for original variable-lag,
+20000 for collection), `data_ready_us=query_us+20000`, and
+`max_assimilated_end_us<=query_us`. Available collected states require an exact
+completed endpoint. The viewer validates these as a group, displays the delivery
+policy, and still accepts older interval packets without the optional group as
+variable-lag observations. The fields do not assert matching model calibration,
+software/uncertainty qualification or control authority. File replay remains
+uncoupled to the controlled robot; physical/native source admission is unchanged.
+
+## Native interval control experiment (C++ API only)
+
+Separate **observation-only** API: `PhysicsSimBridge::setIntervalObservationSource`
+accepts a `PhysicsIntervalInputSource` before `init`, only with a registered
+simulation acquisition clock and a 5 ms bus period. Its settings select collected
+endpoint observation, not the control experiment below. The default source
+constructor emits IMU only. An explicit third constructor argument `true` adds
+step-identified 10 Hz sonar and real 20 ms substep-accumulated optical exposures,
+not body-state shortcuts or receipt-age retagging. Native height/velocity can then
+be observed. Boot/generation/step/cadence/invalid-measurement faults fence the
+full source. Explicit increasing epochs and a fresh bridge are required after
+loss. The declared gravity must match the native simulator. No TOML/CLI selector,
+hardware support, automatic recovery or simulation-control capability is granted.
+See [native acquisition](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#native-sonar--accumulated-flow-follow-up-api-only).
+
+2026-11-05: the declared native combined-noise **conditional marginal** study
+passes 200 total trials. Test-local feedback and atomic-current publication
+experiments exist. The native harness's duplicated yaw request is now corrected;
+earlier turn-pass claims did not represent the scored nominal request. Separate
+default-off native PI and exact planar stance-end development experiments pass
+sustained turns, WAVE, aggregate transition translation and curves. The latest
+default-off spatial correction also brings reverse and strafe above 70%. A
+subsequent dimensionally consistent yaw normaliser closes both fixed-seed
+transition directions (73.7/75.4% whole-profile yaw), without an extra timing
+loop. It remains explicitly selected and native-simulation-only. These are not
+normal-server configuration modes:
+no new TOML key, runtime control grant or physical admission is introduced.
+See the [feedback decision](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#explicit-feedback-experiment-and-actual-remaining-admission-block).
+See the [corrected command and tracking results](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#single-command-accounting-and-bounded-tracking--2026-11-05).
+See the [transition spatial corrections](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#transition-spatial-consistency--2026-11-05)
+for the test-only foot-tracking selector and remaining yaw failure.
+That historical yaw failure is closed by the
+[native yaw-units follow-up](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#yaw-normalisation-root-cause--2026-11-05).
+`HEXAPOD_NATIVE_YAW_NORMALIZATION_SCREEN=1` is a development-only environment
+selector requiring native PI/foot selections and eligible simulated evidence.
+It has no new TOML/CLI key and does not change ordinary production scaling or
+the meaning of `Tuning.GaitTurnNominalRadiusM` on the legacy path.
+The original multi-seed promotion screen repeats a **69.77%** short-strafe miss
+against 70%. A subsequent explicitly selected
+`HEXAPOD_NATIVE_PI_COMPONENT_RESET_SCREEN=1` correction resets only the planar
+integral axis that stops/reverses, keeping the other axis's memory. Both 24-case
+development matrices (instantaneous and 5 ms completed-state lag) pass. The
+2026-11-06 frozen 200-total 5 ms study passes its marginal uncertainty gates
+(H 190/200, V and tilt 194/200), but only 172/200 end-to-end runs pass due to
+speed-domain and short reverse/strafe failures; promotion remains withheld. Original timestamps/expiry,
+raw safety, estimator domain and behaviour gates are unchanged. This is still
+a test-only profile, not a normal-server configuration mode or wall-clock
+asynchronous scheduling qualification. No configuration/default change follows
+from those engineering tests. See the
+[promotion review](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#promotion-work--prospective-software-gates-2026-11-05).
+
+`HEXAPOD_NATIVE_HEIGHT_RESPONSE_SCREEN=1` is a separate default-off development
+selector requiring eligible native height/velocity feedback and native PI.
+It conditions only the height-hold **command correction**, using the existing
+locomotion response time, without changing the posterior, covariance, sensor
+timestamps, raw safety or 40 mm hold cap. It is only a partial engineering fix
+(5/6 exposed domain cases clear; a strafe miss remains) and is rejected by the
+frozen all-component promotion scorer. It is not a TOML mode or control grant.
+
+`HEXAPOD_NATIVE_HEIGHT_REFERENCE_SCREEN=1` is a separate default-off contact-
+reference transport experiment, requiring native H/V simulation evidence. Its
+explicit retained-base vertical-velocity premise is synthetic only. The
+test-only coherent completed-state adapter uses cached kinematics at the actual
+posterior time, keeping raw safety current. The separate default-off
+`HEXAPOD_NATIVE_LATERAL_FEEDFORWARD_SCREEN=1` is restricted to that coherent
+policy and scales only the reference using a frozen step-response fit. Its
+12/13 pilot still fails a transition-domain check. Neither changes production
+admission, posterior covariance, safety, actuator limits or a normal config key.
+The old promotion scorer rejects all these changed candidates.
+[Current evidence](PRACTICAL_INTERVAL_IMU_INTEGRATION.md#coherent-completed-state-consumption-and-lateral-response--2026-11-06).
+
+The separate default-off `HEXAPOD_NATIVE_LATERAL_INTEGRAL_SCREEN=1` tests
+nominal lateral feed-forward plus the existing measured-error integral, without
+the fast lateral P term. It requires both the identified feed-forward and the
+coherent simulation policy. No normal server mode, source capability or
+physical authority is added. Pilot 13/13 and development 24/24 pass; the new
+`coherent_lateral_integral_v1` evidence identity is explicit and cannot inherit
+the old baseline's failed qualification. All safety and actuator limits remain.
+Its completed qualification is 199/200, with H/V/tilt containment gates passing
+but one late-strafe domain fault. No ordinary server admission/default follows.
+
+The later genuine-flight touchdown handoff experiments failed the exposed
+seed and were removed. `HEXAPOD_NATIVE_TOUCHDOWN_HANDOFF_SCREEN` is no longer
+implemented; archived selected results remain excluded from promotion. Work,
+energy and contact fields added to the test motion trace are diagnostics only,
+not new server configuration or control authority.
+
+The separate default-off `HEXAPOD_NATIVE_GAIT_DEMAND_SCREEN=1` is test-local:
+gait scheduling consumes the previous issued bounded native command only with
+matching coherent-simulation source epoch/query and valid current expiry.
+Normal/physical operation and all gait/governor/solver limits are unchanged;
+the preceding two promotion profiles exclude this development candidate.
+The separately named `coherent_gait_demand_v1` profile has its own frozen
+development/qualification records. Its completed 200/200 result satisfies only
+the declared fixed-lag simulation prerequisite. Normal-server, asynchronous,
+physical and global uncertainty admission remain unchanged; defaults stay off.
+
+`ControlConfig::native_completed_control` is a separate **API-only**, default-off
+simulation integration experiment, not a TOML/CLI setting. It requires the exact
+live `PhysicsIntervalInputSource` bound to the simulator bridge, the frozen
+native model, zero collection delay, exclusive aids and all three outputs.
+Runtime and bridge must share the same registered acquisition clock; all four
+loop periods must be 5 ms and simulator fusion corrections must be disabled.
+The additional API-only `native_completed_control.phased_timing` experiment
+requires a single simulation coordinator, not the normal threaded server.
+It checks a separate 5 ms wall lease from acquisition dispatch through target
+handoff. It remains disabled by default and has not passed the live timing gate.
+It uses policy `native_coherent_completed_state_v1`, exact cached query-time
+kinematics, current independent raw safety and the original maximum 5 ms age.
+Missed deadlines/queue loss withhold control rather than selecting ideal state.
+Physical, replay and point-profile admission are unchanged. The asynchronous
+integration is not the archived fixed-lag 200-trial qualification candidate.
+
+The simulation profile must explicitly declare `point_velocity_frame` as
+`Body` or `World`; unknown is rejected. PhysicsSimBridge uses body-axis velocity,
+so its profile must use `Body`. The adapter rotates the full world velocity box
+through roll/pitch/yaw; world diagnostic intervals are not relabelled as body
+velocity. This simulation point transform does not qualify physical attitude
+uncertainty.
+
+`ControlConfig::simulation_clock` and the physics bridge's optional
+`setSimulationAcquisitionClock` are API-only deterministic-test facilities.
+Use the same clock instance for runtime, bridge and simulated sensor producer.
+Real/asynchronous bridges and a zero clock fail before initialization, even
+when interval aiding is off. Defaults retain host monotonic time. No wire or
+TOML/CLI clock selector is added, and virtual time does not certify latency.
+
+There is deliberately no TOML/CLI switch for native interval control.
+`ControlConfig::native_set_control` is disabled by default and its separate
+`native_set_control_source` is null. Only an explicitly supplied synthetic
+profile/source and a simulator bridge can select this software experiment.
+Missing geometry, acceleration bounds, model/source identities or native
+physical profiles fail closed before bridge initialization. Active legacy
+sonar height or flow velocity aids cannot be combined with it. No real bridge,
+asynchronous physical driving link or physical calibration is admitted.
+
+The optional API profile's `max_planar_prediction_us` defaults to zero (off)
+and cannot exceed 150,000 us. The synthetic runtime screen explicitly declares
+100,000 us. This new state-prediction horizon is distinct from the unchanged
+50,000 us fast-observation freshness gate. When enabled it permits bounded state prediction
+from previously admitted flow, not acceptance of a stale flow observation.
+Fresh vertical/IMU support and unchanged source/model identity are mandatory;
+uncertainty grows with elapsed time, and original measurement identities and
+prediction expiry are retained. No TOML key is added for this experiment.
+
+The `native_set_control_experiment` telemetry fragment is emitted only for
+this selected simulation path, always with `simulation_only=true` and
+`control_qualified=false`. The separate native interval observation retains
+its observation-only authority flags. See
+[the integration contract](NATIVE_FUSION_CONTROL_INTEGRATION.md).
+
 ## Source of truth and precedence
 
 1. TOML schema and parsing behavior:
@@ -187,7 +447,8 @@ Primary parser: `tuning_section_parser.cpp`.
 ### Gait and locomotion command
 
 - `Tuning.FallbackSpeedMag` (`0.0..1.0`)
-- `Tuning.GaitTransitionBlendS` (`0.05..3.0`)
+- `Tuning.GaitTransitionBlendS` (`0.05..3.0`) also sets the joint-target blend duration
+  for a normal WALK→STAND request in the opt-in native fusion simulation modes.
 - `Tuning.GaitNominalPlanarSpeedMps` (`0.05..2.0`)
 - `Tuning.GaitNominalYawRateRadps` (`0.05..4.0`)
 - `Tuning.GaitTurnNominalRadiusM` (`0.03..0.35`)
@@ -325,3 +586,111 @@ After TOML parsing, `hexapod-server.cpp` applies CLI overrides for:
 - log file / console-only behavior
 
 Then effective telemetry compatibility fields (`telemetryUdp*`, periods) are recomputed.
+
+### Sonar diagnostics CLI (no TOML settings in this phase)
+
+Opt-in `--sonar-host`, `--sonar-ca-file`, `--sonar-client-cert` and
+`--sonar-client-key` must be provided together; `--sonar-port` is optional
+(default9874,1..65535). `--sonar-mode poll|stream` selects polling (default)
+or the opt-in push/freshness-fence experiment, with the same required credentials.
+These options configure only the telemetry publisher's
+background observation worker. Telemetry must be enabled, and no sonar
+connection is attempted by default. They do not select motor transport or
+change estimator, safety, height or gait configuration unless the separate
+experimental height-aid opt-in is supplied. See
+[usage and freshness boundaries](../hexapod-server/README.md#sonar-observation-telemetry-opt-in).
+
+Mount annotation: `--sonar-position-m X Y Z` (metres, each component within
+±1) and `--sonar-axis X Y Z` (normalised non-zero beam vector) are paired.
+Frame: body +X forward, +Y left, +Z up; position is the acoustic origin.
+Absent settings never invent a physical mount or calibration.
+
+`--sonar-source physical|physics-sim` defaults to physical TLS. Physics-sim
+requires the explicit mount, Runtime.Mode=physics-sim and its matching
+127.0.0.1 endpoint; port defaults to 9871. TLS options and streaming are rejected
+for this local simulation-only source. No source selection changes control.
+
+Experimental opt-in: `--sonar-height-aid` requires an explicitly supplied
+`--sonar-ground-z-m Z` (finite, |Z|≤10), `--confirm-sonar-ground-return`,
+paired mount settings and an enabled, mode-matched sonar source. Ground options
+without the aid flag are rejected. Physical aiding is restricted to serial
+runtime; simulated aiding to the matching physics-sim runtime. Telemetry is
+mandatory. Default remains off; no TOML/default-profile promotion.
+This stationary-STAND aid gates on support, attitude, sample age and innovation,
+and limits its Z correction and release rate.
+Separately, `--sonar-walk-height-aid` requires `--sonar-height-aid` and permits
+guarded WALK on the declared flat ground. Defaults remain off and existing
+STAND-only launches are unchanged. WALK uses bounded pose/support history,
+receipt-age motion uncertainty and predicted-leg obstruction rejection, with
+the same bounded Z correction. It does not qualify a physical sensor or enable
+motors. Physical walking and MTF shadow qualification remain deferred.
+See [limits and estimator-frame meaning](../hexapod-server/README.md#experimental-sonar-height-aid-opt-in).
+
+Optical-flow observation is separately disabled by default.
+`--flow-host`, `--flow-ca-file`, `--flow-client-cert` and `--flow-client-key`
+are required together for authenticated physical streaming; `--flow-port`
+defaults to 9875. Telemetry must be enabled. The optional paired mount set
+`--flow-position-m`, `--flow-axis-x`, `--flow-axis-y` requires all three,
+bounded origin and orthogonal normalized axes.
+`--flow-source physics-sim` requires explicit mount and the runtime's matching
+loopback physics endpoint (default9871), with no TLS. It cannot silently
+replace a physical source. Observation alone has no estimator authority.
+[Fields, examples and limitations](../hexapod-server/README.md#optical-flow-observation-opt-in).
+
+Experimental velocity fusion has mutually exclusive `--flow-velocity-shadow`
+and `--flow-velocity-aid` opt-ins. Both require a complete source/mount,
+`--confirm-flow-calibration`, `--flow-ground-z-m` (finite, ±10 m), and
+`--flow-rotation-model uncorrected`. Ground Z is the estimator-world plane,
+not a range bias. Shadow makes no estimate change. Aiding is allowed only with
+matching physics-sim source/runtime; physical aiding is rejected before source
+or hardware initialization and independently by the core filter. Physical
+shadow also rejects missing independent mapped body gyro. No arming flag exists.
+The new native body-IMU shadow below can supply that gyro in diagnostic copies
+only; it does not remove the physical activation guard.
+
+| CLI setting | Default | Bounds |
+| --- | --- | --- |
+| `--flow-scale X Y` | 1, 1 | Each signed magnitude 0.25–4 |
+| `--flow-range-offset-m` | 0 | ±0.10 m |
+| `--flow-std-at-1m-mps` | 0.01 | 0.001–0.20 m/s |
+| `--flow-height-std-m` | 0.02 | 0.001–0.10 m |
+| `--flow-gyro-std-radps` | 0.01 | 0.001–0.10 rad/s |
+| `--flow-base-std-mps` | 0.10 | 0.02–0.30 m/s |
+| `--flow-min-quality` | 20 | Integer 1–255 |
+
+Orphan fusion settings, non-finite values, incomplete mount/confirmations and
+unsupported rotational model are rejected. These CLI-only opt-ins do not
+change existing TOML profiles. Correction is bounded world-planar velocity
+only: no X/Y position, heading, validity or timestamp promotion. Declared noise
+and conditional covariance are not calibrated full-state uncertainty.
+[Model, safeguards and tests](../hexapod-server/README.md#experimental-planar-velocity-fusion-opt-in).
+
+### Native body IMU / relative odometry shadow CLI
+
+`--body-imu-host`, `--body-imu-ca-file`, `--body-imu-client-cert` and
+`--body-imu-client-key` are required together, with enabled telemetry.
+`--body-imu-port` defaults to 9876 (1–65535). This is the new HXI2 binary
+sensor protocol, not the legacy Python IMU JSON feed. Without the following
+opt-ins it is observation-only; no parsed TOML/default profile enables it.
+
+`--body-imu-shadow` additionally requires `--confirm-body-imu-mount`,
+`--body-imu-axis-x X Y Z`, `--body-imu-axis-y X Y Z`,
+`--body-imu-quaternion-model sensor-to-world-wxyz`, and
+`--body-imu-gyro-bias-radps X Y Z`. Axes are normalized, finite and orthogonal;
+sensor Z is X cross Y in body forward/left/up. Bias is body-frame rad/s, each
+component within ±0.1. Confirmation is an assertion, not physical qualification.
+`--body-imu-gyro-std-radps` defaults to 0.01, allowed 0.001–0.10.
+
+`--relative-position-shadow` requires body IMU shadow **and** complete
+`--flow-velocity-shadow`. It integrates accepted candidate planar velocity into
+local segments only; gaps/rejections reset the origin of the next segment.
+There is no continuous position, absolute yaw, navigation or control authority.
+Body IMU shadow cannot coexist with `--flow-velocity-aid` or replace the
+simulated flow gyro. Source/replay/mount metadata stays explicit.
+
+IMU shadow requires a 3-sample STAND gravity/tilt/contact alignment, raw/gyro
+freshness and bounded motion. The 30 ms acquisition budget is explicitly
+assumed; host receipt times are not acquisition timestamps. All signals are
+in shadow copies: raw/control IMU, pose, velocity, validity, bus health,
+contacts, safety and arming remain unchanged. Recorded gyro is allowed in
+shadow only. [Examples, limits and tests](../hexapod-server/README.md#authenticated-body-imu-and-relative-odometry-shadow-opt-in).

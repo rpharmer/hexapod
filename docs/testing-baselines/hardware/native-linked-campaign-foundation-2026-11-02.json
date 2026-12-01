@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-02",
+  "kind": "native_linked_campaign_foundation_not_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true
+  },
+  "status": {
+    "S0": "selected baselines reproduced exactly",
+    "W0_C1": "compiled inventories and guarded retained-input inventory",
+    "D0": "grouped dependence only; exact acquisition/component selection pending",
+    "W1": "instantaneous rest-state numerical witnesses checked",
+    "W2": "unresolved_missing_joint_history_and_pose_alignment",
+    "C2": "partial two-query attitude-only pilot; full reprojection and other factors pending",
+    "D1_D4": "not implemented in this batch"
+  },
+  "baseline_width_mps": {
+    "forward444": 0.16970121437708507,
+    "forward449": 0.16977977752045098,
+    "turn314": 0.2795750489854326
+  },
+  "attitude_sensitivity": {
+    "factors": [
+      "1",
+      "3/4",
+      "1/2",
+      "1/4"
+    ],
+    "base_attitude_error_rad": [
+      0.004,
+      0.003,
+      0.002,
+      0.001
+    ],
+    "forward444_width_mps": [
+      0.16970121437708507,
+      0.1627642983357577,
+      0.14712603519149603,
+      0.1306409252937274
+    ],
+    "turn314_width_mps": [
+      0.2795750489854326,
+      0.2599892479014904,
+      0.2405077202483133,
+      0.2211290348355618
+    ],
+    "gate_mps": 0.12,
+    "all_selected_still_over_gate": true,
+    "original_projected_outer_bounds_retained": true,
+    "physical_accuracy_proved": false,
+    "startup_pair_reaudited": false,
+    "independent_selected_query_containment_checks": 8,
+    "compatible_continuous_source_checks": 6,
+    "incompatible_nonzero_fixed_sources_unscored": 2
+  },
+  "mechanics": {
+    "scope": "nominal instantaneous candidate; not full-history or physical feasibility proof",
+    "total_mass_kg": 1.5280000064522028,
+    "spawn_chassis_height_m": 0.1368522279855939,
+    "foot_gap_m": 0.003,
+    "grounded_translation_m": -0.003,
+    "nominal_minimum_peak_torque_utilization": {
+      "six_foot_static": 0.026363056447466133,
+      "tripod_static": 0.041125909590994804,
+      "alias_sized_acceleration_at_different_rest_pose": 0.19824849903247937
+    },
+    "dense_ABA_relative_error": 2.0516921495072893e-13,
+    "inverse_mass_symmetry_error": 7.593925488436071e-14,
+    "malformed_model_rejections": 10,
+    "physical_servo_headroom_measured": false,
+    "full_history_feasibility_proved": false
+  },
+  "verification": {
+    "foundation_selected_regressions": 101,
+    "foundation_elapsed_s": 359.54,
+    "final_focused_checks": 24,
+    "physics_model_checks": 4,
+    "normal_server_build_passed": true,
+    "full_repository_suite_run": false,
+    "new_scoped_sanitizer_run": false
+  },
+  "authority": {
+    "production_default_changed": false,
+    "worker_selection_changed": false,
+    "control_admission": false,
+    "physical_operations": false,
+    "P7": "deferred",
+    "v16_modified": false,
+    "research_F_opened": false
+  },
+  "unchanged_source_guards": {
+    "candidate_helper_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "reference_scorer_sha256": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2"
+  },
+  "selected_evidence_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-linked-campaign-foundation-2026-11-02.tar.gz",
+    "checksum": "adjacent .sha256; record does not contain its own archive digest",
+    "scope": "selected sources, reports, inputs and binary hashes; not a complete rebuild capsule",
+    "prior_archive_reference": {
+      "path": "/home/volly/pico/hexapod-evidence/native-common-moment-alias-e35-e38-2026-11-01.tar.gz",
+      "sha256": "d6a66c0206822a962a41164671b191ea7571c264d02cc82a8643822ca3025f58"
+    }
+  },
+  "direct_report_guards_verified": true,
+  "file_sha256": {
+    "/home/volly/pico/hexapod/hexapod-physics-sim/tools/export_native_dynamics.cpp": "62004e81c01d31810e1264e94736f7598b7f95f353a6385c99e2ba99c29ef754",
+    "/home/volly/pico/hexapod/hexapod-server/tools/export_native_contract.cpp": "ef765d06ea46b90e87370aedeabeaf5d2cc9070085bc7818de9b6217575cfb07",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_robot_feasibility.py": "9c82b1b10c62caef5355522f55cfe14887b1413b4c327d0add1c5e51e6000769",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_campaign_inventory.py": "ed6f49acc1eb5794f803350e13bd7218e59f2325b9e8e75d827bb8364ff43b99",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_calibration_sensitivity.py": "6a0517973d2fc3642ae9481f581d644d4a5344049174d84274f6932b51e6b001",
+    "/home/volly/pico/hexapod/hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "/home/volly/pico/hexapod/hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "/var/tmp/native-S0-forward-444-baseline-v1-20261102.json": "ad4c49c71d7907845255e82be369ca04b9aefb1a9c82274a98f5a07e0b259e71",
+    "/var/tmp/native-S0-forward-449-baseline-v1-20261102.json": "af684201aa2d27a434fc6eee01d4a55844c44810e86ce9dce5691162f3f565a3",
+    "/var/tmp/native-S0-turn-314-baseline-v1-20261102.json": "8009bbc185512f44aea7936fc0f332e85f8711d9427c960db96c741db968c2de",
+    "/var/tmp/native-S0-angular-alias-v1-20261102.json": "2c4c0ac90dd09cc249744bcfb8f2ebd4abbad0a2782fca78237de2fedcfe30d4",
+    "/var/tmp/native-S0-source-consistency-20261102.json": "060036560097f3851f77bd5e789274016462887f5168a64eb207af2eb508424f",
+    "/var/tmp/native-C1-contract-v1-20261102.json": "5280038a8896e1fc98681a8be239a7e98c5389d1d164b82cbe0f1d6a2812efcd",
+    "/var/tmp/native-W0-rest-model-final-v6-20261102.json": "63a79fe0571da7d0d62f4ff9a88b68d2085dbefd712c868dbf55c90548f3027e",
+    "/var/tmp/native-W0-grounded-model-final-v6-20261102.json": "cf7e45ca24a41d13355fbbf4d1469a27dded9a7f094be1f37fd4f63500a8920c",
+    "/var/tmp/native-W1-instantaneous-final-v6-20261102.json": "a05d7509945c902fef8f6515d6f11f188afe4103754d7f30f7eb54d9558c62b1",
+    "/var/tmp/native-W1-model-rejections-final-20261102.json": "293c6c0e3754ae3b728afb8c29c469aa06eee87af510e6cf989dc57f210db127",
+    "/var/tmp/native-W0-C1-D0-inventory-final-v3-20261102.json": "212fa48b08a277c04243506dbb2d5974cc8918a3bfea1e43df03499391575da8",
+    "/var/tmp/native-C2-forward-444-attitude-pilot-v2-20261102.json": "9574e446fcaf48566181158052b524d992143e23a1bdf0c853362eb6d1408ba5",
+    "/var/tmp/native-C2-turn-314-attitude-pilot-v2-20261102.json": "0ae7de9b25683dc6bb88cd38b99271e9a1546ab73409ca6807e33b863750f732",
+    "/var/tmp/native-C2-source-challenges-20261102.json": "ec23577ea7f0b5f8bee80754f4556420d871770aeabf667d188756c284fdc75a",
+    "/var/tmp/native-C2-reference-containment-20261102.json": "e32df847131c459304c8056b20ead2e7dad8daacbaac5d385683db4369a937b5",
+    "/var/tmp/native-S0-W1-regression-20261102.log": "7d8ec49ca126269d8f2d35fa8094a14c8bdef2d408174f48d79581aab2b18b1c",
+    "/var/tmp/native-S0-W1-regression-20261102.xml": "ae1ee005ce4b18a57b7e8fb6b1850337557d9ad2c6d5806e55e0a8284059d69c",
+    "/var/tmp/native-linked-campaign-focused-final-20261102.log": "e9607740cd9ece923482bd73c2a39d20bdc28a46c34c07a4bd997a5b147d2253",
+    "/var/tmp/native-W0-W1-model-tests-final-v6-20261102.log": "b30ab04a375279139b59ad9a0a09f25c8ceb92eb71aef5ff68e6fe96bf3503bd",
+    "/var/tmp/native-linked-campaign-server-build-final-20261102.log": "fec8f00b857c583f9455ecf35fdb828b3f611f083d2f82d7f2ab7c4f4d82dcee"
+  },
+  "next": [
+    "Full articulated time-window state/target/contact input and uncertain initial-state contract.",
+    "Validate full-window positive controls before attempting startup-pair exclusion.",
+    "Extend source-compatible sensitivity and exact dependency targeting before complete partitions."
+  ]
+}

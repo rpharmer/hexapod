@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "kind": "shared_retained_state_footprint_development_not_qualification",
+  "date": "2026-11-03",
+  "commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "canonical_document": "docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md sections 29-31",
+  "artifact_directory": "/var/tmp/native-shared-footprint-20261103-a",
+  "context": {
+    "sequence": 314,
+    "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+    "flow_start_us": 7140000,
+    "flow_end_us": 7300000,
+    "query_us_unchanged": 7302000,
+    "flow_exposures": 8,
+    "equal_time_state_bindings": 161,
+    "hypothetical_force_integrals": 32,
+    "extra_force_integrals_are_not_delivered_by_point_IMU_packets": true,
+    "conditional_quarter_attitude_accuracy_is_hypothetical": true,
+    "original_errors_receipts_queries_motion_caps_and_gates_changed": false,
+    "old_readings_renewed": false,
+    "truth_or_constructed_candidate_used_to_compute_bound": false,
+    "reference_frame": "fixed_local_gravity_frame_not_rotating_body",
+    "earlier_epoch_extension_proved": false,
+    "physical_model_or_sensor_response_qualified": false
+  },
+  "method": {
+    "frozen_baseline_boxes_and_rows_exactly_reproduced": true,
+    "conditional_baseline_variables": 6931,
+    "conditional_baseline_rows": 35387,
+    "original_body_integrals_and_acquisition_errors_reused": true,
+    "shared_mount_origin_bias_and_per_sonar_reading_error_variables": true,
+    "nonlinear_geometry": "named-variable rational Taylor arithmetic with explicit interval product, reciprocal and exact Cayley rotation remainders",
+    "time_variation": "real acquisition anchor plus Lipschitz coefficient times absolute image-rate allowance; no integral-to-midpoint-sample substitution",
+    "same_eight_original_finite_scalar_PSD_blocks": true,
+    "full_PSD_implies_prior_finite_PSD_supporting_planes": true,
+    "unresolved_or_failed_certificate_retains_valid_prior": true,
+    "silent_control_authority_or_online_selection": false
+  },
+  "current_variants": [
+    {
+      "tag": "quarter-control",
+      "variant": "same full-PSD cones and inherited current bound, no new closure",
+      "attitude_error_factor": "1/4",
+      "max_full_width_mps": 0.18466687153018732,
+      "report_sha256": "ac547e8270db1ac55a232a8e70d620a1e44559bf2b6b4ebc45809bd3e19ac728",
+      "check_report_sha256": "e6915d424d2a4a552f9b21efd1373349fb0751374fb3bedfdad0af6338df4ad2"
+    },
+    {
+      "tag": "original-control",
+      "variant": "same full-PSD cones and inherited current bound, no new closure",
+      "attitude_error_factor": "1",
+      "max_full_width_mps": 0.21868306934658394,
+      "report_sha256": "c8dfb4829396137703194ef315cab429f838049003eca0fe013b610739f3452a",
+      "check_report_sha256": "062881a86b97762aee8341d8285f195c3dc130b2f68e2185fec40e4e5d99af56"
+    },
+    {
+      "tag": "quarter-shared-v3",
+      "variant": "selected useful shared-state closure",
+      "attitude_error_factor": "1/4",
+      "max_full_width_mps": 0.14085286212340914,
+      "offline_elapsed_s": 54.39099380298285,
+      "report_sha256": "555be82c90dd3110ce7165c6159148149eba894f245b389cd49478fbdf2a1b54",
+      "check_report_sha256": "fb7bdad5c23ec1e40347c6f7e11c22db862b3c56554c256fe5cdfadfd48be8c1"
+    },
+    {
+      "tag": "original-shared-v3",
+      "variant": "selected useful shared-state closure",
+      "attitude_error_factor": "1",
+      "max_full_width_mps": 0.16037564620331327,
+      "offline_elapsed_s": 55.95526868395973,
+      "report_sha256": "8dd2d95101db4a0faf8593faf3159a1f7a34e34a06508af11cb8f9a9b3c8317a",
+      "check_report_sha256": "963960a1d57e3640df944565b66c606b1613b10993626d8047953498196d5699"
+    },
+    {
+      "tag": "quarter-depth-v3",
+      "variant": "additional necessary point-depth links; stopped for no meaningful gain",
+      "attitude_error_factor": "1/4",
+      "max_full_width_mps": 0.14085286516459375,
+      "report_sha256": "9176f71626db108143efc77d3466ee0e6549c9996de2447654fb1cb945805dce",
+      "check_report_sha256": "54c2c8a6a296db5bbaa3ae68f691a7e39b7160d8ac37818fc0172ca57791c7dd"
+    },
+    {
+      "tag": "original-depth-v3",
+      "variant": "additional necessary point-depth links; stopped for no meaningful gain",
+      "attitude_error_factor": "1",
+      "max_full_width_mps": 0.16037504121005816,
+      "report_sha256": "5f89a70a90e31ddf82c3cbdc104d5810fe3898f8af5d08ccbe7df4f441714da7",
+      "check_report_sha256": "400ce9d714b22a4747bea5bfd87ef899f6eff3b80668e91d6a54fc8c7bf1d832"
+    },
+    {
+      "tag": "quarter-cells-v3",
+      "variant": "coarse plus existing-cell conjunction; stopped for no meaningful gain",
+      "attitude_error_factor": "1/4",
+      "max_full_width_mps": 0.14085286399395427,
+      "offline_elapsed_s": 67.11240080901189,
+      "report_sha256": "89a9008068580863282c85eb09bcbe9fa8983bca6a05259d2551378551929e32",
+      "check_report_sha256": "06674580d7d2f186845b03cc5b5a8fe900726bdc9253a61b3f7b7e9063592141"
+    },
+    {
+      "tag": "original-cells-v3",
+      "variant": "coarse plus existing-cell conjunction; stopped for no meaningful gain",
+      "attitude_error_factor": "1",
+      "max_full_width_mps": 0.16037564299485532,
+      "offline_elapsed_s": 75.43832289602142,
+      "report_sha256": "8e653f82138cfd9a7e4107cc192312d135693c2d520f56d74c590cdcf478f230",
+      "check_report_sha256": "ff3b4c655cccf3703177ed8e78e1f144ccef1558f8543d78be1e827dd6afb545"
+    }
+  ],
+  "gate": {"max_full_width_mps": 0.12, "current_variants_passing": 0, "unchanged": true},
+  "stopped_cell_only": {
+    "conditional_max_full_width_mps": 0.17628315782758303,
+    "original_max_full_width_mps": 0.20433486779780194,
+    "reason": "weaker product relaxation than the useful coarse relation; rejected as a replacement",
+    "historical_reports_current_source_replayable": false,
+    "original_helper_snapshot": "native_cell_footprint-v1.py.snapshot",
+    "snapshot_sha256": "41f86968dfca85392d48faea428c966df3dc0798d66d1e66c3afcdba97bae923"
+  },
+  "validation": {
+    "current_graph_and_Gram_replays_passed": 8,
+    "exact_rational_Gram_certificates_replayed": 32,
+    "non_control_exact_source_checks_passed": 6,
+    "source_axes_contained_without_epsilon": 12,
+    "previously_validated_continuous_histories": 3,
+    "history_variant_containment_comparisons_passed": 24,
+    "mathematical_verifier_mutations_rejected": 8,
+    "shared_geometry_analytic_guard_cases": 10,
+    "existing_cell_analytic_guard_cases": 5,
+    "adversarial_report_sha256": "47843cc66beb7d7d6b8922d0612f92ed07b27e743b23a0c63a6e6248c93283e1",
+    "history_containment_report_sha256": "d566b3e1905436a639b0323f1ffbe263f048c01fec42d7ffde4f280df3c3e68c",
+    "selected_ctests": {"passed": 120, "failed": 0, "elapsed_s": 364.92},
+    "focused_final_ctests": {"passed": 13, "failed": 0, "elapsed_s": 4.18},
+    "regression_log_sha256": "8a7b9c34075a927106abb6f39967f97a3f1e90d965a4496f63a00d8187c75990",
+    "regression_junit_sha256": "6586844f958c9e89b0e9f2acfaa7a6f29daefb98335684fca728a582a778a3c5",
+    "focused_log_sha256": "10bcdb40bc88e28e044e562c7c66b1f37b9f577aff0cf891bce5ee99f2fa2512",
+    "focused_junit_sha256": "b8f024f06f77988b15f7d7df3bcb055a4a9d16ea8033b693d90c3dff877b3099",
+    "unscored_setup_failures_preserved": ["baseline vector payload shape", "rational manifest encoding", "lazy dependency closure detected by guard", "scoped coarse-hook recursion"],
+    "any_rejected_setup_run_accepted_as_a_score": false,
+    "full_repository_or_online_deadline_qualification_claimed": false
+  },
+  "decision": {
+    "keep": "source-bound shared-state manifest, useful coarse closure, exact replay and necessary-equation diagnostic tools",
+    "stop": ["further point-depth links", "larger existing-cell or moment-grid expansion"],
+    "next": "component-wise combined lever/spin image-rate bounds and necessary conditioning on a certified current interval, same original caps and errors",
+    "physical_indistinguishable_pair_or_uniqueness_proved": false,
+    "native_control_qualification_unblocked": false
+  },
+  "immutable_guards": {
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-shared-footprint-closure-2026-11-03.tar.gz",
+    "sha256": "ed07a0657519fdf4ea782c3bfb1ae79222f99415f320d69bbe53ccc91c0ffdd9",
+    "bytes": 50378974,
+    "file_members": 237,
+    "manifest_members": 1,
+    "guard_maps_checked": 44,
+    "unique_guarded_files_checked": 85,
+    "all_member_hashes_verified": true,
+    "sources_unchanged_during_snapshot": true,
+    "embedded_record_excludes_only_archive_identity_to_avoid_circular_hash": true
+  },
+  "production_selection_or_protocol_changed": false,
+  "physical_operations": false,
+  "physical_P7_remains_deferred": true,
+  "research_set_F_opened": false,
+  "uncertainty_qualified": false,
+  "control_admission": false
+}

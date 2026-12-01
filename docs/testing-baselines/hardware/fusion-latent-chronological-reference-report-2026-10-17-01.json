@@ -1,0 +1,677 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "case": "chronological_original_likelihood_reference",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_dirty": true,
+  "scope": "offline_test_only",
+  "production_changes": false,
+  "hardware_access": false,
+  "defaults_changed": false,
+  "decision": "keep_chronological_model_contracts_and_diagnostics_reject_numerical_integrators_for_calibrated_confidence",
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "long_history_qualified": false,
+  "original_candidate": {
+    "seed": 990901,
+    "histories": 128,
+    "frames": 64,
+    "status": "unresolved_original_candidate_not_modified_or_rescored_in_this_batch"
+  },
+  "target": {
+    "density": "original_Gaussian_prior_times_original_normalized_packet_fault_mixture_times_explicit_validity_domain_indicator",
+    "normalizer": "p(y,D), NOT p(y) or per-node separately conditioned evidence",
+    "outside_domain_posterior_mass_bounded": false,
+    "truth_generator_modified": false,
+    "physical_or_statistical_gates_changed": false,
+    "fault_labels": "analytically_marginalized_no_regime_pruning",
+    "prior_nodes": 6,
+    "history_retirement_or_compression": false,
+    "latents_at_frame64": 390,
+    "maximum_frames": 64,
+    "maximum_latents": 512
+  },
+  "implemented": [
+    "chronological shared-input nonlinear gyro/yaw and optical exposure propagation",
+    "original initial and process law retained independently from exported physical moments",
+    "canonical delayed/reordered raw likelihood and idempotent duplicate identities",
+    "original acquisition freshness with qualified exogenous missing events",
+    "original-density and Jacobian-corrected domain proposal",
+    "input-subspace-only transport leaves independent motion directions identical",
+    "defensive importance, explicit elliptical-slice/bridge and no-resampling annealing offline experiments",
+    "original Gaussian domain-mass audit without posterior construction",
+    "strict sample counts, finite data, normalized node weights and evidence admission"
+  ],
+  "provenance": [
+    {
+      "path": "hexapod-server/tests/test_relative_navigation_latent_trajectory.cpp",
+      "sha256": "ec31c0988b6ea1bcaf3a597ce3db611e75e22783179f161951ba1e972c5486d4",
+      "bytes": 32400
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+      "sha256": "d0d071f1e716282b81da449c8ae5a5bf31e93d46c5a22c382a94ee12a01cf2f4",
+      "bytes": 16014
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_latent_integral.hpp",
+      "sha256": "f6d476749c5b786508a8b06311e10e7472e2882f173c57b82f015adb8d2c1b74",
+      "bytes": 16319
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_latent_slice.hpp",
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d",
+      "bytes": 12827
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp",
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+      "bytes": 15279
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_exposure.cpp",
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+      "bytes": 37980
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_filter.cpp",
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+      "bytes": 16226
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_latent_law.hpp",
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+      "bytes": 5555
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp",
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+      "bytes": 5018
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_posterior_update.hpp",
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+      "bytes": 12040
+    },
+    {
+      "path": "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp",
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417",
+      "bytes": 30752
+    },
+    {
+      "path": "hexapod-server/CMakeLists.txt",
+      "sha256": "dea004862ee0c33b19cee44da4335a94e4da0e6b9ab277d12bbc7f3212d4ed0a",
+      "bytes": 85062
+    },
+    {
+      "path": "hexapod-server/build-tests/test_relative_navigation_latent_trajectory",
+      "sha256": "3da1ba7897905726b370f3011fa6e6278e89824d936c92d082f0172dfaac32ad",
+      "bytes": 8707328
+    },
+    {
+      "path": "hexapod-server/src/control/estimator.cpp",
+      "sha256": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+      "bytes": 12723
+    },
+    {
+      "path": "hexapod-server/src/control/robot_runtime.cpp",
+      "sha256": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0",
+      "bytes": 129996
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-nonlinear-frozen-updates-2026-10-16-01.jsonl",
+      "sha256": "601d666719481211878f170ad45f0803b9b8b9dc75b0c99b164c26d22b25d35b",
+      "bytes": 216341
+    }
+  ],
+  "experiment_capture": {
+    "binary_and_sources": [
+      {
+        "path": "hexapod-server/build-tests/test_relative_navigation_latent_trajectory",
+        "sha256": "8fd1da4283547307da1030fcbd6525088f0e1617d3cc02c839c738d93b26b90b"
+      },
+      {
+        "path": "hexapod-server/tests/test_relative_navigation_latent_trajectory.cpp",
+        "sha256": "1603383aabf67c47a940250ea080e3e6fab15c74f21795ed89c6d3fbd61374e2"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+        "sha256": "06410eb176adb76840485b5a9142048093ac7a900e2b62554879d2b245be8e64"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_integral.hpp",
+        "sha256": "f6d476749c5b786508a8b06311e10e7472e2882f173c57b82f015adb8d2c1b74"
+      },
+      {
+        "path": "hexapod-server/tests/support/relative_navigation_latent_slice.hpp",
+        "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+      }
+    ],
+    "matches_final_contract_binary": false,
+    "post_capture_changes": "Final source adds unknown/censored/unqualified evidence admission rejection and four negative assertions, plus comment clarification that transport covers the convex input envelope not every optical projection bound. Known-valid generated experiments use unchanged propagation, density, proposal, integration, truth and score equations. Numerical campaigns were not silently relabelled as results from the later contract binary."
+  },
+  "artifact": {
+    "path": "docs/testing-baselines/hardware/fusion-latent-chronological-experiments-2026-10-17-01.jsonl",
+    "sha256": "1690f24e5f4575e2586c9d8aa90b9ef97d9cd922cbe72d6860befcacec3c7939",
+    "bytes": 261428,
+    "rows": 9,
+    "integer_fingerprints_preserved_without_JS_number_roundtrip": true,
+    "layout": [
+      "128x16 importance cohort, deliberately fails",
+      "single-history importance 64-frame pilot, numerically rejected",
+      "single-history annealed 64-frame pilot, numerically rejected",
+      "single-history missing/delayed 16-frame functional pilot",
+      "original-prior domain support audit",
+      "density-corrected domain quadrature contract",
+      "chronological model contract",
+      "slice/bridge and annealing independent oracles",
+      "actual fitted chronological proposal oracle"
+    ]
+  },
+  "experiments": [
+    {
+      "artifact_line": 1,
+      "method": "importance",
+      "profile": "stochastic_input_drift",
+      "runs": 128,
+      "steps": 16,
+      "draws_per_node": 4096,
+      "seed": 990901,
+      "stimulus_fnv1a64_decimal": "15088870629267252651",
+      "elapsed_s": 214.569931309,
+      "computed_integrals": 384,
+      "unavailable_integrals": 0,
+      "original_screens_required": true,
+      "experiment_passed": false,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_joint_coverage_and_weight_collapse",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.8671875,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.7734375,
+          "original_statistical_screen_passed": false
+        },
+        {
+          "frame": 16,
+          "available": 128,
+          "attempted": 128,
+          "joint_coverage": 0.7421875,
+          "original_statistical_screen_passed": false
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 1.000642869779204,
+          "maximum_normalized_weight": 0.9996786685473903,
+          "histories_ess_below_10_diagnostic": 13
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 1.0632691636270895,
+          "maximum_normalized_weight": 0.9696899280652521,
+          "histories_ess_below_10_diagnostic": 11
+        },
+        {
+          "frame": 16,
+          "minimum_ess": 1.020769012166405,
+          "maximum_normalized_weight": 0.989740698418903,
+          "histories_ess_below_10_diagnostic": 14
+        }
+      ]
+    },
+    {
+      "artifact_line": 2,
+      "method": "importance",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 4096,
+      "seed": 990901,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 17.344054713,
+      "computed_integrals": 3,
+      "unavailable_integrals": 0,
+      "original_screens_required": false,
+      "experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_weight_collapse",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 2162.9017336365723,
+          "maximum_normalized_weight": 0.010618451662398545,
+          "histories_ess_below_10_diagnostic": 0,
+          "log_evidence": 7.648334380665164
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 2293.185299134039,
+          "maximum_normalized_weight": 0.004771219752672041,
+          "histories_ess_below_10_diagnostic": 0,
+          "log_evidence": 41.270116621251375
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 1.0310736848382565,
+          "maximum_normalized_weight": 0.984766764258711,
+          "histories_ess_below_10_diagnostic": 1,
+          "log_evidence": 128.12771541061628
+        }
+      ]
+    },
+    {
+      "artifact_line": 3,
+      "method": "annealed_importance",
+      "profile": "stochastic_input_drift",
+      "runs": 1,
+      "steps": 64,
+      "draws_per_node": 256,
+      "seed": 990901,
+      "stimulus_fnv1a64_decimal": "14568713609964683025",
+      "elapsed_s": 256.584281647,
+      "computed_integrals": 3,
+      "unavailable_integrals": 0,
+      "original_screens_required": false,
+      "experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "reject_weight_collapse",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 12,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 64,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 507.40092509465455,
+          "maximum_normalized_weight": 0.0037276837534135987,
+          "histories_ess_below_10_diagnostic": 0,
+          "log_evidence": 7.624698402227298
+        },
+        {
+          "frame": 12,
+          "minimum_ess": 299.79010445760747,
+          "maximum_normalized_weight": 0.0132828788610289,
+          "histories_ess_below_10_diagnostic": 0,
+          "log_evidence": 41.28127641939561
+        },
+        {
+          "frame": 64,
+          "minimum_ess": 1.5946821423579371,
+          "maximum_normalized_weight": 0.7883821067039136,
+          "histories_ess_below_10_diagnostic": 1,
+          "log_evidence": 135.0993406841211
+        }
+      ]
+    },
+    {
+      "artifact_line": 4,
+      "method": "importance",
+      "profile": "stochastic_input_drift_missing_delayed",
+      "runs": 1,
+      "steps": 16,
+      "draws_per_node": 4096,
+      "seed": 990901,
+      "stimulus_fnv1a64_decimal": "10022731209460080887",
+      "elapsed_s": 0.979558502,
+      "computed_integrals": 2,
+      "unavailable_integrals": 0,
+      "original_screens_required": false,
+      "experiment_passed": true,
+      "confidence_qualified": false,
+      "numerical_accuracy_qualified": false,
+      "decision": "functional_missing_delayed_pilot_only",
+      "endpoints": [
+        {
+          "frame": 4,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 1,
+          "original_statistical_screen_passed": true
+        },
+        {
+          "frame": 16,
+          "available": 1,
+          "attempted": 1,
+          "joint_coverage": 0,
+          "original_statistical_screen_passed": true
+        }
+      ],
+      "weight_diagnostics": [
+        {
+          "frame": 4,
+          "minimum_ess": 2162.9017336365723,
+          "maximum_normalized_weight": 0.010618451662398545,
+          "histories_ess_below_10_diagnostic": 0,
+          "log_evidence": 7.648334380665164
+        },
+        {
+          "frame": 16,
+          "minimum_ess": 2172.371757016449,
+          "maximum_normalized_weight": 0.008148525148243043,
+          "histories_ess_below_10_diagnostic": 0,
+          "log_evidence": 25.296521202568567
+        }
+      ]
+    }
+  ],
+  "domain_audit": {
+    "case": "original_gaussian_domain_audit",
+    "confidence_qualified": false,
+    "domain_conditioning_is_a_model_restriction": true,
+    "draws_per_node": 65536,
+    "monte_carlo_se_diagnostic": 0.000018191487780429193,
+    "nodes": [
+      {
+        "draws": 65536,
+        "first_failed_frames": {
+          "53": 1
+        },
+        "node": 0,
+        "outside": 1,
+        "outside_probability": 0.0000152587890625,
+        "reasons": {
+          "predicted_input_out_of_domain": 1
+        },
+        "wilson_95_diagnostic": [
+          0.000002693556026212597,
+          0.00008643480758700075
+        ]
+      },
+      {
+        "draws": 65536,
+        "first_failed_frames": {},
+        "node": 1,
+        "outside": 0,
+        "outside_probability": 0,
+        "reasons": {},
+        "wilson_95_diagnostic": [
+          0,
+          0.000058612574202025656
+        ]
+      },
+      {
+        "draws": 65536,
+        "first_failed_frames": {
+          "58": 1,
+          "61": 1
+        },
+        "node": 2,
+        "outside": 2,
+        "outside_probability": 0.000030517578125,
+        "reasons": {
+          "predicted_input_out_of_domain": 2
+        },
+        "wilson_95_diagnostic": [
+          0.000008369060557549183,
+          0.00011127509246685184
+        ]
+      },
+      {
+        "draws": 65536,
+        "first_failed_frames": {
+          "47": 1,
+          "62": 1,
+          "64": 2
+        },
+        "node": 3,
+        "outside": 4,
+        "outside_probability": 0.00006103515625,
+        "reasons": {
+          "predicted_input_out_of_domain": 4
+        },
+        "wilson_95_diagnostic": [
+          0.00002373562819833732,
+          0.00015694010364843906
+        ]
+      },
+      {
+        "draws": 65536,
+        "first_failed_frames": {
+          "43": 1,
+          "45": 1,
+          "50": 2,
+          "51": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "57": 1,
+          "58": 3,
+          "60": 3,
+          "61": 3,
+          "62": 4,
+          "63": 6,
+          "64": 6
+        },
+        "node": 4,
+        "outside": 35,
+        "outside_probability": 0.0005340576171875,
+        "reasons": {
+          "predicted_input_out_of_domain": 35
+        },
+        "wilson_95_diagnostic": [
+          0.0003840484722557353,
+          0.0007426167313378594
+        ]
+      },
+      {
+        "draws": 65536,
+        "first_failed_frames": {
+          "37": 1,
+          "47": 1,
+          "55": 1,
+          "56": 1,
+          "57": 3,
+          "58": 2,
+          "60": 3,
+          "61": 4,
+          "62": 4,
+          "63": 9,
+          "64": 2
+        },
+        "node": 5,
+        "outside": 31,
+        "outside_probability": 0.0004730224609375,
+        "reasons": {
+          "predicted_input_out_of_domain": 31
+        },
+        "wilson_95_diagnostic": [
+          0.00033327681255523986,
+          0.0006713252333936041
+        ]
+      }
+    ],
+    "original_truth_changed": false,
+    "outside_prior_probability": 0.0001506805419921875,
+    "posterior_constructed": false,
+    "samples_deleted_from_inference": false,
+    "seed": 990901,
+    "steps": 64
+  },
+  "independent_contracts": [
+    {
+      "analytic_normalizer": 0.9877755273449553,
+      "analytic_variance": 0.9266694835697524,
+      "case": "density_corrected_domain_transport",
+      "confidence_qualified": false,
+      "mean": -0.03213245377153461,
+      "naive_transported_second_moment": 4.857107375037503,
+      "normalizer": 0.9877755275756116,
+      "variance": 0.9266694838311423
+    },
+    {
+      "all_six_prior_nodes": true,
+      "case": "latent_chronological_contracts",
+      "checks": 85390,
+      "confidence_qualified": false,
+      "fault_labels_marginalized_not_pruned": true
+    },
+    {
+      "analytic_log_normalizer": 2.7,
+      "case": "elliptical_slice_bridge_contracts",
+      "checks": 97939,
+      "confidence_qualified": false,
+      "log_normalizer": 2.7071726662044444,
+      "posterior_mean": 1.1934224078229871,
+      "posterior_variance": 0.40677293783604007,
+      "slice_evaluations": 373271
+    },
+    {
+      "case": "fitted_chronological_proposal_contracts",
+      "checks": 98192,
+      "confidence_qualified": false,
+      "dimension": 30,
+      "draws": 32768,
+      "log_covariance_determinant": -36.7478787858928
+    }
+  ],
+  "prior_rejected_experiments": [
+    {
+      "method": "full_dimension_ray_transport",
+      "decision": "replace_with_input_subspace_transport",
+      "reason": "unnecessary motion contraction destroys overlap; density correction alone is insufficient"
+    },
+    {
+      "method": "elliptical_slice_bridge_before_final_input_subspace_map",
+      "decision": "reject",
+      "reason": "short-endpoint split Rhat roughly 2-6; frame64 bridge normalizer failed; not run under final map, no full final-binary chain claim"
+    },
+    {
+      "method": "prior_only_defensive_annealing_base",
+      "decision": "reject",
+      "reason": "poor overlap; one or two effective paths; never a runtime fallback"
+    }
+  ],
+  "verification": {
+    "focused_ctests": {
+      "passed": 26,
+      "failed": 0,
+      "elapsed_s": 336.88,
+      "parallel": 4,
+      "log": "Test project /home/volly/pico/hexapod/hexapod-server/build-tests\n      Start 160: relative_navigation_domain_safe_drift_missing\n      Start 158: relative_navigation_domain_safe_persistent_missing\n      Start 159: relative_navigation_domain_safe_drift\n      Start 157: relative_navigation_domain_safe_persistent\n 1/26 Test #157: relative_navigation_domain_safe_persistent ...........   Passed  154.20 sec\n      Start 156: relative_navigation_continuous_drift_missing\n 2/26 Test #159: relative_navigation_domain_safe_drift ................   Passed  156.91 sec\n      Start 154: relative_navigation_continuous_persistent_missing\n 3/26 Test #158: relative_navigation_domain_safe_persistent_missing ...   Passed  220.37 sec\n      Start 146: relative_navigation_shared_coverage\n 4/26 Test #160: relative_navigation_domain_safe_drift_missing ........   Passed  226.05 sec\n      Start 153: relative_navigation_continuous_persistent_coverage\n 5/26 Test #154: relative_navigation_continuous_persistent_missing ....   Passed  103.97 sec\n      Start 155: relative_navigation_continuous_drift_coverage\n 6/26 Test #156: relative_navigation_continuous_drift_missing .........   Passed  112.83 sec\n      Start 149: relative_navigation_joint_chart_contracts\n 7/26 Test #153: relative_navigation_continuous_persistent_coverage ...   Passed   75.49 sec\n      Start 147: relative_navigation_continuous_inputs\n 8/26 Test #149: relative_navigation_joint_chart_contracts ............   Passed   38.22 sec\n      Start 151: relative_navigation_latent_law_contracts\n 9/26 Test #151: relative_navigation_latent_law_contracts .............   Passed    0.72 sec\n      Start 170: relative_navigation_managed_replay\n10/26 Test #170: relative_navigation_managed_replay ...................   Passed    1.44 sec\n      Start 150: relative_navigation_posterior_update_contracts\n11/26 Test #150: relative_navigation_posterior_update_contracts .......   Passed    0.13 sec\n      Start 171: managed_fusion_replay\n12/26 Test #171: managed_fusion_replay ................................   Passed    0.85 sec\n      Start 172: managed_fusion_fixture_contract\n13/26 Test #172: managed_fusion_fixture_contract ......................   Passed    0.45 sec\n      Start 144: relative_navigation_shared_trajectory\n14/26 Test #144: relative_navigation_shared_trajectory ................   Passed    0.22 sec\n      Start 148: relative_navigation_nonlinear_moment_contracts\n15/26 Test #148: relative_navigation_nonlinear_moment_contracts .......   Passed    0.03 sec\n      Start 173: observation_session_telemetry\n16/26 Test #173: observation_session_telemetry ........................   Passed    0.02 sec\n      Start 168: observation_session\n17/26 Test #168: observation_session ..................................   Passed    0.01 sec\n      Start 169: managed_observation_session\n18/26 Test #169: managed_observation_session ..........................   Passed    0.03 sec\n      Start 167: observation_worker\n19/26 Test #167: observation_worker ...................................   Passed    0.03 sec\n      Start 145: relative_navigation_shared_coverage_contracts\n20/26 Test #145: relative_navigation_shared_coverage_contracts ........   Passed    0.00 sec\n      Start 143: relative_navigation_shared_inputs\n21/26 Test #143: relative_navigation_shared_inputs ....................   Passed    0.01 sec\n      Start 108: telemetry_json_serialization\n22/26 Test #108: telemetry_json_serialization .........................   Passed    0.01 sec\n      Start 152: relative_navigation_latent_chronological_contracts\n23/26 Test #152: relative_navigation_latent_chronological_contracts ...   Passed    0.33 sec\n24/26 Test #147: relative_navigation_continuous_inputs ................   Passed   23.17 sec\n25/26 Test #146: relative_navigation_shared_coverage ..................   Passed  113.42 sec\n26/26 Test #155: relative_navigation_continuous_drift_coverage ........   Passed   75.99 sec\n\n100% tests passed, 0 tests failed out of 26\n\nTotal Test time (real) = 336.88 sec\n"
+    },
+    "final_admission_ctest": {
+      "passed": 1,
+      "failed": 0,
+      "elapsed_s": 0.22,
+      "log": "Test project /home/volly/pico/hexapod/hexapod-server/build-tests\n    Start 152: relative_navigation_latent_chronological_contracts\n1/1 Test #152: relative_navigation_latent_chronological_contracts ...   Passed    0.22 sec\n\n100% tests passed, 0 tests failed out of 1\n\nTotal Test time (real) =   0.22 sec\n"
+    },
+    "final_contract_assertions": 98192,
+    "asan_ubsan": {
+      "passed": true,
+      "detect_leaks": true,
+      "stderr_bytes": 0,
+      "binary_sha256": "6011b6a2b9afc4b3baa9b844bdaf1f9e297802f5bfeb289356f003e923b6a824",
+      "contracts": [
+        {
+          "analytic_normalizer": 0.9877755273449553,
+          "analytic_variance": 0.9266694835697524,
+          "case": "density_corrected_domain_transport",
+          "confidence_qualified": false,
+          "mean": -0.03213245377153461,
+          "naive_transported_second_moment": 4.857107375037503,
+          "normalizer": 0.9877755275756116,
+          "variance": 0.9266694838311423
+        },
+        {
+          "all_six_prior_nodes": true,
+          "case": "latent_chronological_contracts",
+          "checks": 85390,
+          "confidence_qualified": false,
+          "fault_labels_marginalized_not_pruned": true
+        },
+        {
+          "analytic_log_normalizer": 2.7,
+          "case": "elliptical_slice_bridge_contracts",
+          "checks": 97939,
+          "confidence_qualified": false,
+          "log_normalizer": 2.7071726662044444,
+          "posterior_mean": 1.1934224078229871,
+          "posterior_variance": 0.40677293783604007,
+          "slice_evaluations": 373271
+        },
+        {
+          "case": "fitted_chronological_proposal_contracts",
+          "checks": 98192,
+          "confidence_qualified": false,
+          "dimension": 30,
+          "draws": 32768,
+          "log_covariance_determinant": -36.7478787858928
+        }
+      ],
+      "scope": "standalone contracts only, not large campaigns or production concurrency"
+    },
+    "expected_nonzero_experiment": "128x16 joint-coverage screen exits 1 as required",
+    "full_repository_suite_run": false,
+    "physical_work_run": false,
+    "production_estimator_runtime_and_original_frozen_fixture_hashes_unchanged": true
+  },
+  "next_direction": [
+    "conditional analytic motion integration, beginning with exact four-packet fault enumeration oracle",
+    "branch-aware updates preserving original all-node/fault law, not one fitted Gaussian mode",
+    "explicit treatment of original-prior out-of-domain mass",
+    "independent numerical agreement before unchanged 128x16, missing/delayed and 128x64 coverage campaigns",
+    "history compression, worker integration and CPU/deadline qualification only after numerical/statistical gates"
+  ],
+  "references": [
+    "https://proceedings.mlr.press/v9/murray10a.html",
+    "https://arxiv.org/abs/1703.05984",
+    "https://arxiv.org/abs/physics/9803008"
+  ]
+}

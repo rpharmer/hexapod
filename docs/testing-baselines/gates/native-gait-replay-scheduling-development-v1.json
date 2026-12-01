@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E2_separate_sensor_admission_from_analysis_cadence_development_not_qualification",
+  "input_rates_hz": [100, 200],
+  "analysis_rates_hz": [100, 200],
+  "analysis_rate_must_not_exceed_input_rate": true,
+  "default": "analysis_matches_input_for_compatibility",
+  "source_packets": "every_original_packet_admitted_at_original_arrival_no_downsampling_or_renewal",
+  "analysis": "explicit_tick_on_declared_analysis_grid_plus_existing_flow_schedule",
+  "group_compute": "all_intervening_source_calls_accumulate_into_next_analysis_group",
+  "all_operations_compute": "includes_every_packet_call_even_unscored_tail",
+  "freshness_or_error_bounds_changed": false,
+  "worker_or_Pi_deadline_qualification": false,
+  "runtime_registration": false,
+  "qualification_admitted": false,
+  "production_default_changed": false
+}

@@ -2,6 +2,8 @@
 
 #include "types.hpp"
 
+#include <array>
+
 struct LocomotionFeasibility;
 
 struct LocomotionStabilityConfig {
@@ -15,6 +17,11 @@ struct LocomotionStabilityConfig {
     double slow_stride_hz_threshold{0.78};
     /** Multiplier on `min_margin_required_m` during slow gaits. */
     double slow_gait_margin_multiplier{0.85};
+    /**
+     * Max consecutive control ticks a contralateral pending-receiver pair may
+     * extend the liftoff hold (Batch F membership screen). ~one swing slot at 200 Hz.
+     */
+    int pending_receiver_max_hold_ticks{48};
 };
 
 class LocomotionStability {
@@ -25,10 +32,15 @@ public:
     void apply(const RobotState& est,
                const MotionIntent& intent,
                GaitState& gait,
-               const LocomotionFeasibility* feasibility = nullptr);
+               const LocomotionFeasibility* feasibility = nullptr,
+               const SafetyState& safety = {});
 
     void reset();
 
 private:
     LocomotionStabilityConfig config_{};
+    std::array<int, kNumLegs> pending_pair_hold_ticks_{};
+    bool pending_receiver_budget_freeze_{false};
+    std::array<bool, kNumLegs> pending_group_release_{};
+    std::array<bool, kNumLegs> approved_group_release_{};
 };

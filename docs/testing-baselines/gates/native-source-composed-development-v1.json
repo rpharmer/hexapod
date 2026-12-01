@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "stage": "E13b_composed_acceleration_source_proof",
+  "purpose": "development_not_qualification",
+  "profile_revision_200Hz": 1204,
+  "rule": "continuous_reference_acceleration_le_evaluated_binary64_acceleration_bound_plus_numeric_reference_residual",
+  "original_model_bound": false,
+  "control_admission": false,
+  "physical_operations": false,
+  "approved_position_reports": [
+    {
+      "source_trace_sha256": "4adfbbba0964b3d38dd7e8846436cb948501ca7aff61df1600c1d6894b0b1155",
+      "position_report_sha256": "28b8271fc65e2deee8fcded28cd771a2b8f554aa81143e0e16304675b9eafb11"
+    },
+    {
+      "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+      "position_report_sha256": "c602aeb48bbb44e96dadd75cc94b890786e9175c022f611fd55938c4d7e5f5ef"
+    }
+  ]
+}

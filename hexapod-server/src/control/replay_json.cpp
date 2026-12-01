@@ -1,4 +1,7 @@
 #include "replay_json.hpp"
+#include "sonar_height_aid.hpp"
+#include "flow_velocity_aid.hpp"
+#include "body_imu_shadow.hpp"
 
 #include "command_governor.hpp"
 
@@ -213,6 +216,12 @@ void appendEstimatedState(std::ostringstream& payload, const RobotState& state)
         payload << ",\"body_twist_state\":";
         appendBodyTwist(payload, state.body_twist_state);
     }
+    if (state.sonar_height_aid.enabled)
+        payload << ",\"sonar_height_aid\":" << server_sonar::heightAidJson(state.sonar_height_aid);
+    if(state.flow_velocity_aid.enabled)
+        payload<<",\"flow_velocity_aid\":"<<server_flow::velocityAidJson(state.flow_velocity_aid);
+    if(state.body_imu_shadow.enabled)payload<<",\"body_imu_shadow\":"<<server_imu::bodyShadowJson(state.body_imu_shadow);
+    payload<<",\"estimation_evidence\":"<<server_flow::estimationEvidenceJson(state.estimation_evidence);
     if (state.has_imu) {
         payload << ",\"imu\":{"
                 << "\"timestamp_us\":" << state.imu.timestamp_us.value << ','

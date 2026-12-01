@@ -2,6 +2,7 @@
 #include "locomotion_feasibility.hpp"
 #include "motion_intent_utils.hpp"
 
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 
@@ -127,7 +128,30 @@ int main() {
         evaluateHeightPolicySnapshot(est, walkIntent(), nominalGait(), governor, cfg);
     if (!expect(height.valid, "height policy snapshot should be valid") ||
         !expect(height.compliance_sag_m > 0.0, "height policy should expose compliance sag") ||
-        !expect(height.governor_delta_m < 0.0, "height policy should expose governor squat")) {
+        !expect(height.governor_delta_m < 0.0, "height policy should expose governor squat") ||
+        !expect(height.tilt_squat_request_m == 0.0,
+                "tilt of hypot(0.04, 0.03) is under 0.08 rad and should not request a squat")) {
+        return EXIT_FAILURE;
+    }
+
+    RobotState high = nominalState();
+    high.body_twist_state.body_trans_m.z = 0.156;
+    high.body_twist_state.twist_pos_rad.x = 0.0;
+    high.body_twist_state.twist_pos_rad.y = 0.075;
+    const HeightPolicySnapshot above =
+        evaluateHeightPolicySnapshot(high, walkIntent(), nominalGait(), governor, cfg);
+    if (!expect(above.compliance_sag_m == 0.0,
+                "a body above the command should report no compliance sag") ||
+        !expect(above.tilt_squat_request_m == 0.0,
+                "0.075 rad of pitch is under the 0.08 rad tilt-squat threshold")) {
+        return EXIT_FAILURE;
+    }
+
+    high.body_twist_state.twist_pos_rad.y = 0.10;
+    const HeightPolicySnapshot tilted =
+        evaluateHeightPolicySnapshot(high, walkIntent(), nominalGait(), governor, cfg);
+    if (!expect(std::abs(tilted.tilt_squat_request_m - 0.0024) < 1e-9,
+                "pitch 0.10 rad should request 0.12 * 0.02 m of tilt squat")) {
         return EXIT_FAILURE;
     }
 

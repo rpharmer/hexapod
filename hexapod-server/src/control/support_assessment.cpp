@@ -1,10 +1,13 @@
 #include "support_assessment.hpp"
 
+#include "contact_foot_response.hpp"
 #include "leg_fk.hpp"
 
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdlib>
+#include <iostream>
 #include <vector>
 
 namespace {
@@ -12,6 +15,15 @@ namespace {
 constexpr double kNominalReachFraction = 0.55;
 constexpr double kReachMarginM = 0.005;
 constexpr double kComFromBodyXYScale = 0.28;
+/** Pending receiver: foot above nominal plant, within receiving-support neighborhood. */
+constexpr double kPendingGapMaxM = contact_foot_response::kMaxTouchdownExtensionM + 0.006;
+/** Fraction of stance phase where a non-bearing plant may still count as pending. */
+constexpr double kPendingStanceProgressMax = 0.40;
+
+bool envFlagEnabled(const char* name) {
+    const char* value = std::getenv(name);
+    return value != nullptr && value[0] != '\0' && value[0] != '0';
+}
 
 double cross2(const SupportPoint2& origin, const SupportPoint2& a, const SupportPoint2& b) {
     return (a.x - origin.x) * (b.y - origin.y) - (a.y - origin.y) * (b.x - origin.x);
@@ -141,7 +153,7 @@ double staticStabilityMargin(const SupportPoint2& com, const std::vector<Support
         return -1.0;
     }
     if (stance_feet.size() == 1U) {
-        return len2(com - stance_feet[0]);
+        return -len2(com - stance_feet[0]);
     }
     if (stance_feet.size() == 2U) {
         const double edge_distance = distPointSegment(com, stance_feet[0], stance_feet[1]);
@@ -162,7 +174,7 @@ double supportPolygonClearance(const SupportPoint2& com,
         return -required;
     }
     if (stance_feet.size() == 1U) {
-        return len2(com - stance_feet[0]) - required;
+        return -len2(com - stance_feet[0]) - required;
     }
     if (stance_feet.size() == 2U) {
         const double edge_distance = distPointSegment(com, stance_feet[0], stance_feet[1]);
@@ -211,6 +223,9 @@ bool supportPhaseCanCarryLoad(const ContactPhase phase, const bool planned_stanc
 }
 
 bool hasSupportObservation(const RobotState& est) {
+    if (est.has_foot_contact_observation) return true;
+    // Preserve documented open-loop behavior for sources that do not declare
+    // availability, and support positive contact evidence from legacy sources.
     for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
         if (est.foot_contacts[leg]) {
             return true;
@@ -234,11 +249,18 @@ bool jointQualitySupportsFk(const JointStateQuality& quality) {
 
 } // namespace
 
+bool waveSupportMembershipScreenEnabled() {
+    return envFlagEnabled("HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN");
+}
+
 SupportAssessment assessSupportState(const RobotState& est,
                                      const MotionIntent& intent,
                                      const GaitState& gait,
-                                     const HexapodGeometry& geometry) {
+                                     const HexapodGeometry& geometry,
+                                     const SafetyState& safety) {
     SupportAssessment out{};
+    out.layered_membership_active = waveSupportMembershipScreenEnabled();
+    const bool membership_trace = envFlagEnabled("HEXAPOD_SUPPORT_MEMBERSHIP_TRACE");
 
     double body_height_m = intent.twist.body_trans_m.z;
     if (body_height_m <= 1e-6) {
@@ -246,16 +268,22 @@ SupportAssessment assessSupportState(const RobotState& est,
     }
     const Vec3 planar_offset{intent.twist.body_trans_m.x, intent.twist.body_trans_m.y, 0.0};
     const std::array<Vec3, kNumLegs> nominal = nominalStancePositions(geometry, body_height_m);
+    const double duty = std::clamp(gait.duty_factor, 0.06, 0.94);
     LegFK fk{};
+    std::array<double, kNumLegs> foot_z_body_m{};
+    std::array<bool, kNumLegs> have_foot_z{};
     for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
         const Vec3 nominal_point = nominal[leg] - planar_offset;
         out.nominal_foot_xy_body_m[leg] = SupportPoint2{nominal_point.x, nominal_point.y};
         out.actual_foot_xy_body_m[leg] = out.nominal_foot_xy_body_m[leg];
         out.support_point_source[leg] = SupportPointSource::Nominal;
+        foot_z_body_m[leg] = nominal_point.z;
         if (jointQualitySupportsFk(est.joint_state_quality[leg])) {
             const FootTarget actual = fk.footInBodyFrame(est.leg_states[leg], geometry.legGeometry[leg]);
             out.actual_foot_xy_body_m[leg] = SupportPoint2{actual.pos_body_m.x, actual.pos_body_m.y};
             out.support_point_source[leg] = SupportPointSource::JointFk;
+            foot_z_body_m[leg] = actual.pos_body_m.z;
+            have_foot_z[leg] = true;
         }
         out.foot_xy_body_m[leg] = out.actual_foot_xy_body_m[leg];
     }
@@ -266,16 +294,71 @@ SupportAssessment assessSupportState(const RobotState& est,
     };
 
     const bool use_support_observation = hasSupportObservation(est);
+    out.observations_available = use_support_observation;
     std::vector<SupportPoint2> stance_now;
     std::vector<SupportPoint2> nominal_stance_now;
     stance_now.reserve(kNumLegs);
     nominal_stance_now.reserve(kNumLegs);
     for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+        if (!safety.leg_enabled[leg]) continue;
         const bool planned_stance = gait.in_stance[leg];
         const bool contact_support = est.foot_contacts[leg];
         const ContactPhase phase = est.foot_contact_fusion[leg].phase;
         const bool phase_support = supportPhaseCanCarryLoad(phase, planned_stance);
-        const bool support = use_support_observation ? (contact_support || phase_support) : planned_stance;
+        const bool legacy_support =
+            use_support_observation ? (contact_support || phase_support) : planned_stance;
+        const bool load_bearing =
+            use_support_observation
+                ? (contact_support || phase == ContactPhase::ConfirmedStance)
+                : planned_stance;
+        const bool hold_protected =
+            gait.stability_hold_stance[leg] &&
+            (contact_support || phase == ContactPhase::LostCandidate);
+        const double stance_progress =
+            planned_stance ? clamp01(gait.phase[leg] / duty) : 1.0;
+        const double height_gap_m =
+            have_foot_z[leg] ? (foot_z_body_m[leg] + body_height_m) : -1.0;
+        out.pending_height_gap_m[leg] = height_gap_m;
+        const bool known_last_contact_z = have_foot_z[leg];
+        const bool receiving_phase = phase == ContactPhase::ExpectedTouchdown ||
+                                     phase == ContactPhase::ContactCandidate ||
+                                     phase == ContactPhase::Search;
+        // Gap (0, gap_max] with FK; also allow [0, gap_max] while fusion is still in a
+        // receiving phase so an exact-height plant attempt remains visible to the pair gate.
+        const bool gap_pending =
+            known_last_contact_z && height_gap_m >= 0.0 && height_gap_m <= kPendingGapMaxM &&
+            (height_gap_m > 0.0 || receiving_phase);
+        // Airborne LostCandidate during early planned stance is the false-member hole from
+        // the campaign: keep it out of the hull but visible to the contralateral lift gate.
+        const bool lost_candidate_pending =
+            !contact_support && phase == ContactPhase::LostCandidate;
+        const bool pending_receiver =
+            planned_stance && !load_bearing && !hold_protected &&
+            stance_progress < kPendingStanceProgressMax &&
+            (gap_pending || lost_candidate_pending);
+
+        out.load_bearing[leg] = load_bearing;
+        out.hold_protected[leg] = hold_protected;
+        out.pending_receiver[leg] = pending_receiver;
+        out.schedulable[leg] = planned_stance;
+        if (load_bearing) {
+            ++out.load_bearing_count;
+        }
+        if (hold_protected) {
+            ++out.hold_protected_count;
+        }
+        if (pending_receiver) {
+            ++out.pending_receiver_count;
+        }
+
+        const bool support =
+            out.layered_membership_active ? (load_bearing || hold_protected) : legacy_support;
+        // false-member: legacy would plant this foot, but layered hull excludes it
+        // (typically an airborne scheduled stance / pending receiver).
+        if (out.layered_membership_active && legacy_support && !support) {
+            ++out.false_member_count;
+        }
+
         const bool confirmed_support = use_support_observation &&
                                        support &&
                                        (contact_support || phase == ContactPhase::ConfirmedStance) &&
@@ -314,6 +397,18 @@ SupportAssessment assessSupportState(const RobotState& est,
     out.static_margin_m = out.nominal_static_margin_m;
     out.sparse_support = out.support_count <= 3;
     out.degraded_support = out.sparse_support || out.static_margin_m < 0.0;
+
+    if (membership_trace) {
+        std::cerr << "{\"kind\":\"support_membership_trace\",\"schema_version\":1"
+                  << ",\"layered\":" << (out.layered_membership_active ? "true" : "false")
+                  << ",\"load_bearing\":" << out.load_bearing_count
+                  << ",\"hold_protected\":" << out.hold_protected_count
+                  << ",\"pending_receiver\":" << out.pending_receiver_count
+                  << ",\"false_member\":" << out.false_member_count
+                  << ",\"support_count\":" << out.support_count
+                  << ",\"static_margin_m\":" << out.static_margin_m
+                  << "}\n";
+    }
     return out;
 }
 

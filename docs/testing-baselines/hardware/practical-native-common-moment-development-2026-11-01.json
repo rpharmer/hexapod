@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "kind": "practical_native_common_moment_angular_alias_checkpoint_not_qualification",
+  "date": "2026-11-01",
+  "git_head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "Pre-existing large dirty campaign preserved; no commit or push.",
+  "scope": "Software-only E35-E38; production estimator, worker selection and authority unchanged.",
+  "E35_pilots": [
+    {
+      "path": "/var/tmp/native-e35-forward-shared-common-single-pilot-v1-20261101.json",
+      "sha256": "60d6583284a36e109030894f12bb6e87afcd73536568a993509e01a4b93d9903",
+      "direction": "forward",
+      "mode": "single",
+      "selected_sequences": [
+        1,
+        2,
+        100,
+        300,
+        444,
+        449,
+        500,
+        638
+      ],
+      "complete_score": false
+    },
+    {
+      "path": "/var/tmp/native-e35-forward-shared-common-temporal-pilot-v1-20261101.json",
+      "sha256": "dc3c328e3d4a4ec819920406cc53986901f97c949f9e017838f53732fb3ba14d",
+      "direction": "forward",
+      "mode": "temporal",
+      "selected_sequences": [
+        1,
+        2,
+        100,
+        300,
+        444,
+        449,
+        500,
+        638
+      ],
+      "complete_score": false
+    },
+    {
+      "path": "/var/tmp/native-e35-turn-shared-common-single-pilot-v1-20261101.json",
+      "sha256": "2aba875e2d1171baedac36bf6ae29c06ecc4e7c14d8f0f70859441d466bf5324",
+      "direction": "turn",
+      "mode": "single",
+      "selected_sequences": [
+        1,
+        2,
+        100,
+        300,
+        314,
+        500,
+        638
+      ],
+      "complete_score": false
+    },
+    {
+      "path": "/var/tmp/native-e35-turn-shared-common-temporal-pilot-v1-20261101.json",
+      "sha256": "2d3c7ac7c1702badfb1f866b802d4334d2566f3922980bde808b3c39fd4cae22",
+      "direction": "turn",
+      "mode": "temporal",
+      "selected_sequences": [
+        1,
+        2,
+        100,
+        300,
+        314,
+        500,
+        638
+      ],
+      "complete_score": false
+    }
+  ],
+  "E35_independent_score_path": "/var/tmp/native-e35-pilot-independent-scores-20261101.json",
+  "E36": {
+    "certificate_path": "/var/tmp/native-e36-turn-angular-alias-final-v6-20261101.json",
+    "fine_certificate_path": "/var/tmp/native-e36-turn-angular-alias-fine-v5-20261101.json",
+    "coarse_gap_mps": [
+      0.12107978331730225,
+      0.12107978631061293
+    ],
+    "fine_gap_mps": [
+      0.1210797841461234,
+      0.12107978488827961
+    ],
+    "independent_3D_cross_check": true,
+    "cpp_native_replay_contains_both": true,
+    "hypothetical_force_integrals_equal": true,
+    "scope": "Synthetic two-exposure startup class, not retained gait reconstruction or indefinite-history impossibility."
+  },
+  "E37": {
+    "reports": [
+      "/var/tmp/native-e37-forward-certificate-budget-v3-20261101.json",
+      "/var/tmp/native-e37-turn-certificate-budget-v3-20261101.json"
+    ],
+    "exact_signed_certificate_accounting": true,
+    "instrumentation_preserves_model": true,
+    "contributions_are_noise_variances": false
+  },
+  "E38": {
+    "selected_widths_mps": {
+      "forward_444": {
+        "original": 0.17202782243679166,
+        "same_ball_polytope": 0.16970121437708507
+      },
+      "forward_449": {
+        "original": 0.17211763180334863,
+        "same_ball_polytope": 0.16977977752045098
+      },
+      "turn_314": {
+        "original": 0.32254501931514823,
+        "same_ball_polytope": 0.2795750489854326
+      }
+    },
+    "ball_radius_or_error_changed": false,
+    "all_old_rows_retained": true,
+    "exact_legal_ball_checks": 12593,
+    "canonical_directions": 49,
+    "new_rows_per_pilot": 414,
+    "source_challenge_path": "/var/tmp/native-e38-attitude-norm-source-v1-20261101.json",
+    "independent_score_path": "/var/tmp/native-e38-pilot-independent-scores-v3-20261101.json",
+    "complete_score": false
+  },
+  "verification": {
+    "all_current_source_input_guards_match": true,
+    "selected_tests": {
+      "passed": 97,
+      "failed": 0,
+      "elapsed_s": 357.88,
+      "log": "/var/tmp/native-e35-e37-targeted-final-20261101.log"
+    },
+    "E38_final_focused_tests": {
+      "passed": 20,
+      "failed": 0,
+      "log": "/var/tmp/native-e35-e38-focused-final-20261101.log"
+    },
+    "normal_server_build_log": "/var/tmp/native-e35-e38-server-build-final-20261101.log",
+    "scoped_sanitizer_log": "/var/tmp/native-e36-scoped-sanitizers-v2-20261101.log",
+    "sanitizer_scope": "New alias translation unit and included headers; prebuilt libraries not fully instrumented.",
+    "full_repository_verification": false
+  },
+  "frozen_candidate_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+  "unchanged_scorer_sha256": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+  "qualification": {
+    "control_width_limit_mps": 0.12,
+    "native_qualified": false,
+    "uncertainty_qualified": false,
+    "control_admission": false,
+    "P6_N": "open",
+    "P6_C": "open",
+    "P7": "Physical work deferred"
+  },
+  "next_batch": "Provenance-targeted acquisition-angle/product partition assessment: retain every branch, outward union, and original certificate intersection. No hidden contract change.",
+  "evidence_archive": "/home/volly/pico/hexapod-evidence/native-common-moment-alias-e35-e38-2026-11-01.tar.gz",
+  "archive_checksum": "Adjacent .sha256; selected evidence, not a complete build capsule.",
+  "physical_operations": false,
+  "commit_or_push": false
+}

@@ -1,0 +1,54 @@
+{
+  "baseline": null,
+  "limitations": [
+    "Sampled peaks can miss faster excursions.",
+    "Electrical integrals use interpolation between observed samples.",
+    "Baseline subtraction requires matched hardware and is not per-servo sensing.",
+    "Group statistics require comparable conditions; small runs do not establish p99."
+  ],
+  "phase_summary": {
+    "cold_start_and_centering": {
+      "censored_trials": 0,
+      "completed_peak_max_a": 0.1913968175649643,
+      "completed_peak_median_a": 0.1913968175649643,
+      "completed_peak_min_a": 0.1913968175649643,
+      "completed_trials": 1,
+      "recorded_trials": 1
+    }
+  },
+  "qualification": "not_qualified_for_simultaneous_enable",
+  "sample_source": "aggregate_servo_rail",
+  "schema_version": 1,
+  "trials": [
+    {
+      "censored": false,
+      "enabled_channels_during_trial": 1,
+      "joint_indices": [
+        4
+      ],
+      "no_observed_samples": false,
+      "path": "docs/testing-baselines/hardware/l32-centering-hold-2026-10-08.json",
+      "phases": {
+        "cold_start_and_centering": {
+          "estimated_electrical_energy_j": 0.3336617621656655,
+          "estimated_i_squared_time_a2s": 0.005863036972729132,
+          "max_sample_gap_s": 0.014030616730451584,
+          "max_voltage_v": 5.237559795379639,
+          "mean_current_a": 0.06409244176838498,
+          "min_voltage_v": 5.1772589683532715,
+          "observed_duration_s": 0.9980452572926879,
+          "peak_current_a": 0.1913968175649643,
+          "rms_current_a": 0.07664541831151868,
+          "samples": 73,
+          "settled_at_elapsed_s": 0.02302982471883297,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.048942345154355575,
+          "tail_observed_duration_s": 0.09999999999999998,
+          "tail_peak_current_a": 0.09798649698495865
+        }
+      },
+      "shutdown_confirmed": true,
+      "status": "bench_hold_completed_not_motion_qualified"
+    }
+  ]
+}

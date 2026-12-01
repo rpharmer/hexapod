@@ -1,0 +1,55 @@
+{
+  "baseline": null,
+  "limitations": [
+    "Sampled peaks can miss faster excursions.",
+    "Electrical integrals use interpolation between observed samples.",
+    "Baseline subtraction requires matched hardware and is not per-servo sensing.",
+    "Group statistics require comparable conditions; small runs do not establish p99."
+  ],
+  "phase_summary": {
+    "cold_start_and_centering": {
+      "censored_trials": 0,
+      "completed_peak_max_a": 0.10577066987752914,
+      "completed_peak_median_a": 0.10577066987752914,
+      "completed_peak_min_a": 0.10577066987752914,
+      "completed_trials": 1,
+      "recorded_trials": 1
+    }
+  },
+  "qualification": "not_qualified_for_simultaneous_enable",
+  "sample_source": "aggregate_servo_rail",
+  "schema_version": 1,
+  "trials": [
+    {
+      "censored": false,
+      "enabled_channels_during_trial": 2,
+      "joint_indices": [
+        2,
+        5
+      ],
+      "no_observed_samples": false,
+      "path": "docs/testing-baselines/hardware/r33-l33-pair-hold-2026-10-08.json",
+      "phases": {
+        "cold_start_and_centering": {
+          "estimated_electrical_energy_j": 0.16021139786206,
+          "estimated_i_squared_time_a2s": 0.002061465814395649,
+          "max_sample_gap_s": 0.015002619475126266,
+          "max_voltage_v": 5.2490458488464355,
+          "mean_current_a": 0.06191336046713744,
+          "min_voltage_v": 5.191616535186768,
+          "observed_duration_s": 0.49502761848270893,
+          "peak_current_a": 0.10577066987752914,
+          "rms_current_a": 0.06453173679317037,
+          "samples": 37,
+          "settled_at_elapsed_s": 0.023032271303236485,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.06321311873380225,
+          "tail_observed_duration_s": 0.09999999999999998,
+          "tail_peak_current_a": 0.07463390380144119
+        }
+      },
+      "shutdown_confirmed": true,
+      "status": "bench_hold_completed_not_motion_qualified"
+    }
+  ]
+}

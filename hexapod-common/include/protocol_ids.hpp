@@ -36,7 +36,11 @@ enum class CommandCode : uint8_t {
   SET_SERVOS_TO_MID = 0x17,
   KILL = 0x18,
   GET_LED_INFO = 0x19,
-  SET_LED_COLORS = 0x1A
+  SET_LED_COLORS = 0x1A,
+  SET_BENCH_SERVO_TARGET = 0x1B,
+  SET_BENCH_SERVO_PAIR_TARGET = 0x1C,
+  SET_BENCH_NEUTRAL_STAGE = 0x1D,
+  GET_BENCH_NEUTRAL_CUE_INFO = 0x1E
 };
 
 enum class StatusCode : uint8_t {
@@ -59,7 +63,16 @@ enum class CapabilityFlag : uint8_t {
   ANGULAR_FEEDBACK = (1u << 0),
   // Opt-in firmware-local target freshness guard. Existing links request 0.
   TARGET_WATCHDOG = (1u << 1),
-  SAFE_BOOT_OUTPUTS_OFF = (1u << 2)
+  SAFE_BOOT_OUTPUTS_OFF = (1u << 2),
+  BENCH_SINGLE_SERVO = (1u << 3),
+  // Opt-in rail-powered, PWM-off measurement; requires isolated bench + watchdog.
+  BENCH_POWERED_BASELINE = (1u << 4),
+  // Explicit supervised visible-step excursion; still one joint and watchdog-backed.
+  BENCH_VISIBLE_STEP = (1u << 5),
+  // Explicit two-output bench isolation; mutually exclusive with single-servo mode.
+  BENCH_SERVO_PAIR = (1u << 6),
+  // Supervised zero-only sequential centring; no arbitrary angles or gait.
+  BENCH_NEUTRAL_SEQUENCE = (1u << 7)
 };
 
 constexpr uint8_t as_u8(CommandCode code) { return static_cast<uint8_t>(code); }
@@ -103,6 +116,17 @@ inline constexpr uint8_t ALREADY_PAIRED = as_u8(ErrorCode::ALREADY_PAIRED);
 inline constexpr uint8_t CAPABILITY_ANGULAR_FEEDBACK = as_u8(CapabilityFlag::ANGULAR_FEEDBACK);
 inline constexpr uint8_t CAPABILITY_TARGET_WATCHDOG = as_u8(CapabilityFlag::TARGET_WATCHDOG);
 inline constexpr uint8_t CAPABILITY_SAFE_BOOT_OUTPUTS_OFF = as_u8(CapabilityFlag::SAFE_BOOT_OUTPUTS_OFF);
+inline constexpr uint8_t CAPABILITY_BENCH_SINGLE_SERVO = as_u8(CapabilityFlag::BENCH_SINGLE_SERVO);
+inline constexpr uint8_t CAPABILITY_BENCH_POWERED_BASELINE = as_u8(CapabilityFlag::BENCH_POWERED_BASELINE);
+inline constexpr uint8_t CAPABILITY_BENCH_VISIBLE_STEP = as_u8(CapabilityFlag::BENCH_VISIBLE_STEP);
+inline constexpr uint8_t CAPABILITY_BENCH_SERVO_PAIR = as_u8(CapabilityFlag::BENCH_SERVO_PAIR);
+inline constexpr uint8_t CAPABILITY_BENCH_NEUTRAL_SEQUENCE = as_u8(CapabilityFlag::BENCH_NEUTRAL_SEQUENCE);
+
+// Tibia, femur, coxa: L3/R3, L2/R2, L1/R1. Stage N enables this prefix.
+inline constexpr std::array<uint8_t, kProtocolJointCount> kBenchNeutralOrder{{
+    5, 4, 3, 2, 1, 0, 11, 10, 9, 8, 7, 6, 17, 16, 15, 14, 13, 12}};
+inline constexpr int64_t kBenchNeutralMinimumDwellUs = 500'000;
+inline constexpr int64_t kBenchNeutralMaximumSessionUs = 60'000'000;
 
 struct CommandMetadata {
   uint8_t id{0};
@@ -112,7 +136,7 @@ struct CommandMetadata {
   bool handled_by_firmware_dispatch{false};
 };
 
-inline constexpr std::array<CommandCode, 17> kAllCommandCodes{{
+inline constexpr std::array<CommandCode, 21> kAllCommandCodes{{
     CommandCode::HELLO,
     CommandCode::HEARTBEAT,
     CommandCode::GET_FULL_HARDWARE_STATE,
@@ -130,9 +154,13 @@ inline constexpr std::array<CommandCode, 17> kAllCommandCodes{{
     CommandCode::SET_SERVOS_TO_MID,
     CommandCode::GET_LED_INFO,
     CommandCode::SET_LED_COLORS,
+    CommandCode::SET_BENCH_SERVO_TARGET,
+    CommandCode::SET_BENCH_SERVO_PAIR_TARGET,
+    CommandCode::SET_BENCH_NEUTRAL_STAGE,
+    CommandCode::GET_BENCH_NEUTRAL_CUE_INFO,
 }};
 
-inline constexpr std::array<CommandMetadata, 17> kCommandMetadata{{
+inline constexpr std::array<CommandMetadata, 21> kCommandMetadata{{
     {as_u8(CommandCode::HELLO), "HELLO", sizeof(uint8_t) * 2, true, false},
     {as_u8(CommandCode::HEARTBEAT), "HEARTBEAT", 0, true, false},
     {as_u8(CommandCode::GET_FULL_HARDWARE_STATE), "GET_FULL_HARDWARE_STATE", 0, true, true},
@@ -150,6 +178,10 @@ inline constexpr std::array<CommandMetadata, 17> kCommandMetadata{{
     {as_u8(CommandCode::SET_SERVOS_TO_MID), "SET_SERVOS_TO_MID", 0, true, true},
     {as_u8(CommandCode::GET_LED_INFO), "GET_LED_INFO", 0, true, true},
     {as_u8(CommandCode::SET_LED_COLORS), "SET_LED_COLORS", kProtocolLedColorsPayloadBytes, true, true},
+    {as_u8(CommandCode::SET_BENCH_SERVO_TARGET), "SET_BENCH_SERVO_TARGET", sizeof(uint8_t) + sizeof(float), true, true},
+    {as_u8(CommandCode::SET_BENCH_SERVO_PAIR_TARGET), "SET_BENCH_SERVO_PAIR_TARGET", 2 * (sizeof(uint8_t) + sizeof(float)), true, true},
+    {as_u8(CommandCode::SET_BENCH_NEUTRAL_STAGE), "SET_BENCH_NEUTRAL_STAGE", sizeof(uint8_t), true, true},
+    {as_u8(CommandCode::GET_BENCH_NEUTRAL_CUE_INFO), "GET_BENCH_NEUTRAL_CUE_INFO", 0, true, true},
 }};
 
 inline constexpr const CommandMetadata* find_command_metadata(uint8_t cmd) {

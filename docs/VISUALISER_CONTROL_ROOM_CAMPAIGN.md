@@ -2,7 +2,7 @@
 
 Started: 2026-09-24
 Status: U1/U2 code complete; U3 WSLg click-through blocked by host copy mode;
-U4 first observation slice implemented, field coverage and trace comparison open.
+U4 live stand→walk→stand packets compared through the panel parser and the 1 s stale gate. The window itself has not been opened on this host.
 Scope: make the OpenGL visualiser's existing controls safe, reachable and clear
 without moving authority out of `hexapod-server` or changing the locomotion
 solver, gait or safety thresholds.
@@ -100,9 +100,17 @@ records why trustworthy interactive trials matter to the walking campaign.
   from commands or defaulted to zero.
 - [x] Add a first per-leg observation panel with freshness and units; suppress
   stale/missing foot markers and do not render partially parsed arrays as zeros.
-- [ ] Mark every value's freshness and unit; compare the panel against a saved
-  trace before using it to judge stride or placement experiments. Field
-  freshness/units are displayed; saved-trace comparison is still open.
+- [x] Compare the observation parser with a saved `joints` payload shaped as
+  `telemetry_json` emits it (`test_locomotion_observation`). Present fields
+  match the trace; a short array, a missing speed or torque, and
+  `locomotion_debug.valid=false` stay unavailable and clear any previous
+  sample. They are not shown as zero.
+- [x] Replay one live `01_nominal_stand_walk.toml` capture (stand at 2.022 s,
+  walk entry at 4.017 s, first swinging sample at 4.122 s, return to stand at
+  29.007 s) through the same parser and `ServerTelemetryFresh` gate the panel
+  uses. Status gaps stayed at 35 ms, so the foot table would remain live.
+  An age above 1 s hides it. The window was not opened; WSLg click paths
+  remain open.
 
 ### Remaining batch — qualification and field provenance
 
@@ -110,10 +118,11 @@ records why trustworthy interactive trials matter to the walking campaign.
    U2's two-size layout check and all U3 click paths. Record screenshots,
    command refs/replies and authority transitions before calling the controls
    qualified. Do not infer GUI success from the passing UDP tests.
-2. Capture one server `joints` telemetry trace from stand → walk → stand and
-   compare each displayed foot/contact/speed/torque value and its stale/absent
-   state against that trace. Keep the observation panel diagnostic-only until
-   this comparison passes.
+2. Live stand → walk → stand packets from `01_nominal_stand_walk.toml` were
+   compared with the observation panel's parser and 1 s stale gate on
+   2026-11-10. A window was not opened. Before using the panel to judge a
+   stride, look at one of those packets on screen and confirm the formatted
+   rows, including the authority line while the command object is absent.
 3. Only if stride decisions require them, define the provenance and sample age
    for measured planar speed and foot reach margin in the server. Avoid
    deriving them from visualiser frame timing or renaming a command setpoint
@@ -191,3 +200,30 @@ completed at campaign creation.
 - The visualiser build and all 11 CTests pass, including an independent
   server-FK foot-position check. This host still cannot perform WSLg visual
   qualification; the user's on-screen check is needed for CR-9.
+
+### 2026-11-10 — stand, walk, stand observation replay
+
+- Scenario `hexapod-server/scenarios/01_nominal_stand_walk.toml` on the physics
+  sim. Modes in order: SAFE_IDLE, STAND, WALK, STAND. 857 joints packets.
+  The longest gap between new status timestamps was 0.035 s. None exceeded
+  the panel's 1 s stale gate, so the foot table would stay on
+  "Foot data: live" for the whole run. `ServerTelemetryFresh` hides that table
+  once the age passes 1 s, and the unit test locks both sides of the threshold.
+- The four saved packets are in
+  `hexapod-opengl-visualiser/tests/fixtures/stand_walk_stand/`. The panel text
+  those packets produce:
+  - Stand, 2.022 s: six stance rows, raw and fused contact yes, commanded Z
+    0.013 m, measured Z 0.018 m, tracking error 8 mm, speed 0 / 0 m/s, peak
+    torque 3%.
+  - Walk entry, 4.017 s: mode WALK, but every leg is still planned stance.
+    Speed 0.040 / 0.040 m/s. Clamp distortion 9.0 mm.
+  - First swing, 4.122 s: L3, R2 and L1 planned swing while raw contact is
+    still yes. Tracking error on R3 is 15 mm. Clamp distortion 14.6 mm.
+  - Return to stand, 29.007 s: every leg planned stance. R2 raw and fused
+    contact are no. R2 measured Z 0.024 m against commanded 0.022 m, tracking
+    error 29 mm. Clamp distortion 70.3 mm. Speed back to 0 / 0. Peak torque 9%.
+- None of the packets carries a `command` object, because this launch did not
+  open the command channel. The authority line would read "unknown (stale or
+  missing)" while the foot table stayed live. Those are different gates.
+- `test_locomotion_observation` replays the four packets and passes. The
+  window was not opened.

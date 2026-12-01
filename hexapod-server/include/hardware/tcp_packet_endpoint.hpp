@@ -10,14 +10,13 @@
 
 #include "hardware_bridge.hpp"
 
-// Bench transport only: connects to 127.0.0.1, never to a LAN address.
-// A remote hardware path needs endpoint authentication before it can use TCP.
+// Loopback bench transport or authenticated remote hardware transport.
 class TcpPacketEndpoint final : public IPacketEndpoint {
 public:
     static std::unique_ptr<TcpPacketEndpoint> connect_loopback(uint16_t port,
                                                                 int timeout_ms);
     static std::unique_ptr<TcpPacketEndpoint> connect_authenticated(
-        const std::string& ipv4_host, uint16_t port, int timeout_ms,
+        const std::string& host, uint16_t port, int timeout_ms,
         const std::string& ca_file, const std::string& client_cert_file,
         const std::string& client_key_file);
     ~TcpPacketEndpoint() override;
@@ -33,6 +32,8 @@ public:
     // legacy Pico framing or replay bytes across a TLS reconnect.
     bool send_raw_tls(const std::vector<uint8_t>& bytes);
     std::optional<std::vector<uint8_t>> recv_raw_tls(int timeout_ms);
+    // Single-owner diagnostic users may separate handshake and I/O budgets.
+    bool set_raw_tls_timeout_ms(int timeout_ms);
 
 private:
     TcpPacketEndpoint(int fd, int timeout_ms);
@@ -42,7 +43,8 @@ private:
     int fd_{-1};
     int timeout_ms_{100};
     bool tls_mode_{false};
-    std::string ipv4_host_{};
+    std::string host_{};
+    bool host_is_ipv4_{false};
     uint16_t port_{0};
     SSL_CTX* tls_context_{nullptr};
     SSL* tls_session_{nullptr};

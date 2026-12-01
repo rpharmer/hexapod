@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "case": "six_conditional_normalizer_finite_foundation_v1",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree": true,
+  "build_record": {
+    "all_passed": true,
+    "results": [
+      {
+        "mode": "release",
+        "binary_sha256": "7bdbe7ef3b8100c84ecb12fb2a0f575d2c0f7edc6496926859602d58f91f119c",
+        "contracts": {
+          "passed": true,
+          "checks": 715,
+          "exact_finite_normalizers": true,
+          "uncertainty_qualified": false,
+          "continuous_sampler_connected": false,
+          "production_connected": false
+        }
+      },
+      {
+        "mode": "asan-ubsan",
+        "binary_sha256": "ca8b01c76ef55aa0b56786c6e1cdc78201463150f6a6ab6798d679592c8d610d",
+        "contracts": {
+          "passed": true,
+          "checks": 715,
+          "exact_finite_normalizers": true,
+          "uncertainty_qualified": false,
+          "continuous_sampler_connected": false,
+          "production_connected": false
+        }
+      },
+      {
+        "mode": "tsan",
+        "binary_sha256": "77df5e9c5cddd2796ba73a6186e38860b0d05725b1e18e8fbc7dd6f2a74426cb",
+        "contracts": {
+          "passed": true,
+          "checks": 715,
+          "exact_finite_normalizers": true,
+          "uncertainty_qualified": false,
+          "continuous_sampler_connected": false,
+          "production_connected": false
+        }
+      }
+    ],
+    "commands": [
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-O3",
+        "-DNDEBUG",
+        "/var/tmp/hexapod-conditional-normalizer-validation-20261021-01/source/hexapod-server/tests/test_relative_navigation_conditional_normalizer.cpp",
+        "-o",
+        "/var/tmp/hexapod-conditional-normalizer-validation-20261021-01/release/conditional-normalizer"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "/var/tmp/hexapod-conditional-normalizer-validation-20261021-01/source/hexapod-server/tests/test_relative_navigation_conditional_normalizer.cpp",
+        "-o",
+        "/var/tmp/hexapod-conditional-normalizer-validation-20261021-01/asan-ubsan/conditional-normalizer"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-O1",
+        "-g1",
+        "-fsanitize=thread",
+        "/var/tmp/hexapod-conditional-normalizer-validation-20261021-01/source/hexapod-server/tests/test_relative_navigation_conditional_normalizer.cpp",
+        "-o",
+        "/var/tmp/hexapod-conditional-normalizer-validation-20261021-01/tsan/conditional-normalizer"
+      ]
+    ],
+    "source_archive_sha256": "e8abc26b44b23b5e1e5fddac6e32d8b963f5129967bde80aabe052eb9c2867e1",
+    "continuous_sampler_connected": false,
+    "uncertainty_qualified": false,
+    "production_changed": false
+  },
+  "standalone_CTest_passed": true,
+  "finite_tables": 30,
+  "checks_per_build": 715,
+  "reverse_logistic_normalizer_only": true,
+  "actual_origin_counts": true,
+  "model_priors_applied_once_separately": true,
+  "uncertainty_implemented": false,
+  "uncertainty_qualified": false,
+  "continuous_sampler_connected": false,
+  "original_targets_unchanged": true,
+  "held_out_opened": false,
+  "production_changed": false,
+  "literature": [
+    "https://arxiv.org/abs/0801.1426",
+    "https://doi.org/10.1111/rssb.12049",
+    "https://arxiv.org/abs/1509.06310"
+  ],
+  "artifacts": {
+    "docs/testing-baselines/hardware/fusion-conditional-normalizer-foundation-source-2026-10-21-01.tar.xz": {
+      "sha256": "97e79b13d5ac3e3e227d7d95c9960078153599da723fbd603252cfe4192c3c13",
+      "bytes": 203104,
+      "files": 8
+    },
+    "docs/testing-baselines/hardware/fusion-conditional-normalizer-foundation-evidence-2026-10-21-01.tar.xz": {
+      "sha256": "905c55514a28ed600d2e764dd7cea26bee480b1d7613f9deb8c36e0b235a360a",
+      "bytes": 4280,
+      "files": 15
+    }
+  }
+}

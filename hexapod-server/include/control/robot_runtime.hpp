@@ -4,6 +4,11 @@
 #include "control_config.hpp"
 #include "double_buffer.hpp"
 #include "estimator.hpp"
+#include "native_set_control_aid.hpp"
+#include "probabilistic_control_aid.hpp"
+#include "native_completed_control_aid.hpp"
+#include "native_coxa_handoff_screen.hpp"
+#include "native_phased_cycle.hpp"
 #include "freshness_policy.hpp"
 #include "hardware_bridge.hpp"
 #include "logger.hpp"
@@ -42,6 +47,13 @@ public:
     void controlStep();
     void safetyStep();
     void diagnosticsStep();
+    // Single-owner simulator phases. The caller advances the registered
+    // acquisition clock and passes the scheduled release for real-time pipeline ticks.
+    bool nativePhasedDispatch(std::optional<native_completed_state::PhasedCycle::Clock::time_point> release = {});
+    // Optional outer coordinator wait for the exact endpoint, not a control or estimator call.
+    std::optional<double> nativePhasedAwaitReadyUs();
+    bool nativePhasedConsume();
+    double nativePhasedLastHandoffUs() const { return native_handoff_us_; }
 
     void setMotionIntent(const MotionIntent& intent);
     void setMotionIntentForTest(const MotionIntent& intent);
@@ -56,6 +68,9 @@ public:
     /** Latest estimated state (for navigation / tests; same buffer the control step reads). */
     [[nodiscard]] RobotState estimatedSnapshot() const { return estimated_state_.read(); }
     [[nodiscard]] RobotState rawSnapshot() const { return raw_state_.read(); }
+    [[nodiscard]] probabilistic_observation::Snapshot probabilisticObservationSnapshot()const {
+        return probabilistic_observer_?probabilistic_observer_->snapshot(runtimeNow().value):probabilistic_observation::Snapshot{};
+    }
     /** Latest gait state (for tests and targeted stability diagnostics). */
     [[nodiscard]] GaitState gaitSnapshot() const { return gait_state_.read(); }
     /** Latest command-governor snapshot from the control pipeline. */
@@ -90,6 +105,36 @@ public:
     [[nodiscard]] NavigationManager* navigationManager() { return navigation_manager_.get(); }
 
 private:
+    bool nativePhaseAllows(const RobotState& raw, const RobotState* estimate = nullptr) const;
+    void invalidateNativePhase(RobotState& state);
+    enum class NativePhase {Idle, Bus, Consume};
+    NativePhase native_phase_{NativePhase::Idle};
+    native_completed_state::PhasedCycle native_cycle_{};
+    native_completed_state::PhasedCycle native_previous_cycle_{};
+    native_completed_state::SourceIdentity native_base_source_{};
+    uint64_t native_base_sample_{};
+    bool native_target_pending_{}, native_phase_armed_{};
+    std::optional<JointTargets> native_issued_targets_;
+    double native_handoff_us_{};
+    TimePointUs native_stand_blend_start_{};
+    JointTargets native_stand_blend_from_{};
+    NativeCoxaHandoffScreen native_coxa_handoff_{};
+    struct GaitHandoffLiftState {
+        struct Swing {
+            bool support_hold_seen{};
+            bool considered{};
+            std::uint64_t priority_start_us{};
+        };
+        std::array<Swing, kNumLegs> swings{};
+        std::optional<GaitType> previous_gait;
+        std::uint64_t wave_to_tripod_us{};
+    };
+    GaitHandoffLiftState gait_handoff_lift_{};
+    void applyGaitHandoffLift(const RobotState& raw, const SafetyState& safety, const GaitState& gait,
+                             std::uint64_t tick, bool wave_to_tripod, const JointTargets& previous,
+                             JointTargets& targets, double dt_s, double slew_scale,
+                             int fitted_wave_swing_leg);
+    TimePointUs runtimeNow() const noexcept;
     MotionIntent resolveEffectiveIntent(const RobotState& est, TimePointUs now);
     struct FusionControlPolicy {
         double aggressiveness_scale{1.0};
@@ -120,6 +165,13 @@ private:
     std::unique_ptr<IEstimator> estimator_;
     std::shared_ptr<logging::AsyncLogger> logger_;
     control_config::ControlConfig config_;
+    native_control::SimulationIntervalAid native_set_control_aid_;
+    probabilistic_control::SimulationAid probabilistic_control_aid_;
+    native_completed_state::SimulationAid native_completed_control_aid_;
+    std::unique_ptr<probabilistic_observer::Observer> probabilistic_observer_;
+    server_sonar::HeightAid sonar_height_aid_;
+    server_flow::VelocityAid flow_velocity_aid_;
+    server_imu::BodyShadow body_imu_shadow_;
     std::unique_ptr<telemetry::ITelemetryPublisher> telemetry_publisher_;
     std::unique_ptr<replay::IReplayLogger> replay_logger_;
 

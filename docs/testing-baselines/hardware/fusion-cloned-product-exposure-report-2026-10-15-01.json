@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "existing_cloned_reference_known_geometry_products_delays_provenance",
+  "status": "software_integration_audited_arrival_order_independence_incomplete",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "Explicit test-only path in existing ExposureFilter, coefficient-moment helper, standalone regression CTest, docs. No production/config/wire/default/hardware change.",
+  "implementation": {
+    "setting": "ExposureSettings::exact_known_geometry_products",
+    "default": false,
+    "retained_clone_dimension": 17,
+    "original_motion_dimension": 9,
+    "products_per_clone": 8,
+    "parameter_count": 13,
+    "products": "Each camera-axis relative gain times planar px,py,vx,vy.",
+    "representation": "error|z=C*z+e0+z0*e1+z1*e2, e0/e1/e2 jointly Gaussian independent of gain primitives z; all nine coefficient Gram blocks retained.",
+    "covariance": "Reconstructed exact unconditional second moments; factor-form Joseph coefficient update.",
+    "product_and_parameter_means_estimated": false,
+    "parameter_prior_immutable": true,
+    "supported": "Known geometry/yaw/gyro and synthetic acquisition-bound planar acceleration; independent initial motion versus joint gain/bias prior.",
+    "unsupported_rejected": [
+      "Uncertain geometry/gyro/heading dynamics",
+      "Correlated motion/parameter restart priors",
+      "More than 12 retained clones",
+      "Nonfinite Cholesky factors"
+    ],
+    "maximum_retained_clones": 12,
+    "temporary_append_extra_clone": 1,
+    "memory": "O(9*(17*K+13)^2), bounded by retained clone count, not run length; no full primitive noise history in the filter.",
+    "old_path_behavior": "Defaults off. Prior exposure/recovery and first-order flow-parameter cases retain previous checks and printed metrics, including failed qualification cases."
+  },
+  "related_features": {
+    "bound_snapshot_fields": [
+      "epoch",
+      "calibration_revision",
+      "gyro_stream",
+      "gyro_sequence",
+      "flow_stream",
+      "flow_sequence",
+      "acquisition_us",
+      "last_flow_acquisition_us",
+      "evaluated_host_us",
+      "accepted_exposures",
+      "joint_risk",
+      "family_coordinates"
+    ],
+    "snapshot_method": "boundSnapshotMatches: cheap same-instance metadata/cache freshness check; not authentication, content integrity or cross-instance equivalence.",
+    "late_accepted_factor": "Accepted-update revision invalidates cache even if current acquisition/last flow ID do not change.",
+    "duplicates": "Acknowledged once with no added information, count or acquisition freshness. Changed payload fences model.",
+    "freshness": "Bounds withheld on old flow despite fresh gyro/receipt, host reversal/age, source/calibration change, quarantine or missing new-epoch flow.",
+    "confidence": "computed is an arithmetic/model diagnostic only. confidence_qualified and uncertainty_qualified remain false; guarded selection cannot request the uncensored bounds.",
+    "family_risk": "Caller-declared preselected finite query family, not an automatic continuous-time ledger."
+  },
+  "fixture": {
+    "initial_relative_origin": [
+      0,
+      0,
+      0
+    ],
+    "initial_velocity_mean_mps": [
+      0.12,
+      -0.04
+    ],
+    "initial_velocity_std_mps": 0.04,
+    "acceleration_density": 0.05,
+    "known_acceleration_mps2": [
+      ".15*cos(3*t)",
+      "-.1*sin(2*t)"
+    ],
+    "known_body_gyro_radps": [
+      0,
+      0,
+      ".12+.02*sin(2*t)"
+    ],
+    "known_height_m": ".17+.003*sin(3*t)",
+    "mount_m": [
+      0.03,
+      -0.015,
+      0.01
+    ],
+    "parameter_lower_gain_x_gain_y_bias_x_bias_y": [
+      [
+        0.08,
+        0,
+        0,
+        0
+      ],
+      [
+        0.02,
+        0.06,
+        0,
+        0
+      ],
+      [
+        0.003,
+        0,
+        0.015,
+        0
+      ],
+      [
+        0,
+        -0.002,
+        0,
+        0.012
+      ]
+    ],
+    "camera_noise_std_radps": 0.003,
+    "calibration_revision": 7,
+    "gyro_stream": 1,
+    "flow_stream": 2,
+    "prediction_intervals": 5,
+    "measurement_count": 4,
+    "exposures": "Overlapping two-interval factors (0,2),(1,3),(2,4),(3,5); explicitly independent camera noise, no claim about physical overlapping frames.",
+    "recorded_raw_reading": "[.65+.004*sequence, .21-.003*sequence]; fixed records for algebra comparison, not a new Monte Carlo coverage experiment.",
+    "delivery": "All delivered at latest acquisition after predictions; chronological/reverse/mixed processing order.",
+    "delivery_orders": [
+      [
+        0,
+        1,
+        2,
+        3
+      ],
+      [
+        3,
+        2,
+        1,
+        0
+      ],
+      [
+        1,
+        3,
+        0,
+        2
+      ]
+    ],
+    "cadence_profiles_us": [
+      [
+        5000
+      ],
+      [
+        10000
+      ],
+      [
+        20000
+      ],
+      [
+        5000,
+        20000,
+        10000
+      ]
+    ],
+    "dense_dimension": 115,
+    "primitive_dimension": 78,
+    "dense_oracle": "Original motion/parameter/product/white primitives, direct raw-image Jacobian and independent measurement gains; no cloned F/Q/Joseph recursion.",
+    "covariance_absolute_tolerance": 1e-10,
+    "retirement_comparison": "24 predict/update steps, 4 vs 10 retained clones; same means, covariances, conditional mean and base/linear/quadratic variance coefficients."
+  },
+  "results": {
+    "status": "passed",
+    "checks": 4999,
+    "scope": "test_local_known_geometry_cloned_products",
+    "dense_original_basis_max_error": 1.8323016715e-17,
+    "arrival_order_position_difference_m": 0.0000220456234674,
+    "arrival_order_velocity_difference_mps": 0.00160496446839,
+    "ordering_assumption": "arrival_order_audited_not_assumed_commutative",
+    "cadence_profiles": 4,
+    "delayed_orders_audited": 12,
+    "arrival_order_independence_qualified": false,
+    "chronological_replay_required": true,
+    "bounded_history_updates": 24,
+    "posterior_confidence_qualified": false,
+    "guarded_uncertainty_qualified": false,
+    "control_qualified": false,
+    "sample_bounds": {
+      "epoch": 2,
+      "calibration_revision": 7,
+      "gyro_stream": 1,
+      "gyro_sequence": 7,
+      "flow_stream": 2,
+      "flow_sequence": 4,
+      "acquisition_us": 1120000,
+      "last_flow_acquisition_us": 1120000,
+      "evaluated_host_us": 1120000,
+      "accepted_exposures": 4,
+      "joint_risk": 0.05,
+      "family_coordinates": 4,
+      "computed": true,
+      "confidence_qualified": false,
+      "intervals_px_py_vx_vy": [
+        [
+          -0.00319264606743,
+          0.00344453121224
+        ],
+        [
+          -0.00129741132631,
+          0.00126262482681
+        ],
+        [
+          -0.036843141725,
+          0.0372554830747
+        ],
+        [
+          -0.0168103839477,
+          0.0168463508815
+        ]
+      ]
+    }
+  },
+  "open_issue": {
+    "name": "consider_update_arrival_order_dependence",
+    "position_difference_m": 0.0000220456234674,
+    "velocity_difference_mps": 0.00160496446839,
+    "classification": "Each order agrees with its own original-noise oracle; zero-nuisance-gain consider operations are not generally commutative.",
+    "chronology_qualified": false,
+    "next": "Bounded deterministic chronological replay with a real pre-factor anchor; fold retired evidence once, retain overlaps and nuisance cross terms, no unbounded epoch or refusion on corrected state."
+  },
+  "verification": {
+    "focused_ctests": {
+      "passed": 29,
+      "total": 29,
+      "elapsed_s": 89.14
+    },
+    "final_new_target": {
+      "passed": true,
+      "checks": 4999,
+      "elapsed_s": 4.69
+    },
+    "existing_exposure_checks": 233760,
+    "existing_flow_parameter_checks": 890544,
+    "existing_qualification_failures_retained": [
+      "turning_gain_std_0_06",
+      "gain_only_std_0_03",
+      "large_gain_std_0_10_stress",
+      "guarded general uncertainty"
+    ],
+    "sanitizer": "Final source passed AddressSanitizer, UndefinedBehaviorSanitizer and leak detection; exit 0, no diagnostics.",
+    "compiler": "-Wall -Wextra -Werror",
+    "diff_check": "clean",
+    "production_estimator_and_runtime_hashes_unchanged": true,
+    "not_run": [
+      "Full repository suite",
+      "Live physics locomotion",
+      "Pi/hardware",
+      "240 Hz cost qualification",
+      "New Monte Carlo qualification of guarded or physical fusion"
+    ]
+  },
+  "decision": {
+    "keep": "Known-geometry test-local clone integration, bounded conditional representation and provenance/cache checks.",
+    "arrival_order_independence": false,
+    "conditional_posterior": false,
+    "guarded_uncertainty": false,
+    "physical_aiding": false,
+    "shadow_integration": false,
+    "control": false,
+    "next": [
+      "Bounded canonical chronological replay and retirement/overlap anchors.",
+      "Order-invariant state/covariance/mixture/bounds regression with the same accepted factor set.",
+      "Conditional/rejection-selected confidence, then uncertain geometry/timing/shared noise and bounded runtime/shadow isolation."
+    ]
+  },
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "80ceb1cdb77b8f1f627285f90a72b0b34b0e8b7e18298560261218b91140c2b6",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "da8008cd84bc41d693878d7445721fcad925d47806b67e5dee65790ecbeb904b",
+    "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+    "hexapod-server/tests/test_relative_navigation_product_exposure.cpp": "15a77816be9149dfbdf0fe408d91275ebf0115f07168e5287a777248df4edbad",
+    "hexapod-server/CMakeLists.txt": "eeb401bbadd4f620ccbd39333201c72f65ab6c3edd5d0cae1fd99fb9b6c82650",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  }
+}

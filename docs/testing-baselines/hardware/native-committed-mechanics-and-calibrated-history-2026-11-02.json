@@ -1,0 +1,391 @@
+{
+  "schema_version": 1,
+  "kind": "native_committed_mechanics_and_conditional_calibrated_history_development_not_qualification",
+  "date": "2026-11-02",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "preexisting large dirty campaign preserved; scoped software edits only; no commit/push",
+  "scope": {
+    "hardware_operations": false,
+    "production_equations_changed": false,
+    "control_authority_changed": false,
+    "new_physical_bounds": false,
+    "research_F_opened": false,
+    "v16_recaptured": false,
+    "P7_deferred": true,
+    "WSL_solver_mode": 1,
+    "solver_iteration_cap": 24
+  },
+  "mechanics": {
+    "steps": 1000,
+    "recovered_steps": 7,
+    "contact_steps": 972,
+    "worst": {
+      "contact_velocity_residual": 1.1546319456101628e-14,
+      "affine_velocity_residual": 1.1546319456101628e-14,
+      "world_wrench_residual": 6.938893903907228e-18,
+      "generalized_impulse_residual": 3.1496073110703904e-17,
+      "torque_cap_violation_nm": 0,
+      "peak_stall_utilisation": 0.18483762374149199
+    },
+    "work_ledger": {
+      "actuator_left_endpoint_j": -0.06539027216465647,
+      "contact_frozen_J_midpoint_j": -0.049316916686049254,
+      "summed_discrete_energy_defect_j": 0.004507213629790175,
+      "max_absolute_step_defect_j": 0.0010902350943410646,
+      "physical_energy_creation_bound_available": false
+    },
+    "elapsed_s": 3.0586640569963492
+  },
+  "uncertainty": {
+    "elapsed_s": 66.80977487802738,
+    "cases": [
+      {
+        "case": "nominal",
+        "outer_relaxation_nonempty": true,
+        "individually_empty_transitions": 0,
+        "first_empty_shared_constraint": null
+      },
+      {
+        "case": "shared_1pct_scales",
+        "outer_relaxation_nonempty": true,
+        "individually_empty_transitions": 0,
+        "first_empty_shared_constraint": null
+      },
+      {
+        "case": "time_varying_scale_conflict",
+        "outer_relaxation_nonempty": false,
+        "individually_empty_transitions": 0,
+        "first_empty_shared_constraint": {
+          "index": 500,
+          "component": 0
+        }
+      },
+      {
+        "case": "undeclared_acceleration_mismatch",
+        "outer_relaxation_nonempty": false,
+        "individually_empty_transitions": 1000,
+        "first_empty_shared_constraint": {
+          "index": 0,
+          "component": 0
+        }
+      },
+      {
+        "case": "declared_acceleration_mismatch",
+        "outer_relaxation_nonempty": true,
+        "individually_empty_transitions": 0,
+        "first_empty_shared_constraint": null
+      }
+    ],
+    "synthetic_equation_controls_not_motion_witnesses": true,
+    "physical_history_exclusion_claimed": false
+  },
+  "calibrated_history": {
+    "depth": 8,
+    "unchanged_full_width_gate_mps": 0.12,
+    "hypothetical_attitude_base_errors_rad": [
+      0.002,
+      0.001
+    ],
+    "records": [
+      {
+        "query": "forward-444",
+        "original_eight_exposure_interval": [
+          [
+            0.029591927687521433,
+            0.1605237359854509
+          ],
+          [
+            -0.03401437758292207,
+            0.09562878906846978
+          ]
+        ],
+        "solve_report": "/var/tmp/native-calibrated-history-20261102-a/forward-444.json",
+        "solve_report_sha256": "b52243a9772b241c4567c04bef50c8e9c2807b675c8689c8af4831aa106ab43e",
+        "elapsed_s": 293.521663972002,
+        "changed_contract_results": [
+          {
+            "factor": "1/2",
+            "status": "hypothetical_conditional_outer_bound_not_qualification",
+            "full_width_mps": 0.12021337840640296,
+            "source_compatible": true
+          },
+          {
+            "factor": "1/4",
+            "status": "hypothetical_conditional_outer_bound_not_qualification",
+            "full_width_mps": 0.11442243441982272,
+            "source_compatible": true
+          }
+        ],
+        "independent_checks": [
+          {
+            "factor": "1/2",
+            "axes_contained_without_epsilon": 2
+          },
+          {
+            "factor": "1/4",
+            "axes_contained_without_epsilon": 2
+          }
+        ],
+        "independent_report": "/var/tmp/native-calibrated-history-checks-20261102-b/forward-444.json",
+        "independent_sha256": "1299bc6caa7914d79f410040747d3242213f104ba9603f69ddb685db63f830f8"
+      },
+      {
+        "query": "forward-449",
+        "original_eight_exposure_interval": [
+          [
+            0.042204293440785044,
+            0.17159557445887338
+          ],
+          [
+            -0.02246403552265922,
+            0.10796521334281525
+          ]
+        ],
+        "solve_report": "/var/tmp/native-calibrated-history-20261102-a/forward-449.json",
+        "solve_report_sha256": "f20bbf9d44cd2ac9c1d4677834d479e066a8b03b5a0efb3dc1c065022d22caae",
+        "elapsed_s": 307.66741813800763,
+        "changed_contract_results": [
+          {
+            "factor": "1/2",
+            "status": "hypothetical_conditional_outer_bound_not_qualification",
+            "full_width_mps": 0.1190397848436507,
+            "source_compatible": true
+          },
+          {
+            "factor": "1/4",
+            "status": "hypothetical_conditional_outer_bound_not_qualification",
+            "full_width_mps": 0.11323032274536945,
+            "source_compatible": true
+          }
+        ],
+        "independent_checks": [
+          {
+            "factor": "1/2",
+            "axes_contained_without_epsilon": 2
+          },
+          {
+            "factor": "1/4",
+            "axes_contained_without_epsilon": 2
+          }
+        ],
+        "independent_report": "/var/tmp/native-calibrated-history-checks-20261102-b/forward-449.json",
+        "independent_sha256": "9a2e5e78a95cd8c4a69a1e63d4860ed7ad2cb68602ac187abca3795926289375"
+      },
+      {
+        "query": "turn-314",
+        "original_eight_exposure_interval": [
+          [
+            -0.12034020008284668,
+            0.10621114693688312
+          ],
+          [
+            -0.12089957269870491,
+            0.10509682631856028
+          ]
+        ],
+        "solve_report": "/var/tmp/native-calibrated-history-20261102-a/turn-314.json",
+        "solve_report_sha256": "e66801647bcc99cbb5e89c630c0f379700ad7a1bd810f36ae1b74a96688a7723",
+        "elapsed_s": 264.6094466759823,
+        "changed_contract_results": [
+          {
+            "factor": "1/2",
+            "status": "hypothetical_conditional_outer_bound_not_qualification",
+            "full_width_mps": 0.2088129766707777,
+            "source_compatible": true
+          },
+          {
+            "factor": "1/4",
+            "status": "hypothetical_conditional_outer_bound_not_qualification",
+            "full_width_mps": 0.19892009018936083,
+            "source_compatible": true
+          }
+        ],
+        "independent_checks": [
+          {
+            "factor": "1/2",
+            "axes_contained_without_epsilon": 2
+          },
+          {
+            "factor": "1/4",
+            "axes_contained_without_epsilon": 2
+          }
+        ],
+        "independent_report": "/var/tmp/native-calibrated-history-checks-20261102-b/turn-314.json",
+        "independent_sha256": "99610b58eefa15077f5513b0dbc612a78ddafd31eb60869b0a811516757ae289"
+      }
+    ],
+    "original_contract_solved": false,
+    "physical_accuracy_demonstrated": false,
+    "real_time_budget_demonstrated": false
+  },
+  "named_alias_recheck": {
+    "schema_version": 1,
+    "kind": "named_E36_calibration_necessary_test_not_universal_observability",
+    "required_changing_attitude_radius_exact": [
+      "9288701",
+      "2390000000"
+    ],
+    "required_changing_attitude_radius_display_rad": 0.0038864857740585775,
+    "comparisons": [
+      {
+        "base_attitude_error_rad": 0.004,
+        "necessary_identity_observation_radius_test_passes": true,
+        "this_recorded_pair_excluded_by_attitude_spread": false
+      },
+      {
+        "base_attitude_error_rad": 0.002,
+        "necessary_identity_observation_radius_test_passes": false,
+        "this_recorded_pair_excluded_by_attitude_spread": true
+      },
+      {
+        "base_attitude_error_rad": 0.001,
+        "necessary_identity_observation_radius_test_passes": false,
+        "this_recorded_pair_excluded_by_attitude_spread": true
+      }
+    ],
+    "fixed_rigid_reference_and_mount_rotations_cannot_remove_temporal_diameter": true,
+    "another_startup_alias_excluded": false,
+    "E36_articulated_feasibility_proved": false,
+    "native_qualification": false,
+    "control_admission": false,
+    "physical_operations": false,
+    "source_and_input_sha256": "see guarded original artifact"
+  },
+  "verification": {
+    "server_native_regression": {
+      "passed": 109,
+      "total": 109,
+      "elapsed_s": 418.09,
+      "note": "Contains first five calibrated-history unit cases; final focused run covers all seven."
+    },
+    "final_focused_ctests": {
+      "passed": 7,
+      "total": 7,
+      "elapsed_s": 1.17
+    },
+    "final_physics_source_ctests": {
+      "passed": 10,
+      "total": 10,
+      "elapsed_s": 29.74
+    },
+    "mechanics_unit_cases": 12,
+    "calibrated_history_unit_cases": 7,
+    "analytical_zero_nonzero_source_cases": 4,
+    "selected_query_independent_axis_checks": 12,
+    "normal_server_and_physics_builds": "pass",
+    "full_repository_verification": false,
+    "new_sanitizer_run": false,
+    "physical_or_control_qualification": false
+  },
+  "retained_setup_failures": [
+    "Initial independent checks refused non-knot query times; final checker evaluates exact original Hermite polynomials at unchanged times.",
+    "Initial named-alias checker misread source hash map as scalar; final checker validates every original map entry."
+  ],
+  "decision": {
+    "keep": [
+      "actual-impulse and world-wrench audit",
+      "shared-history uncertainty selectivity",
+      "conditional forward attitude accuracy target",
+      "independent exact source containment and named-alias recheck"
+    ],
+    "not_admitted": [
+      "physical dynamics contraction without justified latent-state/model bounds",
+      "current hardware attitude accuracy claim",
+      "turn or startup universal observability",
+      "runtime/control selection"
+    ],
+    "next": "Prioritize named turn angular/lever/flow dependencies; broaden conditional calibration only with compatibility and nonzero-error checks; physical work remains deferred."
+  },
+  "source_sha256": {
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_committed_mechanics.py": "f770f554b8adcef204b5aaeffc01bf4f0f7aa6a409fe6f01c9b75ddfd3fbe172",
+    "/home/volly/pico/hexapod/hexapod-server/tools/study_native_committed_uncertainty.py": "1012bd75b98ee4ebff60cfb8e8a34d4308ca021babcc0c0c7f03da1ab76fbc3a",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_calibrated_history.py": "ae5a157fb62c34cfe83c7d57047063b8c232e092aa9a7ffb80a66e295630cd5d",
+    "/home/volly/pico/hexapod/hexapod-server/tools/check_native_calibrated_history.py": "8441def342b364c68b614f54fe8a7fc65a8c2d7599aa005cf8af12cfb4b998a4",
+    "/home/volly/pico/hexapod/hexapod-server/tools/audit_native_alias_calibration.py": "b16fcd6aee99fcafc5e5850339f8100ff284ecbb75918a2866a614331db274dd",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_committed_mechanics.py": "0a1f857ca6d666e6304e79cdf528e35b7e468ba1fb56b7df5e76c1f3cd9714aa",
+    "/home/volly/pico/hexapod/hexapod-server/tests/test_native_calibrated_history.py": "6af401b6f367e00413f90ac2bc3acc55763e1dd5dad607fb9642bea0f043d6dd",
+    "/home/volly/pico/hexapod/hexapod-server/CMakeLists.txt": "12407663db879bdfdafff4950dbe9c0d59ce205c7f320b34836c603c9e021a4d",
+    "/home/volly/pico/hexapod/hexapod-physics-sim/CMakeLists.txt": "f0c1545a496d9c03c2f376934377c8620fc9ae8e2d74f1a74d4c787c569a2ebc",
+    "/home/volly/pico/hexapod/hexapod-server/README.md": "ff1576ae0e0b511ea657dbb56574f46d89ead7a2f2e56d96d96658e2668d62c9",
+    "/home/volly/pico/hexapod/docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md": "40d3733e969aa8f795622a566e89d9bfd69dc2af1290e230e1c97a7a9d597faa",
+    "/home/volly/pico/hexapod/docs/STATE_ESTIMATION_FUSION_PROMOTION_STATUS.md": "bcfae920296d32afc1f2d66e0c482fdf8fbe09fc20f1083fa46f1a0143936a57",
+    "/home/volly/pico/hexapod/docs/NATIVE_FUSION_CONTROL_INTEGRATION.md": "28e730d671d5f889196cc1920ce4f927e31ac49a12f6a9e401038ee600a193a4",
+    "/home/volly/pico/hexapod/docs/PRACTICAL_FUSION_DELIVERY_PLAN.md": "0def87e8b94a6b938a775130a477a0eaa0e4bfab61243b279b0c61e84c80cfb3"
+  },
+  "frozen_guard_sha256": {
+    "/home/volly/pico/hexapod/hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "/home/volly/pico/hexapod/hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "/home/volly/pico/hexapod/hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "immutable_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-committed-mechanics-and-calibrated-history-2026-11-02.tar.gz",
+    "sha256": "61801c2e3d2cf759af8277fb725621f4508c9712858092d649538eef4b897e8e",
+    "bytes": 57723775,
+    "file_members": 193,
+    "every_member_byte_verified": true,
+    "sources_and_inputs_unchanged_after_archive": true,
+    "embedded_record_omits_archive_identity_to_avoid_circular_hash": true
+  },
+  "artifact_sha256": {
+    "/var/tmp/native-calibrated-history-20261102-a/forward-444.check-command.json": "9fb0826e53688ed4a64be86fa4d221bed3b0df9f0387999d6a48116b9bc1e5ac",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-444.check.stderr": "916ae0e12e2ce071a8fe78703a520e000efc3dd9e59dd0712f4c0109af2a6075",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-444.command.json": "9d52ec91cd9eba18513df449c4794b4b6a7b3a9ef48d679c2449f6de61929ca9",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-444.independent.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-444.json": "b52243a9772b241c4567c04bef50c8e9c2807b675c8689c8af4831aa106ab43e",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-444.run.json": "0735b964e03475789e9d9b242340826a36d828a47af5c0eca50d1c28e9d931b9",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-444.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-449.check-command.json": "517a29901864abc4b52f78f121e46ddba966ca59316e64ddbe52c5d9d22d3ac0",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-449.check.stderr": "916ae0e12e2ce071a8fe78703a520e000efc3dd9e59dd0712f4c0109af2a6075",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-449.command.json": "d2a92bddbb7ce39609560c0abaca21cdbfc17295523db8f8742e3e99f2228ff8",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-449.independent.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-449.json": "f20bbf9d44cd2ac9c1d4677834d479e066a8b03b5a0efb3dc1c065022d22caae",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-449.run.json": "38fcdb92057b3257308433da9a1e8961002b337be5716d778a799bb0756aa579",
+    "/var/tmp/native-calibrated-history-20261102-a/forward-449.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-20261102-a/turn-314.check-command.json": "2cce47dbb6c6adc267c9b8f9680d17081e0485a7e485cbdaf711f78634bf20b8",
+    "/var/tmp/native-calibrated-history-20261102-a/turn-314.check.stderr": "916ae0e12e2ce071a8fe78703a520e000efc3dd9e59dd0712f4c0109af2a6075",
+    "/var/tmp/native-calibrated-history-20261102-a/turn-314.command.json": "eb6ca1cfd51465ca622101e614efaa0820af2fde56940296bfb1ca1e2234f3ff",
+    "/var/tmp/native-calibrated-history-20261102-a/turn-314.independent.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-20261102-a/turn-314.json": "e66801647bcc99cbb5e89c630c0f379700ad7a1bd810f36ae1b74a96688a7723",
+    "/var/tmp/native-calibrated-history-20261102-a/turn-314.run.json": "2532d439ce64ce2e3855dd4a999e549418cb9c1cc1491646b9362cf761af96f0",
+    "/var/tmp/native-calibrated-history-20261102-a/turn-314.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-analytical-20261102-b.json": "82753f7fc1b646d62141bcda7e35263c336e900fc6401168d5ce5fb656f9bebb",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/forward-444.command.json": "9fb0826e53688ed4a64be86fa4d221bed3b0df9f0387999d6a48116b9bc1e5ac",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/forward-444.json": "1299bc6caa7914d79f410040747d3242213f104ba9603f69ddb685db63f830f8",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/forward-444.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/forward-449.command.json": "517a29901864abc4b52f78f121e46ddba966ca59316e64ddbe52c5d9d22d3ac0",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/forward-449.json": "9a2e5e78a95cd8c4a69a1e63d4860ed7ad2cb68602ac187abca3795926289375",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/forward-449.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/named-alias-final.json": "98ec54c17757dcb4dc7213d3f710df0f388d9195a6286da73e5bf769a9c1a97d",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/named-alias-final.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/named-alias.command.json": "bb8db51211e8afe010cfa0e46c9359ac826718e82c4f73b678b341aee105431e",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/named-alias.json": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/named-alias.stderr": "b71ba29b6427ad9ceadd9bbf1832de3d12fcced796eba6cfc2a9566bf20a8743",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/turn-314.command.json": "2cce47dbb6c6adc267c9b8f9680d17081e0485a7e485cbdaf711f78634bf20b8",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/turn-314.json": "99610b58eefa15077f5513b0dbc612a78ddafd31eb60869b0a811516757ae289",
+    "/var/tmp/native-calibrated-history-checks-20261102-b/turn-314.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-committed-mechanics-20261102-a/commands.json": "248786a6dbd55ac6e9f035c0022ad48dad119b580fff1f76d2c6e0f882881f50",
+    "/var/tmp/native-committed-mechanics-20261102-a/mechanics.json": "4d5d2ebb12663c2f64cbd2154f85c621d38a4f14af6d06f23b147ff435e994da",
+    "/var/tmp/native-committed-mechanics-20261102-a/mechanics.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-committed-mechanics-20261102-a/nominal-model.json": "63a79fe0571da7d0d62f4ff9a88b68d2085dbefd712c868dbf55c90548f3027e",
+    "/var/tmp/native-committed-mechanics-20261102-a/uncertainty.json": "70f6d05650564487290c8a0e7e98507115f134c92bb6d5536b7a30dea491e606",
+    "/var/tmp/native-committed-mechanics-20261102-a/uncertainty.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/var/tmp/native-committed-mechanics-and-calibrated-history-server-configure-20261102.log": "aa3200f644eed18f9c41f5d878f4dbce35a2a41e7f6ed1aba52e7612a7d5dbb5",
+    "/var/tmp/native-committed-mechanics-calibrated-history-focused-20261102.log": "aeafd4cb74699c18c15c03c21cf41fda976ec2cf719521076cd389990fde2345",
+    "/var/tmp/native-committed-mechanics-calibrated-history-focused-20261102.xml": "01336fbf66fe239230df341d1426e14504e9f7fbc5c02257e407af49cc1b4821",
+    "/var/tmp/native-committed-mechanics-calibrated-history-focused-final-20261102.log": "963040df36a979b5ddd3afdf71e77a499fefa3108a8837df4c845c54327ce935",
+    "/var/tmp/native-committed-mechanics-calibrated-history-focused-final-20261102.xml": "945fcfd421c01cbcaaf1b4befe42fb816da796de49d11aa054b38be3f73802e6",
+    "/var/tmp/native-committed-mechanics-calibrated-history-physics-build-20261102.log": "b7ce2ffff32879b7f4ad31fc16aca82d8f9eaebd26080cef7cb22c7457a061bb",
+    "/var/tmp/native-committed-mechanics-calibrated-history-physics-command-20261102.json": "945fcc8f9bcf4a670e7dfb72e655688e3d33ec31c95638f03c2ada53ade0ebf0",
+    "/var/tmp/native-committed-mechanics-calibrated-history-physics-final-20261102.log": "27df20fdba2f836c1f537647b6ce30d3a0ddd7b61dc6f44fa47c7ee7aef80e18",
+    "/var/tmp/native-committed-mechanics-calibrated-history-physics-final-20261102.xml": "bb773c289fbfb2991ac34985f652014ab923c0edcf604d4b47d0012ec1dcd26f",
+    "/var/tmp/native-committed-mechanics-calibrated-history-regression-20261102.log": "7d112c17ac69705f8879f945cf53c2b0775b6125965d464cca0d9aa2f4066d51",
+    "/var/tmp/native-committed-mechanics-calibrated-history-regression-20261102.xml": "b3d7dc9c93fecbcd15f0102aa4e7de8bcfde9294d888c50a27ed50c86f873a6f",
+    "/var/tmp/native-committed-mechanics-calibrated-history-regression-command-20261102.json": "aaff30e70d1ec122510d82f6b670d076319a046f5b98cc260af605abe1216ed7",
+    "/var/tmp/native-committed-mechanics-calibrated-history-server-build-20261102.log": "4417aeb89ad413bba4f6bfab4e00427482ce86654445a683cf1c5d903d1575b3",
+    "/var/tmp/native-committed-mechanics-focused-20261102.log": "606efc692a01b5d5cdf0876ce13077cf8393e3a28963c173f187f807ebd40eeb",
+    "/var/tmp/native-committed-mechanics-integration-20261102-b.json": "c3784852fef54334de35b140cfce34e8065588559fc1e6c5f2abfd0a4e9dc51d",
+    "/var/tmp/native-committed-mechanics-physics-configure-20261102.log": "689661167676bc0105a19928d49a779b3dfa142ffe34c1d8fe2cd56b7e35f821",
+    "/var/tmp/native-committed-mechanics-physics-tests-20261102.log": "d1ca62a7e178ff112679282ffcbd2815377b570e0504b119522748e5a59cef26",
+    "/var/tmp/native-committed-mechanics-server-configure-20261102.log": "038b9ad74bbfc6efb832d5065016c935bda965796d27b4337b2fcfabf06fc408"
+  }
+}

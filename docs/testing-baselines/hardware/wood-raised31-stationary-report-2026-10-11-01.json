@@ -1,0 +1,127 @@
+{
+  "schema_version": 1,
+  "analysis": "mtf02p_offline_capture",
+  "stream_id": "5553692513814cb4b48df5f4270ae9c8",
+  "protocol": "msp-v2",
+  "record_counts": {
+    "startup": 1,
+    "connection": 2,
+    "status": 121,
+    "raw_chunk": 2870,
+    "sample": 2870
+  },
+  "status_counts": {
+    "waiting": 1,
+    "fresh": 119,
+    "disconnected": 1
+  },
+  "invalid_sample_counts": {},
+  "latest_decoder_counts": {
+    "flow_frames": 1435,
+    "range_frames": 1435
+  },
+  "raw_chunk_bytes": 45920,
+  "range_mm": {
+    "min": 124,
+    "median": 125,
+    "max": 126
+  },
+  "flow_quality": {
+    "min": 14,
+    "median": 16,
+    "max": 19
+  },
+  "sensor_frame_velocity_candidates": 0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "samples": 2870,
+      "sensor_rate_hz": null,
+      "msp_by_kind": {
+        "range": {
+          "samples": 1435,
+          "host_receipt_rate_hz": 47.83403897000167,
+          "host_receipt_gap_ms": {
+            "min": 19.846742,
+            "median": 20.943728999999998,
+            "max": 21.945845
+          }
+        },
+        "flow": {
+          "samples": 1435,
+          "host_receipt_rate_hz": 47.83403897000167,
+          "host_receipt_gap_ms": {
+            "min": 19.846742,
+            "median": 20.943728999999998,
+            "max": 21.945845
+          }
+        }
+      },
+      "missing_sample_sequence_count": 0
+    }
+  ],
+  "qualified_for_control": false,
+  "decision": "diagnostic_only_no_threshold_or_physical_qualification",
+  "experiment": {
+    "date": "2026-10-11",
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "tree_state": "dirty campaign worktree",
+    "surface": "wood with slight sheen, unchanged target assumed from preceding setup",
+    "reference_distance_mm": 161,
+    "reference_provenance": "operator-reported reference; raised capture uses prior 130 mm plus reported separation increase, not independently surveyed",
+    "operator_reported_raise_mm": 31,
+    "operator_reported_pi_and_servo2040_restart": true,
+    "comparison_confounds": [
+      "Pi/Servo2040 restarted; sensor power-cycle and startup history not independently verified"
+    ],
+    "imu_captured": false,
+    "imu_omission_reason": "No USB devices enumerated on Pi (root hubs only); Servo2040 also unavailable",
+    "servo_commands": false,
+    "relay_commands": false,
+    "device_settings_changed": false,
+    "prior_captures": {
+      "carpet_range_median_mm": 108,
+      "paper_range_median_mm": 88,
+      "wood_range_median_mm": 92,
+      "surface_only_comparison_valid": false,
+      "confounder": "ranger removed/replaced with possible orientation change; exact timing unmeasured"
+    },
+    "range_error_mm": -36,
+    "range_change_from_wood_baseline_mm": 33,
+    "range_change_minus_reported_raise_mm": 2,
+    "flow_quality_note": "Raw device indicator, not a percentage or control-validity threshold; stationary capture is not a flow scale/sign/velocity qualification",
+    "decision": "diagnostic_only; observed +33 mm response to operator +31 mm lift supports additive-offset/datum candidate over gross unit error, but two-point restart-confounded comparison does not qualify calibration or control"
+  },
+  "raw_audit": {
+    "capture_sha256": "4f45b700d42188ce69fd06a62aaf353b4a5f2de0ea46ab419fed6b786a3e8ca2",
+    "manifest_sha256": "2fd803986329986cce5c0b92c936e0685283dbf8a73e2cc24ce2a526121a6980",
+    "all_sample_crcs_valid": true,
+    "decoded_wire_mismatches": 0,
+    "record_sequence_gaps": 0,
+    "first_range": {
+      "wire_hex": "24583c00011f0500ff7d000000a3",
+      "distance_payload_hex": "7d000000",
+      "direct_signed_little_endian_distance_mm": 125
+    },
+    "range_quality": {
+      "min": 255,
+      "median": 255,
+      "max": 255
+    },
+    "nonzero_flow_frames": 0,
+    "flow_frames": 1435,
+    "raw_motion_x_range": [
+      0,
+      0
+    ],
+    "raw_motion_y_range": [
+      0,
+      0
+    ],
+    "reader_stderr_bytes": 0,
+    "uart_cleanup": {
+      "overlay_remove_exit": 0,
+      "stderr": ""
+    }
+  }
+}

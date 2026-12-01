@@ -1,0 +1,23 @@
+{
+  "schema": "practical-probabilistic-output-scope-v1",
+  "id": "practical-probabilistic-height-velocity-v3",
+  "base_contract": "docs/testing-baselines/gates/practical-probabilistic-v1.json",
+  "base_contract_sha256": "4c3184da77666dc0e20f75efbd3f7f126e9b85b95b5b7e26ed803b3473120560",
+  "required_outputs": ["height", "velocity"],
+  "auxiliary_outputs": {"tilt": "diagnostic_only_not_qualified"},
+  "retained_checks": [
+    "base_height_velocity_accuracy_availability_freshness_and_useful_region_limits",
+    "base_per_output_per_regime_one_sided_wilson_lower_0.90",
+    "all_displacement_accuracy_windows",
+    "shared_state_context_identity_finiteness_and_covariance_integrity",
+    "auxiliary_publication_integrity"
+  ],
+  "retained_model": "unchanged_attitude_persistent_shared_noise_and_cross_covariance_propagation",
+  "sampling": {"total_trials": 200, "regime_allocation": [67, 67, 66]},
+  "prior_full_profile_result": "practical-b4-v2-200-20261103-01_remains_failed_not_regraded",
+  "new_data_required": true,
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false
+}

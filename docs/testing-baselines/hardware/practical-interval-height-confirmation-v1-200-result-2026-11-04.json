@@ -1,0 +1,126 @@
+{
+  "schema": "practical-interval-height-confirmation-record-v1",
+  "date": "2026-11-04",
+  "profile": "world_mean_imu_endpoint_body_reconstruction_v1",
+  "tree": {
+    "dirty": true,
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "status_sha256": "9d0be71c66cb6eff4865dbf2a036d7242ad71aa04954e51d06d3d1ea4c4485b4"
+  },
+  "candidate_sha256": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+  "prospective_scope": "docs/testing-baselines/gates/practical-interval-height-confirmation-v1.json",
+  "result": {
+    "all_trial_accuracy_integrity": true,
+    "completed_trials": 200,
+    "control_authority": false,
+    "failed_trial_count": 0,
+    "hardware_qualified": false,
+    "height_confirmation_pass": true,
+    "height_covered": 196,
+    "height_wilson_lower": 0.9561965428329559,
+    "joint_package_admission": false,
+    "manifest_sha256": "df35dcfeb67196fc6d234619835f345aa21dc96ed459b04faa4fd82ed4ebe773",
+    "multi_regime_joint_or_familywise_confidence_claim": false,
+    "native_contact_impulse_reconstruction_qualified": false,
+    "new_velocity_or_tilt_qualification": false,
+    "original_result_unchanged": true,
+    "schema": "practical-interval-height-confirmation-result-v1",
+    "scope": "synthetic_completed_endpoint_height_marginal_under_twice_variance_range_noise_only",
+    "scope_sha256": "c3d43e1ba6d6677079db7501edc114a3b7c111a3e15b2af72417adb6da95ffb5",
+    "software_qualified": false,
+    "uncertainty_qualified": false,
+    "variable_lag_runtime_observer_qualified": false
+  },
+  "independent_audit": {
+    "schema": "independent-height-confirmation-audit-v1",
+    "manifest_sha256": "df35dcfeb67196fc6d234619835f345aa21dc96ed459b04faa4fd82ed4ebe773",
+    "independent_raw_trials": 200,
+    "artifact_checksums_verified": 1200,
+    "successful_one_attempt_executions": 200,
+    "failed_trials": 0,
+    "height_covered": 196,
+    "height_wilson_lower": 0.9561965428329559,
+    "height_confirmation_pass": true,
+    "worst_metrics": {
+      "height_rmse_m": 0.006763342702538888,
+      "height_p95_m": 0.012222597155078702,
+      "velocity_rmse_mps": 0.00757658522887046,
+      "velocity_p95_mps": 0.013684177999044781,
+      "tilt_p95_deg": 0.21037841333174712,
+      "completion_age_us": 23022
+    },
+    "height_misses": [
+      {
+        "trial_key": "53c1abd9aaeed1a30233d9e5",
+        "scenario": "reverse",
+        "variant": "nominal",
+        "query_us": 8750000,
+        "height_error_m": 0.012054390906961504,
+        "reported_sigma_m": 0.00538589930208328,
+        "standardized_error": 2.23813893109714
+      },
+      {
+        "trial_key": "6cfff9404f0e7a1235a9db2d",
+        "scenario": "heave_tilt",
+        "variant": "nominal",
+        "query_us": 7250000,
+        "height_error_m": 0.010849053507319933,
+        "reported_sigma_m": 0.005413774956845352,
+        "standardized_error": 2.003972014684881
+      },
+      {
+        "trial_key": "fd3b68d74ca6e4377e5f9f82",
+        "scenario": "changing_velocity",
+        "variant": "rapid_changes",
+        "query_us": 10250000,
+        "height_error_m": 0.011916037100841465,
+        "reported_sigma_m": 0.005283022232023342,
+        "standardized_error": 2.2555341578181753
+      },
+      {
+        "trial_key": "bdcbdbd01d3f6e56b0d67150",
+        "scenario": "diagonal",
+        "variant": "height_high",
+        "query_us": 11750000,
+        "height_error_m": -0.011116943335333085,
+        "reported_sigma_m": 0.005349838799031164,
+        "standardized_error": -2.07799594584912
+      }
+    ],
+    "old_result_unchanged": true,
+    "shared_old_seeds": 0,
+    "candidate_reruns": 0,
+    "global_authority_flags_false": true
+  },
+  "artifacts": {
+    "manifest": {
+      "path": "/home/volly/pico/hexapod-evidence/practical-interval-height-confirmation-v1-200-20261104-01.manifest.json",
+      "sha256": "97162747051c2fe36c272cd90a023e0f86b3001b5bf17f2fbe40e5f56ec71f40",
+      "bytes": 48272
+    },
+    "raw_result": {
+      "path": "/var/tmp/practical-interval-height-confirmation-v1-200-20261104-01/qualification-result.json",
+      "sha256": "0f68b69d73ce7de2acbc7776a792e6068d4e7fa9d6c712fac83604fab5750d42",
+      "bytes": 878
+    },
+    "independent_audit": {
+      "path": "/var/tmp/practical-interval-height-confirmation-v1-200-20261104-01.independent-audit.json",
+      "sha256": "d9ddbe88e1df15f4658fc83d20435ca6be02f5bd919169880607a6db62f32236",
+      "bytes": 1976
+    },
+    "evidence_archive": {
+      "path": "/home/volly/pico/hexapod-evidence/practical-interval-height-confirmation-v1-200-20261104-01.tar.gz",
+      "sha256": "dc95a074308c6f5e3fc8ab389ef82f517fd25881d40b2af18b58969d407d9374",
+      "bytes": 206132979
+    }
+  },
+  "archive_gzip_crc_verified": true,
+  "focused_preparation": {
+    "ctests_passed": 3,
+    "elapsed_s": 1.94,
+    "qualification_trials_launched_by_tests": 0
+  },
+  "decision": "Accept the scoped synthetic heavy-range-noise height marginal component; stop sampling this residual. Keep original failure, runtime selectors, and global authority unchanged.",
+  "original_result_sha256_unchanged": "6929908606def1294c7b0f2f80914140d6ab2e3ee6f8fa2819aac3cf70250f27",
+  "next_batch": "I6 source/time-policy matching; native impulse reconstruction, variable-lag runtime, active control and physical admission are not covered."
+}

@@ -54,7 +54,9 @@ bool AsyncDriveBridge::init() {
 }
 
 void AsyncDriveBridge::fault(const char* reason) {
-    std::cerr << "async-drive-server fault=" << reason << '\n';
+    std::cerr << "async-drive-server fault=" << reason
+              << " states=" << state_count_ << " targets=" << target_count_
+              << " accepted-acks=" << accepted_ack_count_ << " applied-acks=" << applied_ack_count_ << '\n';
     // The worker is the sole endpoint owner; destruction closes TLS promptly.
     endpoint_.reset();
     std::lock_guard<std::mutex> lock(mutex_);
@@ -81,11 +83,17 @@ bool AsyncDriveBridge::receive(const wire::Message& message, int64_t now_us) {
              wall - message.created_unix_us > 100'000)) {
             std::cerr << "async-drive-server clock-preflight rejected bound-us="
                       << (measured_bound ? std::to_string(*measured_bound) : "invalid")
-                      << " budget-us=" << clock_uncertainty_us_ << '\n';
+                      << " budget-us=" << clock_uncertainty_us_
+                      << " hello-round-trip-us=" << (wall >= hello_sent_unix_us_ ? wall-hello_sent_unix_us_ : 0)
+                      << " peer-reply-minus-send-us=" << static_cast<int64_t>(message.created_unix_us)-static_cast<int64_t>(hello_sent_unix_us_)
+                      << " receive-minus-peer-reply-us=" << static_cast<int64_t>(wall)-static_cast<int64_t>(message.created_unix_us) << '\n';
             return false;
         }
         std::cerr << "async-drive-server clock-preflight bound-us="
-                  << *measured_bound << " budget-us=" << clock_uncertainty_us_ << '\n';
+                  << *measured_bound << " budget-us=" << clock_uncertainty_us_
+                  << " hello-round-trip-us=" << wall-hello_sent_unix_us_
+                  << " peer-reply-minus-send-us=" << static_cast<int64_t>(message.created_unix_us)-static_cast<int64_t>(hello_sent_unix_us_)
+                  << " receive-minus-peer-reply-us=" << static_cast<int64_t>(wall)-static_cast<int64_t>(message.created_unix_us) << '\n';
         measured_clock_bound_us_ = *measured_bound;
         last_clock_probe_monotonic_us_ = now_us;
         std::lock_guard<std::mutex> lock(mutex_);

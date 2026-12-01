@@ -1,0 +1,1259 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "non_gaussian_product_probability_bounds_and_finite_time_risk_ledger",
+  "status": "passed_declared_model_unconditional_bounds_no_runtime_integration",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "Same changing-motion test-local oracle plus a bounds helper under tests/support. No production equations, defaults, sensor authority or hardware operations.",
+  "baseline": "fusion-changing-motion-products-report-2026-10-15-01.json; retained without editing. Original NEES/error/Gaussian coverage metrics unchanged.",
+  "model": {
+    "scalar_error": "e=c^T*z+a^T*w+z^T*B*w+d^T*eta; z has two independent standard Gaussian gain primitives; w and eta independent standard Gaussian groups.",
+    "conditional_mean": "c^T*z",
+    "conditional_variance": "v0+2*k^T*z+z^T*G*z",
+    "compressed_parameters": "v0=||a||^2+||d||^2; k=B*a; G=B*B^T",
+    "coefficient_source": "Original primitive error basis of the existing exact known-geometry changing-motion oracle; no fitting to trial outcomes.",
+    "scope": "Unconditional linear-estimator error distribution under the declared prior and deterministic gain schedule. Not the posterior conditional on readings or selection.",
+    "geometry": "Known piecewise-constant camera projection/height and known lever/gyro offset in each exposure; changes between exposures.",
+    "physical_parameters_measured": false
+  },
+  "construction": {
+    "grid_divisions_per_axis": 64,
+    "independent_gain_extent": [
+      -8,
+      8
+    ],
+    "cell_mass": "Exact standard-normal interval masses multiplied across the two independent primitive coordinates.",
+    "cell_envelope": "Maximum mean and maximum convex conditional variance at cell corners; normal upper tail only when radius > maximum mean, otherwise one.",
+    "exterior_probability": "Entire complement of [-8,8]^2 assigned tail probability one; outside mass retained, never discarded.",
+    "scalar_tails": "Separate positive and negative bounds; asymmetry retained.",
+    "chernoff": "Exact analytic log MGF used for separate Chernoff certificates and an initial bracket. No runtime fallback.",
+    "mgf": "log M(t)=t^2*v0/2-log det(I-t^2*G)/2+(t*c+t^2*k)^T*(I-t^2*G)^-1*(t*c+t^2*k)/2; I-t^2*G positive definite.",
+    "probability_calibration": "None. Risk is .05 before the trials; bounds are not fitted empirical quantiles.",
+    "numerical_scope": "Ordinary long double with upward-rounded output radii and explicit summation reserve; not a directed-rounding formal certificate.",
+    "model_validation": "Finite/symmetric and strict nonnegative principal minors in extended precision; no jitter/clipping/repair.",
+    "underflow_hardening": "Extended-precision variance prevents nonzero 1e-200-scale error becoming false zero certainty. Unrepresentable certificate exponents fail closed."
+  },
+  "budgets": {
+    "final_acquisition": {
+      "joint_risk": 0.05,
+      "coordinates": 4,
+      "tails": 8,
+      "per_tail_risk": 0.00625
+    },
+    "preselected_time_family": {
+      "joint_risk": 0.05,
+      "coordinates": 4,
+      "looks": 6,
+      "tails": 48,
+      "per_tail_risk": 0.0010416666666666667,
+      "selection": "Endpoints chosen from schedule before outcomes.",
+      "fixed_times_s": [
+        0.2,
+        0.4,
+        0.6,
+        0.8,
+        1,
+        1.2
+      ],
+      "mixed_times_s": [
+        0.21,
+        0.41,
+        0.6,
+        0.81,
+        1.015,
+        1.2
+      ]
+    },
+    "cross_coordinate_or_cross_time_independence_required": false,
+    "arbitrary_additional_looks_covered": false,
+    "continuous_time_covered": false,
+    "repeated_pointwise_budget_negative_control": "Actual pointwise tail certificates overspend .05 when reused six times; explicitly rejected."
+  },
+  "independent_checks": {
+    "conditional_variance": "Compressed quadratic form vs sums of original squared coefficients at three parameter values for every extracted marginal.",
+    "integration": "Separate 96/160-node-per-axis Gauss-Legendre integration of conditional Gaussian tails/MGFs for Gaussian, product-normal and correlated mixed analytic models. Diagnostic, not the conservative proof.",
+    "closed_forms": [
+      "Gaussian/Bernoulli-union limit",
+      "Product of two independent standard normals log MGF=-.5*log(1-t^2)",
+      "Deterministic zero error"
+    ],
+    "regression_cases": [
+      "Asymmetric positive/negative tails",
+      "Units scaled by factor three",
+      "Nested 32/64/128-cell refinement",
+      "MGF finite-domain boundary",
+      "Invalid risk/family/grid allocations",
+      "Gain exterior risk larger than requested budget",
+      "Asymmetric/invalid/nonfinite covariance",
+      "Small-scale invalid covariance cannot use absolute PSD tolerance",
+      "Double-variance underflow",
+      "Unrepresentable exponent rejected"
+    ],
+    "wrong_gaussian_threshold": "Product-normal tail exceeds Gaussian-marginal budget; retained as a negative control."
+  },
+  "experiments": {
+    "cases": 6,
+    "seeds_per_case": 4096,
+    "seed": "mt19937(431000+trial), paired across cases, not pooled",
+    "prior_and_motion_parameters": "Unchanged from preceding changing-motion report and test source.",
+    "all_trials_reported": true,
+    "outcome_selection": false,
+    "per_trial_parameters": "One persistent gain/bias draw, retained throughout dropout; no redraw at checkpoints.",
+    "old_gaussian_ellipse": "Unchanged chi-square(4) threshold 9.48772903678; failed gain-case coverage retained, not relabelled.",
+    "minimum_claimed_coverage": 0.95,
+    "statistical_check": "One-sided independent-trial screen coverage >= .95-3*sqrt(.95*.05/4096), in addition to analytic tail envelope. No empirical threshold selection."
+  },
+  "results": {
+    "status": "passed",
+    "scope": "test_local_exact_changing_motion_product_moments",
+    "checks": 697840,
+    "seeds_per_case": 4096,
+    "dense_primitive_oracle_max_error": 9.68604536855e-15,
+    "expected_nees_4d": {
+      "exact": 4,
+      "wrong_first_order": 14.0065310395,
+      "wrong_white_product": 9.60490969121,
+      "wrong_world_axis_gain": 3.83984567345,
+      "wrong_omitted_gain_offset": 3.83470084926,
+      "wrong_missing_product_process": 7.11354612895,
+      "wrong_endpoint_velocity": 6.99982473222
+    },
+    "negative_control_max_covariance_errors": {
+      "first_order": 0.0002088,
+      "white_product": 0.0002088,
+      "missing_product_process": 0.0001728,
+      "world_axis_gain": 0.00136427221189,
+      "omitted_gain_offset": 0.000421080248926,
+      "endpoint_velocity": 0.000144322687871
+    },
+    "conditional_gaussian_confidence_qualified": false,
+    "uncertain_geometry_qualified": false,
+    "guarded_uncertainty_qualified": false,
+    "confidence_candidate_decision": "reject_gaussian_ellipse_for_gain_products",
+    "declared_model_unconditional_rectangle_bound": true,
+    "posterior_confidence_qualified": false,
+    "probability_audit": {
+      "analytic_mgf_integral_max_error": 1.01484109744e-12,
+      "quadrature_tail_refinement_max_change": 2.8475342822e-9,
+      "minimum_cell_envelope_margin": 1.98625837999e-16,
+      "fine_to_coarse_interval_width_ratio": 0.908595529042
+    },
+    "exposure_filter_integrated": false,
+    "shadow_integrated": false,
+    "control_qualified": false,
+    "changing_velocity_gain_only": {
+      "mean_nees_4d": 3.97681246447,
+      "nees_empirical_se": 0.0696169989184,
+      "nominal_95_ellipse_coverage": 0.912353515625,
+      "coverage_empirical_se": 0.00441843887451,
+      "maximum_covariance_element_z": 1.98564918439,
+      "position_rmse_m": 0.0208724811654,
+      "non_gaussian_joint_bound": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.973388671875,
+        "coverage_empirical_se": 0.002514759427,
+        "certified_union_risk": 0.05,
+        "intervals": [
+          {
+            "lower": -0.0583363802938,
+            "upper": 0.0554294922987,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0948023508886,
+            "chernoff_upper_radius": 0.0913590085447
+          },
+          {
+            "lower": -0.0486179983667,
+            "upper": 0.0487442860168,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0780628474655,
+            "chernoff_upper_radius": 0.0782106956434
+          },
+          {
+            "lower": -0.0600449767755,
+            "upper": 0.0601602649301,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.102625578989,
+            "chernoff_upper_radius": 0.102797767429
+          },
+          {
+            "lower": -0.0528509240529,
+            "upper": 0.0528655136439,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0877583599842,
+            "chernoff_upper_radius": 0.0877798994509
+          }
+        ]
+      },
+      "preselected_time_family": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.989013671875,
+        "coverage_empirical_se": 0.00162872385215,
+        "certified_union_risk": 0.05,
+        "coordinate_count": 4,
+        "look_count": 6,
+        "per_tail_risk": 0.00104166666667,
+        "times_s": [
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1,
+          1.2
+        ],
+        "intervals_by_time": [
+          [
+            [
+              -0.0138725148227,
+              0.0143395123563
+            ],
+            [
+              -0.00660735151553,
+              0.00663231987832
+            ],
+            [
+              -0.0927167211866,
+              0.0933221546037
+            ],
+            [
+              -0.0431349310923,
+              0.0431496212013
+            ]
+          ],
+          [
+            [
+              -0.0325504835279,
+              0.0333560957946
+            ],
+            [
+              -0.0135063029113,
+              0.0135072853327
+            ],
+            [
+              -0.103040083368,
+              0.102861951248
+            ],
+            [
+              -0.0578268036482,
+              0.0576170028775
+            ]
+          ],
+          [
+            [
+              -0.0495578442685,
+              0.0496371987409
+            ],
+            [
+              -0.0243646019979,
+              0.0243535997205
+            ],
+            [
+              -0.0840723646577,
+              0.0837805843767
+            ],
+            [
+              -0.0789828392209,
+              0.078731568897
+            ]
+          ],
+          [
+            [
+              -0.0614411640132,
+              0.0597912924794
+            ],
+            [
+              -0.0394354847049,
+              0.0393036233142
+            ],
+            [
+              -0.0691783886099,
+              0.0691841952306
+            ],
+            [
+              -0.0899990837749,
+              0.0899411587538
+            ]
+          ],
+          [
+            [
+              -0.071162056349,
+              0.0680025566061
+            ],
+            [
+              -0.0553103928013,
+              0.0551628034735
+            ],
+            [
+              -0.0762197777858,
+              0.0761956780394
+            ],
+            [
+              -0.0863008176408,
+              0.0863889628829
+            ]
+          ],
+          [
+            [
+              -0.082698553493,
+              0.0788656544031
+            ],
+            [
+              -0.0688222686358,
+              0.0689873725438
+            ],
+            [
+              -0.0858943094275,
+              0.0860683467495
+            ],
+            [
+              -0.07488464538,
+              0.0749067254533
+            ]
+          ]
+        ],
+        "arbitrary_or_continuous_time_coverage": false
+      }
+    },
+    "turning_known_geometry_gain_only": {
+      "mean_nees_4d": 4.05600527975,
+      "nees_empirical_se": 0.0830084594464,
+      "nominal_95_ellipse_coverage": 0.91015625,
+      "coverage_empirical_se": 0.00446809027544,
+      "maximum_covariance_element_z": 2.48774557134,
+      "position_rmse_m": 0.0176218031779,
+      "non_gaussian_joint_bound": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.9716796875,
+        "coverage_empirical_se": 0.00259197380825,
+        "certified_union_risk": 0.05,
+        "intervals": [
+          {
+            "lower": -0.0441288739265,
+            "upper": 0.0414230852616,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0708016657044,
+            "chernoff_upper_radius": 0.0674601211648
+          },
+          {
+            "lower": -0.042874736472,
+            "upper": 0.0443754285373,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0732373246146,
+            "chernoff_upper_radius": 0.0753744601307
+          },
+          {
+            "lower": -0.0502721840178,
+            "upper": 0.0503120438471,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0841666474511,
+            "chernoff_upper_radius": 0.0842398907691
+          },
+          {
+            "lower": -0.0598536126575,
+            "upper": 0.0598622274082,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.102269372817,
+            "chernoff_upper_radius": 0.102282284356
+          }
+        ]
+      },
+      "preselected_time_family": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.98681640625,
+        "coverage_empirical_se": 0.00178219455533,
+        "certified_union_risk": 0.05,
+        "coordinate_count": 4,
+        "look_count": 6,
+        "per_tail_risk": 0.00104166666667,
+        "times_s": [
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1,
+          1.2
+        ],
+        "intervals_by_time": [
+          [
+            [
+              -0.014301554716,
+              0.0148096119646
+            ],
+            [
+              -0.00852612571926,
+              0.00872456488392
+            ],
+            [
+              -0.0839980764465,
+              0.0840390460287
+            ],
+            [
+              -0.0622277215666,
+              0.0622138411703
+            ]
+          ],
+          [
+            [
+              -0.0281176461315,
+              0.028156460812
+            ],
+            [
+              -0.019343723628,
+              0.0191957030715
+            ],
+            [
+              -0.0784514114338,
+              0.0784382180912
+            ],
+            [
+              -0.0639450239032,
+              0.0637018429521
+            ]
+          ],
+          [
+            [
+              -0.0385707678982,
+              0.0374359320526
+            ],
+            [
+              -0.026942077383,
+              0.0258261677664
+            ],
+            [
+              -0.0704995316634,
+              0.0703403445411
+            ],
+            [
+              -0.0732049977654,
+              0.0728501291403
+            ]
+          ],
+          [
+            [
+              -0.0467433427285,
+              0.0443839856129
+            ],
+            [
+              -0.0335872636293,
+              0.0335651140543
+            ],
+            [
+              -0.0603945089135,
+              0.0603945041927
+            ],
+            [
+              -0.0985140817338,
+              0.0983158547433
+            ]
+          ],
+          [
+            [
+              -0.0536848073311,
+              0.0503149189192
+            ],
+            [
+              -0.047020996907,
+              0.0486915143986
+            ],
+            [
+              -0.0672846546062,
+              0.0672599777677
+            ],
+            [
+              -0.0978804003508,
+              0.0979920867682
+            ]
+          ],
+          [
+            [
+              -0.0623953124049,
+              0.0586765393426
+            ],
+            [
+              -0.0616704258605,
+              0.063890853672
+            ],
+            [
+              -0.0712245187776,
+              0.0712886378147
+            ],
+            [
+              -0.0856033374867,
+              0.0856164182585
+            ]
+          ]
+        ],
+        "arbitrary_or_continuous_time_coverage": false
+      }
+    },
+    "turning_correlated_bias_gain": {
+      "mean_nees_4d": 4.04372038229,
+      "nees_empirical_se": 0.0795172875552,
+      "nominal_95_ellipse_coverage": 0.912109375,
+      "coverage_empirical_se": 0.00442399637269,
+      "maximum_covariance_element_z": 2.50589501109,
+      "position_rmse_m": 0.0180029274207,
+      "non_gaussian_joint_bound": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.970703125,
+        "coverage_empirical_se": 0.00263495916358,
+        "certified_union_risk": 0.05,
+        "intervals": [
+          {
+            "lower": -0.0445586957192,
+            "upper": 0.0418675593197,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0710594777317,
+            "chernoff_upper_radius": 0.067606120703
+          },
+          {
+            "lower": -0.0420953603239,
+            "upper": 0.0434104661897,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0720328798277,
+            "chernoff_upper_radius": 0.0741118332837
+          },
+          {
+            "lower": -0.0502461789574,
+            "upper": 0.0502746071235,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0838360878987,
+            "chernoff_upper_radius": 0.0838927608909
+          },
+          {
+            "lower": -0.0589688106897,
+            "upper": 0.0589699685911,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.101000892627,
+            "chernoff_upper_radius": 0.101002704687
+          }
+        ]
+      },
+      "preselected_time_family": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.9853515625,
+        "coverage_empirical_se": 0.00187720318338,
+        "certified_union_risk": 0.05,
+        "coordinate_count": 4,
+        "look_count": 6,
+        "per_tail_risk": 0.00104166666667,
+        "times_s": [
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1,
+          1.2
+        ],
+        "intervals_by_time": [
+          [
+            [
+              -0.0148510389099,
+              0.0154250969598
+            ],
+            [
+              -0.00904536696946,
+              0.00926103473196
+            ],
+            [
+              -0.0866752688102,
+              0.0867043788358
+            ],
+            [
+              -0.064200655844,
+              0.0642126509378
+            ]
+          ],
+          [
+            [
+              -0.0290607733953,
+              0.0291279743963
+            ],
+            [
+              -0.0202213792606,
+              0.0200771374567
+            ],
+            [
+              -0.0790117715754,
+              0.078958445191
+            ],
+            [
+              -0.0657367987272,
+              0.0654571257831
+            ]
+          ],
+          [
+            [
+              -0.0394749556082,
+              0.038260032755
+            ],
+            [
+              -0.0281533283383,
+              0.0269047792138
+            ],
+            [
+              -0.0697781151688,
+              0.0696300653343
+            ],
+            [
+              -0.0711248017515,
+              0.0708241339777
+            ]
+          ],
+          [
+            [
+              -0.0474303868095,
+              0.0449255606689
+            ],
+            [
+              -0.0343199095734,
+              0.0338074333062
+            ],
+            [
+              -0.0608456781136,
+              0.0608398549967
+            ],
+            [
+              -0.0961127457811,
+              0.0959203814587
+            ]
+          ],
+          [
+            [
+              -0.054158507447,
+              0.0506527290026
+            ],
+            [
+              -0.0462829356441,
+              0.0476889029616
+            ],
+            [
+              -0.0686278801479,
+              0.0686016411577
+            ],
+            [
+              -0.0957141742833,
+              0.0958118319092
+            ]
+          ],
+          [
+            [
+              -0.062654816872,
+              0.0588552842488
+            ],
+            [
+              -0.0604136584319,
+              0.062439412991
+            ],
+            [
+              -0.0709742519542,
+              0.0710209163125
+            ],
+            [
+              -0.0842832415166,
+              0.0842850608049
+            ]
+          ]
+        ],
+        "arbitrary_or_continuous_time_coverage": false
+      }
+    },
+    "same_error_across_dropout": {
+      "mean_nees_4d": 4.06506347178,
+      "nees_empirical_se": 0.0788412027432,
+      "nominal_95_ellipse_coverage": 0.91455078125,
+      "coverage_empirical_se": 0.00436795330285,
+      "maximum_covariance_element_z": 2.5028128787,
+      "position_rmse_m": 0.0186059663634,
+      "non_gaussian_joint_bound": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.97021484375,
+        "coverage_empirical_se": 0.0026561581196,
+        "certified_union_risk": 0.05,
+        "intervals": [
+          {
+            "lower": -0.0449044955951,
+            "upper": 0.0423038761987,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0712855853484,
+            "chernoff_upper_radius": 0.0678726043775
+          },
+          {
+            "lower": -0.0425503638496,
+            "upper": 0.0437046173109,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0723595020393,
+            "chernoff_upper_radius": 0.0742195323469
+          },
+          {
+            "lower": -0.0502461789574,
+            "upper": 0.0502746071235,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0838360878987,
+            "chernoff_upper_radius": 0.0838927608909
+          },
+          {
+            "lower": -0.0589688106897,
+            "upper": 0.0589699685911,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.101000892627,
+            "chernoff_upper_radius": 0.101002704687
+          }
+        ]
+      },
+      "preselected_time_family": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.983154296875,
+        "coverage_empirical_se": 0.00201083038099,
+        "certified_union_risk": 0.05,
+        "coordinate_count": 4,
+        "look_count": 6,
+        "per_tail_risk": 0.00104166666667,
+        "times_s": [
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1,
+          1.2
+        ],
+        "intervals_by_time": [
+          [
+            [
+              -0.0148510389099,
+              0.0154250969598
+            ],
+            [
+              -0.00904536696946,
+              0.00926103473196
+            ],
+            [
+              -0.0866752688102,
+              0.0867043788358
+            ],
+            [
+              -0.064200655844,
+              0.0642126509378
+            ]
+          ],
+          [
+            [
+              -0.0290607733953,
+              0.0291279743963
+            ],
+            [
+              -0.0202213792606,
+              0.0200771374567
+            ],
+            [
+              -0.0790117715754,
+              0.078958445191
+            ],
+            [
+              -0.0657367987272,
+              0.0654571257831
+            ]
+          ],
+          [
+            [
+              -0.0463024207411,
+              0.0459323504039
+            ],
+            [
+              -0.0364330786116,
+              0.0359534724118
+            ],
+            [
+              -0.180638311832,
+              0.180626887234
+            ],
+            [
+              -0.176110315164,
+              0.176072110104
+            ]
+          ],
+          [
+            [
+              -0.0480091300571,
+              0.0455274483655
+            ],
+            [
+              -0.0351712853436,
+              0.0346737195119
+            ],
+            [
+              -0.0608456777739,
+              0.0608398547738
+            ],
+            [
+              -0.0961127463962,
+              0.0959203809172
+            ]
+          ],
+          [
+            [
+              -0.0545455548569,
+              0.0510877380649
+            ],
+            [
+              -0.0468443613446,
+              0.0480569269881
+            ],
+            [
+              -0.0686278801479,
+              0.0686016411577
+            ],
+            [
+              -0.0957141742833,
+              0.0958118319092
+            ]
+          ],
+          [
+            [
+              -0.0629083921957,
+              0.0591793737296
+            ],
+            [
+              -0.0608221027936,
+              0.0626194825359
+            ],
+            [
+              -0.0709742519542,
+              0.0710209163125
+            ],
+            [
+              -0.0842832415166,
+              0.0842850608049
+            ]
+          ]
+        ],
+        "arbitrary_or_continuous_time_coverage": false
+      }
+    },
+    "variable_timestep": {
+      "mean_nees_4d": 4.01440161487,
+      "nees_empirical_se": 0.0791687144219,
+      "nominal_95_ellipse_coverage": 0.907470703125,
+      "coverage_empirical_se": 0.00452768248827,
+      "maximum_covariance_element_z": 1.49396212481,
+      "position_rmse_m": 0.0184313873909,
+      "non_gaussian_joint_bound": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.975830078125,
+        "coverage_empirical_se": 0.00239963257846,
+        "certified_union_risk": 0.05,
+        "intervals": [
+          {
+            "lower": -0.0450235687052,
+            "upper": 0.0423080837529,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0714135837758,
+            "chernoff_upper_radius": 0.067849117304
+          },
+          {
+            "lower": -0.042565642336,
+            "upper": 0.0437411530882,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0723538862656,
+            "chernoff_upper_radius": 0.0742511051584
+          },
+          {
+            "lower": -0.0477185726287,
+            "upper": 0.0477291272552,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0818751691637,
+            "chernoff_upper_radius": 0.0818945220235
+          },
+          {
+            "lower": -0.0565865276691,
+            "upper": 0.0565834178828,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.098954649836,
+            "chernoff_upper_radius": 0.0989496993496
+          }
+        ]
+      },
+      "preselected_time_family": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.983642578125,
+        "coverage_empirical_se": 0.00198196560326,
+        "certified_union_risk": 0.05,
+        "coordinate_count": 4,
+        "look_count": 6,
+        "per_tail_risk": 0.00104166666667,
+        "times_s": [
+          0.21,
+          0.41,
+          0.6,
+          0.81,
+          1.015,
+          1.2
+        ],
+        "intervals_by_time": [
+          [
+            [
+              -0.01584396187,
+              0.0161977835134
+            ],
+            [
+              -0.00965167681256,
+              0.0097794182252
+            ],
+            [
+              -0.084641459946,
+              0.0846281480784
+            ],
+            [
+              -0.0629634352304,
+              0.062937822036
+            ]
+          ],
+          [
+            [
+              -0.0299464283161,
+              0.0297907962866
+            ],
+            [
+              -0.0209061862093,
+              0.0206565632848
+            ],
+            [
+              -0.0897647575529,
+              0.0897558936349
+            ],
+            [
+              -0.0786591721652,
+              0.0785961642615
+            ]
+          ],
+          [
+            [
+              -0.0469165343959,
+              0.0464127836309
+            ],
+            [
+              -0.0370378539083,
+              0.03654923405
+            ],
+            [
+              -0.182915908664,
+              0.182913709323
+            ],
+            [
+              -0.178502566731,
+              0.178491197515
+            ]
+          ],
+          [
+            [
+              -0.0485375295056,
+              0.0458030759043
+            ],
+            [
+              -0.0356696328748,
+              0.0352562081318
+            ],
+            [
+              -0.0581467524096,
+              0.0581410319979
+            ],
+            [
+              -0.0948235242353,
+              0.094769341956
+            ]
+          ],
+          [
+            [
+              -0.0552368180338,
+              0.0515516449403
+            ],
+            [
+              -0.0479283095714,
+              0.0492472199948
+            ],
+            [
+              -0.0669237363902,
+              0.066908697886
+            ],
+            [
+              -0.0934732137201,
+              0.0935298003132
+            ]
+          ],
+          [
+            [
+              -0.063049023656,
+              0.0591554968959
+            ],
+            [
+              -0.0608229444358,
+              0.062654358823
+            ],
+            [
+              -0.0686520718431,
+              0.068668691271
+            ],
+            [
+              -0.0819392264562,
+              0.0819345078037
+            ]
+          ]
+        ],
+        "arbitrary_or_continuous_time_coverage": false
+      }
+    },
+    "zero_gain_bias_only_gaussian_control": {
+      "mean_nees_4d": 3.97385667857,
+      "nees_empirical_se": 0.0439729514554,
+      "nominal_95_ellipse_coverage": 0.94873046875,
+      "coverage_empirical_se": 0.00344604642181,
+      "maximum_covariance_element_z": 1.26110496695,
+      "position_rmse_m": 0.0050994780524,
+      "non_gaussian_joint_bound": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.952392578125,
+        "coverage_empirical_se": 0.0033270962046,
+        "certified_union_risk": 0.05,
+        "intervals": [
+          {
+            "lower": -0.00977132639463,
+            "upper": 0.00977132639463,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0124638654719,
+            "chernoff_upper_radius": 0.0124638654719
+          },
+          {
+            "lower": -0.00823559182495,
+            "upper": 0.00823559182495,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0105049513692,
+            "chernoff_upper_radius": 0.0105049513692
+          },
+          {
+            "lower": -0.0241845037882,
+            "upper": 0.0241845037882,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0308486677803,
+            "chernoff_upper_radius": 0.0308486677803
+          },
+          {
+            "lower": -0.023606349696,
+            "upper": 0.023606349696,
+            "lower_tail_bound": 0.00625,
+            "upper_tail_bound": 0.00625,
+            "chernoff_lower_radius": 0.0301112003644,
+            "chernoff_upper_radius": 0.0301112003644
+          }
+        ]
+      },
+      "preselected_time_family": {
+        "claimed_coverage_minimum": 0.95,
+        "observed_coverage": 0.96826171875,
+        "coverage_empirical_se": 0.00273910139525,
+        "certified_union_risk": 0.05,
+        "coordinate_count": 4,
+        "look_count": 6,
+        "per_tail_risk": 0.00104166666667,
+        "times_s": [
+          0.2,
+          0.4,
+          0.6,
+          0.8,
+          1,
+          1.2
+        ],
+        "intervals_by_time": [
+          [
+            [
+              -0.00186351892923,
+              0.00186351892923
+            ],
+            [
+              -0.00218927226355,
+              0.00218927226355
+            ],
+            [
+              -0.0299322986662,
+              0.0299322986662
+            ],
+            [
+              -0.0302237706262,
+              0.0302237706262
+            ]
+          ],
+          [
+            [
+              -0.00396758265418,
+              0.00396758265418
+            ],
+            [
+              -0.00426986998011,
+              0.00426986998011
+            ],
+            [
+              -0.0303856090837,
+              0.0303856090837
+            ],
+            [
+              -0.0300135710106,
+              0.0300135710106
+            ]
+          ],
+          [
+            [
+              -0.00615969093246,
+              0.00615969093246
+            ],
+            [
+              -0.00609767837387,
+              0.00609767837387
+            ],
+            [
+              -0.0304608755101,
+              0.0304608755101
+            ],
+            [
+              -0.0296849321197,
+              0.0296849321197
+            ]
+          ],
+          [
+            [
+              -0.00826780497981,
+              0.00826780497981
+            ],
+            [
+              -0.00764466907456,
+              0.00764466907456
+            ],
+            [
+              -0.0302091215674,
+              0.0302091215674
+            ],
+            [
+              -0.0293718686231,
+              0.0293718686231
+            ]
+          ],
+          [
+            [
+              -0.0102150988099,
+              0.0102150988099
+            ],
+            [
+              -0.00896659491062,
+              0.00896659491062
+            ],
+            [
+              -0.0299170482071,
+              0.0299170482071
+            ],
+            [
+              -0.0291545963343,
+              0.0291545963343
+            ]
+          ],
+          [
+            [
+              -0.0120418534288,
+              0.0120418534288
+            ],
+            [
+              -0.0101492658878,
+              0.0101492658878
+            ],
+            [
+              -0.0298041676333,
+              0.0298041676333
+            ],
+            [
+              -0.0290916700096,
+              0.0290916700096
+            ]
+          ]
+        ],
+        "arbitrary_or_continuous_time_coverage": false
+      }
+    }
+  },
+  "verification": {
+    "focused_ctests": {
+      "passed": 28,
+      "total": 28,
+      "elapsed_s": 85.44
+    },
+    "final_hardened_target_ctest": {
+      "passed": true,
+      "elapsed_s": 6.94,
+      "checks": 697840
+    },
+    "sanitizers": {
+      "address": true,
+      "undefined_behavior": true,
+      "leak_detection": true,
+      "exit_code": 0,
+      "diagnostics": "none",
+      "compiler": "c++ -std=c++17 -Wall -Wextra -Werror -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer"
+    },
+    "diff_check": "clean",
+    "production_and_existing_exposure_source_hashes_unchanged": true,
+    "not_run": [
+      "Full repository suite",
+      "Live physics locomotion",
+      "Pi/hardware",
+      "240 Hz performance qualification"
+    ]
+  },
+  "decision": {
+    "keep": "Restricted unconditional non-Gaussian rectangle bounds and finite preselected-time ledger.",
+    "reject": "Gaussian-ellipse confidence interpretation for gain-product errors.",
+    "posterior_or_innovation_selected_confidence": false,
+    "uncertain_geometry_qualified": false,
+    "delayed_factors_integrated": false,
+    "physical_aiding": false,
+    "shadow_integration": false,
+    "control": false,
+    "next": [
+      "Bounded known-geometry port into existing cloned reference, with original noise-basis comparisons for delayed/out-of-order factors and source/acquisition/horizon provenance.",
+      "Conditional posterior and rejection-conditioned confidence.",
+      "Uncertain geometry/gyro and intra-exposure rotation; joint reset priors.",
+      "Bounded cost and isolated continuous shadow; physical priors remain independently unqualified."
+    ]
+  },
+  "source_sha256": {
+    "hexapod-server/tests/test_relative_navigation_changing_motion.cpp": "6b4ba9bec1ff97964cafa1a23672dc417a358ce47ea5a18af59cb6fef1d3f6f1",
+    "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+    "hexapod-server/CMakeLists.txt": "68bfbaf9da1662f1eb216edfb4e561e0b64945a8626769ad6aaed93686a71775",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "c153d177957fd9f520313ed335d4a580713625a9e354d024824d959e006f2121",
+    "hexapod-server/tests/test_relative_navigation_flow_parameters.cpp": "214ed2ad80a062856dd6607d8b7b18584802ac860f17ca3fdade97d4122cf56f",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-01",
+  "purpose": "E8a_b_chronological_shared_state_E9_conservative_assembled_LP_E10a_parameter_census",
+  "tree": {"head": "bee95cd4b87831ef6c807e8f270130232448fa9a", "dirty": true, "preexisting_work_preserved": true},
+  "scope": {
+    "software_only": true, "physical_operations": false, "device_settings_changed": false,
+    "runtime_worker_or_production_selection_changed": false,
+    "original_motion_sensor_error_or_freshness_bounds_changed": false,
+    "frozen_fixture_or_qualification_recaptured": false,
+    "qualification_admitted": false, "control_authority": false,
+    "commit_or_push": false, "full_repository_verification_claimed": false
+  },
+  "E8": {
+    "exporter": "hexapod-server/tools/replay_native_gait_packets.cpp --horizon-dump NEW_JSONL",
+    "solver_tool": "hexapod-server/tools/audit_native_horizon_lp.py",
+    "first_original_successful_graph_per_flow_ID": true,
+    "required_original_manifest": "SHA256_count_source_IDs_complete_source_replay_no_successful_only_campaign",
+    "truth_passed_to_graph_or_optimizer": false,
+    "capture_cost_included_in_export_timings": true,
+    "shared_absolute_body_IMU_lever_states_and_span_integrals": true,
+    "both_original_camera_angle_and_motion_constraints_retained": true,
+    "changing_camera_matrix_remainder_retained": true,
+    "maximum_exposures": 2,
+    "fast_source_max_age_us": 50000,
+    "sonar_source_max_age_us": 150000,
+    "uncertain_acquisition": "unsupported_explicit_reject_no_midpoint",
+    "partial_misaligned_partitions": "unavailable_no_interpolation",
+    "gaps": "unavailable_no_invented_dynamics",
+    "duplicate_identity": "idempotent_no_independent_information",
+    "conflicting_identity_context_or_source_fault": "reject_no_prior_reuse",
+    "shared_calibration_variables_explicit": false,
+    "full_nonlinear_model_implemented": false
+  },
+  "E9": {
+    "solver": "HiGHS", "version": "1.15.1", "production_dependency": false,
+    "assembly_interval_operations": "directed_exact_rational_to_binary64",
+    "coefficient_conversion_and_numerically_tiny_terms": "enclosed_in_row_bounds_never_silently_discarded",
+    "bound_certificate": "exact_rational_Lagrangian_residual_minimized_over_finite_row_and_variable_boxes",
+    "requires_approximate_dual_feasibility": false,
+    "stored_LP_bound_certified": true,
+    "upstream_physical_arithmetic_and_nonlinear_feasibility_certified": false,
+    "optimizer_output_fed_to_estimator": false,
+    "same_model_cold_numerical_restart_policy": "once_no_equations_bounds_variables_or_observations_removed",
+    "unresolved_numerical_failure": "stop_audit_not_skip_window"
+  },
+  "matched_query_pilots": [
+    {
+      "name": "forward", "captured_exposures": 639, "warmup_exposures_omitted": 1,
+      "available_query_windows_per_comparison": 638, "synthetic_references_per_comparison": 637,
+      "endpoint_and_current_component_reference_misses": 0,
+      "reference_containment_epsilon": 0,
+      "original_E6_current_velocity_full_width_mps": 1.2415099954006577,
+      "single_exposure_LP_current_full_width_mps": 1.2292559807906964,
+      "two_exposure_LP_current_full_width_mps": 1.222939771820214,
+      "two_exposure_endpoint_full_width_mps": 1.1151195142749146,
+      "single_exposure_p99_us": 166816.456, "two_exposure_p99_us": 308912.093,
+      "single_cold_numerical_restarts": 0, "two_cold_numerical_restarts": 0,
+      "two_max_certificate_gap_from_numerical_primal": 8.003264717615366e-12
+    },
+    {
+      "name": "turn", "captured_exposures": 639, "warmup_exposures_omitted": 1,
+      "available_query_windows_per_comparison": 638, "synthetic_references_per_comparison": 637,
+      "endpoint_and_current_component_reference_misses": 0,
+      "reference_containment_epsilon": 0,
+      "original_E6_current_velocity_full_width_mps": 2.796474238158245,
+      "single_exposure_LP_current_full_width_mps": 2.287325937735064,
+      "two_exposure_LP_current_full_width_mps": 2.265997480789848,
+      "two_exposure_endpoint_full_width_mps": 2.1570425044770225,
+      "single_exposure_p99_us": 170670.288, "two_exposure_p99_us": 302510.612,
+      "single_cold_numerical_restarts": 1, "initial_nonoptimal_status": "Unknown",
+      "two_cold_numerical_restarts": 0,
+      "single_max_certificate_gap_from_numerical_primal": 2.6889821702624772e-8,
+      "two_max_certificate_gap_from_numerical_primal": 1.22291066162461e-13
+    }
+  ],
+  "compute_scope": "complete_window_graph_build_four_optimizations_exact_certificate_under_concurrent_WSL_analysis_not_hardware_latency",
+  "graph_sizes": {"single_variables": 166, "single_constraints": 286, "two_variables": 326, "two_constraints": 570},
+  "interpretation": {
+    "dominant_gain": "tighter_single_exposure_algebra_not_temporal_breakthrough",
+    "additional_history_gain_percent_approx": [0.51, 0.93],
+    "height_improved": false,
+    "usefulness_or_real_time_admission": false,
+    "full_14_trace_campaign_justified": false,
+    "physical_unobservability_proved": false
+  },
+  "E10a_census": {
+    "eligible_in_existing_declared_rigid_fixed_plane_episode": ["rigid_origins_and_mounts", "plane_datum", "range_calibration_offset"],
+    "precedent": "native-integrated-gait-development-v8.json_and_native_height_difference.hpp",
+    "already_fixed_not_new_unknown": ["nominal_raw_to_angular_integral_matrix"],
+    "constant_latent_not_promised": ["accelerometer_bias_norm_error", "attitude_base_error", "gyro_base_error", "force_base_error", "range_base_error", "flow_integral_error"],
+    "dynamics_not_constant_parameters": ["range_force_gyro_attitude_rates", "planar_acceleration_cap"],
+    "model_changed_by_census": false,
+    "next": "E10b_labelled_eligible_geometry_leverage_then_bounded_shared_parameters_only_if_material"
+  },
+  "artifacts_sha256": {
+    "/var/tmp/native-e8-forward-context-horizon-20261101.jsonl": "c3ddb259d4de9614ce58f61c95af063f94a152d24b68da94d524a7aa99148bef",
+    "/var/tmp/native-e8-turn-context-horizon-20261101.jsonl": "5966b16b8eb52870f6b37a9df356eaf2ec603e49de1325c5067e0d74f92c24e6",
+    "/var/tmp/native-e9-forward-window1-final-20261101.json": "2572b4d418ab118a1849a010c43a53c2864849fcc7ac4303e9be3349086c3f84",
+    "/var/tmp/native-e9-forward-window2-final-20261101.json": "1b446f10ee2f9c77c884cd056eb343203798121a26f5a50214091176d8c1fd9d",
+    "/var/tmp/native-e9-turn-window1-final-20261101.json": "103f9086722b9b5cd7a927b0fb425fd0a724fa71df7c9fe2c08c005c8d98f43d",
+    "/var/tmp/native-e9-turn-window2-final-20261101.json": "5fe307279373bf5ac1bca22282fd1a0c4013dab129a4b7dcb199d8ca44f93a69"
+  },
+  "validation": {
+    "targeted_CTests": {"passed": 48, "failed": 0, "junit": "/var/tmp/native-e8-e9-targeted-20261101.xml"},
+    "final_schema_and_integrity_checks": "pass",
+    "overwrite_baseline_simultaneous_dump_negative_CLI_tests": "pass_no_fixture_modification",
+    "optional_HiGHS_analytic_alias_and_rounding_tests": "pass",
+    "historical_source_fidelity": "pass", "normal_server_build": "pass",
+    "unchanged_native_qualification_helper_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "v16_fixture_unchanged": true, "diff_whitespace_check": "pass",
+    "physical_tests_and_full_verify": "not_run"
+  }
+}

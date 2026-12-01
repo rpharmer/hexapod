@@ -1,0 +1,705 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "campaign": "coverage_PIT_diagnostic_pilot",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true,
+    "source_sha256": {
+      "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+      "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef",
+      "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f",
+      "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+      "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "d74b56a036f12bb67a7313f8db9fd9c940156361315e30429432b68c41e60402",
+      "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+      "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+      "hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": "a4add0c3e5aed59c2c7adae8f072b1917eb572b32cce14e28662e3398c20f8c1",
+      "hexapod-server/tests/test_relative_navigation_coverage_pilot.py": "ee12483f7e2393bde38dbab69ce50857ab7405a853dfe88a1ca1cd19e0efc328",
+      "hexapod-server/tools/run_relative_navigation_coverage_pilot.py": "6b383dd128dc271ae2b246e2a777f32c91ba542c12df69f164966d58547447b7",
+      "hexapod-server/CMakeLists.txt": "910d4d241f2631f19b4d8dbe70185749e8e6068eb6f7437a607313902b112857",
+      "hexapod-server/build-tests/test_relative_navigation_conditional_blocks": "a139d1188c8563016ae7029596abeeb966f73a8bdc027c4506d42379c64d12e9"
+    },
+    "immutable_pilot_binary_and_runner_identity_verified": true,
+    "unchanged_from_preceding_batch": [
+      "production StateFusion",
+      "production flow_velocity_aid",
+      "trajectory generative law",
+      "BlockPosterior summaries",
+      "ConditionalBlockChain transitions",
+      "FrozenInputMetric proposal geometry"
+    ]
+  },
+  "implementation": {
+    "offline_only": true,
+    "model_sampling_interval_and_PIT_calculations_language": "C++",
+    "python_orchestration_only": true,
+    "optional_cli": "--coverage-diagnostic 0|1, default 0; no change to sampling/RNG",
+    "original_truth_and_equal_tail_95_intervals": true,
+    "original_five_axis_bonferroni_event_retained": true,
+    "original_left_right_CDF_atom_identity_retained": true,
+    "auxiliary_PIT_uniform": "seeded solely by data seed XOR 0x733A02F99C1421; shared by all methods/repeats of the same history",
+    "randomized_PIT_MC_error": "combined left+U*(right-left) functional per record; left/right dependence retained",
+    "tail_margin_screen": "3 batch MC SE, descriptive, not confidence bound/gate",
+    "constant_CDF_zero_error_treated_as_unassessed": true,
+    "every_requested_history_and_timeout_kept_in_denominator": true,
+    "automatic_retry": false,
+    "outcome_ledger_written_per_request": true,
+    "exclusive_output_directory_and_files": true
+  },
+  "predeclared_design": {
+    "histories": [
+      {
+        "profile": "drift",
+        "seed": 990903
+      },
+      {
+        "profile": "drift",
+        "seed": 990904
+      },
+      {
+        "profile": "missing",
+        "seed": 990905
+      },
+      {
+        "profile": "missing",
+        "seed": 990906
+      }
+    ],
+    "methods": [
+      "global control with pilot not applied",
+      "frozen aligned"
+    ],
+    "independent_repeats": 2,
+    "requested_runs": 16,
+    "distinct_generated_histories": 4,
+    "frames": 64,
+    "chains": 4,
+    "sampling_warmup_per_chain": 512,
+    "retained_per_chain": 1024,
+    "input_step": 0.8,
+    "input_moves": 1,
+    "node_period": 8,
+    "collapsed_single_label_updates": 4,
+    "pilot_warmup_per_chain": 128,
+    "pilot_draws_per_chain": 128,
+    "sampling_seed": "881911 + 1009*history_index + 31263*repeat_index",
+    "fixed_before_new_history_results": true,
+    "jobs": 3,
+    "per_request_timeout_s": 600,
+    "matched_pilot_work_for_global_control": true,
+    "repeats_and_correlated_coordinates_are_not_independent_coverage_trials": true,
+    "smaller_budget_than_previous_2048_draw_screen": true,
+    "controlled_performance_or_deadline_benchmark": false
+  },
+  "verification": {
+    "focused_ctests_passed": 9,
+    "focused_ctests_failed": 0,
+    "runner_unit_tests": 7,
+    "optimized_contract_assertions": 463539,
+    "asan_ubsan_contract_assertions": 463539,
+    "leak_detection": true,
+    "sanitized_aligned_paired_label_coverage_smoke_computed": true,
+    "analytic_normal_and_atom_quantile_CDF_randomized_PIT_oracle": true,
+    "correlated_CDF_MC_error_functional_independently_checked": true,
+    "nonfinite_truth_and_unavailable_posterior_no_partial_diagnostic": true,
+    "runner_checks": [
+      "fixed denominators",
+      "seed pairing/independence",
+      "timeout as unavailable",
+      "missing/duplicate outcomes",
+      "coverage flips",
+      "PIT randomizer mismatch",
+      "pilot mismatch",
+      "zero MC error caution",
+      "strict JSON",
+      "exclusive artifact creation"
+    ],
+    "invalid_sampler_CLI_combinations_rejected": 45,
+    "diagnostic_toggle_changes_no_sampling_or_audit_or_RNG": true,
+    "preceding_default16_complete_numerical_output_unchanged": true,
+    "all_16_pilot_runs_computed": true,
+    "all_paired_pilot_inputs_and_matrices_identical": true,
+    "git_diff_check": true,
+    "full_repository_verification": false,
+    "physical_or_Pi_work": false
+  },
+  "results": {
+    "requested_runs": 16,
+    "computed_runs": 16,
+    "generated_histories": 4,
+    "unavailable_comparisons": 0,
+    "paired_pilots_identical": true,
+    "coverage_flip_comparisons": [],
+    "joint_flip_comparisons": [],
+    "max_independent_repeat_PIT_absolute_delta": 0.0512883240202161,
+    "max_paired_method_PIT_absolute_delta": 0.055419921875,
+    "max_independent_repeat_PIT_delta_in_combined_batch_SE": 2.446279190459389,
+    "method_combined_SE_is_not_independent_test": true,
+    "groups": [
+      {
+        "requested_histories": 4,
+        "empirical_randomized_PIT_KS_available_only_diagnostic_by_axis": [
+          0.3299366845841514,
+          0.5402634816738118,
+          0.5444483721060569,
+          0.41070451133075725,
+          0.40754041865735013,
+          0.2691470313733479,
+          0.409423828125,
+          0.369384765625,
+          0.4794921875,
+          0.414794921875,
+          0.2958984375,
+          0.3857421875,
+          0.243408203125,
+          0.3540164404749666,
+          0.23954758269983434
+        ],
+        "repeat": 0,
+        "scheme": "global",
+        "covered_by_axis": [
+          4,
+          4,
+          4,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "joint_covered": 4,
+        "tail_screen_counts_across_correlated_axes_not_independent_trials": {
+          "inside_3_batch_SE": 53,
+          "outside_3_batch_SE": 2,
+          "boundary_within_3_batch_SE": 2,
+          "constant_cdf_unassessed": 3,
+          "mc_error_unavailable": 0
+        },
+        "available_histories": 4
+      },
+      {
+        "requested_histories": 4,
+        "empirical_randomized_PIT_KS_available_only_diagnostic_by_axis": [
+          0.3316817572133761,
+          0.5719557702525704,
+          0.5371277023029184,
+          0.41519724979311456,
+          0.4279212285219633,
+          0.27178680163712016,
+          0.39208984375,
+          0.400634765625,
+          0.468505859375,
+          0.447265625,
+          0.289794921875,
+          0.41552734375,
+          0.230224609375,
+          0.3510617131555695,
+          0.2393673686084522
+        ],
+        "repeat": 1,
+        "scheme": "global",
+        "covered_by_axis": [
+          4,
+          4,
+          4,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "joint_covered": 4,
+        "tail_screen_counts_across_correlated_axes_not_independent_trials": {
+          "inside_3_batch_SE": 53,
+          "outside_3_batch_SE": 2,
+          "boundary_within_3_batch_SE": 2,
+          "constant_cdf_unassessed": 3,
+          "mc_error_unavailable": 0
+        },
+        "available_histories": 4
+      },
+      {
+        "requested_histories": 4,
+        "empirical_randomized_PIT_KS_available_only_diagnostic_by_axis": [
+          0.368118943615086,
+          0.5362486198051142,
+          0.5330958494680056,
+          0.4188016596595816,
+          0.4075823151605181,
+          0.2798629203791977,
+          0.428466796875,
+          0.4248046875,
+          0.504150390625,
+          0.464599609375,
+          0.29443359375,
+          0.438232421875,
+          0.242431640625,
+          0.3334335085167752,
+          0.23900694042568782
+        ],
+        "repeat": 0,
+        "scheme": "aligned",
+        "covered_by_axis": [
+          4,
+          4,
+          4,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "joint_covered": 4,
+        "tail_screen_counts_across_correlated_axes_not_independent_trials": {
+          "inside_3_batch_SE": 53,
+          "outside_3_batch_SE": 2,
+          "boundary_within_3_batch_SE": 2,
+          "constant_cdf_unassessed": 3,
+          "mc_error_unavailable": 0
+        },
+        "available_histories": 4
+      },
+      {
+        "requested_histories": 4,
+        "empirical_randomized_PIT_KS_available_only_diagnostic_by_axis": [
+          0.32631210059590154,
+          0.5443204338990277,
+          0.5653950355119275,
+          0.41712112819735625,
+          0.4310959021215265,
+          0.2760883404759553,
+          0.403076171875,
+          0.420654296875,
+          0.5,
+          0.456298828125,
+          0.294921875,
+          0.427001953125,
+          0.240966796875,
+          0.34690506496159823,
+          0.2375652276946305
+        ],
+        "repeat": 1,
+        "scheme": "aligned",
+        "covered_by_axis": [
+          4,
+          4,
+          4,
+          3,
+          3,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "joint_covered": 4,
+        "tail_screen_counts_across_correlated_axes_not_independent_trials": {
+          "inside_3_batch_SE": 53,
+          "outside_3_batch_SE": 2,
+          "boundary_within_3_batch_SE": 2,
+          "constant_cdf_unassessed": 3,
+          "mc_error_unavailable": 0
+        },
+        "available_histories": 4
+      }
+    ],
+    "state_names": [
+      "px",
+      "py",
+      "vx",
+      "vy",
+      "flow_bias_x",
+      "flow_bias_y",
+      "relative_yaw",
+      "gyro_error_x",
+      "gyro_error_y",
+      "gyro_error_z",
+      "height_error",
+      "roll_error",
+      "pitch_error",
+      "gain_x",
+      "gain_y"
+    ]
+  },
+  "interpretation": {
+    "diagnostic_not_coverage_or_mixing_qualification": true,
+    "no_marginal_or_joint_coverage_decision_flips": true,
+    "vy_miss_history": "drift 990903, repeated across both methods and repeats",
+    "flow_bias_x_miss_history": "missing 990906, repeated across both methods and repeats",
+    "boundary_CDF_cases": [
+      "drift 990903 py",
+      "drift 990903 relative_yaw"
+    ],
+    "constant_CDF_unassessed_cases": [
+      "drift 990903 gain_x",
+      "drift 990904 gain_y",
+      "missing 990906 gain_x"
+    ],
+    "PIT_differences_are_not_posterior_CDF_error_bounds": true,
+    "four_histories_cannot_certify_95_percent_calibration": true,
+    "empirical_PIT_KS_no_formal_test_or_pass": true,
+    "paired_method_combined_SE_not_independent_test": true
+  },
+  "decision": {
+    "keep": "offline diagnostic harness and reproducible full-request artifacts",
+    "production_or_default_or_bounds_changed": false,
+    "promotion": false,
+    "next": "prescribed larger original-law calibration campaign retaining MC ambiguity and unavailable results; no new acceptance/step/shrinkage sweep",
+    "full_128_history_calibration_completed": false,
+    "alternatives_ranked": [
+      {
+        "direction": "exact packet-label marginalization during joint Gaussian input/motion moves",
+        "status": "prospective; trades analytic motion marginalization for continuous mixture likelihood; tiny exhaustive oracle first"
+      },
+      {
+        "direction": "elliptical slice input/joint moves",
+        "status": "prospective; original likelihood/domain retained; count actual likelihood work; no silent exhausted-search fallback"
+      },
+      {
+        "direction": "cold-target replica exchange",
+        "status": "prospective; exact targets/swaps; do not reuse untempered conditional motion updates at hot replicas"
+      },
+      {
+        "direction": "likelihood-informed low-rank directions",
+        "status": "prospective; retain full complement and exact prior/proposal density"
+      },
+      {
+        "direction": "Rao-Blackwell fault-probability companion diagnostics",
+        "status": "prospective; retain actual bit trace; reduces estimator noise, not an underlying state mixing qualification"
+      }
+    ],
+    "physical_model_timing_noise_and_worker_qualification_deferred": true
+  },
+  "primary_references": [
+    {
+      "title": "Validating Bayesian Inference Algorithms with Simulation-Based Calibration",
+      "url": "https://arxiv.org/abs/1804.06788"
+    },
+    {
+      "title": "Elliptical slice sampling",
+      "url": "https://proceedings.mlr.press/v9/murray10a.html"
+    },
+    {
+      "title": "Dimension-independent likelihood-informed MCMC",
+      "url": "https://arxiv.org/abs/1411.3688"
+    },
+    {
+      "title": "Parallel Tempering: Theory, Applications, and New Perspectives",
+      "url": "https://arxiv.org/abs/physics/0508111"
+    }
+  ],
+  "artifacts": [
+    {
+      "bytes": 461949,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r0-aligned.json",
+      "sha256": "b09b7ad7e9aad53bd6187330a1958b33438cc3692a5cfcd38aef989265bb68c6"
+    },
+    {
+      "bytes": 23552,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r0-aligned.outcome.json",
+      "sha256": "c7e0df8e7e13bfbc2dbbdf88ec0e0b419257ab00719eae1ef4c84645358df17d"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r0-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462025,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r0-global.json",
+      "sha256": "37b8e47c3869a550f12e9bb14079787eded14c1ec495f241c5623a1a492a0ac0"
+    },
+    {
+      "bytes": 23531,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r0-global.outcome.json",
+      "sha256": "2ef00f81514f7f903f0289816dcaafd0ea06e8355f1def7fd43a8bf586d8451d"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r0-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 463273,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r1-aligned.json",
+      "sha256": "440f76899a77ab2371be6693448daece3768e188c9744aee37c46503def3828c"
+    },
+    {
+      "bytes": 23529,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r1-aligned.outcome.json",
+      "sha256": "a3d314d8d6e01e65f7a2a3cbf9f75683c9c41d30c40fd32e7d558d46b125252a"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r1-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 463424,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r1-global.json",
+      "sha256": "3ea95ead6eb3fc2d09ee1cc200e46d94a543a7747f26684efc855313b64c6086"
+    },
+    {
+      "bytes": 23544,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r1-global.outcome.json",
+      "sha256": "3f3797883273cbf6985f19b5adad9396e9d6c976c6ac0c0812fac1e59d0c87c3"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h0-drift-990903-r1-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 464441,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r0-aligned.json",
+      "sha256": "a08fbbabc5c0fe55877d03342a7fa3b95bdf2a5a473ea22bc87a9c15ee030e6c"
+    },
+    {
+      "bytes": 23488,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r0-aligned.outcome.json",
+      "sha256": "6c5d7d66e0234514891beda23a76ae5af715f14257725e23106073c61be0135d"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r0-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 464425,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r0-global.json",
+      "sha256": "ca7ef618e91fa1e4911c06e4e66614b87adf066a200f4b48a764919b373fd77b"
+    },
+    {
+      "bytes": 23510,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r0-global.outcome.json",
+      "sha256": "106ee2987f60f4f222651540793d99735177ea9311452ecc0a8957da130b32e5"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r0-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 465050,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r1-aligned.json",
+      "sha256": "f74bbaeb13d4155a4f79af309809a18e75c6e17175f9ccb95be903694b1c109b"
+    },
+    {
+      "bytes": 23493,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r1-aligned.outcome.json",
+      "sha256": "aab62705a634cae20b224f48105c356bdac8271915f47483d85e47030eea9ed1"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r1-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 464999,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r1-global.json",
+      "sha256": "a2378b21ebdb3606bc7f35ab44152adcb16f8b00d1fc32d671ffe852a2512609"
+    },
+    {
+      "bytes": 23497,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r1-global.outcome.json",
+      "sha256": "b473b953c7a4d7b26958ddaf89e2468a452b5279544ef341971e0d331ed29e29"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h1-drift-990904-r1-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462398,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r0-aligned.json",
+      "sha256": "9e4ab2cc4b2c4aea96fd784c8d987afae7c33b717111e52cd0e29ac34e993f11"
+    },
+    {
+      "bytes": 23588,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r0-aligned.outcome.json",
+      "sha256": "18a17b005b3423364d6c32e401712ff5154826619d029ca27e9011d6b55c3212"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r0-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462385,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r0-global.json",
+      "sha256": "3af8dc8175fb2457054f868b7b6f5cdfb3d29d3cafb37cbd5094afa9e4738e68"
+    },
+    {
+      "bytes": 23584,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r0-global.outcome.json",
+      "sha256": "28d9237d8c2d0a8b4d68ec2a9c82e07069baa8a5f5d1ead6e2c2433622efb54d"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r0-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462570,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r1-aligned.json",
+      "sha256": "10fd16f99af93a5ae2bc3c106c1defa63c3ebaacd63401c3d9fe1c02caa63d5e"
+    },
+    {
+      "bytes": 23537,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r1-aligned.outcome.json",
+      "sha256": "11e9f732dee90e502546c6a8db640b4fec922f84e7fd391d195a2b2cc448b4ec"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r1-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462761,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r1-global.json",
+      "sha256": "6f67b0e9e793d6f44b1cd335618af8c2d676af73c35c415deef03261cb9cba52"
+    },
+    {
+      "bytes": 23560,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r1-global.outcome.json",
+      "sha256": "fc7ff0cdc122a9805cb7fbad70cacd5df89fe57970c2af7bcfb91618eeffd964"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h2-missing-990905-r1-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462284,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r0-aligned.json",
+      "sha256": "22f929b11e1ed1f412276e039e2c970795f90415f0461fc42878cb1e50af1a7b"
+    },
+    {
+      "bytes": 23536,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r0-aligned.outcome.json",
+      "sha256": "cc171e0423d1d53331fd321f1ec5cb53e72ad148c58c92cb3808296f95a1133f"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r0-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462428,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r0-global.json",
+      "sha256": "45f3c6ae720b6e520db7ae9b3e57d3246ae10dc8bc689eed88f783c5d49290a8"
+    },
+    {
+      "bytes": 23513,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r0-global.outcome.json",
+      "sha256": "4bd5ae4d6db8bef0c41e3e61fcce7a178c562fb51e7da6978046399edc91d447"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r0-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462536,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r1-aligned.json",
+      "sha256": "f68e2c957d54c6293345f4781b9a7e5ce73459ce07a67d638736d459ffcc577c"
+    },
+    {
+      "bytes": 23521,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r1-aligned.outcome.json",
+      "sha256": "de444bacd34f274620764a39dd4ab86a9b839ff183a8abe5a8432b59fcb3c004"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r1-aligned.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 462562,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r1-global.json",
+      "sha256": "4579830d4b36f47bc30cd4f13b18bdef10f21370120600ced29939044c7aa22a"
+    },
+    {
+      "bytes": 23549,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r1-global.outcome.json",
+      "sha256": "a5264399d6901cb4fdd893ec710bf069d8b93ccade3eb300f9ef75bc998ef2d3"
+    },
+    {
+      "bytes": 0,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/h3-missing-990906-r1-global.stderr",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 3727,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/manifest.json",
+      "sha256": "a2e47cb2cb5c140abb2b19e54484ae468b37633fd828e566e9c19f6c865335d9"
+    },
+    {
+      "bytes": 527641,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/report.json",
+      "sha256": "a6aad744b83f989d3f3c5dc8e8571c7f51769d5eeacf6fc1e46e433b0f906509"
+    },
+    {
+      "bytes": 659,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/_verification-contracts.json",
+      "sha256": "3ee6d7c0e59859890adfa10f57b66ea5ed4e869c7daf23b254d57285d469cf06"
+    },
+    {
+      "bytes": 659,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/_verification-sanitizer-contracts.json",
+      "sha256": "3ee6d7c0e59859890adfa10f57b66ea5ed4e869c7daf23b254d57285d469cf06"
+    },
+    {
+      "bytes": 98168,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/_verification-sanitizer-smoke.json",
+      "sha256": "3f944b20b7f7e782d9c62f40793ea35071aa2adff66adb9e5d8c1b4273c10727"
+    },
+    {
+      "bytes": 83488,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/_verification-default16.json",
+      "sha256": "0f2b1aa84bb5fa7ac224863c9c8086eedf0846687cf95f18d04752192a262899"
+    },
+    {
+      "bytes": 82432,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/_verification-toggle-off.json",
+      "sha256": "50a7e44ab132a6569d5bd9e2e5ee7d873f8bda097fb99d77362399d9620c27b8"
+    },
+    {
+      "bytes": 98208,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/_verification-toggle-on.json",
+      "sha256": "a6cb296527abf26fec878bc79c6644b273849eae941184903c204399f726e849"
+    },
+    {
+      "bytes": 1512,
+      "path": "docs/testing-baselines/hardware/fusion-coverage-pilot-2026-10-18-01/_verification-regression.txt",
+      "sha256": "8a937923033f2ba8e3043fbd69847e3bc3af57c038b0efc32fcf4200d12d8bac"
+    }
+  ]
+}

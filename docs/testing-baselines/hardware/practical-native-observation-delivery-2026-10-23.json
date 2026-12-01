@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-23",
+  "scope": "default_null_api_observation_delivery_functional_checks_not_new_qualification",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty": true,
+  "source_sha256": {
+    "hexapod-common/include/native_set_observation.hpp": "f8c98e0151d98848794c55e5c372cac4339f5e464b769bfa1ea50f3de77a269e",
+    "hexapod-common/include/native_set_observation_json.hpp": "b859f57502fc3978d830d1a1bfe8651b423360fb7768ccd96d1e6598b2551a9b",
+    "hexapod-common/include/native_set_observation_parse.hpp": "426df46ad55bfbae6d56fb2758093425261a15e754e482e982a5a9bde7636d4b",
+    "hexapod-common/include/native_set_telemetry_parse.hpp": "74558dfb616c9f56b938bf47a869c4e9ab12a27618c9132cef780bbac76fab3c",
+    "hexapod-server/include/control/native_set_observation_source.hpp": "e512a15f01b3e7abf01c8663e066ffd5281771040b28b2a8b93de0dd46ea143f",
+    "hexapod-server/include/control/native_set_observation_preview.hpp": "5f85b68c2c98d853ead8d9c87606e2a16cf687575e04fe53829214a19dbb065f",
+    "hexapod-server/include/control/control_config.hpp": "00013e2f91723c8e5e0f6c240569aa73a2e03e5a4cfcd4798054da140bad858f",
+    "hexapod-server/include/control/telemetry_publisher.hpp": "703cbbd9a064b12637f1b424fb5e6822f5a2febaa37c7b1222b03fdc87e7d47f",
+    "hexapod-server/src/control/robot_control.cpp": "fb0aef4a3ef077a778deee6a5d5d6eaa8d94c4a131ae7f7f7a7dd53a11e47da5",
+    "hexapod-server/src/control/telemetry_publisher.cpp": "7721acec9044ca4b07a29165db3e5cf08b2db72e947a473dfdf9eb51a39ca99e",
+    "hexapod-server/src/control/telemetry_json.cpp": "2196c0df53593545e7c42b1f9e7db88e3b62c6d4020a65cf1781e8f72b75c9a8",
+    "hexapod-server/tests/test_native_set_observation_preview.cpp": "af8787b4b8767b77d31a8496ad7c2856f5990f102e49917639e4b5293a2f0f7d",
+    "hexapod-server/tests/test_native_set_observation_telemetry.cpp": "9d1c5979984ad5afa1eb62222bda91c0dd513e56926b7fa096f5595e1c512740",
+    "hexapod-server/CMakeLists.txt": "c28f49480166ce2253a3a89b5bcabce80b4a2d3b76720ae2b713a40939b4237e",
+    "hexapod-opengl-visualiser/CMakeLists.txt": "957ea947755b0b899915ba269869a0a0cc3c65c6c05cd805be8696fd66c2ad51",
+    "hexapod-opengl-visualiser/src/app/legacy_main.cpp": "dfa2be0bca332507bc27861f6656c0bf6ead2b69df83185ff5220b8f4483847d",
+    "hexapod-opengl-visualiser/include/visualiser/robot/native_set_observation.hpp": "5b97eccb7996081d217bac99fbf69b1598b6e5697fa556e4faccdbb48db7dcd2",
+    "hexapod-opengl-visualiser/include/visualiser/ui/native_set_observation_panel.hpp": "01aa41331acb0c83e7877ace4d83f4a82427139ce846a77df5a0df25df9e1bda",
+    "hexapod-opengl-visualiser/src/parsing/native_set_observation.cpp": "685319d8a38e8bd76e5104ff0e05a7eaba36a27f6ee473335785860c3048d731",
+    "hexapod-opengl-visualiser/src/ui/native_set_observation_panel.cpp": "12bb2a2b2d0e5c6d0651f6c358307f321ce637709075f9ce38d7487362c6bbc8",
+    "hexapod-opengl-visualiser/tests/test_native_set_observation.cpp": "57614cfd15d32bb44a411318f7eb0addf6099588f55224252bc37db41f0630fb"
+  },
+  "application_binaries_sha256": {
+    "hexapod-server/build/hexapod-server": "ac7e54a3bc5f22a35510feccc6293d46e4c09d6569394e0cac3a3ecf6e0ecb10",
+    "hexapod-server/build-tests/hexapod-server": "0ca038a0a6cb70e3dcf96b2d22e5e7c7cd972caf11d5e601207c2eb9501f3921",
+    "hexapod-opengl-visualiser/build/hexapod-opengl-visualiser": "8f32a5c6cb9fc924bd0a6f404bb75e5ea2a0671a9ea1d5ac86af06efcddb414f"
+  },
+  "reports": {
+    "server": {
+      "path": "/var/tmp/native-set-delivery-regressions-20261023-02.xml",
+      "tests": 53,
+      "sha256": "4b20d343a9602f113060bef0854fa21b41a695b1e88139eb638bbdaedc9ac397"
+    },
+    "visualiser": {
+      "path": "/var/tmp/native-set-visualiser-regressions-20261023-02.xml",
+      "tests": 21,
+      "sha256": "fabec8d47c61b0852fc9cb8f26d297a267407c7a624578482b4154be3c16eed0"
+    }
+  },
+  "preview_checks": 1145,
+  "preview_optimized_repeats": 20,
+  "preview_asan_ubsan_repeats": 5,
+  "actual_server_runtime_udp_visualiser_parser_checks": 42,
+  "view_checks": 1027,
+  "view_mutations": 1000,
+  "headless_panel_states": [
+    "fresh",
+    "expired",
+    "invalid",
+    "missing_model"
+  ],
+  "view_parser_panel_asan_ubsan_pass": true,
+  "source_time_relabelling": false,
+  "point_or_confidence_conversion": false,
+  "frozen_component_manifest_sha256": "be0bfa63cde34550116c88d3a0de04bc121cd3981eaabaf0233cd5d4ef24b887",
+  "changed_frozen_files": [
+    "hexapod-server/CMakeLists.txt"
+  ],
+  "mathematical_kernel_generator_scorer_unchanged": true,
+  "qualified_component_binaries_unchanged": true,
+  "all_21_old_block_dependencies_unchanged": true,
+  "old_block_scorer_binary_unchanged": true,
+  "default_null_api_injection": true,
+  "new_cli_or_toml_live_switch": false,
+  "native_profiles_start_worker": false,
+  "normal_app_producer_selected": false,
+  "qualification_trials": 0,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "control_authority": false,
+  "physical_operations_performed": false,
+  "not_claimed": [
+    "full_repository_verification",
+    "physical_or_Pi_timing",
+    "native_noise_or_mount_qualification",
+    "manual_live_GUI_QA",
+    "authenticated_network_replay_protection"
+  ]
+}

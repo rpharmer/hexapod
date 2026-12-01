@@ -55,6 +55,10 @@ enum class MessageType : std::uint8_t {
     ConfigCommand = 3,
     ConfigAck = 4,
     StateCorrection = 5,
+    SonarQuery = 6, // Optional read-only extension; see sonar_sim_protocol.hpp.
+    SonarResponse = 7,
+    OpticalFlowQuery = 8, // Optional read-only extension; see optical_flow_sim_protocol.hpp.
+    OpticalFlowResponse = 9,
 };
 
 enum class ContactPhase : std::uint8_t {
@@ -248,6 +252,10 @@ struct StateResponse {
     std::array<float, 3> body_linear_acceleration{};
     std::array<float, 3> body_angular_acceleration{};
     std::array<float, 3> world_gravity{0.0f, -9.80665f, 0.0f};
+    /// Per-leg normal impulse over the completed step, N·s. Valid when the
+    /// proximal solver filled the aggregate. Zero is a real unloaded sample.
+    std::uint8_t solver_leg_normal_impulse_valid{0};
+    std::array<float, 6> solver_leg_normal_impulse{};
 };
 
 struct StateCorrection {

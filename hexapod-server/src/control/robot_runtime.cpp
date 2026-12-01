@@ -1,4 +1,9 @@
 #include "robot_runtime.hpp"
+#include "native_set_observation_source.hpp"
+#include "simulation_runtime_clock.hpp"
+#include "optical_flow_observer.hpp"
+#include "body_imu_observer.hpp"
+#include "wave_swing_execution.hpp"
 
 #include <algorithm>
 #include <array>
@@ -17,7 +22,9 @@
 #include <vector>
 
 #include "geometry_config.hpp"
+#include "foot_reachability.hpp"
 #include "foot_terrain.hpp"
+#include "sonar_observer.hpp"
 #include "leg_fk.hpp"
 #include "local_map.hpp"
 #include "plane_estimation.hpp"
@@ -1261,6 +1268,12 @@ RobotRuntime::RobotRuntime(std::unique_ptr<IHardwareBridge> hw,
       estimator_(std::move(estimator)),
       logger_(std::move(logger)),
       config_(config),
+      native_set_control_aid_(config_.native_set_control),
+      probabilistic_control_aid_(config_.probabilistic_control),
+      native_completed_control_aid_(config_.native_completed_control),
+      sonar_height_aid_(config_.sonar_height_aid),
+      flow_velocity_aid_(config_.flow_velocity_aid),
+      body_imu_shadow_(config_.body_imu_shadow),
       telemetry_publisher_(std::move(telemetry_publisher)),
       replay_logger_(std::move(replay_logger)),
       pipeline_(config_.gait,
@@ -1278,7 +1291,61 @@ RobotRuntime::RobotRuntime(std::unique_ptr<IHardwareBridge> hw,
       timing_metrics_(config_, control_dt_sum_us_, control_jitter_max_us_),
       diagnostics_reporter_(logger_, freshness_policy_) {}
 
+TimePointUs RobotRuntime::runtimeNow() const noexcept {
+    return config_.simulation_clock ? config_.simulation_clock->now() : now_us();
+}
+
 bool RobotRuntime::init() {
+    if(config_.native_completed_control.phased_timing&&!config_.native_completed_control.enabled)return false;
+    if(config_.native_completed_control.timing!=native_completed_state::Timing::RealtimeExact&&
+       !config_.native_completed_control.phased_timing)return false;
+    if(config_.native_completed_control.enabled){
+        // Replays and wrappers do not inherit a live acquisition capability.
+        // Check identity and the immutable model BEFORE opening any transport.
+        const auto source=std::dynamic_pointer_cast<probabilistic_observer::PhysicsIntervalInputSource>(config_.probabilistic_input);
+        auto source_settings=source?source->settings():probabilistic_observer::Settings{};
+        source_settings.collect_interval_endpoints=false; // consumer uses the zero-collection worker policy
+        if(!config_.native_completed_control.valid(config_.probabilistic_observation)||!source||
+           !source->includesRangeFlow()||!config_.native_completed_control.valid(source_settings)||
+           !hw_||!hw_->supportsSimulationIntervalControl()||hw_->nativeIntervalSource()!=source.get()||
+           !config_.simulation_clock||hw_->nativeIntervalClock()!=config_.simulation_clock.get()||
+           config_.loop_timing.bus_loop_period.count()!=5000||config_.loop_timing.estimator_loop_period.count()!=5000||
+           config_.loop_timing.control_loop_period.count()!=5000||config_.loop_timing.safety_loop_period.count()!=5000||
+           config_.fusion.emit_physics_sim_corrections||
+           hw_->isReadOnlyAsyncStateSource()||hw_->isAsyncDrivingStateSource()||
+           config_.probabilistic_control.enabled||config_.native_set_control.enabled||
+           config_.sonar_height_aid.enabled||config_.flow_velocity_aid.apply_to_estimate){
+            if(logger_)LOG_ERROR(logger_,"Native completed control requires pinned, exclusive, plant-bound simulation acquisition");
+            return false;
+        }
+    }
+    if(config_.probabilistic_control.enabled&&
+       (!config_.probabilistic_control.valid(config_.probabilistic_observation)||!config_.probabilistic_input||
+        !config_.probabilistic_input->supportsSimulationControl()||!hw_||!hw_->supportsSimulationIntervalControl()||
+        hw_->isReadOnlyAsyncStateSource()||hw_->isAsyncDrivingStateSource()||
+        config_.native_set_control.enabled||config_.sonar_height_aid.enabled||config_.flow_velocity_aid.apply_to_estimate)){
+        if(logger_)LOG_ERROR(logger_,"Statistical control requires pinned, exclusive synthetic simulation acquisition");
+        return false; // Before opening any transport.
+    }
+    if (config_.simulation_clock && (!hw_ || !hw_->supportsSimulationIntervalControl() ||
+        hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource() || config_.simulation_clock->now().isZero())) {
+        if (logger_) LOG_ERROR(logger_, "Virtual time requires an explicit synchronous simulator bridge");
+        return false;
+    }
+    // Reject before hardware init (which may open real transport endpoints).
+    if (config_.native_set_control.enabled &&
+        (!config_.native_set_control.valid() || !config_.native_set_control_source ||
+         !hw_ || !hw_->supportsSimulationIntervalControl() ||
+         hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource() ||
+         config_.sonar_height_aid.enabled || config_.flow_velocity_aid.apply_to_estimate)) {
+        if (logger_) LOG_ERROR(logger_, "Interval control requires an explicit simulation profile/source and exclusive aids");
+        return false;
+    }
+    if (config_.sonar_height_aid.enabled &&
+        (!config_.sonar_height_aid.valid() || !config_.telemetry.sonar_observer)) {
+        if (logger_) LOG_ERROR(logger_, "Sonar height aid requires valid settings and a shared observation source");
+        return false;
+    }
     if (!hw_ || !estimator_) {
         if (logger_) {
             LOG_ERROR(logger_, "Missing components");
@@ -1292,9 +1359,27 @@ bool RobotRuntime::init() {
         return false;
     }
 
+    if(config_.probabilistic_observation.enabled){
+        auto settings=config_.probabilistic_observation;
+        // Only explicit synthetic packets are supported, not raw body state.
+        if(!hw_->supportsSimulationIntervalControl()||hw_->isReadOnlyAsyncStateSource()||hw_->isAsyncDrivingStateSource())
+            settings.profile=probabilistic_observer::Profile::Unknown;
+        probabilistic_observer_=std::make_unique<probabilistic_observer::Observer>(settings,config_.probabilistic_input,[this]{return runtimeNow().value;});
+    }
     MotionIntent initial{};
+    native_set_control_aid_.reset();
+    probabilistic_control_aid_.reset();
+    native_completed_control_aid_.reset();
+    native_phase_=NativePhase::Idle;native_cycle_={};native_previous_cycle_={};native_base_source_={};native_base_sample_=0;
+    native_target_pending_=native_phase_armed_=false;native_handoff_us_=0;
+    native_issued_targets_.reset();
+    native_stand_blend_start_={};
+    gait_handoff_lift_ = {};
+    sonar_height_aid_.reset();
+    flow_velocity_aid_.reset();
+    body_imu_shadow_.reset();
     initial.requested_mode = RobotMode::SAFE_IDLE;
-    initial.timestamp_us = now_us();
+    initial.timestamp_us = runtimeNow();
     initial.sample_id = 1;
 
     motion_intent_.write(initial);
@@ -1385,6 +1470,15 @@ bool RobotRuntime::init() {
     startup_estimate.has_power_state = true;
     startup_estimate.bus_ok = true;
     startup_estimate.foot_contacts.fill(true);
+    if(config_.probabilistic_control.enabled||config_.native_completed_control.enabled){
+        startup_estimate.valid=false;startup_estimate.probabilistic_control.enabled=true;
+        startup_estimate.probabilistic_control.reason="warming";
+    }
+    if (config_.native_set_control.enabled) {
+        startup_estimate.valid=false;
+        startup_estimate.native_set_control.enabled=true;
+        startup_estimate.native_set_control.reason="warming";
+    }
     if (hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource()) {
         // No synthetic physical observation may become a valid async estimate.
         startup_estimate.valid = false;
@@ -1410,15 +1504,117 @@ void RobotRuntime::startTelemetry() {
 
     telemetry_publisher_->publishGeometry(geometry_config::activeHexapodGeometry());
 
-    const TimePointUs now = now_us();
+    const TimePointUs now = runtimeNow();
     next_telemetry_publish_at_ = now;
     next_geometry_refresh_at_ = TimePointUs{
         now.value + static_cast<uint64_t>(config_.telemetry.geometry_refresh_period.count()) * 1000ULL};
 }
 
+bool RobotRuntime::nativePhaseAllows(const RobotState& raw,const RobotState* estimate)const {
+    const auto* source=hw_->nativeIntervalSource();
+    const auto stats=source->tryStats();
+    if(!stats||!stats->native_available||stats->last_complete_us!=native_cycle_.query||
+       !native_cycle_.matches({stats->epoch,source->clockDomain(),stats->native_generation,stats->native_boot},raw))return false;
+    const auto now=runtimeNow().value;
+    const auto timing=config_.native_completed_control.timing;
+    if(estimate){
+        const auto& d=estimate->probabilistic_control;
+        const auto& evidence=timing==native_completed_state::Timing::Pipelined?native_previous_cycle_:native_cycle_;
+        if(timing==native_completed_state::Timing::Pipelined&&
+           (!evidence.consumed||evidence.source!=native_cycle_.source||evidence.query>=native_cycle_.query||
+            native_cycle_.query-evidence.query!=native_completed_state::PhasedCycle::PeriodUs))return false;
+        if(!estimate->valid||!d.applied||d.epoch!=native_cycle_.source.epoch||
+           d.estimate_us!=evidence.query||estimate->timestamp_us.value!=evidence.query||
+           estimate->sample_id!=evidence.sample||now<d.mapped_at_us||now>d.expires_at_us||
+           (timing!=native_completed_state::Timing::Pipelined&&now==d.expires_at_us))return false;
+    }
+    return native_cycle_.timely(now,native_completed_state::PhasedCycle::Clock::now(),timing);
+}
+
+void RobotRuntime::invalidateNativePhase(RobotState& state){
+    native_completed_control_aid_.timingUnavailable(state);
+    native_target_pending_=false;
+    native_issued_targets_.reset();
+}
+
+bool RobotRuntime::nativePhasedDispatch(
+    std::optional<native_completed_state::PhasedCycle::Clock::time_point> release){
+    if(!config_.native_completed_control.phased_timing||!probabilistic_observer_||native_phase_!=NativePhase::Idle)return false;
+    const auto query=runtimeNow().value;
+    if(!query||(native_cycle_.query&&(query<=native_cycle_.query||query-native_cycle_.query!=native_completed_state::PhasedCycle::PeriodUs))){
+        // A duplicate is a no-op; it cannot renew the previous wall lease.
+        if(query!=native_cycle_.query){
+            auto state=estimated_state_.read();invalidateNativePhase(state);estimated_state_.write(state);
+            native_cycle_.consumed=true;
+        }
+        return false;
+    }
+    using native_completed_state::PhasedCycle;
+    const auto wall_now=PhasedCycle::Clock::now();
+    const auto timing=config_.native_completed_control.timing;
+    if(release&&(timing!=native_completed_state::Timing::Pipelined||*release>wall_now))return false;
+    const auto started=release.value_or(wall_now);
+    if(!PhasedCycle{.started=started}.wallTimely(wall_now,timing)){
+        auto state=estimated_state_.read();invalidateNativePhase(state);estimated_state_.write(state);
+        return false;
+    }
+    if(native_cycle_.query&&!native_cycle_.consumed){
+        auto state=estimated_state_.read();invalidateNativePhase(state);estimated_state_.write(state);
+    }
+    native_handoff_us_=0;
+    native_phase_=NativePhase::Bus;busStep();native_phase_=NativePhase::Idle;
+    const auto raw=raw_state_.read();
+    const auto* source=hw_->nativeIntervalSource();
+    const auto stats=source->tryStats();
+    native_previous_cycle_=native_cycle_;
+    native_cycle_={.query=query,.sample=raw.sample_id,.started=started};
+    if(stats&&stats->native_available&&stats->last_complete_us==query)
+        native_cycle_.source={stats->epoch,source->clockDomain(),stats->native_generation,stats->native_boot};
+    // In the pipeline, take the previous endpoint before posting the new query.
+    // The estimator step owns that operation, so the current result cannot overtake it.
+    if(config_.native_completed_control.timing!=native_completed_state::Timing::Pipelined)
+        probabilistic_observer_->step(raw.bus_ok);
+    return true; // The cycle was dispatched, not necessarily usable.
+}
+
+std::optional<double> RobotRuntime::nativePhasedAwaitReadyUs(){
+    using Cycle=native_completed_state::PhasedCycle;
+    if(!config_.native_completed_control.phased_timing||!probabilistic_observer_||
+       native_phase_!=NativePhase::Idle||native_cycle_.consumed||!native_cycle_.source.valid())return {};
+    // Leave 0.5 ms for projection and control. A wake-up never authorizes a
+    // handoff; consumption and target publication retain the full wall fence.
+    const auto timing=config_.native_completed_control.timing;
+    if(timing==native_completed_state::Timing::Pipelined)return {};
+    const auto budget=timing==native_completed_state::Timing::Lockstep?Cycle::LockstepWatchdog:
+        std::chrono::microseconds(Cycle::PeriodUs-500);
+    const auto cutoff=native_cycle_.started+budget;
+    if(Cycle::Clock::now()>=cutoff)return {};
+    const auto ready=probabilistic_observer_->waitForIntervalResult(native_cycle_.source.epoch,native_cycle_.query,cutoff);
+    if(!ready||*ready<native_cycle_.started)return {};
+    return std::chrono::duration<double,std::micro>(*ready-native_cycle_.started).count();
+}
+
+bool RobotRuntime::nativePhasedConsume(){
+    if(!config_.native_completed_control.phased_timing||native_phase_!=NativePhase::Idle||
+       !native_cycle_.query||native_cycle_.consumed)return false;
+    const auto now=runtimeNow().value;
+    const bool pipelined=config_.native_completed_control.timing==native_completed_state::Timing::Pipelined;
+    const auto offset=pipelined?0:native_completed_state::PhasedCycle::PhaseUs;
+    if(now<native_cycle_.query||now-native_cycle_.query<offset)return false;
+    native_cycle_.consumed=true;
+    native_phase_=NativePhase::Consume;
+    estimatorStep();
+    native_phase_armed_=native_phase_armed_||estimated_state_.read().probabilistic_control.applied;
+    if(native_phase_armed_)safetyStep(); // Same withheld startup as the existing native screen.
+    controlStep();
+    native_phase_=NativePhase::Idle;
+    return native_target_pending_;
+}
+
 void RobotRuntime::busStep() {
+    if(config_.native_completed_control.phased_timing&&native_phase_!=NativePhase::Bus)return;
     if (hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource()) {
-        const TimePointUs now = now_us();
+        const TimePointUs now = runtimeNow();
         const AsyncStatePollResult result = hw_->isAsyncDrivingStateSource()
             ? hw_->pollAsyncDrivingState() : hw_->pollReadOnlyAsyncState();
         if (hw_->isAsyncDrivingStateSource() && result.status == AsyncStatePollStatus::Fault) {
@@ -1501,20 +1697,91 @@ void RobotRuntime::busStep() {
     }
     raw_state_.write(raw);
 
-    const JointTargets cmd = joint_targets_.read();
+    JointTargets cmd = joint_targets_.read();
+    bool issued_native_command = false;
+    if(config_.native_completed_control.phased_timing){
+        const auto* source=hw_->nativeIntervalSource();
+        const auto stats=source->tryStats();
+        if(!native_target_pending_||!raw.bus_ok||!raw.valid||!stats||!stats->native_available||
+           stats->last_complete_us!=raw.timestamp_us.value||raw.timestamp_us.value!=runtimeNow().value||
+           raw.sample_id<=native_cycle_.sample||
+           native_cycle_.source!=native_completed_state::SourceIdentity{stats->epoch,source->clockDomain(),stats->native_generation,stats->native_boot})
+            cmd={}; // Existing simulator neutral target; never replay a rejected command.
+        else
+            issued_native_command = true;
+        native_target_pending_=false; // A handoff is consumed by exactly one bus write.
+    }
     {
         const auto write_scope = resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::BusWrite));
-        (void)hw_->write(cmd);
+        const bool written = hw_->write(cmd);
+        if (config_.native_completed_control.phased_timing &&
+            (nativeSwingFeasibilityMode() != NativeSwingFeasibility::Off || waveSupportExchangeEnabled())) {
+            // An empty command asks the bridge for its built-in stand target.
+            const bool nonempty = std::any_of(cmd.leg_states.begin(), cmd.leg_states.end(),
+                [](const LegState& leg) {
+                    return std::any_of(leg.joint_state.begin(), leg.joint_state.end(),
+                        [](const JointState& joint) {
+                            return joint.pos_rad.value != 0.0 || joint.vel_radps.value != 0.0;
+                        });
+                });
+            if (written && issued_native_command && nonempty) {
+                native_issued_targets_ = cmd;
+            } else {
+                native_issued_targets_.reset();
+            }
+        }
         (void)write_scope;
     }
 }
 
 void RobotRuntime::estimatorStep() {
+    const bool phased=config_.native_completed_control.phased_timing;
+    if(phased&&native_phase_!=NativePhase::Consume)return;
     const auto scope = resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::EstimatorUpdate));
-    const TimePointUs now = now_us();
+    const TimePointUs now = runtimeNow();
     RobotState raw = raw_state_.read();
+    if(probabilistic_observer_)probabilistic_observer_->step(raw.bus_ok);
     if (!raw.bus_ok) {
+        if(config_.native_completed_control.enabled){
+            RobotState held=estimated_state_.read();native_completed_control_aid_.busUnavailable(held);
+            estimated_state_.write(held);
+        }
+        if(config_.probabilistic_control.enabled){
+            RobotState held=estimated_state_.read();probabilistic_control_aid_.busUnavailable(held);
+            estimated_state_.write(held);
+        }
+        if (config_.native_set_control.enabled) {
+            RobotState held=estimated_state_.read();
+            native_set_control_aid_.busUnavailable(held);
+            estimated_state_.write(held); // No timestamp/sample renewal or sensor fetch.
+        }
+        if(config_.body_imu_shadow.enabled){
+            RobotState held=estimated_state_.read();body_imu_shadow_.busUnavailable(held);estimated_state_.write(held);
+        }
         // Do not advance fusion on placeholder reads (pre-first-bus or transport failure).
+        if (config_.sonar_height_aid.enabled) {
+            // A brief outage is still a source-continuity boundary. Do not
+            // reuse the old range warmup, motion history or correction after it.
+            sonar_height_aid_.reset();
+            RobotState held = estimated_state_.read();
+            held.sonar_height_aid = {};
+            held.sonar_height_aid.enabled = true;
+            held.sonar_height_aid.walking_enabled = config_.sonar_height_aid.walking_enabled;
+            held.sonar_height_aid.accepted = false;
+            held.sonar_height_aid.reason = "bus_unavailable";
+            estimated_state_.write(held); // Preserve the old sample's timestamp/validity.
+        }
+        if(config_.flow_velocity_aid.enabled){
+            flow_velocity_aid_.reset();
+            RobotState held=estimated_state_.read();
+            held.flow_velocity_aid.enabled=true;
+            held.flow_velocity_aid.shadow=!config_.flow_velocity_aid.apply_to_estimate;
+            held.flow_velocity_aid.accepted=false;
+            held.flow_velocity_aid.measurement_update=false;
+            held.flow_velocity_aid.reason="bus_unavailable";
+            held.estimation_evidence.planar_velocity_aided=false;
+            estimated_state_.write(held); // Preserve old pose, timestamp and validity.
+        }
         (void)scope;
         return;
     }
@@ -1524,13 +1791,57 @@ void RobotRuntime::estimatorStep() {
         (void)scope;
         return;
     }
+    if(phased&&!nativePhaseAllows(raw)){
+        auto state=estimated_state_.read();invalidateNativePhase(state);estimated_state_.write(state);return;
+    }
+    if(phased){
+        if(native_cycle_.source.epoch<native_base_source_.epoch||
+           (native_cycle_.source.epoch==native_base_source_.epoch&&
+            (native_cycle_.source!=native_base_source_||raw.sample_id<=native_base_sample_))){
+            auto state=estimated_state_.read();invalidateNativePhase(state);estimated_state_.write(state);return;
+        }
+        if(native_base_source_.valid()&&native_cycle_.source.epoch>native_base_source_.epoch)estimator_->reset();
+        native_base_source_=native_cycle_.source;native_base_sample_=raw.sample_id;
+    }
     if (raw.sample_id == 0) {
         raw.sample_id = raw_sample_seq_.fetch_add(1) + 1;
     }
     if (raw.timestamp_us.isZero()) {
         raw.timestamp_us = now;
     }
-    const RobotState est = estimator_->update(raw);
+    RobotState est = estimator_->update(raw);
+    if (config_.sonar_height_aid.enabled && config_.telemetry.sonar_observer)
+        sonar_height_aid_.apply(raw, est, config_.telemetry.sonar_observer->snapshot(), status_.read().active_mode, now);
+    if(config_.body_imu_shadow.enabled&&config_.telemetry.body_imu_observer){
+        RobotState shadow_raw,shadow_est;
+        body_imu_shadow_.prepare(raw,est,config_.telemetry.body_imu_observer->snapshot(),status_.read().active_mode,now,shadow_raw,shadow_est);
+        if(config_.flow_velocity_aid.enabled&&!config_.flow_velocity_aid.apply_to_estimate&&config_.telemetry.optical_flow_observer){
+            const auto flow=config_.telemetry.optical_flow_observer->snapshot();
+            if(!flow.simulated){
+                flow_velocity_aid_.apply(shadow_raw,shadow_est,flow,status_.read().active_mode,now);
+                est.flow_velocity_aid=shadow_est.flow_velocity_aid; // Diagnostics only, never shadow pose or IMU.
+            }
+        }
+        body_imu_shadow_.finish(shadow_est,est);
+    }else if(config_.flow_velocity_aid.enabled&&config_.telemetry.optical_flow_observer)
+        flow_velocity_aid_.apply(raw,est,config_.telemetry.optical_flow_observer->snapshot(),status_.read().active_mode,now);
+    if (config_.native_set_control.enabled)
+        native_set_control_aid_.apply(raw,est,config_.native_set_control_source->snapshot(),now);
+    if(config_.probabilistic_control.enabled)
+        probabilistic_control_aid_.apply(raw,est,probabilistic_observer_->snapshot(now.value),now);
+    if(config_.native_completed_control.enabled){
+        const auto* source=hw_->nativeIntervalSource(); // immutable binding validated at init
+        const auto source_stats=source->tryStats();
+        const auto observation=probabilistic_observer_->snapshot(now.value);
+        const bool pipelined=config_.native_completed_control.timing==native_completed_state::Timing::Pipelined;
+        if(phased&&!pipelined&&observation.query_us!=native_cycle_.query)invalidateNativePhase(est);
+        else if(source_stats)native_completed_control_aid_.apply(raw,est,
+                                                          pipelined&&observation.query_us!=native_previous_cycle_.query?
+                                                              probabilistic_observation::Snapshot{}:observation,
+                                                          *source_stats,source->clockDomain(),now);
+        else native_completed_control_aid_.metadataUnavailable(est);
+        if(phased&&est.probabilistic_control.applied&&!nativePhaseAllows(raw,&est))invalidateNativePhase(est);
+    }
     if (hw_->isReadOnlyAsyncStateSource() || hw_->isAsyncDrivingStateSource()) {
         last_async_estimator_sample_id_ = raw.sample_id;
     }
@@ -1592,9 +1903,103 @@ void RobotRuntime::estimatorStep() {
     (void)scope;
 }
 
+void RobotRuntime::applyGaitHandoffLift(const RobotState& raw, const SafetyState& safety,
+                                        const GaitState& gait, std::uint64_t tick, bool wave_to_tripod,
+                                        const JointTargets& previous, JointTargets& targets,
+                                        double dt_s, double slew_scale, int fitted_wave_swing_leg) {
+    if (!(gait.duty_factor > 0.0 && gait.duty_factor < 1.0 && gait.stride_phase_rate_hz.value > 0.0)) {
+        return;
+    }
+    constexpr double kSimHipOutboardM = 0.010;
+    constexpr double kSimFootRadiusM = 0.018;
+    constexpr double kGroundClearanceM = 0.001;
+    constexpr double kPlanarCapM = 0.012;
+    constexpr std::uint64_t kLiftPriorityUs = 55'000;
+    const auto& geometry = geometry_config::activeHexapodGeometry();
+    const auto pose = makeBodyPose(raw);
+    const Mat3 rotation = pose.rotationBodyToWorld();
+    LegFK fk;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        auto& swing = gait_handoff_lift_.swings[leg];
+        if (leg == fitted_wave_swing_leg) {
+            swing = {};
+            continue;
+        }
+        const double phase = (gait.phase[leg] - gait.duty_factor) / (1.0 - gait.duty_factor);
+        if (!(phase >= 0.0) || !safety.leg_enabled[leg]) {
+            swing = {};
+            continue;
+        }
+        if (gait.stability_hold_stance[leg] && raw.foot_contacts[leg]) {
+            swing.support_hold_seen = true;
+            if (wave_to_tripod && swing.priority_start_us) {
+                // A renewed load interrupts ascent. Start its budget at the next authorized release.
+                swing.considered = false;
+                swing.priority_start_us = 0;
+            }
+        }
+        if (gait.in_stance[leg] || gait.stability_hold_stance[leg] || !gait.support_liftoff_safe_to_lift[leg] ||
+            !raw.joint_state_quality[leg].position_valid || raw.joint_state_quality[leg].source != JointStateSource::Simulated) {
+            continue;
+        }
+        const auto& geo = geometry.legGeometry[leg];
+        const bool interrupted_handoff = wave_to_tripod && swing.support_hold_seen;
+        if (!swing.considered && (swing.support_hold_seen || wave_to_tripod || phase >= 0.20)) {
+            swing.considered = true;
+            const Vec3 measured = fk.footInBodyFrame(raw.leg_states[leg], geo).pos_body_m;
+            const double gap_m = pose.position.z +
+                (rotation * (measured + bodyFromLegFrame(geo) * Vec3{kSimHipOutboardM, 0, 0})).z - kSimFootRadiusM;
+            const double latest_start = interrupted_handoff ? 0.55 : 0.45;
+            if (std::isfinite(gap_m) && gap_m < kGroundClearanceM && phase <= latest_start) {
+                swing.priority_start_us = tick;
+            }
+        }
+        const double descent_phase = interrupted_handoff ? 0.75 : 0.60;
+        const auto priority_us = wave_to_tripod ? 75'000ULL : kLiftPriorityUs;
+        if (!swing.priority_start_us || tick - swing.priority_start_us >= priority_us || phase >= descent_phase) {
+            continue;
+        }
+
+        const auto& before = previous.leg_states[leg];
+        const auto nominal = targets.leg_states[leg];
+        const Vec3 nominal_toe = fk.footInBodyFrame(nominal, geo).pos_body_m;
+        auto selected = nominal;
+        double best = 0.0;
+        // Test the ordinary issued step and both directional rate limits for each joint.
+        for (const int coxa : {-1, 0, 1}) {
+            for (const int femur : {-1, 0, 1}) {
+                for (const int tibia : {-1, 0, 1}) {
+                    const std::array signs{coxa, femur, tibia};
+                    auto candidate = nominal;
+                    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+                        if (signs[joint] == 0) continue;
+                        const auto& limits = geo.servoDynamics[joint];
+                        const double rate = signs[joint] < 0
+                            ? -limits.negative_direction.vmax_radps : limits.positive_direction.vmax_radps;
+                        candidate.joint_state[joint].pos_rad.value = before.joint_state[joint].pos_rad.value +
+                            rate * slew_scale * dt_s;
+                    }
+                    const Vec3 toe = fk.footInBodyFrame(candidate, geo).pos_body_m;
+                    const Vec3 delta = rotation * (toe - nominal_toe);
+                    const double planar_m = std::hypot(delta.x, delta.y);
+                    const double score = delta.z - 0.2 * planar_m;
+                    if (planar_m <= kPlanarCapM && score > best &&
+                        foot_reachability::footInReachAnnulus(geo, toe)) {
+                        selected = candidate;
+                        best = score;
+                    }
+                }
+            }
+        }
+        targets.leg_states[leg] = selected;
+    }
+}
+
 void RobotRuntime::controlStep() {
+    const bool phased=config_.native_completed_control.phased_timing;
+    if(phased&&native_phase_!=NativePhase::Consume)return;
     const auto step_scope = resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlStep));
-    const TimePointUs now = now_us();
+    const TimePointUs now = runtimeNow();
     timing_metrics_.update(now);
     ControlInputSnapshot snapshot{};
     snapshot.now = now;
@@ -1602,6 +2007,9 @@ void RobotRuntime::controlStep() {
     snapshot.previous_gait_state = gait_state_.read();
     snapshot.estimated = estimated_state_.read();
     snapshot.raw = raw_state_.read();
+    if(phased&&snapshot.estimated.probabilistic_control.applied&&!nativePhaseAllows(snapshot.raw,&snapshot.estimated)){
+        invalidateNativePhase(snapshot.estimated);estimated_state_.write(snapshot.estimated);
+    }
     if (navigation_manager_ != nullptr) {
         navigation_manager_->refreshTerrainSnapshot(snapshot.estimated, now);
     }
@@ -1741,17 +2149,9 @@ void RobotRuntime::controlStep() {
                  bridgePhaseName(bridge_result ? bridge_result->phase : BridgeFailurePhase::None));
     };
 
-    RuntimeFreshnessGate::Decision decision{};
-    {
-        const auto freshness_scope =
-            resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlFreshnessGate));
-        freshness = freshness_gate_.evaluate(
-            RuntimeFreshnessGate::EvaluationMode::StrictControl, now, est, intent);
-        freshness_gate_.recordStrictMetrics(freshness, stale_intent_count_, stale_estimator_count_);
-
-        loop_counter = control_loop_counter_.fetch_add(1) + 1;
-        decision = freshness_gate_.computeControlDecision(freshness, bus_ok, loop_counter);
-        if (!decision.allow_pipeline) {
+    const auto publish_rejected = [&](const RuntimeFreshnessGate::Decision& decision) {
+            native_stand_blend_start_={};
+            gait_handoff_lift_ = {};
             RuntimeFreshnessGate::maybeLogReject(logger_, freshness, est, intent);
             status_.write(decision.status);
             leg_targets_.write(LegTargets{});
@@ -1779,10 +2179,16 @@ void RobotRuntime::controlStep() {
             traceControlLoop(decision.status, false, nullptr);
             maybePublishTelemetry(snapshot);
             maybeWriteReplayRecord(snapshot);
-            (void)freshness_scope;
-            (void)step_scope;
-            return;
-        }
+    };
+    {
+        const auto freshness_scope =
+            resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlFreshnessGate));
+        freshness = freshness_gate_.evaluate(
+            RuntimeFreshnessGate::EvaluationMode::StrictControl, now, est, intent);
+        freshness_gate_.recordStrictMetrics(freshness, stale_intent_count_, stale_estimator_count_);
+        loop_counter = control_loop_counter_.fetch_add(1) + 1;
+        const auto decision = freshness_gate_.computeControlDecision(freshness, bus_ok, loop_counter);
+        if (!decision.allow_pipeline) {publish_rejected(decision);return;}
         (void)freshness_scope;
     }
 
@@ -1793,9 +2199,61 @@ void RobotRuntime::controlStep() {
         bus_ok,
         loop_counter,
         terrain_ptr,
-        static_cast<double>(config_.loop_timing.control_loop_period.count()) * 1.0e-6);
+        static_cast<double>(config_.loop_timing.control_loop_period.count()) * 1.0e-6,
+        phased && native_issued_targets_ ? &*native_issued_targets_ : nullptr,
+        phased && est.probabilistic_control.native_simulation_bundle ? &raw : nullptr);
 
     JointTargets joint_targets = result.joint_targets;
+    if (phased && est.probabilistic_control.native_simulation_bundle && est.probabilistic_control.applied &&
+        intent.requested_mode == RobotMode::STAND && !fusion_policy.force_stand &&
+        safety_state.active_fault == FaultCode::NONE &&
+        !safety_state.inhibit_motion && !safety_state.torque_cut) {
+        if (status_.read().active_mode == RobotMode::WALK) {
+            native_stand_blend_start_ = now;
+            native_stand_blend_from_ = previous_joint_targets;
+        }
+        if (!native_stand_blend_start_.isZero()) {
+            // The gait-to-stand switch drops the walking foothold history.
+            // Start at the last issued target before recentering loaded legs.
+            // The normal servo slew/tracking fences still apply to the result.
+            const double elapsed_s = (now.value - native_stand_blend_start_.value) * 1e-6;
+            const double duration_s = config_.gait.transition_blend_s;
+            if (duration_s > 0.0 && elapsed_s < duration_s) {
+                const double u = elapsed_s / duration_s;
+                const double blend = u * u * (3.0 - 2.0 * u);
+                for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+                    if (!safety_state.leg_enabled[leg]) continue;
+                    for (std::size_t joint = 0; joint < kJointsPerLeg; ++joint) {
+                        auto& pos = joint_targets.leg_states[leg].joint_state[joint].pos_rad.value;
+                        const auto from = native_stand_blend_from_.leg_states[leg].joint_state[joint].pos_rad.value;
+                        pos = std::lerp(from, pos, blend);
+                    }
+                }
+            } else {
+                native_stand_blend_start_ = {};
+            }
+        }
+    } else {
+        native_stand_blend_start_ = {};
+    }
+    const bool handoff_enabled = nativeGaitHandoffScreenEnabled() && phased &&
+        est.probabilistic_control.native_simulation_bundle && intent.requested_mode == RobotMode::WALK &&
+        raw.valid && raw.bus_ok && raw.has_body_twist_state && !safety_state.inhibit_motion &&
+        !safety_state.torque_cut && safety_state.active_fault == FaultCode::NONE;
+    if (!handoff_enabled) {
+        gait_handoff_lift_ = {};
+    }
+    const auto handoff_clock_us = intent.timestamp_us.value;
+    if (handoff_enabled) {
+        if (gait_handoff_lift_.previous_gait == GaitType::WAVE && intent.gait == GaitType::TRIPOD) {
+            gait_handoff_lift_.wave_to_tripod_us = handoff_clock_us;
+        }
+        gait_handoff_lift_.previous_gait = intent.gait;
+    }
+    const bool wave_to_tripod = handoff_enabled && intent.gait == GaitType::TRIPOD &&
+        gait_handoff_lift_.wave_to_tripod_us > 0 &&
+        handoff_clock_us - gait_handoff_lift_.wave_to_tripod_us < 250'000;
+
     std::array<bool, kNumLegs> slew_hits{};
     // Keep actuator-feasible target motion while entering STAND as well as while
     // walking.  A WALK -> STAND transition can otherwise replace a displaced
@@ -1803,6 +2261,7 @@ void RobotRuntime::controlStep() {
     // resulting position step is mechanically impossible and can drive a distal
     // link past the physics speed guard before the servo torque-speed envelope
     // has a chance to settle it.
+    const JointTargets ik_joint_targets = joint_targets;
     if (servoDynamicsClampApplies(intent.requested_mode)) {
         const double control_dt_s =
             std::max(static_cast<double>(config_.loop_timing.control_loop_period.count()) * 1.0e-6, 1.0e-6);
@@ -1812,12 +2271,242 @@ void RobotRuntime::controlStep() {
             (intent.requested_mode == RobotMode::WALK) ? walkSlewNoLoadFraction() : 1.0;
         const ServoDynamicsClampResult slew = clampJointTargetsToServoDynamics(
             previous_joint_targets,
-            result.joint_targets,
+            joint_targets,
             geometry_config::activeHexapodGeometry(),
             control_dt_s,
             slew_scale);
         joint_targets = slew.targets;
         slew_hits = slew.leg_limited;
+        static const bool wave_uniform_leg_slew = [] {
+            const char* value = std::getenv("HEXAPOD_WAVE_UNIFORM_LEG_SLEW");
+            return value && std::string{value} == "1";
+        }();
+        if (wave_uniform_leg_slew && phased && est.probabilistic_control.native_simulation_bundle &&
+            intent.requested_mode == RobotMode::WALK && intent.gait == GaitType::WAVE) {
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            const auto& gait = result.gait_state;
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                if (gait.in_stance[leg] || gait.stability_hold_stance[leg]) {
+                    continue;
+                }
+                const double step_scale = uniformLegStepScale(
+                    previous_joint_targets,
+                    ik_joint_targets,
+                    leg,
+                    geometry.legGeometry[leg],
+                    control_dt_s,
+                    slew_scale);
+                for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+                    const double prev = previous_joint_targets.leg_states[leg].joint_state[joint].pos_rad.value;
+                    const double ik = ik_joint_targets.leg_states[leg].joint_state[joint].pos_rad.value;
+                    joint_targets.leg_states[leg].joint_state[joint].pos_rad =
+                        AngleRad{prev + step_scale * (ik - prev)};
+                }
+                if (step_scale < 1.0 - 1e-12) {
+                    slew_hits[static_cast<std::size_t>(leg)] = true;
+                }
+            }
+        }
+        static const bool wave_lift_priority_screen = [] {
+            const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_LIFT_PRIORITY_SCREEN");
+            return value && std::string{value} == "1";
+        }();
+        if (wave_lift_priority_screen && phased && est.probabilistic_control.native_simulation_bundle &&
+            nativeMotionTrackingEvidence(est) && intent.requested_mode == RobotMode::WALK &&
+            intent.gait == GaitType::WAVE && std::abs(intent.twist.twist_pos_rad.z) > 1e-6) {
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            const Vec3 up = makeBodyPose(est).rotationBodyToWorld().transpose() * Vec3{0, 0, 1};
+            const auto height = [&](const Vec3& point) {
+                return up.x * point.x + up.y * point.y + up.z * point.z;
+            };
+            LegFK fk;
+            LegTargets lift_targets = result.leg_targets;
+            std::array<bool, kNumLegs> lift_candidate{};
+            for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+                const auto& gait = result.gait_state;
+                const double swing_midpoint = (1.0 + gait.duty_factor) * 0.5;
+                if (static_cast<int>(leg) == result.fitted_wave_swing_leg ||
+                    !safety_state.leg_enabled[leg] || !slew_hits[leg] || !raw.foot_contacts[leg] ||
+                    gait.in_stance[leg] || gait.stability_hold_stance[leg] ||
+                    !gait.support_liftoff_safe_to_lift[leg] || gait.phase[leg] >= swing_midpoint) {
+                    continue;
+                }
+                const auto& leg_geometry = geometry.legGeometry[leg];
+                const Vec3 start = fk.footInBodyFrame(previous_joint_targets.leg_states[leg], leg_geometry).pos_body_m.raw();
+                const Vec3 limited = fk.footInBodyFrame(slew.targets.leg_states[leg], leg_geometry).pos_body_m.raw();
+                const double start_height = height(start);
+                const double limited_height = height(limited);
+                const double desired_height = height(result.leg_targets.feet[leg].pos_body_m.raw());
+                // Keep the ordinary horizontal path whenever its bounded
+                // joint command already raises the toe.
+                if (!std::isfinite(start_height) || !std::isfinite(limited_height) || !std::isfinite(desired_height) ||
+                    desired_height <= std::max(start_height, limited_height) + 1e-9 ||
+                    limited_height > start_height + 1e-9) continue;
+                lift_targets.feet[leg].pos_body_m = start + up * (desired_height - start_height);
+                lift_candidate[leg] = true;
+            }
+            if (std::any_of(lift_candidate.begin(), lift_candidate.end(), [](bool active) { return active; })) {
+                const auto lifted = LegIK{geometry}.solve(est, lift_targets, safety_state);
+                const auto bounded = clampJointTargetsToServoDynamics(
+                    previous_joint_targets, lifted, geometry, control_dt_s, slew_scale);
+                for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+                    if (!lift_candidate[leg]) continue;
+                    const auto& leg_geometry = geometry.legGeometry[leg];
+                    const double before = height(fk.footInBodyFrame(slew.targets.leg_states[leg], leg_geometry).pos_body_m.raw());
+                    const double after = height(fk.footInBodyFrame(bounded.targets.leg_states[leg], leg_geometry).pos_body_m.raw());
+                    if (after > before + 1e-9) {
+                        joint_targets.leg_states[leg] = bounded.targets.leg_states[leg];
+                        if (const char* trace = std::getenv("HEXAPOD_FOOTHOLD_REACH_TRACE");
+                            trace && trace[0] != '\0' && trace[0] != '0') {
+                            std::fprintf(stderr, "[wave-lift-priority] issue_us=%llu leg=%zu before_z=%.9g after_z=%.9g\n",
+                                static_cast<unsigned long long>(intent.timestamp_us.value), leg, before, after);
+                        }
+                    }
+                }
+            }
+        }
+        static const bool wave_ascent_rate_screen = [] {
+            const char* value = std::getenv("HEXAPOD_WAVE_ASCENT_RATE_SCREEN");
+            return value && std::string{value} == "1";
+        }();
+        // Joint split only. Does not hold swing phase or slow the horizontal step.
+        static const bool wave_joint_split_screen = [] {
+            const char* value = std::getenv("HEXAPOD_WAVE_JOINT_SPLIT_SCREEN");
+            return value && std::string{value} == "1";
+        }();
+        // Downward-step refusal only when the servo is farther behind the
+        // issued command than that command is behind the Cartesian target.
+        static const bool wave_selective_joint_split = [] {
+            const char* value = std::getenv("HEXAPOD_WAVE_SELECTIVE_JOINT_SPLIT");
+            return value && std::string{value} == "1";
+        }();
+        const bool global_joint_split = wave_ascent_rate_screen || wave_joint_split_screen;
+        if ((global_joint_split || wave_selective_joint_split) && phased &&
+            est.probabilistic_control.native_simulation_bundle &&
+            nativeMotionTrackingEvidence(est) && intent.requested_mode == RobotMode::WALK &&
+            intent.gait == GaitType::WAVE) {
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            const Vec3 up = makeBodyPose(est).rotationBodyToWorld().transpose() * Vec3{0, 0, 1};
+            const auto height = [&](const Vec3& point) {
+                return up.x * point.x + up.y * point.y + up.z * point.z;
+            };
+            LegFK fk;
+            const auto& gait = result.gait_state;
+            const double swing_midpoint = (1.0 + gait.duty_factor) * 0.5;
+            auto candidate = joint_targets;
+            bool any = false;
+            for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+                if (static_cast<int>(leg) == result.fitted_wave_swing_leg ||
+                    !safety_state.leg_enabled[leg] || gait.in_stance[leg] ||
+                    gait.stability_hold_stance[leg] || gait.phase[leg] >= swing_midpoint ||
+                    !raw.joint_state_quality[leg].position_valid) {
+                    continue;
+                }
+                const auto& leg_geometry = geometry.legGeometry[leg];
+                if (wave_selective_joint_split && !global_joint_split) {
+                    const double z_cartesian = result.leg_targets.feet[leg].pos_body_m.z;
+                    const double z_commanded = fk.footInBodyFrame(
+                        joint_targets.leg_states[leg], leg_geometry).pos_body_m.z;
+                    const double z_measured = fk.footInBodyFrame(
+                        raw.leg_states[leg], leg_geometry).pos_body_m.z;
+                    const double plan_gap = z_cartesian - z_commanded;
+                    const double plant_gap = z_commanded - z_measured;
+                    if (!(plant_gap > plan_gap)) {
+                        continue;
+                    }
+                }
+                auto posed = previous_joint_targets.leg_states[leg];
+                const double h0 = height(fk.footInBodyFrame(posed, leg_geometry).pos_body_m.raw());
+                auto femur_pose = posed;
+                femur_pose.joint_state[FEMUR].pos_rad.value += 1.0e-3;
+                auto tibia_pose = posed;
+                tibia_pose.joint_state[TIBIA].pos_rad.value += 1.0e-3;
+                const double dh_dfemur =
+                    height(fk.footInBodyFrame(femur_pose, leg_geometry).pos_body_m.raw()) - h0;
+                const double dh_dtibia =
+                    height(fk.footInBodyFrame(tibia_pose, leg_geometry).pos_body_m.raw()) - h0;
+                if (!std::isfinite(h0) || !std::isfinite(dh_dfemur) || !std::isfinite(dh_dtibia)) {
+                    continue;
+                }
+                const int joints[2] = {FEMUR, TIBIA};
+                const double slopes[2] = {dh_dfemur, dh_dtibia};
+                for (int j = 0; j < 2; ++j) {
+                    const int joint = joints[j];
+                    const double prev = previous_joint_targets.leg_states[leg].joint_state[joint].pos_rad.value;
+                    const double issued = joint_targets.leg_states[leg].joint_state[joint].pos_rad.value;
+                    const double delta = issued - prev;
+                    if (!(std::abs(delta) > 1e-9) || delta * slopes[j] >= 0.0) {
+                        continue;
+                    }
+                    // This step lowers the toe. Spend the same slew on closing
+                    // the tracking error instead of commanding more drop.
+                    const double live = raw.leg_states[leg].joint_state[joint].pos_rad.value;
+                    if (!std::isfinite(live) || !std::isfinite(prev)) {
+                        continue;
+                    }
+                    const double toward = std::clamp(live - prev, -std::abs(delta), std::abs(delta));
+                    candidate.leg_states[leg].joint_state[joint].pos_rad = AngleRad{prev + toward};
+                    any = true;
+                }
+            }
+            if (any) {
+                const auto bounded = clampJointTargetsToServoDynamics(
+                    previous_joint_targets, candidate, geometry, control_dt_s, slew_scale);
+                joint_targets = bounded.targets;
+            }
+        }
+        static const bool coxa_handoff_screen = [] {
+            const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_COXA_HANDOFF_SCREEN");
+            return value && std::string{value} == "1";
+        }();
+        if (coxa_handoff_screen && phased && est.probabilistic_control.native_simulation_bundle &&
+            nativeMotionTrackingEvidence(est) && intent.requested_mode == RobotMode::WALK) {
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            const auto& gait = result.gait_state;
+            std::array<CoxaHandoffObservation, kNumLegs> observations{};
+            std::array<double, kNumLegs> bands{}, errors{};
+            for (std::size_t leg = 0; leg < observations.size(); ++leg) {
+                const auto& quality = raw.joint_state_quality[leg];
+                const auto& dynamics = geometry.legGeometry[leg].servoDynamics[COXA];
+                bands[leg] = slew_scale * std::min(dynamics.positive_direction.vmax_radps,
+                    dynamics.negative_direction.vmax_radps) / hexapod_dynamics::kServoOmegaN;
+                const double desired = joint_targets.leg_states[leg].joint_state[COXA].pos_rad.value;
+                const double measured = raw.leg_states[leg].joint_state[COXA].pos_rad.value;
+                errors[leg] = std::remainder(desired - measured, 2.0 * kPi);
+                observations[leg] = {
+                    safety_state.leg_enabled[leg] && quality.position_valid && quality.velocity_valid &&
+                        quality.source == JointStateSource::Simulated &&
+                        std::isfinite(errors[leg]) && std::isfinite(bands[leg]) && bands[leg] > 0.0,
+                    gait.in_stance[leg],
+                    raw.foot_contacts[leg] || est.foot_contacts[leg],
+                    gait.stability_hold_stance[leg],
+                    std::abs(errors[leg]) > bands[leg]
+                };
+            }
+            const auto blends = native_coxa_handoff_.update(intent.timestamp_us.value, intent.gait,
+                intent.twist.twist_pos_rad.z, control_dt_s, observations);
+            if (std::any_of(blends.begin(), blends.end(), [](double blend) { return blend > 0.0; })) {
+                auto candidate = joint_targets;
+                for (std::size_t leg = 0; leg < blends.size(); ++leg) {
+                    if (blends[leg] <= 0.0) continue;
+                    auto& target = candidate.leg_states[leg].joint_state[COXA].pos_rad.value;
+                    target += blends[leg] * (std::clamp(errors[leg], -bands[leg], bands[leg]) - errors[leg]);
+                }
+                const auto bounded = clampJointTargetsToServoDynamics(previous_joint_targets, candidate,
+                    geometry, control_dt_s, slew_scale);
+                for (std::size_t leg = 0; leg < blends.size(); ++leg) {
+                    if (blends[leg] > 0.0) {
+                        joint_targets.leg_states[leg].joint_state[COXA] =
+                            bounded.targets.leg_states[leg].joint_state[COXA];
+                    }
+                }
+            }
+        }
+        if (handoff_enabled && (intent.gait == GaitType::WAVE || wave_to_tripod)) {
+            applyGaitHandoffLift(raw, safety_state, result.gait_state, handoff_clock_us, wave_to_tripod,
+                                previous_joint_targets, joint_targets, control_dt_s, slew_scale,
+                                result.fitted_wave_swing_leg);
+        }
         // Test-only coordinated rate experiment. An exact "1" opts in;
         // simulated joint provenance is additionally required by the helper.
         const char* experiment = std::getenv("HEXAPOD_SWING_LINK_RATE_EXPERIMENT");
@@ -1829,7 +2518,7 @@ void RobotRuntime::controlStep() {
                 if (std::string{setting} == "9") budget = 9.0;
                 else if (std::string{setting} == "8") budget = 8.0;
             }
-            const auto governed = governSwingLinkRates(previous_joint_targets, slew.targets,
+            const auto governed = governSwingLinkRates(previous_joint_targets, handoff_enabled ? joint_targets : slew.targets,
                 geometry_config::activeHexapodGeometry(), raw, intent.requested_mode,
                 result.gait_state.in_stance, control_dt_s, true, budget);
             joint_targets = governed.targets;
@@ -1993,8 +2682,109 @@ void RobotRuntime::controlStep() {
             static_cast<double>(config_.loop_timing.control_loop_period.count()) * 1.0e-6, 1.0e-6);
         (void)refreshJointTargetVelocities(previous_joint_targets, joint_targets, dt_s);
     }
+    static const bool servo_track_trace = [] {
+        const char* value = std::getenv("HEXAPOD_SERVO_TRACK_TRACE");
+        return value != nullptr && value[0] == '1' && value[1] == '\0';
+    }();
+    if (servo_track_trace && intent.requested_mode == RobotMode::WALK) {
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (result.gait_state.in_stance[leg]) {
+                continue;
+            }
+            const auto& commanded = joint_targets.leg_states[leg].joint_state;
+            const auto& measured = raw.leg_states[leg].joint_state;
+            const auto& previous = previous_joint_targets.leg_states[leg].joint_state;
+            std::fprintf(stderr,
+                "{\"kind\":\"servo_track_trace\",\"time_us\":%llu,\"leg\":%d,\"contact\":%s",
+                static_cast<unsigned long long>(intent.timestamp_us.value),
+                leg,
+                raw.foot_contacts[leg] ? "true" : "false");
+            for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+                const char* name = joint == 0 ? "coxa" : joint == 1 ? "femur" : "tibia";
+                std::fprintf(stderr,
+                    ",\"%s_cmd\":%.6g,\"%s_meas\":%.6g,\"%s_step\":%.6g",
+                    name, commanded[joint].pos_rad.value,
+                    name, measured[joint].pos_rad.value,
+                    name, commanded[joint].pos_rad.value - previous[joint].pos_rad.value);
+            }
+            std::fprintf(stderr, "}\n");
+        }
+    }
+    static const bool foot_height_attribution_trace = [] {
+        const char* value = std::getenv("HEXAPOD_FOOT_HEIGHT_ATTRIBUTION_TRACE");
+        return value != nullptr && value[0] == '1' && value[1] == '\0';
+    }();
+    if (foot_height_attribution_trace && intent.requested_mode == RobotMode::WALK) {
+        const auto& geometry = geometry_config::activeHexapodGeometry();
+        const auto& gait = result.gait_state;
+        const double duty = std::clamp(gait.duty_factor, 0.0, 1.0);
+        const double swing_span = std::max(1.0 - duty, 1e-6);
+        LegFK fk;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (gait.in_stance[leg]) {
+                continue;
+            }
+            const double tau = (gait.phase[leg] - duty) / swing_span;
+            const auto& leg_geometry = geometry.legGeometry[leg];
+            const double z_cartesian = result.leg_targets.feet[leg].pos_body_m.z;
+            const double z_ik = fk.footInBodyFrame(
+                ik_joint_targets.leg_states[leg], leg_geometry).pos_body_m.z;
+            const double z_commanded = fk.footInBodyFrame(
+                joint_targets.leg_states[leg], leg_geometry).pos_body_m.z;
+            const double z_measured = fk.footInBodyFrame(
+                raw.leg_states[leg], leg_geometry).pos_body_m.z;
+            auto posed = previous_joint_targets.leg_states[leg];
+            const double h0 = fk.footInBodyFrame(posed, leg_geometry).pos_body_m.z;
+            auto femur_pose = posed;
+            femur_pose.joint_state[FEMUR].pos_rad.value += 1.0e-3;
+            auto tibia_pose = posed;
+            tibia_pose.joint_state[TIBIA].pos_rad.value += 1.0e-3;
+            const double dh_dfemur = (fk.footInBodyFrame(femur_pose, leg_geometry).pos_body_m.z - h0) / 1.0e-3;
+            const double dh_dtibia = (fk.footInBodyFrame(tibia_pose, leg_geometry).pos_body_m.z - h0) / 1.0e-3;
+            const double femur_step = joint_targets.leg_states[leg].joint_state[FEMUR].pos_rad.value
+                - previous_joint_targets.leg_states[leg].joint_state[FEMUR].pos_rad.value;
+            const double tibia_step = joint_targets.leg_states[leg].joint_state[TIBIA].pos_rad.value
+                - previous_joint_targets.leg_states[leg].joint_state[TIBIA].pos_rad.value;
+            std::fprintf(stderr,
+                "{\"kind\":\"foot_height_attribution\",\"time_us\":%llu,\"leg\":%d,\"tau\":%.6g"
+                ",\"z_cartesian_m\":%.6g,\"z_ik_m\":%.6g,\"z_commanded_m\":%.6g,\"z_measured_m\":%.6g"
+                ",\"femur_dz_m\":%.6g,\"tibia_dz_m\":%.6g}\n",
+                static_cast<unsigned long long>(intent.timestamp_us.value),
+                leg,
+                tau,
+                z_cartesian,
+                z_ik,
+                z_commanded,
+                z_measured,
+                dh_dfemur * femur_step,
+                dh_dtibia * tibia_step);
+        }
+    }
 
-    leg_targets_.write(result.leg_targets);
+    if(phased){
+        bool on_time=nativePhaseAllows(raw,&est);
+        if(on_time){
+            joint_targets_.write(joint_targets);
+            native_handoff_us_=std::chrono::duration<double,std::micro>(
+                native_completed_state::PhasedCycle::Clock::now()-native_cycle_.started).count();
+            // The buffer copy itself is included. The single owner cannot
+            // stage the buffer to the bridge until this token is committed.
+            on_time=native_cycle_.wallTimely(native_completed_state::PhasedCycle::Clock::now(),
+                                            config_.native_completed_control.timing);
+        }
+        if(!on_time){
+            invalidateNativePhase(snapshot.estimated);estimated_state_.write(snapshot.estimated);
+            pipeline_.reset(); // Do not keep a gait transition computed past the deadline.
+            freshness.estimator.valid=false;freshness.estimator.stale_age=true;
+            stale_estimator_count_.fetch_add(1);
+            publish_rejected(freshness_gate_.computeControlDecision(freshness,bus_ok,loop_counter));
+            return;
+        }
+        native_target_pending_=true;
+    }
+    auto leg_targets=result.leg_targets;
+    if (config_.simulation_clock) leg_targets.timestamp_us=now;
+    leg_targets_.write(leg_targets);
     gait_state_.write(result.gait_state);
     command_governor_state_.write(result.command_governor);
     locomotion_feasibility_.write(result.locomotion_feasibility);
@@ -2002,8 +2792,8 @@ void RobotRuntime::controlStep() {
     workspace_xy_hit_.write(result.workspace_xy_hit);
     ik_reach_clamp_hit_.write(result.ik_reach_clamp_hit);
     slew_clamp_hit_.write(slew_hits);
-    joint_targets_.write(joint_targets);
-    const telemetry::LocomotionDebugSnapshot loc_debug = buildLocomotionDebugSnapshot(
+    if(!phased)joint_targets_.write(joint_targets);
+    telemetry::LocomotionDebugSnapshot loc_debug = buildLocomotionDebugSnapshot(
         raw,
         est,
         &result.gait_state,
@@ -2016,6 +2806,17 @@ void RobotRuntime::controlStep() {
         contact_anchor_valid_,
         contact_anchor_world_,
         contact_anchor_max_drift_m_);
+    loc_debug.has_shaped_command = true;
+    loc_debug.shaped_linear_mps = result.shaped_command.linear_mps;
+    loc_debug.shaped_angular_radps = result.shaped_command.angular_radps;
+    loc_debug.native_pi_active = result.native_motion_tracking.active;
+    loc_debug.native_pi_saturated = result.native_motion_tracking.saturated;
+    loc_debug.native_pi_integral = result.native_motion_tracking.integral;
+    loc_debug.native_pi_filtered_yaw_rate_radps = result.native_motion_tracking.filtered_yaw_rate_radps;
+    loc_debug.native_pi_desired_linear_mps = result.native_motion_tracking.desired.linear_mps;
+    loc_debug.native_pi_desired_angular_radps = result.native_motion_tracking.desired.angular_radps;
+    loc_debug.native_pi_output_linear_mps = result.native_motion_tracking.output.linear_mps;
+    loc_debug.native_pi_output_angular_radps = result.native_motion_tracking.output.angular_radps;
     maybeRecordR2CommandedFootDump(loop_counter, intent.requested_mode, result, slew_hits, loc_debug, est);
     locomotion_debug_.write(loc_debug);
     status_.write(result.status);
@@ -2152,6 +2953,7 @@ void RobotRuntime::maybePublishTelemetry(const ControlInputSnapshot& snapshot) {
     const auto scope = resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::TelemetryPublish));
     telemetry::ControlStepTelemetry telemetry_sample{};
     telemetry_sample.estimated_state = snapshot.estimated;
+    if(probabilistic_observer_)telemetry_sample.probabilistic_observation=probabilistic_observer_->snapshot(snapshot.now.value);
     telemetry_sample.joint_targets = joint_targets_.read();
     telemetry_sample.locomotion_debug = locomotion_debug_.read();
     telemetry_sample.status = status_.read();
@@ -2231,7 +3033,7 @@ void RobotRuntime::safetyStep() {
     const auto scope = resource_profiler_.scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::SafetyEvaluate));
     const RobotState raw = raw_state_.read();
     const RobotState est = estimated_state_.read();
-    const TimePointUs now = now_us();
+    const TimePointUs now = runtimeNow();
     if (hw_->isAsyncDrivingStateSource() && raw.sample_id == 0 &&
         !async_startup_faulted_.load() && now.value < async_startup_deadline_us_.value) {
         // An async connection has no real bus sample at process start. Keep
@@ -2252,7 +3054,8 @@ void RobotRuntime::safetyStep() {
         freshness.intent.valid,
         automatic_bus_timeout_recovery,
         bus_recovery_sample_healthy};
-    SafetyState s = safety_.evaluate(raw, est, intent, freshness_inputs);
+    SafetyState s = safety_.evaluate(raw, est, intent, freshness_inputs,
+        config_.simulation_clock ? now : TimePointUs{});
     maybeRecordTipOverDump(control_loop_counter_.load(),
                            s,
                            raw,
@@ -2418,7 +3221,7 @@ void RobotRuntime::diagnosticsStep() {
                                  stale_estimator_count_.load(),
                                  process_resources,
                                  last_resource_sections_);
-    const MotionIntent intent = resolveEffectiveIntent(est, now_us());
+    const MotionIntent intent = resolveEffectiveIntent(est, runtimeNow());
     if (logger_) {
         const double commanded_body_height_m = intent.twist.body_trans_m.z;
         const double measured_body_height_m =
@@ -2510,7 +3313,7 @@ void RobotRuntime::diagnosticsStep() {
 void RobotRuntime::setMotionIntent(const MotionIntent& intent) {
     MotionIntent stamped_intent = intent;
     if (stamped_intent.timestamp_us.isZero()) {
-        stamped_intent.timestamp_us = now_us();
+        stamped_intent.timestamp_us = runtimeNow();
     }
     if (stamped_intent.sample_id == 0) {
         stamped_intent.sample_id = intent_sample_seq_.fetch_add(1) + 1;

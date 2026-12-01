@@ -148,10 +148,25 @@ void SimpleEstimator::reset() {
 }
 
 RobotState SimpleEstimator::update(const RobotState& raw) {
+    bool invalid_joints=false;
+    for(const auto& leg:raw.leg_states)for(const auto& joint:leg.joint_state)
+        invalid_joints=invalid_joints||!std::isfinite(joint.pos_rad.value);
+    if(!raw.bus_ok||(raw.has_valid_flag&&!raw.valid)||invalid_joints){
+        auto rejected=raw;rejected.has_valid_flag=true;rejected.valid=false;
+        return fusion_.update(rejected,state_fusion::FusionSourceMode::Measured);
+    }
+    if(!last_leg_timestamp_.isZero()&&raw.timestamp_us.value<=last_leg_timestamp_.value){
+        auto held=fusion_.update(raw,state_fusion::FusionSourceMode::Measured);
+        if(held.valid)fillSoftwareImuIfNoHardware(raw,held);
+        return held;
+    }
     RobotState est{};
+    est.bus_ok=raw.bus_ok;est.valid=raw.valid;est.has_valid_flag=raw.has_valid_flag;
+    est.voltage=raw.voltage;est.current=raw.current;est.has_power_state=raw.has_power_state;
     est.has_body_twist_state = false;
 
     est.foot_contacts = raw.foot_contacts;
+    est.has_foot_contact_observation = raw.has_foot_contact_observation;
     est.imu = raw.imu;
     est.has_imu = raw.has_imu;
     est.matrix_lidar = raw.matrix_lidar;
@@ -172,6 +187,21 @@ RobotState SimpleEstimator::update(const RobotState& raw) {
 
     for (int leg = 0; leg < kNumLegs; ++leg) {
         const ServoCalibration& cal = geometry.legGeometry[leg].servo;
+        auto& quality = est.joint_state_quality[leg];
+        // Old transports omit quality entirely. Retain their explicit command-
+        // echo fallback, but never upgrade supplied feedback validity or age.
+        if (quality.source == JointStateSource::None) {
+            quality.source = JointStateSource::CommandEcho;
+            quality.position_valid = true;
+        }
+        if (!quality.position_valid) {
+            est.leg_states[leg] = raw.leg_states[leg];
+            for (auto& joint : est.leg_states[leg].joint_state) joint.vel_radps = AngularRateRadPerSec{0};
+            quality.velocity_valid = false;
+            have_last_continuous_leg_state_[leg] = false;
+            last_contact_timestamps_[leg] = {};
+            continue;
+        }
         const LegState curr_joint = cal.toJointAngles(raw.leg_states[leg]);
 
         LegState continuous_joint = curr_joint;
@@ -182,7 +212,7 @@ RobotState SimpleEstimator::update(const RobotState& raw) {
         const LegState continuous_servo = cal.toServoAngles(continuous_joint);
         est.leg_states[leg] = continuous_servo;
 
-        if (have_dt && have_last_continuous_leg_state_[leg]) {
+        if (have_dt && have_last_continuous_leg_state_[leg] && quality.age_us == 0) {
             const LegState& prev_continuous = last_continuous_leg_states_[leg];
             for (int joint = 0; joint < kJointsPerLeg; ++joint) {
                 const double prev = prev_continuous.joint_state[joint].pos_rad.value;
@@ -197,14 +227,12 @@ RobotState SimpleEstimator::update(const RobotState& raw) {
         } else {
             est.joint_state_quality[leg].velocity_valid = false;
         }
-        if (est.joint_state_quality[leg].source == JointStateSource::None) {
-            est.joint_state_quality[leg].source = JointStateSource::CommandEcho;
-        }
-        est.joint_state_quality[leg].position_valid = true;
-        est.joint_state_quality[leg].age_us = 0;
+        if(est.joint_state_quality[leg].source==JointStateSource::CommandEcho)
+            ++est.estimation_evidence.command_echo_legs;
 
         last_continuous_leg_states_[leg] = continuous_joint;
-        have_last_continuous_leg_state_[leg] = true;
+        // A repeated/stale reading cannot seed a fresh finite difference.
+        have_last_continuous_leg_state_[leg] = quality.age_us == 0;
     }
 
     last_leg_timestamp_ = raw.timestamp_us;
@@ -213,10 +241,18 @@ RobotState SimpleEstimator::update(const RobotState& raw) {
     std::array<bool, kNumLegs> support_point_valid{};
 
     for (int leg = 0; leg < kNumLegs; ++leg) {
-        if (raw.foot_contacts[leg]) {
+        if (!est.joint_state_quality[leg].position_valid) continue;
+        const uint64_t position_age_us = est.joint_state_quality[leg].age_us;
+        if (position_age_us >= raw.timestamp_us.value) {
+            last_contact_timestamps_[leg] = {};
+            continue;
+        }
+        const TimePointUs position_time{raw.timestamp_us.value - position_age_us};
+        if (raw.foot_contacts[leg] && position_time.value >= last_contact_timestamps_[leg].value) {
             last_contact_points_body_m_[leg] =
                 computeFootInBodyFrame(raw.leg_states[leg], geometry.legGeometry[leg]);
-            last_contact_timestamps_[leg] = raw.timestamp_us;
+            // Contact at receipt cannot make an older angle reading newer.
+            last_contact_timestamps_[leg] = position_time;
         }
 
         const DurationUs age = raw.timestamp_us - last_contact_timestamps_[leg];
@@ -248,7 +284,8 @@ RobotState SimpleEstimator::update(const RobotState& raw) {
                     static_cast<Vec3>(est.body_twist_state.twist_pos_rad) - last_twist_pos_rad_;
                 const Vec3 body_trans_delta =
                     static_cast<Vec3>(est.body_twist_state.body_trans_m) - last_body_trans_m_;
-                est.body_twist_state.twist_vel_radps = AngularVelocityRadPerSec3{twist_delta * (1.0 / dt_s)};
+                est.body_twist_state.twist_vel_radps=eulerRatesToBodyAngularRate(
+                    est.body_twist_state.twist_pos_rad,twist_delta*(1.0/dt_s));
                 est.body_twist_state.body_trans_mps = VelocityMps3{body_trans_delta * (1.0 / dt_s)};
             }
         }
@@ -258,6 +295,9 @@ RobotState SimpleEstimator::update(const RobotState& raw) {
         last_body_trans_m_ = est.body_twist_state.body_trans_m;
     }
 
+    est.estimation_evidence.contact_plane_proxy=est.has_body_twist_state;
+    est.estimation_evidence.independent_body_gyro=raw.has_imu&&raw.imu.valid&&
+        (raw.imu.source==ImuSourceKind::PhysicsSimulation||raw.imu.source==ImuSourceKind::PhysicalUnqualified);
     RobotState fused = fusion_.update(est, state_fusion::FusionSourceMode::Measured);
     fillSoftwareImuIfNoHardware(raw, fused);
     return fused;

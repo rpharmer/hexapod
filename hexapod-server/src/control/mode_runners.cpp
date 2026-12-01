@@ -1,5 +1,8 @@
 #include "mode_runners.hpp"
 
+#include <algorithm>
+#include <cstdlib>
+#include <string_view>
 #include <thread>
 
 #include "command_channel.hpp"
@@ -7,6 +10,9 @@
 #include "geometry_config.hpp"
 #include "geometry_profile_service.hpp"
 #include "motion_intent_utils.hpp"
+#include "physics_sim_bridge.hpp"
+#include "physics_sim_estimator.hpp"
+#include "simulation_runtime_clock.hpp"
 #include "interactive_calibration_actions.hpp"
 #include "interactive_input_mapper.hpp"
 #include "status_reporter.hpp"
@@ -47,6 +53,155 @@ int ScenarioRunner::run(RobotControl& robot,
 
   LOG_INFO(logger, "Running scenario: ", scenario.name);
   return ScenarioDriver::run(robot, scenario, logger) ? 0 : 1;
+}
+
+bool loadNativeFusionScenario(const std::string& path, ScenarioDefinition& scenario, std::string& error) {
+  if (!ScenarioDriver::loadFromToml(path, scenario, error,
+                                   ScenarioDriver::ValidationMode::Strict)) {
+    return false;
+  }
+  if (!scenario.refresh_motion_intent || !scenario.initial_map_obstacles.empty() || scenario.duration_ms % 5 != 0 ||
+      scenario.events.empty() || scenario.events.front().at_ms != 0 ||
+      std::any_of(scenario.events.begin(), scenario.events.end(), [](const ScenarioEvent& e) {
+        const auto mode = e.motion.mode;
+        return e.at_ms % 5 != 0 || !e.motion.enabled || e.has_sensor_overrides || e.has_fault_overrides ||
+               e.has_safety_overrides || e.has_navigation_command || e.has_map_observation_override ||
+               (mode != RobotMode::SAFE_IDLE && mode != RobotMode::STAND && mode != RobotMode::WALK);
+      })) {
+    error = "requires a motion-only scenario starting at 0 ms, on a 5 ms grid, with intent refresh";
+    return false;
+  }
+  return true;
+}
+
+int runNativeFusionScenario(std::unique_ptr<IHardwareBridge> hardware,
+                            const ScenarioDefinition& scenario,
+                            native_completed_state::Timing timing,
+                            control_config::ControlConfig config,
+                            const std::shared_ptr<AsyncLogger>& logger,
+                            const std::atomic<bool>& exit_flag) {
+  using native_completed_state::PhasedCycle;
+  using native_completed_state::Timing;
+  auto* bridge = dynamic_cast<PhysicsSimBridge*>(hardware.get());
+  if (!bridge) return 1;
+
+  class ScenarioClock final : public ISimulationRuntimeClock {
+  public:
+    TimePointUs now() const noexcept override { return TimePointUs{time_us.load()}; }
+    std::atomic<uint64_t> time_us{1'000'000};
+  };
+  const auto clock = std::make_shared<ScenarioClock>();
+  auto model = probabilistic_control::qualifiedSyntheticModel();
+  model.gravity = 9.81;
+  const auto source = std::make_shared<probabilistic_observer::PhysicsIntervalInputSource>(model, 1, true);
+  bridge->setSimulationAcquisitionClock(clock);
+  if (!source->beginEpoch(1) || !bridge->setIntervalObservationSource(source)) {
+    LOG_ERROR(logger, "Native fusion could not bind simulator acquisition to the 5 ms clock");
+    return 1;
+  }
+  config.simulation_clock = clock;
+  config.fusion.emit_physics_sim_corrections = false;
+  config.native_completed_control = {.enabled=true,.phased_timing=true,.timing=timing};
+  config.probabilistic_input = source;
+  config.probabilistic_observation = source->settings();
+  config.probabilistic_observation.collect_interval_endpoints = false;
+
+  telemetry::TelemetryPublisherConfig telemetry_config{};
+  telemetry_config.enabled = config.telemetry.enabled;
+  telemetry_config.udp_host = config.telemetry.udp_host;
+  telemetry_config.udp_port = config.telemetry.udp_port;
+  telemetry_config.publish_period_ms = static_cast<int>(config.telemetry.publish_period.count());
+  telemetry_config.geometry_refresh_period_ms = static_cast<int>(config.telemetry.geometry_refresh_period.count());
+  auto publisher = telemetry_config.enabled ? telemetry::makeUdpTelemetryPublisher(telemetry_config, logger) :
+                                              telemetry::makeNoopTelemetryPublisher();
+  RobotRuntime runtime(std::move(hardware), std::make_unique<PhysicsSimEstimator>(), logger, config,
+                       std::move(publisher));
+  if (!runtime.init()) return 1;
+  runtime.startTelemetry();
+
+  const bool lockstep = timing == Timing::Lockstep;
+  const char* unpaced_option = std::getenv("HEXAPOD_NATIVE_UNPACED_LOCKSTEP");
+  const bool unpaced = lockstep && unpaced_option && std::string_view(unpaced_option) == "1";
+  constexpr auto period = std::chrono::microseconds(PhasedCycle::PeriodUs);
+  auto release = PhasedCycle::Clock::now();
+  LOG_INFO(logger, "Native fusion simulation scenario ", scenario.name, " timing=",
+           native_completed_state::timingName(timing), " simulated_step_us=", PhasedCycle::PeriodUs,
+           " unpaced=", unpaced);
+  unsigned applied = 0;
+  unsigned accepted_over_5ms = 0;
+  std::size_t event_index = 0;
+  TimePointUs previous_raw_time{};
+  double previous_raw_planar_mps{};
+  double stand_after_walk_peak_mps{};
+  for (uint64_t elapsed_ms = 0; elapsed_ms < scenario.duration_ms && !exit_flag.load();
+       elapsed_ms += PhasedCycle::PeriodUs / 1000) {
+    if (!unpaced) std::this_thread::sleep_until(release);
+    if (exit_flag.load()) break;
+    const auto started = PhasedCycle::Clock::now();
+    const auto query = 1'000'000 + elapsed_ms * 1000 + PhasedCycle::PeriodUs;
+    clock->time_us.store(query);
+    const bool dispatched = runtime.nativePhasedDispatch(lockstep ? std::nullopt : std::optional{release});
+    const auto dispatch_finished = PhasedCycle::Clock::now();
+    const auto raw = runtime.rawSnapshot();
+    if (!dispatched || !raw.bus_ok || (lockstep && !runtime.nativePhasedAwaitReadyUs())) {
+      LOG_ERROR(logger, "Native fusion dispatch/result unavailable at simulation ms=", elapsed_ms,
+                " applied_steps=", applied);
+      return 1;
+    }
+    if (lockstep) clock->time_us.store(query + PhasedCycle::PhaseUs);
+    while (event_index + 1 < scenario.events.size() && scenario.events[event_index+1].at_ms <= elapsed_ms) {
+      ++event_index;
+    }
+    auto intent = makeMotionIntent(scenario.events[event_index].motion);
+    intent.timestamp_us = clock->now();
+    runtime.setMotionIntent(intent);
+    const bool committed = runtime.nativePhasedConsume();
+    const auto estimated = runtime.estimatedSnapshot();
+    const double raw_planar_mps = std::hypot(raw.body_twist_state.body_trans_mps.x,
+                                            raw.body_twist_state.body_trans_mps.y);
+    if (event_index && intent.requested_mode == RobotMode::STAND &&
+        scenario.events[event_index-1].motion.mode == RobotMode::WALK) {
+      stand_after_walk_peak_mps = std::max(stand_after_walk_peak_mps, raw_planar_mps);
+    }
+    const auto& aid = estimated.probabilistic_control;
+    const auto fault = runtime.getStatus().active_fault;
+    const bool warming_up = applied == 0 && !committed && elapsed_ms < 500 &&
+                            fault == FaultCode::ESTIMATOR_INVALID;
+    if (!warming_up && (!committed || fault != FaultCode::NONE)) {
+      const auto observation = runtime.probabilisticObservationSnapshot();
+      const auto exchange = bridge->nativeExchangeTiming();
+      const auto origin = lockstep ? started : release;
+      const auto dispatch_us = std::chrono::duration<double, std::micro>(dispatch_finished-origin).count();
+      const auto elapsed_us = std::chrono::duration<double, std::micro>(PhasedCycle::Clock::now()-origin).count();
+      LOG_ERROR(logger, "Native fusion stopped at simulation ms=", elapsed_ms, " applied_steps=", applied,
+                " fault=", static_cast<int>(fault), " reason=", aid.reason,
+                " observation=", probabilistic_observation::name(observation.health),
+                " query_us=", observation.query_us, " completed_at_query=", observation.completed_at_query,
+                " height=", observation.height_available, " velocity=", observation.velocity_available,
+                " tilt=", observation.tilt_available, " flow_us=", observation.flow_us,
+                " planar_mps=", std::hypot(observation.mean[1], observation.mean[2]),
+                " raw_us=", raw.timestamp_us.value, " raw_planar_mps=", raw_planar_mps,
+                " previous_raw_us=", previous_raw_time.value,
+                " previous_raw_planar_mps=", previous_raw_planar_mps,
+                " dispatch_us=", dispatch_us, " rejected_at_us=", elapsed_us,
+                " step_exchange_us=", exchange.step_us, " sensor_exchange_us=", exchange.sensor_us,
+                " last_handoff_us=", runtime.nativePhasedLastHandoffUs());
+      return 1;
+    }
+    if (committed) {
+      ++applied;
+      accepted_over_5ms += runtime.nativePhasedLastHandoffUs() >= PhasedCycle::PeriodUs;
+    }
+    previous_raw_time = raw.timestamp_us;
+    previous_raw_planar_mps = raw_planar_mps;
+    // A slow preview step moves the next release with it. The real-time
+    // candidate keeps the scheduled release lattice and has a separate wall fence.
+    release = lockstep ? started + period : release + period;
+  }
+  LOG_INFO(logger, "Native fusion scenario finished applied_steps=", applied,
+           " accepted_over_5ms=", accepted_over_5ms,
+           " stand_after_walk_peak_mps=", stand_after_walk_peak_mps);
+  return applied || exit_flag.load() ? 0 : 1;
 }
 
 int InteractiveRunner::run(RobotControl& robot,

@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_sonar_server_observation_software_report",
+  "date": "2026-10-12",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty hardware campaign preserved; software-only integration",
+  "production_enabled": false,
+  "qualified_for_control": false,
+  "timing_qualified": false,
+  "architecture": {
+    "pi": "bounded opt-in C++ sonar reader with separate mutual-TLS observation thread",
+    "server": "telemetry-publisher-owned background observer",
+    "wire": "HXS1 version 1, 16-byte nonce query and 80-byte response",
+    "default_port": 9874,
+    "poll_period_ms": 100,
+    "request_deadline_ms": 200,
+    "host_receipt_freshness_ms": 300,
+    "source_frame": "sensor_unmapped",
+    "reconnect": "explicit restart only",
+    "age_basis": "source host receipt monotonic age + whole query RTT + local elapsed time; not physical acoustic acquisition age"
+  },
+  "verification": {
+    "wsl_protocol_checks": 47,
+    "pi_protocol_checks": 47,
+    "wsl_reader_checks": 87,
+    "pi_reader_checks": 87,
+    "protocol_address_and_undefined_sanitizers": "pass",
+    "focused_pi_component_ctests": 12,
+    "focused_server_ctests": 8,
+    "new_tls_server_udp_consecutive_passes": 3,
+    "network_fixture": "synthetic test-only source; disposable certificates; loopback; actual hexapod-server config.sim.txt",
+    "tested_faults": ["wrong CA", "missing client certificate", "unknown version", "duplicate nonce", "stalled source", "source no_echo", "disconnect", "bad/duplicate/old sample identity", "non-finite/unit-inconsistent payload", "partial schema/invalid CLI", "stale range nulling"],
+    "full_repo_verification_run": false
+  },
+  "integration_fixes": [
+    "Promote byte-valued contact phase arrays to numeric JSON instead of raw control characters",
+    "Ignore SIGPIPE in server application so disconnected TLS writes return errors rather than terminating process"
+  ],
+  "native_pi": {
+    "staging": "/tmp/hexapod-sonar-network-20261012.h5d2SG",
+    "binary_sha256": "d10312a175b6b340ad4e9f3c135d126c24eb6b544769c67503e73bf5e008d086",
+    "executed": ["reader unit tests", "protocol unit tests", "default hardware-free preview"],
+    "gpio_request_made": false,
+    "tls_listener_started": false,
+    "installed_live_service": false
+  },
+  "unchanged": {
+    "robot_state_or_estimator": true,
+    "gait_height_safety_or_motor_leases": true,
+    "motor_bridge_protocol": true,
+    "servo_relay_commands": false,
+    "physical_sensor_commands": false,
+    "firewall_boot_services_or_credentials_changed": false,
+    "prior_capture_fixtures_modified": false,
+    "automatic_sonar_or_mtf_calibration": false
+  },
+  "remaining": ["review port allowlist and existing TLS identities", "deploy rebuilt reader without altering motor service", "bounded live sonar-to-sim-server observation", "visualiser display if desired", "deferred mounting/reference/MTF comparison", "hardware idle-low and broader sensor qualification"],
+  "decision": "Keep opt-in diagnostic integration. Software and native compilation/tests pass; no live activation or control promotion."
+}

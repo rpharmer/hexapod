@@ -3,6 +3,8 @@
 #include "types.hpp"
 #include "geometry_config.hpp"
 
+#include <optional>
+
 class LegIK {
 public:
     explicit LegIK(HexapodGeometry geometry = defaultHexapodGeometry());
@@ -14,8 +16,10 @@ public:
         return last_reach_clamp_hit_;
     }
 
+    static std::optional<LegState> solveReachableFoot(const FootTarget& foot, const LegGeometry& leg);
+
 private:
-    bool solveOneLeg(LegState& out,
+    static bool solveOneLeg(LegState& out,
                      const FootTarget& foot,
                      const LegGeometry& leg,
                      bool& reach_clamped);

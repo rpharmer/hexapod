@@ -1,0 +1,34 @@
+{
+  "schema_version": 1,
+  "file_count": 2292,
+  "archive_sha256": "d768a633ed7162bfc554c18ea092ed9adf15f490f792c864593504b320310580",
+  "archive_bytes": 60195400,
+  "index_sha256": "a2ef47566eb1161dfc6124c953f5c91e0252c441de3d30b06c206478483f2cb0",
+  "every_member_verified": true,
+  "external_references": [
+    {
+      "metadata": "fusion-filtered-prefix-2026-10-19-01.archive.json",
+      "sha256": "4f3c4a5e93635cba16dd781a434a2aef8cf5ddf0ea3370608de20257ce736d50",
+      "index": "fusion-filtered-prefix-2026-10-19-01.files.json",
+      "index_sha256": "675d1b4dfee5b0c75bc336ce6243147826e9b5e38824da49146b975449486f71"
+    },
+    {
+      "metadata": "fusion-gram-cost-2026-10-18-01.parts.json",
+      "sha256": "ea8eafef777907c3d9c526c1eac7cb61d7face2cc93e5796db458bdad4053536",
+      "index": "fusion-gram-cost-2026-10-18-01.files.json",
+      "index_sha256": "47024d689ba2db21b586c172111defd4a2cf031d64de29cb1db07361e444bebc"
+    }
+  ],
+  "parts": [
+    {
+      "path": "fusion-full-law-SMC-2026-10-19-01.tar.xz.part000",
+      "bytes": 52428800,
+      "sha256": "ae33f5131bd22b37ed05d14ad25fc9527bb6faeccc419b4c86008294b1241b23"
+    },
+    {
+      "path": "fusion-full-law-SMC-2026-10-19-01.tar.xz.part001",
+      "bytes": 7766600,
+      "sha256": "46ac16dde4aec3d11a4ac2f69c79d1b665d9ddf1e331de4382c9c791aadc41e3"
+    }
+  ]
+}

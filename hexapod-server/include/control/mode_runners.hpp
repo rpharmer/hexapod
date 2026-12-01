@@ -25,4 +25,13 @@ public:
           const std::atomic<bool>& exit_flag) const;
 };
 
+bool loadNativeFusionScenario(const std::string& path, ScenarioDefinition& scenario, std::string& error);
+
+int runNativeFusionScenario(std::unique_ptr<IHardwareBridge> hardware,
+                            const ScenarioDefinition& scenario,
+                            native_completed_state::Timing timing,
+                            control_config::ControlConfig config,
+                            const std::shared_ptr<logging::AsyncLogger>& logger,
+                            const std::atomic<bool>& exit_flag);
+
 #endif // MODE_RUNNERS_HPP

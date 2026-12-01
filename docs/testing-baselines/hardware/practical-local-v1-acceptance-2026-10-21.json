@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "contract": "practical-local-v1",
+  "date": "2026-10-21",
+  "status": "frozen_targets_not_scored",
+  "software_only": true,
+  "production_changed": false,
+  "held_out_research_f_opened": false,
+  "physical_validation": "deferred_p7",
+  "numeric_thresholds_are_targets": true,
+  "operating_envelope": {
+    "source": "existing flow and sonar aid rejects, narrowed to the slow flat-surface milestone",
+    "planar_speed_max_m_s": 0.25,
+    "gyro_norm_max_rad_s": 0.5,
+    "abs_roll_pitch_max_rad": 0.35,
+    "ground_clearance_min_m": 0.05,
+    "ground_clearance_max_m": 0.35,
+    "surface": "locally_flat_stationary",
+    "outside_envelope": "output_unavailable_not_silently_extrapolated"
+  },
+  "startup_recovery": {
+    "distinct_consistent_samples": 3,
+    "startup_exclusion_max_s": 1.0,
+    "recovery_samples_after_declared_fault": 3
+  },
+  "buffers": {
+    "maximum_observation_lag_us": 100000,
+    "maximum_delayed_observations": 16,
+    "maximum_replays_per_update": 16,
+    "history_grows_with_session": false,
+    "fault_history_tree": false,
+    "late_beyond_lag": "reject_not_apply_at_receipt"
+  },
+  "timing": {
+    "control_loop_period_us": 4000,
+    "worker_freshness_us": 50000,
+    "p99_worker_completion_us": 50000,
+    "late_result": "withhold_and_do_not_label_fresh",
+    "performance_host": "raspberrypi.ultrahub",
+    "performance_host_measurement": "idle_host_practical_estimator_only_2026-10-21",
+    "p2_host_rule": "record_uname_and_do_not_treat_developer_machine_as_pi"
+  },
+  "accuracy_targets": {
+    "height_rmse_m": 0.01,
+    "height_abs_error_p95_m": 0.02,
+    "planar_velocity_rmse_m_s": 0.03,
+    "planar_velocity_norm_error_p95_m_s": 0.06,
+    "tilt_error_p95_rad": 0.034906585,
+    "displacement_10s_m": "0.05_plus_10_percent_of_path"
+  },
+  "availability": {
+    "nominal_per_output_after_startup": 0.95,
+    "withhold_everything_fails": true,
+    "report_unavailable_duration": true
+  },
+  "uncertainty": {
+    "coverage_rule": "one_sided_95_percent_lower_bound_on_coverage_at_least_0.90",
+    "independent_trials_per_output_per_regime": 200,
+    "ticks_are_not_independent_trials": true,
+    "unavailable_if_std_exceeds": {
+      "height_m": 0.02,
+      "planar_velocity_m_s": 0.06,
+      "tilt_rad": 0.034906585
+    },
+    "two_state_covariance_is_not_full_state": true
+  },
+  "scenarios": {
+    "development": "practical-local-v1-dev",
+    "held_out": "practical-local-v1-heldout",
+    "held_out_generated": true,
+    "research_f_remains_sealed": true,
+    "commanded_velocity_is_not_truth": true
+  },
+  "state_decision": {
+    "estimate": ["roll", "pitch", "short_relative_yaw", "planar_velocity", "ground_relative_height"],
+    "do_not_estimate_yet": ["global_position", "absolute_yaw", "full_imu_biases", "scale", "mount", "delay"],
+    "attitude_source": "simulator_or_qualified_gyro_only",
+    "physical_imu": "unqualified_receipt_time_plus_30000us_assumed_budget",
+    "command_echoes": "not_encoder_observations"
+  }
+}

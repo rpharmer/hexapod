@@ -1,0 +1,149 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_hcsr04_restart_stop_load_report",
+  "date": "2026-10-12",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty hardware campaign; bounded sonar-only tests",
+  "qualified_for_control": false,
+  "timing_qualified": false,
+  "setup": {
+    "operator_authorized": true,
+    "placement": "unchanged temporary ceiling-facing setup, previous approximate 210 mm reference",
+    "fresh_reference_measurement": false,
+    "wiring": "existing Botland converter on Trigger and Echo; hardware idle correction deferred",
+    "sensor_power_cycle": false,
+    "pi_boot_id": "c8edc063-9b39-4102-be6a-76bc954bf6da",
+    "gpio_chip": "/dev/gpiochip0",
+    "bridge_services_before_and_after": "both inactive"
+  },
+  "source": {
+    "native_staging": "/tmp/hexapod-sonar-guard-20261012.t6Mu2Z",
+    "native_binary_sha256": "9f62692f4fee0af03f97542805ab2d019083506e1bf16a55addd4b99fd59b402",
+    "source_hash_reference": "sonar-trigger-idle-followup-2026-10-12-01.json"
+  },
+  "settings": {"period_ms": 100, "timeout_ms": 30, "trigger_hold_request_us": 20, "assumed_sound_speed_mps": 343},
+  "capture_directory": "sonar-restart-load-20261012-01",
+  "raw_pi_and_local_sha256_match": true,
+  "preliminary_wrapper_failure": {
+    "description": "Remote-loop variables were expanded incorrectly by command transport. One 3 s capture completed before wrapper failed; raw files were preserved and renamed preliminary. Replaced wrapper with explicit commands for three scored restarts.",
+    "file": "preliminary.jsonl",
+    "sha256": "5e4b78f797d3ac9dac78c0724b62dc024ccc67bb7885b69aaf6786025df192af",
+    "samples": 29,
+    "plausible_samples": 29,
+    "complete_cleanup_summary": true,
+    "included_in_three_restart_score": false
+  },
+  "restarts": [
+    {
+      "file": "restart-1.jsonl",
+      "sha256": "6b9f76696d92fc51aecaf5b0ff4d2c09e3f0e5d8898ecb77799413ac144e57a2",
+      "duration_s": 3,
+      "samples": 29,
+      "plausible_samples": 29,
+      "range_mm": {"min": 208.3551785, "median": 208.984069, "max": 209.0984595},
+      "first_mm": 208.9365635,
+      "trigger_command_us": {"min": 79.649, "max": 81.908},
+      "spacing_ms": {"min": 100.051199, "max": 100.058643}
+    },
+    {
+      "file": "restart-2.jsonl",
+      "sha256": "9024704779acb91b765ccf2b547b60bd4de8769a08266f5e034486d22a5f6fad",
+      "duration_s": 3,
+      "samples": 29,
+      "plausible_samples": 29,
+      "range_mm": {"min": 208.0598555, "median": 208.958687, "max": 209.0699905},
+      "first_mm": 208.8761955,
+      "trigger_command_us": {"min": 79.168, "max": 81.798},
+      "spacing_ms": {"min": 100.054048, "max": 100.055881}
+    },
+    {
+      "file": "restart-3.jsonl",
+      "sha256": "76fc01117ac6d04a53a048dfffb5c8e3137b516408c3b27a0e7a51904fe6477b",
+      "duration_s": 3,
+      "samples": 29,
+      "plausible_samples": 29,
+      "range_mm": {"min": 208.714128, "median": 208.945996, "max": 209.0699905},
+      "first_mm": 209.044437,
+      "trigger_command_us": {"min": 78.927, "max": 81.945},
+      "spacing_ms": {"min": 100.053507, "max": 100.056674}
+    }
+  ],
+  "controlled_stop": {
+    "file": "stopped.jsonl",
+    "sha256": "f181d2f4e81fde926cc4207e12acafb00fbdd101e0019d60b324f29b03689fd7",
+    "requested_duration_s": 30,
+    "stop_method": "timeout sends SIGTERM at 3 s; SIGKILL fallback at 2 additional seconds",
+    "forced_kill_observed": false,
+    "exact_signal_to_release_latency_measured": false,
+    "samples": 29,
+    "plausible_samples": 29,
+    "range_mm": {"min": 208.7585465, "median": 208.9554285, "max": 209.3714875},
+    "cleanup_summary_present": true,
+    "low_and_input_requests_succeeded": true,
+    "gpio_request_released": true,
+    "post_stop_metadata_preflight_passed": true,
+    "summary_does_not_currently_encode_stop_reason": true
+  },
+  "load": {
+    "workload": "openssl speed -multi 2 -elapsed -seconds 35 -bytes 4096 sha256; nice 10; timeout 40 s with 2 s kill fallback",
+    "workers": 2,
+    "host_cpu_count": 4,
+    "cpu_affinity_pinned": false,
+    "benchmark_workers_completed": true,
+    "remaining_benchmark_process_observed": false,
+    "proc_stat_interval": {
+      "aggregate_busy_percent": 50.05643340857788,
+      "nice_percent": 49.99193808448887,
+      "first_eight_cpu_tick_deltas": [5, 6201, 2, 6192, 3, 0, 1, 0]
+    },
+    "temperature_before_batch_c": 48.8,
+    "temperature_after_loaded_capture_c": 67.0,
+    "throttled_before_and_after": "0x0",
+    "thermal_state_continuously_sampled": false,
+    "capture": {
+      "file": "loaded.jsonl",
+      "sha256": "9941386fab66c02fc4d6d3d9b23d65fa004638d71902fad0a53560ae60c15097",
+      "duration_s": 30,
+      "samples": 299,
+      "plausible_samples": 299,
+      "range_mm": {"min": 208.193111, "median": 208.949083, "max": 213.1414005},
+      "first_mm": 208.901406,
+      "trigger_command_us": {"min": 74.019, "max": 81.185},
+      "spacing_ms": {"min": 100.047591, "max": 100.083148},
+      "receipt_after_fall_ms": {"min": 0.006444, "max": 0.30991},
+      "stderr_bytes": 0,
+      "low_and_input_requests_succeeded": true,
+      "gpio_request_released": true
+    },
+    "interpretation": "One moderate two-worker CPU load; not full CPU, I/O, IRQ, network, servo or worst-case real-time qualification"
+  },
+  "shared_audit_all_six_raw_captures": {
+    "startup_status": "startup_edges_drained",
+    "startup_edges_per_capture": 2,
+    "startup_distance_null": true,
+    "sample_sequence_errors": 0,
+    "raw_event_pair_or_counter_or_timestamp_errors": 0,
+    "pulse_and_distance_arithmetic_errors_at_1e_minus_12_m": 0,
+    "qualification_metadata_errors": 0,
+    "all_samples_plausible": true,
+    "all_sonar_stderr_files_empty": true,
+    "all_cleanup_summaries_succeeded": true,
+    "analog_or_hardware_waveform_precision_verified": false
+  },
+  "post_batch": {
+    "gpio17": "input pulldown reads HIGH",
+    "gpio27": "input pulldown reads LOW",
+    "electrical_idle_correction_completed": false,
+    "servo_relay_or_target_commands": false,
+    "pico_imu_mtf_interface_opened": false,
+    "service_boot_or_wiring_changes": false
+  },
+  "decision": "Keep guarded reader for supervised diagnostics. Three warm restarts, one SIGTERM stop and one moderate CPU-loaded capture passed their observational checks. Occasional roughly 213 mm returns persist; no calibrated accuracy, worst-case timing, cold startup or persistent idle-LOW claim.",
+  "remaining": [
+    "Independent reference distances and soft/angled floor returns",
+    "Permanent downward mounting and acoustic sensing origin",
+    "Same-plane shadow comparison with MTF; no automatic offset adaptation",
+    "Deferred hardware idle fix and genuine sensor power-cycle validation",
+    "Later representative I/O/network/IRQ workload tests if needed for deployment"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-01",
+  "purpose": "E10b_optimistic_exact_rigid_geometry_sensitivity_not_original_model_bound",
+  "scope": "offline_single_coupled_replay_only_explicit_opt_in",
+  "profile_revision_100Hz": 1102,
+  "profile_revision_200Hz": 1103,
+  "set_to_zero": [
+    "geometry.imu_mount_angle_error_rad",
+    "geometry.sonar_mount_angle_error_rad",
+    "geometry.camera_mount_angle_error_rad",
+    "geometry.sonar_origin_error_m",
+    "geometry.camera_origin_error_m",
+    "inertial.imu_origin_error_m",
+    "geometry.plane_height_error_m",
+    "geometry.range_bias_error_m"
+  ],
+  "retain": [
+    "all_nominal_transforms_origins_and_nonzero_IMU_lever",
+    "reference_angle_error_rad",
+    "accelerometer_bias_norm_error_mps2",
+    "gravity_interval_mps2",
+    "all_force_gyro_attitude_range_and_flow_per_observation_errors",
+    "all_motion_bounds_source_timestamps_freshness_and_original_packets"
+  ],
+  "identity": "new_profile_and_hash_of_original_model_identity_plus_this_policy",
+  "interpretation": "nominal_parameter_sensitivity_only_not_a_guaranteed_upper_bound_on_any_shared_parameter_solver_gain",
+  "original_model_bound": false,
+  "physical_or_qualified_bounds": false,
+  "production_or_worker_selection": false,
+  "qualification_admitted": false
+}

@@ -1,0 +1,109 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_hcsr04_guarded_ceiling_report",
+  "date": "2026-10-12",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty hardware campaign; sonar-only bounded capture",
+  "qualified_for_control": false,
+  "timing_qualified": false,
+  "reference": {
+    "approximate_distance_mm": 210,
+    "source": "previous operator sensor-to-ceiling measurement; operator confirms setup remains in place",
+    "fresh_independent_measurement": false,
+    "uncertainty_quantified": false,
+    "placement": "temporary ceiling-facing; not a downward floor or body-height measurement"
+  },
+  "pi": {
+    "boot_id": "c8edc063-9b39-4102-be6a-76bc954bf6da",
+    "gpio_chip": "/dev/gpiochip0",
+    "trigger_gpio": 17,
+    "echo_gpio": 27,
+    "bridge_services_before_and_after": "both inactive"
+  },
+  "source": {
+    "native_staging": "/tmp/hexapod-sonar-guard-20261012.t6Mu2Z",
+    "native_binary_sha256": "9f62692f4fee0af03f97542805ab2d019083506e1bf16a55addd4b99fd59b402",
+    "native_core_checks_at_staging": 73,
+    "later_wsl_only_core_checks": 87,
+    "source_hash_reference": "sonar-trigger-idle-followup-2026-10-12-01.json"
+  },
+  "capture": {
+    "directory": "sonar-ceiling-guarded-long-20261012-01",
+    "file": "sonar.jsonl",
+    "sha256": "f1a9dbc7ace6c551b496960b98d074918a70124625e182d3c11d83c62a29f51f",
+    "pi_and_local_sha256_match": true,
+    "stream_id": "4d14facc9aeb8a7ebd89eb25aad37a27",
+    "requested_duration_s": 60,
+    "period_ms": 100,
+    "timeout_ms": 30,
+    "trigger_hold_request_us": 20,
+    "sound_speed_mps": 343,
+    "sound_speed_source": "configured assumption; not measured ambient temperature",
+    "process_exit_code": 0,
+    "stderr_bytes": 0,
+    "record_counts": {"startup": 1, "settling": 1, "sample": 599, "summary": 1}
+  },
+  "settling": {
+    "status": "startup_edges_drained",
+    "raw_echo_edges": 2,
+    "beam_distance_m": null,
+    "first_requested_edge_sequence": 3,
+    "interpretation": "Unsolicited handover pulse recorded separately, not converted to requested range"
+  },
+  "samples": {
+    "requested_samples": 599,
+    "plausible_samples": 599,
+    "status_counts": {"pulse_plausible_unqualified": 599},
+    "range_mm": {
+      "min": 207.2922215,
+      "median": 208.9471965,
+      "max": 213.653671,
+      "mean": 209.2359440926544,
+      "population_stddev": 1.005784818634168,
+      "p05_nearest_rank": 208.8484125,
+      "p95_nearest_rank": 213.0693705,
+      "first": 209.3155785,
+      "last": 213.55523
+    },
+    "descriptive_above_211_mm": 30,
+    "descriptive_above_211_mm_first_sequence": 84,
+    "diagnostic_outside_190_230_mm": 0,
+    "descriptive_thresholds_are_acceptance_gates": false,
+    "filtered_or_bias_corrected": false,
+    "trigger_command_us": {"min": 31.648, "max": 84.835},
+    "trigger_spacing_ms": {"min": 100.049174, "max": 100.075337},
+    "receipt_after_fall_ms": {"min": 0.0105, "max": 0.067612}
+  },
+  "raw_audit": {
+    "integer_nanosecond_timestamps_preserved": true,
+    "sample_sequence_errors": 0,
+    "edge_sequence_or_timestamp_order_errors": 0,
+    "raw_rise_fall_pair_mismatches": 0,
+    "pulse_width_mismatches": 0,
+    "distance_arithmetic_mismatches_at_1e_minus_12_m": 0,
+    "qualification_metadata_errors": 0,
+    "nonfinite_ranges": 0,
+    "analog_voltage_or_waveform_verified": false
+  },
+  "shutdown": {
+    "low_and_input_requests_succeeded": true,
+    "gpio_request_released": true,
+    "gpio17": "input pulldown reads HIGH",
+    "gpio27": "input pulldown reads LOW",
+    "electrical_idle_low_fixed": false
+  },
+  "scope": {
+    "servo_relay_or_target_commands": false,
+    "pico_imu_or_mtf_interface_opened": false,
+    "wiring_or_boot_changes": false,
+    "service_changes": false,
+    "sensor_power_cycle": false
+  },
+  "decision": "Keep startup guard for supervised diagnostics. Longer capture contains no earlier 75 mm-sized short reading, but intermittent roughly 213 mm readings remain in the raw data. This is one capture, not proof of startup cause, calibrated accuracy, load robustness or permanent electrical idle correction.",
+  "remaining": [
+    "Supervised restart/stop and timing-under-load tests",
+    "Independent range references and soft/angled floor response",
+    "Deferred hardware idle correction and genuine sensor power-cycle test",
+    "Permanent downward mount, acoustic origin, and same-plane comparison with MTF"
+  ]
+}

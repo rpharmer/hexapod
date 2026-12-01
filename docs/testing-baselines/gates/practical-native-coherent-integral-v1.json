@@ -1,0 +1,109 @@
+{
+  "schema_version": 2,
+  "recorded_date": "2026-11-06",
+  "status": "prospectively_frozen_not_scored",
+  "scope": "simulation_only_combined_noise_marginal_component_qualification",
+  "manifest": "/home/volly/pico/hexapod-evidence/native-coherent-integral-qualification-20261106-01/manifest.json",
+  "manifest_sha256": "0c96a7a316dfe056567877450cee0d7e0062187af42c0688567e4bacb11745df",
+  "development_prerequisite": "/home/volly/pico/hexapod-evidence/native-coherent-integral-matrix-20261106-01/result.json",
+  "candidate": "coherent_lateral_integral_v1",
+  "time_policy": {
+    "bus_period_us": 5000,
+    "completed_lag_steps": 1,
+    "maximum_completed_state_age_us": 5000,
+    "expiry_origin": "original completed estimate timestamp; not renewed by consumer",
+    "clock": "deterministic virtual acquisition time",
+    "real_async_scheduler_qualified": false
+  },
+  "sampling": {
+    "total_trials": 200,
+    "maximum_trials": 200,
+    "rerun_until_pass": false,
+    "profiles": [
+      "turn",
+      "turn_reverse",
+      "wave",
+      "curve",
+      "transitions",
+      "transitions_yaw_reverse"
+    ],
+    "seed_and_endpoint_schedule": "frozen in manifest before execution",
+    "endpoint_rule": "one preselected endpoint per independent trajectory, scored against truth at original estimate time",
+    "warmup_s": 2,
+    "motion_s": 10,
+    "all_failures_retained": true,
+    "seed_namespace": "202611061000..202611061199, distinct from the failed 20261105 cohort",
+    "schedule_namespace": "native-coherent-lateral-integral-20261106-v1"
+  },
+  "coverage": {
+    "height_nominal": 0.95,
+    "planar_velocity_ellipse_nominal": 0.95,
+    "roll_pitch_ellipse_nominal": 0.99,
+    "one_sided_wilson_confidence": 0.95,
+    "minimum_component_lower_bound": 0.9,
+    "claim": "each marginal component over the frozen profile/time mixture; not joint-package or per-profile confidence"
+  },
+  "behaviour_accuracy_integrity": {
+    "every_trial_must_pass": true,
+    "minimum_translation_collection_ratio": 0.7,
+    "minimum_yaw_collection_ratio": 0.7,
+    "all_three_complete_transition_translation_segments_scored": true,
+    "maximum_turn_translation_m": 0.05,
+    "height_rmse_m": 0.01,
+    "height_p95_m": 0.02,
+    "velocity_rmse_mps": 0.03,
+    "velocity_p95_mps": 0.06,
+    "tilt_p95_deg": 2,
+    "allowed_bus_failures": 0,
+    "allowed_runtime_faults": 0,
+    "allowed_source_losses": 0,
+    "gates_relaxed": false
+  },
+  "source_assumptions": {
+    "estimator_inputs": "sensor-only native interval IMU, range and integrated optical flow with declared combined noise",
+    "gravity_mps2": 9.81,
+    "unchanged_mathematical_model": true,
+    "simulated_base_channels_retained": [
+      "position_xy",
+      "heading",
+      "joint_states",
+      "world vertical velocity for synthetic contact-reference transport"
+    ],
+    "independent_raw_safety_retained": [
+      "imu",
+      "gyro",
+      "power",
+      "contact"
+    ],
+    "qualified_components_if_passed": [
+      "height marginal",
+      "planar velocity marginal",
+      "roll/pitch marginal"
+    ],
+    "physical_base_channels_qualified": false
+  },
+  "authority": {
+    "normal_server_admission": false,
+    "production_default_changed": false,
+    "physical_control": false,
+    "hardware_testing": false,
+    "automatic_promotion": false
+  },
+  "next_boundary": "If all gates pass, explicit asynchronous simulation consumer integration and deadline/expiry admission; no automatic production or physical promotion.",
+  "controller_rule": {
+    "lateral_nominal_scale": 1.7205249025782072,
+    "lateral_proportional_gain": 0,
+    "lateral_integral_time": "current stance duration; unchanged",
+    "x_yaw": "unchanged",
+    "height_response_s": 0.1,
+    "contact_reference": "exact completed-time correction minus retained synthetic-base vertical heave",
+    "state_time": "actual cached completed-time base/joint/heading identity; no extrapolation or expiry renewal",
+    "velocity_slew_and_safety": "unchanged",
+    "all_new_selectors_default_off": true
+  },
+  "predecessor": {
+    "end_to_end_pass": 172,
+    "total": 200,
+    "disposition": "Unchanged failed result; not inherited or regraded."
+  }
+}

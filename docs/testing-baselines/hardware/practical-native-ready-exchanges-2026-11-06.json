@@ -1,0 +1,165 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "status": "result_wake_reduces_misses_but_live_gate_not_met",
+  "contract": {
+    "phase_us": 2000,
+    "wall_limit_us": 5000,
+    "wake_cutoff_from_dispatch_us": 4500,
+    "application_order_changed": false,
+    "control_or_estimator_wait": false
+  },
+  "focused_tests": {
+    "server_passed": 10,
+    "server_elapsed_s": 3.69,
+    "sim_native_acquisition_passed": true
+  },
+  "synthetic": {
+    "samples": 188,
+    "wake_misses": 0,
+    "wall_return_p99_us": 2312.75,
+    "max_us": 2492.35,
+    "over_budget": 0,
+    "original_expiry_revoked": true
+  },
+  "baseline_simulator": {
+    "transitions": {
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "bus_failures": 0,
+      "runtime_faults": 0,
+      "source_losses": 0,
+      "result_wake_misses": 1,
+      "step_exchange_p99_us": 2061.476,
+      "sensor_exchange_p99_us": 340.496,
+      "result_ready_from_dispatch_start_p99_us": 2855.994,
+      "phase_consume_p99_us": 169.398,
+      "phase_handoff_wall_p99_us": 3007.794,
+      "phase_handoff_wall_max_us": 4730.045,
+      "collection_ratio": 0.8940343270242277,
+      "notes": [
+        "native source checks=9215"
+      ]
+    },
+    "turn": {
+      "exit": 1,
+      "steps": 763,
+      "walk_frames": 362,
+      "bus_failures": 0,
+      "runtime_faults": 1,
+      "source_losses": 0,
+      "result_wake_misses": 2,
+      "step_exchange_p99_us": 2455.502,
+      "sensor_exchange_p99_us": 379.201,
+      "result_ready_from_dispatch_start_p99_us": 3163.202,
+      "phase_consume_p99_us": 164.5,
+      "phase_handoff_wall_p99_us": 3309.103,
+      "phase_handoff_wall_max_us": 4774.204,
+      "collection_ratio": 0,
+      "notes": [
+        "phase reject index=762 raw_query=4815000 observer_query=4810000 dispatch_us=4029.7 step_exchange_us=3470 sensor_exchange_us=368.6 ready_from_dispatch_start_us=-1 consume_us=59.601",
+        "native motion engineering screen failed"
+      ]
+    },
+    "wave": {
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "bus_failures": 0,
+      "runtime_faults": 0,
+      "source_losses": 0,
+      "result_wake_misses": 0,
+      "step_exchange_p99_us": 1968.226,
+      "sensor_exchange_p99_us": 338.505,
+      "result_ready_from_dispatch_start_p99_us": 2653.035,
+      "phase_consume_p99_us": 142.902,
+      "phase_handoff_wall_p99_us": 2772.102,
+      "phase_handoff_wall_max_us": 4531.56,
+      "collection_ratio": 0.9084282681662154,
+      "notes": [
+        "native source checks=9214"
+      ]
+    }
+  },
+  "reused_endpoint_simulator": {
+    "transitions": {
+      "exit": 1,
+      "steps": 428,
+      "walk_frames": 27,
+      "bus_failures": 0,
+      "runtime_faults": 1,
+      "source_losses": 0,
+      "result_wake_misses": 1,
+      "step_exchange_p99_us": 2784.299,
+      "sensor_exchange_p99_us": 390.413,
+      "result_ready_from_dispatch_start_p99_us": 3810.435,
+      "phase_consume_p99_us": 199.207,
+      "phase_handoff_wall_p99_us": 4033.143,
+      "phase_handoff_wall_max_us": 4489.559,
+      "collection_ratio": -0.01514516922566451,
+      "notes": [
+        "phase reject index=427 raw_query=3140000 observer_query=3140000 dispatch_us=3731.43 step_exchange_us=3171.71 sensor_exchange_us=412.915 ready_from_dispatch_start_us=-1 consume_us=96.704",
+        "native motion engineering screen failed"
+      ]
+    },
+    "turn": {
+      "exit": 0,
+      "steps": 2401,
+      "walk_frames": 2001,
+      "bus_failures": 0,
+      "runtime_faults": 0,
+      "source_losses": 0,
+      "result_wake_misses": 1,
+      "step_exchange_p99_us": 1908.468,
+      "sensor_exchange_p99_us": 343.511,
+      "result_ready_from_dispatch_start_p99_us": 2615.041,
+      "phase_consume_p99_us": 132.105,
+      "phase_handoff_wall_p99_us": 2763.144,
+      "phase_handoff_wall_max_us": 4881.859,
+      "collection_ratio": 0,
+      "notes": [
+        "native source checks=9214"
+      ]
+    },
+    "wave": {
+      "exit": 1,
+      "steps": 1061,
+      "walk_frames": 660,
+      "bus_failures": 0,
+      "runtime_faults": 1,
+      "source_losses": 0,
+      "result_wake_misses": 1,
+      "step_exchange_p99_us": 1982.861,
+      "sensor_exchange_p99_us": 355.311,
+      "result_ready_from_dispatch_start_p99_us": 2750.867,
+      "phase_consume_p99_us": 165.204,
+      "phase_handoff_wall_p99_us": 2862.388,
+      "phase_handoff_wall_max_us": 3991.897,
+      "collection_ratio": 0.8284543214369734,
+      "notes": [
+        "phase reject index=1060 raw_query=6305000 observer_query=6300000 dispatch_us=3906.09 step_exchange_us=3443.18 sensor_exchange_us=362.709 ready_from_dispatch_start_us=-1 consume_us=54.801",
+        "native motion engineering screen failed"
+      ]
+    }
+  },
+  "exact_capture": {
+    "cycles": 2401,
+    "inputs_sha256": "0cb47aabe21894fc440feeb408f30e91a54cba3e4587f109e8433b260617fd87",
+    "references_sha256": "b39cb9342c6af627535fd9aa1a8528d92f9d7f1182ae17baa6620cdffc388764",
+    "observations_sha256": "077e786a686037d008fc61ec0d34a50c63491eb98457adbf189b9b3792ba48fb"
+  },
+  "binary_sha256": {
+    "server": "345a8a39db35a73408db6ecd78de996c072ec00158328799e6ce29605683ad70",
+    "motion_test": "6fba7e6d9230b8addb973cf9683c044cd63c4eb94b5ada28c225361e11a38839",
+    "physics_before": "32df7657b8c3967b175d7b7ad738338c8d6e6e77479e0aa001aaa7ac0d79aceb",
+    "physics_after": "dde5f8324f223d9706f94db8f730e8afe6f22929f43eb7f71b741db4bf09a366"
+  },
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-ready-exchanges-20261106-01",
+  "next": "Correlate the same sequence inside simulator serve (solver, sensor work, and IO queue) and at server reception. Fix the dominant step-response tail; a short sensor exchange or another fixed sleep is not the demonstrated main cost.",
+  "defaults_changed": false,
+  "hardware_operations": false,
+  "host_scheduler_qualified": false,
+  "physical_control_authority": false
+}

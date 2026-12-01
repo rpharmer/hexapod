@@ -1,0 +1,2777 @@
+{
+  "schema_version": 1,
+  "files": {
+    "build/compiler-version.txt": {
+      "bytes": 239,
+      "sha256": "ac55452791ddd9d6e55f5e1f3dbcd5ee40f34b0b55ae18baade542748b008022"
+    },
+    "build/dirty-tree-status.txt": {
+      "bytes": 14059,
+      "sha256": "00c129830f865b01eed58b4e7c154cab0f16739ab2fe0f900b25ddb031ff7e69"
+    },
+    "build/flags.make": {
+      "bytes": 490,
+      "sha256": "7942ab667f34e9f9bfafd8565ebba8e26da4aee843b30ebfdbbc62f5fe3f71fb"
+    },
+    "build/link.txt": {
+      "bytes": 579,
+      "sha256": "bd1062d215da1b8b594eb36669dbf8868c052088958e1a584005632e52426e68"
+    },
+    "comparison-sanitizer-binary": {
+      "bytes": 9773080,
+      "sha256": "9fc0e51aeb360908615519f9a55ef73f19bc0ef67ad1e6b24afa20787a5a11d8"
+    },
+    "final-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "final-comparison-binary": {
+      "bytes": 6128744,
+      "sha256": "34aee307819425eeb5ef9643a6f8d0f3ee30641791b991cad7d7bdbc5de8f88a"
+    },
+    "final_source/AGENTS.md": {
+      "bytes": 2501,
+      "sha256": "04086f175a81132cbfd809d755617096c25d7a993be90343e398c81f295e3fd3"
+    },
+    "final_source/docs/MATRIX_TOF_TERRAIN_FUSION_PLAN.md": {
+      "bytes": 10917,
+      "sha256": "14d15ff14dede33cd6aeed4343fc4cade887cd26d4e36f3aed4989a3fd41d2d9"
+    },
+    "final_source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 498992,
+      "sha256": "ccbcf4db027539e69d25b1a4d620cb6cbd93e6b9a57e5874b860d5533af11cce"
+    },
+    "final_source/hexapod-common/include/hexapod_dynamics_constants.hpp": {
+      "bytes": 2249,
+      "sha256": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e"
+    },
+    "final_source/hexapod-common/include/optical_flow_observation.hpp": {
+      "bytes": 11544,
+      "sha256": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42"
+    },
+    "final_source/hexapod-common/include/protocol_layout.hpp": {
+      "bytes": 1478,
+      "sha256": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8"
+    },
+    "final_source/hexapod-common/include/sonar_observation.hpp": {
+      "bytes": 11425,
+      "sha256": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52"
+    },
+    "final_source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91784,
+      "sha256": "6ef35f1c6ced090d67725c426de104f955f092aa927bd84c48eabf04077a4bd2"
+    },
+    "final_source/hexapod-server/CMakePresets.json": {
+      "bytes": 936,
+      "sha256": "d2f20999bce8dbe07c0733782f05f03b171eb231714de1a43f4bd73fcee7dcd5"
+    },
+    "final_source/hexapod-server/README.md": {
+      "bytes": 203652,
+      "sha256": "c7eca7365baa757a1139971581707477802cc9d838f3bfdc90c8ee9d4892bb8f"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": {
+      "bytes": 2279,
+      "sha256": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": {
+      "bytes": 3533,
+      "sha256": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": {
+      "bytes": 3807,
+      "sha256": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": {
+      "bytes": 18880,
+      "sha256": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": {
+      "bytes": 38562,
+      "sha256": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": {
+      "bytes": 16274,
+      "sha256": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": {
+      "bytes": 9267,
+      "sha256": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": {
+      "bytes": 4016,
+      "sha256": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": {
+      "bytes": 103146,
+      "sha256": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": {
+      "bytes": 17402,
+      "sha256": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": {
+      "bytes": 21420,
+      "sha256": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": {
+      "bytes": 54569,
+      "sha256": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": {
+      "bytes": 19661,
+      "sha256": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": {
+      "bytes": 958,
+      "sha256": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": {
+      "bytes": 1071,
+      "sha256": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": {
+      "bytes": 24046,
+      "sha256": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": {
+      "bytes": 8238,
+      "sha256": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": {
+      "bytes": 1757,
+      "sha256": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": {
+      "bytes": 3861,
+      "sha256": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": {
+      "bytes": 3227,
+      "sha256": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": {
+      "bytes": 1178,
+      "sha256": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": {
+      "bytes": 37143,
+      "sha256": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": {
+      "bytes": 1811,
+      "sha256": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": {
+      "bytes": 43639,
+      "sha256": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": {
+      "bytes": 1252,
+      "sha256": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": {
+      "bytes": 453,
+      "sha256": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": {
+      "bytes": 451,
+      "sha256": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": {
+      "bytes": 5178,
+      "sha256": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": {
+      "bytes": 2109,
+      "sha256": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": {
+      "bytes": 526,
+      "sha256": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": {
+      "bytes": 6960,
+      "sha256": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": {
+      "bytes": 766,
+      "sha256": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": {
+      "bytes": 29454,
+      "sha256": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": {
+      "bytes": 597,
+      "sha256": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": {
+      "bytes": 71152,
+      "sha256": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": {
+      "bytes": 4067,
+      "sha256": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": {
+      "bytes": 40163,
+      "sha256": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": {
+      "bytes": 5951,
+      "sha256": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": {
+      "bytes": 2168,
+      "sha256": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": {
+      "bytes": 4326,
+      "sha256": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": {
+      "bytes": 198618,
+      "sha256": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": {
+      "bytes": 2541,
+      "sha256": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": {
+      "bytes": 11692,
+      "sha256": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": {
+      "bytes": 86068,
+      "sha256": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb"
+    },
+    "final_source/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": {
+      "bytes": 5500,
+      "sha256": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146"
+    },
+    "final_source/hexapod-server/include/kinematics/math_types.hpp": {
+      "bytes": 4593,
+      "sha256": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca"
+    },
+    "final_source/hexapod-server/include/kinematics/types.hpp": {
+      "bytes": 16177,
+      "sha256": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063"
+    },
+    "final_source/hexapod-server/include/sensors/imu_source.hpp": {
+      "bytes": 925,
+      "sha256": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab"
+    },
+    "final_source/hexapod-server/src/kinematics/types.cpp": {
+      "bytes": 7045,
+      "sha256": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 9352,
+      "sha256": "f414a1249a3d9189bd8569999c1939322bdd8c995bdd8dfbc0456fc7f0322623"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "final_source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_chain_comparison.cpp": {
+      "bytes": 5416,
+      "sha256": "6a63fe76b6ff591c8685b4c7e75e1f3406669be9cc70af9b8d11e6f902386d49"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_coverage_pilot.py": {
+      "bytes": 13517,
+      "sha256": "8128fcfae9c470ac7d49bfd9f8b7acb640f6aa3f6e5dc678657c950cef07555d"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "final_source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 18568,
+      "sha256": "0e72abfa88ddc6eb0edc1198e8df19b1facfb102fc5579894c7f275e591460d0"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11368,
+      "sha256": "5cd736665e8690725efbf5df2fec17c754abe5e9d2d3b13a9bed5492c67070e8"
+    },
+    "final_source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26775,
+      "sha256": "868f960ca856bc40a1d86f22bf8b3d4635d79dc78d7cfde4cdb5616694ee4659"
+    },
+    "hexapod-context-slice-comparison-20261018-01/h0.json": {
+      "bytes": 65220,
+      "sha256": "1d51dde0db2612f75a4b598215f25ed42dba66dc3f6728e11942e3e224c027e1"
+    },
+    "hexapod-context-slice-comparison-20261018-01/h0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-comparison-20261018-01/h1.json": {
+      "bytes": 81217,
+      "sha256": "4ce86f78812b5a1bbda07b3cba59a23494d07e340d2af68edb1277e5dd46e060"
+    },
+    "hexapod-context-slice-comparison-20261018-01/h1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-drift-990913-swaps-0.json": {
+      "bytes": 758520,
+      "sha256": "e0be09a0da7bc9445b52a198e2d0c7b2001f671054188b60a215122b35185878"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-drift-990913-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-drift-990913-swaps-1.json": {
+      "bytes": 758932,
+      "sha256": "691b9e58074ca091a3897306f6413197d2c10fd0acf159b58027c2e7cd30f739"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-drift-990913-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-fixed.pcn.json": {
+      "bytes": 772204,
+      "sha256": "cf6edb111ab35ba6a258df050e3de39bdf4435dabd7c242d0fd9e0a599bc5b4a"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-fixed.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-marginal.pcn.json": {
+      "bytes": 772226,
+      "sha256": "7b4d9b460fc6a8118fbb878d0da487fd81a137232907eca1af1675df5bf9d06e"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-marginal.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-width4.current.json": {
+      "bytes": 763195,
+      "sha256": "496256ed739e1e1603a7f51873616e6ab7d21b0a422f951686486aedc70dcdac"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-width4.current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-width4.previous.json": {
+      "bytes": 763195,
+      "sha256": "052cbfe53281679d6a15a6eb4f670a4229e050e9dcf342950f7b94e2a3289241"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h0-width4.previous.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-drift-990902-swaps-0.json": {
+      "bytes": 1316278,
+      "sha256": "dcafe5b86f3a47c1a815923e62d3e3a142b9ad5c75a38aae084d68f8a226928f"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-drift-990902-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-drift-990902-swaps-1.json": {
+      "bytes": 1320650,
+      "sha256": "385543cdcd6e8c20fb0cd92b97fd1e5767ec43edca641b315378eca506f7ab0b"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-drift-990902-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-fixed.pcn.json": {
+      "bytes": 1331938,
+      "sha256": "0ab4662a0caac8c6839fcec1e17353d241de4c8d962179d7feb4069c50e0b0ff"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-fixed.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-marginal.pcn.json": {
+      "bytes": 1331686,
+      "sha256": "2bc4765ef6222051fbe4466e73e6a363853441d6d788a7da85b6cb03e270ca3c"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-marginal.pcn.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-width4.current.json": {
+      "bytes": 1312121,
+      "sha256": "880a8814d59226ce396159839ce929b9250d65f49ca4fd7ae4faf281b29410aa"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-width4.current.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-width4.previous.json": {
+      "bytes": 1312120,
+      "sha256": "b36ab1b0868fde620b27004d398f6ec759291d4bd329e9e70e470431ed9e7077"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/h1-width4.previous.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/results.json": {
+      "bytes": 2080,
+      "sha256": "2a138cafa118b54e5adaf3f20d49daca9bfd8106cc079dbbb04fca2fb6334e29"
+    },
+    "hexapod-context-slice-compatibility-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-full-20261018-01/h0-fixed-slice.json": {
+      "bytes": 15430128,
+      "sha256": "c5594b99fcfae74558b16f145b8410c523f7f0204731beb43e67a14c9fa5e2ef"
+    },
+    "hexapod-context-slice-full-20261018-01/h0-fixed-slice.outcome.json": {
+      "bytes": 786,
+      "sha256": "9598f5fd3d4e961aed9ded69dd9000ee4142d531fbe85ffe6c026447097e8246"
+    },
+    "hexapod-context-slice-full-20261018-01/h0-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-full-20261018-01/h0-marginal-slice.json": {
+      "bytes": 15429113,
+      "sha256": "16e73e91b209c0362b7a50d0d5baf9d4bbf2b9a1f0c95237d042005f29da0fe8"
+    },
+    "hexapod-context-slice-full-20261018-01/h0-marginal-slice.outcome.json": {
+      "bytes": 790,
+      "sha256": "0ee093e8224d56c96b84d39ec36f4968a0bb2e5d78ff679df4fbf81864361014"
+    },
+    "hexapod-context-slice-full-20261018-01/h0-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-full-20261018-01/h1-fixed-slice.json": {
+      "bytes": 28696444,
+      "sha256": "003b4d2b6f211c958a4e438a449a77311c47e00f5cbc52babb6ddbc22934803e"
+    },
+    "hexapod-context-slice-full-20261018-01/h1-fixed-slice.outcome.json": {
+      "bytes": 785,
+      "sha256": "a3263c830fa0bcd8f3e9c9b76d3c864fae14bf445d174379a36eb8bd69f6b0b4"
+    },
+    "hexapod-context-slice-full-20261018-01/h1-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-full-20261018-01/h1-marginal-slice.json": {
+      "bytes": 28689751,
+      "sha256": "fe536d85a92459a147fc95e6ae8c2967cdecfb90fb0b01b3bb3c5137ca65c513"
+    },
+    "hexapod-context-slice-full-20261018-01/h1-marginal-slice.outcome.json": {
+      "bytes": 791,
+      "sha256": "7181b3c01c1304803006261ba55553d03610961ff24a8d56ccbd10eed8945a09"
+    },
+    "hexapod-context-slice-full-20261018-01/h1-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-full-20261018-01/manifest.json": {
+      "bytes": 11744,
+      "sha256": "a8a65f44c749d88a6a45cd93392fd56a5917fa957307ec9d87946397b6e20dfc"
+    },
+    "hexapod-context-slice-full-20261018-01/outcomes.json": {
+      "bytes": 3902,
+      "sha256": "0b82957d196fb796fa81c5fdaff6abc43d58b57c94ff7fc8094bb20a40c86d71"
+    },
+    "hexapod-context-slice-full-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-full-20261018-01/screen.py": {
+      "bytes": 4387,
+      "sha256": "a44f3304e783ad9193fe448ace9fc96c0b552f93e9fd89c846dbe00b06ef969f"
+    },
+    "hexapod-context-slice-full-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 489594,
+      "sha256": "e5fefc87a3e574af6dea94d8747a957ccd6b86ca90f9d7bc01fb10c00dff014f"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91093,
+      "sha256": "e1d9d3782b88c78de65fde61e97fae5f4bade9036852e8514c91675d93e3a106"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 202783,
+      "sha256": "286e4b44f1d4cfcb178b7c20e6a393d6c6f70f974d373ffbf8af9a650e5f4d50"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 18202,
+      "sha256": "33125f024e7fafbc8cab93de402ba126365f4aca88a4299e181a8c8420a02b85"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11368,
+      "sha256": "5cd736665e8690725efbf5df2fec17c754abe5e9d2d3b13a9bed5492c67070e8"
+    },
+    "hexapod-context-slice-full-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26473,
+      "sha256": "1e7ef8e16d1e03d961f69b69f70eeee861ccccad88b3b8989c5e5da8b8ec4098"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h0-fixed-slice.json": {
+      "bytes": 773920,
+      "sha256": "0c3b527855cd8997bcd39a44814f3ff67ce8a222e3d0cd377d60b55f57377669"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h0-fixed-slice.outcome.json": {
+      "bytes": 779,
+      "sha256": "ebbc7151a95877158d8bf3b3d59110b31ec64b6add9ce649f7611a5036a038f3"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h0-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h0-marginal-slice.json": {
+      "bytes": 774022,
+      "sha256": "96ebb0c4199493906787147989ceffd9bc7bd3c16c44ccdfc2049c1a40ed1723"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h0-marginal-slice.outcome.json": {
+      "bytes": 785,
+      "sha256": "72b128622ef35ee514293e1c4ce2b51bc88833c4249dcbf82a31a20d5d7c5897"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h0-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h1-fixed-slice.json": {
+      "bytes": 1335293,
+      "sha256": "7c0cfa9ff9cb4f30e4f61d7099884cd12560a84cb7353191cd1bf9bad7e61096"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h1-fixed-slice.outcome.json": {
+      "bytes": 781,
+      "sha256": "da238879103d74f31aff6d18c4a06762da5cab132b69a08c59ef9e8ee175410b"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h1-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h1-marginal-slice.json": {
+      "bytes": 1335909,
+      "sha256": "695671e05a692410785f94f6a4482808b37062fe614d1a3ef29d1125376b282f"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h1-marginal-slice.outcome.json": {
+      "bytes": 785,
+      "sha256": "a659f381aaa4512b8fd65d5e06bae45139ac2f1cd6b532c50e836e22f9a83e56"
+    },
+    "hexapod-context-slice-prefix-20261018-01/h1-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-prefix-20261018-01/manifest.json": {
+      "bytes": 11730,
+      "sha256": "8c8054515fec4dd6d53b0f3e2fb6a661658ca3fda32795a77bb080f0a39a24e8"
+    },
+    "hexapod-context-slice-prefix-20261018-01/outcomes.json": {
+      "bytes": 3880,
+      "sha256": "90e08c49295753b59c2f00a4e4d5d3f2959115be99577b57bcd80d59267c7d22"
+    },
+    "hexapod-context-slice-prefix-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-prefix-20261018-01/screen.py": {
+      "bytes": 4387,
+      "sha256": "a44f3304e783ad9193fe448ace9fc96c0b552f93e9fd89c846dbe00b06ef969f"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 489594,
+      "sha256": "e5fefc87a3e574af6dea94d8747a957ccd6b86ca90f9d7bc01fb10c00dff014f"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91093,
+      "sha256": "e1d9d3782b88c78de65fde61e97fae5f4bade9036852e8514c91675d93e3a106"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 202783,
+      "sha256": "286e4b44f1d4cfcb178b7c20e6a393d6c6f70f974d373ffbf8af9a650e5f4d50"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 18202,
+      "sha256": "33125f024e7fafbc8cab93de402ba126365f4aca88a4299e181a8c8420a02b85"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11368,
+      "sha256": "5cd736665e8690725efbf5df2fec17c754abe5e9d2d3b13a9bed5492c67070e8"
+    },
+    "hexapod-context-slice-prefix-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26473,
+      "sha256": "1e7ef8e16d1e03d961f69b69f70eeee861ccccad88b3b8989c5e5da8b8ec4098"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h0-drift-990913-swaps-0.json": {
+      "bytes": 362571,
+      "sha256": "8af018352a7a9dc90bc0beaebce9b800fc401b30ffa8ecf70f0361db44d65319"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h0-drift-990913-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h0-drift-990913-swaps-1.json": {
+      "bytes": 362522,
+      "sha256": "8e6adb5e913913cd229da9099a7056d926e0a430a4a872572b266c3f0e44f798"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h0-drift-990913-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h1-drift-990902-swaps-0.json": {
+      "bytes": 362251,
+      "sha256": "3bf81f554ef197ace174dda08e42ab2757a1470d64d4435100fa801a2f2ce16b"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h1-drift-990902-swaps-0.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h1-drift-990902-swaps-1.json": {
+      "bytes": 361737,
+      "sha256": "85d267748aae6ca5d2155aaa945dca19fe24c12acf4e5deb029fad733c4920ee"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/h1-drift-990902-swaps-1.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/manifest.json": {
+      "bytes": 9232,
+      "sha256": "ede258dc3132ef11e3340736b42819110584f91ba2a7d6bab104250cd6271eda"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/outcome-h0-drift-990913-swaps-0.json": {
+      "bytes": 852,
+      "sha256": "31fc17bf184007ba91639720ff5e06c04adf31a6946cce6928dde0954a3dced2"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/outcome-h0-drift-990913-swaps-1.json": {
+      "bytes": 855,
+      "sha256": "efafdfb548de5d2edc6e5dfe8e8dfbde8d784b73dd34117304983fd41e28deb0"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/outcome-h1-drift-990902-swaps-0.json": {
+      "bytes": 853,
+      "sha256": "0fbbfac5997dbef4be88e2de792c142dc364649422d5341c40ffb5db8d097746"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/outcome-h1-drift-990902-swaps-1.json": {
+      "bytes": 854,
+      "sha256": "d0225d20ce3ed38e7216064cad3b9b91c1b010feb88d8920a9691d029f5ed5ef"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/outcomes.json": {
+      "bytes": 4202,
+      "sha256": "c171f07a27d6ca9fa68f44a4e62ede4af889ed0955cea0ed36b30c5024b05f7c"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26473,
+      "sha256": "1e7ef8e16d1e03d961f69b69f70eeee861ccccad88b3b8989c5e5da8b8ec4098"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 489594,
+      "sha256": "e5fefc87a3e574af6dea94d8747a957ccd6b86ca90f9d7bc01fb10c00dff014f"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91093,
+      "sha256": "e1d9d3782b88c78de65fde61e97fae5f4bade9036852e8514c91675d93e3a106"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 202783,
+      "sha256": "286e4b44f1d4cfcb178b7c20e6a393d6c6f70f974d373ffbf8af9a650e5f4d50"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "hexapod-context-slice-public-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "hexapod-context-slice-repeat-20261018-01/h0-marginal-slice-repeat.json": {
+      "bytes": 15432867,
+      "sha256": "2d7410e9334398d188777b285a6bed90ad9638de5d4e1a228ec5a3b121a9d3ae"
+    },
+    "hexapod-context-slice-repeat-20261018-01/h0-marginal-slice-repeat.outcome.json": {
+      "bytes": 802,
+      "sha256": "e1227a3f8286a36b1798f3d57c980fc5778d23302f2d08e418b457cc40b4cfbe"
+    },
+    "hexapod-context-slice-repeat-20261018-01/h0-marginal-slice-repeat.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-repeat-20261018-01/h1-marginal-slice-repeat.json": {
+      "bytes": 28692310,
+      "sha256": "0e29d8d7f63e3d5277288abc4335350e8cccfba07188b1fbdda41566b961c877"
+    },
+    "hexapod-context-slice-repeat-20261018-01/h1-marginal-slice-repeat.outcome.json": {
+      "bytes": 799,
+      "sha256": "e95b6b1e629ab2e2eb6da268c4b8048108e8ca40b51277ae1380a63ae7deec2a"
+    },
+    "hexapod-context-slice-repeat-20261018-01/h1-marginal-slice-repeat.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-repeat-20261018-01/manifest.json": {
+      "bytes": 9476,
+      "sha256": "a19e57609719fc4130075da30395fe1d26cf114637c03c3fa490392b671193ab"
+    },
+    "hexapod-context-slice-repeat-20261018-01/outcomes.json": {
+      "bytes": 2016,
+      "sha256": "7490e3969fe622c55ac8080cd7c4838af1e5b661c077a78802b4d13f559c10ee"
+    },
+    "hexapod-context-slice-repeat-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-repeat-20261018-01/screen.py": {
+      "bytes": 3481,
+      "sha256": "e353363c238f6e87db11ff401f8ea6cf88d6becffb549b3ea82dcfcff738ac43"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 491562,
+      "sha256": "05f3decfaba8c7ae693bb3dc46f1b8b6805b99a67bbda57b95901d7e55089b60"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91093,
+      "sha256": "e1d9d3782b88c78de65fde61e97fae5f4bade9036852e8514c91675d93e3a106"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 202783,
+      "sha256": "286e4b44f1d4cfcb178b7c20e6a393d6c6f70f974d373ffbf8af9a650e5f4d50"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 18568,
+      "sha256": "0e72abfa88ddc6eb0edc1198e8df19b1facfb102fc5579894c7f275e591460d0"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11368,
+      "sha256": "5cd736665e8690725efbf5df2fec17c754abe5e9d2d3b13a9bed5492c67070e8"
+    },
+    "hexapod-context-slice-repeat-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26775,
+      "sha256": "868f960ca856bc40a1d86f22bf8b3d4635d79dc78d7cfde4cdb5616694ee4659"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h0-marginal-slice-repeat.json": {
+      "bytes": 6229750,
+      "sha256": "c56c8b3f29e4a3d29998053bc76520253a3d64202bb208de03cc40c361803c31"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h0-marginal-slice-repeat.outcome.json": {
+      "bytes": 402,
+      "sha256": "f22c707a0b9e8e4e7fa8214ba730ee34e6a26b8cf389c2580784fc91a3bdc2c3"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h0-marginal-slice-repeat.source.json": {
+      "bytes": 15432867,
+      "sha256": "2d7410e9334398d188777b285a6bed90ad9638de5d4e1a228ec5a3b121a9d3ae"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h0-marginal-slice-repeat.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h1-marginal-slice-repeat.json": {
+      "bytes": 18154888,
+      "sha256": "d52ee6b44c17920284a8f7dfd9b1cc1cb64e2480c10b384f735d0ce96b4e1d55"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h1-marginal-slice-repeat.outcome.json": {
+      "bytes": 403,
+      "sha256": "53f536e91aeb12e92a5abe0fbed8c524299db863a93b0df23f688059f7a4f53e"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h1-marginal-slice-repeat.source.json": {
+      "bytes": 28692310,
+      "sha256": "0e29d8d7f63e3d5277288abc4335350e8cccfba07188b1fbdda41566b961c877"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/h1-marginal-slice-repeat.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/manifest.json": {
+      "bytes": 9203,
+      "sha256": "3284f952eacf430ca84f11ea199c51bf2274dc780c41703ae8794fa983abc401"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/outcomes.json": {
+      "bytes": 1048,
+      "sha256": "d95eed841310b2cec152902ea5178c70b5f1f4bfac6148df6ed7583a46e58197"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/screen.py": {
+      "bytes": 2737,
+      "sha256": "a505e9411592bec7f5514f6c7307c46e37109954d9e563ff0f1d14ecbf798c1f"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 491562,
+      "sha256": "05f3decfaba8c7ae693bb3dc46f1b8b6805b99a67bbda57b95901d7e55089b60"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91784,
+      "sha256": "6ef35f1c6ced090d67725c426de104f955f092aa927bd84c48eabf04077a4bd2"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 203652,
+      "sha256": "c7eca7365baa757a1139971581707477802cc9d838f3bfdc90c8ee9d4892bb8f"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": {
+      "bytes": 9352,
+      "sha256": "f414a1249a3d9189bd8569999c1939322bdd8c995bdd8dfbc0456fc7f0322623"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 18568,
+      "sha256": "0e72abfa88ddc6eb0edc1198e8df19b1facfb102fc5579894c7f275e591460d0"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11368,
+      "sha256": "5cd736665e8690725efbf5df2fec17c754abe5e9d2d3b13a9bed5492c67070e8"
+    },
+    "hexapod-context-slice-repeat-replay-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26775,
+      "sha256": "868f960ca856bc40a1d86f22bf8b3d4635d79dc78d7cfde4cdb5616694ee4659"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-fixed-slice.json": {
+      "bytes": 6230485,
+      "sha256": "b627f80c3ba32d49da52f33f0986644117709499164e6b1ac74baaa8a3f378fb"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-fixed-slice.outcome.json": {
+      "bytes": 393,
+      "sha256": "ee305f1da32dfcc8ebb50d0bc48e0eb41d01c85a4409fa8ddd7b432d7c9726fa"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-fixed-slice.source.json": {
+      "bytes": 15430128,
+      "sha256": "c5594b99fcfae74558b16f145b8410c523f7f0204731beb43e67a14c9fa5e2ef"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-marginal-slice.json": {
+      "bytes": 6230366,
+      "sha256": "792b23ea4e6645aae87e0d023e64c9e31ae8ba7f3ec11969ea442003fa65d303"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-marginal-slice.outcome.json": {
+      "bytes": 394,
+      "sha256": "31b2ab1f6338b95bffaf1694c5ed9d92646aafe9f50623d5e172f0f366df2906"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-marginal-slice.source.json": {
+      "bytes": 15429113,
+      "sha256": "16e73e91b209c0362b7a50d0d5baf9d4bbf2b9a1f0c95237d042005f29da0fe8"
+    },
+    "hexapod-context-slice-replay-20261018-01/h0-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-fixed-slice.json": {
+      "bytes": 18157202,
+      "sha256": "e61e754848469128d1e262b14cd3bb7a8d39b74257f6522aa8bb7d8aef2ae86d"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-fixed-slice.outcome.json": {
+      "bytes": 391,
+      "sha256": "996ab04e4847c8d2472798e4c2a50ab90aa2c58b4d131f60e16bfb320531e07a"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-fixed-slice.source.json": {
+      "bytes": 28696444,
+      "sha256": "003b4d2b6f211c958a4e438a449a77311c47e00f5cbc52babb6ddbc22934803e"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-marginal-slice.json": {
+      "bytes": 18152956,
+      "sha256": "0221d869da1dc375683834a28f9539eebc35905399965188fb003b7395f41760"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-marginal-slice.outcome.json": {
+      "bytes": 395,
+      "sha256": "8d4f183fd56db1aeb6b88533f558295d1e97e3fbb970e5cbefe032042b1318f5"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-marginal-slice.source.json": {
+      "bytes": 28689751,
+      "sha256": "fe536d85a92459a147fc95e6ae8c2967cdecfb90fb0b01b3bb3c5137ca65c513"
+    },
+    "hexapod-context-slice-replay-20261018-01/h1-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-replay-20261018-01/manifest.json": {
+      "bytes": 9934,
+      "sha256": "e6871f8a1a34957633dd32b23752c351b5fb76baf9e5a9ed50de99c7b8b88bbc"
+    },
+    "hexapod-context-slice-replay-20261018-01/outcomes.json": {
+      "bytes": 1978,
+      "sha256": "eefb99068430d0aff093894139d9ed47ff6551777f006a7a07278461c38bd564"
+    },
+    "hexapod-context-slice-replay-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-replay-20261018-01/screen.py": {
+      "bytes": 2728,
+      "sha256": "d2ce34a2a037549e356b0544c7d15c2ebe1d7a150064bdaf80db8d0ce39e0398"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 489594,
+      "sha256": "e5fefc87a3e574af6dea94d8747a957ccd6b86ca90f9d7bc01fb10c00dff014f"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91093,
+      "sha256": "e1d9d3782b88c78de65fde61e97fae5f4bade9036852e8514c91675d93e3a106"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 202783,
+      "sha256": "286e4b44f1d4cfcb178b7c20e6a393d6c6f70f974d373ffbf8af9a650e5f4d50"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 18202,
+      "sha256": "33125f024e7fafbc8cab93de402ba126365f4aca88a4299e181a8c8420a02b85"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11368,
+      "sha256": "5cd736665e8690725efbf5df2fec17c754abe5e9d2d3b13a9bed5492c67070e8"
+    },
+    "hexapod-context-slice-replay-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26473,
+      "sha256": "1e7ef8e16d1e03d961f69b69f70eeee861ccccad88b3b8989c5e5da8b8ec4098"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/collapsed-block-contracts.json": {
+      "bytes": 90,
+      "sha256": "ac45ecf08c0f94fa17ccd227cbbd9bc28b8591a266f199c69851b7652e36725d"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/collapsed-block-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/collapsed-temperature-contracts.json": {
+      "bytes": 264,
+      "sha256": "0d60772edae31c31d5d12821c0d61e67c763807e5080fa4defab2977459ec8b0"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/collapsed-temperature-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/conditional-block-contracts.json": {
+      "bytes": 659,
+      "sha256": "3ee6d7c0e59859890adfa10f57b66ea5ed4e869c7daf23b254d57285d469cf06"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/conditional-block-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/context-move-contracts.json": {
+      "bytes": 139,
+      "sha256": "569a24029155324e92378f7d049d22d35488671a4ec2b19f73113f8b815e4893"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/context-move-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/context-slice-contracts.json": {
+      "bytes": 86,
+      "sha256": "b524f02b78ff1034e744076aec56f01c7b7522ec173322cfe3aa2c93fdc49cec"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/context-slice-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/fault-context-contracts.json": {
+      "bytes": 84,
+      "sha256": "a14e297da13b9f4bb9060f1d5e7cebafd44d88f4b15de776283bfe5de20188b7"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/fault-context-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/joint-contracts.json": {
+      "bytes": 335,
+      "sha256": "22fc56cd686cb35108c5997acb14ed4fabeb931dcc51fc5a48006fbd0449bcda"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/joint-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/motion-feature-contracts.json": {
+      "bytes": 397,
+      "sha256": "ee034e2956da5536ebef8ee41bf3d0cb021b7d103b69e673d6de23ba71f3e326"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/motion-feature-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/reference-contracts.json": {
+      "bytes": 82,
+      "sha256": "8d2f5be8e6729067be69b584edfec74d2a2992c09a31755aa37bdc583579b9bd"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/reference-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/results.json": {
+      "bytes": 1438,
+      "sha256": "a3da57bcce5896b3acd9bbc7988e141b30949de63c643d2eec730e6a2a3275ad"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/temperature-contracts.json": {
+      "bytes": 252,
+      "sha256": "f08f2e330218d2b763210c38d9a98da3a63b4ad42a2eb12bee378f073b8b1eba"
+    },
+    "hexapod-context-slice-sanitizers-20261018-01/temperature-contracts.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h0-fixed-slice.json": {
+      "bytes": 362494,
+      "sha256": "ff01d1e6fbfc4aa250b4f4e2687ea0879394adb5cc272912a4f11f07ca4f1d77"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h0-fixed-slice.outcome.json": {
+      "bytes": 836,
+      "sha256": "01c6592082b762c32bb6fbb1443ac227cff73710b5723011f1315014441ed949"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h0-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h0-marginal-slice.json": {
+      "bytes": 362609,
+      "sha256": "48257ce1490dd0b5cb9c87b0774c95664c5997e240db65bb34be5ef40f875666"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h0-marginal-slice.outcome.json": {
+      "bytes": 843,
+      "sha256": "12a320c975ab2ee2cd3ec296c19f25708fa47b8fe12099bf3fe6f2bdf59e069f"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h0-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h1-fixed-slice.json": {
+      "bytes": 361924,
+      "sha256": "0780f73cd042700a2f2b03eac7ced9cbb8aae40b26876842a1e5023837036e40"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h1-fixed-slice.outcome.json": {
+      "bytes": 838,
+      "sha256": "291704d3df3c449b96af38275e5b0e03b18c51c34967e9d9a6fa61809f993f48"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h1-fixed-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h1-marginal-slice.json": {
+      "bytes": 361927,
+      "sha256": "dfde49e243394658fecb85f799a2acae546b3b6f3e422643e4edcbd2e3fc6d8c"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h1-marginal-slice.outcome.json": {
+      "bytes": 844,
+      "sha256": "074c3e894a14da7eba46613a8db5e51548c06721964962feeab5e659d3cecfc4"
+    },
+    "hexapod-context-slice-smoke-20261018-01/h1-marginal-slice.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "hexapod-context-slice-smoke-20261018-01/manifest.json": {
+      "bytes": 10594,
+      "sha256": "801ae5bd10ea85eb5dde620a89816070520781b784491ea0a8db669e57f6437f"
+    },
+    "hexapod-context-slice-smoke-20261018-01/outcomes.json": {
+      "bytes": 4143,
+      "sha256": "b3670254743ba1a94b7b9710cbd924b83eb32bc4d4f84d6d9c0869dbc38c0b05"
+    },
+    "hexapod-context-slice-smoke-20261018-01/screen-binary": {
+      "bytes": 19176928,
+      "sha256": "41c83a02b293377116633f9b0e1353ba9f668ef1b753b004f0d715a38bf59b05"
+    },
+    "hexapod-context-slice-smoke-20261018-01/screen.py": {
+      "bytes": 4387,
+      "sha256": "a44f3304e783ad9193fe448ace9fc96c0b552f93e9fd89c846dbe00b06ef969f"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/docs/STATE_ESTIMATION_FUSION_CAMPAIGN.md": {
+      "bytes": 489594,
+      "sha256": "e5fefc87a3e574af6dea94d8747a957ccd6b86ca90f9d7bc01fb10c00dff014f"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/CMakeLists.txt": {
+      "bytes": 91093,
+      "sha256": "e1d9d3782b88c78de65fde61e97fae5f4bade9036852e8514c91675d93e3a106"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/README.md": {
+      "bytes": 202783,
+      "sha256": "286e4b44f1d4cfcb178b7c20e6a393d6c6f70f974d373ffbf8af9a650e5f4d50"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_batch_uncertainty.hpp": {
+      "bytes": 15684,
+      "sha256": "ff7d1ddc4ed77d96fa9f3c4dba9960bee9c8c4862d6bb21fb3f71de05b03aee4"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_block_summary.hpp": {
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_bounded_sampling.hpp": {
+      "bytes": 16771,
+      "sha256": "75935ac523c8a280be83b0a845ec0ee0af002c0c73253075f99afd5c40c17225"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_integral.hpp": {
+      "bytes": 15619,
+      "sha256": "b1ec9ef41adc108e64ea0b1cf15a74154c64763798a35eb684f4d6c640dd5c5a"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": {
+      "bytes": 17540,
+      "sha256": "16e84b360bd109cd5b05260162665984a5d2f919cd40f05e267a01365e12e308"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_collapsed_temperature.hpp": {
+      "bytes": 24831,
+      "sha256": "4358152cabd77acd72eab2a5eb6d70cc9b85f94b40ff885610db50e523fc0487"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": {
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": {
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": {
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": {
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_covariance.hpp": {
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": {
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_deadline_profile.hpp": {
+      "bytes": 4567,
+      "sha256": "c4c6d9f9ef828336953eff0f07c304978f6510900381d0304bd76b0a0ad962fe"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp": {
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_exposure.hpp": {
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context.hpp": {
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": {
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_fault_fixture.hpp": {
+      "bytes": 6898,
+      "sha256": "1725065ad745a7bae5a937c76efa76bfd1ac1715e897e7bf429f5dba0de2ea86"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp": {
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_filter.hpp": {
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": {
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": {
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_history_search.hpp": {
+      "bytes": 21292,
+      "sha256": "8be577614d043eb3eeb03c524e5bc950cab3f3dc5fcc6b7f84f5e0e49163a394"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_chart.hpp": {
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_input_metric.hpp": {
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_joint_marginal.hpp": {
+      "bytes": 15658,
+      "sha256": "3f039a3154a052950c5690d8037039ef066c78152b40b4a790900ce84d8f13bf"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_integral.hpp": {
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_law.hpp": {
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_slice.hpp": {
+      "bytes": 12827,
+      "sha256": "534e81633384dd2df00c04fc8ace4e336b14829d63fddb8a4134a6acf2310d7d"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": {
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": {
+      "bytes": 12749,
+      "sha256": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_managed_fixture.hpp": {
+      "bytes": 5124,
+      "sha256": "31fec3b73177282020abb5f53eb6e31cbad4451fc62c8df87c0dddf75e9bce3e"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": {
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_posterior_update.hpp": {
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_bounds.hpp": {
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_product_moments.hpp": {
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": {
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.cpp": {
+      "bytes": 7652,
+      "sha256": "5695b2e5fe74e1cf20032021c04645c61034ac4772fad5739d44a66ecf76ef2b"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_sensor_model.hpp": {
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shadow_worker.hpp": {
+      "bytes": 10429,
+      "sha256": "04e4f32c5515fc2dac9178c40adc747f59b8780e994eb32a62810b2eb1f6a374"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": {
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.cpp": {
+      "bytes": 3288,
+      "sha256": "304a619dddd783a4f5e36cc76c226f8a54fce34936f6679ce9414c143bb55bf3"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_inputs.hpp": {
+      "bytes": 1770,
+      "sha256": "99981eda56a831b45d02d8a2cfee0d908303f14b63785ca0d857d0a8e09d2ec0"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": {
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/support/relative_navigation_temperature_bridge.hpp": {
+      "bytes": 8271,
+      "sha256": "7098df649353f30521b322dd50c508a352fd26855d80ccc570052a221297c5d8"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": {
+      "bytes": 170336,
+      "sha256": "373c493c03272d87941b3fdad9feb823507bc052c6cff0d15ac97fb2b19588d8"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_tail_pilot.py": {
+      "bytes": 3630,
+      "sha256": "8c4e6ab0f33ce1d202de13b5b463317c71bd31b9f9ab6c6d2507e56afb39e6ff"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tests/test_relative_navigation_temperature_bridge.py": {
+      "bytes": 18202,
+      "sha256": "33125f024e7fafbc8cab93de402ba126365f4aca88a4299e181a8c8420a02b85"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_coverage_pilot.py": {
+      "bytes": 24876,
+      "sha256": "d16a7393d42ab42f84874a40b9de2e2a907bf8da448f5382322543f3e5c8c089"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_tail_pilot.py": {
+      "bytes": 11368,
+      "sha256": "5cd736665e8690725efbf5df2fec17c754abe5e9d2d3b13a9bed5492c67070e8"
+    },
+    "hexapod-context-slice-smoke-20261018-01/source/hexapod-server/tools/run_relative_navigation_temperature_bridge.py": {
+      "bytes": 26473,
+      "sha256": "1e7ef8e16d1e03d961f69b69f70eeee861ccccad88b3b8989c5e5da8b8ec4098"
+    },
+    "sanitizer-binary": {
+      "bytes": 34362768,
+      "sha256": "b110fd5a7823bbcf9aa403b86ab8453e49411722aae232966d1fc6437ba6f728"
+    },
+    "verification/hexapod-context-slice-analysis-20261018-01.json": {
+      "bytes": 23533,
+      "sha256": "489a184bf1f1e0fcc1c01cd9b99d1251f78fd8db9a53933eedff1b6cee18e24d"
+    },
+    "verification/hexapod-context-slice-analysis-20261018-01.log": {
+      "bytes": 8854,
+      "sha256": "8813584a33895a5bcf2135b1d73b2bbe4acd061db61c1c31993e500f6e550ff9"
+    },
+    "verification/hexapod-context-slice-analysis-20261018-01.py": {
+      "bytes": 4261,
+      "sha256": "34cd88a40d5f4339b05a3041e6b07dd3616de6fe759eac2bafa363c5bbdf6e1f"
+    },
+    "verification/hexapod-context-slice-asan-build-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-build-20261018-01.log": {
+      "bytes": 543,
+      "sha256": "719f95fa68216294e471ee0c55784c83b2c1a916026e6e32eedbf78a0e2fc3df"
+    },
+    "verification/hexapod-context-slice-comparison-asan-build-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-comparison-asan-contracts-20261018-01.json": {
+      "bytes": 84,
+      "sha256": "c626ea19cc3ae7822eb993f237892f61912cd39e74ef6a63a7bf91224c410c71"
+    },
+    "verification/hexapod-context-slice-comparison-asan-contracts-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-comparison-build-20261018-01.log": {
+      "bytes": 86,
+      "sha256": "02bf304a74e6749f02e0ce5672704ec800e2027f1861c036e190af4097ed41e2"
+    },
+    "verification/hexapod-context-slice-comparison-build-20261018-02.log": {
+      "bytes": 383,
+      "sha256": "c3904c686a4e8eed20efe338406b7abd1fd62daa767496fad7b66ef010c3ea23"
+    },
+    "verification/hexapod-context-slice-comparison-build-20261018-03.log": {
+      "bytes": 272,
+      "sha256": "d6684437972cb66aa01050a81cfb88f37b24fe29736a1aa573dba403053995b2"
+    },
+    "verification/hexapod-context-slice-comparison-configure-20261018-01.log": {
+      "bytes": 263,
+      "sha256": "b623d795b062906014af67d642cffd8d31b4f2a5083575f33b556cc2cfbcc744"
+    },
+    "verification/hexapod-context-slice-comparison-contracts-20261018-01.json": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-comparison-contracts-20261018-01.stderr": {
+      "bytes": 48,
+      "sha256": "041abb5abcd7d97725600546739a95d8603bfa5a6760187667b3bd0e73f8a04f"
+    },
+    "verification/hexapod-context-slice-comparison-contracts-20261018-02.json": {
+      "bytes": 84,
+      "sha256": "c626ea19cc3ae7822eb993f237892f61912cd39e74ef6a63a7bf91224c410c71"
+    },
+    "verification/hexapod-context-slice-comparison-contracts-20261018-02.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-compatibility-20261018-01.log": {
+      "bytes": 1448,
+      "sha256": "5edfb691f25d47a168b09fed6df633d421869d536edb11e5f82b03e34519cd14"
+    },
+    "verification/hexapod-context-slice-compatibility-20261018-01.py": {
+      "bytes": 4512,
+      "sha256": "8ec26a28365cc6a23b1556aa9f3654d2656c20bc1bffa234d70cbb214217072d"
+    },
+    "verification/hexapod-context-slice-contracts-20261018-01.json": {
+      "bytes": 86,
+      "sha256": "b524f02b78ff1034e744076aec56f01c7b7522ec173322cfe3aa2c93fdc49cec"
+    },
+    "verification/hexapod-context-slice-contracts-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-coverage-python-20261018-01.log": {
+      "bytes": 204,
+      "sha256": "f78c3b202735ba0aff1228de87f96e34b26423e50c95cb444e2c2819258c455b"
+    },
+    "verification/hexapod-context-slice-coverage-python-20261018-02.log": {
+      "bytes": 203,
+      "sha256": "c26ccca46e10d8fa05d8b4fe6696cbc397ae20deb22aa6ff195d5f9d3d9e87ae"
+    },
+    "verification/hexapod-context-slice-ctest-20261018-01.log": {
+      "bytes": 3283,
+      "sha256": "2143ee7870508fb475366efcfd622558f6d5b9b189f35528e18d05af448150ee"
+    },
+    "verification/hexapod-context-slice-ctest-20261018-02.log": {
+      "bytes": 3283,
+      "sha256": "c24bdac6642749e1c656935f258dc83091e9cea88866b219a64893e93cdb7dd6"
+    },
+    "verification/hexapod-context-slice-ctest-20261018-03.log": {
+      "bytes": 3441,
+      "sha256": "a4eea931cfe34c1437899fdc8979e369d412e6efbcc8d971d0d58f25485070b8"
+    },
+    "verification/hexapod-context-slice-decision-20261018-01.json": {
+      "bytes": 2141,
+      "sha256": "37617cc8c594798b474be69de7038b174bb71099f78e8efbc68dcae9c6719b61"
+    },
+    "verification/hexapod-context-slice-diff-check-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-full-20261018-01.log": {
+      "bytes": 2648,
+      "sha256": "7e28e502be1e943edd5400da8217542f71932639acf68a3f33e43929e21e62b0"
+    },
+    "verification/hexapod-context-slice-h0-comparison-20261018-01.json": {
+      "bytes": 65220,
+      "sha256": "1d51dde0db2612f75a4b598215f25ed42dba66dc3f6728e11942e3e224c027e1"
+    },
+    "verification/hexapod-context-slice-h0-comparison-20261018-01.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-package-20261018-01.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "verification/hexapod-context-slice-package-20261018-01.py": {
+      "bytes": 8940,
+      "sha256": "99e223f2d5930faf732d673f5689514dd2938ecf994f26ea82257cfaf99eef17"
+    },
+    "verification/hexapod-context-slice-prefix-20261018-01.log": {
+      "bytes": 2626,
+      "sha256": "f049ad357daba2d32435c3b096158290f3710829da8de0c49cfe5282b92edfcc"
+    },
+    "verification/hexapod-context-slice-production-hashes-20261018-01.log": {
+      "bytes": 225,
+      "sha256": "437e097749ba93313d4fb85d3f997e2444fe896edfd028f27228db9cb8d2fb11"
+    },
+    "verification/hexapod-context-slice-public-smoke-20261018-01.log": {
+      "bytes": 2878,
+      "sha256": "c2a9c38df1cc148800d009d8ed780937558626b0acf2704fad05cb36f69929d8"
+    },
+    "verification/hexapod-context-slice-python-20261018-01.log": {
+      "bytes": 117,
+      "sha256": "1fe7f315750db8ee40b091c7aec3f486ac33afd677c2aaae309cee339d060086"
+    },
+    "verification/hexapod-context-slice-python-20261018-02.log": {
+      "bytes": 118,
+      "sha256": "ca33e175c2dc04c6465028d450286deb18545821fac31f2dac499695ddad86ff"
+    },
+    "verification/hexapod-context-slice-repeat-20261018-01.log": {
+      "bytes": 1349,
+      "sha256": "f793ae59d069f3f2f642bc630a8342cb588bc88fbcb2a18d8067fd60eff62812"
+    },
+    "verification/hexapod-context-slice-repeat-20261018-01.py": {
+      "bytes": 3481,
+      "sha256": "e353363c238f6e87db11ff401f8ea6cf88d6becffb549b3ea82dcfcff738ac43"
+    },
+    "verification/hexapod-context-slice-repeat-analysis-20261018-01.json": {
+      "bytes": 2957,
+      "sha256": "334b02133ee23d8c104d0c8dc51851aad1ac8b220ca337afc9e8e22cd1a7cdf1"
+    },
+    "verification/hexapod-context-slice-repeat-analysis-20261018-01.log": {
+      "bytes": 1889,
+      "sha256": "82bff94b6224cff14852e216a6d6d22b63f49bd32c5cee0b857654d1adbe6e7d"
+    },
+    "verification/hexapod-context-slice-repeat-analysis-20261018-01.py": {
+      "bytes": 3470,
+      "sha256": "1570fb14cfb24589687e39ab449ebb9d5e144dbb794d02f62a81f03c4765a286"
+    },
+    "verification/hexapod-context-slice-repeat-replay-20261018-01.log": {
+      "bytes": 693,
+      "sha256": "cd4f7057bc4b20eb3a8d4e4dc4aac41f52d4755556db08b1633ecade22f5eba3"
+    },
+    "verification/hexapod-context-slice-repeat-replay-20261018-01.py": {
+      "bytes": 2737,
+      "sha256": "a505e9411592bec7f5514f6c7307c46e37109954d9e563ff0f1d14ecbf798c1f"
+    },
+    "verification/hexapod-context-slice-replay-20261018-01.log": {
+      "bytes": 1349,
+      "sha256": "7b47ad10b279c0afc09450703c42514926d9e71b215029112e1f108286a9d3cd"
+    },
+    "verification/hexapod-context-slice-replay-20261018-01.py": {
+      "bytes": 2728,
+      "sha256": "d2ce34a2a037549e356b0544c7d15c2ebe1d7a150064bdaf80db8d0ce39e0398"
+    },
+    "verification/hexapod-context-slice-sanitizers-20261018-01.log": {
+      "bytes": 1007,
+      "sha256": "7842bc5ec1f99b35159beb3f66393d1f2a8f0b6e292ae3e4df12daff4f9ec462"
+    },
+    "verification/hexapod-context-slice-sanitizers-20261018-01.py": {
+      "bytes": 1429,
+      "sha256": "9d647da6997c41a46cb8a582e2eaa71efc69b57520ebdeb1bb8fdd87278f62e6"
+    },
+    "verification/hexapod-context-slice-screen-20261018-01.py": {
+      "bytes": 4387,
+      "sha256": "a44f3304e783ad9193fe448ace9fc96c0b552f93e9fd89c846dbe00b06ef969f"
+    },
+    "verification/hexapod-context-slice-smoke-20261018-01.log": {
+      "bytes": 2825,
+      "sha256": "1cdd5216d7c598ab8e07a8c0863b95f78ccffc7733c4624effe0b5f5c597cd84"
+    },
+    "verification/hexapod-context-slice-tail-python-20261018-01.log": {
+      "bytes": 105,
+      "sha256": "e31f3e41311d72413b992a5800b780157f60b95540dcb55efa41c0f24fd2c625"
+    },
+    "verification/hexapod-context-slice-tail-python-20261018-02.log": {
+      "bytes": 105,
+      "sha256": "e31f3e41311d72413b992a5800b780157f60b95540dcb55efa41c0f24fd2c625"
+    }
+  }
+}

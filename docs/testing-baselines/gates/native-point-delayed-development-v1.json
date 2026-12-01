@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "declared_point_input_delayed_development_not_physical_qualification",
+  "profile_revision": 1243,
+  "packets_sha256": "4e128df52fc0949119347866ce89de80b3cb3a382ee09157a633912caa7ff803",
+  "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+  "packet_count": 5881,
+  "flow_count": 639,
+  "retained_flow_count": 8,
+  "source_epoch": 3,
+  "initial_time_us": 1020000,
+  "initial_height_m": [0.1, 0.2],
+  "initial_vertical_speed_mps": [-0.2, 0.2],
+  "motion_bounds": {
+    "attitude_rate_radps": 1.2692926263346922,
+    "angular_acceleration_radps2": 356.39830248552397,
+    "force_rate_mps3": 61003.89807785808,
+    "range_rate_mps": 0.07586828758940127,
+    "body_component_acceleration_mps2": 10.031578928465036
+  },
+  "motion_declaration_sha256": "bfca5404145fce2d22b5283e0f9858e87d33ad08605924ec1a9d51d314180c03",
+  "measurement_errors_from_expanded_frozen_adapter": true,
+  "precise_force_span_observations": false,
+  "fixed_latency_or_timing_qualified_for_physical_sensors": false,
+  "current_width_gate_mps_unchanged": 0.12,
+  "control_authority": false,
+  "physical_operations": false
+}

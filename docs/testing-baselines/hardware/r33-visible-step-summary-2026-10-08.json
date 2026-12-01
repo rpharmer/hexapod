@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-08",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; prior campaign preserved",
+  "protocol_revision": 4,
+  "firmware_elf_sha256": "a3c2ac2d80fc1d02b0dbcf197a1aacb00ab3ef5b26124d35f2cee2b73d696517",
+  "tool_sha256": "eae6cd15ae61711934b03bb6b4ca132c561b7657953f0f9d2c00c899b26169a3",
+  "test": "installed_R33_explicit_visible_step_0_to_0.122_to_0",
+  "capture_completeness": "summary_only; command output truncated by executor, full sample_history unavailable; no repeat performed",
+  "truncated_output_file": "r33-visible-step-truncated-output-2026-10-08.txt",
+  "hardware_context": {
+    "servo": "installed R33, output 3/index 2",
+    "robot_supported": true,
+    "cutoff_operator_ready": true,
+    "clearance": "Operator confirmed readiness and plenty of room; centring completed first and operator reported all looks good",
+    "visual_observation": "Operator: all looks good; joint appeared to move upward on positive command, then downward back to start",
+    "actual_angle_measured": false,
+    "regulator_setting_v": 5.2
+  },
+  "settings": {
+    "start_rad": 0,
+    "delta_rad": 0.122,
+    "visible_step": true,
+    "hold_ms_each_phase": 500,
+    "immediate_sampled_current_limit_a": 3,
+    "transient_allowance": false,
+    "sample_interval_ms": 10,
+    "min_voltage_v": 4.5,
+    "max_voltage_v": 5.5,
+    "firmware_target_watchdog_ms": 250
+  },
+  "capture": {
+    "status": "bench_trial_completed_not_motion_qualified",
+    "angle_step_acknowledged": true,
+    "joint_index": 2,
+    "granted_capabilities": 46,
+    "enabled_channels_during_trial": 1,
+    "shutdown_confirmed": true,
+    "max_current_a": 0.6195275187492371,
+    "min_voltage_v": 5.065271377563477,
+    "max_voltage_v": 5.237559795379639,
+    "samples": 108,
+    "rail_startup_samples": 2,
+    "sample_source": "pico_aggregate_servo_rail",
+    "sample_history_available": false
+  },
+  "final_reset_readback": {
+    "capabilities": 4,
+    "joint_angles": "command_echo_not_measured",
+    "outputs_disabled": 18,
+    "protocol": 4,
+    "rail_current_a": 0,
+    "rail_voltage_v": 0.14931640028953552,
+    "status": "rail_off_read_only_pass"
+  },
+  "decision": "Keep overall electrical completion and shutdown evidence; per-phase peaks, settling time and energy cannot be scored from truncated history. No automatic repeat or paired enabling."
+}

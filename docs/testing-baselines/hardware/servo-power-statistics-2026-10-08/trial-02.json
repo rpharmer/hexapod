@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-08",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; existing campaign preserved",
+  "protocol_revision": 4,
+  "test": "unloaded_spare_start_step_return",
+  "trial": 2,
+  "tool_sha256": "98f3268b395ae89bb6c9cc9be4b9811a33ae984f7b8b87d6f3f7fec5d4862ba8",
+  "hardware_context": {
+    "servo": "same-model spare, unmounted, model label unconfirmed",
+    "joint_index": 5,
+    "connected_servo_count": "unconfirmed",
+    "shaft_visible": false,
+    "start_angle_observed": false,
+    "physical_cutoff": "closed; regulator powered",
+    "routine_power_control": "verified relay",
+    "bridge_services": "inactive"
+  },
+  "settings": {
+    "start_rad": 0,
+    "delta_rad": 0.02,
+    "hold_ms_per_phase": 500,
+    "sample_interval_ms": 10,
+    "max_current_a": 1,
+    "transient_current_a": 3,
+    "transient_ms": 100,
+    "min_voltage_v": 4.5,
+    "max_voltage_v": 5.5
+  },
+  "preflight": {
+    "capabilities": 4,
+    "joint_angles": "command_echo_not_measured",
+    "outputs_disabled": 18,
+    "protocol": 4,
+    "rail_current_a": 0,
+    "rail_voltage_v": 0.06030085310339928,
+    "status": "rail_off_read_only_pass"
+  },
+  "preflight_idle_separation_s": null,
+  "exit_code": 1,
+  "capture": {
+    "angle_step_acknowledged": false,
+    "current_policy": {
+      "max_current_a": 1,
+      "sample_interval_ms": 10,
+      "transient_current_a": 3,
+      "transient_ms": 100
+    },
+    "error": "Pico rejected or mis-sequenced a read-only request",
+    "joint_index": 5,
+    "max_over_limit_s": 0,
+    "sample_history": [],
+    "sample_source": "pico_aggregate_servo_rail",
+    "servo_unloaded_confirmed": true,
+    "shutdown_confirmed": false,
+    "start_angle_observed": false,
+    "status": "bench_trial_stopped",
+    "unloaded_statistics": true
+  }
+}

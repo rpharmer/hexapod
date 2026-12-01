@@ -1,5 +1,9 @@
 #include "telemetry_publisher.hpp"
 #include "telemetry_json.hpp"
+#include "sonar_observer.hpp"
+#include "optical_flow_observer.hpp"
+#include "body_imu_observer.hpp"
+#include "native_set_observation_source.hpp"
 
 #include <arpa/inet.h>
 #include <cerrno>
@@ -52,6 +56,16 @@ public:
             socket_fd_ = -1;
             return;
         }
+        if (config.sonar_observer) sonar_ = config.sonar_observer;
+        else if (config.sonar_observation.enabled())
+            sonar_ = std::make_shared<SonarObserver>(config.sonar_observation);
+        if(config.optical_flow_observer) flow_=config.optical_flow_observer;
+        else if(config.optical_flow.enabled()) flow_=std::make_shared<OpticalFlowObserver>(config.optical_flow);
+        if(config.body_imu_observer) imu_=config.body_imu_observer;
+        else if(config.body_imu.enabled()) imu_=std::make_shared<BodyImuObserver>(config.body_imu);
+        shadow_=config.relative_navigation_shadow;
+        practical_=config.practical_local_observer;
+        native_set_=config.native_set_observer;
     }
 
     ~UdpTelemetryPublisher() override {
@@ -71,7 +85,18 @@ public:
         if (socket_fd_ < 0) {
             return;
         }
-        send(telemetry_json::serializeControlStepPacket(telemetry));
+        if (sonar_ || flow_ || imu_ || shadow_ || practical_ || native_set_) {
+            auto observed = telemetry;
+            if (sonar_) observed.sonar_observation = sonar_->snapshot();
+            if (flow_) observed.optical_flow = flow_->snapshot();
+            if (imu_) observed.body_imu=imu_->snapshot();
+            if (shadow_) observed.relative_navigation_shadow=shadow_->snapshotHealth();
+            if (practical_) observed.practical_local_observation=practical_->trySnapshotObservation();
+            if (native_set_) observed.native_set_observation=native_set_->snapshot();
+            send(telemetry_json::serializeControlStepPacket(observed));
+        } else {
+            send(telemetry_json::serializeControlStepPacket(telemetry));
+        }
     }
 
 private:
@@ -107,6 +132,12 @@ public:
 
 private:
     int socket_fd_{-1};
+    std::shared_ptr<ISonarObservationSource> sonar_;
+    std::shared_ptr<IOpticalFlowObservationSource> flow_;
+    std::shared_ptr<IBodyImuObservationSource> imu_;
+    std::shared_ptr<server_shadow::IObservationSessionHealthSource> shadow_;
+    std::shared_ptr<IPracticalLocalObservationSource> practical_;
+    std::shared_ptr<INativeSetObservationSource> native_set_;
     sockaddr_in destination_{};
     std::shared_ptr<logging::AsyncLogger> logger_;
     uint64_t send_error_count_{0};

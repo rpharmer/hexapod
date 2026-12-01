@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree": true,
+  "scope_contract": "docs/testing-baselines/gates/practical-native-control-lag1-v1.json",
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-lag1-qualification-20261106-01",
+  "manifest_sha256": "17a680d15f72763e627504a472b8fefe55a0e14333c202657b1366b8b347497d",
+  "result_sha256": "a075ebc1b223e28e41f3f339a096762848e09b4d22f74c5073624e41191fc169",
+  "candidate_archive": "frozen-candidate.tar.gz",
+  "archived_pins_verified": 20,
+  "raw_record_report_integrity_verified": true,
+  "trials": 200,
+  "behaviour_accuracy_integrity_passed": 172,
+  "behaviour_accuracy_integrity_failed": 28,
+  "coverage": {
+    "height": {"covered": 190, "total": 200, "wilson_lower": 0.9181081670817905},
+    "velocity": {"covered": 194, "total": 200, "wilson_lower": 0.9430445962057081},
+    "tilt": {"covered": 194, "total": 200, "wilson_lower": 0.9430445962057081}
+  },
+  "statistical_marginal_gates_passed": true,
+  "end_to_end_promotion_eligible": false,
+  "failures": {"short_reverse_collection": 2, "short_strafe_collection": 20, "early_domain_fault": 6},
+  "profiles": {
+    "turn": {"passed": 30, "total": 30},
+    "turn_reverse": {"passed": 29, "total": 29},
+    "wave": {"passed": 23, "total": 23},
+    "curve": {"passed": 37, "total": 38},
+    "transitions": {"passed": 22, "total": 32},
+    "transitions_yaw_reverse": {"passed": 31, "total": 48}
+  },
+  "diagnostics": {
+    "seed_202611051011_lag1": "raw peak 0.2763 m/s, estimate 0.2613 m/s; fails before selected endpoint",
+    "seed_202611051011_atomic": "also faults, raw peak 0.2589 m/s; failure is not solely the 5 ms lag",
+    "seed_202611051027_lag1": "66.61% full strafe, no fault; PI limiting 1.74 mm vs downstream response difference 144.69 mm",
+    "early_fault_endpoint_rule": "absent endpoints remain denominator failures; no substitute endpoint selected"
+  },
+  "verification": {"coherent_build": true, "focused_suites_passed": 11, "canonical_cases_passed": 9, "evidence_audit_unit_checks_passed": 8},
+  "decision": "Retain marginal uncertainty evidence, reject end-to-end promotion. Return controller integration to bounded development; no estimator/model retune or automatic qualification rerun.",
+  "gates_relaxed": false,
+  "estimator_math_changed": false,
+  "production_default_changed": false,
+  "normal_server_admission": false,
+  "real_async_scheduler_qualified": false,
+  "physical_control_authority": false,
+  "physical_work_performed": false
+}

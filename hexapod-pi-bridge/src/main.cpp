@@ -2,6 +2,8 @@
 
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/tcp.h>
 #include <poll.h>
 #include <sys/file.h>
@@ -92,7 +94,7 @@ struct Peer {
     }
 };
 struct Options {
-    std::string serial, ca, cert, key, listen{"0.0.0.0"}, rearm_file;
+    std::string serial, ca, cert, key, listen{"0.0.0.0"}, listen_interface, rearm_file;
     int port{9872};
     bool allow_actuation{false};
     bool async_readonly{false};
@@ -101,11 +103,13 @@ struct Options {
 };
 Options options(int argc, char** argv) {
     Options result;
+    bool listen_option_seen = false;
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "--help") {
             std::cout << "hexapod-pi-bridge --serial-device PATH --client-ca PEM "
-                         "--bridge-cert PEM --bridge-key PEM [--listen IPv4] "
+                         "--bridge-cert PEM --bridge-key PEM "
+                         "[--listen IPv4 | --listen-interface NAME] "
                          "[--port 9872] [--allow-actuation] [--async-readonly | "
                          "--async-drive --rearm-file PATH --clock-uncertainty-us N]\n"
                          "Default: authenticated diagnostics only. No sensor drivers yet.\n";
@@ -120,7 +124,11 @@ Options options(int argc, char** argv) {
         else if (arg == "--client-ca") result.ca = value;
         else if (arg == "--bridge-cert") result.cert = value;
         else if (arg == "--bridge-key") result.key = value;
-        else if (arg == "--listen") result.listen = value;
+        else if (arg == "--listen") {
+            result.listen = value;
+            listen_option_seen = true;
+        }
+        else if (arg == "--listen-interface") result.listen_interface = value;
         else if (arg == "--rearm-file") result.rearm_file = value;
         else if (arg == "--clock-uncertainty-us") {
             std::size_t end = 0;
@@ -136,6 +144,13 @@ Options options(int argc, char** argv) {
         } else throw std::runtime_error("unknown option: " + arg);
     }
     in_addr address{};
+    if (!result.listen_interface.empty()) {
+        if (listen_option_seen || result.listen_interface.size() >= IFNAMSIZ ||
+            result.listen_interface.find_first_not_of(
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_.-")
+                != std::string::npos)
+            throw std::runtime_error("invalid or conflicting listener interface");
+    }
     if (result.async_readonly && (result.allow_actuation || result.async_drive))
         throw std::runtime_error("--async-readonly cannot be combined with --allow-actuation");
     if (result.async_drive && (!result.allow_actuation || result.rearm_file.empty() ||
@@ -148,6 +163,39 @@ Options options(int argc, char** argv) {
         inet_pton(AF_INET, result.listen.c_str(), &address) != 1)
         throw std::runtime_error("serial device, TLS credentials and a valid IPv4 listener/port are required");
     return result;
+}
+
+std::string interface_ipv4(const std::string& name) {
+    ifaddrs* raw = nullptr;
+    if (getifaddrs(&raw) != 0)
+        throw std::runtime_error("cannot inspect listener interface");
+    std::unique_ptr<ifaddrs, decltype(&freeifaddrs)> addresses(raw, freeifaddrs);
+    std::string selected;
+    for (const ifaddrs* entry = addresses.get(); entry != nullptr; entry = entry->ifa_next) {
+        if (!entry->ifa_addr || name != entry->ifa_name ||
+            entry->ifa_addr->sa_family != AF_INET || !(entry->ifa_flags & IFF_UP))
+            continue;
+        char buffer[INET_ADDRSTRLEN]{};
+        const auto* address = reinterpret_cast<const sockaddr_in*>(entry->ifa_addr);
+        if (!inet_ntop(AF_INET, &address->sin_addr, buffer, sizeof(buffer)))
+            throw std::runtime_error("cannot format listener interface IPv4");
+        if (name == "lo" && std::strcmp(buffer, "127.0.0.1") != 0)
+            continue;
+        if (!selected.empty() && selected != buffer)
+            throw std::runtime_error("listener interface has multiple IPv4 addresses");
+        selected = buffer;
+    }
+    if (selected.empty()) throw std::runtime_error("listener interface has no active IPv4");
+    return selected;
+}
+
+void check_interface_unchanged(const Options& opts, int64_t& last_check_ms) {
+    if (opts.listen_interface.empty()) return;
+    const int64_t now = monotonic_ms();
+    if (last_check_ms != 0 && now - last_check_ms < 1000) return;
+    last_check_ms = now;
+    if (interface_ipv4(opts.listen_interface) != opts.listen)
+        throw std::runtime_error("listener interface IPv4 changed; fresh session required");
 }
 int serial_open(const std::string& path) {
     const int fd = open(path.c_str(), O_RDWR | O_NOCTTY | O_NONBLOCK | O_CLOEXEC);
@@ -251,6 +299,7 @@ bool consume_rearm_file(const std::string& path) {
 void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* context) {
     namespace link = hexapod_bridge::async_link;
     const bool drive = opts.async_drive;
+    const bool trace_usb = std::getenv("HEXAPOD_ASYNC_USB_TRACE") != nullptr;
     constexpr int64_t kOwnerQuarantineMs = 2200;
     constexpr int64_t kResponseDeadlineMs = 150;
     constexpr int64_t kStatePeriodMs = 20;
@@ -352,6 +401,8 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
         pending_started_unix_us = request_unix_us;
         pending_started_monotonic_us = request_monotonic_us;
         response_deadline_ms = request_monotonic_ms + kResponseDeadlineMs;
+        if (trace_usb) std::cerr << "async-usb request command=" << unsigned(command)
+            << " sequence=" << pending_sequence << " started-us=" << request_monotonic_us << '\n';
         return true;
     };
     auto send_target_ack = [&](uint64_t sequence, link::TargetAckCode code) {
@@ -363,7 +414,9 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
               << " mutual-tls mode=" << (drive ? "async-drive" : "async-readonly")
               << " startup-quarantine-ms="
               << kOwnerQuarantineMs << std::endl;
+    int64_t last_interface_check_ms = 0;
     while (!stopping) {
+        check_interface_unchanged(opts, last_interface_check_ms);
         if (drive) {
             const int64_t now_mono_us = monotonic_us();
             const uint64_t now_wall_us = unix_us();
@@ -446,6 +499,10 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
                                    message.epoch == epoch) {
                             const auto lease = link::remaining_validity_us(
                                 message, unix_us(), opts.clock_uncertainty_us);
+                            if (trace_usb) std::cerr << "async-target ingress sequence=" << message.sequence
+                                << " wire-lease-us=" << message.valid_for_us
+                                << " remaining-lease-us=" << (lease ? *lease : 0)
+                                << " clock-budget-us=" << opts.clock_uncertainty_us << '\n';
                             std::array<float, kProtocolJointCount> positions{};
                             if (!lease || !link::decode_target_payload(message.payload, positions)) {
                                 disconnect("invalid-or-expired-target");
@@ -474,10 +531,16 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
                 throw std::runtime_error("USB serial read failed");
             }
             if (count > 0 && peer) {
+                if (trace_usb) std::cerr << "async-usb receive bytes=" << count
+                    << " pending-command=" << unsigned(pending_command)
+                    << " pending-sequence=" << pending_sequence
+                    << " request-age-us=" << monotonic_us()-pending_started_monotonic_us << '\n';
                 usb_rx.insert(usb_rx.end(), bytes, bytes + count);
                 trim_rx_buffer(usb_rx, MAX_TRANSPORT_RX_BUFFER_BYTES);
                 DecodedPacket packet{};
                 while (peer && tryDecodePacket(usb_rx, packet)) {
+                    if (trace_usb) std::cerr << "async-usb decoded command=" << unsigned(packet.cmd)
+                        << " sequence=" << packet.seq << " payload-bytes=" << packet.payload.size() << '\n';
                     if (pending_command == 0 || packet.seq != pending_sequence)
                         continue;  // Old response, never forwarded as a new sample.
                     const uint8_t completed = pending_command;
@@ -685,7 +748,10 @@ void run_async_link(const Options& opts, int serial, int listener, SSL_CTX* cont
     disconnect("service-stop");
 }
 
-void run(const Options& opts) {
+void run(const Options& configured) {
+    Options opts = configured;
+    if (!opts.listen_interface.empty())
+        opts.listen = interface_ipv4(opts.listen_interface);
     if (unix_ms() < 1704067200000ULL)
         throw std::runtime_error("valid wall clock required for certificates and command age");
     struct stat key{};
@@ -741,7 +807,9 @@ void run(const Options& opts) {
     std::cerr << "listening=" << opts.listen << ':' << opts.port
               << " mutual-tls mode=" << (opts.allow_actuation ? "actuation-opt-in" : "diagnostics-only")
               << " startup-quarantine-ms=" << session.kOwnerReleaseQuarantineMs << std::endl;
+    int64_t last_interface_check_ms = 0;
     while (!stopping) {
+        check_interface_unchanged(opts, last_interface_check_ms);
         pollfd fds[]{{listener.value, POLLIN, 0}, {serial.value, POLLIN, 0},
                      {peer ? peer->fd.value : -1, POLLIN, 0}};
         const int result = poll(fds, 3, 2);

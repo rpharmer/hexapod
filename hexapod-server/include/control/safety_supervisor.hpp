@@ -27,7 +27,8 @@ public:
     SafetyState evaluate(const RobotState& raw,
                          const RobotState& est,
                          const MotionIntent& intent,
-                         FreshnessInputs freshness);
+                         FreshnessInputs freshness,
+                         TimePointUs evaluation_time = {});
 
 private:
     static constexpr DurationUs kRecoveryHoldTimeUs{500000};

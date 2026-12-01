@@ -1,0 +1,21 @@
+{
+  "schema": "practical-probabilistic-output-scope-v1",
+  "id": "practical-probabilistic-tilt99-v4",
+  "base_contract": "docs/testing-baselines/gates/practical-probabilistic-v1.json",
+  "base_contract_sha256": "4c3184da77666dc0e20f75efbd3f7f126e9b85b95b5b7e26ed803b3473120560",
+  "required_outputs": ["height", "velocity", "tilt"],
+  "auxiliary_outputs": {},
+  "tilt_region_probability": 0.99,
+  "tilt_region_semantics": "nominal_gaussian_99_not_certified_coverage",
+  "other_regions_probability": 0.95,
+  "retained_model": "unchanged_attitude_persistent_shared_noise_and_cross_covariance_propagation",
+  "retained_gates": "all_base_accuracy_availability_freshness_integrity_useful_radius_displacement_and_per_regime_wilson_gates",
+  "sampling": {"total_trials": 200, "regime_allocation": [67, 67, 66]},
+  "old_results_regraded": false,
+  "new_data_required": true,
+  "certified_99_coverage_claim": false,
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false
+}

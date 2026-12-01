@@ -40,6 +40,14 @@ bool test_metadata_payload_contracts_match_protocol_constants()
     const CommandMetadata* set_calibrations = find_command_metadata(CommandCode::SET_ANGLE_CALIBRATIONS);
     const CommandMetadata* set_servos_enabled = find_command_metadata(CommandCode::SET_SERVOS_ENABLED);
     const CommandMetadata* set_led_colors = find_command_metadata(CommandCode::SET_LED_COLORS);
+    const CommandMetadata* set_bench_servo_target =
+        find_command_metadata(CommandCode::SET_BENCH_SERVO_TARGET);
+    const CommandMetadata* set_bench_pair =
+        find_command_metadata(CommandCode::SET_BENCH_SERVO_PAIR_TARGET);
+    const CommandMetadata* neutral_stage =
+        find_command_metadata(CommandCode::SET_BENCH_NEUTRAL_STAGE);
+    const CommandMetadata* neutral_cue_info =
+        find_command_metadata(CommandCode::GET_BENCH_NEUTRAL_CUE_INFO);
 
     return expect(set_joint_targets != nullptr &&
                       set_joint_targets->payload_bytes == kProtocolJointTargetsPayloadBytes &&
@@ -56,7 +64,21 @@ bool test_metadata_payload_contracts_match_protocol_constants()
            expect(set_led_colors != nullptr &&
                       set_led_colors->payload_bytes == kProtocolLedColorsPayloadBytes &&
                       set_led_colors->exact_payload_size,
-                  "SET_LED_COLORS contract mismatch");
+                  "SET_LED_COLORS contract mismatch") &&
+           expect(set_bench_servo_target != nullptr &&
+                      set_bench_servo_target->payload_bytes == sizeof(uint8_t) + sizeof(float) &&
+                      set_bench_servo_target->exact_payload_size,
+                  "SET_BENCH_SERVO_TARGET contract mismatch") &&
+           expect(set_bench_pair != nullptr &&
+                      set_bench_pair->payload_bytes == 10 &&
+                      set_bench_pair->exact_payload_size,
+                  "SET_BENCH_SERVO_PAIR_TARGET contract mismatch") &&
+           expect(neutral_stage && neutral_stage->payload_bytes == 1 &&
+                      neutral_stage->exact_payload_size,
+                  "SET_BENCH_NEUTRAL_STAGE contract mismatch") &&
+           expect(neutral_cue_info && neutral_cue_info->payload_bytes == 0 &&
+                      neutral_cue_info->exact_payload_size,
+                  "GET_BENCH_NEUTRAL_CUE_INFO contract mismatch");
 }
 
 
@@ -92,7 +114,7 @@ bool test_firmware_dispatch_coverage_flags()
     const CommandMetadata* heartbeat = find_command_metadata(CommandCode::HEARTBEAT);
     const CommandMetadata* diagnostic = find_command_metadata(CommandCode::DIAGNOSTIC);
 
-    return expect(dispatch_handled_count == 14, "expected firmware dispatch metadata count to match route table") &&
+    return expect(dispatch_handled_count == 18, "expected firmware dispatch metadata count to match route table") &&
            expect(hello != nullptr && !hello->handled_by_firmware_dispatch,
                   "HELLO should be handled by handshake flow, not generic dispatch") &&
            expect(heartbeat != nullptr && !heartbeat->handled_by_firmware_dispatch,

@@ -1,0 +1,2916 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "scope": "offline_collapsed_Gaussian_motion_evidence_power_replica_exchange",
+  "hot_target": "pi(node)*phi(original_inputs)*p(labels|node)*Z_labels^beta*original_input_domain_indicator",
+  "distinct_hot_family_from_mixture_power": true,
+  "original_cold_law_unchanged": true,
+  "original_domain_and_priors_unchanged": true,
+  "all_original_label_histories_revisable": true,
+  "motion_conditional_covariance_retained_analytically": true,
+  "augmented_hot_label_refresh": false,
+  "original_implementation_outcomes": {
+    "requested": 4,
+    "computed": 2,
+    "all_computed": false,
+    "outcomes": [
+      {
+        "id": "h0-drift-990913-swaps-0",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990913",
+          "--chain-seed",
+          "2221209965500976521",
+          "--steps",
+          "16",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "0",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 119.6982669220015,
+        "maximum_mean_rhat": 1.00938855648074,
+        "maximum_cdf_rhat": 1.011160558303613,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 159808,
+        "round_trips": 0
+      },
+      {
+        "id": "h0-drift-990913-swaps-1",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990913",
+          "--chain-seed",
+          "2221209965500976521",
+          "--steps",
+          "16",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "1",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 119.87559929897543,
+        "maximum_mean_rhat": 1.0043127500031446,
+        "maximum_cdf_rhat": 1.0054995886473084,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 159808,
+        "round_trips": 373
+      },
+      {
+        "id": "h1-drift-990902-swaps-1",
+        "computed": false,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990902",
+          "--chain-seed",
+          "17531742628342117218",
+          "--steps",
+          "64",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "1",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "timeout": true,
+        "wall_s": 600.0887912139879,
+        "validation_error": "child failed/timeout"
+      },
+      {
+        "id": "h1-drift-990902-swaps-0",
+        "computed": false,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990902",
+          "--chain-seed",
+          "17531742628342117218",
+          "--steps",
+          "64",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "0",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "timeout": true,
+        "wall_s": 600.0563072869845,
+        "validation_error": "child failed/timeout"
+      }
+    ],
+    "mixing_qualified": false,
+    "confidence_qualified": false
+  },
+  "optimized_implementation_outcomes": {
+    "requested": 4,
+    "computed": 4,
+    "all_computed": true,
+    "outcomes": [
+      {
+        "id": "h0-drift-990913-swaps-0",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-02/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990913",
+          "--chain-seed",
+          "2221209965500976521",
+          "--steps",
+          "16",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "0",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 27.44924372402602,
+        "maximum_mean_rhat": 1.00938855648074,
+        "maximum_cdf_rhat": 1.011160558303613,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 159808,
+        "round_trips": 0
+      },
+      {
+        "id": "h0-drift-990913-swaps-1",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-02/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990913",
+          "--chain-seed",
+          "2221209965500976521",
+          "--steps",
+          "16",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "1",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 29.039084602991352,
+        "maximum_mean_rhat": 1.0043127500031446,
+        "maximum_cdf_rhat": 1.0054995886473084,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 159808,
+        "round_trips": 373
+      },
+      {
+        "id": "h1-drift-990902-swaps-1",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-02/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990902",
+          "--chain-seed",
+          "17531742628342117218",
+          "--steps",
+          "64",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "1",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 597.7574913559947,
+        "maximum_mean_rhat": 1.019599439764099,
+        "maximum_cdf_rhat": 1.0181434906416063,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 159808,
+        "round_trips": 2
+      },
+      {
+        "id": "h1-drift-990902-swaps-0",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-collapsed-temperature-screen-20261018-02/screen-binary",
+          "--sampler",
+          "collapsed-temperature",
+          "--seed",
+          "990902",
+          "--chain-seed",
+          "17531742628342117218",
+          "--steps",
+          "64",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--temperature-swaps",
+          "0",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 598.1479701130011,
+        "maximum_mean_rhat": 1.0529622832598853,
+        "maximum_cdf_rhat": 1.0281741097535264,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 159808,
+        "round_trips": 0
+      }
+    ],
+    "mixing_qualified": false,
+    "confidence_qualified": false
+  },
+  "distinct_truth_histories": 2,
+  "independent_repeat_count": 0,
+  "performance_reexecution_not_new_calibration_denominator": true,
+  "bounded_screen": {
+    "requests_per_implementation": 4,
+    "ladders_per_request": 4,
+    "warmup": 512,
+    "retained": 1024,
+    "beta": [
+      1.0,
+      0.7071067811865476,
+      0.5,
+      0.3535533905932738,
+      0.25,
+      0.1767766952966369,
+      0.125,
+      0.08838834764831845,
+      0.0625,
+      0.04419417382415922,
+      0.03125,
+      0.02209708691207961,
+      0.015625,
+      0.011048543456039806,
+      0.0078125,
+      0.0
+    ],
+    "timeout_s_per_request": 600,
+    "input_pcn_step": 0.8,
+    "collapsed_singleton_updates_per_scan": 4,
+    "node_period": 8
+  },
+  "comparison": {
+    "schema_version": 1,
+    "case": "collapsed_evidence_temperature_screen_comparison",
+    "summaries": [
+      {
+        "id": "h0-drift-990913-swaps-1",
+        "seed": 990913,
+        "steps": 16,
+        "exchanges": true,
+        "named_packet": 6,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.0126953125,
+            "named_fault_rhat": 1.0013838902305399,
+            "cold_node_changes": 284,
+            "cold_label_mask_changes": 129,
+            "cold_walker_count": 16,
+            "round_trips": 93,
+            "retained_completed_round_trips": 70,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 360,
+                "rate": 0.703125
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 351,
+                "rate": 0.685546875
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 366,
+                "rate": 0.71484375
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 378,
+                "rate": 0.73828125
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 359,
+                "rate": 0.701171875
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 392,
+                "rate": 0.765625
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 411,
+                "rate": 0.802734375
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 410,
+                "rate": 0.80078125
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 447,
+                "rate": 0.873046875
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 454,
+                "rate": 0.88671875
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 485,
+                "rate": 0.947265625
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 491,
+                "rate": 0.958984375
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 494,
+                "rate": 0.96484375
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 496,
+                "rate": 0.96875
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 481,
+                "rate": 0.939453125
+              }
+            ]
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.0263671875,
+            "named_fault_rhat": 1.0013838902305399,
+            "cold_node_changes": 280,
+            "cold_label_mask_changes": 106,
+            "cold_walker_count": 16,
+            "round_trips": 87,
+            "retained_completed_round_trips": 65,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 373,
+                "rate": 0.728515625
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 352,
+                "rate": 0.6875
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 370,
+                "rate": 0.72265625
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 369,
+                "rate": 0.720703125
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 368,
+                "rate": 0.71875
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 400,
+                "rate": 0.78125
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 387,
+                "rate": 0.755859375
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 419,
+                "rate": 0.818359375
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 438,
+                "rate": 0.85546875
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 466,
+                "rate": 0.91015625
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 479,
+                "rate": 0.935546875
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 484,
+                "rate": 0.9453125
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 491,
+                "rate": 0.958984375
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 501,
+                "rate": 0.978515625
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 480,
+                "rate": 0.9375
+              }
+            ]
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 0.033203125,
+            "named_fault_rhat": 1.0013838902305399,
+            "cold_node_changes": 275,
+            "cold_label_mask_changes": 109,
+            "cold_walker_count": 16,
+            "round_trips": 102,
+            "retained_completed_round_trips": 80,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 349,
+                "rate": 0.681640625
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 359,
+                "rate": 0.701171875
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 364,
+                "rate": 0.7109375
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 366,
+                "rate": 0.71484375
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 380,
+                "rate": 0.7421875
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 382,
+                "rate": 0.74609375
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 394,
+                "rate": 0.76953125
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 417,
+                "rate": 0.814453125
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 447,
+                "rate": 0.873046875
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 453,
+                "rate": 0.884765625
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 479,
+                "rate": 0.935546875
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 491,
+                "rate": 0.958984375
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 492,
+                "rate": 0.9609375
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 499,
+                "rate": 0.974609375
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 476,
+                "rate": 0.9296875
+              }
+            ]
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 0.033203125,
+            "named_fault_rhat": 1.0013838902305399,
+            "cold_node_changes": 291,
+            "cold_label_mask_changes": 106,
+            "cold_walker_count": 16,
+            "round_trips": 91,
+            "retained_completed_round_trips": 73,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 378,
+                "rate": 0.73828125
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 361,
+                "rate": 0.705078125
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 366,
+                "rate": 0.71484375
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 349,
+                "rate": 0.681640625
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 354,
+                "rate": 0.69140625
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 391,
+                "rate": 0.763671875
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 416,
+                "rate": 0.8125
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 415,
+                "rate": 0.810546875
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 439,
+                "rate": 0.857421875
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 461,
+                "rate": 0.900390625
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 470,
+                "rate": 0.91796875
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 491,
+                "rate": 0.958984375
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 488,
+                "rate": 0.953125
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 499,
+                "rate": 0.974609375
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 485,
+                "rate": 0.947265625
+              }
+            ]
+          }
+        ],
+        "top_mean_rhat": [
+          {
+            "name": "height_error",
+            "rhat": 1.0043127500031446
+          },
+          {
+            "name": "pitch_error",
+            "rhat": 1.004216264726418
+          },
+          {
+            "name": "py",
+            "rhat": 1.0033594146393032
+          },
+          {
+            "name": "relative_yaw",
+            "rhat": 1.0028775378926766
+          },
+          {
+            "name": "vy",
+            "rhat": 1.0026860755375517
+          }
+        ],
+        "top_cdf_rhat": [
+          {
+            "name": "gain_x",
+            "rhat": 1.0054995886473084
+          },
+          {
+            "name": "gain_y",
+            "rhat": 1.0046683323588437
+          },
+          {
+            "name": "py",
+            "rhat": 1.0038977161823968
+          },
+          {
+            "name": "flow_bias_x",
+            "rhat": 1.0034735849465184
+          },
+          {
+            "name": "height_error",
+            "rhat": 1.0034224576463662
+          }
+        ],
+        "top_fault_rhat": [
+          {
+            "name": "11",
+            "rhat": 1.0038063674435214
+          },
+          {
+            "name": "7",
+            "rhat": 1.0029889141549173
+          },
+          {
+            "name": "10",
+            "rhat": 1.0017353343819249
+          },
+          {
+            "name": "9",
+            "rhat": 1.0016261814487146
+          },
+          {
+            "name": "8",
+            "rhat": 1.0013841683779707
+          }
+        ],
+        "top_node_rhat": [
+          {
+            "name": "0",
+            "rhat": 1.0054995886473084
+          },
+          {
+            "name": "2",
+            "rhat": 1.0040688210856614
+          },
+          {
+            "name": "1",
+            "rhat": 1.002413406521663
+          },
+          {
+            "name": "3",
+            "rhat": 1.0011147603628427
+          },
+          {
+            "name": "4",
+            "rhat": 0.9998360003801715
+          }
+        ],
+        "nonfinite_state_rhats": 0,
+        "pooled_retained_edge_acceptance": [
+          0.712890625,
+          0.69482421875,
+          0.7158203125,
+          0.7138671875,
+          0.71337890625,
+          0.76416015625,
+          0.78515625,
+          0.81103515625,
+          0.86474609375,
+          0.8955078125,
+          0.93408203125,
+          0.95556640625,
+          0.95947265625,
+          0.97412109375,
+          0.9384765625
+        ],
+        "target_evaluations": 159808,
+        "precision_rebuilds": 143380,
+        "elapsed_s": 28.779474702
+      },
+      {
+        "id": "h0-drift-990913-swaps-0",
+        "seed": 990913,
+        "steps": 16,
+        "exchanges": false,
+        "named_packet": 6,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.0,
+            "named_fault_rhat": 1.002948409346674,
+            "cold_node_changes": 97,
+            "cold_label_mask_changes": 41,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.00390625,
+            "named_fault_rhat": 1.002948409346674,
+            "cold_node_changes": 98,
+            "cold_label_mask_changes": 14,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 0.0,
+            "named_fault_rhat": 1.002948409346674,
+            "cold_node_changes": 91,
+            "cold_label_mask_changes": 21,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 0.0,
+            "named_fault_rhat": 1.002948409346674,
+            "cold_node_changes": 101,
+            "cold_label_mask_changes": 21,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          }
+        ],
+        "top_mean_rhat": [
+          {
+            "name": "flow_bias_x",
+            "rhat": 1.00938855648074
+          },
+          {
+            "name": "py",
+            "rhat": 1.009098041518307
+          },
+          {
+            "name": "gain_x",
+            "rhat": 1.0090799921167228
+          },
+          {
+            "name": "relative_yaw",
+            "rhat": 1.0087823006724959
+          },
+          {
+            "name": "gyro_error_y",
+            "rhat": 1.0084906171655337
+          }
+        ],
+        "top_cdf_rhat": [
+          {
+            "name": "gain_x",
+            "rhat": 1.011160558303613
+          },
+          {
+            "name": "flow_bias_x",
+            "rhat": 1.0100619852164885
+          },
+          {
+            "name": "gain_y",
+            "rhat": 1.0082459103418842
+          },
+          {
+            "name": "vx",
+            "rhat": 1.0072919761324965
+          },
+          {
+            "name": "flow_bias_y",
+            "rhat": 1.0071099393319325
+          }
+        ],
+        "top_fault_rhat": [
+          {
+            "name": "10",
+            "rhat": 1.026458870684014
+          },
+          {
+            "name": "9",
+            "rhat": 1.0252065471023009
+          },
+          {
+            "name": "16",
+            "rhat": 1.0092463153264422
+          },
+          {
+            "name": "7",
+            "rhat": 1.0051499046120567
+          },
+          {
+            "name": "8",
+            "rhat": 1.0047921494087788
+          }
+        ],
+        "top_node_rhat": [
+          {
+            "name": "0",
+            "rhat": 1.011160558303613
+          },
+          {
+            "name": "3",
+            "rhat": 1.0098102693123276
+          },
+          {
+            "name": "1",
+            "rhat": 1.009063644242182
+          },
+          {
+            "name": "5",
+            "rhat": 1.0089866922440325
+          },
+          {
+            "name": "2",
+            "rhat": 1.0063257961528296
+          }
+        ],
+        "nonfinite_state_rhats": 0,
+        "pooled_retained_edge_acceptance": [],
+        "target_evaluations": 159808,
+        "precision_rebuilds": 143275,
+        "elapsed_s": 27.212571417
+      },
+      {
+        "id": "h1-drift-990902-swaps-1",
+        "seed": 990902,
+        "steps": 64,
+        "exchanges": true,
+        "named_packet": 15,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 1.0,
+            "named_fault_rhat": 1.016537161605972,
+            "cold_node_changes": 224,
+            "cold_label_mask_changes": 206,
+            "cold_walker_count": 10,
+            "round_trips": 1,
+            "retained_completed_round_trips": 1,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 250,
+                "rate": 0.48828125
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 247,
+                "rate": 0.482421875
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 250,
+                "rate": 0.48828125
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 274,
+                "rate": 0.53515625
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 272,
+                "rate": 0.53125
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 297,
+                "rate": 0.580078125
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 305,
+                "rate": 0.595703125
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 289,
+                "rate": 0.564453125
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 314,
+                "rate": 0.61328125
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 331,
+                "rate": 0.646484375
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 349,
+                "rate": 0.681640625
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 305,
+                "rate": 0.595703125
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 311,
+                "rate": 0.607421875
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 348,
+                "rate": 0.6796875
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 1,
+                "rate": 0.001953125
+              }
+            ]
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.994140625,
+            "named_fault_rhat": 1.016537161605972,
+            "cold_node_changes": 204,
+            "cold_label_mask_changes": 175,
+            "cold_walker_count": 11,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 208,
+                "rate": 0.40625
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 249,
+                "rate": 0.486328125
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 252,
+                "rate": 0.4921875
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 263,
+                "rate": 0.513671875
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 292,
+                "rate": 0.5703125
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 296,
+                "rate": 0.578125
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 326,
+                "rate": 0.63671875
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 345,
+                "rate": 0.673828125
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 291,
+                "rate": 0.568359375
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 307,
+                "rate": 0.599609375
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 343,
+                "rate": 0.669921875
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 335,
+                "rate": 0.654296875
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 308,
+                "rate": 0.6015625
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 319,
+                "rate": 0.623046875
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 3,
+                "rate": 0.005859375
+              }
+            ]
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 0.974609375,
+            "named_fault_rhat": 1.016537161605972,
+            "cold_node_changes": 200,
+            "cold_label_mask_changes": 184,
+            "cold_walker_count": 10,
+            "round_trips": 1,
+            "retained_completed_round_trips": 1,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 239,
+                "rate": 0.466796875
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 226,
+                "rate": 0.44140625
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 219,
+                "rate": 0.427734375
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 295,
+                "rate": 0.576171875
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 266,
+                "rate": 0.51953125
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 295,
+                "rate": 0.576171875
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 285,
+                "rate": 0.556640625
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 299,
+                "rate": 0.583984375
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 297,
+                "rate": 0.580078125
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 332,
+                "rate": 0.6484375
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 312,
+                "rate": 0.609375
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 311,
+                "rate": 0.607421875
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 325,
+                "rate": 0.634765625
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 343,
+                "rate": 0.669921875
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 2,
+                "rate": 0.00390625
+              }
+            ]
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 1.0,
+            "named_fault_rhat": 1.016537161605972,
+            "cold_node_changes": 188,
+            "cold_label_mask_changes": 161,
+            "cold_walker_count": 11,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 512,
+                "accepts": 196,
+                "rate": 0.3828125
+              },
+              {
+                "edge": 1,
+                "attempts": 512,
+                "accepts": 214,
+                "rate": 0.41796875
+              },
+              {
+                "edge": 2,
+                "attempts": 512,
+                "accepts": 260,
+                "rate": 0.5078125
+              },
+              {
+                "edge": 3,
+                "attempts": 512,
+                "accepts": 255,
+                "rate": 0.498046875
+              },
+              {
+                "edge": 4,
+                "attempts": 512,
+                "accepts": 269,
+                "rate": 0.525390625
+              },
+              {
+                "edge": 5,
+                "attempts": 512,
+                "accepts": 300,
+                "rate": 0.5859375
+              },
+              {
+                "edge": 6,
+                "attempts": 512,
+                "accepts": 320,
+                "rate": 0.625
+              },
+              {
+                "edge": 7,
+                "attempts": 512,
+                "accepts": 302,
+                "rate": 0.58984375
+              },
+              {
+                "edge": 8,
+                "attempts": 512,
+                "accepts": 288,
+                "rate": 0.5625
+              },
+              {
+                "edge": 9,
+                "attempts": 512,
+                "accepts": 349,
+                "rate": 0.681640625
+              },
+              {
+                "edge": 10,
+                "attempts": 512,
+                "accepts": 332,
+                "rate": 0.6484375
+              },
+              {
+                "edge": 11,
+                "attempts": 512,
+                "accepts": 303,
+                "rate": 0.591796875
+              },
+              {
+                "edge": 12,
+                "attempts": 512,
+                "accepts": 307,
+                "rate": 0.599609375
+              },
+              {
+                "edge": 13,
+                "attempts": 512,
+                "accepts": 305,
+                "rate": 0.595703125
+              },
+              {
+                "edge": 14,
+                "attempts": 512,
+                "accepts": 6,
+                "rate": 0.01171875
+              }
+            ]
+          }
+        ],
+        "top_mean_rhat": [
+          {
+            "name": "height_error",
+            "rhat": 1.019599439764099
+          },
+          {
+            "name": "vy",
+            "rhat": 1.0158207291928871
+          },
+          {
+            "name": "vx",
+            "rhat": 1.0155724648115123
+          },
+          {
+            "name": "pitch_error",
+            "rhat": 1.0152863128470138
+          },
+          {
+            "name": "gyro_error_x",
+            "rhat": 1.014828298841034
+          }
+        ],
+        "top_cdf_rhat": [
+          {
+            "name": "vx",
+            "rhat": 1.0181434906416063
+          },
+          {
+            "name": "vy",
+            "rhat": 1.0181366165698267
+          },
+          {
+            "name": "py",
+            "rhat": 1.0149821758201425
+          },
+          {
+            "name": "gyro_error_z",
+            "rhat": 1.0135826291988381
+          },
+          {
+            "name": "gyro_error_y",
+            "rhat": 1.013003608482594
+          }
+        ],
+        "top_fault_rhat": [
+          {
+            "name": "59",
+            "rhat": 1.028843929040895
+          },
+          {
+            "name": "60",
+            "rhat": 1.027026179992625
+          },
+          {
+            "name": "58",
+            "rhat": 1.01961621753334
+          },
+          {
+            "name": "62",
+            "rhat": 1.0191955447918981
+          },
+          {
+            "name": "15",
+            "rhat": 1.016537161605972
+          }
+        ],
+        "top_node_rhat": [
+          {
+            "name": "5",
+            "rhat": 1.0134124960967796
+          },
+          {
+            "name": "4",
+            "rhat": 1.0071069598513602
+          },
+          {
+            "name": "1",
+            "rhat": 1.0068075491091824
+          },
+          {
+            "name": "3",
+            "rhat": 1.005035761441372
+          },
+          {
+            "name": "0",
+            "rhat": 1.0047416763634418
+          }
+        ],
+        "nonfinite_state_rhats": 0,
+        "pooled_retained_edge_acceptance": [
+          0.43603515625,
+          0.45703125,
+          0.47900390625,
+          0.53076171875,
+          0.53662109375,
+          0.580078125,
+          0.603515625,
+          0.60302734375,
+          0.5810546875,
+          0.64404296875,
+          0.65234375,
+          0.6123046875,
+          0.61083984375,
+          0.64208984375,
+          0.005859375
+        ],
+        "target_evaluations": 159808,
+        "precision_rebuilds": 121423,
+        "elapsed_s": 597.426095564
+      },
+      {
+        "id": "h1-drift-990902-swaps-0",
+        "seed": 990902,
+        "steps": 64,
+        "exchanges": false,
+        "named_packet": 15,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 1.0,
+            "named_fault_rhat": 1.0,
+            "cold_node_changes": 87,
+            "cold_label_mask_changes": 35,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 1.0,
+            "named_fault_rhat": 1.0,
+            "cold_node_changes": 88,
+            "cold_label_mask_changes": 37,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 1.0,
+            "named_fault_rhat": 1.0,
+            "cold_node_changes": 89,
+            "cold_label_mask_changes": 33,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 1.0,
+            "named_fault_rhat": 1.0,
+            "cold_node_changes": 90,
+            "cold_label_mask_changes": 40,
+            "cold_walker_count": 1,
+            "round_trips": 0,
+            "retained_completed_round_trips": 0,
+            "retained_edges": [
+              {
+                "edge": 0,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 1,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 2,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 3,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 4,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 5,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 6,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 7,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 8,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 9,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 10,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 11,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 12,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 13,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              },
+              {
+                "edge": 14,
+                "attempts": 0,
+                "accepts": 0,
+                "rate": null
+              }
+            ]
+          }
+        ],
+        "top_mean_rhat": [
+          {
+            "name": "gyro_error_x",
+            "rhat": 1.0529622832598853
+          },
+          {
+            "name": "roll_error",
+            "rhat": 1.0517153599392053
+          },
+          {
+            "name": "gyro_error_z",
+            "rhat": 1.0498075084607512
+          },
+          {
+            "name": "gyro_error_y",
+            "rhat": 1.044008331891739
+          },
+          {
+            "name": "relative_yaw",
+            "rhat": 1.0415567547208808
+          }
+        ],
+        "top_cdf_rhat": [
+          {
+            "name": "relative_yaw",
+            "rhat": 1.0281741097535264
+          },
+          {
+            "name": "gyro_error_x",
+            "rhat": 1.0280961963442454
+          },
+          {
+            "name": "roll_error",
+            "rhat": 1.0266967702468457
+          },
+          {
+            "name": "gyro_error_y",
+            "rhat": 1.0252156931660532
+          },
+          {
+            "name": "gyro_error_z",
+            "rhat": 1.0222391809794158
+          }
+        ],
+        "top_fault_rhat": [
+          {
+            "name": "59",
+            "rhat": 1.0400130552894102
+          },
+          {
+            "name": "62",
+            "rhat": 1.0287524413436258
+          },
+          {
+            "name": "60",
+            "rhat": 1.0287524413436255
+          },
+          {
+            "name": "12",
+            "rhat": 1.0272416914100886
+          },
+          {
+            "name": "57",
+            "rhat": 1.0230432273638026
+          }
+        ],
+        "top_node_rhat": [
+          {
+            "name": "5",
+            "rhat": 1.0148992464197688
+          },
+          {
+            "name": "2",
+            "rhat": 1.009334105976484
+          },
+          {
+            "name": "4",
+            "rhat": 1.0091533825071564
+          },
+          {
+            "name": "0",
+            "rhat": 1.0034702541197948
+          },
+          {
+            "name": "3",
+            "rhat": 1.0022846642510155
+          }
+        ],
+        "nonfinite_state_rhats": 0,
+        "pooled_retained_edge_acceptance": [],
+        "target_evaluations": 159808,
+        "precision_rebuilds": 121403,
+        "elapsed_s": 597.814940267
+      }
+    ],
+    "requested": 4,
+    "computed": 4,
+    "complete": true,
+    "mixing_qualified": false,
+    "confidence_qualified": false
+  },
+  "scorecard": {
+    "schema_version": 1,
+    "rows": [
+      {
+        "id": "h0-drift-990913-swaps-1",
+        "top_mean": {
+          "name": "height_error",
+          "rhat": 1.0043127500031446
+        },
+        "top_cdf": {
+          "name": "gain_x",
+          "rhat": 1.0054995886473084
+        },
+        "top_fault": {
+          "name": "11",
+          "rhat": 1.0038063674435214
+        },
+        "named_packet": 6,
+        "named_occupancy": [
+          0.0126953125,
+          0.0263671875,
+          0.033203125,
+          0.033203125
+        ],
+        "named_rhat": 1.0013838902305399,
+        "named_batch_mc_se": 0.004558182261649395,
+        "node_changes": [
+          284,
+          280,
+          275,
+          291
+        ],
+        "mask_changes": [
+          129,
+          106,
+          109,
+          106
+        ],
+        "cold_walker_count": [
+          16,
+          16,
+          16,
+          16
+        ],
+        "trips": [
+          93,
+          87,
+          102,
+          91
+        ],
+        "retained_trips": [
+          70,
+          65,
+          80,
+          73
+        ],
+        "minimum_pooled_retained_edge_acceptance": 0.69482421875,
+        "minimum_individual_retained_edge_acceptance": 0.681640625,
+        "target_evaluations": 159808,
+        "elapsed_s": 28.779474702
+      },
+      {
+        "id": "h0-drift-990913-swaps-0",
+        "top_mean": {
+          "name": "flow_bias_x",
+          "rhat": 1.00938855648074
+        },
+        "top_cdf": {
+          "name": "gain_x",
+          "rhat": 1.011160558303613
+        },
+        "top_fault": {
+          "name": "10",
+          "rhat": 1.026458870684014
+        },
+        "named_packet": 6,
+        "named_occupancy": [
+          0.0,
+          0.00390625,
+          0.0,
+          0.0
+        ],
+        "named_rhat": 1.002948409346674,
+        "named_batch_mc_se": 0.0009765624999999997,
+        "node_changes": [
+          97,
+          98,
+          91,
+          101
+        ],
+        "mask_changes": [
+          41,
+          14,
+          21,
+          21
+        ],
+        "cold_walker_count": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "trips": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retained_trips": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_pooled_retained_edge_acceptance": null,
+        "minimum_individual_retained_edge_acceptance": null,
+        "target_evaluations": 159808,
+        "elapsed_s": 27.212571417
+      },
+      {
+        "id": "h1-drift-990902-swaps-1",
+        "top_mean": {
+          "name": "height_error",
+          "rhat": 1.019599439764099
+        },
+        "top_cdf": {
+          "name": "vx",
+          "rhat": 1.0181434906416063
+        },
+        "top_fault": {
+          "name": "59",
+          "rhat": 1.028843929040895
+        },
+        "named_packet": 15,
+        "named_occupancy": [
+          1.0,
+          0.994140625,
+          0.974609375,
+          1.0
+        ],
+        "named_rhat": 1.016537161605972,
+        "named_batch_mc_se": 0.004717788464674613,
+        "node_changes": [
+          224,
+          204,
+          200,
+          188
+        ],
+        "mask_changes": [
+          206,
+          175,
+          184,
+          161
+        ],
+        "cold_walker_count": [
+          10,
+          11,
+          10,
+          11
+        ],
+        "trips": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "retained_trips": [
+          1,
+          0,
+          1,
+          0
+        ],
+        "minimum_pooled_retained_edge_acceptance": 0.005859375,
+        "minimum_individual_retained_edge_acceptance": 0.001953125,
+        "target_evaluations": 159808,
+        "elapsed_s": 597.426095564
+      },
+      {
+        "id": "h1-drift-990902-swaps-0",
+        "top_mean": {
+          "name": "gyro_error_x",
+          "rhat": 1.0529622832598853
+        },
+        "top_cdf": {
+          "name": "relative_yaw",
+          "rhat": 1.0281741097535264
+        },
+        "top_fault": {
+          "name": "59",
+          "rhat": 1.0400130552894102
+        },
+        "named_packet": 15,
+        "named_occupancy": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "named_rhat": 1.0,
+        "named_batch_mc_se": 0.0,
+        "node_changes": [
+          87,
+          88,
+          89,
+          90
+        ],
+        "mask_changes": [
+          35,
+          37,
+          33,
+          40
+        ],
+        "cold_walker_count": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "trips": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "retained_trips": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "minimum_pooled_retained_edge_acceptance": null,
+        "minimum_individual_retained_edge_acceptance": null,
+        "target_evaluations": 159808,
+        "elapsed_s": 597.814940267
+      }
+    ],
+    "interpretation": "descriptive_only_not_a_convergence_certificate"
+  },
+  "remaining_issues": [
+    "long_prior_endpoint_edge_accepts_12_of_2048_retained_attempts",
+    "long_wall_time_has_less_than_3_seconds_margin_to_600_second_limit",
+    "independent_sampling_stream_and_holdout_calibration_not_yet_completed"
+  ],
+  "next_batch": "exact_structured_Gaussian_algebra_cost_reduction_then_separately_seeded_warmup_only_hot_tail_overlap_pilot_and_frozen_independent_stream_check",
+  "decision": "keep_exact_collapsed_bridge_and_law_preserving_cost_reductions; remain_offline_and_unqualified_due_to_prior_endpoint_overlap_and_timing_margin",
+  "correctness": {
+    "focused_ctests_passed": 14,
+    "python_contract_tests": 26,
+    "sanitizer": {
+      "checks": {
+        "conditional": 463539,
+        "joint": 92714,
+        "reference": 147662,
+        "temperature": 78047,
+        "collapsed_temperature": 135683
+      },
+      "total": 917645
+    },
+    "final_compatibility_cli_missing_and_full_short_identity_checks": 19,
+    "prefix_implementation_identity_requests": 4,
+    "independent_complete_trace_revalidation": {
+      "schema_version": 1,
+      "validated": 14,
+      "unavailable": [
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-01",
+          "id": "h1-drift-990902-swaps-1",
+          "reason": "declared_600_second_budget_exhausted"
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-01",
+          "id": "h1-drift-990902-swaps-0",
+          "reason": "declared_600_second_budget_exhausted"
+        }
+      ],
+      "results": [
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-01",
+          "id": "h0-drift-990913-swaps-1",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.0043127500031446,
+            "maximum_cdf_rhat": 1.0054995886473084,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 159808,
+            "round_trips": 373
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-01",
+          "id": "h0-drift-990913-swaps-0",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.00938855648074,
+            "maximum_cdf_rhat": 1.011160558303613,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 159808,
+            "round_trips": 0
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-02",
+          "id": "h0-drift-990913-swaps-1",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.0043127500031446,
+            "maximum_cdf_rhat": 1.0054995886473084,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 159808,
+            "round_trips": 373
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-02",
+          "id": "h0-drift-990913-swaps-0",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.00938855648074,
+            "maximum_cdf_rhat": 1.011160558303613,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 159808,
+            "round_trips": 0
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-02",
+          "id": "h1-drift-990902-swaps-1",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.019599439764099,
+            "maximum_cdf_rhat": 1.0181434906416063,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 159808,
+            "round_trips": 2
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-screen-20261018-02",
+          "id": "h1-drift-990902-swaps-0",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.0529622832598853,
+            "maximum_cdf_rhat": 1.0281741097535264,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 159808,
+            "round_trips": 0
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-01",
+          "id": "h0-drift-990913-swaps-1",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.0862118698868133,
+            "maximum_cdf_rhat": 1.1066562655004615,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 32
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-01",
+          "id": "h0-drift-990913-swaps-0",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.5001936735586114,
+            "maximum_cdf_rhat": 1.503468212722393,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 0
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-01",
+          "id": "h1-drift-990902-swaps-1",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.151421573898298,
+            "maximum_cdf_rhat": 1.210041810134964,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 14
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-01",
+          "id": "h1-drift-990902-swaps-0",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.3994046353122225,
+            "maximum_cdf_rhat": 1.3919410907075056,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 0
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-02",
+          "id": "h0-drift-990913-swaps-1",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.0862118698868133,
+            "maximum_cdf_rhat": 1.1066562655004615,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 32
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-02",
+          "id": "h0-drift-990913-swaps-0",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.5001936735586114,
+            "maximum_cdf_rhat": 1.503468212722393,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 0
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-02",
+          "id": "h1-drift-990902-swaps-1",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.151421573898298,
+            "maximum_cdf_rhat": 1.210041810134964,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 14
+          }
+        },
+        {
+          "dataset": "hexapod-collapsed-temperature-smoke-20261018-02",
+          "id": "h1-drift-990902-swaps-0",
+          "independently_reconstructed_swaps_and_round_trips": true,
+          "diagnostics": {
+            "computed": true,
+            "maximum_mean_rhat": 1.3994046353122225,
+            "maximum_cdf_rhat": 1.3919410907075056,
+            "nonfinite_rhat_diagnostics": 0,
+            "whole_ladder_target_evaluations": 1048,
+            "round_trips": 0
+          }
+        }
+      ],
+      "prefix_full_run_checks": [
+        {
+          "id": "h0-drift-990913-swaps-1",
+          "exact_full_run_initial_replica_and_cold_trace_identity": true
+        },
+        {
+          "id": "h0-drift-990913-swaps-0",
+          "exact_full_run_initial_replica_and_cold_trace_identity": true
+        },
+        {
+          "id": "h1-drift-990902-swaps-1",
+          "exact_full_run_initial_replica_and_cold_trace_identity": true
+        },
+        {
+          "id": "h1-drift-990902-swaps-0",
+          "exact_full_run_initial_replica_and_cold_trace_identity": true
+        }
+      ],
+      "independence_or_mixing_qualified": false
+    }
+  },
+  "production_hashes_unchanged": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "matrix_ToF_deferred": true,
+  "defaults_or_bounds_changed": false,
+  "hardware_or_Pi_work": false,
+  "full_repository_verified": false,
+  "mixing_qualified": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "physical_qualified": false,
+  "deadline_qualified": false,
+  "timing_caveat": "bounded wall-clock screens with concurrent verification, not matched CPU benchmarks or 4 ms online qualification",
+  "stream_caveat": "method on/off streams and implementation replays intentionally share roles; no independence claim from cycle separation or round trips",
+  "archive": {
+    "path": "fusion-collapsed-temperature-bridge-2026-10-18-01.tar.gz",
+    "sha256": "1614fc1a0ac90eeedbb3e3d95ad6c79dad3a9b32ceb88cbef371d1b95627276b",
+    "bytes": 57714222,
+    "file_count": 440,
+    "uncompressed_bytes": 226569781
+  },
+  "file_index": {
+    "path": "fusion-collapsed-temperature-bridge-2026-10-18-01.files.json",
+    "sha256": "603b377b1c1397a5a02a670e2c97d165557b7a61c5aca3716dcc59492965779c"
+  }
+}

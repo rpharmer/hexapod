@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "status": "simulator_cpu_tail_confirmed_live_gate_open",
+  "scope": "Headless engineering diagnosis on a dirty WSL tree. No admission or physical operation.",
+  "contract": {
+    "phase_us": 2000,
+    "wake_cutoff_from_dispatch_us": 4500,
+    "wall_limit_us": 5000,
+    "application_order_changed": false,
+    "defaults_changed": false
+  },
+  "focused_tests_passed": {"server": 10, "simulator": 4},
+  "live_screens": [
+    {"profile": "transitions", "stage": "joined", "paired_steps": 2401, "passed": true, "source_losses": 0},
+    {"profile": "turn", "stage": "joined", "paired_steps": 1907, "passed": false, "source_losses": 0,
+     "first_rejected_sequence": 1907, "walk_frames": 1506,
+     "step_exchange_us": 3967.07, "sensor_exchange_us": 368.707, "dispatch_us": 4433.18,
+     "solver_wall_us": 2643.646, "solver_cpu_us": 2601.5, "native_sensor_us": 50.001, "lidar_us": 435.508},
+    {"profile": "wave", "stage": "joined", "paired_steps": 2401, "passed": true, "source_losses": 0},
+    {"profile": "turn", "stage": "solver_detail", "paired_steps": 519, "passed": false, "source_losses": 0,
+     "first_rejected_sequence": 519, "walk_frames": 118,
+     "step_exchange_us": 7215.5, "dispatch_us": 7502.36, "solver_wall_us": 4618.758, "solver_cpu_us": 4611,
+     "collision_us": 3727.282, "admm_us": 265.063, "lidar_us": 2129.804,
+     "reported_iterations": 4, "solver_status": "healthy", "new_rollbacks": 0},
+    {"profile": "turn", "stage": "fixed_beam_coefficients", "paired_steps": 1889, "passed": false, "source_losses": 0,
+     "first_rejected_sequence": 1889, "walk_frames": 1488,
+     "step_exchange_us": 2959.67, "sensor_exchange_us": 274.207, "dispatch_us": 3353.88,
+     "solver_wall_us": 2068.749, "solver_cpu_us": 2052.6, "collision_us": 722.717,
+     "lidar_us": 2.5, "lidar_cache_hit": true, "observer_result_at_consume": "previous_query"}
+  ],
+  "fixed_input_scan_comparison": {
+    "responses_each": 800,
+    "distinct_captures_each": 257,
+    "identical_matrix_lidar_wire_payloads": true,
+    "wire_sha256": "fddb4e69571cecb49196cb2a372653fb3a565461bf58c62090f2c5d6dbabb3b8",
+    "before_scan_p50_us": 313.402,
+    "after_scan_p50_us": 291.508,
+    "before_scan_p99_us": 488.503,
+    "after_scan_p99_us": 411.112,
+    "scope": "One paired built-in scene command replay. Default LiDAR terrain fusion setting. Timing is descriptive."
+  },
+  "binary_sha256": {
+    "traced_sim_before_beam_cache": "049557e2f317441899b4dc729c402e5f4d5fee1fa904f0b24429fba0944ff241",
+    "traced_sim_after_beam_cache": "00fab4293210ca65415d39142aa074e4b6c64ad544152595f270d1ce8cd5e1be",
+    "detailed_server_harness": "f9df9a0fa82512d4b3f7699ff997aa96628ba3f8be453cedeeabcce941d88da6"
+  },
+  "unchanged_sha256": {
+    "practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "practical_probabilistic_tilt.hpp": "471950ef2dbc3eafe85020bebdb25d04d106edc05b650f3660ff0cfb103cefae",
+    "hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-step-split-20261106-01",
+  "next": [
+    "Split the collision preparation CPU tail by broad phase, contact generation and manifold construction.",
+    "Join worker submission, dequeue, result publication and waiter return to the failing sequence."
+  ]
+}

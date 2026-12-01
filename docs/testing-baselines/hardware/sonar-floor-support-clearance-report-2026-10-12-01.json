@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_hcsr04_support_clearance_followup",
+  "date": "2026-10-12",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty hardware campaign; bounded sonar-only capture",
+  "qualified_for_control": false,
+  "timing_qualified": false,
+  "operator_change": "Increased clearance of the support; requested recheck",
+  "reference": {
+    "prior_distance_mm": 174,
+    "datum": "external sonar shield to smooth wood; operator clarified after capture",
+    "earlier_datum_description": "front faces of transducers; superseded by shield clarification",
+    "operator_datum_interpretation": "Acoustic sensing point may be recessed behind shield, plausibly explaining approximately 2.5 mm difference",
+    "acoustic_recess_mm_measured": null,
+    "calibration_offset_applied": false,
+    "height_after_support_change_confirmed": false,
+    "new_reference_measurement": null,
+    "uncertainty_quantified": false,
+    "body_frame_origin_measured": false
+  },
+  "pi": {
+    "boot_id": "c8edc063-9b39-4102-be6a-76bc954bf6da",
+    "gpio_chip": "/dev/gpiochip0",
+    "bridge_services_before_and_after": "both inactive",
+    "metadata_preflight_passed": true
+  },
+  "source": {
+    "native_staging": "/tmp/hexapod-sonar-guard-20261012.t6Mu2Z",
+    "native_binary_sha256": "9f62692f4fee0af03f97542805ab2d019083506e1bf16a55addd4b99fd59b402",
+    "source_hash_reference": "sonar-trigger-idle-followup-2026-10-12-01.json"
+  },
+  "capture": {
+    "directory": "sonar-floor-support-clearance-20261012-01",
+    "file": "sonar.jsonl",
+    "sha256": "d9555ead5329c23f24c8e9cef12d2a573179be6dff2bdd4f25c436dbc780d994",
+    "pi_local_sha256_match": true,
+    "stream_id": "b669f04a05802a1b3b024f0f903b3267",
+    "duration_s": 30,
+    "period_ms": 100,
+    "timeout_ms": 30,
+    "trigger_hold_request_us": 20,
+    "assumed_sound_speed_mps": 343,
+    "samples": 299,
+    "plausible_samples": 299,
+    "range_mm": {
+      "min": 175.6669355,
+      "median": 176.457722,
+      "max": 180.710236,
+      "mean": 176.7277840250835,
+      "population_stddev": 1.237125867116098,
+      "p05_nearest_rank": 175.9272725,
+      "p95_nearest_rank": 180.586413,
+      "first": 176.349677,
+      "last": 175.9718625
+    },
+    "median_minus_prior_174_mm_if_height_unchanged": 2.457722,
+    "descriptive_above_179_mm_count": 27,
+    "descriptive_threshold_is_gate": false,
+    "echo_pulse_us": {"min": 1024.297, "max": 1053.704},
+    "trigger_command_us": {"min": 47.815, "max": 84.667},
+    "spacing_ms": {"min": 100.048509, "max": 100.06138},
+    "receipt_after_fall_ms": {"min": 0.010315, "max": 0.018296},
+    "startup_settling": {"status": "startup_edges_drained", "edges": 2, "distance_m": null},
+    "status_counts": {"pulse_plausible_unqualified": 299},
+    "stderr_bytes": 0,
+    "process_exit_code": 0
+  },
+  "audit": {
+    "integer_timestamps_preserved": true,
+    "sample_sequence_errors": 0,
+    "edge_sequence_or_timestamp_order_errors": 0,
+    "raw_pair_errors": 0,
+    "pulse_and_distance_arithmetic_errors_at_1e_minus_12_m": 0,
+    "metadata_errors": 0,
+    "nonfinite_ranges": 0,
+    "physical_waveform_verified": false
+  },
+  "comparison": {
+    "previous_report": "sonar-floor-174-wood-report-2026-10-12-01.json",
+    "previous_median_mm": 79.44566,
+    "median_change_mm": 97.012062,
+    "solver_or_conversion_settings_changed": false,
+    "support_obstruction_explanation": "strongly supported by changed return after increasing support clearance; exact target identity and unchanged height not independently verified",
+    "calibrated_accuracy_qualified": false
+  },
+  "shutdown": {
+    "low_and_input_requests_succeeded": true,
+    "gpio_request_released": true,
+    "gpio17": "input pulldown reads HIGH",
+    "gpio27": "input pulldown reads LOW",
+    "hardware_idle_fix_completed": false
+  },
+  "scope": {"servo_relay_or_target_commands": false, "pico_imu_or_mtf_opened": false, "service_boot_or_wiring_changes": false, "sensor_power_cycle": false},
+  "decision": "Retain both traces. Clearance change removes the persistent 79 mm-sized return. Operator clarifies that 174 mm was measured to the shield, making a recessed acoustic origin a plausible explanation for the small remaining difference. Recess is not independently measured; do not infer or apply a 2.5 mm calibration offset. Occasional roughly 181 mm readings remain unfiltered.",
+  "next": "Confirm current ground reference, then measure MTF optical-window height and each sensor's body-frame origin/axis before a same-plane shadow comparison. Retain idle and timing qualification limits."
+}

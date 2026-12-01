@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-08",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; existing campaign preserved",
+  "protocol_revision": 4,
+  "firmware_elf_sha256": "cfc917e51d9c8ee5738960a380efff5ff857aa292274877840245f128f3905ab",
+  "tool_sha256": "20f5f9accead60a8cbed687ec2023f0707e6a58392b8dc2e17862cf04e7bdd13",
+  "test": "installed_L33_reconnected_100ms_hold",
+  "hardware_context": {
+    "servo": "installed L33 reconnected in place of spare; index 5/output 6",
+    "robot_supported": true,
+    "clearance": "user confirmed near midpoint, no snags, free both ways",
+    "cutoff_operator_ready": true,
+    "regulator_powered": true,
+    "starting_angle": "operator-inspected near midpoint, not measured",
+    "visual_observation": "operator reports joint moved towards midpoint",
+    "no_unusual_signs": "not separately reported; do not infer no strain from movement reply"
+  },
+  "settings": {
+    "start_rad": 0,
+    "hold_only": true,
+    "hold_ms": 100,
+    "immediate_sampled_limit_a": 1,
+    "transient_allowance": false,
+    "sample_interval_ms": 10
+  },
+  "preflight": {
+    "capabilities": 4,
+    "joint_angles": "command_echo_not_measured",
+    "outputs_disabled": 18,
+    "protocol": 4,
+    "rail_current_a": 0,
+    "rail_voltage_v": 0.06030085310339928,
+    "status": "rail_off_read_only_pass"
+  },
+  "capture": {
+    "angle_step_acknowledged": false,
+    "current_policy": {
+      "max_current_a": 1,
+      "sample_interval_ms": 10,
+      "transient_current_a": null,
+      "transient_ms": 0
+    },
+    "error": "supply outside bench envelope during start at 0.000 rad, 0.111 s: 4.798 V, 1.861 A",
+    "joint_index": 5,
+    "max_over_limit_s": 0,
+    "powered_baseline_ms": 0,
+    "sample_history": [
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0,
+        "elapsed_s": 0.010030300356447697,
+        "phase": "relay_startup",
+        "voltage_v": 0.06891526281833649
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.008468260057270527,
+        "elapsed_s": 0.02302604541182518,
+        "phase": "relay_startup",
+        "voltage_v": 5.223202228546143
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.0006840676651336253,
+        "elapsed_s": 0.02702486142516136,
+        "phase": "start",
+        "voltage_v": 5.211716651916504
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.07852600514888763,
+        "elapsed_s": 0.04102803394198418,
+        "phase": "start",
+        "voltage_v": 5.2059736251831055
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.09020228683948517,
+        "elapsed_s": 0.055007779970765114,
+        "phase": "start",
+        "voltage_v": 5.214588165283203
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.008468260057270527,
+        "elapsed_s": 0.0690236184746027,
+        "phase": "start",
+        "voltage_v": 5.2031025886535645
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.09020228683948517,
+        "elapsed_s": 0.08301049377769232,
+        "phase": "start",
+        "voltage_v": 5.223202228546143
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 0.06684970110654831,
+        "elapsed_s": 0.09701096266508102,
+        "phase": "start",
+        "voltage_v": 5.214588165283203
+      },
+      {
+        "commanded_angle_rad": 0,
+        "current_a": 1.861106276512146,
+        "elapsed_s": 0.11103074625134468,
+        "phase": "start",
+        "voltage_v": 4.798224925994873
+      }
+    ],
+    "sample_source": "pico_aggregate_servo_rail",
+    "servo_unloaded_confirmed": false,
+    "shutdown_confirmed": true,
+    "start_angle_observed": true,
+    "status": "bench_trial_stopped",
+    "unloaded_statistics": false
+  },
+  "exit_code": 1,
+  "final_readback": {
+    "capabilities": 4,
+    "joint_angles": "command_echo_not_measured",
+    "outputs_disabled": 18,
+    "protocol": 4,
+    "rail_current_a": 0,
+    "rail_voltage_v": 0.06030085310339928,
+    "status": "rail_off_read_only_pass"
+  },
+  "recovery_notes": "Initial reset invocation had shell quoting error and left OpenOCD init running. Identified and terminated only that process; correctly quoted reset completed. No repeat servo command.",
+  "decision": "Stopped on immediate 1 A gate; no angle step or higher-limit retry. Observed movement supports initial-position-correction hypothesis; settling and installed-load current remain unqualified."
+}

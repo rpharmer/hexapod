@@ -1,0 +1,163 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "bounded_deterministic_chronological_replay",
+  "status": "completed_test_local_uncensored_exact_product_replay",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "Existing test-local ExposureFilter only, with the two existing explicit exact-product and uncensored-oracle switches enabled. No production, config, wire, default, hardware, firmware or live-sensor changes.",
+  "implementation": {
+    "canonical_order": "Strict acquisition end time; existing sequence/time admission rejects ambiguous end-time identities.",
+    "anchor": "One pre-pending-factor snapshot of means, covariance and all nine product-coefficient Gram blocks. Never replay on the corrected live state.",
+    "retirement": "Fold the chronological prefix ending strictly before the public oldest knot exactly once. Retain any older start endpoint still needed by a pending overlapping factor.",
+    "public_history": "Private replay endpoints cannot extend packet admission, acquisition freshness or relative epochs.",
+    "transaction": "Only complete safe finite/PSD candidate reconstruction commits; failed correction leaves numerical state unchanged and sticky confidence quarantine active.",
+    "bookkeeping": "Admission, identity checks and accepted revision happen once outside replay. Duplicates do not replay, refresh acquisition or increment accepted counts.",
+    "cache": "New prediction or accepted factor invalidates prior metadata cache. Late factors invalidate accepted revision without manufacturing newer acquisition.",
+    "scope_excluded": "Default/general and 9.21 guarded selection are unchanged. No rejection-selected or conditional confidence claim."
+  },
+  "bounds": {
+    "configured_live_knots": [
+      4,
+      12
+    ],
+    "maximum_live_knots": 12,
+    "maximum_anchor_knots": 24,
+    "maximum_temporary_knots": 25,
+    "maximum_covariance_dimension": 438,
+    "pending_factor_limit": 128,
+    "factor_applications_per_replay_limit": 128,
+    "storage": "O(K^2), a constant number of matrix candidates and one anchor; no per-factor snapshots or whole-epoch archive.",
+    "qualification": "Explicit storage/work bounds only, not production memory or latency qualification."
+  },
+  "independent_audit": {
+    "method": "Entire unconditioned six-knot original-noise polynomial trajectory, independent projection/gain/error coefficients, canonically reconstructed after every accepted-set insertion.",
+    "retirement_method": "Separate four-live-knot fixture: one folded factor plus three overlapping pending factors, compared with the original six-knot oracle.",
+    "product_metrics": {
+      "status": "passed",
+      "checks": 28875,
+      "scope": "test_local_known_geometry_cloned_products",
+      "dense_original_basis_max_error": 9.75443142058e-18,
+      "arrival_order_position_difference_m": 0,
+      "arrival_order_velocity_difference_mps": 0,
+      "ordering_assumption": "bounded_canonical_end_time_replay",
+      "cadence_profiles": 4,
+      "delayed_orders_audited": 96,
+      "arrival_order_independence_qualified": true,
+      "chronological_replay_required": false,
+      "bounded_history_updates": 24,
+      "posterior_confidence_qualified": false,
+      "guarded_uncertainty_qualified": false,
+      "control_qualified": false,
+      "sample_bounds": {
+        "epoch": 2,
+        "calibration_revision": 7,
+        "gyro_stream": 1,
+        "gyro_sequence": 7,
+        "flow_stream": 2,
+        "flow_sequence": 4,
+        "acquisition_us": 1120000,
+        "last_flow_acquisition_us": 1120000,
+        "evaluated_host_us": 1120000,
+        "accepted_exposures": 4,
+        "joint_risk": 0.05,
+        "family_coordinates": 4,
+        "computed": true,
+        "confidence_qualified": false,
+        "intervals_px_py_vx_vy": [
+          [
+            -0.00319264606743,
+            0.00344453121224
+          ],
+          [
+            -0.00129741132631,
+            0.00126262482681
+          ],
+          [
+            -0.036843141725,
+            0.0372554830747
+          ],
+          [
+            -0.0168103839477,
+            0.0168463508815
+          ]
+        ]
+      }
+    },
+    "chronological_replay_metrics": {
+      "status": "passed",
+      "checks": 33318,
+      "scope": "test_local_uncensored_exact_products",
+      "retirement_order_cases": 12,
+      "updates_per_case": 24,
+      "maximum_reference_error": 3.12250225676e-15,
+      "maximum_anchor_knots": 14,
+      "maximum_workspace_knots": 15,
+      "factor_cap": 128,
+      "maximum_retained_knots": 12,
+      "maximum_temporary_knots": 25,
+      "guarded_selection_replay": false,
+      "posterior_confidence_qualified": false,
+      "control_qualified": false
+    }
+  },
+  "verification": {
+    "focused_ctests": {
+      "passed": 30,
+      "failed": 0,
+      "elapsed_s": 102.83
+    },
+    "sanitizers": {
+      "status": "passed",
+      "target": "test_relative_navigation_chronological_replay",
+      "checks": 33318,
+      "compiler_options": [
+        "-std=c++17",
+        "-O1",
+        "-g",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer"
+      ],
+      "leak_detection": true,
+      "diagnostics": []
+    },
+    "production_estimator_and_runtime_hashes_unchanged": true,
+    "git_diff_check": "passed",
+    "not_run": [
+      "Full repository/live physics verification",
+      "Production memory/latency qualification",
+      "New Monte Carlo coverage campaign",
+      "Pi/hardware or physical qualification"
+    ],
+    "note": "An intermediate run retained the older test clock-expiry assertion after adding an extra prediction. The assertion was rebased to the newest knot, rebuilt, and the final full 30-test selection passed."
+  },
+  "qualification": {
+    "arrival_order_fixed_accepted_synthetic_set": true,
+    "bitwise_identical_batch_permutations": true,
+    "bitwise_across_different_retirement_schedules": false,
+    "posterior_confidence": false,
+    "guarded_selected_population_confidence": false,
+    "physical_aiding": false,
+    "control": false
+  },
+  "remaining": [
+    "Conditional likelihood and innovation-selected confidence/recovery contract.",
+    "Uncertain geometry/gyro, physical priors, intra-exposure rotation and filtered/shared image noise.",
+    "Separate bounded-cost runtime/shadow isolation and physical sensor qualification."
+  ],
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+    "hexapod-server/tests/test_relative_navigation_product_exposure.cpp": "12df31e27deaa993b730c6c6df185b95ccb2f802d2d74b12e6c8b01e0a064df1",
+    "hexapod-server/tests/test_relative_navigation_chronological_replay.cpp": "e632965a8a1c34f0344e1da98235470fdcd91e3a6eba02feefa93c1f8eab44a1",
+    "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+    "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+    "hexapod-server/CMakeLists.txt": "0891c4de157fe8fd7a2cf404d1691e377b2790eff47ef1e6b31c36444add8ab3",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  }
+}

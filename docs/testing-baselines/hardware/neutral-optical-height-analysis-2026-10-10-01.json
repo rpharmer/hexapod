@@ -1,0 +1,235 @@
+{
+  "baseline": null,
+  "limitations": [
+    "Sampled peaks can miss faster excursions.",
+    "Electrical integrals use interpolation between observed samples.",
+    "Baseline subtraction requires matched hardware and is not per-servo sensing.",
+    "Group statistics require comparable conditions; small runs do not establish p99."
+  ],
+  "phase_summary": {
+    "neutral_baseline": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    },
+    "neutral_rail_startup": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    },
+    "neutral_stage_01": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    },
+    "neutral_stage_02": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    },
+    "neutral_stage_03": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    },
+    "neutral_stage_04": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    },
+    "neutral_stage_05": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    },
+    "neutral_stage_06": {
+      "censored_trials": 1,
+      "completed_peak_max_a": null,
+      "completed_peak_median_a": null,
+      "completed_peak_min_a": null,
+      "completed_trials": 0,
+      "recorded_trials": 1
+    }
+  },
+  "qualification": "not_qualified_for_simultaneous_enable",
+  "sample_source": "aggregate_servo_rail",
+  "schema_version": 1,
+  "trials": [
+    {
+      "censored": true,
+      "enabled_channels_during_trial": 6,
+      "joint_indices": [
+        5,
+        4,
+        3,
+        2,
+        1,
+        0
+      ],
+      "no_observed_samples": false,
+      "path": "docs/testing-baselines/hardware/neutral-optical-height-2026-10-10-01.json",
+      "phases": {
+        "neutral_baseline": {
+          "estimated_electrical_energy_j": 0.14112792720300427,
+          "estimated_i_squared_time_a2s": 0.0017823949956632058,
+          "max_sample_gap_s": 0.01401704099998824,
+          "max_voltage_v": 5.237559795379639,
+          "mean_current_a": 0.05366035584448588,
+          "min_voltage_v": 5.188745021820068,
+          "observed_duration_s": 0.5040565839999545,
+          "peak_current_a": 0.09409438818693161,
+          "rms_current_a": 0.059465124314757,
+          "samples": 37,
+          "settled_at_elapsed_s": 0.02802959899963753,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.049448234839538564,
+          "tail_observed_duration_s": 0.09999999999999998,
+          "tail_peak_current_a": 0.09409438818693161
+        },
+        "neutral_rail_startup": {
+          "estimated_electrical_energy_j": 0,
+          "estimated_i_squared_time_a2s": 0,
+          "max_sample_gap_s": 0,
+          "max_voltage_v": 5.228945255279541,
+          "mean_current_a": 0.06295762211084366,
+          "min_voltage_v": 5.228945255279541,
+          "observed_duration_s": 0,
+          "peak_current_a": 0.06295762211084366,
+          "rms_current_a": 0.06295762211084366,
+          "samples": 1,
+          "settled_at_elapsed_s": null,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.06295762211084366,
+          "tail_observed_duration_s": 0,
+          "tail_peak_current_a": 0.06295762211084366
+        },
+        "neutral_stage_01": {
+          "estimated_electrical_energy_j": 0.18144105903191046,
+          "estimated_i_squared_time_a2s": 0.0028395548357368727,
+          "max_sample_gap_s": 0.014021150999724341,
+          "max_voltage_v": 5.2346882820129395,
+          "mean_current_a": 0.0689749607859979,
+          "min_voltage_v": 5.200230598449707,
+          "observed_duration_s": 0.504023825999866,
+          "peak_current_a": 0.12523116171360016,
+          "rms_current_a": 0.07505845084116859,
+          "samples": 37,
+          "settled_at_elapsed_s": 0.5380879929998628,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.0554086956080232,
+          "tail_observed_duration_s": 0.09999999999999998,
+          "tail_peak_current_a": 0.06684970110654831
+        },
+        "neutral_stage_02": {
+          "estimated_electrical_energy_j": 0.27393272149388925,
+          "estimated_i_squared_time_a2s": 0.007875328581612214,
+          "max_sample_gap_s": 0.014993749000041134,
+          "max_voltage_v": 5.237559795379639,
+          "mean_current_a": 0.1040372197291155,
+          "min_voltage_v": 5.137058258056641,
+          "observed_duration_s": 0.505030775999785,
+          "peak_current_a": 0.45605939626693726,
+          "rms_current_a": 0.1248749764314062,
+          "samples": 37,
+          "settled_at_elapsed_s": 1.1871185969998805,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.10241941395731018,
+          "tail_observed_duration_s": 0.10000000000000009,
+          "tail_peak_current_a": 0.11355487257242203
+        },
+        "neutral_stage_03": {
+          "estimated_electrical_energy_j": 0.3042735353559726,
+          "estimated_i_squared_time_a2s": 0.007376038897306844,
+          "max_sample_gap_s": 0.014019874000041455,
+          "max_voltage_v": 5.2346882820129395,
+          "mean_current_a": 0.11582471612089212,
+          "min_voltage_v": 5.165772914886475,
+          "observed_duration_s": 0.5040499589999854,
+          "peak_current_a": 0.23031775653362274,
+          "rms_current_a": 0.12096919964083774,
+          "samples": 37,
+          "settled_at_elapsed_s": 1.6831761779999397,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.09669580491946507,
+          "tail_observed_duration_s": 0.10000000000000009,
+          "tail_peak_current_a": 0.1018785908818245
+        },
+        "neutral_stage_04": {
+          "estimated_electrical_energy_j": 0.354926334936705,
+          "estimated_i_squared_time_a2s": 0.00958736534375484,
+          "max_sample_gap_s": 0.014030393000211916,
+          "max_voltage_v": 5.2346882820129395,
+          "mean_current_a": 0.13517871350432356,
+          "min_voltage_v": 5.1772589683532715,
+          "observed_duration_s": 0.504031255999962,
+          "peak_current_a": 0.18750470876693726,
+          "rms_current_a": 0.13791798526052343,
+          "samples": 37,
+          "settled_at_elapsed_s": 2.0661928029999217,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.11228333651743562,
+          "tail_observed_duration_s": 0.10000000000000009,
+          "tail_peak_current_a": 0.1369074583053589
+        },
+        "neutral_stage_05": {
+          "estimated_electrical_energy_j": 0.7535776729877645,
+          "estimated_i_squared_time_a2s": 0.11144544538118958,
+          "max_sample_gap_s": 0.01401994800016837,
+          "max_voltage_v": 5.228945255279541,
+          "mean_current_a": 0.2975959074357633,
+          "min_voltage_v": 4.631680011749268,
+          "observed_duration_s": 0.5040263309997499,
+          "peak_current_a": 1.6003358364105225,
+          "rms_current_a": 0.4702237379573746,
+          "samples": 37,
+          "settled_at_elapsed_s": 2.7712602039996455,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.15062613503793643,
+          "tail_observed_duration_s": 0.10000000000000009,
+          "tail_peak_current_a": 0.19528891146183014
+        },
+        "neutral_stage_06": {
+          "estimated_electrical_energy_j": 0.27927953463792193,
+          "estimated_i_squared_time_a2s": 0.10187568082731091,
+          "max_sample_gap_s": 0.01401146600028369,
+          "max_voltage_v": 5.223202228546143,
+          "mean_current_a": 0.5333142373350942,
+          "min_voltage_v": 4.407705307006836,
+          "observed_duration_s": 0.11199871000007988,
+          "peak_current_a": 2.4059998989105225,
+          "rms_current_a": 0.9537372646139587,
+          "samples": 9,
+          "settled_at_elapsed_s": null,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.5774088176224137,
+          "tail_observed_duration_s": 0.10000000000000009,
+          "tail_peak_current_a": 2.4059998989105225
+        }
+      },
+      "sequence_kind": "neutral_staged",
+      "shutdown_confirmed": true,
+      "status": "bench_neutral_stopped"
+    }
+  ]
+}

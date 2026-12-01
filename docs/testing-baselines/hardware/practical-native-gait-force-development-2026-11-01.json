@@ -1,0 +1,279 @@
+{
+  "schema_version": 1,
+  "kind": "E24_E29_complete_force_source_and_outer_graph_development_not_qualification",
+  "date": "2026-11-01",
+  "head_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree": "Large pre-existing dirty tree preserved; no reset, commit or push.",
+  "source_sha256": {
+    "hexapod-server/include/observation/experimental/native_force_exposure.hpp": "df3032e0b4f0a7a39a342448e5e6dc4b6aa2a6b2b1b9a5bab8559449c910e55a",
+    "hexapod-server/tests/test_native_force_exposure.cpp": "d131b2362e96c28576306951f5463012cac5561afb73adb65fcc0b86d4e1432c",
+    "hexapod-server/tools/support/native_force_quadrature.py": "6483adb9c7e94f6d9602e805c23577278a228c4d835e485da13880279e7318a1",
+    "hexapod-server/tools/audit_native_gait_force_exposures.py": "aaf0b3ee5b59f4db4b0898d5520868af63d9c5a57000468100e8bbd2c2b92704",
+    "hexapod-server/tools/audit_native_rotation_graph.py": "953700c37077fb50534faf910e29cbad874237903fa77f013e0ae122281be8fc",
+    "hexapod-server/tools/project_native_gait_force.cpp": "9d9704cd1e0542cd60612cd8d49e6bc895beff7d884a53eaf7decdea32a355cb",
+    "hexapod-server/tools/audit_native_gait_force_graph.py": "a24df1a67e9192982854f10f2781792cb2752b53aa2ad88d6f81242680949ade",
+    "hexapod-server/tools/audit_native_force_norm_refinement.py": "0fc187067b14c3d3309989712ce890431ea58d5aef90cf3a842dc860c6900407",
+    "hexapod-server/CMakeLists.txt": "c97fbc82cbdcb05acb9d70cec89773652a0b57b7f24ff6878478c8c9e0d8a455",
+    "docs/testing-baselines/gates/native-gait-force-exposure-development-v1.json": "25677cde30081c1602491b83fe2939806bee615200a7c70449fa5ea5079c9010",
+    "docs/testing-baselines/gates/native-gait-force-norm-development-v1.json": "4e54a9de525e3124ef8d5727a86f9c03f9e086b0ebcce8e9ab3b6e74da947c04",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9"
+  },
+  "profile_revisions": {
+    "original_graph": 1205,
+    "additional_force_integral": 1225,
+    "explicit_refined_source_cap": 1226
+  },
+  "measurement_model": "Hypothetical additional uniform sensor-axis specific-force integral; no reinterpretation of existing raw packets or claim of Yahboom capability.",
+  "source_error_target_mps": 1e-7,
+  "full_source_reports": {
+    "forward": {
+      "e24": {
+        "path": "/var/tmp/native-e24-forward-full-v1-20261101.json",
+        "sha256": "4a4213aebbbec344f7a91ff090e6e901689b608199cac6b07418d549f68fc08f",
+        "elapsed_s": 537.1795283129904,
+        "segments": 2556,
+        "source_failures": 0,
+        "global_norm_upper_mps2": 102.50563250221359
+      },
+      "e25": {
+        "path": "/var/tmp/native-e25-forward-full-v1-20261101.json",
+        "sha256": "0c734b16d1754b7baa196a030b2df42e9b2cd220fab4379db9789cb8c0132d14",
+        "elapsed_s": 238.2668793160119,
+        "profile_revision": 1225,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.38695080501671675,
+        "force_maximum_full_width_mps": 0.22847146174278607
+      },
+      "e26": {
+        "path": "/var/tmp/native-e26-forward-full-v1-20261101.json",
+        "sha256": "06efd7dc92be7dec2f4a894ee13e8f831ab31b3ea51b508b883045c450e0d39a",
+        "elapsed_s": 227.15806319200783,
+        "profile_revision": 1225,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.38695080501671675,
+        "force_maximum_full_width_mps": 0.21948804419317686
+      },
+      "e27": {
+        "path": "/var/tmp/native-e27-forward-full-v1-20261101.json",
+        "sha256": "d101dc0e465f62fe1179e7da4775aee7589e777563d438a6536dc4a0d105cf5b",
+        "elapsed_s": 311.1857303150173,
+        "profile_revision": 1225,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.38695080501671675,
+        "force_maximum_full_width_mps": 0.21946451841256537
+      },
+      "e28": {
+        "path": "/var/tmp/native-e28-forward-norm-full-v1-20261101.json",
+        "sha256": "f795ec8340b239d8aed194ec3679080b77b2e2c40f5c1cacd323f9455e2b4c77",
+        "elapsed_s": 294.4633312019869,
+        "segments": 2556,
+        "source_failures": 0,
+        "global_norm_upper_mps2": 35.70027389990137,
+        "declared_global_cap_mps2": 36
+      },
+      "e29": {
+        "path": "/var/tmp/native-e29-forward-full-v1-20261101.json",
+        "sha256": "d81f14ca5f3e46bc63e4f0cec450367b43f2332c60a25c491c4139b1f4410124",
+        "elapsed_s": 239.83372434799094,
+        "profile_revision": 1226,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.38695080501671675,
+        "force_maximum_full_width_mps": 0.21660723709744148
+      }
+    },
+    "turn": {
+      "e24": {
+        "path": "/var/tmp/native-e24-turn-full-v1-20261101.json",
+        "sha256": "8a78760ee304723f580d77399664e91ab2db79ff6b718283a1807789feee21e8",
+        "elapsed_s": 622.9554020590149,
+        "segments": 2556,
+        "source_failures": 0,
+        "global_norm_upper_mps2": 102.50563250221359
+      },
+      "e25": {
+        "path": "/var/tmp/native-e25-turn-full-v1-20261101.json",
+        "sha256": "a4d963fe986dcc9d98b1beccecc2c1bb92ebe8d05cca085d9c14ce0b5331f025",
+        "elapsed_s": 233.89131768100196,
+        "profile_revision": 1225,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.6685907422856715,
+        "force_maximum_full_width_mps": 0.5173652108340436
+      },
+      "e26": {
+        "path": "/var/tmp/native-e26-turn-full-v1-20261101.json",
+        "sha256": "c6b9cd07f35a7a869f3049cfb137a7725a903ac25fc415ee3d648ca84984651d",
+        "elapsed_s": 224.13228092499776,
+        "profile_revision": 1225,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.6685907422856715,
+        "force_maximum_full_width_mps": 0.5083483836345708
+      },
+      "e27": {
+        "path": "/var/tmp/native-e27-turn-full-v1-20261101.json",
+        "sha256": "72d220a076aa7e67eb3845e05dae28d9ba125ed04035e778aa2ec74ab66b86ff",
+        "elapsed_s": 313.2017589910247,
+        "profile_revision": 1225,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.6685907422856715,
+        "force_maximum_full_width_mps": 0.5083216984190234
+      },
+      "e28": {
+        "path": "/var/tmp/native-e28-turn-norm-full-v1-20261101.json",
+        "sha256": "a04d293c912647925df4994b2b7ec1d74001e8acd42c3a09d6d9a2fe3ffdddf0",
+        "elapsed_s": 295.03263986198,
+        "segments": 2556,
+        "source_failures": 0,
+        "global_norm_upper_mps2": 44.49661615817449,
+        "declared_global_cap_mps2": 45
+      },
+      "e29": {
+        "path": "/var/tmp/native-e29-turn-full-v1-20261101.json",
+        "sha256": "09f833509dd2bdc5ed512dbcd2d9f338727605b7d1a2abfb717c1d1944c184da",
+        "elapsed_s": 230.90955586297787,
+        "profile_revision": 1226,
+        "flow_frames": 638,
+        "query_records": 1278,
+        "failures": 0,
+        "baseline_maximum_full_width_mps": 0.6685907422856715,
+        "force_maximum_full_width_mps": 0.5047566909285317
+      }
+    }
+  },
+  "comparison_validation": {
+    "forward": {
+      "e25_to_e26": {
+        "baseline_enclosures_identical": true,
+        "not_subset_count": 0,
+        "maximum_expansion_mps": 0
+      },
+      "e26_to_e27": {
+        "baseline_enclosures_identical": true,
+        "not_subset_count": 1,
+        "maximum_expansion_mps": 1.3877787807814457e-17
+      },
+      "e26_to_e29": {
+        "baseline_enclosures_identical": true,
+        "not_subset_count": 0,
+        "maximum_expansion_mps": 0
+      }
+    },
+    "turn": {
+      "e25_to_e26": {
+        "baseline_enclosures_identical": true,
+        "not_subset_count": 0,
+        "maximum_expansion_mps": 0
+      },
+      "e26_to_e27": {
+        "baseline_enclosures_identical": true,
+        "not_subset_count": 0,
+        "maximum_expansion_mps": 0
+      },
+      "e26_to_e29": {
+        "baseline_enclosures_identical": true,
+        "not_subset_count": 0,
+        "maximum_expansion_mps": 0
+      }
+    }
+  },
+  "profile_1225_same_binary_projection_compatibility_cells": 2556,
+  "rules": {
+    "E24": "Force-only Gauss proof with exact full-path equivalence checks, sixth-order normalization, deterministic source-checking workers, all failures retained.",
+    "E25": "Additional IMU-point increments in the unchanged outer graph; original gyro/camera/body/lever constraints and all queries retained.",
+    "E26": "Fixed-anchor error uses measured resultant plus original error; changing rotation retains full force norm and accumulated angular distance. All earlier bounds remain necessary intersections.",
+    "E27": "Optional same-impulse intersection using both actual endpoint attitude observations; no virtual midpoint, retiming, independence assumption or fallback. Not the main unblock direction.",
+    "E28": "All segments subdivided into 16 whole intervals for a source-only norm certificate. Both lever terms and normalization retained; original integrals/error certificates immutable.",
+    "E29": "New explicitly pinned profile 1226 with global source caps 36/45 m/s2; profile 1225 remains unchanged. Reject repeated force-cap subdivision as the main unblock direction."
+  },
+  "numerical_caveat": "E27 has one forward LP-certificate enclosure expanded by 1.3877787807814457e-17 m/s versus E26, despite stricter stored constraints. No score epsilon is used; all independent interval-reference containment checks pass.",
+  "verification": {
+    "selected_regression_tests_passed": 82,
+    "selected_regression_elapsed_s": 533.58,
+    "preceding_E24_E25_selected_tests_passed": 82,
+    "preceding_regression_elapsed_s": 363.31,
+    "extra_force_norm_CTest": "pass",
+    "final_focused_tests_passed": 6,
+    "final_focused_elapsed_s": 37.45,
+    "force_exposure_contract_checks": 616,
+    "analytic_force_flow_checks": 2125,
+    "exact_rational_force_flow_coefficients": 200,
+    "force_only_full_path_equivalence_cases": 3,
+    "parallel_serial_certificate_equivalence_segments": 3,
+    "retained_injected_source_failures": 3,
+    "norm_rotation_invariant_cases": 4,
+    "singular_norm_domain_rejected": true,
+    "invalid_norm_certificate_schema_cases_rejected": 7,
+    "actual_projector_negative_inputs_rejected": 7,
+    "source_fidelity": "pass",
+    "normal_server_build": "pass",
+    "scoped_ASan_UBSan": "contract TU/headers, 616 checks; actual refined projector TU/headers, 2556 available cells; prebuilt libraries not fully instrumented",
+    "all_target_build": "interrupted during unrelated historical research targets; affected target builds pass",
+    "full_repository_verification_run": false
+  },
+  "artifacts": {
+    "/var/tmp/native-e24-e25-targeted-20261101.log": "8b5b68979478e6018bc2c24460c5ad61a9ffac0277def37362909def44b273d7",
+    "/var/tmp/native-e24-e25-targeted-20261101.xml": "9f16005e70d610794a82927d093dde5bde75508a910774e0027e537e71b5a646",
+    "/var/tmp/native-e26-build-20261101.log": "77315209f1b2bbc1abe381d44b39bf743706228a9141c8c35c88060b8082c8a7",
+    "/var/tmp/native-e26-contract-20261101.log": "8bcd4d47790e21222c488249adb1843f4bacb35089e9864849d5a5296da61b57",
+    "/var/tmp/native-e26-contract-asan-20261101.log": "8bcd4d47790e21222c488249adb1843f4bacb35089e9864849d5a5296da61b57",
+    "/var/tmp/native-e26-normal-server-build-20261101.log": "bc53bf7571bfcb05b54ed5b24c36d18b5fc30d75364769a0f7cec191b70756e4",
+    "/var/tmp/native-e26-focused-20261101.log": "7528819be79ee3d63b70d78d9545ba2e9ead5e338a2b4ba36dccf8fc3edcdac3",
+    "/var/tmp/native-e27-normal-server-build-20261101.log": "bc53bf7571bfcb05b54ed5b24c36d18b5fc30d75364769a0f7cec191b70756e4",
+    "/var/tmp/native-e27-graph-self-test-20261101.log": "6e4ad8cbef65463a5fee53e3f03bdef6f0f2aa7e7e7c0bcbfdc5f6deb7104a10",
+    "/var/tmp/native-e27-build-20261101.log": "a32219e5e381a3c792926a796d57213ca1861d96aed3f70729de07539303bbc1",
+    "/var/tmp/native-e27-contract-asan-20261101.log": "f5037269611e87b6e7ddd2d33b103897056904204e9743779a212c80674ff398",
+    "/var/tmp/native-e27-contract-20261101.log": "f5037269611e87b6e7ddd2d33b103897056904204e9743779a212c80674ff398",
+    "/var/tmp/native-e27-all-tests-build-20261101.log": "1977d3340c6011e8ec804719e3609499d48c009165d2401105cedb302dae1e5c",
+    "/var/tmp/native-e27-targeted-20261101.log": "0a8464f9b5198eef7d1d2119c03fc8e75f7a7d4d2c1db5fb481181a0f76e8788",
+    "/var/tmp/native-e27-targeted-20261101.xml": "fd6585848acd3224e66abef6708f4eee1e9afcb6b7e2eac251a37b21146f9c7f",
+    "/var/tmp/native-e28-configure-20261101.log": "3208e63e3ac291df83fe5bb4d15d52c9d3f711508435992880e0114576af6523",
+    "/var/tmp/native-e28-focused-20261101.log": "48e100e1cdc6970bb2c47c1587e33c74b190aecddfbfd8cff66cd20b6d9bc947",
+    "/var/tmp/native-e28-norm-self-test-20261101.json": "60d1eadcbfe17936654207076d4424573a6cb5cfb6c3394b2b9bb1408db9bfba",
+    "/var/tmp/native-e29-projector-asan-20261101.log": "7988e68735ea9825682df5f28a6444fd1dae50a664a86d494e288ec039e80525",
+    "/var/tmp/native-e29-focused-20261101.log": "25e759cf5ae4162ded22dfd648cd6777c950ac074fb9c346ce48eeb20d61fb5f",
+    "/var/tmp/native-e29-graph-self-test-20261101.log": "665a2eb68a92de0fdd4c445ffa9d56b5685ef74362e42b619837a67c10d6b9e0",
+    "/var/tmp/native-e29-build-20261101.log": "a13cf366ec3b680503576435d0847a7989a08f698b684efe65ec0ff32d7a8328",
+    "/var/tmp/native-e29-negative-projector-20261101.json": "ff70415965d591bb12ca2e3cb677f656d7abc4dfc6aa3d6fca45ab1c42ef68da",
+    "/var/tmp/native-e29-compat-forward-pilot-v1-20261101.json": "b49859028e5b1a550441a76ec9fb1b2866105f8d81b4eca845a6dc9b2982d594",
+    "/var/tmp/native-e29-forward-projection-inputs-20261101.json": "5630fb577988b299f649a9fd5b660803f08802854d09005b3cebf00c01244940",
+    "/var/tmp/native-e25-e26-pre-e27-sources-20261101.tar.gz": "f4ce6708654b308ad7123191a239b208d4ba18dd4450791362e9eccef3e61355",
+    "/var/tmp/native-e27-pre-e29-sources-20261101.tar.gz": "b4af245afda1fa4cd9c943af55b78757949a08294a22e24cd8f7a82c2800caf3"
+  },
+  "selected_archive": "/home/volly/pico/hexapod-evidence/native-gait-force-e24-e29-2026-11-01.tar.gz",
+  "archive_scope": "Selected current sources, source/proof inputs, reports, logs, binary/manifests, preserved pre-E27/pre-E29 snapshots and prior E22-E24 evidence archive; not a complete build capsule.",
+  "decision": "Useful conditional source/graph improvement, still too wide and not qualified. Keep diagnostics and explicit profiles; do not integrate or promote.",
+  "next_batch": "E30 analytic shared small-angle dependency lift across force/gyro/lever/camera terms, with original per-observation errors and rigorous nonlinear/product remainders.",
+  "remaining": [
+    "Genuinely shared angular-error dependencies and practical chassis-bound usefulness.",
+    "Online bounded compute/deadline qualification if the offline mathematics becomes useful.",
+    "Actual force-integral acquisition semantics and physical error/calibration evidence.",
+    "P6-N/P6-C admission and separately authorized P7; physical work deferred."
+  ],
+  "invariants": {
+    "production_estimator_changed": false,
+    "worker_selection_changed": false,
+    "control_admission": false,
+    "native_qualified": false,
+    "uncertainty_qualified": false,
+    "physical_operations": false,
+    "hardware_semantics_verified": false,
+    "old_packets_modified": false,
+    "gate_numbers_relaxed": false,
+    "frozen_v16_modified": false,
+    "research_F_opened": false
+  }
+}

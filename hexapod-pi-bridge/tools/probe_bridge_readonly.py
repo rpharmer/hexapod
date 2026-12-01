@@ -73,7 +73,8 @@ def percentile(values: list[float], fraction: float) -> float:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--host", required=True, help="Pi numeric IPv4 address, checked against certificate SAN")
+    parser.add_argument("--host", required=True, help="Pi numeric IPv4 address to connect to")
+    parser.add_argument("--tls-name", help="Pi DNS name in the certificate SAN; defaults to --host")
     parser.add_argument("--port", type=int, default=9872)
     parser.add_argument("--ca", required=True)
     parser.add_argument("--cert", required=True)
@@ -98,7 +99,7 @@ def main() -> None:
     context.minimum_version = ssl.TLSVersion.TLSv1_2
     context.load_cert_chain(args.cert, args.key)
     with socket.create_connection((args.host, args.port), timeout=2.0) as sock:
-        with context.wrap_socket(sock, server_hostname=args.host) as peer:
+        with context.wrap_socket(sock, server_hostname=args.tls_name or args.host) as peer:
             peer.settimeout(1.0)
             hello, hello_ms = request(peer, 1, 0x10, args.timestamp_offset_ms,
                                       bytes((PROTOCOL_VERSION, 0)))
@@ -130,6 +131,7 @@ def main() -> None:
             rtts.append(checked_outputs(peer, args.samples + 3, args.timestamp_offset_ms))
             print(json.dumps({
                 "status": "read_only_pass", "tls": peer.version(),
+                "target_ip": args.host, "verified_tls_name": args.tls_name or args.host,
                 "bench_timestamp_offset_ms": args.timestamp_offset_ms,
                 "pico_protocol": hello[0], "state_samples": args.samples,
                 "servo_outputs_disabled": 18, "contact_patterns": sorted(contact_patterns),

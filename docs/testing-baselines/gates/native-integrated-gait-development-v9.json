@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E6_coupled_body_IMU_lever_increment_constraints_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v7.json",
+  "candidate": "integrated-coupled-motion",
+  "velocity_point": "body_origin",
+  "node_identity": "y_i=x_i+ell_i-ell_end_where_x_and_y_are_body_and_IMU_velocity_increments_relative_to_their_own_endpoints",
+  "edge_constraints": "original_body_acceleration_times_dt_and_uncapped_IMU_point_acceleration_times_dt",
+  "consistency_passes": 16,
+  "weighted_identity": "H_body=H_IMU-(integral_A)*ell_end+integral_A_ell",
+  "whole_exposure_motion": "contract_increment_nodes_then_integrate_A_times_body_endpoint_minus_span_velocity_with_changing_matrix_remainder",
+  "uncertain_acquisition": "union_of_all_exposure_endpoints_and_partial_span_integrals",
+  "original_body_cap_applied_to_IMU_acceleration": false,
+  "old_body_motion_offset_and_chassis_results": "mandatory_intersections",
+  "original_source_ids_times_calibration_and_model_bounds_retained": true,
+  "missing_invalid_or_conflicting_coupled_constraint": "unavailable_no_shared_gyro_only_fallback",
+  "source_cadence_sensor_errors_freshness_or_motion_bounds_changed": false,
+  "runtime_selection_or_production_default_changed": false,
+  "qualification_admitted": false
+}

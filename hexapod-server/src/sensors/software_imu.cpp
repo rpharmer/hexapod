@@ -18,11 +18,11 @@ void fillSoftwareImuIfNoHardware(const RobotState& raw, RobotState& est) {
     const Vec3 specific_force_world{0.0, 0.0, kStandardGravity};
     est.imu.accel_mps2 = R_body_to_world.transpose() * specific_force_world;
 
-    est.imu.gyro_radps = AngularVelocityRadPerSec3{est.body_twist_state.twist_vel_radps.x,
-                                                   est.body_twist_state.twist_vel_radps.y,
-                                                   0.0};
+    est.imu.gyro_radps=est.body_twist_state.twist_vel_radps; // Converted body rates, not Euler derivatives.
     est.imu.timestamp_us = est.timestamp_us;
     est.imu.valid = true;
     est.imu.source = ImuSourceKind::ContactPlaneSynthetic;
+    est.imu.acceleration_operator=ImuAccelerationOperator::GravityOnlyProxy;
+    est.imu.integration_interval_s=0;
     est.has_imu = true;
 }

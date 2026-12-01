@@ -9,6 +9,13 @@ namespace telemetry {
 
 struct LocomotionDebugSnapshot {
     bool valid{false};
+    bool has_shaped_command{false};
+    Vec3 shaped_linear_mps{}, shaped_angular_radps{};
+    bool native_pi_active{false},native_pi_saturated{false};
+    Vec3 native_pi_integral{};
+    double native_pi_filtered_yaw_rate_radps{};
+    Vec3 native_pi_desired_linear_mps{},native_pi_desired_angular_radps{};
+    Vec3 native_pi_output_linear_mps{},native_pi_output_angular_radps{};
     std::array<bool, kNumLegs> planned_stance{};
     std::array<bool, kNumLegs> hold_stance{};
     std::array<bool, kNumLegs> raw_contact{};

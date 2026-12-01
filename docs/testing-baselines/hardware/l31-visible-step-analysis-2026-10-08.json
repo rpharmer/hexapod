@@ -1,0 +1,104 @@
+{
+  "baseline": null,
+  "limitations": [
+    "Sampled peaks can miss faster excursions.",
+    "Electrical integrals use interpolation between observed samples.",
+    "Baseline subtraction requires matched hardware and is not per-servo sensing.",
+    "Group statistics require comparable conditions; small runs do not establish p99."
+  ],
+  "phase_summary": {
+    "cold_start_and_centering": {
+      "censored_trials": 0,
+      "completed_peak_max_a": 0.11355487257242203,
+      "completed_peak_median_a": 0.11355487257242203,
+      "completed_peak_min_a": 0.11355487257242203,
+      "completed_trials": 1,
+      "recorded_trials": 1
+    },
+    "return": {
+      "censored_trials": 0,
+      "completed_peak_max_a": 0.6973694562911987,
+      "completed_peak_median_a": 0.6973694562911987,
+      "completed_peak_min_a": 0.6973694562911987,
+      "completed_trials": 1,
+      "recorded_trials": 1
+    },
+    "small_move": {
+      "censored_trials": 0,
+      "completed_peak_max_a": 0.8764058947563171,
+      "completed_peak_median_a": 0.8764058947563171,
+      "completed_peak_min_a": 0.8764058947563171,
+      "completed_trials": 1,
+      "recorded_trials": 1
+    }
+  },
+  "qualification": "not_qualified_for_simultaneous_enable",
+  "sample_source": "aggregate_servo_rail",
+  "schema_version": 1,
+  "trials": [
+    {
+      "censored": false,
+      "enabled_channels_during_trial": 1,
+      "joint_indices": [
+        3
+      ],
+      "no_observed_samples": false,
+      "path": "docs/testing-baselines/hardware/l31-visible-step-2026-10-08.json",
+      "phases": {
+        "cold_start_and_centering": {
+          "estimated_electrical_energy_j": 0.1607127326954242,
+          "estimated_i_squared_time_a2s": 0.0024011991785291725,
+          "max_sample_gap_s": 0.014026602730154991,
+          "max_voltage_v": 5.237559795379639,
+          "mean_current_a": 0.06235723711465389,
+          "min_voltage_v": 5.191616535186768,
+          "observed_duration_s": 0.4940102621912956,
+          "peak_current_a": 0.11355487257242203,
+          "rms_current_a": 0.0697181906608071,
+          "samples": 37,
+          "settled_at_elapsed_s": 0.023030685260891914,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.07310512946150083,
+          "tail_observed_duration_s": 0.09999999999999998,
+          "tail_peak_current_a": 0.1018785908818245
+        },
+        "return": {
+          "estimated_electrical_energy_j": 0.3192475199337743,
+          "estimated_i_squared_time_a2s": 0.01812159909928361,
+          "max_sample_gap_s": 0.014034194871783257,
+          "max_voltage_v": 5.237559795379639,
+          "mean_current_a": 0.12601481483925345,
+          "min_voltage_v": 5.073886394500732,
+          "observed_duration_s": 0.4900191295892,
+          "peak_current_a": 0.6973694562911987,
+          "rms_current_a": 0.192305516174572,
+          "samples": 36,
+          "settled_at_elapsed_s": 1.153053993359208,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.05360824085280039,
+          "tail_observed_duration_s": 0.10000000000000009,
+          "tail_peak_current_a": 0.08631019294261932
+        },
+        "small_move": {
+          "estimated_electrical_energy_j": 0.3115269421524285,
+          "estimated_i_squared_time_a2s": 0.01808862354879379,
+          "max_sample_gap_s": 0.014036288484930992,
+          "max_voltage_v": 5.2490458488464355,
+          "mean_current_a": 0.12303239617644675,
+          "min_voltage_v": 5.007842063903809,
+          "observed_duration_s": 0.49002051539719105,
+          "peak_current_a": 0.8764058947563171,
+          "rms_current_a": 0.19213019736924192,
+          "samples": 36,
+          "settled_at_elapsed_s": 0.6250569140538573,
+          "settling_threshold_a": 0.2,
+          "tail_mean_current_a": 0.06007720422840357,
+          "tail_observed_duration_s": 0.09999999999999998,
+          "tail_peak_current_a": 0.09409438818693161
+        }
+      },
+      "shutdown_confirmed": true,
+      "status": "bench_trial_completed_not_motion_qualified"
+    }
+  ]
+}

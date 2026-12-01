@@ -1,0 +1,29 @@
+[Unit]
+Description=Hexapod HC-SR04 observation-only sensor
+Wants=network-online.target
+After=network-online.target
+BindsTo=hexapod-sonar-firewall.service
+After=hexapod-sonar-firewall.service
+
+[Service]
+Type=simple
+User=hexapod-sonar
+SupplementaryGroups=gpio
+EnvironmentFile=/etc/hexapod-sonar/sonar.env
+ExecStartPre=/usr/bin/test ${WIRING_REVIEWED} = yes
+ExecStartPre=/usr/bin/python3 /usr/local/libexec/hexapod-bridge/credentials.py check --role pi --issuer-ca ${PI_CA} --peer-ca ${CLIENT_CA} --cert ${SONAR_CERT} --key ${SONAR_KEY} --pi-dns ${PI_DNS}
+ExecStart=/usr/local/bin/hexapod-hcsr04 --serve --continuous --confirm-level-converter --gpio-chip ${GPIO_CHIP} --listen ${LISTEN_IPV4} --port ${LISTEN_PORT} --ca-file ${CLIENT_CA} --server-cert ${SONAR_CERT} --server-key ${SONAR_KEY} --period-ms ${PERIOD_MS} --sound-speed-mps ${SOUND_SPEED_MPS}
+Restart=no
+TimeoutStopSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+DevicePolicy=closed
+DeviceAllow=char-gpiochip rw
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

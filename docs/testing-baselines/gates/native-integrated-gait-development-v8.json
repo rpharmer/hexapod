@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E4d_shared_height_displacement_constrains_whole_exposure_vertical_camera_term_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v7.json",
+  "candidate": "integrated-shared-height",
+  "height_difference": "minus_delta_R_times_sonar_origin_minus_range_at_start_times_delta_R_times_sonar_beam_minus_delta_range_times_end_world_beam",
+  "delta_range": "existing_true_range_rate_bound_times_fixed_exposure_duration_not_observed_range_difference",
+  "camera_vertical_integral": "k0_times_height_difference_plus_integral((k(t)-k0)*body_vertical_velocity)+original_projection_error_integral",
+  "constant_mount_origin_plane_and_calibration_parameters": "shared_as_in_original_fixed_plane_rigid_model_not_independent_height_errors",
+  "all_exposure_endpoints_original_source_identity_timing_and_errors_retained": true,
+  "original_vertical_and_offset_constraints": "mandatory_intersections",
+  "height_difference_relabelled_as_current_velocity": false,
+  "missing_invalid_or_conflicting_height_difference": "unavailable_no_gyro_only_fallback",
+  "sensor_error_freshness_or_motion_bounds_changed": false,
+  "runtime_selection_or_production_default_changed": false,
+  "qualification_admitted": false
+}

@@ -1,0 +1,2404 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "case": "one_label_delay_same_target_experiment",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree": true,
+  "physical_model_changed": false,
+  "statistical_sampling_method_changed": true,
+  "prior_changed": false,
+  "particle_budget_changed": false,
+  "model_nodes": 6,
+  "replicas_per_model_node": 2,
+  "particles_per_population": 256,
+  "total_nonlinear_particles": 3072,
+  "analytic_recent_fault_bits": 1,
+  "persistent_Gaussians_per_particle": 2,
+  "transient_Gaussians_per_particle": 4,
+  "gates": {
+    "mean_over_reference_SD": 0.25,
+    "truth_CDF": 0.05,
+    "publication_age_seconds": 0.05
+  },
+  "default_analytic_labels": 2,
+  "production_changed": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "held_out_opened": false,
+  "reference_resolution_qualified": false,
+  "new_accuracy_truth_histories": 0,
+  "reused_accuracy_truth_histories": 4,
+  "decision": "keep_explicit_development_candidate_service_rate_improved_full_deadline_and_coverage_not_qualified",
+  "screens": [
+    {
+      "name": "hexapod-rbpf-one-label-20261020-01",
+      "accuracy_passes": 24,
+      "diagnostic_passes": 8,
+      "published": 90,
+      "fresh_windows": 96,
+      "fresh_timely": 90,
+      "median_update_seconds": 0.034048078999999995,
+      "max_update_seconds": 0.065041178,
+      "maximum_mean_error_over_reference_SD": 0.09149973692794798,
+      "maximum_CDF_error": 0.042085117637667147
+    },
+    {
+      "name": "hexapod-rbpf-one-label-release-20261020-01",
+      "accuracy_passes": 24,
+      "diagnostic_passes": 8,
+      "published": 96,
+      "fresh_windows": 96,
+      "fresh_timely": 96,
+      "median_update_seconds": 0.035216468,
+      "max_update_seconds": 0.047081791,
+      "maximum_mean_error_over_reference_SD": 0.09149973692794798,
+      "maximum_CDF_error": 0.042085117637667147
+    }
+  ],
+  "queue_screens": [
+    {
+      "name": "hexapod-rbpf-one-label-queue-20261020-01",
+      "report": {
+        "schema_version": 1,
+        "case": "paced_rbpf_worker_40ms_v1",
+        "outcomes": [
+          {
+            "repeat": 0,
+            "exit_code": 0,
+            "seconds": 1.3705952339805663,
+            "status": "completed",
+            "score": {
+              "accuracy_screen": false,
+              "analytic_recent_fault_bits": 1,
+              "cadence_us": 40000,
+              "case": "paced_rbpf_worker_40ms_v1",
+              "committed_windows": 32,
+              "confidence_qualified": false,
+              "control_qualified": false,
+              "deadline_qualified": false,
+              "fixture_fnv64": 90248055059733766,
+              "held_out_opened": false,
+              "lost": 0,
+              "max_processing_us": 50431,
+              "maximum_result_age_us": 50000,
+              "node_workers": 6,
+              "offered_windows": 32,
+              "overflow_retention_capacity": 1,
+              "overloads": 0,
+              "peak_queued": 1,
+              "planned_windows": 32,
+              "processed": 32,
+              "production_connected": false,
+              "queue_capacity": 4,
+              "retries": 0,
+              "schema_version": 1,
+              "stale_completions": 15,
+              "stream_seed": 1983916563,
+              "submissions": [
+                {
+                  "end_frame": 2,
+                  "host_us": 263172448156,
+                  "latest_acquisition_us": 263172447796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 0
+                },
+                {
+                  "end_frame": 4,
+                  "host_us": 263172488142,
+                  "latest_acquisition_us": 263172487796,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 6,
+                  "host_us": 263172527966,
+                  "latest_acquisition_us": 263172527796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 8,
+                  "host_us": 263172567999,
+                  "latest_acquisition_us": 263172567796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 10,
+                  "host_us": 263172608063,
+                  "latest_acquisition_us": 263172607796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 12,
+                  "host_us": 263172647930,
+                  "latest_acquisition_us": 263172647796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 14,
+                  "host_us": 263172687906,
+                  "latest_acquisition_us": 263172687796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 16,
+                  "host_us": 263172727933,
+                  "latest_acquisition_us": 263172727796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 18,
+                  "host_us": 263172767952,
+                  "latest_acquisition_us": 263172767796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 20,
+                  "host_us": 263172807911,
+                  "latest_acquisition_us": 263172807796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 22,
+                  "host_us": 263172847950,
+                  "latest_acquisition_us": 263172847796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 24,
+                  "host_us": 263172887961,
+                  "latest_acquisition_us": 263172887796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 26,
+                  "host_us": 263172927943,
+                  "latest_acquisition_us": 263172927796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 28,
+                  "host_us": 263172967949,
+                  "latest_acquisition_us": 263172967796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 30,
+                  "host_us": 263173007954,
+                  "latest_acquisition_us": 263173007796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 32,
+                  "host_us": 263173048085,
+                  "latest_acquisition_us": 263173047796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 34,
+                  "host_us": 263173088045,
+                  "latest_acquisition_us": 263173087796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 36,
+                  "host_us": 263173128136,
+                  "latest_acquisition_us": 263173127796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 38,
+                  "host_us": 263173168269,
+                  "latest_acquisition_us": 263173167796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 40,
+                  "host_us": 263173208214,
+                  "latest_acquisition_us": 263173207796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 42,
+                  "host_us": 263173247995,
+                  "latest_acquisition_us": 263173247796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 44,
+                  "host_us": 263173288078,
+                  "latest_acquisition_us": 263173287796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 46,
+                  "host_us": 263173328119,
+                  "latest_acquisition_us": 263173327796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 48,
+                  "host_us": 263173368080,
+                  "latest_acquisition_us": 263173367796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 50,
+                  "host_us": 263173408140,
+                  "latest_acquisition_us": 263173407796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 52,
+                  "host_us": 263173447994,
+                  "latest_acquisition_us": 263173447796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 54,
+                  "host_us": 263173488078,
+                  "latest_acquisition_us": 263173487796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 56,
+                  "host_us": 263173528082,
+                  "latest_acquisition_us": 263173527796,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 58,
+                  "host_us": 263173567941,
+                  "latest_acquisition_us": 263173567796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 60,
+                  "host_us": 263173607896,
+                  "latest_acquisition_us": 263173607796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 62,
+                  "host_us": 263173647916,
+                  "latest_acquisition_us": 263173647796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 64,
+                  "host_us": 263173687960,
+                  "latest_acquisition_us": 263173687796,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                }
+              ],
+              "terminal_reason": 0,
+              "truth_seed": 771263,
+              "usable_snapshots": 2
+            }
+          },
+          {
+            "repeat": 1,
+            "exit_code": 0,
+            "seconds": 1.3711076410254464,
+            "status": "completed",
+            "score": {
+              "accuracy_screen": false,
+              "analytic_recent_fault_bits": 1,
+              "cadence_us": 40000,
+              "case": "paced_rbpf_worker_40ms_v1",
+              "committed_windows": 32,
+              "confidence_qualified": false,
+              "control_qualified": false,
+              "deadline_qualified": false,
+              "fixture_fnv64": 90248055059733766,
+              "held_out_opened": false,
+              "lost": 0,
+              "max_processing_us": 51322,
+              "maximum_result_age_us": 50000,
+              "node_workers": 6,
+              "offered_windows": 32,
+              "overflow_retention_capacity": 1,
+              "overloads": 0,
+              "peak_queued": 1,
+              "planned_windows": 32,
+              "processed": 32,
+              "production_connected": false,
+              "queue_capacity": 4,
+              "retries": 0,
+              "schema_version": 1,
+              "stale_completions": 23,
+              "stream_seed": 1983916563,
+              "submissions": [
+                {
+                  "end_frame": 2,
+                  "host_us": 263173819348,
+                  "latest_acquisition_us": 263173819202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 0
+                },
+                {
+                  "end_frame": 4,
+                  "host_us": 263173859463,
+                  "latest_acquisition_us": 263173859202,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 6,
+                  "host_us": 263173899405,
+                  "latest_acquisition_us": 263173899202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 8,
+                  "host_us": 263173939372,
+                  "latest_acquisition_us": 263173939202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 10,
+                  "host_us": 263173979369,
+                  "latest_acquisition_us": 263173979202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 12,
+                  "host_us": 263174019340,
+                  "latest_acquisition_us": 263174019202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 14,
+                  "host_us": 263174059356,
+                  "latest_acquisition_us": 263174059202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 16,
+                  "host_us": 263174099452,
+                  "latest_acquisition_us": 263174099202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 18,
+                  "host_us": 263174139409,
+                  "latest_acquisition_us": 263174139202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 20,
+                  "host_us": 263174179386,
+                  "latest_acquisition_us": 263174179202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 22,
+                  "host_us": 263174219408,
+                  "latest_acquisition_us": 263174219202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 24,
+                  "host_us": 263174259361,
+                  "latest_acquisition_us": 263174259202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 26,
+                  "host_us": 263174299600,
+                  "latest_acquisition_us": 263174299202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 28,
+                  "host_us": 263174339622,
+                  "latest_acquisition_us": 263174339202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 30,
+                  "host_us": 263174379488,
+                  "latest_acquisition_us": 263174379202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 32,
+                  "host_us": 263174419390,
+                  "latest_acquisition_us": 263174419202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 34,
+                  "host_us": 263174459346,
+                  "latest_acquisition_us": 263174459202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 36,
+                  "host_us": 263174499342,
+                  "latest_acquisition_us": 263174499202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 38,
+                  "host_us": 263174539409,
+                  "latest_acquisition_us": 263174539202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 40,
+                  "host_us": 263174579365,
+                  "latest_acquisition_us": 263174579202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 42,
+                  "host_us": 263174619513,
+                  "latest_acquisition_us": 263174619202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 44,
+                  "host_us": 263174659443,
+                  "latest_acquisition_us": 263174659202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 46,
+                  "host_us": 263174699408,
+                  "latest_acquisition_us": 263174699202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 48,
+                  "host_us": 263174739360,
+                  "latest_acquisition_us": 263174739202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 50,
+                  "host_us": 263174779316,
+                  "latest_acquisition_us": 263174779202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 52,
+                  "host_us": 263174819442,
+                  "latest_acquisition_us": 263174819202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 54,
+                  "host_us": 263174859360,
+                  "latest_acquisition_us": 263174859202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 56,
+                  "host_us": 263174899348,
+                  "latest_acquisition_us": 263174899202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 58,
+                  "host_us": 263174939320,
+                  "latest_acquisition_us": 263174939202,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 60,
+                  "host_us": 263174979319,
+                  "latest_acquisition_us": 263174979202,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 62,
+                  "host_us": 263175019442,
+                  "latest_acquisition_us": 263175019202,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 64,
+                  "host_us": 263175059420,
+                  "latest_acquisition_us": 263175059202,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                }
+              ],
+              "terminal_reason": 0,
+              "truth_seed": 771263,
+              "usable_snapshots": 4
+            }
+          },
+          {
+            "repeat": 2,
+            "exit_code": 0,
+            "seconds": 1.3711456780438311,
+            "status": "completed",
+            "score": {
+              "accuracy_screen": false,
+              "analytic_recent_fault_bits": 1,
+              "cadence_us": 40000,
+              "case": "paced_rbpf_worker_40ms_v1",
+              "committed_windows": 32,
+              "confidence_qualified": false,
+              "control_qualified": false,
+              "deadline_qualified": false,
+              "fixture_fnv64": 90248055059733766,
+              "held_out_opened": false,
+              "lost": 0,
+              "max_processing_us": 47094,
+              "maximum_result_age_us": 50000,
+              "node_workers": 6,
+              "offered_windows": 32,
+              "overflow_retention_capacity": 1,
+              "overloads": 0,
+              "peak_queued": 1,
+              "planned_windows": 32,
+              "processed": 32,
+              "production_connected": false,
+              "queue_capacity": 4,
+              "retries": 0,
+              "schema_version": 1,
+              "stale_completions": 18,
+              "stream_seed": 1983916563,
+              "submissions": [
+                {
+                  "end_frame": 2,
+                  "host_us": 263175191333,
+                  "latest_acquisition_us": 263175191159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 0
+                },
+                {
+                  "end_frame": 4,
+                  "host_us": 263175231338,
+                  "latest_acquisition_us": 263175231159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 0
+                },
+                {
+                  "end_frame": 6,
+                  "host_us": 263175271344,
+                  "latest_acquisition_us": 263175271159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 8,
+                  "host_us": 263175311311,
+                  "latest_acquisition_us": 263175311159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 10,
+                  "host_us": 263175351344,
+                  "latest_acquisition_us": 263175351159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 12,
+                  "host_us": 263175391325,
+                  "latest_acquisition_us": 263175391159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 14,
+                  "host_us": 263175431332,
+                  "latest_acquisition_us": 263175431159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 16,
+                  "host_us": 263175471262,
+                  "latest_acquisition_us": 263175471159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 18,
+                  "host_us": 263175511308,
+                  "latest_acquisition_us": 263175511159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 20,
+                  "host_us": 263175551301,
+                  "latest_acquisition_us": 263175551159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 22,
+                  "host_us": 263175591281,
+                  "latest_acquisition_us": 263175591159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 24,
+                  "host_us": 263175631335,
+                  "latest_acquisition_us": 263175631159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 26,
+                  "host_us": 263175671336,
+                  "latest_acquisition_us": 263175671159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 28,
+                  "host_us": 263175711360,
+                  "latest_acquisition_us": 263175711159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 30,
+                  "host_us": 263175751438,
+                  "latest_acquisition_us": 263175751159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 32,
+                  "host_us": 263175791457,
+                  "latest_acquisition_us": 263175791159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 34,
+                  "host_us": 263175831450,
+                  "latest_acquisition_us": 263175831159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 36,
+                  "host_us": 263175871342,
+                  "latest_acquisition_us": 263175871159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 38,
+                  "host_us": 263175911409,
+                  "latest_acquisition_us": 263175911159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 40,
+                  "host_us": 263175951498,
+                  "latest_acquisition_us": 263175951159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 42,
+                  "host_us": 263175991465,
+                  "latest_acquisition_us": 263175991159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 44,
+                  "host_us": 263176031374,
+                  "latest_acquisition_us": 263176031159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 46,
+                  "host_us": 263176071406,
+                  "latest_acquisition_us": 263176071159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 48,
+                  "host_us": 263176111308,
+                  "latest_acquisition_us": 263176111159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 50,
+                  "host_us": 263176151270,
+                  "latest_acquisition_us": 263176151159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 52,
+                  "host_us": 263176191258,
+                  "latest_acquisition_us": 263176191159,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 54,
+                  "host_us": 263176231262,
+                  "latest_acquisition_us": 263176231159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 56,
+                  "host_us": 263176271272,
+                  "latest_acquisition_us": 263176271159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 58,
+                  "host_us": 263176311338,
+                  "latest_acquisition_us": 263176311159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 60,
+                  "host_us": 263176351294,
+                  "latest_acquisition_us": 263176351159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 62,
+                  "host_us": 263176391255,
+                  "latest_acquisition_us": 263176391159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 64,
+                  "host_us": 263176431297,
+                  "latest_acquisition_us": 263176431159,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                }
+              ],
+              "terminal_reason": 0,
+              "truth_seed": 771263,
+              "usable_snapshots": 1
+            }
+          }
+        ],
+        "completed_without_input_loss": 3,
+        "deadline_qualified": false,
+        "accuracy_screen": false,
+        "confidence_qualified": false,
+        "control_qualified": false,
+        "held_out_opened": false
+      }
+    },
+    {
+      "name": "hexapod-rbpf-one-label-release-queue-20261020-01",
+      "report": {
+        "schema_version": 1,
+        "case": "one_label_release_paced_worker",
+        "outcomes": [
+          {
+            "repeat": 0,
+            "status": "completed",
+            "exit_code": 0,
+            "score": {
+              "accuracy_screen": false,
+              "analytic_recent_fault_bits": 1,
+              "cadence_us": 40000,
+              "case": "paced_rbpf_worker_40ms_v1",
+              "committed_windows": 32,
+              "confidence_qualified": false,
+              "control_qualified": false,
+              "deadline_qualified": false,
+              "fixture_fnv64": 90248055059733766,
+              "held_out_opened": false,
+              "lost": 0,
+              "max_processing_us": 45307,
+              "maximum_result_age_us": 50000,
+              "node_workers": 6,
+              "offered_windows": 32,
+              "overflow_retention_capacity": 1,
+              "overloads": 0,
+              "peak_queued": 1,
+              "planned_windows": 32,
+              "processed": 32,
+              "production_connected": false,
+              "queue_capacity": 4,
+              "retries": 0,
+              "schema_version": 1,
+              "stale_completions": 0,
+              "stream_seed": 1983916563,
+              "submissions": [
+                {
+                  "end_frame": 2,
+                  "host_us": 263753497500,
+                  "latest_acquisition_us": 263753497221,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 0
+                },
+                {
+                  "end_frame": 4,
+                  "host_us": 263753537413,
+                  "latest_acquisition_us": 263753537221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 6,
+                  "host_us": 263753577307,
+                  "latest_acquisition_us": 263753577221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 8,
+                  "host_us": 263753617349,
+                  "latest_acquisition_us": 263753617221,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 10,
+                  "host_us": 263753657322,
+                  "latest_acquisition_us": 263753657221,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 12,
+                  "host_us": 263753697522,
+                  "latest_acquisition_us": 263753697221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 14,
+                  "host_us": 263753737310,
+                  "latest_acquisition_us": 263753737221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 16,
+                  "host_us": 263753777500,
+                  "latest_acquisition_us": 263753777221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 18,
+                  "host_us": 263753817435,
+                  "latest_acquisition_us": 263753817221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 20,
+                  "host_us": 263753857437,
+                  "latest_acquisition_us": 263753857221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 22,
+                  "host_us": 263753897439,
+                  "latest_acquisition_us": 263753897221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 24,
+                  "host_us": 263753937498,
+                  "latest_acquisition_us": 263753937221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 26,
+                  "host_us": 263753977331,
+                  "latest_acquisition_us": 263753977221,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 28,
+                  "host_us": 263754017447,
+                  "latest_acquisition_us": 263754017221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 30,
+                  "host_us": 263754057312,
+                  "latest_acquisition_us": 263754057221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 32,
+                  "host_us": 263754097437,
+                  "latest_acquisition_us": 263754097221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 34,
+                  "host_us": 263754137307,
+                  "latest_acquisition_us": 263754137221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 36,
+                  "host_us": 263754177373,
+                  "latest_acquisition_us": 263754177221,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 38,
+                  "host_us": 263754217378,
+                  "latest_acquisition_us": 263754217221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 40,
+                  "host_us": 263754257387,
+                  "latest_acquisition_us": 263754257221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 42,
+                  "host_us": 263754297350,
+                  "latest_acquisition_us": 263754297221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 44,
+                  "host_us": 263754337378,
+                  "latest_acquisition_us": 263754337221,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 46,
+                  "host_us": 263754377339,
+                  "latest_acquisition_us": 263754377221,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 48,
+                  "host_us": 263754417418,
+                  "latest_acquisition_us": 263754417221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 50,
+                  "host_us": 263754457447,
+                  "latest_acquisition_us": 263754457221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 52,
+                  "host_us": 263754497441,
+                  "latest_acquisition_us": 263754497221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 54,
+                  "host_us": 263754537314,
+                  "latest_acquisition_us": 263754537221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 56,
+                  "host_us": 263754577448,
+                  "latest_acquisition_us": 263754577221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 58,
+                  "host_us": 263754617445,
+                  "latest_acquisition_us": 263754617221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 60,
+                  "host_us": 263754657356,
+                  "latest_acquisition_us": 263754657221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 62,
+                  "host_us": 263754697511,
+                  "latest_acquisition_us": 263754697221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 64,
+                  "host_us": 263754737319,
+                  "latest_acquisition_us": 263754737221,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                }
+              ],
+              "terminal_reason": 0,
+              "truth_seed": 771263,
+              "usable_snapshots": 25
+            }
+          },
+          {
+            "repeat": 1,
+            "status": "completed",
+            "exit_code": 0,
+            "score": {
+              "accuracy_screen": false,
+              "analytic_recent_fault_bits": 1,
+              "cadence_us": 40000,
+              "case": "paced_rbpf_worker_40ms_v1",
+              "committed_windows": 32,
+              "confidence_qualified": false,
+              "control_qualified": false,
+              "deadline_qualified": false,
+              "fixture_fnv64": 90248055059733766,
+              "held_out_opened": false,
+              "lost": 0,
+              "max_processing_us": 45628,
+              "maximum_result_age_us": 50000,
+              "node_workers": 6,
+              "offered_windows": 32,
+              "overflow_retention_capacity": 1,
+              "overloads": 0,
+              "peak_queued": 1,
+              "planned_windows": 32,
+              "processed": 32,
+              "production_connected": false,
+              "queue_capacity": 4,
+              "retries": 0,
+              "schema_version": 1,
+              "stale_completions": 5,
+              "stream_seed": 1983916563,
+              "submissions": [
+                {
+                  "end_frame": 2,
+                  "host_us": 263754869324,
+                  "latest_acquisition_us": 263754869138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 0
+                },
+                {
+                  "end_frame": 4,
+                  "host_us": 263754909284,
+                  "latest_acquisition_us": 263754909138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 6,
+                  "host_us": 263754949272,
+                  "latest_acquisition_us": 263754949138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 8,
+                  "host_us": 263754989296,
+                  "latest_acquisition_us": 263754989138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 10,
+                  "host_us": 263755029269,
+                  "latest_acquisition_us": 263755029138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 12,
+                  "host_us": 263755069458,
+                  "latest_acquisition_us": 263755069138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 14,
+                  "host_us": 263755109229,
+                  "latest_acquisition_us": 263755109138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 16,
+                  "host_us": 263755149345,
+                  "latest_acquisition_us": 263755149138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 18,
+                  "host_us": 263755189221,
+                  "latest_acquisition_us": 263755189138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 20,
+                  "host_us": 263755229224,
+                  "latest_acquisition_us": 263755229138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 22,
+                  "host_us": 263755269246,
+                  "latest_acquisition_us": 263755269138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 24,
+                  "host_us": 263755309279,
+                  "latest_acquisition_us": 263755309138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 26,
+                  "host_us": 263755349294,
+                  "latest_acquisition_us": 263755349138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 28,
+                  "host_us": 263755389268,
+                  "latest_acquisition_us": 263755389138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 30,
+                  "host_us": 263755429315,
+                  "latest_acquisition_us": 263755429138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 32,
+                  "host_us": 263755469296,
+                  "latest_acquisition_us": 263755469138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 34,
+                  "host_us": 263755509277,
+                  "latest_acquisition_us": 263755509138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 36,
+                  "host_us": 263755549273,
+                  "latest_acquisition_us": 263755549138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 38,
+                  "host_us": 263755589320,
+                  "latest_acquisition_us": 263755589138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 40,
+                  "host_us": 263755629260,
+                  "latest_acquisition_us": 263755629138,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 42,
+                  "host_us": 263755669293,
+                  "latest_acquisition_us": 263755669138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 44,
+                  "host_us": 263755709288,
+                  "latest_acquisition_us": 263755709138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 46,
+                  "host_us": 263755749364,
+                  "latest_acquisition_us": 263755749138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 48,
+                  "host_us": 263755789271,
+                  "latest_acquisition_us": 263755789138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 50,
+                  "host_us": 263755829351,
+                  "latest_acquisition_us": 263755829138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 52,
+                  "host_us": 263755869230,
+                  "latest_acquisition_us": 263755869138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 54,
+                  "host_us": 263755909235,
+                  "latest_acquisition_us": 263755909138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 56,
+                  "host_us": 263755949331,
+                  "latest_acquisition_us": 263755949138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 58,
+                  "host_us": 263755989358,
+                  "latest_acquisition_us": 263755989138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 60,
+                  "host_us": 263756029268,
+                  "latest_acquisition_us": 263756029138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 62,
+                  "host_us": 263756069352,
+                  "latest_acquisition_us": 263756069138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 64,
+                  "host_us": 263756109256,
+                  "latest_acquisition_us": 263756109138,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                }
+              ],
+              "terminal_reason": 0,
+              "truth_seed": 771263,
+              "usable_snapshots": 18
+            }
+          },
+          {
+            "repeat": 2,
+            "status": "completed",
+            "exit_code": 0,
+            "score": {
+              "accuracy_screen": false,
+              "analytic_recent_fault_bits": 1,
+              "cadence_us": 40000,
+              "case": "paced_rbpf_worker_40ms_v1",
+              "committed_windows": 32,
+              "confidence_qualified": false,
+              "control_qualified": false,
+              "deadline_qualified": false,
+              "fixture_fnv64": 90248055059733766,
+              "held_out_opened": false,
+              "lost": 0,
+              "max_processing_us": 49865,
+              "maximum_result_age_us": 50000,
+              "node_workers": 6,
+              "offered_windows": 32,
+              "overflow_retention_capacity": 1,
+              "overloads": 0,
+              "peak_queued": 1,
+              "planned_windows": 32,
+              "processed": 32,
+              "production_connected": false,
+              "queue_capacity": 4,
+              "retries": 0,
+              "schema_version": 1,
+              "stale_completions": 7,
+              "stream_seed": 1983916563,
+              "submissions": [
+                {
+                  "end_frame": 2,
+                  "host_us": 263756239903,
+                  "latest_acquisition_us": 263756239759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 0
+                },
+                {
+                  "end_frame": 4,
+                  "host_us": 263756280105,
+                  "latest_acquisition_us": 263756279759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 6,
+                  "host_us": 263756319915,
+                  "latest_acquisition_us": 263756319759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 8,
+                  "host_us": 263756359955,
+                  "latest_acquisition_us": 263756359759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 10,
+                  "host_us": 263756399863,
+                  "latest_acquisition_us": 263756399759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 12,
+                  "host_us": 263756439910,
+                  "latest_acquisition_us": 263756439759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 14,
+                  "host_us": 263756479964,
+                  "latest_acquisition_us": 263756479759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 16,
+                  "host_us": 263756519879,
+                  "latest_acquisition_us": 263756519759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 18,
+                  "host_us": 263756559879,
+                  "latest_acquisition_us": 263756559759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 20,
+                  "host_us": 263756599954,
+                  "latest_acquisition_us": 263756599759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 22,
+                  "host_us": 263756639925,
+                  "latest_acquisition_us": 263756639759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 24,
+                  "host_us": 263756679842,
+                  "latest_acquisition_us": 263756679759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 26,
+                  "host_us": 263756719856,
+                  "latest_acquisition_us": 263756719759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 28,
+                  "host_us": 263756759980,
+                  "latest_acquisition_us": 263756759759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 30,
+                  "host_us": 263756799956,
+                  "latest_acquisition_us": 263756799759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 32,
+                  "host_us": 263756839935,
+                  "latest_acquisition_us": 263756839759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 34,
+                  "host_us": 263756879911,
+                  "latest_acquisition_us": 263756879759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 36,
+                  "host_us": 263756919995,
+                  "latest_acquisition_us": 263756919759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 38,
+                  "host_us": 263756960119,
+                  "latest_acquisition_us": 263756959759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 40,
+                  "host_us": 263756999982,
+                  "latest_acquisition_us": 263756999759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 42,
+                  "host_us": 263757039926,
+                  "latest_acquisition_us": 263757039759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 44,
+                  "host_us": 263757080064,
+                  "latest_acquisition_us": 263757079759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 46,
+                  "host_us": 263757119864,
+                  "latest_acquisition_us": 263757119759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 48,
+                  "host_us": 263757159851,
+                  "latest_acquisition_us": 263757159759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 50,
+                  "host_us": 263757199901,
+                  "latest_acquisition_us": 263757199759,
+                  "status": 0,
+                  "view_computed": true,
+                  "view_reason": 1
+                },
+                {
+                  "end_frame": 52,
+                  "host_us": 263757239920,
+                  "latest_acquisition_us": 263757239759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 54,
+                  "host_us": 263757279917,
+                  "latest_acquisition_us": 263757279759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 56,
+                  "host_us": 263757319871,
+                  "latest_acquisition_us": 263757319759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 58,
+                  "host_us": 263757360081,
+                  "latest_acquisition_us": 263757359759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 60,
+                  "host_us": 263757399913,
+                  "latest_acquisition_us": 263757399759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 62,
+                  "host_us": 263757440081,
+                  "latest_acquisition_us": 263757439759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                },
+                {
+                  "end_frame": 64,
+                  "host_us": 263757479936,
+                  "latest_acquisition_us": 263757479759,
+                  "status": 0,
+                  "view_computed": false,
+                  "view_reason": 2
+                }
+              ],
+              "terminal_reason": 0,
+              "truth_seed": 771263,
+              "usable_snapshots": 11
+            }
+          }
+        ],
+        "completed_without_input_loss": 3,
+        "deadline_qualified": false,
+        "held_out_opened": false
+      }
+    }
+  ],
+  "focused_ctest_passes": 69,
+  "focused_ctest_exclusion": "relative_navigation_fault_bound_contracts",
+  "source_manifest": {
+    "schema_version": 1,
+    "date": "2026-10-20",
+    "source_sha256": {
+      "hexapod-common/include/hexapod_dynamics_constants.hpp": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e",
+      "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+      "hexapod-common/include/protocol_layout.hpp": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8",
+      "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+      "hexapod-server/CMakeLists.txt": "b1bef9e9c138e8a13c5add91ad29527e748411767975de2a6de4a7b78b30b5a0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb",
+      "hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146",
+      "hexapod-server/include/kinematics/math_types.hpp": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca",
+      "hexapod-server/include/kinematics/types.hpp": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063",
+      "hexapod-server/include/sensors/imu_source.hpp": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab",
+      "hexapod-server/include/utils/observation_worker.hpp": "7e5123623064fd7f00c7e57268ba0c5c0983d456f839e86642d3b289d0c7da80",
+      "hexapod-server/src/kinematics/types.cpp": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747",
+      "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+      "hexapod-server/tests/support/relative_navigation_bounded_history.hpp": "2d0a2f3dcb1069fffca080fef00881c8410330c9a16ddae5d2c7777d474aa158",
+      "hexapod-server/tests/support/relative_navigation_bounded_nonlinear_rbpf.hpp": "b7696debac8d980be2c72e4b0143327dc2e270949ba2d009408dede150f9eb1c",
+      "hexapod-server/tests/support/relative_navigation_chain_comparison.hpp": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170",
+      "hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c",
+      "hexapod-server/tests/support/relative_navigation_compact_rbpf_output.hpp": "fca9a3f44bfee220df4841fb495029e1202f5e002a202b84a826caa905b2fa15",
+      "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631",
+      "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04",
+      "hexapod-server/tests/support/relative_navigation_conditional_motion_separator.hpp": "52d85a8a00f7a7fbe07c8eb8360e29038c61eadbeb4230f43478ba1085892046",
+      "hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c",
+      "hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp": "f61433d6c36fb056488ba1d03f18663831b83e0f3b2d1d9cc22cd2d90021c542",
+      "hexapod-server/tests/support/relative_navigation_covariance.hpp": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df",
+      "hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35",
+      "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+      "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+      "hexapod-server/tests/support/relative_navigation_fault_context.hpp": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8",
+      "hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd",
+      "hexapod-server/tests/support/relative_navigation_filter.cpp": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546",
+      "hexapod-server/tests/support/relative_navigation_filter.hpp": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba",
+      "hexapod-server/tests/support/relative_navigation_gaussian_family.hpp": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa",
+      "hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c",
+      "hexapod-server/tests/support/relative_navigation_inline_motion_storage.hpp": "2799d9d75926b0c3a6486570ff45fca0f80c4dd5866fc40b2137b98df34a926d",
+      "hexapod-server/tests/support/relative_navigation_input_chart.hpp": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2",
+      "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+      "hexapod-server/tests/support/relative_navigation_joint_quadratic_export.hpp": "821c161b222f207cde71138dab30e9848b6d103e971a9bbac97f58e49b3f283d",
+      "hexapod-server/tests/support/relative_navigation_joint_trajectory_solver.hpp": "06ca87bdd8a8109a5cfb676f95046379c5a3c4c751e5d7c9f9ca046e4f0aa5d6",
+      "hexapod-server/tests/support/relative_navigation_latent_integral.hpp": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b",
+      "hexapod-server/tests/support/relative_navigation_latent_law.hpp": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e",
+      "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "c00e348ba4cc2447c298d5ca8716d63403b17802c53bd9e789b59d8847bb1c3c",
+      "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "6d119d0e44adb508c465ca9f144fc815b7ccc6c76915a2f0f4f903532f07d396",
+      "hexapod-server/tests/support/relative_navigation_local_window_oracle.hpp": "e1c8e65d112a8c1a024d3725e8aba2cd7e2c06a71b1616fc7da405f5ae2cb482",
+      "hexapod-server/tests/support/relative_navigation_matched_candidate.hpp": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909",
+      "hexapod-server/tests/support/relative_navigation_node_pool.hpp": "f980378a42c5ce63c5f7a328a80647f619f8a39343d9c2ce63d77ef735f06587",
+      "hexapod-server/tests/support/relative_navigation_nonlinear_rbpf_session.hpp": "57f7689b723379917edd9adf57ee54e43c7be35c113b35dc65001d637b46f338",
+      "hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe",
+      "hexapod-server/tests/support/relative_navigation_physical_boundary.hpp": "8e588bea6eeaf537e658dd4a601bc6e3c9479c988c4e685b15d8c4cb08a1bad3",
+      "hexapod-server/tests/support/relative_navigation_posterior_update.hpp": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a",
+      "hexapod-server/tests/support/relative_navigation_product_bounds.hpp": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166",
+      "hexapod-server/tests/support/relative_navigation_product_moments.hpp": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585",
+      "hexapod-server/tests/support/relative_navigation_quadratic_predictive.hpp": "e53ad43b64e0737bd62fe98e0c0bc6dd2b0524a2d32cd7cc6febdd8db91d9abe",
+      "hexapod-server/tests/support/relative_navigation_rbpf_report.hpp": "2e71754e0e4da8aafb8afd511a38d0bcfccd6aec5946324bf2a0531be59f062c",
+      "hexapod-server/tests/support/relative_navigation_rbpf_worker.hpp": "7ba856ddca20f5fc781846e99f779ab822bfdfa47a29397e72ca99f158f194bc",
+      "hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81",
+      "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a",
+      "hexapod-server/tests/support/relative_navigation_shape_rules.hpp": "c001489e41f524f5d605b85531a1ad0cc8856bf2d5238a211053c53651d4f359",
+      "hexapod-server/tests/support/relative_navigation_shared_coverage.hpp": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c",
+      "hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72",
+      "hexapod-server/tests/support/relative_navigation_sparse_batch.hpp": "4738cabe2d967e73ba9d780921ae068dd6f94756a07ed64bcc70c7606c0856d0",
+      "hexapod-server/tests/support/relative_navigation_sparse_normal.hpp": "9feb166b57ca5f11732fd2b52ea876bc0909f2531bdeb5bc8fbb2768f7853738",
+      "hexapod-server/tests/test_relative_navigation_bounded_nonlinear_rbpf.cpp": "868bd04b01e2cc88ea4644e5a5b04d713eaf9c98c035d983f7bfc2a040207be6",
+      "hexapod-server/tests/test_relative_navigation_conditional_motion_separator.cpp": "90bfd4977c0a9fec575f6cb9a6a9920525dd220a357d52f8ae01fe1536ea8a96",
+      "hexapod-server/tests/test_relative_navigation_node_pool.cpp": "649ba91ddd60094691325e6169832734b4335b208ac11d7cc75930778e9186ad",
+      "hexapod-server/tests/test_relative_navigation_nonlinear_rbpf_session.cpp": "077e00ad9a0163d18aebe7a84c01ec69543b7cd95730af4a61f656f79f67f6db",
+      "hexapod-server/tests/test_relative_navigation_rbpf_tools.py": "35dec2262dfee24113f6f6f27d5c10d178a5fdad02ec0bdcc91b8f5593efed61",
+      "hexapod-server/tests/test_relative_navigation_rbpf_worker.cpp": "6b0e116ad9057869c3d815ee5ea7266f42ca8fa8b664e8b7a1784df6784d0e5f",
+      "hexapod-server/tools/compare_relative_navigation_rbpf_retention.py": "7ec0008d79f1a831d9636454c00b87cb59684f50af40f996611d5c47fdb71847",
+      "hexapod-server/tools/run_relative_navigation_bounded_nonlinear_rbpf.py": "8359a1c7dd2be5e07d853fd829b4fec3c8d459f19f160b734e963d9aba40e787",
+      "hexapod-server/tools/run_relative_navigation_rbpf_queue.py": "c5aa4c5671d7426e0b511a0de50fc4a5023efeb5bab21a30e5441ecd1c8e5c5f"
+    },
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty_tree": true,
+    "targets": [
+      "test_relative_navigation_conditional_motion_separator",
+      "test_relative_navigation_bounded_nonlinear_rbpf",
+      "test_relative_navigation_nonlinear_rbpf_session",
+      "test_relative_navigation_node_pool",
+      "test_relative_navigation_rbpf_worker"
+    ],
+    "freeze_tool_sha256": "bfbcbcabe03219cf8335773086c5a2851fcd6492bc377c745ae95821a88eabe2",
+    "compiler_version": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+    "kernel": "Linux DESKTOP-Q0OPBNB 6.18.40.1-microsoft-standard-WSL2 #2 SMP PREEMPT_DYNAMIC Wed Aug 19 22:47:43 BST 2026 x86_64 GNU/Linux"
+  },
+  "independent_frozen_builds": {
+    "schema_version": 1,
+    "source_archive_sha256": "da740547b553d5824c792533b20534e6099b09a3dd88f7a4f1849df67ae7467f",
+    "all_passed": true,
+    "commands": [
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-0.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-1.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/src/kinematics/types.cpp",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-2.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_conditional_motion_separator.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/test_relative_navigation_conditional_motion_separator"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_bounded_nonlinear_rbpf.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/test_relative_navigation_bounded_nonlinear_rbpf"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_nonlinear_rbpf_session.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/test_relative_navigation_nonlinear_rbpf_session"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_node_pool.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/test_relative_navigation_node_pool"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_rbpf_worker.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/release/test_relative_navigation_rbpf_worker"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-0.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-1.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/src/kinematics/types.cpp",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-2.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_conditional_motion_separator.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/test_relative_navigation_conditional_motion_separator"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_bounded_nonlinear_rbpf.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/test_relative_navigation_bounded_nonlinear_rbpf"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_nonlinear_rbpf_session.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/test_relative_navigation_nonlinear_rbpf_session"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_node_pool.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/test_relative_navigation_node_pool"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-common/include",
+        "-I/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/extracted-source/hexapod-server/tests/test_relative_navigation_rbpf_worker.cpp",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-0.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-1.o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-rbpf-one-label-validation-20261020-01/asan-ubsan/test_relative_navigation_rbpf_worker"
+      ]
+    ],
+    "results": [
+      {
+        "mode": "release",
+        "target": "test_relative_navigation_conditional_motion_separator",
+        "binary_sha256": "ac2c652e2eee578ea95139d6e1504edb48ca19fa284cc382560620bea0c9e3fb",
+        "stdout": "{\"case\":\"conditional_motion_separator_contracts\",\"checks\":142709,\"maximum_knots\":6,\"maximum_motion_dimension\":16,\"passed\":true,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "release",
+        "target": "test_relative_navigation_bounded_nonlinear_rbpf",
+        "binary_sha256": "44fd839811a48c929fb76b8b7920b3e9976ee86274a96301b6b8b5be22a9d986",
+        "stdout": "{\"case\":\"bounded_nonlinear_rbpf_contracts\",\"checks\":19564,\"particles_per_node\":256,\"passed\":true,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "release",
+        "target": "test_relative_navigation_nonlinear_rbpf_session",
+        "binary_sha256": "eae47842f1a667e971ea6231dede41ecbdf44a94d055ab002d7ce24707258e1a",
+        "stdout": "{\"case\":\"nonlinear_rbpf_session_contracts\",\"checks\":89609637,\"confidence_qualified\":false,\"control_qualified\":false,\"deadline_qualified\":false,\"held_out_opened\":false,\"passed\":true,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "release",
+        "target": "test_relative_navigation_node_pool",
+        "binary_sha256": "2f19b502fce499685cf331c17e0f72aae580b5a7aea4d2c2e4586753ff6a4386",
+        "stdout": "{\"case\":\"rbpf_node_pool_contracts\",\"passed\":true,\"checks\":803,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "release",
+        "target": "test_relative_navigation_rbpf_worker",
+        "binary_sha256": "3fa9092c57a5b8a7aa9398bc5a2f1c637fe220c6d7acbf546f22a13422f1ca56",
+        "stdout": "{\"case\":\"rbpf_worker_contracts\",\"checks\":18474,\"deadline_qualified\":false,\"event_bytes\":1096,\"passed\":true,\"payload_bytes\":1984,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "asan-ubsan",
+        "target": "test_relative_navigation_conditional_motion_separator",
+        "binary_sha256": "86c9f84e22239bca6c80709174b7cae6d58cb6802e72d77d92b918b8acbdf430",
+        "stdout": "{\"case\":\"conditional_motion_separator_contracts\",\"checks\":142709,\"maximum_knots\":6,\"maximum_motion_dimension\":16,\"passed\":true,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "asan-ubsan",
+        "target": "test_relative_navigation_bounded_nonlinear_rbpf",
+        "binary_sha256": "09e820f33e7b0e985c5dad29065f21b02352b8f06b15a2ea86f92e0dc88d31e5",
+        "stdout": "{\"case\":\"bounded_nonlinear_rbpf_contracts\",\"checks\":19564,\"particles_per_node\":256,\"passed\":true,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "asan-ubsan",
+        "target": "test_relative_navigation_nonlinear_rbpf_session",
+        "binary_sha256": "1c58d2d3930d8a96f6bd3cae84697c08cd86c237cab87d0650e0540ea6051b15",
+        "stdout": "{\"case\":\"nonlinear_rbpf_session_contracts\",\"checks\":89609637,\"confidence_qualified\":false,\"control_qualified\":false,\"deadline_qualified\":false,\"held_out_opened\":false,\"passed\":true,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "asan-ubsan",
+        "target": "test_relative_navigation_node_pool",
+        "binary_sha256": "3a8dd1923c88e96a3a98f262461cbdc35f59e97930811d52c276fd56e0d5eb92",
+        "stdout": "{\"case\":\"rbpf_node_pool_contracts\",\"passed\":true,\"checks\":803,\"production_connected\":false}",
+        "passed": true
+      },
+      {
+        "mode": "asan-ubsan",
+        "target": "test_relative_navigation_rbpf_worker",
+        "binary_sha256": "becd0b870518f78a829f8a32b7370d8dd3bed398c7720ad5c040b24413899686",
+        "stdout": "{\"case\":\"rbpf_worker_contracts\",\"checks\":18474,\"deadline_qualified\":false,\"event_bytes\":1096,\"passed\":true,\"payload_bytes\":1984,\"production_connected\":false}",
+        "passed": true
+      }
+    ],
+    "fast_math": false,
+    "independent_source_extraction": true
+  },
+  "parent_report_sha256": "2d3a9dd141c167630b12eab998dd1549d701f2b9489c5dc5017898b02f2b3ad8",
+  "artifacts": {
+    "docs/testing-baselines/hardware/fusion-rbpf-one-label-source-2026-10-20-01.tar.xz": {
+      "sha256": "da740547b553d5824c792533b20534e6099b09a3dd88f7a4f1849df67ae7467f",
+      "bytes": 290680
+    },
+    "docs/testing-baselines/hardware/fusion-rbpf-one-label-evidence-2026-10-20-01.tar.xz": {
+      "sha256": "d7404007a946e96b16897e97ef5a972f061fa433b4374597c1b76c7a29987ff4",
+      "bytes": 899820
+    }
+  }
+}

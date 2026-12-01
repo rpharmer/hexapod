@@ -193,3 +193,61 @@ inline ServoDynamicsClampResult clampJointTargetsToServoDynamics(const JointTarg
     }
     return result;
 }
+
+/** One scale for every joint of a leg, so a clipped step stays on the IK foot ray. */
+inline double uniformLegStepScale(const JointTargets& previous,
+                                  const JointTargets& requested,
+                                  const int leg,
+                                  const LegGeometry& leg_geometry,
+                                  const double dt_s,
+                                  const double rate_scale = 1.0) {
+    if (!(dt_s > 0.0)) {
+        return 1.0;
+    }
+    const double scale = std::clamp(rate_scale, 0.0, 1.0);
+    double step_scale = 1.0;
+    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+        const double prev = previous.leg_states[leg].joint_state[joint].pos_rad.value;
+        const double req = requested.leg_states[leg].joint_state[joint].pos_rad.value;
+        const double error = req - prev;
+        const double magnitude = std::abs(error);
+        if (!(magnitude > 1e-15)) {
+            continue;
+        }
+        const ServoDirectionDynamics& direction = (error >= 0.0)
+            ? leg_geometry.servoDynamics[joint].positive_direction
+            : leg_geometry.servoDynamics[joint].negative_direction;
+        const double max_delta = std::max(direction.vmax_radps, 0.0) * scale * dt_s;
+        step_scale = std::min(step_scale, max_delta / magnitude);
+    }
+    return std::clamp(step_scale, 0.0, 1.0);
+}
+
+/** One scale for every joint of a leg, so a clipped step stays on the IK foot ray. */
+inline double uniformLegStepScale(const JointTargets& previous,
+                                  const JointTargets& requested,
+                                  const LegGeometry& leg_geometry,
+                                  const int leg,
+                                  const double dt_s,
+                                  const double rate_scale = 1.0) {
+    if (!(dt_s > 0.0) || leg < 0 || leg >= kNumLegs) {
+        return 1.0;
+    }
+    const double scale = std::clamp(rate_scale, 0.0, 1.0);
+    double step_scale = 1.0;
+    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+        const double prev = previous.leg_states[leg].joint_state[joint].pos_rad.value;
+        const double req = requested.leg_states[leg].joint_state[joint].pos_rad.value;
+        const double error = req - prev;
+        const double magnitude = std::abs(error);
+        if (!(magnitude > 1e-15)) {
+            continue;
+        }
+        const ServoDirectionDynamics& direction = (error >= 0.0)
+            ? leg_geometry.servoDynamics[joint].positive_direction
+            : leg_geometry.servoDynamics[joint].negative_direction;
+        const double max_delta = std::max(direction.vmax_radps, 0.0) * scale * dt_s;
+        step_scale = std::min(step_scale, max_delta / magnitude);
+    }
+    return std::clamp(step_scale, 0.0, 1.0);
+}

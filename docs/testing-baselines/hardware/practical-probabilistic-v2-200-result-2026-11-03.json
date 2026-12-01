@@ -1,0 +1,57 @@
+{
+  "event": "completed_frozen_evaluation_not_admission",
+  "date": "2026-11-03",
+  "scope": "synthetic_statistical_component_only",
+  "manifest_sha256": "a181e6e143300d3a69211b3113bc38f80520f2e016439286281185bee4e398c3",
+  "source_archive_sha256": "4b30821734cf02135508529472027fac23624f4d884626458fee2b0240294109",
+  "score_path": "/var/tmp/practical-probabilistic-b4-v2-200-20261103-01/score.json",
+  "score_sha256": "99abad60cfbd24b571a5eca24ecc0c668f0281f0fcf21542789ef26bd6449be5",
+  "completion_seal_sha256": "699a6a3c2b2d4f53d74459c95bb81701885a3521b84e477423b372b9b9de9e07",
+  "evaluation_complete": true,
+  "scheduled": 200,
+  "scored": 200,
+  "failed_or_missing_process_results": 0,
+  "trials_passing_all_accuracy_availability_integrity_displacement_checks": 200,
+  "elapsed_seconds_including_raw_verification": 339.395783662796,
+  "minimum_availability": {"height": 1.0, "velocity": 1.0, "tilt": 1.0},
+  "worst_trial_accuracy": {
+    "height_rmse_m": 0.00576801514349966,
+    "planar_vector_rmse_mps": 0.007376876898416552,
+    "tilt_error_p95_deg": 0.36540049367472044
+  },
+  "coverage": [
+    {"regime": "nominal", "n": 67, "height_successes": 67, "velocity_successes": 67, "tilt_successes": 67, "all_output_wilson_lower": 0.9611861077322044},
+    {"regime": "twice_variance_range", "n": 67, "height_successes": 67, "velocity_successes": 67, "tilt_successes": 67, "all_output_wilson_lower": 0.9611861077322044},
+    {"regime": "persistent_shared_errors", "n": 66, "height_successes": 66, "velocity_successes": 66, "tilt_successes": 61,
+     "height_velocity_wilson_lower": 0.9606211767191234, "tilt_wilson_lower": 0.8524332907052969}
+  ],
+  "wilson_lower_gate": 0.90,
+  "statistical_component_pass": false,
+  "named_failure": "persistent_shared_errors_tilt_coverage_confidence",
+  "postqualification_diagnosis": {
+    "path": "/var/tmp/practical-v2-tilt-diagnosis.json",
+    "sha256": "7971bc2c42fd3170d04ecb6c090881cd3acb7afd65bd835dc8bf7219f9facf8c",
+    "scope": "exposed_data_diagnosis_not_new_qualification",
+    "all_200_saved_coverage_decisions_reproduced": true,
+    "persistent_tilt_mean_squared_mahalanobis": 2.149006506729195,
+    "ideal_two_dimensional_reference_mean": 2.0,
+    "illustrative_iid_95pct_prob_at_least_5_misses_n66": 0.2340502021637873,
+    "illustrative_iid_95pct_prob_gate_pass_at_most_2_misses_n66": 0.35272690858449063,
+    "interpretation": "Gate failed; finite sample uncertainty is material. This is not proof of a covariance defect or proof of calibration."
+  },
+  "qualification_reruns": 0,
+  "development_tilt_algebra_audit": {
+    "cases": 125,
+    "not_qualification_trajectories": true,
+    "maximum_jacobian_absolute_error": 2.0637008991470545e-11,
+    "maximum_covariance_scaled_error": 8.7125987953599172e-11,
+    "source": "/var/tmp/practical-v2-tilt-covariance-audit.cpp",
+    "result": "/var/tmp/practical-v2-tilt-covariance-audit.json",
+    "implementation_or_interval_changed": false
+  },
+  "interval_or_threshold_changes_after_freeze": false,
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false
+}

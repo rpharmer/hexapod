@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "stage": "E13_explicit_continuous_synthetic_source_comparison",
+  "purpose": "development_not_qualification",
+  "profile_revision_200Hz": 1203,
+  "original_policy_sha256": "1e26b81fff9e589b6dc8823717db226e133eb80b5296992e321cb81a1bfe13bb",
+  "reference": "exact_rational_Hermite_integer_us_knots_shared_binary64_endpoint_datums_normalized_quaternion",
+  "runtime_selection": false,
+  "control_admission": false,
+  "physical_operations": false,
+  "original_packets_limits_and_scores_replaced": false,
+  "only_changed_model_fields": [
+    "motion_envelope_and_matching_angular_acceleration_bound",
+    "profile_revision_and_all_dependent_evidence_hashes"
+  ],
+  "approved_source_reports": [
+    {
+      "source_trace_sha256": "4adfbbba0964b3d38dd7e8846436cb948501ca7aff61df1600c1d6894b0b1155",
+      "report_sha256": "1d0649c2328f59818f1410772e457067cc8123c33c5b0409baadb4547ffee02a"
+    },
+    {
+      "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+      "report_sha256": "9ffd539e81d78180d9b5d426c0837eb2d4ef9a93596aa76c0db1fb9cac98f43a"
+    }
+  ]
+}

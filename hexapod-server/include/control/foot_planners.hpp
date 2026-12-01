@@ -75,8 +75,15 @@ SwingPlanCommit resolveSwingPlan(const RobotState& est,
                                  const BodyTwist& nominal_body,
                                  const SwingFootInputs& in);
 
-/** Evaluate a committed plan at swing phase `tau01`. No live inputs are read. */
-void evalSwingPlan(const SwingPlanCommit& plan, double tau01, Vec3& pos_body, Vec3& vel_body);
+/** Start a delayed swing from the planted target in swing coordinates.
+ * The remaining swing fraction must be in (0, 1]. */
+SwingPlanCommit retimeSwingFromPlantedTarget(SwingPlanCommit plan, const Vec3& start,
+                                          double remaining_fraction);
+
+/** Evaluate a committed plan at swing phase `tau01`. With liftoff easing disabled,
+ * only the vertical ascent uses the original phase. XY, apex and descent keep their timing. */
+void evalSwingPlan(const SwingPlanCommit& plan, double tau01, Vec3& pos_body, Vec3& vel_body,
+                   bool ease_liftoff = true);
 
 void planSwingFoot(const RobotState& est,
                    const BodyTwist& nominal_body,

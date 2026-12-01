@@ -1,0 +1,319 @@
+#pragma once
+
+#include "contact_foot_response.hpp"
+#include "rate_feasible_swing.hpp"
+
+#include <algorithm>
+#include <array>
+#include <bit>
+#include <cmath>
+#include <cstdint>
+#include <optional>
+
+class WaveStepExecutor {
+public:
+    enum class Outcome { Running, Landed, MissedLift, LandingTimeout, Interrupted, SupportLost };
+    struct SupportReservation {
+        std::array<std::optional<Vec3>, kNumLegs> stance_world{};
+        // Backup mode reserves the existing primary stance and the prepared feet.
+        // Primary targets still come from the ordinary stance controller.
+        unsigned primary_mask{};
+        unsigned standby_mask{};
+        std::uint64_t initial_triangles{};
+        bool allow_interval_continuation{};
+        bool allow_apex_search{};
+        [[nodiscard]] bool backupsEnabled() const { return standby_mask != 0; }
+    };
+    struct SupportSample {
+        bool outgoing_loaded{};
+        // Bit index is the six-leg mask of a qualifying triangle.
+        std::uint64_t incoming_triangles{};
+        std::uint64_t backup_triangles{};
+        bool interval_supported{};
+        std::array<double, kNumLegs> toe_world_z{};
+    };
+    static constexpr double kMaximumSwingS = .500;
+    static constexpr double kLandingGraceS = .080;
+
+    bool commit(int leg, std::uint64_t now, std::uint64_t sample, bool authorized,
+                const RateFeasibleSwing& plan, double ground_z_m, bool follow_ground = false,
+                double ascent_wait_s = 0.0, std::optional<double> loaded_landing_window_s = std::nullopt,
+                std::optional<SupportReservation> support = std::nullopt) {
+        if (plan_ || !authorized || !now || !sample || leg < 0 || leg >= kNumLegs ||
+            !std::isfinite(ground_z_m) || !(plan.duration_s > 0 && plan.duration_s <= kMaximumSwingS) ||
+            !(plan.lift_s > 0 && plan.arrival_s >= plan.lift_s && plan.arrival_s <= plan.duration_s) ||
+            !(ascent_wait_s >= 0.0 && ascent_wait_s <= plan.duration_s - plan.arrival_s) ||
+            (loaded_landing_window_s &&
+             !(*loaded_landing_window_s > 0.0 && *loaded_landing_window_s <= kLandingGraceS))) {
+            return false;
+        }
+        if (support) {
+            int count = 0;
+            for (const auto& point : support->stance_world) {
+                if (!point) continue;
+                if (!(std::isfinite(point->x) && std::isfinite(point->y) && std::isfinite(point->z))) return false;
+                ++count;
+            }
+            if (support->backupsEnabled()) {
+                const unsigned reserved = support->primary_mask | support->standby_mask;
+                if (std::popcount(support->primary_mask) != 3 || count != 0 ||
+                    (reserved & ~((1u << kNumLegs) - 1u)) ||
+                    (reserved & (1u << leg)) || (support->primary_mask & support->standby_mask)) return false;
+            } else if (count != 3 || support->stance_world[leg]) {
+                return false;
+            }
+        }
+        support_ = support;
+        previous_landing_triangles_ = 0;
+        previous_backup_triangles_ = support ? support->initial_triangles : 0;
+        previous_support_grounded_ = false;
+        interval_continuation_ = false;
+        current_support_mask_ = support ? support->primary_mask : 0;
+        plan_ = plan;
+        leg_ = leg;
+        start_us_ = last_us_ = now;
+        last_sample_ = sample;
+        ground_z_m_ = ground_z_m;
+        follow_ground_ = follow_ground;
+        ascent_wait_s_ = ascent_wait_s;
+        loaded_landing_window_s_ = loaded_landing_window_s;
+        confirmed_delay_s_ = 0.0;
+        contact_ticks_ = loaded_landing_ticks_ = clear_ticks_ = 0;
+        flew_ = false;
+        descent_extension_m_ = apex_extension_m_ = 0.0;
+        return true;
+    }
+
+    Outcome observe(std::uint64_t now, std::uint64_t sample, bool usable,
+                    bool contact, double clearance_m, bool loaded = false, bool seek_landing_load = false,
+                    std::optional<SupportSample> support = std::nullopt) {
+        if (!plan_ || !usable || now <= last_us_ || sample <= last_sample_ ||
+            !std::isfinite(clearance_m)) return end(Outcome::Interrupted);
+        interval_continuation_ = false;
+        if (sample - last_sample_ != 1) {
+            clear_ticks_ = contact_ticks_ = loaded_landing_ticks_ = 0;
+            previous_landing_triangles_ = previous_backup_triangles_ = 0;
+            previous_support_grounded_ = false;
+        }
+        const double previous_elapsed = elapsedSeconds(last_us_);
+        last_sample_ = sample;
+        last_us_ = now;
+        const double elapsed = elapsedSeconds(now);
+        const double deadline = plan_->duration_s + loaded_landing_window_s_.value_or(kLandingGraceS);
+        if (elapsed > deadline + 1e-9) return end(Outcome::LandingTimeout);
+        clear_ticks_ = !contact && clearance_m >= .002 ? std::min(2u, clear_ticks_ + 1) : 0;
+        if (!flew_ && clear_ticks_ >= 2) {
+            confirmed_delay_s_ = descentDelay(elapsed);
+            flew_ = true;
+        }
+        const double arrival = plan_->arrival_s + descentDelay(elapsed);
+        contact_ticks_ = contact && elapsed >= arrival - 1e-9
+            ? std::min(2u, contact_ticks_ + 1) : 0;
+        if (support_) {
+            const bool landed_sample = support && flew_ && contact_ticks_ && loaded;
+            auto landing_triangles = landed_sample ? support->incoming_triangles : std::uint64_t{0};
+            if (landed_sample && support_->backupsEnabled() && support->outgoing_loaded) {
+                // A loaded landing can finish while the current triangle
+                // remains in charge. A later departure still needs its own proof.
+                landing_triangles |= std::uint64_t{1} << current_support_mask_;
+            }
+            if ((landing_triangles & previous_landing_triangles_) != 0) return end(Outcome::Landed);
+            previous_landing_triangles_ = landing_triangles;
+            const auto available = support && support_->backupsEnabled()
+                ? support->backup_triangles : std::uint64_t{0};
+            const auto confirmed = available & previous_backup_triangles_;
+            previous_backup_triangles_ = available;
+            if (!support) return end(Outcome::SupportLost);
+            if (!support->outgoing_loaded) {
+                bool keep_interval = support_->allow_interval_continuation &&
+                    previous_support_grounded_ && support->interval_supported;
+                for (int foot = 0; keep_interval && foot < kNumLegs; ++foot) {
+                    if (current_support_mask_ & (1u << foot)) {
+                        keep_interval = std::abs(support->toe_world_z[foot] - previous_support_z_[foot]) <= .001;
+                    }
+                }
+                if (keep_interval) {
+                    // Keep the current triangle through a single endpoint gap.
+                    // Any backup proof still comes from fresh endpoint samples.
+                    interval_continuation_ = true;
+                    previous_landing_triangles_ = 0;
+                } else if (confirmed) {
+                    current_support_mask_ = std::countr_zero(confirmed);
+                } else {
+                    return end(Outcome::SupportLost);
+                }
+            }
+            previous_support_grounded_ = !interval_continuation_ && (support->outgoing_loaded || confirmed != 0);
+            if (previous_support_grounded_) previous_support_z_ = support->toe_world_z;
+        } else if (flew_ && (confirmed_delay_s_ > 0.0 || loaded_landing_window_s_)) {
+            loaded_landing_ticks_ = contact_ticks_ && loaded ? std::min(2u, loaded_landing_ticks_ + 1) : 0;
+            if (loaded_landing_ticks_ >= 2) return end(Outcome::Landed);
+        }
+        if (elapsed >= plan_->duration_s - 1e-9 && contact_ticks_ >= 2 &&
+            (!flew_ || (!loaded_landing_window_s_ && !support_))) {
+            return end(flew_ ? Outcome::Landed : Outcome::MissedLift);
+        }
+        if (elapsed >= deadline - 1e-9) return end(Outcome::LandingTimeout);
+        // Once the contact-referenced command reaches its landing waypoint,
+        // use the settling time for the bounded search if the foot is still clear.
+        const double search_begin_s = follow_ground_ ? arrival : plan_->duration_s;
+        const bool needs_search = !contact || (seek_landing_load && !loaded);
+        if (support_ && support_->allow_apex_search && !interval_continuation_ && !flew_ &&
+            !contact && !loaded && elapsed > descentStart() && elapsed < descentStart() + ascent_wait_s_) {
+            const double dt = elapsed - std::max(previous_elapsed, descentStart());
+            constexpr double kMaximumApexCorrectionM = .004;
+            apex_extension_m_ = std::min(kMaximumApexCorrectionM, apex_extension_m_ +
+                                        kMaximumApexCorrectionM * dt / kLandingGraceS);
+        }
+        if (flew_ && needs_search && elapsed > search_begin_s) {
+            const double search_dt = elapsed - std::max(previous_elapsed, search_begin_s);
+            const double depth = contact_foot_response::kMaxTouchdownExtensionM;
+            descent_extension_m_ = std::min(depth, descent_extension_m_ + depth * search_dt / kLandingGraceS);
+        }
+        return Outcome::Running;
+    }
+
+    [[nodiscard]] int leg() const { return leg_; }
+    [[nodiscard]] bool active() const { return plan_.has_value(); }
+    [[nodiscard]] double duration() const { return plan_->duration_s; }
+    [[nodiscard]] double groundZ() const { return ground_z_m_; }
+    [[nodiscard]] bool followsGround() const { return follow_ground_; }
+    [[nodiscard]] const SupportReservation* supportReservation() const {
+        return plan_ && support_ ? &*support_ : nullptr;
+    }
+    [[nodiscard]] unsigned currentSupportMask() const { return current_support_mask_; }
+    [[nodiscard]] bool usedIntervalContinuation() const { return interval_continuation_; }
+    void prepareStandby(int leg) {
+        if (supportReservation() && support_->backupsEnabled() &&
+            leg >= 0 && leg < kNumLegs && leg != leg_ && !(support_->primary_mask & (1u << leg))) {
+            support_->standby_mask |= 1u << leg;
+        }
+    }
+    [[nodiscard]] const LegState& landing() const { return plan_->landing; }
+    [[nodiscard]] const RateFeasibleSwing& fittedPlan() const { return *plan_; }
+    [[nodiscard]] double landingBlend(std::uint64_t now, double lookahead_s) const {
+        const double start = descentStart();
+        if (!(plan_->arrival_s > start)) return 0.0;
+        const double u = std::clamp((commandTime(now, lookahead_s) - start) /
+            (plan_->arrival_s - start), 0.0, 1.0);
+        return u * u * (3.0 - 2.0 * u);
+    }
+    [[nodiscard]] double descentExtension() const { return descent_extension_m_; }
+    [[nodiscard]] double apexExtension(std::uint64_t now, double lookahead_s) const {
+        return apex_extension_m_ * (1.0 - landingBlend(now, lookahead_s));
+    }
+    [[nodiscard]] std::uint64_t startUs() const { return start_us_; }
+    [[nodiscard]] double phase(std::uint64_t now, double dt_s) const {
+        return std::clamp((elapsedSeconds(now) + dt_s) / plan_->duration_s, .0001, .999);
+    }
+    [[nodiscard]] LegState sample(std::uint64_t now, double lookahead_s) const {
+        return plan_->sample(commandTime(now, lookahead_s));
+    }
+
+private:
+    Outcome end(Outcome outcome) {
+        plan_.reset();
+        return outcome;
+    }
+
+    double elapsedSeconds(std::uint64_t now) const {
+        return static_cast<double>(now - start_us_) * 1e-6;
+    }
+
+    double descentStart() const {
+        return plan_->profile == SwingJointProfile::Smoothstep ? plan_->lift_s : plan_->descent_start_s;
+    }
+
+    double descentDelay(double elapsed_s) const {
+        return flew_ ? confirmed_delay_s_ : std::clamp(elapsed_s - descentStart(), 0.0, ascent_wait_s_);
+    }
+
+    double commandTime(std::uint64_t now, double lookahead_s) const {
+        const double elapsed = elapsedSeconds(now) + lookahead_s;
+        // Dwell at the fitted apex. Neither segment speeds up to catch up with the wall clock.
+        return elapsed - descentDelay(elapsed);
+    }
+
+    std::optional<RateFeasibleSwing> plan_;
+    std::optional<SupportReservation> support_;
+    std::uint64_t previous_landing_triangles_{};
+    std::uint64_t previous_backup_triangles_{};
+    unsigned current_support_mask_{};
+    std::array<double, kNumLegs> previous_support_z_{};
+    bool previous_support_grounded_{};
+    bool interval_continuation_{};
+    int leg_{-1};
+    std::uint64_t start_us_{};
+    std::uint64_t last_us_{};
+    std::uint64_t last_sample_{};
+    double ground_z_m_{};
+    double descent_extension_m_{};
+    double apex_extension_m_{};
+    double ascent_wait_s_{};
+    std::optional<double> loaded_landing_window_s_;
+    double confirmed_delay_s_{};
+    unsigned clear_ticks_{};
+    unsigned contact_ticks_{};
+    unsigned loaded_landing_ticks_{};
+    bool flew_{};
+    bool follow_ground_{};
+};
+
+// Observes an authorized ordinary swing relinquishing a held WAVE stance.
+// There is no command generation or support authority in this observer.
+class DeferredWaveSwing {
+public:
+    using Outcome = WaveStepExecutor::Outcome;
+
+    bool start(std::uint64_t now, std::uint64_t sample, double ground_z) {
+        if (started() || !now || !sample || !std::isfinite(ground_z)) return false;
+        start_us_ = last_us_ = now;
+        last_sample_ = sample;
+        ground_z_ = ground_z;
+        active_ = true;
+        return true;
+    }
+
+    Outcome observe(std::uint64_t now, std::uint64_t sample, bool usable,
+                    bool contact, double clearance_m, bool loaded) {
+        if (!active_ || !usable || now <= last_us_ || sample <= last_sample_ ||
+            !std::isfinite(clearance_m)) return finish(Outcome::Interrupted);
+        if (sample - last_sample_ != 1) clear_ticks_ = loaded_ticks_ = 0;
+        last_us_ = now;
+        last_sample_ = sample;
+
+        constexpr auto timeout_us = static_cast<std::uint64_t>(
+            (WaveStepExecutor::kMaximumSwingS + WaveStepExecutor::kLandingGraceS) * 1e6 + .5);
+        if (now - start_us_ > timeout_us) return finish(flew_ ? Outcome::LandingTimeout : Outcome::MissedLift);
+
+        if (!flew_) {
+            clear_ticks_ = !contact && clearance_m >= .002 ? clear_ticks_ + 1 : 0;
+            flew_ = clear_ticks_ >= 2;
+        }
+        if (flew_) {
+            loaded_ticks_ = contact && loaded ? loaded_ticks_ + 1 : 0;
+            if (loaded_ticks_ >= 2) return finish(Outcome::Landed);
+        }
+        return Outcome::Running;
+    }
+
+    [[nodiscard]] bool started() const { return start_us_ != 0; }
+    [[nodiscard]] bool active() const { return active_; }
+    [[nodiscard]] std::uint64_t startUs() const { return start_us_; }
+    [[nodiscard]] double groundZ() const { return ground_z_; }
+
+private:
+    Outcome finish(Outcome outcome) {
+        active_ = false;
+        return outcome;
+    }
+
+    std::uint64_t start_us_{};
+    std::uint64_t last_us_{};
+    std::uint64_t last_sample_{};
+    double ground_z_{};
+    unsigned clear_ticks_{};
+    unsigned loaded_ticks_{};
+    bool flew_{};
+    bool active_{};
+};

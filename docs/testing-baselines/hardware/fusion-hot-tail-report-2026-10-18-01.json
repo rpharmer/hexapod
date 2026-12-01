@@ -1,0 +1,4722 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "scope": "offline_order_exact_algebra_and_bounded_hot_tail_design_pilot",
+  "decision": "keep_order_exact_speed_improvement; do_not_promote_selected_ladder; cold_fault_context_exploration_remains_unqualified",
+  "accepted_algebra": {
+    "arithmetic_order_preserved": true,
+    "all_nontiming_prefix_outputs_identical": true,
+    "prefix_comparison": {
+      "schema_version": 1,
+      "binary_sha256": "939655794606be457a8d20d1ca62d0a8bb66632695db35e7b32084e3c4ae63fa",
+      "checks": [
+        {
+          "id": "h0-drift-990913-swaps-1",
+          "whole_replica_and_summary_identity": true,
+          "previous_s": 0.81500188,
+          "ordered_s": 0.785856055,
+          "ratio": 0.9642383340269105
+        },
+        {
+          "id": "h0-drift-990913-swaps-0",
+          "whole_replica_and_summary_identity": true,
+          "previous_s": 0.820610185,
+          "ordered_s": 0.778431649,
+          "ratio": 0.9486010084069331
+        },
+        {
+          "id": "h1-drift-990902-swaps-1",
+          "whole_replica_and_summary_identity": true,
+          "previous_s": 24.025771261,
+          "ordered_s": 18.495848609,
+          "ratio": 0.7698337093146106
+        },
+        {
+          "id": "h1-drift-990902-swaps-0",
+          "whole_replica_and_summary_identity": true,
+          "previous_s": 23.748389115,
+          "ordered_s": 18.57735195,
+          "ratio": 0.7822573505950406
+        }
+      ],
+      "all_identity": true,
+      "comparative_cost_improves": true,
+      "deadline_qualified": false
+    }
+  },
+  "rejected_feature_contraction": {
+    "retained_as_negative_control": true,
+    "valid_points": 144,
+    "strict_comparisons_failed": 6,
+    "maximum_covariance_difference": 5.551115123125783e-16,
+    "maximum_log_evidence_difference": 3.9930000639287755e-08,
+    "maximum_log_odds_difference": 1.7833997389971046e-08,
+    "guard_precision_did_not_close_gate": true,
+    "sampling_cli_enabled": false,
+    "tolerances_relaxed": false
+  },
+  "denominators": {
+    "smoke_requests": 10,
+    "full_design_pilot_requests": 6,
+    "fresh_sampling_requests": 4,
+    "all_requested": 20,
+    "all_completed": 20,
+    "existing_truth_histories": 2,
+    "new_truth_histories": 0,
+    "independent_algorithm_repeats": 0
+  },
+  "budgets": {
+    "pilot_ladders": 4,
+    "pilot_warmup": 128,
+    "pilot_diagnostic_scans": 256,
+    "pilot_timeout_s": 180,
+    "sampling_ladders": 4,
+    "sampling_warmup": 512,
+    "sampling_retained": 1024,
+    "sampling_timeout_s": 600,
+    "maximum_jobs": 2,
+    "automatic_retries": 0,
+    "temperature_sites": 16,
+    "candidate_floors": [
+      10,
+      14,
+      18
+    ]
+  },
+  "selected_floor": 10,
+  "selected_minimum_positive_beta": 0.0009765625,
+  "selection_rule": "maximum_minimum_individual_history_ladder_edge_Wilson_lower_z1.96_then_pooled_acceptance_then_smaller_floor",
+  "pilot_selection_uses_truth": false,
+  "pilot_states_reused": false,
+  "baseline_tuned_roots_paired": true,
+  "complete_independent_revalidation": {
+    "schema_version": 1,
+    "validated_requests": 20,
+    "requested_requests": 20,
+    "selections": [
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "floor": 10,
+        "scores": [
+          {
+            "floor": 10,
+            "minimum_individual_edge_wilson_lower": 0.4831077350878594,
+            "pooled_edge_acceptance": 0.9151041666666667,
+            "every_individual_edge_observed_exchange": true
+          },
+          {
+            "floor": 14,
+            "minimum_individual_edge_wilson_lower": 0.3932530203122613,
+            "pooled_edge_acceptance": 0.9104166666666667,
+            "every_individual_edge_observed_exchange": true
+          },
+          {
+            "floor": 18,
+            "minimum_individual_edge_wilson_lower": 0.33630614316859386,
+            "pooled_edge_acceptance": 0.9171875,
+            "every_individual_edge_observed_exchange": true
+          }
+        ],
+        "selection_independently_recomputed": true,
+        "baseline_tuned_roots_paired": true,
+        "pilot_and_sampling_roots_separate": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "floor": 10,
+        "scores": [
+          {
+            "floor": 10,
+            "minimum_individual_edge_wilson_lower": 0.05444326547008603,
+            "pooled_edge_acceptance": 0.6615885416666667,
+            "every_individual_edge_observed_exchange": true
+          },
+          {
+            "floor": 14,
+            "minimum_individual_edge_wilson_lower": 0.02165754889327991,
+            "pooled_edge_acceptance": 0.6861328125,
+            "every_individual_edge_observed_exchange": true
+          },
+          {
+            "floor": 18,
+            "minimum_individual_edge_wilson_lower": 0.0167983630559502,
+            "pooled_edge_acceptance": 0.7085286458333333,
+            "every_individual_edge_observed_exchange": true
+          }
+        ],
+        "selection_independently_recomputed": true,
+        "baseline_tuned_roots_paired": true,
+        "pilot_and_sampling_roots_separate": true
+      }
+    ],
+    "validations": [
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "pilot-h0-floor10",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "pilot-h0-floor14",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "pilot-h0-floor18",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "pilot-h1-floor10",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "pilot-h1-floor14",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "pilot-h1-floor18",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h0-baseline",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h0-tuned",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h1-baseline",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h1-tuned",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "pilot-h0-floor10",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "pilot-h0-floor14",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "pilot-h0-floor18",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "pilot-h1-floor10",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "pilot-h1-floor14",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "pilot-h1-floor18",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h0-baseline",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h0-tuned",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h1-baseline",
+        "complete_walker_counters_independently_reconstructed": true
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h1-tuned",
+        "complete_walker_counters_independently_reconstructed": true
+      }
+    ],
+    "comparisons": [
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h0-baseline",
+        "history": 0,
+        "family": "baseline",
+        "maximum_state_mean_rhat": 1.0342081179466567,
+        "maximum_cdf_rhat": 1.0920241228099457,
+        "maximum_fault_rhat": 1.0,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 1,
+        "named_fault_rhat": 1.0,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.015625,
+            "cold_node_changes": 23,
+            "cold_mask_changes": 2,
+            "cold_walker_count": 15,
+            "retained_edge_acceptance": [
+              0.90625,
+              0.875,
+              0.78125,
+              0.875,
+              1.0,
+              0.96875,
+              0.96875,
+              0.96875,
+              1.0,
+              0.9375,
+              1.0,
+              0.96875,
+              0.96875,
+              0.9375,
+              1.0
+            ],
+            "retained_completed_trips": 6
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.0,
+            "cold_node_changes": 19,
+            "cold_mask_changes": 2,
+            "cold_walker_count": 13,
+            "retained_edge_acceptance": [
+              0.75,
+              0.90625,
+              0.96875,
+              0.875,
+              0.90625,
+              1.0,
+              0.9375,
+              0.96875,
+              0.96875,
+              0.96875,
+              0.96875,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "retained_completed_trips": 7
+          }
+        ],
+        "prior_endpoint_acceptance": 1.0,
+        "minimum_pooled_edge_acceptance": 0.828125,
+        "minimum_individual_edge_acceptance": 0.75,
+        "pooled_retained_edges": [
+          0.828125,
+          0.890625,
+          0.875,
+          0.875,
+          0.953125,
+          0.984375,
+          0.953125,
+          0.96875,
+          0.984375,
+          0.953125,
+          0.984375,
+          0.984375,
+          0.984375,
+          0.96875,
+          1.0
+        ],
+        "total_round_trips": 13,
+        "retained_completed_round_trips": 13,
+        "target_evaluations": 4192,
+        "wall_s": 0.11482084600720555,
+        "beta": [
+          1.0,
+          0.7071067811865476,
+          0.5,
+          0.3535533905932738,
+          0.25,
+          0.1767766952966369,
+          0.125,
+          0.08838834764831845,
+          0.0625,
+          0.04419417382415922,
+          0.03125,
+          0.02209708691207961,
+          0.015625,
+          0.011048543456039806,
+          0.0078125,
+          0.0
+        ]
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h0-tuned",
+        "history": 0,
+        "family": "tuned",
+        "maximum_state_mean_rhat": 1.133759593056867,
+        "maximum_cdf_rhat": 1.1475597991307736,
+        "maximum_fault_rhat": 1.0,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 1,
+        "named_fault_rhat": 1.0,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.015625,
+            "cold_node_changes": 22,
+            "cold_mask_changes": 4,
+            "cold_walker_count": 14,
+            "retained_edge_acceptance": [
+              0.9375,
+              0.84375,
+              0.84375,
+              0.84375,
+              0.9375,
+              0.96875,
+              1.0,
+              0.96875,
+              1.0,
+              0.96875,
+              1.0,
+              1.0,
+              1.0,
+              0.9375,
+              1.0
+            ],
+            "retained_completed_trips": 9
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.0,
+            "cold_node_changes": 18,
+            "cold_mask_changes": 2,
+            "cold_walker_count": 14,
+            "retained_edge_acceptance": [
+              0.625,
+              0.84375,
+              0.90625,
+              0.90625,
+              0.9375,
+              1.0,
+              0.9375,
+              0.96875,
+              0.96875,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "retained_completed_trips": 6
+          }
+        ],
+        "prior_endpoint_acceptance": 1.0,
+        "minimum_pooled_edge_acceptance": 0.78125,
+        "minimum_individual_edge_acceptance": 0.625,
+        "pooled_retained_edges": [
+          0.78125,
+          0.84375,
+          0.875,
+          0.875,
+          0.9375,
+          0.984375,
+          0.96875,
+          0.96875,
+          0.984375,
+          0.984375,
+          1.0,
+          1.0,
+          1.0,
+          0.96875,
+          1.0
+        ],
+        "total_round_trips": 15,
+        "retained_completed_round_trips": 15,
+        "target_evaluations": 4192,
+        "wall_s": 0.12483153000357561,
+        "beta": [
+          1.0,
+          0.6095068271022377,
+          0.3714985722842371,
+          0.22643091606597668,
+          0.13801118920922653,
+          0.08411876203952225,
+          0.05127095975047737,
+          0.03125,
+          0.019047088346944928,
+          0.011609330383882408,
+          0.007075966127061769,
+          0.004312849662788331,
+          0.002628711313735071,
+          0.001602217492202417,
+          0.0009765625,
+          0.0
+        ]
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h1-baseline",
+        "history": 1,
+        "family": "baseline",
+        "maximum_state_mean_rhat": 1.0806466083808364,
+        "maximum_cdf_rhat": 1.1032276807044776,
+        "maximum_fault_rhat": 1.0,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 1,
+        "named_fault_rhat": 1.0,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.0,
+            "cold_node_changes": 23,
+            "cold_mask_changes": 0,
+            "cold_walker_count": 14,
+            "retained_edge_acceptance": [
+              0.90625,
+              0.84375,
+              0.9375,
+              0.78125,
+              0.78125,
+              0.78125,
+              0.875,
+              0.9375,
+              1.0,
+              0.84375,
+              0.96875,
+              0.9375,
+              0.9375,
+              1.0,
+              1.0
+            ],
+            "retained_completed_trips": 4
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.0,
+            "cold_node_changes": 21,
+            "cold_mask_changes": 0,
+            "cold_walker_count": 14,
+            "retained_edge_acceptance": [
+              0.875,
+              0.875,
+              1.0,
+              0.9375,
+              0.6875,
+              0.875,
+              0.84375,
+              0.71875,
+              0.96875,
+              0.875,
+              0.875,
+              1.0,
+              1.0,
+              1.0,
+              0.96875
+            ],
+            "retained_completed_trips": 3
+          }
+        ],
+        "prior_endpoint_acceptance": 0.984375,
+        "minimum_pooled_edge_acceptance": 0.734375,
+        "minimum_individual_edge_acceptance": 0.6875,
+        "pooled_retained_edges": [
+          0.890625,
+          0.859375,
+          0.96875,
+          0.859375,
+          0.734375,
+          0.828125,
+          0.859375,
+          0.828125,
+          0.984375,
+          0.859375,
+          0.921875,
+          0.96875,
+          0.96875,
+          1.0,
+          0.984375
+        ],
+        "total_round_trips": 7,
+        "retained_completed_round_trips": 7,
+        "target_evaluations": 4192,
+        "wall_s": 0.1285173000069335,
+        "beta": [
+          1.0,
+          0.7071067811865476,
+          0.5,
+          0.3535533905932738,
+          0.25,
+          0.1767766952966369,
+          0.125,
+          0.08838834764831845,
+          0.0625,
+          0.04419417382415922,
+          0.03125,
+          0.02209708691207961,
+          0.015625,
+          0.011048543456039806,
+          0.0078125,
+          0.0
+        ]
+      },
+      {
+        "dataset": "hexapod-tail-smoke-20261018-01",
+        "id": "sample-h1-tuned",
+        "history": 1,
+        "family": "tuned",
+        "maximum_state_mean_rhat": 1.1119471357822275,
+        "maximum_cdf_rhat": 1.1063225297539265,
+        "maximum_fault_rhat": 1.0,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 1,
+        "named_fault_rhat": 1.0,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.0,
+            "cold_node_changes": 16,
+            "cold_mask_changes": 2,
+            "cold_walker_count": 12,
+            "retained_edge_acceptance": [
+              0.75,
+              0.8125,
+              0.84375,
+              0.71875,
+              0.6875,
+              0.71875,
+              0.96875,
+              0.96875,
+              1.0,
+              0.96875,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "retained_completed_trips": 4
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.0,
+            "cold_node_changes": 20,
+            "cold_mask_changes": 2,
+            "cold_walker_count": 12,
+            "retained_edge_acceptance": [
+              0.8125,
+              0.78125,
+              0.84375,
+              0.71875,
+              0.71875,
+              0.84375,
+              0.90625,
+              0.9375,
+              0.96875,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0,
+              1.0
+            ],
+            "retained_completed_trips": 5
+          }
+        ],
+        "prior_endpoint_acceptance": 1.0,
+        "minimum_pooled_edge_acceptance": 0.703125,
+        "minimum_individual_edge_acceptance": 0.6875,
+        "pooled_retained_edges": [
+          0.78125,
+          0.796875,
+          0.84375,
+          0.71875,
+          0.703125,
+          0.78125,
+          0.9375,
+          0.953125,
+          0.984375,
+          0.984375,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "total_round_trips": 9,
+        "retained_completed_round_trips": 9,
+        "target_evaluations": 4192,
+        "wall_s": 0.12513866199878976,
+        "beta": [
+          1.0,
+          0.6095068271022377,
+          0.3714985722842371,
+          0.22643091606597668,
+          0.13801118920922653,
+          0.08411876203952225,
+          0.05127095975047737,
+          0.03125,
+          0.019047088346944928,
+          0.011609330383882408,
+          0.007075966127061769,
+          0.004312849662788331,
+          0.002628711313735071,
+          0.001602217492202417,
+          0.0009765625,
+          0.0
+        ]
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h0-baseline",
+        "history": 0,
+        "family": "baseline",
+        "maximum_state_mean_rhat": 1.0036269335197356,
+        "maximum_cdf_rhat": 1.0040909656465544,
+        "maximum_fault_rhat": 1.0033322000508313,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 6,
+        "named_fault_rhat": 1.0023437633540953,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.0224609375,
+            "cold_node_changes": 277,
+            "cold_mask_changes": 132,
+            "cold_walker_count": 16,
+            "retained_edge_acceptance": [
+              0.712890625,
+              0.66015625,
+              0.712890625,
+              0.7265625,
+              0.744140625,
+              0.734375,
+              0.767578125,
+              0.822265625,
+              0.8359375,
+              0.9140625,
+              0.923828125,
+              0.951171875,
+              0.96484375,
+              0.978515625,
+              0.943359375
+            ],
+            "retained_completed_trips": 63
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.0263671875,
+            "cold_node_changes": 290,
+            "cold_mask_changes": 108,
+            "cold_walker_count": 16,
+            "retained_edge_acceptance": [
+              0.728515625,
+              0.734375,
+              0.705078125,
+              0.728515625,
+              0.724609375,
+              0.748046875,
+              0.744140625,
+              0.83203125,
+              0.85546875,
+              0.89453125,
+              0.935546875,
+              0.95703125,
+              0.974609375,
+              0.98828125,
+              0.939453125
+            ],
+            "retained_completed_trips": 71
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 0.0390625,
+            "cold_node_changes": 288,
+            "cold_mask_changes": 142,
+            "cold_walker_count": 16,
+            "retained_edge_acceptance": [
+              0.716796875,
+              0.689453125,
+              0.68359375,
+              0.703125,
+              0.748046875,
+              0.697265625,
+              0.7734375,
+              0.822265625,
+              0.87109375,
+              0.927734375,
+              0.9296875,
+              0.94921875,
+              0.966796875,
+              0.966796875,
+              0.953125
+            ],
+            "retained_completed_trips": 71
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 0.01953125,
+            "cold_node_changes": 289,
+            "cold_mask_changes": 87,
+            "cold_walker_count": 15,
+            "retained_edge_acceptance": [
+              0.724609375,
+              0.693359375,
+              0.701171875,
+              0.72265625,
+              0.734375,
+              0.701171875,
+              0.80078125,
+              0.787109375,
+              0.873046875,
+              0.890625,
+              0.93359375,
+              0.958984375,
+              0.962890625,
+              0.982421875,
+              0.94140625
+            ],
+            "retained_completed_trips": 69
+          }
+        ],
+        "prior_endpoint_acceptance": 0.9443359375,
+        "minimum_pooled_edge_acceptance": 0.6943359375,
+        "minimum_individual_edge_acceptance": 0.66015625,
+        "pooled_retained_edges": [
+          0.720703125,
+          0.6943359375,
+          0.70068359375,
+          0.72021484375,
+          0.73779296875,
+          0.72021484375,
+          0.771484375,
+          0.81591796875,
+          0.85888671875,
+          0.90673828125,
+          0.9306640625,
+          0.9541015625,
+          0.96728515625,
+          0.97900390625,
+          0.9443359375
+        ],
+        "total_round_trips": 367,
+        "retained_completed_round_trips": 274,
+        "target_evaluations": 159808,
+        "wall_s": 22.755629042017972,
+        "beta": [
+          1.0,
+          0.7071067811865476,
+          0.5,
+          0.3535533905932738,
+          0.25,
+          0.1767766952966369,
+          0.125,
+          0.08838834764831845,
+          0.0625,
+          0.04419417382415922,
+          0.03125,
+          0.02209708691207961,
+          0.015625,
+          0.011048543456039806,
+          0.0078125,
+          0.0
+        ]
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h0-tuned",
+        "history": 0,
+        "family": "tuned",
+        "maximum_state_mean_rhat": 1.0081456938685858,
+        "maximum_cdf_rhat": 1.0100133443930137,
+        "maximum_fault_rhat": 1.0030942227074116,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 6,
+        "named_fault_rhat": 1.0027883293208306,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.01953125,
+            "cold_node_changes": 259,
+            "cold_mask_changes": 105,
+            "cold_walker_count": 16,
+            "retained_edge_acceptance": [
+              0.626953125,
+              0.517578125,
+              0.5703125,
+              0.61328125,
+              0.708984375,
+              0.767578125,
+              0.86328125,
+              0.88671875,
+              0.931640625,
+              0.974609375,
+              0.970703125,
+              0.990234375,
+              0.986328125,
+              0.998046875,
+              0.982421875
+            ],
+            "retained_completed_trips": 51
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.03125,
+            "cold_node_changes": 279,
+            "cold_mask_changes": 114,
+            "cold_walker_count": 16,
+            "retained_edge_acceptance": [
+              0.615234375,
+              0.62109375,
+              0.552734375,
+              0.666015625,
+              0.67578125,
+              0.78125,
+              0.8359375,
+              0.904296875,
+              0.935546875,
+              0.97265625,
+              0.9765625,
+              0.98828125,
+              0.998046875,
+              0.998046875,
+              0.9921875
+            ],
+            "retained_completed_trips": 62
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 0.01171875,
+            "cold_node_changes": 255,
+            "cold_mask_changes": 113,
+            "cold_walker_count": 16,
+            "retained_edge_acceptance": [
+              0.591796875,
+              0.609375,
+              0.572265625,
+              0.6484375,
+              0.701171875,
+              0.7265625,
+              0.861328125,
+              0.89453125,
+              0.935546875,
+              0.97265625,
+              0.974609375,
+              0.994140625,
+              0.990234375,
+              0.990234375,
+              0.998046875
+            ],
+            "retained_completed_trips": 53
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 0.0166015625,
+            "cold_node_changes": 248,
+            "cold_mask_changes": 96,
+            "cold_walker_count": 16,
+            "retained_edge_acceptance": [
+              0.580078125,
+              0.552734375,
+              0.630859375,
+              0.630859375,
+              0.6328125,
+              0.7578125,
+              0.845703125,
+              0.916015625,
+              0.951171875,
+              0.96484375,
+              0.98046875,
+              0.99609375,
+              0.98828125,
+              0.998046875,
+              0.99609375
+            ],
+            "retained_completed_trips": 56
+          }
+        ],
+        "prior_endpoint_acceptance": 0.9921875,
+        "minimum_pooled_edge_acceptance": 0.5751953125,
+        "minimum_individual_edge_acceptance": 0.517578125,
+        "pooled_retained_edges": [
+          0.603515625,
+          0.5751953125,
+          0.58154296875,
+          0.6396484375,
+          0.6796875,
+          0.75830078125,
+          0.8515625,
+          0.900390625,
+          0.9384765625,
+          0.97119140625,
+          0.9755859375,
+          0.9921875,
+          0.99072265625,
+          0.99609375,
+          0.9921875
+        ],
+        "total_round_trips": 285,
+        "retained_completed_round_trips": 222,
+        "target_evaluations": 159808,
+        "wall_s": 20.994620004988974,
+        "beta": [
+          1.0,
+          0.6095068271022377,
+          0.3714985722842371,
+          0.22643091606597668,
+          0.13801118920922653,
+          0.08411876203952225,
+          0.05127095975047737,
+          0.03125,
+          0.019047088346944928,
+          0.011609330383882408,
+          0.007075966127061769,
+          0.004312849662788331,
+          0.002628711313735071,
+          0.001602217492202417,
+          0.0009765625,
+          0.0
+        ]
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h1-baseline",
+        "history": 1,
+        "family": "baseline",
+        "maximum_state_mean_rhat": 1.027725396590281,
+        "maximum_cdf_rhat": 1.0224358049375468,
+        "maximum_fault_rhat": 1.0733593213262655,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 15,
+        "named_fault_rhat": 1.016149491698109,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.994140625,
+            "cold_node_changes": 203,
+            "cold_mask_changes": 211,
+            "cold_walker_count": 11,
+            "retained_edge_acceptance": [
+              0.41796875,
+              0.427734375,
+              0.451171875,
+              0.556640625,
+              0.521484375,
+              0.626953125,
+              0.55859375,
+              0.595703125,
+              0.662109375,
+              0.626953125,
+              0.583984375,
+              0.6484375,
+              0.609375,
+              0.65234375,
+              0.02734375
+            ],
+            "retained_completed_trips": 0
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.9921875,
+            "cold_node_changes": 193,
+            "cold_mask_changes": 167,
+            "cold_walker_count": 10,
+            "retained_edge_acceptance": [
+              0.431640625,
+              0.447265625,
+              0.498046875,
+              0.568359375,
+              0.50390625,
+              0.564453125,
+              0.61328125,
+              0.623046875,
+              0.587890625,
+              0.587890625,
+              0.666015625,
+              0.625,
+              0.654296875,
+              0.59765625,
+              0.017578125
+            ],
+            "retained_completed_trips": 1
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 0.9931640625,
+            "cold_node_changes": 191,
+            "cold_mask_changes": 166,
+            "cold_walker_count": 11,
+            "retained_edge_acceptance": [
+              0.392578125,
+              0.451171875,
+              0.4453125,
+              0.544921875,
+              0.5859375,
+              0.564453125,
+              0.671875,
+              0.658203125,
+              0.56640625,
+              0.646484375,
+              0.626953125,
+              0.61328125,
+              0.658203125,
+              0.62890625,
+              0.0
+            ],
+            "retained_completed_trips": 0
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 0.9697265625,
+            "cold_node_changes": 204,
+            "cold_mask_changes": 202,
+            "cold_walker_count": 11,
+            "retained_edge_acceptance": [
+              0.4609375,
+              0.482421875,
+              0.537109375,
+              0.509765625,
+              0.546875,
+              0.55078125,
+              0.587890625,
+              0.55859375,
+              0.56640625,
+              0.62890625,
+              0.6484375,
+              0.658203125,
+              0.619140625,
+              0.701171875,
+              0.0078125
+            ],
+            "retained_completed_trips": 1
+          }
+        ],
+        "prior_endpoint_acceptance": 0.01318359375,
+        "minimum_pooled_edge_acceptance": 0.01318359375,
+        "minimum_individual_edge_acceptance": 0.0,
+        "pooled_retained_edges": [
+          0.42578125,
+          0.4521484375,
+          0.48291015625,
+          0.544921875,
+          0.53955078125,
+          0.57666015625,
+          0.60791015625,
+          0.60888671875,
+          0.595703125,
+          0.62255859375,
+          0.63134765625,
+          0.63623046875,
+          0.63525390625,
+          0.64501953125,
+          0.01318359375
+        ],
+        "total_round_trips": 2,
+        "retained_completed_round_trips": 2,
+        "target_evaluations": 159808,
+        "wall_s": 477.19457062199945,
+        "beta": [
+          1.0,
+          0.7071067811865476,
+          0.5,
+          0.3535533905932738,
+          0.25,
+          0.1767766952966369,
+          0.125,
+          0.08838834764831845,
+          0.0625,
+          0.04419417382415922,
+          0.03125,
+          0.02209708691207961,
+          0.015625,
+          0.011048543456039806,
+          0.0078125,
+          0.0
+        ]
+      },
+      {
+        "dataset": "hexapod-tail-screen-20261018-01",
+        "id": "sample-h1-tuned",
+        "history": 1,
+        "family": "tuned",
+        "maximum_state_mean_rhat": 1.0519485072666104,
+        "maximum_cdf_rhat": 1.0350635211513879,
+        "maximum_fault_rhat": 1.1609383777391602,
+        "nonfinite_fault_rhats": 0,
+        "named_packet": 15,
+        "named_fault_rhat": 1.0120928490686414,
+        "ladders": [
+          {
+            "chain": 0,
+            "named_fault_occupancy": 0.99609375,
+            "cold_node_changes": 147,
+            "cold_mask_changes": 126,
+            "cold_walker_count": 6,
+            "retained_edge_acceptance": [
+              0.1875,
+              0.275390625,
+              0.392578125,
+              0.390625,
+              0.470703125,
+              0.46484375,
+              0.44140625,
+              0.484375,
+              0.53125,
+              0.541015625,
+              0.560546875,
+              0.630859375,
+              0.619140625,
+              0.75,
+              0.5234375
+            ],
+            "retained_completed_trips": 1
+          },
+          {
+            "chain": 1,
+            "named_fault_occupancy": 0.98046875,
+            "cold_node_changes": 173,
+            "cold_mask_changes": 154,
+            "cold_walker_count": 7,
+            "retained_edge_acceptance": [
+              0.318359375,
+              0.251953125,
+              0.3203125,
+              0.39453125,
+              0.421875,
+              0.455078125,
+              0.5078125,
+              0.533203125,
+              0.447265625,
+              0.5078125,
+              0.60546875,
+              0.630859375,
+              0.681640625,
+              0.755859375,
+              0.552734375
+            ],
+            "retained_completed_trips": 2
+          },
+          {
+            "chain": 2,
+            "named_fault_occupancy": 0.98046875,
+            "cold_node_changes": 173,
+            "cold_mask_changes": 170,
+            "cold_walker_count": 8,
+            "retained_edge_acceptance": [
+              0.322265625,
+              0.32421875,
+              0.33203125,
+              0.396484375,
+              0.431640625,
+              0.455078125,
+              0.435546875,
+              0.5546875,
+              0.4375,
+              0.521484375,
+              0.638671875,
+              0.626953125,
+              0.693359375,
+              0.759765625,
+              0.474609375
+            ],
+            "retained_completed_trips": 2
+          },
+          {
+            "chain": 3,
+            "named_fault_occupancy": 1.0,
+            "cold_node_changes": 161,
+            "cold_mask_changes": 152,
+            "cold_walker_count": 10,
+            "retained_edge_acceptance": [
+              0.302734375,
+              0.283203125,
+              0.357421875,
+              0.494140625,
+              0.419921875,
+              0.447265625,
+              0.47265625,
+              0.4609375,
+              0.44921875,
+              0.591796875,
+              0.59375,
+              0.654296875,
+              0.640625,
+              0.7421875,
+              0.6171875
+            ],
+            "retained_completed_trips": 1
+          }
+        ],
+        "prior_endpoint_acceptance": 0.5419921875,
+        "minimum_pooled_edge_acceptance": 0.28271484375,
+        "minimum_individual_edge_acceptance": 0.1875,
+        "pooled_retained_edges": [
+          0.28271484375,
+          0.28369140625,
+          0.3505859375,
+          0.4189453125,
+          0.43603515625,
+          0.45556640625,
+          0.46435546875,
+          0.50830078125,
+          0.46630859375,
+          0.54052734375,
+          0.599609375,
+          0.6357421875,
+          0.65869140625,
+          0.751953125,
+          0.5419921875
+        ],
+        "total_round_trips": 6,
+        "retained_completed_round_trips": 6,
+        "target_evaluations": 159808,
+        "wall_s": 487.4237899709842,
+        "beta": [
+          1.0,
+          0.6095068271022377,
+          0.3714985722842371,
+          0.22643091606597668,
+          0.13801118920922653,
+          0.08411876203952225,
+          0.05127095975047737,
+          0.03125,
+          0.019047088346944928,
+          0.011609330383882408,
+          0.007075966127061769,
+          0.004312849662788331,
+          0.002628711313735071,
+          0.001602217492202417,
+          0.0009765625,
+          0.0
+        ]
+      }
+    ],
+    "mixing_qualified": false,
+    "physical_qualified": false,
+    "new_truth_histories": 0,
+    "independent_calibration_repeat": false
+  },
+  "context_diagnostics": {
+    "cases": [
+      {
+        "id": "sample-h0-baseline",
+        "worst_fault_packet": 10,
+        "worst_fault_rhat": 1.0033322000508313,
+        "worst_mean": [
+          1.0036269335197356,
+          "pitch_error"
+        ],
+        "worst_cdf": [
+          1.0040909656465544,
+          "px"
+        ],
+        "pooled_retained_edge_acceptance": [
+          0.720703125,
+          0.6943359375,
+          0.70068359375,
+          0.72021484375,
+          0.73779296875,
+          0.72021484375,
+          0.771484375,
+          0.81591796875,
+          0.85888671875,
+          0.90673828125,
+          0.9306640625,
+          0.9541015625,
+          0.96728515625,
+          0.97900390625,
+          0.9443359375
+        ],
+        "ladders": [
+          {
+            "chain": 0,
+            "worst_packet_fault_occupancy": 0.123046875,
+            "worst_packet_bit_transitions": 94,
+            "cold_input_acceptance_including_warmup": 0.7819010416666666,
+            "cold_post_exchange_node_changes": 277,
+            "node_probability": [
+              0.396484375,
+              0.123046875,
+              0.326171875,
+              0.076171875,
+              0.06640625,
+              0.01171875
+            ],
+            "cold_walker_count": 16
+          },
+          {
+            "chain": 1,
+            "worst_packet_fault_occupancy": 0.08203125,
+            "worst_packet_bit_transitions": 60,
+            "cold_input_acceptance_including_warmup": 0.7571614583333334,
+            "cold_post_exchange_node_changes": 290,
+            "node_probability": [
+              0.380859375,
+              0.166015625,
+              0.275390625,
+              0.12109375,
+              0.046875,
+              0.009765625
+            ],
+            "cold_walker_count": 16
+          },
+          {
+            "chain": 2,
+            "worst_packet_fault_occupancy": 0.103515625,
+            "worst_packet_bit_transitions": 92,
+            "cold_input_acceptance_including_warmup": 0.79296875,
+            "cold_post_exchange_node_changes": 288,
+            "node_probability": [
+              0.380859375,
+              0.1328125,
+              0.34375,
+              0.09375,
+              0.041015625,
+              0.0078125
+            ],
+            "cold_walker_count": 16
+          },
+          {
+            "chain": 3,
+            "worst_packet_fault_occupancy": 0.064453125,
+            "worst_packet_bit_transitions": 60,
+            "cold_input_acceptance_including_warmup": 0.767578125,
+            "cold_post_exchange_node_changes": 289,
+            "node_probability": [
+              0.44921875,
+              0.115234375,
+              0.294921875,
+              0.1015625,
+              0.033203125,
+              0.005859375
+            ],
+            "cold_walker_count": 15
+          }
+        ]
+      },
+      {
+        "id": "sample-h0-tuned",
+        "worst_fault_packet": 8,
+        "worst_fault_rhat": 1.0030942227074116,
+        "worst_mean": [
+          1.0081456938685858,
+          "py"
+        ],
+        "worst_cdf": [
+          1.0100133443930137,
+          "vy"
+        ],
+        "pooled_retained_edge_acceptance": [
+          0.603515625,
+          0.5751953125,
+          0.58154296875,
+          0.6396484375,
+          0.6796875,
+          0.75830078125,
+          0.8515625,
+          0.900390625,
+          0.9384765625,
+          0.97119140625,
+          0.9755859375,
+          0.9921875,
+          0.99072265625,
+          0.99609375,
+          0.9921875
+        ],
+        "ladders": [
+          {
+            "chain": 0,
+            "worst_packet_fault_occupancy": 0.0107421875,
+            "worst_packet_bit_transitions": 14,
+            "cold_input_acceptance_including_warmup": 0.7786458333333334,
+            "cold_post_exchange_node_changes": 259,
+            "node_probability": [
+              0.40625,
+              0.130859375,
+              0.287109375,
+              0.111328125,
+              0.048828125,
+              0.015625
+            ],
+            "cold_walker_count": 16
+          },
+          {
+            "chain": 1,
+            "worst_packet_fault_occupancy": 0.01953125,
+            "worst_packet_bit_transitions": 26,
+            "cold_input_acceptance_including_warmup": 0.759765625,
+            "cold_post_exchange_node_changes": 279,
+            "node_probability": [
+              0.384765625,
+              0.123046875,
+              0.341796875,
+              0.099609375,
+              0.044921875,
+              0.005859375
+            ],
+            "cold_walker_count": 16
+          },
+          {
+            "chain": 2,
+            "worst_packet_fault_occupancy": 0.03515625,
+            "worst_packet_bit_transitions": 40,
+            "cold_input_acceptance_including_warmup": 0.7845052083333334,
+            "cold_post_exchange_node_changes": 255,
+            "node_probability": [
+              0.388671875,
+              0.1171875,
+              0.361328125,
+              0.0859375,
+              0.0390625,
+              0.0078125
+            ],
+            "cold_walker_count": 16
+          },
+          {
+            "chain": 3,
+            "worst_packet_fault_occupancy": 0.033203125,
+            "worst_packet_bit_transitions": 30,
+            "cold_input_acceptance_including_warmup": 0.7688802083333334,
+            "cold_post_exchange_node_changes": 248,
+            "node_probability": [
+              0.51953125,
+              0.126953125,
+              0.212890625,
+              0.091796875,
+              0.037109375,
+              0.01171875
+            ],
+            "cold_walker_count": 16
+          }
+        ]
+      },
+      {
+        "id": "sample-h1-baseline",
+        "worst_fault_packet": 60,
+        "worst_fault_rhat": 1.0733593213262655,
+        "worst_mean": [
+          1.027725396590281,
+          "vx"
+        ],
+        "worst_cdf": [
+          1.0224358049375468,
+          "height_error"
+        ],
+        "pooled_retained_edge_acceptance": [
+          0.42578125,
+          0.4521484375,
+          0.48291015625,
+          0.544921875,
+          0.53955078125,
+          0.57666015625,
+          0.60791015625,
+          0.60888671875,
+          0.595703125,
+          0.62255859375,
+          0.63134765625,
+          0.63623046875,
+          0.63525390625,
+          0.64501953125,
+          0.01318359375
+        ],
+        "ladders": [
+          {
+            "chain": 0,
+            "worst_packet_fault_occupancy": 0.234375,
+            "worst_packet_bit_transitions": 79,
+            "cold_input_acceptance_including_warmup": 0.14908854166666666,
+            "cold_post_exchange_node_changes": 203,
+            "node_probability": [
+              0.130859375,
+              0.021484375,
+              0.419921875,
+              0.10546875,
+              0.251953125,
+              0.0703125
+            ],
+            "cold_walker_count": 11
+          },
+          {
+            "chain": 1,
+            "worst_packet_fault_occupancy": 0.078125,
+            "worst_packet_bit_transitions": 21,
+            "cold_input_acceptance_including_warmup": 0.17122395833333334,
+            "cold_post_exchange_node_changes": 193,
+            "node_probability": [
+              0.11328125,
+              0.01953125,
+              0.48046875,
+              0.09765625,
+              0.2421875,
+              0.046875
+            ],
+            "cold_walker_count": 10
+          },
+          {
+            "chain": 2,
+            "worst_packet_fault_occupancy": 0.095703125,
+            "worst_packet_bit_transitions": 26,
+            "cold_input_acceptance_including_warmup": 0.13151041666666666,
+            "cold_post_exchange_node_changes": 191,
+            "node_probability": [
+              0.134765625,
+              0.021484375,
+              0.43359375,
+              0.056640625,
+              0.283203125,
+              0.0703125
+            ],
+            "cold_walker_count": 11
+          },
+          {
+            "chain": 3,
+            "worst_packet_fault_occupancy": 0.060546875,
+            "worst_packet_bit_transitions": 16,
+            "cold_input_acceptance_including_warmup": 0.17513020833333334,
+            "cold_post_exchange_node_changes": 204,
+            "node_probability": [
+              0.119140625,
+              0.00390625,
+              0.5,
+              0.0703125,
+              0.275390625,
+              0.03125
+            ],
+            "cold_walker_count": 11
+          }
+        ]
+      },
+      {
+        "id": "sample-h1-tuned",
+        "worst_fault_packet": 60,
+        "worst_fault_rhat": 1.1609383777391602,
+        "worst_mean": [
+          1.0519485072666104,
+          "height_error"
+        ],
+        "worst_cdf": [
+          1.0350635211513879,
+          "height_error"
+        ],
+        "pooled_retained_edge_acceptance": [
+          0.28271484375,
+          0.28369140625,
+          0.3505859375,
+          0.4189453125,
+          0.43603515625,
+          0.45556640625,
+          0.46435546875,
+          0.50830078125,
+          0.46630859375,
+          0.54052734375,
+          0.599609375,
+          0.6357421875,
+          0.65869140625,
+          0.751953125,
+          0.5419921875
+        ],
+        "ladders": [
+          {
+            "chain": 0,
+            "worst_packet_fault_occupancy": 0.466796875,
+            "worst_packet_bit_transitions": 47,
+            "cold_input_acceptance_including_warmup": 0.134765625,
+            "cold_post_exchange_node_changes": 147,
+            "node_probability": [
+              0.12890625,
+              0.015625,
+              0.419921875,
+              0.11328125,
+              0.25,
+              0.072265625
+            ],
+            "cold_walker_count": 6
+          },
+          {
+            "chain": 1,
+            "worst_packet_fault_occupancy": 0.03125,
+            "worst_packet_bit_transitions": 10,
+            "cold_input_acceptance_including_warmup": 0.18489583333333334,
+            "cold_post_exchange_node_changes": 173,
+            "node_probability": [
+              0.1328125,
+              0.021484375,
+              0.4921875,
+              0.072265625,
+              0.2578125,
+              0.0234375
+            ],
+            "cold_walker_count": 7
+          },
+          {
+            "chain": 2,
+            "worst_packet_fault_occupancy": 0.26953125,
+            "worst_packet_bit_transitions": 66,
+            "cold_input_acceptance_including_warmup": 0.17122395833333334,
+            "cold_post_exchange_node_changes": 173,
+            "node_probability": [
+              0.146484375,
+              0.013671875,
+              0.451171875,
+              0.044921875,
+              0.296875,
+              0.046875
+            ],
+            "cold_walker_count": 8
+          },
+          {
+            "chain": 3,
+            "worst_packet_fault_occupancy": 0.181640625,
+            "worst_packet_bit_transitions": 56,
+            "cold_input_acceptance_including_warmup": 0.17447916666666666,
+            "cold_post_exchange_node_changes": 161,
+            "node_probability": [
+              0.103515625,
+              0.0,
+              0.5390625,
+              0.064453125,
+              0.2734375,
+              0.01953125
+            ],
+            "cold_walker_count": 10
+          }
+        ]
+      }
+    ]
+  },
+  "outcomes": {
+    "hexapod-tail-smoke-20261018-01": {
+      "schema_version": 1,
+      "pilot_requested": 6,
+      "pilot_results": [
+        {
+          "id": "pilot-h0-floor10",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "364640033925790977",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.11497885899734683,
+          "maximum_mean_rhat": 1.099226318333464,
+          "maximum_cdf_rhat": 1.1246358409659576,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 14,
+          "retained_edge_counts": [
+            [
+              32,
+              26
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              26
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              32,
+              21
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ]
+          ],
+          "history": 0,
+          "floor": 10
+        },
+        {
+          "id": "pilot-h0-floor14",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "7421884818949859561",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.5,0.25,0.125,0.0625,0.03125,0.015625,0.0078125,0.00390625,0.001953125,0.0009765625,0.00048828125,0.000244140625,0.0001220703125,6.103515625e-05,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.11998480098554865,
+          "maximum_mean_rhat": 1.2374058214613846,
+          "maximum_cdf_rhat": 1.1951186591766874,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 12,
+          "retained_edge_counts": [
+            [
+              32,
+              26
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              25
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              23
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              22
+            ],
+            [
+              32,
+              25
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ]
+          ],
+          "history": 0,
+          "floor": 14
+        },
+        {
+          "id": "pilot-h0-floor18",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "11574890201214296182",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.4101676780038189,0.1682375240790445,0.06900559460461327,0.028303864508247074,0.011609330383882408,0.004761772086736232,0.001953125,0.0008011087461012085,0.0003285889142168839,0.00013477655196213526,5.52809853676701e-05,2.2674473406020328e-05,9.300336106906696e-06,3.814697265625e-06,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.14115723699796945,
+          "maximum_mean_rhat": 1.2560512673587017,
+          "maximum_cdf_rhat": 1.3014256065067735,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 12,
+          "retained_edge_counts": [
+            [
+              32,
+              16
+            ],
+            [
+              32,
+              25
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              22
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ]
+          ],
+          "history": 0,
+          "floor": 18
+        },
+        {
+          "id": "pilot-h1-floor10",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "7829506417897511622",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.1259074379922822,
+          "maximum_mean_rhat": 1.077008566222572,
+          "maximum_cdf_rhat": 1.0558240822947842,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 6,
+          "retained_edge_counts": [
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              26
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              25
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              22
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              32,
+              23
+            ],
+            [
+              32,
+              23
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              26
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              31
+            ]
+          ],
+          "history": 1,
+          "floor": 10
+        },
+        {
+          "id": "pilot-h1-floor14",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "17730785400478408486",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.5,0.25,0.125,0.0625,0.03125,0.015625,0.0078125,0.00390625,0.001953125,0.0009765625,0.00048828125,0.000244140625,0.0001220703125,6.103515625e-05,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.1408084290160332,
+          "maximum_mean_rhat": 1.051791052396049,
+          "maximum_cdf_rhat": 1.100854791606445,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 3,
+          "retained_edge_counts": [
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              21
+            ],
+            [
+              32,
+              20
+            ],
+            [
+              32,
+              24
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              25
+            ],
+            [
+              32,
+              22
+            ],
+            [
+              32,
+              20
+            ],
+            [
+              32,
+              18
+            ],
+            [
+              32,
+              26
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              29
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ]
+          ],
+          "history": 1,
+          "floor": 14
+        },
+        {
+          "id": "pilot-h1-floor18",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "4243187750328321453",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.4101676780038189,0.1682375240790445,0.06900559460461327,0.028303864508247074,0.011609330383882408,0.004761772086736232,0.001953125,0.0008011087461012085,0.0003285889142168839,0.00013477655196213526,5.52809853676701e-05,2.2674473406020328e-05,9.300336106906696e-06,3.814697265625e-06,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.12445763702271506,
+          "maximum_mean_rhat": 1.070776257860237,
+          "maximum_cdf_rhat": 1.0582561357011677,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 3,
+          "retained_edge_counts": [
+            [
+              32,
+              23
+            ],
+            [
+              32,
+              23
+            ],
+            [
+              32,
+              18
+            ],
+            [
+              32,
+              20
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              27
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              19
+            ],
+            [
+              32,
+              16
+            ],
+            [
+              32,
+              20
+            ],
+            [
+              32,
+              23
+            ],
+            [
+              32,
+              28
+            ],
+            [
+              32,
+              30
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              31
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              32,
+              32
+            ]
+          ],
+          "history": 1,
+          "floor": 18
+        }
+      ],
+      "sampling_requested": 4,
+      "sampling_results": [
+        {
+          "id": "sample-h0-baseline",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "10917794178125733195",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.7071067811865476,0.5,0.3535533905932738,0.25,0.1767766952966369,0.125,0.08838834764831845,0.0625,0.04419417382415922,0.03125,0.02209708691207961,0.015625,0.011048543456039806,0.0078125,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.11482084600720555,
+          "maximum_mean_rhat": 1.0342081179466567,
+          "maximum_cdf_rhat": 1.0920241228099457,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 13,
+          "history": 0
+        },
+        {
+          "id": "sample-h0-tuned",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "10917794178125733195",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.12483153000357561,
+          "maximum_mean_rhat": 1.133759593056867,
+          "maximum_cdf_rhat": 1.1475597991307736,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 15,
+          "history": 0
+        },
+        {
+          "id": "sample-h1-baseline",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "5087174556951337459",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.7071067811865476,0.5,0.3535533905932738,0.25,0.1767766952966369,0.125,0.08838834764831845,0.0625,0.04419417382415922,0.03125,0.02209708691207961,0.015625,0.011048543456039806,0.0078125,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.1285173000069335,
+          "maximum_mean_rhat": 1.0806466083808364,
+          "maximum_cdf_rhat": 1.1032276807044776,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 7,
+          "history": 1
+        },
+        {
+          "id": "sample-h1-tuned",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-smoke-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "5087174556951337459",
+            "--steps",
+            "4",
+            "--chains",
+            "2",
+            "--warmup",
+            "16",
+            "--draws",
+            "64",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 0.12513866199878976,
+          "maximum_mean_rhat": 1.1119471357822275,
+          "maximum_cdf_rhat": 1.1063225297539265,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 4192,
+          "round_trips": 9,
+          "history": 1
+        }
+      ],
+      "all_computed": true,
+      "selected": true,
+      "smoke": true,
+      "new_truth_histories": 0,
+      "mixing_qualified": false,
+      "confidence_qualified": false,
+      "control_qualified": false,
+      "deadline_qualified": false
+    },
+    "hexapod-tail-screen-20261018-01": {
+      "schema_version": 1,
+      "pilot_requested": 6,
+      "pilot_results": [
+        {
+          "id": "pilot-h0-floor10",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "12299797159709253557",
+            "--steps",
+            "16",
+            "--chains",
+            "4",
+            "--warmup",
+            "128",
+            "--draws",
+            "256",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 5.483381284022471,
+          "maximum_mean_rhat": 1.0105821943012432,
+          "maximum_cdf_rhat": 1.0133962925137745,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 40000,
+          "round_trips": 53,
+          "retained_edge_counts": [
+            [
+              128,
+              79
+            ],
+            [
+              128,
+              81
+            ],
+            [
+              128,
+              79
+            ],
+            [
+              128,
+              82
+            ],
+            [
+              128,
+              88
+            ],
+            [
+              128,
+              90
+            ],
+            [
+              128,
+              112
+            ],
+            [
+              128,
+              118
+            ],
+            [
+              128,
+              118
+            ],
+            [
+              128,
+              122
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              78
+            ],
+            [
+              128,
+              68
+            ],
+            [
+              128,
+              78
+            ],
+            [
+              128,
+              76
+            ],
+            [
+              128,
+              87
+            ],
+            [
+              128,
+              103
+            ],
+            [
+              128,
+              106
+            ],
+            [
+              128,
+              116
+            ],
+            [
+              128,
+              122
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              80
+            ],
+            [
+              128,
+              73
+            ],
+            [
+              128,
+              79
+            ],
+            [
+              128,
+              83
+            ],
+            [
+              128,
+              84
+            ],
+            [
+              128,
+              107
+            ],
+            [
+              128,
+              112
+            ],
+            [
+              128,
+              112
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              95
+            ],
+            [
+              128,
+              74
+            ],
+            [
+              128,
+              90
+            ],
+            [
+              128,
+              69
+            ],
+            [
+              128,
+              83
+            ],
+            [
+              128,
+              89
+            ],
+            [
+              128,
+              113
+            ],
+            [
+              128,
+              117
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              126
+            ]
+          ],
+          "history": 0,
+          "floor": 10
+        },
+        {
+          "id": "pilot-h0-floor14",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "8440740576422081101",
+            "--steps",
+            "16",
+            "--chains",
+            "4",
+            "--warmup",
+            "128",
+            "--draws",
+            "256",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.5,0.25,0.125,0.0625,0.03125,0.015625,0.0078125,0.00390625,0.001953125,0.0009765625,0.00048828125,0.000244140625,0.0001220703125,6.103515625e-05,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 5.482261558005121,
+          "maximum_mean_rhat": 1.013851113835586,
+          "maximum_cdf_rhat": 1.012316733078477,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 40000,
+          "round_trips": 34,
+          "retained_edge_counts": [
+            [
+              128,
+              58
+            ],
+            [
+              128,
+              61
+            ],
+            [
+              128,
+              63
+            ],
+            [
+              128,
+              86
+            ],
+            [
+              128,
+              105
+            ],
+            [
+              128,
+              115
+            ],
+            [
+              128,
+              120
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              61
+            ],
+            [
+              128,
+              66
+            ],
+            [
+              128,
+              59
+            ],
+            [
+              128,
+              72
+            ],
+            [
+              128,
+              99
+            ],
+            [
+              128,
+              114
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              53
+            ],
+            [
+              128,
+              52
+            ],
+            [
+              128,
+              78
+            ],
+            [
+              128,
+              84
+            ],
+            [
+              128,
+              98
+            ],
+            [
+              128,
+              115
+            ],
+            [
+              128,
+              117
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              76
+            ],
+            [
+              128,
+              43
+            ],
+            [
+              128,
+              71
+            ],
+            [
+              128,
+              77
+            ],
+            [
+              128,
+              96
+            ],
+            [
+              128,
+              113
+            ],
+            [
+              128,
+              119
+            ],
+            [
+              128,
+              124
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ]
+          ],
+          "history": 0,
+          "floor": 14
+        },
+        {
+          "id": "pilot-h0-floor18",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "14980386312594118889",
+            "--steps",
+            "16",
+            "--chains",
+            "4",
+            "--warmup",
+            "128",
+            "--draws",
+            "256",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.4101676780038189,0.1682375240790445,0.06900559460461327,0.028303864508247074,0.011609330383882408,0.004761772086736232,0.001953125,0.0008011087461012085,0.0003285889142168839,0.00013477655196213526,5.52809853676701e-05,2.2674473406020328e-05,9.300336106906696e-06,3.814697265625e-06,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 5.378453151992289,
+          "maximum_mean_rhat": 1.0183526003122403,
+          "maximum_cdf_rhat": 1.0198217475246814,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 40000,
+          "round_trips": 23,
+          "retained_edge_counts": [
+            [
+              128,
+              29
+            ],
+            [
+              128,
+              47
+            ],
+            [
+              128,
+              57
+            ],
+            [
+              128,
+              99
+            ],
+            [
+              128,
+              107
+            ],
+            [
+              128,
+              120
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              52
+            ],
+            [
+              128,
+              53
+            ],
+            [
+              128,
+              41
+            ],
+            [
+              128,
+              97
+            ],
+            [
+              128,
+              116
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              34
+            ],
+            [
+              128,
+              40
+            ],
+            [
+              128,
+              67
+            ],
+            [
+              128,
+              91
+            ],
+            [
+              128,
+              112
+            ],
+            [
+              128,
+              119
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              49
+            ],
+            [
+              128,
+              59
+            ],
+            [
+              128,
+              51
+            ],
+            [
+              128,
+              89
+            ],
+            [
+              128,
+              113
+            ],
+            [
+              128,
+              117
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ]
+          ],
+          "history": 0,
+          "floor": 18
+        },
+        {
+          "id": "pilot-h1-floor10",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "1928930660906262235",
+            "--steps",
+            "64",
+            "--chains",
+            "4",
+            "--warmup",
+            "128",
+            "--draws",
+            "256",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 120.57779231498716,
+          "maximum_mean_rhat": 1.3028596371541261,
+          "maximum_cdf_rhat": 1.1763977966565695,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 40000,
+          "round_trips": 0,
+          "retained_edge_counts": [
+            [
+              128,
+              21
+            ],
+            [
+              128,
+              38
+            ],
+            [
+              128,
+              43
+            ],
+            [
+              128,
+              66
+            ],
+            [
+              128,
+              45
+            ],
+            [
+              128,
+              63
+            ],
+            [
+              128,
+              63
+            ],
+            [
+              128,
+              51
+            ],
+            [
+              128,
+              59
+            ],
+            [
+              128,
+              67
+            ],
+            [
+              128,
+              79
+            ],
+            [
+              128,
+              80
+            ],
+            [
+              128,
+              85
+            ],
+            [
+              128,
+              83
+            ],
+            [
+              128,
+              70
+            ],
+            [
+              128,
+              39
+            ],
+            [
+              128,
+              46
+            ],
+            [
+              128,
+              41
+            ],
+            [
+              128,
+              54
+            ],
+            [
+              128,
+              57
+            ],
+            [
+              128,
+              67
+            ],
+            [
+              128,
+              54
+            ],
+            [
+              128,
+              71
+            ],
+            [
+              128,
+              54
+            ],
+            [
+              128,
+              63
+            ],
+            [
+              128,
+              73
+            ],
+            [
+              128,
+              87
+            ],
+            [
+              128,
+              79
+            ],
+            [
+              128,
+              93
+            ],
+            [
+              128,
+              72
+            ],
+            [
+              128,
+              34
+            ],
+            [
+              128,
+              34
+            ],
+            [
+              128,
+              45
+            ],
+            [
+              128,
+              67
+            ],
+            [
+              128,
+              50
+            ],
+            [
+              128,
+              65
+            ],
+            [
+              128,
+              65
+            ],
+            [
+              128,
+              71
+            ],
+            [
+              128,
+              62
+            ],
+            [
+              128,
+              81
+            ],
+            [
+              128,
+              59
+            ],
+            [
+              128,
+              80
+            ],
+            [
+              128,
+              82
+            ],
+            [
+              128,
+              97
+            ],
+            [
+              128,
+              71
+            ],
+            [
+              128,
+              12
+            ],
+            [
+              128,
+              54
+            ],
+            [
+              128,
+              37
+            ],
+            [
+              128,
+              51
+            ],
+            [
+              128,
+              65
+            ],
+            [
+              128,
+              52
+            ],
+            [
+              128,
+              71
+            ],
+            [
+              128,
+              57
+            ],
+            [
+              128,
+              70
+            ],
+            [
+              128,
+              61
+            ],
+            [
+              128,
+              66
+            ],
+            [
+              128,
+              86
+            ],
+            [
+              128,
+              78
+            ],
+            [
+              128,
+              92
+            ],
+            [
+              128,
+              67
+            ]
+          ],
+          "history": 1,
+          "floor": 10
+        },
+        {
+          "id": "pilot-h1-floor14",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "3018642678087156220",
+            "--steps",
+            "64",
+            "--chains",
+            "4",
+            "--warmup",
+            "128",
+            "--draws",
+            "256",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.5,0.25,0.125,0.0625,0.03125,0.015625,0.0078125,0.00390625,0.001953125,0.0009765625,0.00048828125,0.000244140625,0.0001220703125,6.103515625e-05,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 121.24337713199202,
+          "maximum_mean_rhat": 1.2018643136621405,
+          "maximum_cdf_rhat": 1.148792178081381,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 40000,
+          "round_trips": 0,
+          "retained_edge_counts": [
+            [
+              128,
+              13
+            ],
+            [
+              128,
+              44
+            ],
+            [
+              128,
+              30
+            ],
+            [
+              128,
+              25
+            ],
+            [
+              128,
+              44
+            ],
+            [
+              128,
+              28
+            ],
+            [
+              128,
+              69
+            ],
+            [
+              128,
+              52
+            ],
+            [
+              128,
+              55
+            ],
+            [
+              128,
+              94
+            ],
+            [
+              128,
+              102
+            ],
+            [
+              128,
+              114
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              123
+            ],
+            [
+              128,
+              124
+            ],
+            [
+              128,
+              14
+            ],
+            [
+              128,
+              25
+            ],
+            [
+              128,
+              44
+            ],
+            [
+              128,
+              40
+            ],
+            [
+              128,
+              31
+            ],
+            [
+              128,
+              56
+            ],
+            [
+              128,
+              44
+            ],
+            [
+              128,
+              52
+            ],
+            [
+              128,
+              66
+            ],
+            [
+              128,
+              70
+            ],
+            [
+              128,
+              105
+            ],
+            [
+              128,
+              114
+            ],
+            [
+              128,
+              120
+            ],
+            [
+              128,
+              124
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              10
+            ],
+            [
+              128,
+              22
+            ],
+            [
+              128,
+              21
+            ],
+            [
+              128,
+              30
+            ],
+            [
+              128,
+              44
+            ],
+            [
+              128,
+              40
+            ],
+            [
+              128,
+              20
+            ],
+            [
+              128,
+              56
+            ],
+            [
+              128,
+              71
+            ],
+            [
+              128,
+              69
+            ],
+            [
+              128,
+              99
+            ],
+            [
+              128,
+              112
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              123
+            ],
+            [
+              128,
+              124
+            ],
+            [
+              128,
+              6
+            ],
+            [
+              128,
+              36
+            ],
+            [
+              128,
+              28
+            ],
+            [
+              128,
+              36
+            ],
+            [
+              128,
+              28
+            ],
+            [
+              128,
+              41
+            ],
+            [
+              128,
+              62
+            ],
+            [
+              128,
+              74
+            ],
+            [
+              128,
+              58
+            ],
+            [
+              128,
+              82
+            ],
+            [
+              128,
+              104
+            ],
+            [
+              128,
+              113
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              122
+            ]
+          ],
+          "history": 1,
+          "floor": 14
+        },
+        {
+          "id": "pilot-h1-floor18",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "8532575737181670367",
+            "--steps",
+            "64",
+            "--chains",
+            "4",
+            "--warmup",
+            "128",
+            "--draws",
+            "256",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.4101676780038189,0.1682375240790445,0.06900559460461327,0.028303864508247074,0.011609330383882408,0.004761772086736232,0.001953125,0.0008011087461012085,0.0003285889142168839,0.00013477655196213526,5.52809853676701e-05,2.2674473406020328e-05,9.300336106906696e-06,3.814697265625e-06,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 102.97800611102139,
+          "maximum_mean_rhat": 1.230100603874275,
+          "maximum_cdf_rhat": 1.1841582253926106,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 40000,
+          "round_trips": 0,
+          "retained_edge_counts": [
+            [
+              128,
+              5
+            ],
+            [
+              128,
+              10
+            ],
+            [
+              128,
+              21
+            ],
+            [
+              128,
+              17
+            ],
+            [
+              128,
+              40
+            ],
+            [
+              128,
+              29
+            ],
+            [
+              128,
+              50
+            ],
+            [
+              128,
+              78
+            ],
+            [
+              128,
+              105
+            ],
+            [
+              128,
+              110
+            ],
+            [
+              128,
+              123
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              7
+            ],
+            [
+              128,
+              17
+            ],
+            [
+              128,
+              21
+            ],
+            [
+              128,
+              25
+            ],
+            [
+              128,
+              29
+            ],
+            [
+              128,
+              41
+            ],
+            [
+              128,
+              38
+            ],
+            [
+              128,
+              67
+            ],
+            [
+              128,
+              93
+            ],
+            [
+              128,
+              117
+            ],
+            [
+              128,
+              124
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              10
+            ],
+            [
+              128,
+              18
+            ],
+            [
+              128,
+              25
+            ],
+            [
+              128,
+              14
+            ],
+            [
+              128,
+              21
+            ],
+            [
+              128,
+              40
+            ],
+            [
+              128,
+              54
+            ],
+            [
+              128,
+              67
+            ],
+            [
+              128,
+              110
+            ],
+            [
+              128,
+              121
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              126
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              127
+            ],
+            [
+              128,
+              10
+            ],
+            [
+              128,
+              29
+            ],
+            [
+              128,
+              21
+            ],
+            [
+              128,
+              31
+            ],
+            [
+              128,
+              20
+            ],
+            [
+              128,
+              31
+            ],
+            [
+              128,
+              55
+            ],
+            [
+              128,
+              76
+            ],
+            [
+              128,
+              105
+            ],
+            [
+              128,
+              108
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              124
+            ],
+            [
+              128,
+              125
+            ],
+            [
+              128,
+              128
+            ],
+            [
+              128,
+              128
+            ]
+          ],
+          "history": 1,
+          "floor": 18
+        }
+      ],
+      "sampling_requested": 4,
+      "sampling_results": [
+        {
+          "id": "sample-h0-baseline",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "13900590872603722610",
+            "--steps",
+            "16",
+            "--chains",
+            "4",
+            "--warmup",
+            "512",
+            "--draws",
+            "1024",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.7071067811865476,0.5,0.3535533905932738,0.25,0.1767766952966369,0.125,0.08838834764831845,0.0625,0.04419417382415922,0.03125,0.02209708691207961,0.015625,0.011048543456039806,0.0078125,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 22.755629042017972,
+          "maximum_mean_rhat": 1.0036269335197356,
+          "maximum_cdf_rhat": 1.0040909656465544,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 159808,
+          "round_trips": 367,
+          "history": 0
+        },
+        {
+          "id": "sample-h0-tuned",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990913",
+            "--chain-seed",
+            "13900590872603722610",
+            "--steps",
+            "16",
+            "--chains",
+            "4",
+            "--warmup",
+            "512",
+            "--draws",
+            "1024",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 20.994620004988974,
+          "maximum_mean_rhat": 1.0081456938685858,
+          "maximum_cdf_rhat": 1.0100133443930137,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 159808,
+          "round_trips": 285,
+          "history": 0
+        },
+        {
+          "id": "sample-h1-baseline",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "10794667494847876542",
+            "--steps",
+            "64",
+            "--chains",
+            "4",
+            "--warmup",
+            "512",
+            "--draws",
+            "1024",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.7071067811865476,0.5,0.3535533905932738,0.25,0.1767766952966369,0.125,0.08838834764831845,0.0625,0.04419417382415922,0.03125,0.02209708691207961,0.015625,0.011048543456039806,0.0078125,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 477.19457062199945,
+          "maximum_mean_rhat": 1.027725396590281,
+          "maximum_cdf_rhat": 1.0224358049375468,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 159808,
+          "round_trips": 2,
+          "history": 1
+        },
+        {
+          "id": "sample-h1-tuned",
+          "computed": true,
+          "args": [
+            "/tmp/hexapod-tail-screen-20261018-01/screen-binary",
+            "--sampler",
+            "collapsed-temperature",
+            "--seed",
+            "990902",
+            "--chain-seed",
+            "10794667494847876542",
+            "--steps",
+            "64",
+            "--chains",
+            "4",
+            "--warmup",
+            "512",
+            "--draws",
+            "1024",
+            "--node-period",
+            "8",
+            "--temperature-swaps",
+            "1",
+            "--coverage-diagnostic",
+            "1",
+            "--temperature-ladder",
+            "1.0,0.6095068271022377,0.3714985722842371,0.22643091606597668,0.13801118920922653,0.08411876203952225,0.05127095975047737,0.03125,0.019047088346944928,0.011609330383882408,0.007075966127061769,0.004312849662788331,0.002628711313735071,0.001602217492202417,0.0009765625,0.0"
+          ],
+          "returncode": 0,
+          "wall_s": 487.4237899709842,
+          "maximum_mean_rhat": 1.0519485072666104,
+          "maximum_cdf_rhat": 1.0350635211513879,
+          "nonfinite_rhat_diagnostics": 0,
+          "whole_ladder_target_evaluations": 159808,
+          "round_trips": 6,
+          "history": 1
+        }
+      ],
+      "all_computed": true,
+      "selected": true,
+      "smoke": false,
+      "new_truth_histories": 0,
+      "mixing_qualified": false,
+      "confidence_qualified": false,
+      "control_qualified": false,
+      "deadline_qualified": false
+    }
+  },
+  "remaining_blocker": "long_cold_packet60_fault_and_latent_context_disagreement_despite_better_prior_endpoint_overlap",
+  "next_batch": "exact_conditional_fault_probability_Rao_Blackwell_audit_then_blocked_labels_or_reversible_input_context_move_as_evidence_justifies",
+  "next_batch_implemented": false,
+  "correctness": {
+    "focused_ctests": 16,
+    "python_contracts": 33,
+    "sanitizer": {
+      "checks": {
+        "conditional": 463539,
+        "joint": 92714,
+        "reference": 147662,
+        "temperature": 78047,
+        "collapsed": 135683,
+        "ordered_and_rejected_feature_audit": 12322
+      },
+      "total": 929967,
+      "address_undefined_and_leak_checks_passed": true
+    },
+    "prior_compatibility_checks": 11,
+    "full_replica_prefix_identity_checks": 4,
+    "complete_trace_source_selection_revalidations": 20
+  },
+  "original_cold_law_priors_domain_history_and_bounds_unchanged": true,
+  "production_hashes_unchanged": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "frozen_sources_and_final_python_hardening_preserved_separately": true,
+  "future_nondefault_base_reserves_completed_default_campaign": true,
+  "timing_caveat": "concurrent_verification_and_bounded_screens_not_clean_CPU_benchmarks_or_online_4ms_qualification",
+  "matrix_ToF_deferred": true,
+  "defaults_changed": false,
+  "hardware_or_Pi_work": false,
+  "full_repository_verified": false,
+  "commit_or_push": false,
+  "mixing_qualified": false,
+  "confidence_qualified": false,
+  "physical_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "archive": {
+    "path": "fusion-hot-tail-2026-10-18-01.tar.gz",
+    "sha256": "83b7699ebb58dc44b563bccd4d4fcf1e12283d8d8f19efb3d2dfd50dc3e71c00",
+    "bytes": 49981901,
+    "file_count": 351,
+    "uncompressed_bytes": 204528500
+  },
+  "file_index": {
+    "path": "fusion-hot-tail-2026-10-18-01.files.json",
+    "sha256": "2652ddc180047831c9938892719fda20fa0e25ce8e4adaa3410537da80f037dc"
+  }
+}

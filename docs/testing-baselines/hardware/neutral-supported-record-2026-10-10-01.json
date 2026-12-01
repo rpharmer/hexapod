@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "artifact_type": "supported_sequential_neutral_trial_record",
+  "date": "2026-10-10",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; prior work preserved",
+  "protocol_revision": 4,
+  "firmware_elf_sha256": "668d4bfe682161a84876925cff62b6af5a3b3dba057ca29c950c3788aa57f9c1",
+  "neutral_tool_sha256": "edfb5ae90bf0d8e0937db30ff20c8e85c0cb981e840c4fc3def05eb1fdc9dfc0",
+  "source_capture": {
+    "pi_path": "/home/volly/pico/neutral-supported-20261010-01.json",
+    "local_path": "docs/testing-baselines/hardware/neutral-supported-2026-10-10-01.json",
+    "sha256": "2d227d7061637b3ece9e89d1f3bdc46d13026f1825ab77db11331115e297a905",
+    "preserved_unchanged": true
+  },
+  "hardware_context": {
+    "fixed_support": true,
+    "all_joints_clear_confirmed": true,
+    "cutoff_operator_ready": true,
+    "regulator_setting_v": 5.2,
+    "user_confirmed_zero_is_neutral": true,
+    "operator_observation": "All looks great (in response to all-six-leg neutral pose, catching/buzzing/strain and wrong-joint screen).",
+    "actual_joint_angles_measured": false,
+    "body_weight_transferred_to_feet": false
+  },
+  "preflight": {
+    "outputs_disabled": 18,
+    "rail_current_a": 0,
+    "rail_voltage_v": 0.06030085310339928,
+    "bridge_services": "both inactive",
+    "firmware_and_tool_hashes": "matched"
+  },
+  "summary": {
+    "status": "bench_neutral_completed_not_load_qualified",
+    "enabled_prefix_count": 18,
+    "target_rad": 0,
+    "final_hold_ms": 1000,
+    "immediate_aggregate_sampled_stop_a": 3,
+    "min_allowed_powered_voltage_v": 4.5,
+    "max_allowed_voltage_v": 5.5,
+    "peak_sampled_current_a": 2.2386398315429688,
+    "min_powered_voltage_v": 4.6460371017456055,
+    "worst_stage": 16,
+    "newly_added_joint": "R13/index14; aggregate reading, not individual current",
+    "hold": {
+      "estimated_electrical_energy_j": 1.0887603180680672,
+      "estimated_i_squared_time_a2s": 0.044406193909290285,
+      "max_sample_gap_s": 0.01599198579788208,
+      "max_voltage_v": 5.211716651916504,
+      "mean_current_a": 0.21020536735511083,
+      "min_voltage_v": 5.168644905090332,
+      "observed_duration_s": 0.9970505014061928,
+      "peak_current_a": 0.26145458221435547,
+      "rms_current_a": 0.2110392318317402,
+      "samples": 72,
+      "settled_at_elapsed_s": null,
+      "settling_threshold_a": 0.2,
+      "tail_mean_current_a": 0.19872639243139417,
+      "tail_observed_duration_s": 0.09999999999999964,
+      "tail_peak_current_a": 0.23420986533164978
+    },
+    "analyzer_default_absolute_settling_threshold_a": 0.2,
+    "settling_note": "Analyzer's absolute 0.2 A threshold is not the runtime's baseline-relative staged-settling predicate. A null absolute settling timestamp is not a failed runtime stage.",
+    "approximate_energy_across_phase_windows_j": 10.959169906719104
+  },
+  "shutdown": {
+    "tool_confirmed": true,
+    "post_reset_readback": {
+      "outputs_disabled": 18,
+      "rail_current_a": 0,
+      "rail_voltage_v": 0.1780310869216919,
+      "status": "rail_off_read_only_pass"
+    }
+  },
+  "decision": "Keep this one supported sequential-neutral completion with operator-confirmed geometry. Do not infer simultaneous startup, individual sign/angle calibration, loaded stance, continuous power capacity or gait qualification. Next separately review caught weight transfer and coordinate a clearly cued bounded hold; no additional powered action authorized by this record."
+}

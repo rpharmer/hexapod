@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "role": "prospective_server_host_software_performance_profile",
+  "candidate": "practical_joint_ci_v3_source_profile",
+  "host_role": "off_robot_server_WSL_not_robot_Pi_bridge",
+  "source_samples": 1000,
+  "source_period_us": 20000,
+  "exposure_us": 20000,
+  "contexts_per_exposure": 16,
+  "declared_delivery_bound_us": 5000,
+  "declared_queue_bound_us": 5000,
+  "planned_delivery_us": 1000,
+  "continuous_snapshot_period_us": 1000,
+  "startup_exclusion_us": 100000,
+  "concurrent_workload": "RobotControl_with_in_memory_only_bridge_and_STAND_intents",
+  "live_sensors": false,
+  "robot_or_Pi_contact": false,
+  "gates": {"freshness_us": 50000, "continuous_available_fraction_min": 0.95, "sample_processing_p99_us": 50000, "active_estimate_changed_by_observation": false},
+  "does_not_qualify": ["WiFi_delivery", "real_sensor_joining", "physical_imu", "Pinocchio_physics_load", "physical_driving"]
+}

@@ -4,6 +4,7 @@
 #include "hexapod-client.hpp"
 #include "client_link.hpp"
 #include "framing.hpp"
+#include "protocol_ids.hpp"
 
 #include <array>
 #include <cstddef>
@@ -11,6 +12,14 @@
 #include <vector>
 
 inline constexpr int64_t kTargetWatchdogTimeoutUs = 250'000;
+
+struct BenchNeutralState {
+  bool enabled{false};
+  bool primed{false};
+  uint8_t stage{0};
+  int64_t startedUs{0};
+  int64_t changedUs{0};
+};
 
 struct TargetWatchdogState {
   bool enabled{false};
@@ -51,11 +60,18 @@ struct FirmwareContext {
      {1040, 2055}, {983, 2057}, {959, 1995}, {1031, 1998}, {951, 1978}, {1035, 2027}};
 
   ServoCluster servos{pio0, 0, START_PIN, NUM_SERVOS};
+  BenchNeutralState benchNeutral{};
   std::array<float, kProtocolJointCount> jointTargetPositionsRad{};
   uint8_t requestedCapabilities{0};
   bool softwareAngleFeedbackEstimatorEnabled{false};
   ClientLinkOwnership linkOwnership{};
   TargetWatchdogState targetWatchdog{};
+  bool benchSingleServoMode{false};
+  int benchServoIndex{-1};
+  float benchInitialAngleRad{0.0f};
+  bool benchServoPairMode{false};
+  std::array<int, 2> benchPairIndices{{-1, -1}};
+  std::array<float, 2> benchPairInitialAnglesRad{};
   SerialCommsClient serial{};
   WS2812 led_bar{servo2040::NUM_LEDS, pio1, 0, servo2040::LED_DATA};
   Button user_sw{servo2040::USER_SW};
@@ -77,11 +93,16 @@ inline void gpio_put_masked(uint32_t, uint32_t) {}
 struct Calibration {
   float first{0.0f};
   float last{0.0f};
+  float first_value{0.0f};
+  float last_value{0.0f};
 
-  void apply_two_pairs(float first_pulse, float last_pulse, float, float)
+  void apply_two_pairs(float first_pulse, float last_pulse,
+                       float min_value, float max_value)
   {
     first = first_pulse;
     last = last_pulse;
+    first_value = min_value;
+    last_value = max_value;
   }
 
   float first_pulse() const { return first; }
@@ -92,13 +113,20 @@ struct ServoCluster {
   std::array<float, kProtocolJointCount> values{};
   std::array<uint8_t, kProtocolJointCount> enabled{};
   std::array<Calibration, kProtocolJointCount> calibrations{};
+  std::size_t loadCalls{0};
 
-  void value(int idx, float val) { values[static_cast<std::size_t>(idx)] = val; }
+  void value(int idx, float val, bool load_now = true) {
+    values[static_cast<std::size_t>(idx)] = val;
+    enabled[static_cast<std::size_t>(idx)] = 1;
+    if(load_now)
+      load();
+  }
+  void load() { ++loadCalls; }
   float value(int idx) const { return values[static_cast<std::size_t>(idx)]; }
   Calibration& calibration(int idx) { return calibrations[static_cast<std::size_t>(idx)]; }
 
   void enable(int idx) { enabled[static_cast<std::size_t>(idx)] = 1; }
-  void disable(int idx) { enabled[static_cast<std::size_t>(idx)] = 0; }
+  void disable(int idx, bool = true) { enabled[static_cast<std::size_t>(idx)] = 0; }
   bool is_enabled(int idx) const { return enabled[static_cast<std::size_t>(idx)] != 0; }
 
   void all_to_mid()
@@ -205,11 +233,18 @@ struct FirmwareContext {
   AnalogMux mux{};
   float minmaxCalibrations[kProtocolJointCount][kProtocolCalibrationPairsPerJoint]{};
   ServoCluster servos{};
+  BenchNeutralState benchNeutral{};
   std::array<float, kProtocolJointCount> jointTargetPositionsRad{};
   uint8_t requestedCapabilities{0};
   bool softwareAngleFeedbackEstimatorEnabled{false};
   ClientLinkOwnership linkOwnership{};
   TargetWatchdogState targetWatchdog{};
+  bool benchSingleServoMode{false};
+  int benchServoIndex{-1};
+  float benchInitialAngleRad{0.0f};
+  bool benchServoPairMode{false};
+  std::array<int, 2> benchPairIndices{{-1, -1}};
+  std::array<float, 2> benchPairInitialAnglesRad{};
   SerialCommsClient serial{};
   WS2812 led_bar{};
   Button user_sw{};
@@ -217,6 +252,26 @@ struct FirmwareContext {
 };
 
 #endif
+
+inline bool benchModeActive(const FirmwareContext& ctx)
+{
+  return ctx.benchSingleServoMode || ctx.benchServoPairMode || ctx.benchNeutral.enabled;
+}
+
+inline bool benchNeutralMaskMatches(const FirmwareContext& ctx)
+{
+  for(std::size_t n = 0; n < kBenchNeutralOrder.size(); ++n)
+    if(ctx.servos.is_enabled(kBenchNeutralOrder[n]) != (n < ctx.benchNeutral.stage))
+      return false;
+  return true;
+}
+
+inline void showBenchNeutralStopped(FirmwareContext& ctx)
+{
+  if(ctx.benchNeutral.enabled)
+    for(std::size_t i = 0; i < FirmwareContext::NUM_LEDS; ++i)
+      ctx.led_bar.set_rgb(i, 64.0f, 0.0f, 0.0f);
+}
 
 inline bool targetWatchdogAllowsOutput(const FirmwareContext& ctx)
 {

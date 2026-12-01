@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-17",
+  "campaign": "local_sum_mixture_continuous_batch_comparator",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true,
+    "scope": "new_test_local_comparator_CTest_and_documentation_only",
+    "source_sha256": {
+      "hexapod-server/tests/support/relative_navigation_local_mixture_batch.hpp": "b94fe29c8b34dd03298d6f74a256614c5cc3f858e00a4353c49bc2edf5d3f046",
+      "hexapod-server/tests/test_relative_navigation_local_mixture_batch.cpp": "eee31b0dfce901720bbe14451c0289802a7d581c75495825f8c0954e289b44aa"
+    },
+    "release_binary_sha256": "1a30139c588c8d34b2467db586251674a68cff32ee116e2616b1d15f6e2bac03"
+  },
+  "method": {
+    "continuous_variables": "all_original_independent_Gaussian_innovations_no_motion_collapse",
+    "likelihood": "product_of_original_normalized_shared_axis_packet_sum_mixtures",
+    "optimizer": "damped_Newton_with_original_objective_Armijo_search",
+    "gradient_inf_tolerance": 0.00001,
+    "iteration_limit": 80,
+    "prior_nodes": 6,
+    "starts_per_node": 3,
+    "prediction_second_derivatives_included": false,
+    "residual_mixture_second_derivatives_included": true,
+    "search_damping_is_prior_information": false,
+    "fault_history_pruning": false,
+    "window_retirement": false,
+    "evidence_available": false,
+    "posterior_integrated": false
+  },
+  "contracts": {
+    "focused_ctests_passed": 7,
+    "focused_ctests_failed": 0,
+    "dedicated_assertions": 1443626,
+    "asan_ubsan_assertions": 1443626,
+    "asan_ubsan_leak_detection": true,
+    "asan_ubsan_16_frame_missing_smoke_stationary": 6,
+    "exact_label_enumeration_packet_counts": [4, 8],
+    "tiny_quadrature": "independent_two_dimensional_Simpson_1200_panels_per_axis",
+    "tiny_quadrature_evidence_ratio": 0.9999999999996713,
+    "tiny_exact_mean": [0.5182555264650315, -0.16443349133434457],
+    "tiny_map": [0.48541920246917614, -0.13540578557588134],
+    "tiny_exact_variance": [0.03618788454802358, 0.0870286891591871],
+    "tiny_local_hessian_inverse_variance": [0.03235015761984953, 0.08480875360793015],
+    "oracle_checks": ["evidence", "mean", "full_covariance", "marginal_CDF"],
+    "negative_controls": ["MAP_is_not_posterior_mean", "local_Hessian_inverse_is_not_mixture_covariance", "no_observation_no_contraction", "unobserved_coordinate_no_invented_information", "iteration_exhaustion_not_success"],
+    "original_renderer_gradient_nodes": 6,
+    "original_renderer_missing_reordered_checked": true
+  },
+  "experiments": [
+    {
+      "artifact": "fusion-local-mixture-batch-16-drift-2026-10-17-01.json",
+      "sha256": "4c387699db9a925fafeb86afe957ecff964495710ebd10478b309e5f28af8f4a",
+      "stimulus_fnv1a64": "5577189480503234959",
+      "steps": 16,
+      "seed": 990901,
+      "profile": "drift",
+      "stationary_fits": 18,
+      "attempted_fits": 18,
+      "largest_within_node_start_objective_gap": 9.49974062411582,
+      "elapsed_s": 0.547915216
+    },
+    {
+      "artifact": "fusion-local-mixture-batch-64-drift-2026-10-17-01.json",
+      "sha256": "e663b83737707f00720f80ee660ab1a33c726379dd348a2181a7de21b32f12ca",
+      "stimulus_fnv1a64": "14568713609964683025",
+      "steps": 64,
+      "seed": 990901,
+      "profile": "drift",
+      "stationary_fits": 18,
+      "attempted_fits": 18,
+      "largest_within_node_start_objective_gap": 37.9526993113869,
+      "elapsed_s": 20.9872943
+    },
+    {
+      "artifact": "fusion-local-mixture-batch-64-missing-2026-10-17-01.json",
+      "sha256": "b442db9872bca9a94a57e06e8e7fe13cf791236dbecdeab577be57f4d8fe43ce",
+      "stimulus_fnv1a64": "11048731785748352064",
+      "steps": 64,
+      "seed": 990901,
+      "profile": "missing",
+      "stationary_fits": 18,
+      "attempted_fits": 18,
+      "largest_within_node_start_objective_gap": 28.4928920965542,
+      "elapsed_s": 21.833084022
+    },
+    {
+      "artifact": "fusion-local-mixture-batch-64-drift-seed990902-2026-10-17-01.json",
+      "sha256": "165e163f4a4484f41523b93f577122adf7eaa7a8d4715f2279a1bc93e24ec401",
+      "stimulus_fnv1a64": "1738173786896068967",
+      "steps": 64,
+      "seed": 990902,
+      "profile": "drift",
+      "stationary_fits": 18,
+      "attempted_fits": 18,
+      "largest_within_node_start_objective_gap": 46.6898747511002,
+      "elapsed_s": 28.381385347
+    }
+  ],
+  "decision": "keep_comparator_proceed_to_uncertainty_comparison_not_online_promotion",
+  "interpretation": "all_72_fits_stationary_but_initialization_sensitive_solutions_remain;_positive_renderer_linearized_curvature_is_not_full_observed_Hessian_or_posterior_coverage",
+  "coverage_scored": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "production_equations_changed": false,
+  "physical_aiding_defaults_changed": false,
+  "noise_bounds_or_gates_changed": false,
+  "full_repository_verification_run": false,
+  "physical_or_Pi_work_run": false
+}

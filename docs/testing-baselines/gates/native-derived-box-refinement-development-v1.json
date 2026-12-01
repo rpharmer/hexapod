@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "purpose": "development_not_qualification",
+  "measurement_profile_revision": 1226,
+  "inherits_gyro_declaration_sha256": "4a74c89530ca2b8c3a285d4d05e6e938cb14f83c51332ec491e332b6f8053103",
+  "maximum_propagation_passes": 8,
+  "rule": "Exact-rational necessary row consequences contract variable boxes. Pointwise velocity envelopes use contracted nodal states and the unchanged acceleration bound, never integral means. Add a second necessary angular/moment relaxation with the same original-acquisition angle variables; retain all old rows and certificates.",
+  "sensor_errors_or_motion_limits_changed": false,
+  "first_pilot_scope": "single exposure only; separate from archived E33 temporal comparison",
+  "force_integral_semantics": "Hypothetical additional acquisition, not verified device capability",
+  "control_admission": false,
+  "physical_operations": false
+}

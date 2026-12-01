@@ -1,3 +1,4 @@
+#include <array>
 #include <cstdlib>
 #include <deque>
 #include <functional>
@@ -179,6 +180,33 @@ bool test_hardware_state_codec_decode_failure_for_malformed_payload() {
                   "codec should reject malformed full hardware-state payloads");
 }
 
+bool test_foot_contact_wire_order_matches_verified_connectors() {
+    // Physical bench census: connectors 1..6 are R3, L3, R2, L2, R1, L1.
+    constexpr std::array<LegID, kProtocolLegCount> physical_order{
+        LegID::R3, LegID::L3, LegID::R2, LegID::L2, LegID::R1, LegID::L1};
+    HardwareStateCodec codec;
+    for (std::size_t sensor = 0; sensor < physical_order.size(); ++sensor) {
+        if (!expect(static_cast<std::size_t>(physical_order[sensor]) == sensor,
+                    "physical sensor order must match LegID index")) {
+            return false;
+        }
+        protocol::FullHardwareState wire{};
+        wire.foot_contacts[sensor] = 1;
+        RobotState decoded{};
+        if (!expect(codec.decode_full_hardware_state(protocol::encode_full_hardware_state(wire), decoded),
+                    "single-contact hardware-state packet must decode")) {
+            return false;
+        }
+        for (std::size_t leg = 0; leg < physical_order.size(); ++leg) {
+            if (!expect(decoded.foot_contacts[leg] == (leg == sensor),
+                        "single physical contact must not be permuted")) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
 }  // namespace
 
 int main() {
@@ -191,6 +219,10 @@ int main() {
     }
 
     if (!test_hardware_state_codec_decode_failure_for_malformed_payload()) {
+        return EXIT_FAILURE;
+    }
+
+    if (!test_foot_contact_wire_order_matches_verified_connectors()) {
         return EXIT_FAILURE;
     }
 

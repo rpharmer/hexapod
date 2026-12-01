@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "format": "practical_native_history_software_preparation",
+  "date": "2026-10-22",
+  "base_commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "worktree_dirty": true,
+  "scope": "Conditional native evidence history, whole-exposure interval geometry and explicit observation-only source-view worker session",
+  "batches": {
+    "bounded_native_history": "implemented",
+    "native_interval_geometry": "implemented_conditional_declared_models",
+    "worker_integration": "implemented_explicit_session_not_runtime_selected",
+    "source_view_fault_and_duplicate_boundary": "implemented"
+  },
+  "normal_runtime_producer_selected": false,
+  "native_point_estimator": false,
+  "continuous_confidence_qualified": false,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "control_authority": false,
+  "physical_validation_deferred": true,
+  "pi_accessed": false,
+  "hardware_commands_sent": false,
+  "sensor_settings_changed": false,
+  "production_defaults_changed": false,
+  "frozen_scorer_invocations": 0,
+  "verification": {
+    "focused_server_ctests": 33,
+    "failures": 0,
+    "history_checks": 10360,
+    "view_session_checks": 17,
+    "geometry_checks": 14436,
+    "worker_checks": 600053,
+    "sanitizers": {
+      "address": true,
+      "undefined_behaviour": true,
+      "scope": "four standalone new suites, not fully instrumented server"
+    },
+    "original_frozen_dependencies_verified": 21,
+    "original_frozen_scorer_binary_verified_without_execution": true
+  },
+  "metrics": {
+    "practical_native_geometry": {
+      "scope": "declared_native_geometry_properties_not_confidence",
+      "changing_trajectories": 400,
+      "shared_perturbations": 600,
+      "maximum_full_width": [
+        0.0182543,
+        0.0884148,
+        0.0942792
+      ],
+      "native_qualified": false,
+      "control_authority": false
+    },
+    "practical_native_worker": {
+      "scope": "synthetic_native_history_geometry_600s_not_physical_soak",
+      "event_time_s": 600,
+      "ready_exposures": 60000,
+      "evictions": 239872,
+      "wall_ms": 1038,
+      "four_event_cycle_p99_ns": 31800,
+      "four_event_cycle_max_ns": 202402,
+      "injected_clock_compute_us": 0,
+      "native_qualified": false,
+      "control_authority": false
+    }
+  },
+  "interpretation": {
+    "full_width_units": [
+      "m",
+      "m/s",
+      "m/s"
+    ],
+    "coverage_claim": "none: conditional property/enclosure tests only",
+    "event_time_replay_is_physical_soak": false,
+    "cycle_timing_scope": "four synchronous event-processing calls per cycle on reference WSL host, not end-to-end age or Pi latency",
+    "injected_clock_duration_is_timing_evidence": false,
+    "maximum_retained_per_role": 32,
+    "fast_age_us": 50000,
+    "range_age_us": 150000
+  },
+  "sha256": {
+    "hexapod-server/include/observation/native_history.hpp": "9aa31b7bd16e9ca8ee5634dae24a1501be2af706e63652b986e5990cdf999603",
+    "hexapod-server/include/observation/native_history_views.hpp": "5ed766bb8273ae44d6e8c8e48bad8c846dca03e68a22ecc2822ec6f618159558",
+    "hexapod-server/include/observation/native_geometry.hpp": "dc3a1c543fa90b09cc00ea6602b9243b8fcaa0cf28aa0260ea4978f04d3f5463",
+    "hexapod-server/include/observation/native_history_worker.hpp": "0ce70db5bf4061d6af9876d3cec536df97eb37bae5a0d4a66c99b511e2a48336",
+    "hexapod-server/include/observation/native_view_session.hpp": "aaa0717970e2efb6615dbfb39d8a4344b4c2230c8368441739a898e830451a14",
+    "hexapod-server/include/observation/native_interval_inputs.hpp": "22232a6ca822a344681086a6583399add895a2aee3d26248dda39df6f58c62ed",
+    "hexapod-server/include/observation/native_evidence.hpp": "3b0eac2b02ab823495abb1017ea11f5a2a9c75fc1e71eb2c38a26d1efd01228f",
+    "hexapod-server/include/utils/observation_worker.hpp": "7e5123623064fd7f00c7e57268ba0c5c0983d456f839e86642d3b289d0c7da80",
+    "hexapod-common/include/native_observation_timing.hpp": "4ba440590e57a500686e411af5de814e597e3140cab52b06a2f37821e281acfa",
+    "hexapod-common/include/body_imu_observation.hpp": "e95651f0acf8c6eb82b9b5021f6cb5f3c994e103127bd266a4bb044297b03d6c",
+    "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+    "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+    "hexapod-server/tests/support/native_history_fixture.hpp": "0bde9f92bf2dbcb0d26549b50ec19c32c384e89e7acb3f80e3c2bb7e96d21016",
+    "hexapod-server/tests/support/native_geometry_fixture.hpp": "b65c013c03380dc69612ac2dda1af452a7df382eb6c96101ac56aa8f01520895",
+    "hexapod-server/tests/test_practical_native_history.cpp": "6fc2811239e029f3078b3f2a2312d59d7a9ca016d35e784c183e6dd62ede3797",
+    "hexapod-server/tests/test_practical_native_history_views.cpp": "3004af04b6183cf08a8d4a53151312e48bd2985f97ebe5b1dabc47ee36c24689",
+    "hexapod-server/tests/test_practical_native_geometry.cpp": "18974a5a1196255711c63f8ea6de2ce106a6e87c0bc051217b1a59e811b22388",
+    "hexapod-server/tests/test_practical_native_worker.cpp": "4cb3b3dd0de8be2e64cd2e6c5a98ddad5c0afd262572b815beb46fa50fbbf0f4",
+    "hexapod-server/CMakeLists.txt": "88cdcd79a962d21def7632cf6b563d84dad11f0281bfe580c4cdaaf588c43fd8",
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef",
+    "docs/testing-baselines/hardware/practical-block-heldout-freeze-2026-10-22.json": "8318973eb4343eb51a117ec210c6b613b61aaf839ef815a98fd350a11ebc031f",
+    "/var/tmp/native-history-server-20261022-02.xml": "3cec046c009564e55bedd352ed4aa939d58a08115156f57707b4886e3d58f061",
+    "/var/tmp/native-history-asan-20261022.AGQnOC/history.log": "cccc35d86d824ecac70376f889da6a9061d79b4a803d00d1ce1311dfad71649d",
+    "/var/tmp/native-history-asan-20261022.AGQnOC/history_views.log": "59eddb1df706e23a286a5d6d02602da19d8fbea7ce0f450d1b495154b72f5133",
+    "/var/tmp/native-history-asan-20261022.AGQnOC/geometry-final.log": "365995bfd20846e548a08cb50cdb447f21284d2b6955a90960929ad8b3f587c4",
+    "/var/tmp/native-history-asan-20261022.AGQnOC/worker.log": "61e306ecc4470cfb2aae819c51bc0ea797d48ac1b0efa02045a738c5baf53331"
+  },
+  "remaining": [
+    "Gravity/mount-aware vertical-state/history provider; no specific-force integration in this batch",
+    "Real acquisition/exposure, mount/reference, native error, sonar beam/surface and flow-unit evidence",
+    "Separate continuous uncertainty/admission evaluation; bounds are not covariance or 95% regions",
+    "Latest-cache gaps remain; no lossless acquisition/event transport qualification",
+    "Normal-runtime native source/estimator selection is unchanged and physical P7 remains deferred"
+  ],
+  "limitations": [
+    "Placeholder Supported hashes in declared fixture models exercise conditional APIs, not physical evidence",
+    "Unknown vertical motion is not zero; explicit whole-exposure bounds are required",
+    "No default or production estimator/actuator callback was added",
+    "No full repository/physics/Pi verification claimed",
+    "Selected source/log snapshot is not a complete reproducible build or physical qualification"
+  ]
+}

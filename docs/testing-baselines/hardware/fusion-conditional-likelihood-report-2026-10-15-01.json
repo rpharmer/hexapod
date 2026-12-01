@@ -1,0 +1,282 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-15",
+  "campaign": "STATE_ESTIMATION_FUSION_CAMPAIGN",
+  "checkpoint": "restricted_conditional_likelihood_capture_completeness",
+  "status": "offline_finite_model_audited_general_confidence_still_blocked",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "inherited_changes_preserved": true
+  },
+  "scope": "New offline test support and CTest only. Existing ExposureFilter, runtime, production estimator, protocol/config/defaults and physical sensor permissions unchanged.",
+  "model": {
+    "unknown_state": [
+      "initial_world_vx_mps",
+      "initial_world_vy_mps",
+      "persistent_image_bias_x_radps",
+      "persistent_image_bias_y_radps"
+    ],
+    "measurement": "z_a=(1-g_a)*(T_a*v0+d_a)-b_a+eta_a; T/d from existing raw imageSlice and known inputs.",
+    "known_input": {
+      "acceleration_mps2": [
+        0.1,
+        -0.04
+      ],
+      "body_gyro_radps": [
+        0,
+        0,
+        0.12
+      ],
+      "interval_s": 0.02,
+      "exposures": 3,
+      "height_m": ".17+.003*sin(3*t)",
+      "mount_m": [
+        0.03,
+        -0.015,
+        0.01
+      ]
+    },
+    "initial_velocity_mean_mps": [
+      0.12,
+      -0.04
+    ],
+    "initial_velocity_std_mps": 0.04,
+    "gaussian_prior_lower_gain_x_gain_y_bias_x_bias_y": [
+      [
+        0.08,
+        0,
+        0,
+        0
+      ],
+      [
+        0.02,
+        0.06,
+        0,
+        0
+      ],
+      [
+        0.003,
+        0,
+        0.015,
+        0
+      ],
+      [
+        0,
+        -0.002,
+        0,
+        0.012
+      ]
+    ],
+    "finite_prior": "Nine declared gain nodes (three probabilists' Hermite nodes per axis), with conditional Gaussian initial velocity/bias. This is the EXACT finite synthetic model, not a replacement for the continuous Gaussian prior.",
+    "gain_bias_persistence": "One draw per entire captured window. No redraw per observation.",
+    "inlier_camera_std_radps": 0.003,
+    "fault_indicator": "Independent Bernoulli per packet, shared across both axes.",
+    "fault_probability": 0.15,
+    "fault_std_radps": 0.15,
+    "faults_not_modelled": [
+      "Arbitrary adversarial faults",
+      "Persistent/time-correlated offset outside declared prior",
+      "Stochastic acceleration-process history",
+      "Unknown gyro/geometry/exposure filtering"
+    ],
+    "negative_control_added_persistent_bias_radps": [
+      0.2,
+      0.2
+    ]
+  },
+  "implementation": {
+    "conditional_likelihood": "Enumerate declared gain/fault components, compute conditional Gaussian posterior and log evidence, normalize using log-sum-exp. Mixture CDF/quantiles, not covariance ellipses.",
+    "capture_plan": "Required fixed pre-reading epoch/stream/calibration/sequence/exposure schedule. Every planned slot must be represented.",
+    "evidence": {
+      "raw_retained": "Actual raw reading remains in the likelihood even when guard-rejected; deterministic gate annotation is not counted twice.",
+      "exogenous_missing": "Requires explicit independent-missingness declaration and no known rejection flag; cannot advance last raw acquisition.",
+      "gate_only_censored": "Unavailable: censored_likelihood_required. Scalar event likelihood is independently audited, but general 2D historical gate likelihood is not implemented.",
+      "omitted_slot": "Unavailable: incomplete_capture_schedule. Accepted-only subsets cannot silently masquerade as complete fixed-window data."
+    },
+    "bounds": {
+      "unique_slots": 4,
+      "input_receipts": 8,
+      "gain_nodes": 1089,
+      "components": 17424,
+      "maximum_allocation_exercised": true
+    },
+    "safety": "No runtime/core linkage or health/authority mutation. Unknown assumptions, altered identities, mixed epochs/sources/revisions and invalid numerical states fail closed with no partial posterior."
+  },
+  "metrics": {
+    "status": "passed",
+    "checks": 45529,
+    "scope": "offline_conditional_likelihood_oracle",
+    "dense_batch_max_error": 3.60822483003e-15,
+    "censored_reject_variance": 6.03087663619,
+    "naive_drop_variance": 1,
+    "gaussian_prior_refinement_delta": 3.68455266297e-14,
+    "unobservable_velocity_variance": 0.00000656217532148,
+    "ensembles": [
+      {
+        "name": "matched_finite_inlier",
+        "runs": 2048,
+        "covered": 1949,
+        "eligible": 2012,
+        "eligible_covered": 1916,
+        "wrong_inlier_only_covered": 1949,
+        "ks_all_max": 0.0191214468773,
+        "ks_eligible_max": 0.0209833224986,
+        "max_mass_error": 4.4408920985e-16
+      },
+      {
+        "name": "matched_finite_iid_fault",
+        "runs": 2048,
+        "covered": 1939,
+        "eligible": 1220,
+        "eligible_covered": 1156,
+        "wrong_inlier_only_covered": 1354,
+        "ks_all_max": 0.018367422257,
+        "ks_eligible_max": 0.0160787929282,
+        "max_mass_error": 1.33226762955e-15
+      },
+      {
+        "name": "unmodelled_persistent_bias",
+        "runs": 2048,
+        "covered": 19,
+        "eligible": 1172,
+        "eligible_covered": 0,
+        "wrong_inlier_only_covered": 2,
+        "ks_all_max": 0.971628458864,
+        "ks_eligible_max": 0.999880943567,
+        "max_mass_error": 1.33226762955e-15
+      }
+    ],
+    "censored_general_likelihood_implemented": false,
+    "continuous_prior_confidence_qualified": false,
+    "physical_confidence_qualified": false,
+    "control_qualified": false
+  },
+  "ensemble_interpretation": [
+    {
+      "name": "matched_finite_inlier",
+      "all_run_coverage_wilson_95": [
+        0.941495648323279,
+        0.9601334673410944
+      ],
+      "eligible_coverage_wilson_95": [
+        0.9420793673195803,
+        0.9607694118025313
+      ],
+      "note": "Descriptive finite-sample interval, not a physical qualification or assertion of >=95% measured coverage."
+    },
+    {
+      "name": "matched_finite_iid_fault",
+      "all_run_coverage_wilson_95": [
+        0.9361920481309963,
+        0.955689725742411
+      ],
+      "eligible_coverage_wilson_95": [
+        0.9335665498018879,
+        0.9587058864107751
+      ],
+      "note": "Descriptive finite-sample interval, not a physical qualification or assertion of >=95% measured coverage."
+    },
+    {
+      "name": "unmodelled_persistent_bias",
+      "all_run_coverage_wilson_95": [
+        0.005947313176687958,
+        0.014444836831209097
+      ],
+      "eligible_coverage_wilson_95": [
+        0,
+        0.0032669870515934104
+      ],
+      "note": "Descriptive finite-sample interval, not a physical qualification or assertion of >=95% measured coverage."
+    }
+  ],
+  "calibration_test": {
+    "checks": 8,
+    "method": "Posterior CDF probability-integral-transform uniformity; two axes x two matched models x all/eligible populations.",
+    "dkw_family_false_alarm": 0.000001,
+    "threshold": "sqrt(log(16/1e-6)/(2*n))",
+    "runtime_risk_budget": false
+  },
+  "verification": {
+    "focused_ctests": {
+      "passed": 31,
+      "failed": 0,
+      "elapsed_s": 100.78
+    },
+    "final_changed_target": {
+      "passed": true,
+      "elapsed_s": 6.18,
+      "checks": 45529
+    },
+    "sanitizers": {
+      "status": "passed",
+      "scope": "--algebra-only",
+      "result": {
+        "status": "passed",
+        "scope": "conditional_likelihood_algebra_only",
+        "checks": 742,
+        "maximum_components": 17424,
+        "ensembles_run": false
+      },
+      "address": true,
+      "undefined_behavior": true,
+      "leak_detection": true,
+      "diagnostics": [],
+      "ensembles_sanitized": false
+    },
+    "git_diff_check": "passed",
+    "production_source_hashes_unchanged": true,
+    "existing_replay_reference_source_hashes_unchanged": true,
+    "not_run": [
+      "Full repository/live physics verification",
+      "Continuous-Gaussian-prior calibrated ensemble or certified quadrature tail error",
+      "Full conditional likelihood for stochastic cloned trajectories",
+      "Physical sensor prior/fault/timing qualification",
+      "Pi/hardware/deployment",
+      "Runtime performance qualification"
+    ]
+  },
+  "qualification": {
+    "offline_finite_model_algebra_and_calibration_audited": true,
+    "existing_guard_confidence_qualified": false,
+    "continuous_prior_confidence_qualified": false,
+    "censored_general_likelihood_implemented": false,
+    "physical_confidence_qualified": false,
+    "control_qualified": false
+  },
+  "decision": "Keep bounded offline reference, capture-completeness checks and persistent-bias negative control. Do not promote confidence, change gate/R, reset quarantine or deploy physical aiding.",
+  "remaining": [
+    "Extend likelihood to the same stochastic cloned trajectory and persistent nuisance history as canonical replay.",
+    "Certify continuous Gaussian-gain numerical/tail errors, rather than use mesh agreement as proof.",
+    "Model general censored historical gate likelihood if raw rejected values are unavailable.",
+    "Validate persistent/time-correlated fault assumptions and physical priors independently.",
+    "Only then consider isolated bounded-cost runtime/shadow integration."
+  ],
+  "references": [
+    {
+      "title": "Stan: finite mixtures",
+      "url": "https://mc-stan.org/docs/stan-users-guide/finite-mixtures.html"
+    },
+    {
+      "title": "Stan: truncated or censored data",
+      "url": "https://mc-stan.org/docs/stan-users-guide/truncation-censoring.html"
+    },
+    {
+      "title": "Stan: simulation-based calibration",
+      "url": "https://mc-stan.org/docs/stan-users-guide/simulation-based-calibration.html"
+    },
+    {
+      "title": "Massart (1990), The Tight Constant in the DKW Inequality",
+      "url": "https://doi.org/10.1214/aop/1176990746"
+    }
+  ],
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp": "4755508214c01508d6323ae20e7c2dc0efe29c47ebd589c93bf7bf9870453e5a",
+    "hexapod-server/tests/test_relative_navigation_conditional_likelihood.cpp": "b2a493d925245a0431d0bc5f3ac2da9fc8b6eeeabd304901808d4077c1ab2beb",
+    "hexapod-server/tests/support/relative_navigation_exposure.hpp": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9",
+    "hexapod-server/tests/support/relative_navigation_exposure.cpp": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945",
+    "hexapod-server/CMakeLists.txt": "aee6477a2acb44fb1ae91bfaec9f3dd7b41f262a1c3992cc87ccba907f1ce63a",
+    "hexapod-server/src/control/estimator.cpp": "2b96b9b8fe2582a8a681fd39532f6404719fe282014d53667160048768b421fb",
+    "hexapod-server/src/control/robot_runtime.cpp": "745f1a1234d6e9c431881050abc425fb7998055e658e95c63b3f81f85cd1e2a0"
+  }
+}

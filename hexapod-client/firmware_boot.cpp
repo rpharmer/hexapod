@@ -131,7 +131,45 @@ bool handleHandshake(FirmwareContext& ctx, uint16_t seq, const std::vector<uint8
 
   if(request.version == PROTOCOL_VERSION)
   {
+    const bool bench_requested =
+      (request.capabilities & CAPABILITY_BENCH_SINGLE_SERVO) != 0;
+    const bool baseline_requested =
+      (request.capabilities & CAPABILITY_BENCH_POWERED_BASELINE) != 0;
+    const bool visible_step_requested =
+      (request.capabilities & CAPABILITY_BENCH_VISIBLE_STEP) != 0;
+    const bool pair_requested =
+      (request.capabilities & CAPABILITY_BENCH_SERVO_PAIR) != 0;
+    const bool neutral_requested =
+      (request.capabilities & CAPABILITY_BENCH_NEUTRAL_SEQUENCE) != 0;
+    if(neutral_requested && (bench_requested || pair_requested || baseline_requested ||
+                            visible_step_requested ||
+                            (request.capabilities & CAPABILITY_ANGULAR_FEEDBACK)))
+    {
+      ctx.serial.send_packet(seq, NACK, {INVALID_ARGUMENT});
+      return false;
+    }
+    if((pair_requested && (bench_requested || baseline_requested)) ||
+       (baseline_requested && !bench_requested) ||
+       (visible_step_requested && !bench_requested && !pair_requested))
+    {
+      ctx.serial.send_packet(seq, NACK, {INVALID_ARGUMENT});
+      return false;
+    }
+    if((bench_requested || pair_requested || neutral_requested) &&
+       (request.capabilities & CAPABILITY_TARGET_WATCHDOG) == 0)
+    {
+      ctx.serial.send_packet(seq, NACK, {INVALID_ARGUMENT});
+      return false;
+    }
     ctx.requestedCapabilities = request.capabilities;
+    ctx.benchNeutral = {};
+    ctx.benchNeutral.enabled = neutral_requested;
+    ctx.benchSingleServoMode = bench_requested;
+    ctx.benchServoIndex = -1;
+    ctx.benchInitialAngleRad = 0.0f;
+    ctx.benchServoPairMode = pair_requested;
+    ctx.benchPairIndices = {{-1, -1}};
+    ctx.benchPairInitialAnglesRad = {};
     ctx.targetWatchdog.enabled =
       (request.capabilities & CAPABILITY_TARGET_WATCHDOG) != 0;
     ctx.targetWatchdog.hasTarget = false;
@@ -139,13 +177,18 @@ bool handleHandshake(FirmwareContext& ctx, uint16_t seq, const std::vector<uint8
     ctx.targetWatchdog.commandReceivedUs = 0;
     if(ctx.targetWatchdog.enabled)
     {
-      // No output may be armed until a fresh, complete joint-target packet.
+      // No output may be armed until a fresh target for the selected mode.
       ctx.servos.disable_all();
       gpio_put_masked(A0_GPIO_MASK, GPIO_LOW_MASK);
     }
     const uint8_t granted_caps =
       (kHardwareAngleFeedbackAvailable ? CAPABILITY_ANGULAR_FEEDBACK : 0) |
       (ctx.targetWatchdog.enabled ? CAPABILITY_TARGET_WATCHDOG : 0) |
+      (ctx.benchSingleServoMode ? CAPABILITY_BENCH_SINGLE_SERVO : 0) |
+      (baseline_requested ? CAPABILITY_BENCH_POWERED_BASELINE : 0) |
+      (visible_step_requested ? CAPABILITY_BENCH_VISIBLE_STEP : 0) |
+      (pair_requested ? CAPABILITY_BENCH_SERVO_PAIR : 0) |
+      (neutral_requested ? CAPABILITY_BENCH_NEUTRAL_SEQUENCE : 0) |
       CAPABILITY_SAFE_BOOT_OUTPUTS_OFF;
     ctx.softwareAngleFeedbackEstimatorEnabled =
       ((request.capabilities & CAPABILITY_ANGULAR_FEEDBACK) != 0) && !kHardwareAngleFeedbackAvailable;

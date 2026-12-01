@@ -94,6 +94,27 @@ RobotState StateFusion::update(const RobotState& source, const FusionSourceMode 
     const TimePointUs now = source.timestamp_us;
     const bool predictive_mode = (mode == FusionSourceMode::Predictive);
     const bool have_prev = have_last_output_ && !last_update_us_.isZero();
+    auto finite=[](const Vec3& v){return std::isfinite(v.x)&&std::isfinite(v.y)&&std::isfinite(v.z);};
+    const bool finite_pose=!source.has_body_twist_state||
+        (finite(source.body_twist_state.body_trans_m.raw())&&finite(source.body_twist_state.body_trans_mps.raw())&&
+         finite(source.body_twist_state.twist_pos_rad.raw())&&finite(source.body_twist_state.twist_vel_radps.raw()));
+    if(!source.bus_ok||(source.has_valid_flag&&!source.valid)||!finite_pose||
+       (have_prev&&now.value<last_update_us_.value)){
+        out.has_valid_flag=true;out.valid=false;
+        out.has_fusion_diagnostics=true;out.fusion=diagnostics_;out.fusion.model_trust=0;
+        return out; // Rejected reads never advance contact memory or a valid prediction.
+    }
+    if(have_prev&&now.value==last_update_us_.value){
+        return last_output_; // No new sample, debounce, prediction or timestamp.
+    }
+    // The legacy transport carries the contact bits without a sensor-presence
+    // flag. An accepted positive observation establishes availability for this
+    // fusion session, including later samples with all switches open.
+    out.has_foot_contact_observation = source.has_foot_contact_observation ||
+        (have_prev && last_output_.has_foot_contact_observation) ||
+        std::any_of(source.foot_contacts.begin(), source.foot_contacts.end(), [](bool contact) {
+            return contact;
+        });
     const double dt_s = (have_prev && now.value > last_update_us_.value)
                             ? static_cast<double>(now.value - last_update_us_.value) * 1e-6
                             : 0.0;
@@ -104,15 +125,8 @@ RobotState StateFusion::update(const RobotState& source, const FusionSourceMode 
                                      last_output_.body_twist_state.body_trans_mps.raw() * dt_s;
         predicted.body_twist_state.body_trans_m = PositionM3{predicted_trans};
         predicted.body_twist_state.body_trans_mps = last_output_.body_twist_state.body_trans_mps;
-        const Vec3 predicted_rot{
-            last_output_.body_twist_state.twist_pos_rad.x +
-                last_output_.body_twist_state.twist_vel_radps.x * dt_s,
-            last_output_.body_twist_state.twist_pos_rad.y +
-                last_output_.body_twist_state.twist_vel_radps.y * dt_s,
-            last_output_.body_twist_state.twist_pos_rad.z +
-                last_output_.body_twist_state.twist_vel_radps.z * dt_s,
-        };
-        predicted.body_twist_state.twist_pos_rad = EulerAnglesRad3{predicted_rot};
+        predicted.body_twist_state.twist_pos_rad=integrateBodyAngularRate(
+            last_output_.body_twist_state.twist_pos_rad,last_output_.body_twist_state.twist_vel_radps,dt_s);
         predicted.body_twist_state.twist_vel_radps = last_output_.body_twist_state.twist_vel_radps;
     }
 

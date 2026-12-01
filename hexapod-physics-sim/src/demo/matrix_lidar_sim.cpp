@@ -5,6 +5,7 @@
 #include "minphys3d/math/vec3.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -15,6 +16,32 @@ namespace {
 constexpr Real kMinRangeM = static_cast<float>(matrix_lidar_geom::kMinRangeMatrix64x8Mm) / 1000.0;
 constexpr Real kMaxRangeM = static_cast<float>(matrix_lidar_geom::kMaxRangeMatrix64x8Mm) / 1000.0;
 constexpr int kMmResolution = 14;
+constexpr int kLidarCols = 64;
+constexpr int kLidarRows = 8;
+
+struct LidarBeam {
+    Vec3 coefficients;
+    Real elevation_cosine;
+};
+
+const auto kLidarBeams = [] {
+    std::array<LidarBeam, kLidarRows * kLidarCols> beams{};
+    for (int row = 0; row < kLidarRows; ++row) {
+        for (int col = 0; col < kLidarCols; ++col) {
+            double azimuth = 0.0;
+            double elevation = 0.0;
+            matrix_lidar_geom::cellAzElRad(
+                row, kLidarRows, col, kLidarCols,
+                matrix_lidar_geom::kMatrix64x8FovHRad, matrix_lidar_geom::kMatrix64x8FovVRad,
+                azimuth, elevation);
+            const Real az = static_cast<float>(azimuth);
+            const Real el = static_cast<float>(elevation);
+            const Real c_el = std::cos(el);
+            beams[row * kLidarCols + col] = {{c_el * std::cos(az), c_el * std::sin(az), std::sin(el)}, c_el};
+        }
+    }
+    return beams;
+}();
 
 // Build a bitset (1 byte per body) marking the bodies that LiDAR rays must skip.
 // Includes robot links (everything in scene.body_ids except the ground plane,
@@ -200,16 +227,17 @@ Real CastRay(const World& world,
               const TerrainPatch& terrain_patch,
               const std::vector<std::uint8_t>& skip_bodies,
               const Vec3& origin,
-              const Vec3& dir_unit) {
+              const Vec3& dir_unit, Real max_range = kMaxRangeM, bool* nearest_dynamic = nullptr) {
     (void)scene;
-    Real best = kMaxRangeM + 1.0;
+    Real best = max_range + 1.0;
+    if(nearest_dynamic)*nearest_dynamic=false;
 
     Real terrain_hit = -1.0;
     if (terrain_patch.RaycastWorld(origin, dir_unit, terrain_hit)) {
         best = terrain_hit;
     }
 
-    world.QueryRayCandidates(origin, dir_unit, kMaxRangeM, [&](std::uint32_t id) {
+    world.QueryRayCandidates(origin, dir_unit, max_range, [&](std::uint32_t id) {
         if (id < skip_bodies.size() && skip_bodies[id] != 0) {
             return;
         }
@@ -242,10 +270,11 @@ Real CastRay(const World& world,
 
         if (t_hit < best) {
             best = t_hit;
+            if(nearest_dynamic)*nearest_dynamic=!b.isStatic;
         }
     });
 
-    if (best > kMaxRangeM || !std::isfinite(best)) {
+    if (best > max_range || !std::isfinite(best)) {
         return -1.0;
     }
     return best;
@@ -273,6 +302,56 @@ std::uint16_t RangeToWireMm(Real range_m) {
 }
 
 } // namespace
+
+Real CastSimSonarRay(const World& world, const HexapodSceneObjects& scene,
+                    const TerrainPatch& terrain_patch, const Vec3& origin,
+                    const Vec3& direction, Real max_range, bool* nearest_dynamic) {
+    std::vector<std::uint8_t> skip(world.GetBodyCount(), 0);
+    for (std::uint32_t i = 0; i < world.GetBodyCount(); ++i)
+        if (i == scene.body || world.IsTerrainAttachmentBody(i)) skip[i] = 1;
+    return CastRay(world, scene, terrain_patch, skip, origin, direction, max_range, nearest_dynamic);
+}
+
+Real CastMountedSimSonar(const World& world, const HexapodSceneObjects& scene,
+                        const TerrainPatch& terrain_patch,
+                        const std::array<float, 3>& position_body,
+                        const std::array<float, 3>& axis_body) {
+    const Body& chassis = world.GetBody(scene.body);
+    // Inverse of bridge C: server (forward,left,up) -> sim (left,up,-forward).
+    const Vec3 local{position_body[1], position_body[2], -position_body[0]};
+    const Vec3 axis{axis_body[1], axis_body[2], -axis_body[0]};
+    return CastSimSonarRay(world, scene, terrain_patch,
+        chassis.position + Rotate(chassis.orientation, local),
+        Normalize(Rotate(chassis.orientation, axis)));
+}
+
+hexapod_bridge::flow::Snapshot SampleMountedSimFlow(const World& world,
+    const HexapodSceneObjects& scene,const TerrainPatch& terrain,const hexapod_bridge::flow::Mount& mount) {
+    namespace f=hexapod_bridge::flow;
+    f::Snapshot s;s.stream[0]=1;s.sequence=s.range_sequence=s.flow_sequence=1;
+    s.protocol=f::Protocol::IdealSim;s.status=f::Status::Receiving;
+    if(!f::valid_mount(mount)) {s.status=f::Status::SourceFault;return s;}
+    const Body& body=world.GetBody(scene.body);
+    auto local=[](const std::array<double,3>& p){return Vec3{Real(p[1]),Real(p[2]),Real(-p[0])};};
+    const Vec3 offset=Rotate(body.orientation,local(mount.position_m));
+    const Vec3 x=Rotate(body.orientation,local(mount.x)),y=Rotate(body.orientation,local(mount.y));
+    const Vec3 axis=Rotate(body.orientation,local(f::beam(mount)));
+    const Vec3 origin=body.position+offset;
+    bool dynamic=false;
+    const Real range=CastSimSonarRay(world,scene,terrain,origin,axis,6,&dynamic);
+    s.distance_m=range<0?0:range;s.range_quality=range>=.02&&range<=6?255:0;
+    if(range<.08 || range>6 || dynamic) {if(dynamic)s.flow_status=255;return s;}
+    // Declared virtual apparent-velocity convention. Rotating the camera and
+    // translating an offset sensor both produce image motion, not COM velocity.
+    const Vec3 velocity=body.velocity+Cross(body.angularVelocity,offset);
+    const Vec3 apparent=velocity+Cross(body.angularVelocity,axis)*range;
+    const double fx=100*Dot(apparent,x)/range,fy=100*Dot(apparent,y)/range;
+    if(!std::isfinite(fx)||!std::isfinite(fy)||std::abs(fx)>32767||std::abs(fy)>32767) {
+        s.status=f::Status::SourceFault;return s;
+    }
+    s.raw_x=int32_t(std::llround(fx));s.raw_y=int32_t(std::llround(fy));s.quality=255;
+    return s;
+}
 
 void FillSimMatrixLidar64x8(const World& world,
                             const HexapodSceneObjects& scene,
@@ -302,47 +381,22 @@ void FillSimMatrixLidar64x8(const World& world,
                                            static_cast<float>(matrix_lidar_geom::kSensorOffsetMinphysBodyYM),
                                            static_cast<float>(matrix_lidar_geom::kSensorOffsetMinphysBodyZM)});
 
-    constexpr int kCols = 64;
-    constexpr int kRows = 8;
-
     // Single skip-body bitset for the whole scan; see BuildLidarSkipBodies.
     const std::vector<std::uint8_t> skip_bodies = BuildLidarSkipBodies(world, scene);
 
-    for (int row = 0; row < kRows; ++row) {
-        for (int col = 0; col < kCols; ++col) {
-            double az_d = 0.0;
-            double el_d = 0.0;
-            matrix_lidar_geom::cellAzElRad(
-                row,
-                kRows,
-                col,
-                kCols,
-                matrix_lidar_geom::kMatrix64x8FovHRad,
-                matrix_lidar_geom::kMatrix64x8FovVRad,
-                az_d,
-                el_d);
-            const Real az = static_cast<float>(az_d);
-            const Real el = static_cast<float>(el_d);
-
-            const Real c_el = std::cos(el);
-            const Vec3 dir = Normalize(
-                optical_axis * (c_el * std::cos(az)) + optical_right * (c_el * std::sin(az))
-                + optical_up * std::sin(el));
-
-            const Real hit_m = CastRay(world, scene, terrain_patch, skip_bodies, sensor_origin, dir);
-            const std::size_t idx = static_cast<std::size_t>(row * kCols + col);
-            if (hit_m < 0.0) {
-                rsp.matrix_lidar_ranges_mm[idx] = physics_sim::kMatrixLidarInvalidMm;
-            } else {
-                rsp.matrix_lidar_ranges_mm[idx] = RangeToWireMm(hit_m);
-            }
+    for (std::size_t idx = 0; idx < kLidarBeams.size(); ++idx) {
+        const Vec3& beam = kLidarBeams[idx].coefficients;
+        const Vec3 dir = Normalize(optical_axis * beam.x + optical_right * beam.y + optical_up * beam.z);
+        const Real hit_m = CastRay(world, scene, terrain_patch, skip_bodies, sensor_origin, dir);
+        if (hit_m >= 0.0) {
+            rsp.matrix_lidar_ranges_mm[idx] = RangeToWireMm(hit_m);
         }
     }
 
     rsp.matrix_lidar_valid = 1;
     rsp.matrix_lidar_model = physics_sim::MatrixLidarModel::Matrix64x8;
-    rsp.matrix_lidar_cols = static_cast<std::uint8_t>(kCols);
-    rsp.matrix_lidar_rows = static_cast<std::uint8_t>(kRows);
+    rsp.matrix_lidar_cols = static_cast<std::uint8_t>(kLidarCols);
+    rsp.matrix_lidar_rows = static_cast<std::uint8_t>(kLidarRows);
 }
 
 void AppendMatrixLidarTerrainSamples(const World& world,
@@ -375,31 +429,14 @@ void AppendMatrixLidarTerrainSamples(const World& world,
                                            static_cast<float>(matrix_lidar_geom::kSensorOffsetMinphysBodyYM),
                                            static_cast<float>(matrix_lidar_geom::kSensorOffsetMinphysBodyZM)});
 
-    constexpr int kCols = 64;
-    constexpr int kRows = 8;
-
     const std::vector<std::uint8_t> skip_bodies = BuildLidarSkipBodies(world, scene);
 
-    for (int row = 0; row < kRows; row += stride) {
-        for (int col = 0; col < kCols; col += stride) {
-            double az_d = 0.0;
-            double el_d = 0.0;
-            matrix_lidar_geom::cellAzElRad(
-                row,
-                kRows,
-                col,
-                kCols,
-                matrix_lidar_geom::kMatrix64x8FovHRad,
-                matrix_lidar_geom::kMatrix64x8FovVRad,
-                az_d,
-                el_d);
-            const Real az = static_cast<float>(az_d);
-            const Real el = static_cast<float>(el_d);
-
-            const Real c_el = std::cos(el);
+    for (int row = 0; row < kLidarRows; row += stride) {
+        for (int col = 0; col < kLidarCols; col += stride) {
+            const LidarBeam& beam = kLidarBeams[row * kLidarCols + col];
+            const Vec3& coefficients = beam.coefficients;
             const Vec3 dir = Normalize(
-                optical_axis * (c_el * std::cos(az)) + optical_right * (c_el * std::sin(az))
-                + optical_up * std::sin(el));
+                optical_axis * coefficients.x + optical_right * coefficients.y + optical_up * coefficients.z);
 
             Real t_terrain = -1.0;
             const bool terrain_hit = terrain_patch.RaycastWorld(sensor_origin, dir, t_terrain);
@@ -423,7 +460,8 @@ void AppendMatrixLidarTerrainSamples(const World& world,
             }
             const Real incidence = std::max(0.15, std::abs(dir.y));
             const Real conf =
-                terrain_config.lidar_sample_weight * surface_confidence * incidence * std::max(0.2, std::abs(c_el));
+                terrain_config.lidar_sample_weight * surface_confidence * incidence *
+                std::max(0.2, std::abs(beam.elevation_cosine));
             out_samples.push_back(TerrainSample{hit, hit.y, std::clamp(conf, 0.0, 1.0)});
         }
     }

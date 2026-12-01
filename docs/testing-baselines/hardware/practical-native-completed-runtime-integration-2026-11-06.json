@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "status": "bounded_software_integration_pass_not_asynchronous_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty_tree_preserved": true,
+    "candidate_is_archived_200_trial_binary": false
+  },
+  "policy": "native_coherent_completed_state_v1",
+  "selection": "ControlConfig::native_completed_control; API-only, default off",
+  "model": "unchanged declared native model, gravity 9.81; full live native IMU/range/flow acquisition",
+  "runtime_binding": "exact PhysicsIntervalInputSource and acquisition-clock objects attached to the same simulator bridge; all four periods 5 ms; fusion corrections disabled; no replay/wrapper/physical admission",
+  "time_policy": {
+    "maximum_completed_age_us": 5000,
+    "exact_query_time_base_required": true,
+    "original_sample_and_expiry_retained": true,
+    "current_raw_safety_independent": true,
+    "runtime_wait_or_poll_for_result": false,
+    "source_metadata_access": "nonblocking try-lock snapshot; busy withholds sample",
+    "bus_or_source_loss_recovery": "explicit newer source epoch and three distinct completed queries",
+    "deadline_or_metadata_busy_recovery": "three distinct completed queries; no expiry renewal or ideal-state fallback"
+  },
+  "focused_tests": {
+    "passed": 6,
+    "total": 6,
+    "elapsed_s": 2.05,
+    "names": [
+      "native_motion_tracking_screen",
+      "native_completed_base_cache",
+      "native_completed_control",
+      "probabilistic_observer",
+      "physics_interval_source",
+      "probabilistic_control"
+    ],
+    "consumer_checks": 511,
+    "policy_arithmetic_equivalence_steps": 800,
+    "fault_coverage": [
+      "pre-transport source/model/profile/exclusivity guards",
+      "pre-transport clock identity, loop-period and fusion-correction guards",
+      "deadline miss and original-expiry revocation",
+      "clock reversal and missing/future endpoints",
+      "epoch/boot/generation/domain mismatch",
+      "mutated or duplicated identities",
+      "physical and command-echo exclusion",
+      "non-finite state and invalid covariance",
+      "independent current safety and gyro retention",
+      "source metadata contention and distinct-query recovery",
+      "actual source queue overflow and explicit epoch restart"
+    ]
+  },
+  "simulator_screens": {
+    "passed": 3,
+    "total": 3,
+    "declared_noise_wrapper": "none; engineering comparison, not uncertainty qualification",
+    "driver": "5 ms wall sleep between virtual endpoints; one real RobotRuntime estimator call per bus endpoint; no completion polling",
+    "virtual_bus_period_us": 5000,
+    "steps_each": 2401,
+    "motion_applied_frames_each": 2001,
+    "motion_walk_frames_each": 2001,
+    "maximum_observed_completed_age_us": 5000,
+    "bus_failures": 0,
+    "runtime_faults": 0,
+    "source_losses": 0,
+    "transitions": {
+      "translation_collection_ratio": 0.9061100602210729,
+      "translation_segment_ratios": [0.8396919321423206, 0.7984753969799, 1.1023022275673726],
+      "yaw_progress_rad": 0.670655696556831,
+      "commanded_yaw_rad": 0.8767500000000028,
+      "height_rmse_m": 0.0004016230414247166,
+      "velocity_rmse_mps": 0.0013476377157462566,
+      "peak_planar_speed_mps": 0.17356611245292897
+    },
+    "turn": {
+      "translation_m": 0.0001754893359703856,
+      "yaw_progress_rad": 2.9586161948645775,
+      "commanded_yaw_rad": 3.501749999999888,
+      "height_rmse_m": 0.0008433448099713243,
+      "velocity_rmse_mps": 0.0016384876122992034
+    },
+    "wave": {
+      "translation_collection_ratio": 0.9133519286936287,
+      "height_rmse_m": 0.00046330754856989463,
+      "velocity_rmse_mps": 0.0012240359511329116
+    },
+    "consumer_wall_p99_us_max": 116.701,
+    "control_wall_p99_us_max": 114.801,
+    "wall_cost_scope": "engineering call durations only; excludes asynchronous worker end-to-end latency and does not qualify host scheduling"
+  },
+  "binaries_sha256": {
+    "test_physics_interval_source": "03c42a8db207b8e6531cac341ef0d8f321dcf161adb6c394e6fdcd450f229aa3",
+    "test_native_completed_control": "eb83329c4929dc542f8e29fbe7e8a124ca01c8da23c75275928501ec5031e605",
+    "hexapod-server": "d43f3a8a0334c2d1caa47f60b7a503d246da91065865418fb6b4fb7acb042351"
+  },
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-completed-runtime-integration-20261106-02",
+  "prior_iteration": {
+    "evidence_directory": "/home/volly/pico/hexapod-evidence/native-completed-runtime-integration-20261106-01",
+    "archive_sha256": "7727340291c790c609c4bca769476a6bdf67133b7cc1e29684d2776732fff738",
+    "follow_up": "Added strict pre-transport acquisition-clock identity, all four 5 ms loop periods and disabled fusion-correction checks. All six suites and three simulator screens remesured on the final binary; motion/accuracy results identical."
+  },
+  "protected_math_replay_v16_and_prior_contract_hashes_unchanged": true,
+  "gates_relaxed": false,
+  "defaults_changed": false,
+  "normal_server_admission": false,
+  "host_scheduler_qualified": false,
+  "joint_package_uncertainty_qualified": false,
+  "physical_control_authority": false,
+  "hardware_operations": false,
+  "new_200_trial_campaign": false,
+  "next_boundary": [
+    "Bound the actual acquisition-to-consumer wall latency independently of virtual acquisition time, including delayed worker and queue-pressure schedules.",
+    "Compare the admitted consumer against the archived fixed-lag probe on identical declared noisy input histories before claiming inherited marginal performance.",
+    "Prepare ordinary-server opt-in only after timing/source/behaviour gates pass; keep all physical work separately deferred."
+  ]
+}

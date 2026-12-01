@@ -1,0 +1,1120 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "scope": "offline_original_coordinate_mixture_power_replica_exchange",
+  "planned_requests": 4,
+  "computed_requests": 4,
+  "underlying_truth_histories": 2,
+  "smoke_requests": 4,
+  "cold_ladders_per_request": 4,
+  "warmup_scans_per_ladder": 512,
+  "retained_cold_states_per_ladder": 1024,
+  "fixed_beta_ladder": [
+    1.0,
+    0.7071067811865476,
+    0.5,
+    0.3535533905932738,
+    0.25,
+    0.1767766952966369,
+    0.125,
+    0.08838834764831845,
+    0.0625,
+    0.04419417382415922,
+    0.03125,
+    0.02209708691207961,
+    0.015625,
+    0.011048543456039806,
+    0.0078125,
+    0.0
+  ],
+  "exact_cold_target_unchanged": true,
+  "node_and_Gaussian_priors_and_domain_unheated": true,
+  "conditional_reference_maps_not_allowed_in_current_swaps": true,
+  "decision": "keep_audited_bridge_and_tests_but_reject_current_kernel_and_budget_as_fusion_unblock",
+  "outcomes": {
+    "requested": 4,
+    "computed": 4,
+    "all_computed": true,
+    "outcomes": [
+      {
+        "id": "h0-drift-990913-swaps-1",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "temperature-ess",
+          "--seed",
+          "990913",
+          "--chain-seed",
+          "5756433208771645075",
+          "--steps",
+          "16",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--slice-trials",
+          "256",
+          "--temperature-swaps",
+          "1",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 38.037764362990856,
+        "maximum_mean_rhat": 2.0835472617062885,
+        "maximum_cdf_rhat": 2.355680732949921,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 479866,
+        "round_trips": 10
+      },
+      {
+        "id": "h0-drift-990913-swaps-0",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "temperature-ess",
+          "--seed",
+          "990913",
+          "--chain-seed",
+          "5756433208771645075",
+          "--steps",
+          "16",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--slice-trials",
+          "256",
+          "--temperature-swaps",
+          "0",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 38.15271170300548,
+        "maximum_mean_rhat": 122568438820326.5,
+        "maximum_cdf_rhat": null,
+        "nonfinite_rhat_diagnostics": 8,
+        "whole_ladder_target_evaluations": 480944,
+        "round_trips": 0
+      },
+      {
+        "id": "h1-drift-990902-swaps-0",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "temperature-ess",
+          "--seed",
+          "990902",
+          "--chain-seed",
+          "435814646630182910",
+          "--steps",
+          "64",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--slice-trials",
+          "256",
+          "--temperature-swaps",
+          "0",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 116.37672983299126,
+        "maximum_mean_rhat": 21814114798393.52,
+        "maximum_cdf_rhat": null,
+        "nonfinite_rhat_diagnostics": 3,
+        "whole_ladder_target_evaluations": 688930,
+        "round_trips": 0
+      },
+      {
+        "id": "h1-drift-990902-swaps-1",
+        "computed": true,
+        "args": [
+          "/tmp/hexapod-temperature-screen-20261018-01/screen-binary",
+          "--sampler",
+          "temperature-ess",
+          "--seed",
+          "990902",
+          "--chain-seed",
+          "435814646630182910",
+          "--steps",
+          "64",
+          "--chains",
+          "4",
+          "--warmup",
+          "512",
+          "--draws",
+          "1024",
+          "--node-period",
+          "8",
+          "--slice-trials",
+          "256",
+          "--temperature-swaps",
+          "1",
+          "--coverage-diagnostic",
+          "1"
+        ],
+        "returncode": 0,
+        "wall_s": 117.2085124750156,
+        "maximum_mean_rhat": 1.8730450698246421,
+        "maximum_cdf_rhat": 2.3566203942744304,
+        "nonfinite_rhat_diagnostics": 0,
+        "whole_ladder_target_evaluations": 689942,
+        "round_trips": 1
+      }
+    ],
+    "mixing_qualified": false,
+    "confidence_qualified": false
+  },
+  "comparison": [
+    {
+      "history": 0,
+      "seed": 990913,
+      "steps": 16,
+      "exchanges": true,
+      "computed": true,
+      "stimulus_fnv1a64": "12752121036408292808",
+      "packet_id": 6,
+      "packet_fault_probability_by_chain": [
+        0.833984375,
+        0.982421875,
+        0.0576171875,
+        0.0
+      ],
+      "packet_rb_fault_probability_by_chain": [
+        0.8340294646647539,
+        0.9824243627916724,
+        0.057815983419436334,
+        0.0010862695782342772
+      ],
+      "packet_label_rhat": 2.308401138345198,
+      "packet_rb_rhat": 2.311141321026339,
+      "packet_rb_half_crossings_by_chain": [
+        122,
+        17,
+        51,
+        0
+      ],
+      "cold_node_changes_retained_by_chain": [
+        200,
+        126,
+        227,
+        103
+      ],
+      "distinct_cold_walkers_retained_by_chain": [
+        4,
+        5,
+        3,
+        2
+      ],
+      "total_round_trips": 10,
+      "completed_round_trips_during_retained": 5,
+      "retained_edge_attempts": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048
+      ],
+      "retained_edge_accepts": [
+        666,
+        732,
+        516,
+        882,
+        1372,
+        1615,
+        1674,
+        1725,
+        1786,
+        1809,
+        1833,
+        1901,
+        1918,
+        1955,
+        1759
+      ],
+      "retained_edge_acceptance": [
+        0.3251953125,
+        0.357421875,
+        0.251953125,
+        0.4306640625,
+        0.669921875,
+        0.78857421875,
+        0.8173828125,
+        0.84228515625,
+        0.8720703125,
+        0.88330078125,
+        0.89501953125,
+        0.92822265625,
+        0.9365234375,
+        0.95458984375,
+        0.85888671875
+      ],
+      "highest_mean_rhat": [
+        [
+          "height_error",
+          2.0835472617062885
+        ],
+        [
+          "pitch_error",
+          2.024987780565741
+        ],
+        [
+          "vx",
+          1.672027042532381
+        ],
+        [
+          "py",
+          1.5769219458600439
+        ],
+        [
+          "flow_bias_x",
+          1.4634178185400473
+        ]
+      ],
+      "highest_cdf_rhat": [
+        [
+          "pitch_error",
+          2.355680732949921
+        ],
+        [
+          "height_error",
+          2.3328019805762246
+        ],
+        [
+          "vy",
+          1.772815611737891
+        ],
+        [
+          "gyro_error_y",
+          1.6001423414850655
+        ],
+        [
+          "gyro_error_x",
+          1.4899784508363765
+        ]
+      ],
+      "per_chain_nodes": [
+        [
+          0.087890625,
+          0.078125,
+          0.349609375,
+          0.484375,
+          0.0,
+          0.0
+        ],
+        [
+          0.443359375,
+          0.5078125,
+          0.00390625,
+          0.0,
+          0.044921875,
+          0.0
+        ],
+        [
+          0.560546875,
+          0.3828125,
+          0.056640625,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.63671875,
+          0.36328125,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "all_replica_target_evaluations": 479866,
+      "child_elapsed_s": 37.911666927
+    },
+    {
+      "history": 0,
+      "seed": 990913,
+      "steps": 16,
+      "exchanges": false,
+      "computed": true,
+      "stimulus_fnv1a64": "12752121036408292808",
+      "packet_id": 6,
+      "packet_fault_probability_by_chain": [
+        0.0380859375,
+        0.0947265625,
+        1.0,
+        0.0009765625
+      ],
+      "packet_rb_fault_probability_by_chain": [
+        0.03695151449506781,
+        0.09342543651843248,
+        1.0,
+        0.0009341801294995418
+      ],
+      "packet_label_rhat": 2.8375796849005317,
+      "packet_rb_rhat": 2.88566025755705,
+      "packet_rb_half_crossings_by_chain": [
+        3,
+        1,
+        0,
+        0
+      ],
+      "cold_node_changes_retained_by_chain": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinct_cold_walkers_retained_by_chain": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "total_round_trips": 0,
+      "completed_round_trips_during_retained": 0,
+      "retained_edge_attempts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "retained_edge_accepts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "retained_edge_acceptance": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "highest_mean_rhat": [
+        [
+          "gain_x",
+          122568438820326.5
+        ],
+        [
+          "gain_y",
+          103902624506207.88
+        ],
+        [
+          "relative_yaw",
+          14.306185770489819
+        ],
+        [
+          "gyro_error_z",
+          10.79848816673222
+        ],
+        [
+          "gyro_error_y",
+          10.760938725216159
+        ]
+      ],
+      "highest_cdf_rhat": [
+        [
+          "px",
+          null
+        ],
+        [
+          "vy",
+          null
+        ],
+        [
+          "flow_bias_x",
+          null
+        ],
+        [
+          "gyro_error_x",
+          null
+        ],
+        [
+          "gyro_error_z",
+          null
+        ]
+      ],
+      "per_chain_nodes": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "all_replica_target_evaluations": 480944,
+      "child_elapsed_s": 38.01114096
+    },
+    {
+      "history": 1,
+      "seed": 990902,
+      "steps": 64,
+      "exchanges": true,
+      "computed": true,
+      "stimulus_fnv1a64": "1738173786896068967",
+      "packet_id": 15,
+      "packet_fault_probability_by_chain": [
+        0.80078125,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "packet_rb_fault_probability_by_chain": [
+        0.8010087012287732,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "packet_label_rhat": 1.2705712008518317,
+      "packet_rb_rhat": 1.2705598339844741,
+      "packet_rb_half_crossings_by_chain": [
+        124,
+        0,
+        0,
+        0
+      ],
+      "cold_node_changes_retained_by_chain": [
+        129,
+        66,
+        179,
+        170
+      ],
+      "distinct_cold_walkers_retained_by_chain": [
+        5,
+        5,
+        3,
+        4
+      ],
+      "total_round_trips": 1,
+      "completed_round_trips_during_retained": 0,
+      "retained_edge_attempts": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2048
+      ],
+      "retained_edge_accepts": [
+        600,
+        687,
+        615,
+        578,
+        706,
+        1146,
+        1363,
+        1427,
+        1500,
+        1548,
+        1577,
+        1631,
+        1671,
+        1668,
+        743
+      ],
+      "retained_edge_acceptance": [
+        0.29296875,
+        0.33544921875,
+        0.30029296875,
+        0.2822265625,
+        0.3447265625,
+        0.5595703125,
+        0.66552734375,
+        0.69677734375,
+        0.732421875,
+        0.755859375,
+        0.77001953125,
+        0.79638671875,
+        0.81591796875,
+        0.814453125,
+        0.36279296875
+      ],
+      "highest_mean_rhat": [
+        [
+          "vy",
+          1.8730450698246421
+        ],
+        [
+          "height_error",
+          1.824599456586378
+        ],
+        [
+          "pitch_error",
+          1.7272364934016764
+        ],
+        [
+          "vx",
+          1.6594737719465207
+        ],
+        [
+          "px",
+          1.4119468827093682
+        ]
+      ],
+      "highest_cdf_rhat": [
+        [
+          "height_error",
+          2.3566203942744304
+        ],
+        [
+          "pitch_error",
+          2.2054112507499424
+        ],
+        [
+          "vy",
+          1.7114628514288404
+        ],
+        [
+          "flow_bias_y",
+          1.5834364557019838
+        ],
+        [
+          "px",
+          1.5028514941712987
+        ]
+      ],
+      "per_chain_nodes": [
+        [
+          0.0,
+          0.001953125,
+          0.283203125,
+          0.0,
+          0.0,
+          0.71484375
+        ],
+        [
+          0.0,
+          0.0,
+          0.06640625,
+          0.0,
+          0.884765625,
+          0.048828125
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.72265625,
+          0.2109375,
+          0.06640625
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.662109375,
+          0.337890625,
+          0.0
+        ]
+      ],
+      "all_replica_target_evaluations": 689942,
+      "child_elapsed_s": 117.010462454
+    },
+    {
+      "history": 1,
+      "seed": 990902,
+      "steps": 64,
+      "exchanges": false,
+      "computed": true,
+      "stimulus_fnv1a64": "1738173786896068967",
+      "packet_id": 15,
+      "packet_fault_probability_by_chain": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "packet_rb_fault_probability_by_chain": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "packet_label_rhat": 1.0,
+      "packet_rb_rhat": 1.0,
+      "packet_rb_half_crossings_by_chain": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "cold_node_changes_retained_by_chain": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinct_cold_walkers_retained_by_chain": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "total_round_trips": 0,
+      "completed_round_trips_during_retained": 0,
+      "retained_edge_attempts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "retained_edge_accepts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "retained_edge_acceptance": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "highest_mean_rhat": [
+        [
+          "gain_x",
+          21814114798393.52
+        ],
+        [
+          "gain_y",
+          17710899592825.383
+        ],
+        [
+          "relative_yaw",
+          34.35894487730561
+        ],
+        [
+          "gyro_error_y",
+          24.034364549898907
+        ],
+        [
+          "gyro_error_z",
+          22.978773592824023
+        ]
+      ],
+      "highest_cdf_rhat": [
+        [
+          "vx",
+          null
+        ],
+        [
+          "flow_bias_x",
+          null
+        ],
+        [
+          "pitch_error",
+          null
+        ],
+        [
+          "height_error",
+          17.150838959472292
+        ],
+        [
+          "vy",
+          3.563254932542121
+        ]
+      ],
+      "per_chain_nodes": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "all_replica_target_evaluations": 688930,
+      "child_elapsed_s": 116.224066986
+    }
+  ],
+  "per_ladder_edge_details": [
+    {
+      "history": 0,
+      "seed": 990913,
+      "chains": [
+        {
+          "chain": 0,
+          "retained_edge_rates": [
+            0.390625,
+            0.525390625,
+            0.111328125,
+            0.435546875,
+            0.599609375,
+            0.796875,
+            0.830078125,
+            0.841796875,
+            0.8671875,
+            0.884765625,
+            0.90625,
+            0.9296875,
+            0.947265625,
+            0.95703125,
+            0.865234375
+          ],
+          "minimum_retained_edge_rate": 0.111328125,
+          "completed_round_trips_during_retained": 1
+        },
+        {
+          "chain": 1,
+          "retained_edge_rates": [
+            0.265625,
+            0.314453125,
+            0.248046875,
+            0.509765625,
+            0.705078125,
+            0.796875,
+            0.7890625,
+            0.853515625,
+            0.85546875,
+            0.8671875,
+            0.904296875,
+            0.94140625,
+            0.931640625,
+            0.958984375,
+            0.87109375
+          ],
+          "minimum_retained_edge_rate": 0.248046875,
+          "completed_round_trips_during_retained": 3
+        },
+        {
+          "chain": 2,
+          "retained_edge_rates": [
+            0.443359375,
+            0.44140625,
+            0.23046875,
+            0.35546875,
+            0.728515625,
+            0.779296875,
+            0.810546875,
+            0.84765625,
+            0.8828125,
+            0.90234375,
+            0.890625,
+            0.927734375,
+            0.912109375,
+            0.951171875,
+            0.857421875
+          ],
+          "minimum_retained_edge_rate": 0.23046875,
+          "completed_round_trips_during_retained": 1
+        },
+        {
+          "chain": 3,
+          "retained_edge_rates": [
+            0.201171875,
+            0.1484375,
+            0.41796875,
+            0.421875,
+            0.646484375,
+            0.78125,
+            0.83984375,
+            0.826171875,
+            0.8828125,
+            0.87890625,
+            0.87890625,
+            0.9140625,
+            0.955078125,
+            0.951171875,
+            0.841796875
+          ],
+          "minimum_retained_edge_rate": 0.1484375,
+          "completed_round_trips_during_retained": 0
+        }
+      ]
+    },
+    {
+      "history": 1,
+      "seed": 990902,
+      "chains": [
+        {
+          "chain": 0,
+          "retained_edge_rates": [
+            0.330078125,
+            0.427734375,
+            0.3125,
+            0.212890625,
+            0.37109375,
+            0.595703125,
+            0.662109375,
+            0.6953125,
+            0.732421875,
+            0.748046875,
+            0.767578125,
+            0.78125,
+            0.8203125,
+            0.7890625,
+            0.357421875
+          ],
+          "minimum_retained_edge_rate": 0.212890625,
+          "completed_round_trips_during_retained": 0
+        },
+        {
+          "chain": 1,
+          "retained_edge_rates": [
+            0.154296875,
+            0.392578125,
+            0.4453125,
+            0.166015625,
+            0.392578125,
+            0.552734375,
+            0.66796875,
+            0.703125,
+            0.7265625,
+            0.751953125,
+            0.771484375,
+            0.826171875,
+            0.802734375,
+            0.8359375,
+            0.37890625
+          ],
+          "minimum_retained_edge_rate": 0.154296875,
+          "completed_round_trips_during_retained": 0
+        },
+        {
+          "chain": 2,
+          "retained_edge_rates": [
+            0.349609375,
+            0.32421875,
+            0.04296875,
+            0.412109375,
+            0.30078125,
+            0.537109375,
+            0.666015625,
+            0.703125,
+            0.728515625,
+            0.76171875,
+            0.767578125,
+            0.80078125,
+            0.837890625,
+            0.82421875,
+            0.341796875
+          ],
+          "minimum_retained_edge_rate": 0.04296875,
+          "completed_round_trips_during_retained": 0
+        },
+        {
+          "chain": 3,
+          "retained_edge_rates": [
+            0.337890625,
+            0.197265625,
+            0.400390625,
+            0.337890625,
+            0.314453125,
+            0.552734375,
+            0.666015625,
+            0.685546875,
+            0.7421875,
+            0.76171875,
+            0.7734375,
+            0.77734375,
+            0.802734375,
+            0.80859375,
+            0.373046875
+          ],
+          "minimum_retained_edge_rate": 0.197265625,
+          "completed_round_trips_during_retained": 0
+        }
+      ]
+    }
+  ],
+  "numerical_interpretation": "exchanges improve plain-joint trapping but continuous height/pitch/velocity and fault explanations remain inconsistent; no retained full-ladder round trip on long history",
+  "next_candidate_not_implemented": "derive_and_oracle_test_collapsed_Gaussian_motion_evidence_power_bridge_with_same_cold_target_but_explicitly_different_hot_family",
+  "correctness": {
+    "focused_ctests_passed": 13,
+    "python_orchestration_tests": 23,
+    "asan_ubsan_leak_detection_assertions": {
+      "temperature": 78047,
+      "joint": 92714,
+      "reference": 147662,
+      "conditional": 463539
+    },
+    "asan_ubsan_total_assertions": 781962,
+    "final_binary_identity_cli_and_missing_checks": 15,
+    "complete_walker_trace_counter_revalidations": 8
+  },
+  "production_hashes_unchanged": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "matrix_ToF_deferred": true,
+  "defaults_or_bounds_changed": false,
+  "mixing_qualified": false,
+  "confidence_qualified": false,
+  "coverage_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "physical_qualified": false,
+  "hardware_or_Pi_work": false,
+  "full_repository_verified": false,
+  "timing_caveat": "two jobs and verification work ran concurrently; count all replicas and outer request wall time; not a matched CPU benchmark or real-time qualification",
+  "stream_caveat": "enabled/disabled method streams intentionally paired; cycle reservations are finite separation checks, not mathematical iid certification",
+  "roundtrip_caveat": "a trip completed during retained sampling may have begun in warmup; visits/trips are not independent posterior draws",
+  "archive": {
+    "path": "fusion-temperature-bridge-2026-10-18-01.tar.gz",
+    "sha256": "adfb38a7f61e2acf8385add8722cbb0bcdfedbf9765927198f374ab8bf91278a",
+    "bytes": 22837566,
+    "file_count": 161,
+    "uncompressed_bytes": 76296628
+  },
+  "file_index": {
+    "path": "fusion-temperature-bridge-2026-10-18-01.files.json",
+    "sha256": "faecd2c0a741dfcbf113ec40c4c548e1134a1516d88eeacd848e65aa685cdd69"
+  }
+}

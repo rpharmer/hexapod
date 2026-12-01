@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-08",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "scope": "Default selection for supported loopback physics-sim motion scenarios",
+  "decision": "native_lockstep_scenario_default",
+  "comparison_selector": "--native-fusion legacy",
+  "real_time_pipeline_opt_in": true,
+  "launcher_runs": {
+    "automatic": {
+      "exit": 0,
+      "elapsed_s": 40.032,
+      "joint_packets": 858,
+      "walk_packets": 714,
+      "applied_packets": 850,
+      "simulated_estimate_ages_us": [
+        2000
+      ],
+      "applied_timing_policies": [
+        "lockstep"
+      ],
+      "fault_codes": [
+        "ESTIMATOR_INVALID",
+        "NONE"
+      ],
+      "accepted_handoffs": 5948,
+      "wall_handoffs_over_5ms": 2056
+    },
+    "legacy": {
+      "exit": 0,
+      "elapsed_s": 31.409,
+      "joint_packets": 831,
+      "walk_packets": 691,
+      "applied_packets": 0,
+      "simulated_estimate_ages_us": [],
+      "applied_timing_policies": [],
+      "fault_codes": [
+        "BUS_TIMEOUT",
+        "NONE"
+      ]
+    },
+    "navigation": {
+      "exit": 0,
+      "elapsed_s": 13.366,
+      "joint_packets": 333,
+      "walk_packets": 97,
+      "applied_packets": 0,
+      "simulated_estimate_ages_us": [],
+      "applied_timing_policies": [],
+      "fault_codes": [
+        "BUS_TIMEOUT",
+        "COMMAND_TIMEOUT",
+        "NONE"
+      ]
+    }
+  },
+  "automatic_control_elapsed_s": 38.641,
+  "simulated_duration_s": 30.0,
+  "automatic_post_stand_peak_mps": 0.183931,
+  "explicit_lockstep_rejected_before_transport": [
+    "nonphysics_runtime",
+    "navigation_scenario",
+    "unsupported_solver"
+  ],
+  "tests_passed": {
+    "server": 8,
+    "visualiser": 3,
+    "simulator": 1
+  },
+  "scenario_parser_test_environment": "Private temporary directory mounted for the test because the shared /tmp was full",
+  "binary_sha256": {
+    "server": "8b0182e12b8c42dced11ec568ef5166a4e646909129e9618584daf4d00cda5a5",
+    "simulator": "00fab4293210ca65415d39142aa074e4b6c64ad544152595f270d1ce8cd5e1be",
+    "visualiser": "d7322c474479aa86e9d8b50ac03b07fd6c99fce9aed4e5edf7fad2a8ab5684ac"
+  },
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-default-20261108-01"
+}

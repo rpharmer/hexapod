@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-05",
+  "kind": "native_simulation_engineering_not_qualification",
+  "tree_head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree_preserved": true,
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-transition-coordination-20261105-01",
+  "decision": "keep_default_off_spatial_corrections_short_yaw_still_blocked",
+  "production_default_changed": false,
+  "physical_control_authority": false,
+  "general_native_control_admitted": false,
+  "hardware_activity": false,
+  "new_uncertainty_study": false,
+  "command_convention": "single_planar_request_v2",
+  "environment": {
+    "HEXAPOD_NATIVE_MOTION_PI_SCREEN": "1",
+    "HEXAPOD_NATIVE_FOOT_TRACKING_SCREEN": "1",
+    "HEXAPOD_EXACT_STANCE_END_SCREEN": "1",
+    "HEXAPOD_NATIVE_VELOCITY_ERROR_SCREEN": "0"
+  },
+  "kept_changes": [
+    {
+      "name": "corrected_motion_for_complete_swing_resolution",
+      "effect": "Use the active native PI body motion consistently for swing touchdown tangent, capture limit and motion-scaled clearance; timing unchanged.",
+      "isolated_translation_segment_ratios": [0.799024993232171, 0.7292610699732874, 0.7128403085491],
+      "isolated_short_yaw_segment_ratio": 0.6241538350627037,
+      "isolated_five_sustained_screens": "pass with zero source/bus/runtime failures"
+    },
+    {
+      "name": "refresh_stale_stance_budget",
+      "old_rule": "Planar speed at plant times stance duration, never updated as the requested motion accelerates.",
+      "new_rule": "Maximum of the current allowance and current requested planar foot speed times current stance duration, within this plant.",
+      "eligibility": "Explicit native foot flag, active eligible native PI, planned stance, not held support; invalid timing/velocity does not extend allowance.",
+      "new_distance_multiplier": false,
+      "plant_rebased": false,
+      "reachable_annulus_changed": false,
+      "short_yaw_stance_near_budget_before_leg_1_and_2": {"near_limit_frames": 188, "planned_stance_frames": 252},
+      "short_yaw_stance_near_budget_after_all_six_legs": [0, 0, 0, 0, 0, 0],
+      "near_budget_definition": "Requested used displacement at least 0.99 times positive stroke allowance; diagnostic, not a new gate or contact-slip measurement."
+    }
+  ],
+  "rejected_removed": [
+    {
+      "name": "full_pi_request_into_gait_timing",
+      "temporary_selector_removed": "HEXAPOD_NATIVE_COHERENT_TRACKING_SCREEN",
+      "active_frames_before_stop": 259,
+      "estimated_speed_at_fault_mps": 0.2527961581781631,
+      "unchanged_domain_limit_mps": 0.25,
+      "fault": "ESTIMATOR_INVALID",
+      "runtime_faults": 1,
+      "bus_failures": 0,
+      "decision": "reject; no domain or safety relaxation"
+    },
+    {
+      "name": "preserve_last_emitted_xy_at_stance_entry",
+      "temporary_selector_removed": "HEXAPOD_NATIVE_TOUCHDOWN_CONTINUITY_SCREEN",
+      "translation_segment_ratios": [0.8495823035823811, 0.7776362490784731, 0.6836282576711333],
+      "short_yaw_segment_ratio": 0.68318865222735,
+      "decision": "reject because strafe regressed below 0.70 despite better forward/reverse"
+    }
+  ],
+  "results": {
+    "noise_regime": "combined",
+    "noise_seed": 1,
+    "warmup_s": 2,
+    "motion_s": 10,
+    "bus_dt_s": 0.005,
+    "components": ["height", "velocity", "tilt"],
+    "feedback_policy": "native_atomic_completed_state_probe_v1",
+    "transitions": {
+      "aggregate_translation_ratio": 0.7505927333916,
+      "full_translation_segment_ratios": [0.8008988608955596, 0.730443136981088, 0.7036674931302643],
+      "required_frames_per_translation_segment": 500,
+      "translation_segment_gate": "pass, every segment >= 0.70",
+      "short_yaw_segment_euler_ratio": 0.6756278217627116,
+      "short_yaw_segment_euler_rad": 0.5923566927304573,
+      "whole_case_yaw_rad": 0.5684203854662251,
+      "commanded_yaw_rad": 0.8767500000000028,
+      "yaw_gate": "fail; neither segment nor whole-case is >= 0.70",
+      "source_losses": 0,
+      "bus_failures": 0,
+      "runtime_faults": 0,
+      "accuracy_screen_pass": true,
+      "note": "Whole-case yaw includes earlier uncommanded heading changes; segment and whole-case metrics are not substituted for each other."
+    },
+    "wave_translation_ratio": 0.8759357669879017,
+    "curve_translation_ratio": 0.8292105191886141,
+    "curve_yaw_rad": 1.7484415167862304,
+    "curve_commanded_yaw_rad": 2.0009999999998906,
+    "positive_turn_yaw_rad": 2.6467290427234342,
+    "negative_turn_yaw_rad": -2.6388236451059246,
+    "turn_command_magnitude_rad": 3.501749999999888,
+    "positive_turn_translation_m": 0.003367735022211768,
+    "negative_turn_translation_m": 0.002142707561364134,
+    "all_five_screens_source_bus_runtime_failures": [0, 0, 0]
+  },
+  "remaining_short_yaw_body_rate_loss_rad": {
+    "requested": 0.8767499999999999,
+    "command_shaping": 0.18229764675882054,
+    "two_frame_pipeline": 0.002662251554731876,
+    "plant_tracking": 0.10133739858373436,
+    "measured_body_axis_z_integral": 0.5904527031027131,
+    "note": "Telescoping body-rate channel diagnostic, not Euler heading. Protective support/model-trust pressure is retained."
+  },
+  "verification": {
+    "targeted_ctests": {"passed": 7, "failed": 0, "scope": "two helper/audit suites and five explicit spatial screens"},
+    "normal_path_ctests": {"passed": 11, "failed": 0},
+    "aggressive_governor": {"passed": true, "stride_count": 2, "held_steps": 0, "fault": "NONE"},
+    "server_build": "pass",
+    "post_closeout_check": "Final probe repeats the strict per-segment translation screen; unit tests pass after the portable floating-point assertion adjustment. No control-law change after five-screen result.",
+    "full_verification_run": false,
+    "stand_60s_rerun": false,
+    "extra_seed_campaign_or_soak": false,
+    "known_failed_no_pi_turns_preserved": true,
+    "all_native_transition_behaviour_qualified": false
+  },
+  "sha256": {
+    "final_probe_binary": "ed20d7c495889fa02bce86a51ae38ee3013c255f4efbd8c65c730eb2a006ab16",
+    "final_server_binary": "2dda42d5b950ee1c31ce7ff29f936443d3b06d7d416962b8d3f1c86c3c695cd8",
+    "native_foot_tracking_screen.hpp": "2ac73969cbc30a75860650e89e084a316d92c3a036d9f2c50733c7e865526cb6",
+    "body_controller.cpp": "fb6370f0423dc26697b091246253b5950c73744a99b9b9785fdae61bc502b096",
+    "test_physics_interval_source.cpp": "c5729d1d464fd701232eced70c60fe1af4ee38b3dc3edd5aa932c565a7402c4c",
+    "test_native_motion_tracking_screen.cpp": "980acc8737800b521d081c20a662a29a214b2e09352f0420ba7979346e5c9864",
+    "audit_native_motion_trace.py": "0e1de91cd737cc51787fe69f32313c3fc31eadaf20305a9cf655d4fd7bbff9ee",
+    "unchanged_probabilistic_filter": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "unchanged_interval_reconstruction": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "unchanged_qualified_replay_binary": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "unchanged_v16": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "unchanged_200_trial_result": "0e9627556c4caa1553e2f1a5ddf531492b70a6eea6f1fa607cf438772fb36d15"
+  },
+  "next": "Test bandwidth-separated/integral-only timing coordination, with epoch/age fencing and configured bounds. Do not inject fast P error into cadence, bypass support protection, raise gains or change gates/windows."
+}

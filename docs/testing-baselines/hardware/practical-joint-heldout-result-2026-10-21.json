@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "role": "frozen_software_holdout_not_production_admission",
+  "manifest": "practical-joint-heldout-freeze-2026-10-21.json",
+  "manifest_sha256": "aefb4989ab97a1c6a35de298d343798526d02b273c8efd6e1cea54d930eb1ecc",
+  "raw_report_sha256": "b813623f52d135c3b9ba65cde47a813c5bd998e408650cea3f8aada4554121fa",
+  "raw_stdout_sha256": "e004b03061c608ada6200a9332b657c99d808f677f36ae29033d2cb414425603",
+  "temporary_evidence_root": "/var/tmp/hexapod-practical-joint-heldout-20261021-01",
+  "source_unchanged": true,
+  "launches": 1,
+  "complete": true,
+  "returncode": 0,
+  "timed_out": false,
+  "elapsed_s": 7.922863677998976,
+  "regimes": [
+    {"regime": 0, "trials": 200, "height_rmse_m": 0.004999, "height_p95_m": 0.00909127, "velocity_rmse_m_s": 0.00657722, "velocity_p95_m_s": 0.0106522, "height_coverage_lower": 0.986653, "velocity_coverage_lower": 0.986653, "availability": 1, "metric_gates_passed": true},
+    {"regime": 1, "trials": 200, "height_rmse_m": 0.00497926, "height_p95_m": 0.0103883, "velocity_rmse_m_s": 0.00826244, "velocity_p95_m_s": 0.0155126, "height_coverage_lower": 0.986653, "velocity_coverage_lower": 0.986653, "availability": 1, "metric_gates_passed": true},
+    {"regime": 2, "trials": 200, "height_rmse_m": 0.00475611, "height_p95_m": 0.0084944, "velocity_rmse_m_s": 0.00910299, "velocity_p95_m_s": 0.0175386, "height_coverage_lower": 0.970235, "velocity_coverage_lower": 0.970235, "availability": 1, "metric_gates_passed": true}
+  ],
+  "metric_gates_passed": true,
+  "availability_scope": "at_packet_updates_only_not_continuous_time",
+  "later_continuous_time_audit": "30ms_exposure_40Hz_2.5ms_delivery_has_70percent_availability",
+  "continuous_time_profile_admitted": false,
+  "current_source_profile_v3_is_not_this_scored_binary": true,
+  "software_admission_passed": false,
+  "control_authority": false,
+  "research_F_opened": false,
+  "physical_work": false,
+  "set_status_after_score": "exposed_do_not_tune_or_rescore_as_new_admission",
+  "decision": "keep_conservative_comparator_continue_resource_integration_and_regression_work_no_promotion"
+}

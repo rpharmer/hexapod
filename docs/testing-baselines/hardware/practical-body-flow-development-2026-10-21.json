@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "role": "prospective_development_not_heldout_or_admission",
+  "contract": "gravity_aligned_body_heading_at_exposure_midpoint",
+  "trials_per_regime": 200,
+  "seed_base": 3103784960,
+  "regimes": ["translation_bobbing", "reversal_bobbing", "turn_in_place_bobbing"],
+  "duration_s": 6,
+  "warmup_s": 0.4,
+  "coverage_packet_end_s": 5.9,
+  "trajectory": {"height_m": 0.17, "bob_amplitude_m": 0.008, "bob_hz": 1.2, "yaw_rate_rad_s": 0.2},
+  "timing_us": {"imu_period": 10000, "imu_delivery": 2000, "range_period": 100000, "range_delivery": 10000, "flow_period": 20000, "flow_exposure": 20000, "flow_delivery": 5000, "segment_duration": 5000},
+  "height_settings": {"initial_height_m": 0.17, "initial_velocity_mps": 0, "initial_sd": [0.1, 0.1, 0.1, 0.007071067811865476, 0.1], "acceleration_sd": 0.1, "range_sd": 0.005},
+  "actual_noise": {"range_white_sd_m": 0.007071067811865476, "range_persistent_bias_sd_m": 0.007071067811865476, "acceleration_white_sd_mps2": 0.1, "acceleration_persistent_bias_sd_mps2": 0.05, "flow_white_sd_rad_s": 0.02, "scale_persistent_sd": 0.005, "camera_mount_persistent_sd_m": 0.001, "attitude_sd_rad": 0.002, "relative_heading_sd_rad": 0.003, "gyro_sd_rad_s": 0.004, "context_shared_variance_fraction": 0.5},
+  "covariance_policy": {"height_vertical_velocity_cross_term": "preserved", "unknown_height_context_cross_block_bound": 2, "unknown_cross_segment_bound": "segment_count", "common_flow_scale_mount_independent_of_context": true},
+  "gates": {"height_rmse_m": 0.01, "height_p95_m": 0.02, "planar_velocity_rmse_mps": 0.03, "planar_velocity_p95_mps": 0.06, "joint_95pct_chi_squared_3d": 7.814727903251179, "one_sided_95pct_wilson_lower": 0.9, "availability": 0.95},
+  "known_limits": ["development_only", "locally_fixed_horizontal_ground", "relative_heading_timing_synthetic_exact", "not_native_temporal_noise_qualification", "no_absolute_heading", "no_temporal_velocity_filter", "physical_work_deferred"],
+  "control_authority": false,
+  "uncertainty_qualified": false,
+  "software_admission_passed": false
+}

@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "kind": "native_historical_conditioning_and_gyro_span_closure_development_not_qualification",
+  "date": "2026-11-02",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "existing_changes_preserved": true
+  },
+  "scope": {
+    "physical_operations": false,
+    "production_runtime_or_wire_changed": false,
+    "control_authority_changed": false,
+    "old_freshness_contract_changed": false,
+    "separate_offline_retention_contract": "historical_factors_v1_not_E33_fresh_window",
+    "sensor_error_bounds_changed": false,
+    "gate_max_full_width_mps": 0.12,
+    "research_F_accessed": false,
+    "v16_changed": false,
+    "P7_deferred": true
+  },
+  "histories": [
+    {
+      "sequence": 444,
+      "path": "/var/tmp/native-historical-conditioning-20261102-b/forward-444.json",
+      "sha256": "f51be269f24eaa9850412fa9fffc54e058bd2f54ac644da5259670395ca7a288",
+      "results": [
+        {
+          "depth": 2,
+          "status": "original_baseline_exactly_reproduced",
+          "max_full_width_mps": 0.16970121437708507,
+          "combined_enclosure": [
+            [
+              0.014931707147089914,
+              0.17863336686655312
+            ],
+            [
+              -0.05268216234677915,
+              0.11701905203030591
+            ]
+          ],
+          "solve_elapsed_s": 4.219458257954102
+        },
+        {
+          "depth": 3,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.15516464019957352,
+          "combined_enclosure": [
+            [
+              0.018953212654186403,
+              0.1741178528537599
+            ],
+            [
+              -0.04625006505368042,
+              0.1089128696929951
+            ]
+          ],
+          "solve_elapsed_s": 19.86277930799406
+        },
+        {
+          "depth": 4,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.1431156464436775,
+          "combined_enclosure": [
+            [
+              0.02419515025339953,
+              0.16731079669707702
+            ],
+            [
+              -0.04021044190926121,
+              0.10240751372665165
+            ]
+          ],
+          "solve_elapsed_s": 34.82591688504908
+        },
+        {
+          "depth": 6,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.13399644663729854,
+          "combined_enclosure": [
+            [
+              0.02827035718121019,
+              0.16226680381850872
+            ],
+            [
+              -0.035600964786385005,
+              0.09740419058441946
+            ]
+          ],
+          "solve_elapsed_s": 74.57463665900286
+        },
+        {
+          "depth": 8,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.13093180829792944,
+          "combined_enclosure": [
+            [
+              0.029591927687521433,
+              0.1605237359854509
+            ],
+            [
+              -0.03401437758292207,
+              0.09562878906846978
+            ]
+          ],
+          "solve_elapsed_s": 136.7074917300488
+        }
+      ],
+      "baseline_reproduced": true
+    },
+    {
+      "sequence": 449,
+      "path": "/var/tmp/native-historical-conditioning-20261102-b/forward-449.json",
+      "sha256": "a47cc02715bbc218f87c05ea55e3e4897705215f63a822a6c479872ed34f7529",
+      "results": [
+        {
+          "depth": 2,
+          "status": "original_baseline_exactly_reproduced",
+          "max_full_width_mps": 0.16977977752045098,
+          "combined_enclosure": [
+            [
+              0.02806860778168909,
+              0.18951376343605164
+            ],
+            [
+              -0.04085176807331608,
+              0.1289280094471349
+            ]
+          ],
+          "solve_elapsed_s": 4.303033422969747
+        },
+        {
+          "depth": 3,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.15519373010246496,
+          "combined_enclosure": [
+            [
+              0.03195766728545072,
+              0.18531334766869156
+            ],
+            [
+              -0.03397284667116631,
+              0.12122088343129864
+            ]
+          ],
+          "solve_elapsed_s": 19.91304702195339
+        },
+        {
+          "depth": 4,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.14292254548799704,
+          "combined_enclosure": [
+            [
+              0.03706339622239621,
+              0.1783748917511656
+            ],
+            [
+              -0.028155644850584992,
+              0.11476690063741204
+            ]
+          ],
+          "solve_elapsed_s": 36.18237757496536
+        },
+        {
+          "depth": 6,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.13362157457494392,
+          "combined_enclosure": [
+            [
+              0.04090900769755356,
+              0.1732317978455954
+            ],
+            [
+              -0.023887050356171738,
+              0.10973452421877218
+            ]
+          ],
+          "solve_elapsed_s": 76.33250335103367
+        },
+        {
+          "depth": 8,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.13042924886547447,
+          "combined_enclosure": [
+            [
+              0.042204293440785044,
+              0.17159557445887338
+            ],
+            [
+              -0.02246403552265922,
+              0.10796521334281525
+            ]
+          ],
+          "solve_elapsed_s": 145.0091504789889
+        }
+      ],
+      "baseline_reproduced": true
+    },
+    {
+      "sequence": 314,
+      "path": "/var/tmp/native-historical-conditioning-20261102-c/turn-314.json",
+      "sha256": "4b1ef702ceb9b40db73e10ca2d5ce720349055205f4fa5330e76f81e641ea74e",
+      "results": [
+        {
+          "depth": 2,
+          "status": "original_baseline_exactly_reproduced",
+          "max_full_width_mps": 0.2795750489854326,
+          "combined_enclosure": [
+            [
+              -0.14688342128255838,
+              0.13269162770287424
+            ],
+            [
+              -0.1469197629567115,
+              0.13175612800502448
+            ]
+          ],
+          "solve_elapsed_s": 4.540204958990216
+        },
+        {
+          "depth": 3,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.25099371428754036,
+          "combined_enclosure": [
+            [
+              -0.13249886079419396,
+              0.11849485349334639
+            ],
+            [
+              -0.1329040043118699,
+              0.11770419642529611
+            ]
+          ],
+          "solve_elapsed_s": 22.466951907030307
+        },
+        {
+          "depth": 4,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.23616196176127885,
+          "combined_enclosure": [
+            [
+              -0.12498351086708728,
+              0.11117845089419157
+            ],
+            [
+              -0.12575127763330762,
+              0.11012122053134278
+            ]
+          ],
+          "solve_elapsed_s": 32.49356055998942
+        },
+        {
+          "depth": 6,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.22824475666458247,
+          "combined_enclosure": [
+            [
+              -0.12110171660139271,
+              0.10714304006318975
+            ],
+            [
+              -0.12191154973778766,
+              0.10606875979019718
+            ]
+          ],
+          "solve_elapsed_s": 48.27077022398589
+        },
+        {
+          "depth": 8,
+          "status": "certified_stored_relaxation_outer_bounds_only",
+          "max_full_width_mps": 0.2265513470197298,
+          "combined_enclosure": [
+            [
+              -0.12034020008284668,
+              0.10621114693688312
+            ],
+            [
+              -0.12089957269870491,
+              0.10509682631856028
+            ]
+          ],
+          "solve_elapsed_s": 80.87011222000001
+        }
+      ],
+      "baseline_reproduced": true
+    }
+  ],
+  "gyro_span_closure": [
+    {
+      "sequence": 444,
+      "depth": 2,
+      "path": "/var/tmp/native-gyro-span-closure-20261102-b/forward-444-2.json",
+      "sha256": "d26274837d5f0c1d65ba37c439a7cb42c85231a2511d10690dcc14fb13ca7994",
+      "status": "certified_stored_relaxation_outer_bounds_only",
+      "prior_max_full_width_mps": 0.16970121437708507,
+      "max_full_width_mps": 0.16948766255715147,
+      "relative_improvement": 0.0012583988907650667,
+      "ten_percent_effort_screen_passed": false,
+      "elapsed_s": 9.335017220990267
+    },
+    {
+      "sequence": 444,
+      "depth": 8,
+      "path": "/var/tmp/native-gyro-span-closure-20261102-b/forward-444-8.json",
+      "sha256": "44bc71ab31885cee90e5f2079836a199ce981e11b1022af24094f4deb7891baf",
+      "status": "certified_stored_relaxation_outer_bounds_only",
+      "prior_max_full_width_mps": 0.13093180829792944,
+      "max_full_width_mps": 0.13042271278893783,
+      "relative_improvement": 0.003888249277312239,
+      "ten_percent_effort_screen_passed": false,
+      "elapsed_s": 120.86183238599915
+    },
+    {
+      "sequence": 449,
+      "depth": 2,
+      "path": "/var/tmp/native-gyro-span-closure-20261102-b/forward-449-2.json",
+      "sha256": "8e9e650ef1f7920bbd5db647db0543deb6b3f01677440b884b7df23b9a63c043",
+      "status": "certified_stored_relaxation_outer_bounds_only",
+      "prior_max_full_width_mps": 0.16977977752045098,
+      "max_full_width_mps": 0.16956518133933393,
+      "relative_improvement": 0.00126396785442362,
+      "ten_percent_effort_screen_passed": false,
+      "elapsed_s": 9.560133670980576
+    },
+    {
+      "sequence": 449,
+      "depth": 8,
+      "path": "/var/tmp/native-gyro-span-closure-20261102-b/forward-449-8.json",
+      "sha256": "37fc3db3a3665c426ad6a4aafaff8a995d49ae9b3c1f9f9943cc412b29a6eb77",
+      "status": "certified_stored_relaxation_outer_bounds_only",
+      "prior_max_full_width_mps": 0.13042924886547447,
+      "max_full_width_mps": 0.12985806135159836,
+      "relative_improvement": 0.00437929006602833,
+      "ten_percent_effort_screen_passed": false,
+      "elapsed_s": 126.01446875103284
+    },
+    {
+      "sequence": 314,
+      "depth": 2,
+      "path": "/var/tmp/native-gyro-span-closure-20261102-b/turn-314-2.json",
+      "sha256": "b340224138de615e18cb3a89d23f963fc95817c64e5758c8c5e647a4714da641",
+      "status": "certified_stored_relaxation_outer_bounds_only",
+      "prior_max_full_width_mps": 0.2795750489854326,
+      "max_full_width_mps": 0.27934086158566684,
+      "relative_improvement": 0.0008376548644652981,
+      "ten_percent_effort_screen_passed": false,
+      "elapsed_s": 10.597453991009388
+    },
+    {
+      "sequence": 314,
+      "depth": 8,
+      "path": "/var/tmp/native-gyro-span-closure-20261102-b/turn-314-8.json",
+      "sha256": "618327c1dddee0cf745402adcb1ebf8ce4678b570b67507fabf10eb1354720c9",
+      "status": "certified_stored_relaxation_outer_bounds_only",
+      "prior_max_full_width_mps": 0.2265513470197298,
+      "max_full_width_mps": 0.2263138937219425,
+      "relative_improvement": 0.001048121323977913,
+      "ten_percent_effort_screen_passed": false,
+      "elapsed_s": 81.92675531998975
+    }
+  ],
+  "decisions": {
+    "history": "keep offline diagnostics; useful narrowing, diminishing gains, no gate pass or real-time claim",
+    "gyro_spans": "stop broad expansion: all six below 10 percent research-effort screen",
+    "next": "versioned pre-acquisition family allowing bounded gyro/force errors, preserving all original explanations; independent replay before certification",
+    "qualification": "open_not_qualified"
+  },
+  "verification": {
+    "native_server_regressions": {
+      "passed": 103,
+      "total": 103,
+      "elapsed_s": 430.57,
+      "scope": "before later span-tool correction"
+    },
+    "final_focused": {
+      "passed": 14,
+      "total": 14,
+      "elapsed_s": 2.35
+    },
+    "physics_source": {
+      "passed": 7,
+      "total": 7,
+      "elapsed_s": 18.43
+    },
+    "historical_unit_cases": 7,
+    "span_unit_cases": 5,
+    "historical_analytic_solves": 4,
+    "span_analytic_solves": 2,
+    "normal_server_build": "passed",
+    "git_diff_check": "passed",
+    "full_repository_new_sanitizer_pi_deadline_or_hardware_qualification": false
+  },
+  "source_sha256": {
+    "hexapod-server/tools/support/native_historical_conditioning.py": "90b9d14f78faf61081f9b4d6e89df5d30cd0789267895bf36609c31edd966fd2",
+    "hexapod-server/tools/audit_native_historical_conditioning.py": "9767e9db98822706ef1d3f33bcef37c9e1c277d335af37678b776d3342230f3d",
+    "hexapod-server/tests/test_native_historical_conditioning.py": "43e51d6a6cfeb54073b2c9b34887731b8d43a5becc60044a8bf234ffee9f62f4",
+    "hexapod-server/tools/support/native_gyro_span_closure.py": "a18444a9554329167a8b9edc8fac7bd5aa0833b576e505234509cd24812cd54f",
+    "hexapod-server/tools/audit_native_gyro_span_closure.py": "b92968ef36a7e0e9f1266f8e18383346a6f30cb0c4156b87bfe8496302a2af32",
+    "hexapod-server/tests/test_native_gyro_span_closure.py": "9617b80bbe7324aa6aaea8c32b3dcdec7171c2cbc87e152e30a015418eba5d9a"
+  },
+  "frozen_sha256": {
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "verification_artifact_sha256": {
+    "/var/tmp/native-historical-conditioning-native-tests-20261102.log": "12831b3f4c23af38aeb5e15ff081d7a2c6cb7f8ef30678fd4cfbcf15c804fefe",
+    "/var/tmp/native-historical-conditioning-native-tests-20261102.xml": "8cf9f23d8987fb4ea947103b955723e4e765b3e5ec3468d7b21db0365d75a678",
+    "/var/tmp/native-history-and-span-focused-final-v2-20261102.log": "ff6902f369a7ea33e62d94cfe58171f1b5268e91919504e71b1698f29eb11b0a",
+    "/var/tmp/native-history-and-span-focused-final-v2-20261102.xml": "4d8163b966ae1f34e8e1d0d6c6c5127216fca59dfc502bc38769e60d6d57ed09",
+    "/var/tmp/native-history-and-span-physics-20261102.log": "950da75e52e3c40a99211c77b12b816735e587d8cbf7b8164296afb1c1191a0e",
+    "/var/tmp/native-history-and-span-physics-20261102.xml": "161dab2d44262e5c08493b45b3e21430c640cb38fca802166ea0bcb6d4d6352f",
+    "/var/tmp/native-history-and-span-normal-build-final-20261102.log": "bc53bf7571bfcb05b54ed5b24c36d18b5fc30d75364769a0f7cec191b70756e4",
+    "/var/tmp/native-historical-conditioning-challenge-20261102-a.json": "a80836e47dbf8fc8dae51f9d724f18107d4ad2801f2008eb9a3dfe9cc1073813",
+    "/var/tmp/native-gyro-span-challenge-20261102-b.json": "b45df7e312bcedfd6a866a396262a9230fc0776c84fdbc4361af9a0423ac84aa"
+  },
+  "rejected_initial_attempts": {
+    "historical_a": "two successful forward 2/3/4/6 reports; turn launch failed because expected v3 did not exist",
+    "historical_b_turn": "stale C2 schema/source refused; final c uses freshly regenerated current-source C2 v4",
+    "C2_turn_v3": "wrong working-directory launch refused before scoring; v4 correct component directory",
+    "gyro_spans_a": "1 ms analysis nodes confused with 5 ms acquisitions; refused, corrected and regression-tested; not accepted solver results"
+  },
+  "archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-historical-conditioning-and-gyro-span-closure-2026-11-02.tar.gz",
+    "sha256": "6379dec05dbb4bae4b76233da8bc784356b318d060071bebc0bf550ce9bce41b",
+    "bytes": 22080621,
+    "members": 199,
+    "transitive_guard_count": 106,
+    "every_member_verified": true,
+    "source_unchanged_before_after": true,
+    "adjacent_sha256_verified": true,
+    "record_member_archive_identity_omitted": true
+  }
+}

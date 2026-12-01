@@ -1,0 +1,116 @@
+{
+  "schema": "practical-interval-uncertainty-component-record-v1",
+  "date": "2026-11-04",
+  "evaluation_complete": true,
+  "qualification_trajectories": 200,
+  "qualification_launches": 1,
+  "candidate_reruns": 0,
+  "execution_failures": 0,
+  "height_uncertainty_component_pass": false,
+  "velocity_uncertainty_component_pass": true,
+  "tilt_uncertainty_component_pass": true,
+  "all_components_pass": false,
+  "decision": "retain_velocity_and_tilt_component_evidence_withhold_height_and_package_admission",
+  "profile": "world_mean_imu_endpoint_body_reconstruction_v1",
+  "scope": "synthetic_completed_endpoint_height_velocity_tilt_marginal_uncertainty_components",
+  "state_time": "prospectively_requested_completed_acquisition_endpoint",
+  "collection_allowance_us": 20000,
+  "delivery_delay_us": [0, 20000],
+  "future_measurements_assimilated": false,
+  "gravity_mps2": 9.80665,
+  "contract": "docs/testing-baselines/gates/practical-interval-uncertainty-v1.json",
+  "contract_sha256": "1e2a687b98481482d8beb51dd827dca260a71f27bac83b848bfe133504069442",
+  "manifest": "/home/volly/pico/hexapod-evidence/practical-interval-uncertainty-v1-200-20261104-01.manifest.json",
+  "manifest_file_sha256": "be89eccff9ab990c44c1d849b35d0b86a8cb0cff7f03f894851daea646680d08",
+  "manifest_content_sha256": "d14d867a9b2f31b1c6d7cd3814267239d6a17f41efd5cc7e3a60c54f846c2110",
+  "candidate_sha256": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+  "raw_result": "/var/tmp/practical-interval-uncertainty-v1-200-20261104-01/qualification-result.json",
+  "raw_result_sha256": "6929908606def1294c7b0f2f80914140d6ab2e3ee6f8fa2819aac3cf70250f27",
+  "coverage": {
+    "unit": "one_preselected_query_per_independent_trajectory",
+    "nominal_probability": {"height": 0.95, "velocity": 0.95, "tilt": 0.99},
+    "one_sided_wilson_confidence": 0.95,
+    "required_lower_bound": 0.90,
+    "nominal": {
+      "trials": 67,
+      "height_successes": 67,
+      "velocity_successes": 67,
+      "tilt_successes": 67,
+      "height_lower_bound": 0.9611861077322044,
+      "velocity_lower_bound": 0.9611861077322044,
+      "tilt_lower_bound": 0.9611861077322044
+    },
+    "twice_variance_range": {
+      "trials": 67,
+      "height_successes": 64,
+      "velocity_successes": 67,
+      "tilt_successes": 67,
+      "height_lower_bound": 0.8931441571983638,
+      "velocity_lower_bound": 0.9611861077322044,
+      "tilt_lower_bound": 0.9611861077322044
+    },
+    "persistent_shared_errors": {
+      "trials": 66,
+      "height_successes": 66,
+      "velocity_successes": 66,
+      "tilt_successes": 66,
+      "height_lower_bound": 0.9606211767191234,
+      "velocity_lower_bound": 0.9606211767191234,
+      "tilt_lower_bound": 0.9606211767191234
+    }
+  },
+  "accuracy_and_integrity": {
+    "all_200_trials_pass": true,
+    "availability_integrity_resource_and_all_displacement_windows_pass": true,
+    "worst_height_rmse_m": 0.00572218928222943,
+    "worst_height_p95_m": 0.01130657150564876,
+    "worst_velocity_rmse_mps": 0.006260931222935123,
+    "worst_velocity_p95_mps": 0.011626893825671827,
+    "worst_tilt_p95_deg": 0.30011966520252364,
+    "max_collection_plus_measured_math_time_us": 21942,
+    "physical_worker_latency_qualification": false
+  },
+  "height_misses": [
+    {"trial_key": "7e8fa9578411a3067cda2cdb", "case": "stationary", "variant": "nominal", "time_s": 7.75, "height_error_m": 0.011404161076756542, "error_in_sigma": 2.0968077711718967},
+    {"trial_key": "badc9b22225350b13a5e817e", "case": "turn_in_place", "variant": "tilt_turn", "time_s": 3.25, "height_error_m": 0.012213902971403678, "error_in_sigma": 2.2736194718693543},
+    {"trial_key": "ca3dd2485d67c899f175a069", "case": "strafe_left", "variant": "height_high", "time_s": 8.75, "height_error_m": -0.015042284647113602, "error_in_sigma": -2.8111287758753893}
+  ],
+  "height_decision": "95.52_percent_observed_in_heavier_noise_is_not_enough_for_frozen_90_percent_lower_bound; no_noise_contour_threshold_or_sampling_change",
+  "independent_audit": {
+    "path": "/var/tmp/practical-interval-uncertainty-v1-200-20261104-01.independent-audit.json",
+    "sha256": "9cc2ca00a6d5ea25a550844a01ab6be512d952ff80c251c0469615bed26ee0d8",
+    "independent_raw_trials": 200,
+    "artifact_checksums_verified": 1200,
+    "accuracy_and_coverage_agree": true,
+    "candidate_reruns": 0
+  },
+  "retained_evidence": {
+    "archive": "/home/volly/pico/hexapod-evidence/practical-interval-uncertainty-v1-200-20261104-01.tar.gz",
+    "sha256": "b5b377a9e1a1ac64b5fc35114b63882722c789a86a801b5459115c66c64a3bca",
+    "bytes": 179333395,
+    "contains": "frozen_candidate_and_source_ledger_all_inputs_references_outputs_statuses_hashes_results_audits_and_preparation_failures"
+  },
+  "preparation": {
+    "focused_contract_tests": "3_pass; existing_interval_study_9_pass",
+    "initial_failures": "unit_assumed_arrival_order_equal_acquisition_order_then_missing_explicit_hardware_flag; fixed_before_freeze",
+    "full_regression_repeated": false
+  },
+  "native_contact_impulse_reconstruction_qualified": false,
+  "variable_lag_runtime_observer_qualified": false,
+  "current_time_prediction_qualified": false,
+  "simultaneous_joint_package_or_trajectory_coverage_claim": false,
+  "runtime_selection": false,
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false,
+  "joint_package_admission": false,
+  "physical_work": "deferred_not_run",
+  "long_soak": "deferred_not_run",
+  "next": [
+    "retain_frozen_velocity_and_tilt_components_without_reusing_them_for_other_source_or_time_policies",
+    "keep_height_not_qualified; do_not_pool_regimes_regrade_or_repeat_the_campaign_to_chase_a_pass",
+    "if_needed_prepare_a_separately_authorized_height_only_evidence_or_model_review_batch",
+    "future_simulation_feedback_must_match_qualified_delivery_model_and_selected_outputs_and_preserve_independent_safety"
+  ]
+}

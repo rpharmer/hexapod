@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-03",
+  "kind": "point_only_delayed_and_exact_alias_not_control_qualification",
+  "campaign_sections": [
+    43,
+    44,
+    45
+  ],
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "decision": "retain_diagnostics_do_not_promote_point_candidate_prioritize_temporal_and_additional_motion_information",
+  "point_replay": {
+    "input_class": "declared_synthetic_IMU_points_and_flow_exposures_not_physical_wire_admission",
+    "packets": 5881,
+    "flow_queries": 639,
+    "available": 639,
+    "unavailable": 0,
+    "history_available": 639,
+    "max_endpoint_full_width_mps": 1.0919555086424406,
+    "max_current_full_width_mps": 1.1320818243563013,
+    "max_history_endpoint_full_width_mps": 1.0919555086424406,
+    "point_analysis_compute_p99_us_diagnostic_only": 8196.981,
+    "exact_source_containment_misses": [],
+    "current_reference_unavailable_sequences_retained": [
+      639
+    ],
+    "precise_force_span_observations": false,
+    "logical_replay_time_not_live_deadline": true,
+    "original_sensor_errors_unchanged": true,
+    "whole_source_body_acceleration_cap_mps2": 10.031578928465036,
+    "all_queries_retained": true
+  },
+  "shared_point_history": {
+    "context": "original_E16_distinct_from_direct_replay_not_native_rescore",
+    "sequence": 314,
+    "frames": 8,
+    "full_widths_mps": {
+      "endpoint": 0.5428613447301778,
+      "current": 0.5815093364791568
+    },
+    "extra_force_observations": 0,
+    "rows_rebuilt": 33677,
+    "variables": 6931,
+    "exact_certificates_replayed": 8,
+    "exact_fixed_local_reference_contained": true,
+    "point_graph_source_guards_verified": 16
+  },
+  "exact_alias": {
+    "input_model": "200Hz_instantaneous_force_points_50Hz_20ms_integrated_flow_2ms_delivery_fixed_attitude_and_height",
+    "free_initial_current_separation_exact_mps": [
+      "261",
+      "2000"
+    ],
+    "free_initial_current_separation_display_mps": 0.1305,
+    "known_rest_current_separation_exact_mps": [
+      "214944687",
+      "1647086000"
+    ],
+    "known_rest_current_separation_display_mps": 0.1304999781432178,
+    "known_rest_initial_position_velocity_acceleration_equal": true,
+    "all_observation_errors_can_be_zero": true,
+    "peak_body_acceleration_mps2": 9,
+    "peak_specific_force_rate_mps3": 18000,
+    "continuous_segments_independently_replayed": 432,
+    "identical_point_checks": 132,
+    "identical_flow_checks": 32,
+    "universal_point_input_guarantee_counterexample": true,
+    "particular_turn_or_full_robot_feasibility_proved": false,
+    "physical_MTF_temporal_response_proved": false
+  },
+  "validation": {
+    "selected_ctests_passed": 134,
+    "selected_ctests_failed": 0,
+    "duration_s": 355.36,
+    "point_delayed_stdlib_cases": 11,
+    "point_alias_stdlib_cases": 8,
+    "endpoint_kernel_negative_cases": 8,
+    "additional_history_identity_and_bound_controls": 2,
+    "cli_negative_inputs_rejected": 9,
+    "prior_frozen_dependency_guards_unchanged": 69,
+    "protected_adapter_scorer_v16_unchanged": true,
+    "full_repository_or_physical_verification_claimed": false
+  },
+  "artifact_directory": "/var/tmp/native-point-delayed-20261103-a",
+  "artifact_sha256": {
+    "point-replay-final.json": "ac35a32d921ed98361b74b1ea8ab626153b5c8f4c30b9f97a765ce1840229470",
+    "point-replay-check.json": "dd731ce64d381254d8c684fdcc79463891cffe4c6a141653eec0f8ad9e03b227",
+    "shared-history-guarded.json": "6c73ff894ce365c8ffaa2e07d608e54111c33599b8ee441729b6f4037ce17c84",
+    "shared-history-check.json": "e0fc796e0fe302b387386094c060ab50bf5a757287bb77885009a0a069f88e57",
+    "exact-alias-final.json": "1d593eb105f5fdb12a70a56a1d4dae42f466217b5e048f9349e2345767ce4e84",
+    "exact-alias-check.json": "38aa27bba191d69ceb91d0838fed4f055089c32d39ca9d54638ee49907378632",
+    "regression.xml": "31acc6770921363ad5aa7184c3a1916094dd7d1c935d79cd73132e2dc1e00fbe",
+    "negative-input-checks.json": "de9e9e36171a07d1fea9133c7f2e7f89da27ce6a55f723a46079c255e17b86ff"
+  },
+  "new_source_sha256": {
+    "hexapod-server/tools/support/native_point_delayed.hpp": "15f24c3865eff498ac9fbb72b189c31b99f18f8358606509f3ed5131f98b0ee3",
+    "hexapod-server/tools/replay_native_point_delayed.cpp": "49623cc8c66ce734d9bf06a0a55dbafc43876b953a94b59abb06655c5d31fe1c",
+    "hexapod-server/tools/check_native_point_delayed.py": "5551a4e1563c52602199aba84cab3f3ec3d1592a21c67331af5317f464952836",
+    "hexapod-server/tools/audit_native_point_history.py": "811d294c2949b1454876ae4b15f5af0f3519c666f921cc257fa78ecaf2389222",
+    "hexapod-server/tools/check_native_point_history.py": "9ae1c6b2f3eed00696deada9b5733531da9703d08ec24311b030730945fe861f",
+    "hexapod-server/tools/audit_native_point_alias.py": "eff22041d6b05b8487cf96e6801ce3c72b0429e4d157a652382b45af1473b141",
+    "hexapod-server/tools/check_native_point_alias.py": "8b8118f14e66ec4072a89e88ea5827a0c80cd14aa1636052373479c9febbdc46",
+    "hexapod-server/tests/test_native_point_delayed.py": "17273144adaf5fc6475be7ccec1f1766cdb862ccc8553d2494dbf992c775cbc9",
+    "hexapod-server/tests/test_native_point_alias.py": "4f6e788cb5e99fb9fafa937d4947343cdfa81526236560f0d0d2b08b90a6ff5e",
+    "docs/testing-baselines/gates/native-point-delayed-development-v1.json": "7b287d2bf835d8affd9fff6f7be0416e86d2a8e7aee8be8bad7b1a2595ed0ed1"
+  },
+  "primary_protocol_references_checked": {
+    "date": "2026-11-03",
+    "micoair": "https://micoair.com/en/docs/sensors/sensors/mtf-02-02p-sensors",
+    "mavlink": "https://mavlink.io/en/messages/common.html#OPTICAL_FLOW_RAD",
+    "interpretation": "receive_only_metadata_followup_motivated_not_mounted_sensor_timing_or_error_evidence"
+  },
+  "evidence_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-point-delayed-observability-2026-11-03.tar.gz",
+    "sha256": "87ed032b3a9dc93b6eb2389a5086b29ba7fa99bd08b32704d7fe86cd59b0d343",
+    "bytes": 14482959,
+    "file_members": 89,
+    "all_members_and_before_after_guards_verified": true,
+    "archive_identity_excluded_from_embedded_record_to_avoid_circular_hash": true
+  },
+  "next": "receive_only_MTF_MAVLink_metadata_then_explicit_temporal_response_and_ambiguity_breaking_model_studies",
+  "current_width_gate_mps_unchanged": 0.12,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "control_authority": false,
+  "production_changed": false,
+  "physical_work_performed": false,
+  "P7_deferred": true,
+  "research_F_opened": false,
+  "v16_changed": false,
+  "commit_or_push_performed": false
+}

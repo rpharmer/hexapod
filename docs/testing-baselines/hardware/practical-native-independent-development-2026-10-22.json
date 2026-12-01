@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "id": "practical-native-independent-development-20261022-01",
+  "scope": "software_only_development_not_sealed_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true,
+    "committed": false
+  },
+  "root_cause": {
+    "per_arrival_analysis_created_missing_startup_spans_and_proof_exhaustion": true,
+    "fix": "fixed_10ms_analysis_grid_and_certified_current_tail_replacement",
+    "before": {
+      "height_ready": 60,
+      "vertical_ready": 0,
+      "flow_ready": 0,
+      "vertical_status_counts": {
+        "MissingAcceleration": 9,
+        "ReplayLimit": 51
+      }
+    },
+    "after": {
+      "height_ready": 60,
+      "vertical_ready": 60,
+      "flow_ready": 30
+    },
+    "freshness_and_resource_limits_unchanged": true
+  },
+  "conservatism": {
+    "original_directions": 8,
+    "current_directions": 12,
+    "additional_coupling_horizon_s": 0.2,
+    "segment_weighted_acceleration_integral": true,
+    "sensor_error_bounds_reduced": false,
+    "accuracy_gates_relaxed": false,
+    "old_expanded_campaign_passes": 78,
+    "old_expanded_campaign_cases": 80,
+    "seed_1801_regime_1_height_bound_rms_m": {
+      "fixed_grid_eight_directions": 0.010095591926406562,
+      "weighted_integral_eight_directions": 0.010095360547980995,
+      "weighted_integral_twelve_directions": 0.00881340431747114
+    }
+  },
+  "development": {
+    "development_cases": 92,
+    "height_queries": 55200,
+    "vertical_queries": 55200,
+    "flow_exposures": 27600,
+    "truth_outside": {
+      "height": 0,
+      "vertical": 0,
+      "flow": 0
+    },
+    "height_error_bound_rms_m": 0.008814245967376842,
+    "height_error_bound_p95_m": 0.011137038318034004,
+    "planar_error_bound_rms_mps": 0.01567380348128095,
+    "planar_error_bound_p95_mps": 0.020971864751914843,
+    "processing_p99_ns": 23081540,
+    "pass": true,
+    "elapsed_s": 409.5791226709989,
+    "source_unchanged": true,
+    "output_frame": "reviewed_local_gravity_aligned",
+    "height_time": "original_range_interval",
+    "vertical_time": "current_analysis_time",
+    "planar_time": "actual_flow_exposure_mean",
+    "scope_limitations": [
+      "fixed_axis_sinusoidal_attitude",
+      "fixed_known_lever_arms",
+      "0_to_2ms_arrival_jitter",
+      "no_full_worker_queue_or_sealed_per_input_trace"
+    ],
+    "fixture_flow_integral_error_rad": 0.000003,
+    "point_rmse_claimed": false,
+    "statistical_95_region_claimed": false
+  },
+  "verification": {
+    "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+    "focused_ctests": 41,
+    "separate_long_replay_ctests": 1,
+    "final_failures": 0,
+    "final_long_event_time_s": 600,
+    "final_long_wall_time_s": 315.14,
+    "long_harness_timeout_s": 480,
+    "per_cycle_acceptance_budget_ms": 50,
+    "forward_checks": 75304,
+    "arrival_checks": 2388,
+    "scorer_runner_python_methods": 9,
+    "asan_ubsan_suites": 1,
+    "full_repository_build": false,
+    "pi_or_physics_build": false,
+    "older_frozen_dependencies": 21,
+    "older_frozen_dependencies_unchanged": true,
+    "older_frozen_scorer_unchanged": true,
+    "older_frozen_scorer_invoked": false,
+    "retained_junit": [
+      {
+        "path": "/var/tmp/native-independent-regression-20261022.xml",
+        "name": "(empty)",
+        "tests": "41",
+        "failures": "1",
+        "disabled": "0",
+        "skipped": "0",
+        "hostname": "",
+        "time": "31",
+        "timestamp": "2026-10-22T20:41:44"
+      },
+      {
+        "path": "/var/tmp/native-independent-scorer-fixed-20261022.xml",
+        "name": "(empty)",
+        "tests": "1",
+        "failures": "0",
+        "disabled": "0",
+        "skipped": "0",
+        "hostname": "",
+        "time": "1",
+        "timestamp": "2026-10-22T20:42:30"
+      },
+      {
+        "path": "/var/tmp/native-independent-template12-regression-20261022.xml",
+        "name": "(empty)",
+        "tests": "41",
+        "failures": "0",
+        "disabled": "0",
+        "skipped": "0",
+        "hostname": "",
+        "time": "64",
+        "timestamp": "2026-10-22T20:50:24"
+      },
+      {
+        "path": "/var/tmp/native-independent-template12-long-20261022.xml",
+        "name": "(empty)",
+        "tests": "1",
+        "failures": "0",
+        "disabled": "0",
+        "skipped": "0",
+        "hostname": "",
+        "time": "315",
+        "timestamp": "2026-10-22T20:50:34"
+      }
+    ]
+  },
+  "authority": {
+    "qualification_trials": 0,
+    "conditional_software_set_qualified": false,
+    "native_qualified": false,
+    "uncertainty_qualified": false,
+    "control_authority": false,
+    "physical_access": false,
+    "app_selected": false,
+    "production_config_changed": false,
+    "protocol_changed": false
+  },
+  "remaining": [
+    "broader independent motion/mount/error/delay/fault coverage",
+    "complete sealed per-input/source-ID records and one-launch manifest/runner",
+    "end-to-end bounded worker queue and deadline qualification",
+    "freeze before 4000 independent trajectories; no development seeds reused",
+    "app observation rollout gated by qualification; physical work deferred"
+  ],
+  "source_sha256": {
+    "hexapod-common/include/body_imu_observation.hpp": "e95651f0acf8c6eb82b9b5021f6cb5f3c994e103127bd266a4bb044297b03d6c",
+    "hexapod-common/include/native_observation_timing.hpp": "4ba440590e57a500686e411af5de814e597e3140cab52b06a2f37821e281acfa",
+    "hexapod-common/include/optical_flow_observation.hpp": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42",
+    "hexapod-common/include/sonar_observation.hpp": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52",
+    "hexapod-server/CMakeLists.txt": "1eb5d38747ac904148786f199daf87d36318d272360685dcd9d20bcce9ec78f4",
+    "hexapod-server/include/observation/native_estimator_pipeline.hpp": "27e25e5b61c79c6ae3f83da365f2bb15632508ca64eeba483057ff656a435eb7",
+    "hexapod-server/include/observation/native_estimator_session.hpp": "1518edf83cdb96b61e57a3a0f4ded73435b4c692fb5806f4c3b1590454b38a39",
+    "hexapod-server/include/observation/native_evidence.hpp": "3b0eac2b02ab823495abb1017ea11f5a2a9c75fc1e71eb2c38a26d1efd01228f",
+    "hexapod-server/include/observation/native_geometry.hpp": "64ef3a871f931643da7c813ea3886a13ec6c0300636581ca38daad1ae0f63898",
+    "hexapod-server/include/observation/native_history.hpp": "5e0565d84604fd1ecbb29a5e408260aa7399188af2065ed6e29cae3bc0f78241",
+    "hexapod-server/include/observation/native_history_worker.hpp": "0ce70db5bf4061d6af9876d3cec536df97eb37bae5a0d4a66c99b511e2a48336",
+    "hexapod-server/include/observation/native_interval_inputs.hpp": "22232a6ca822a344681086a6583399add895a2aee3d26248dda39df6f58c62ed",
+    "hexapod-server/include/observation/native_output_contract.hpp": "e915b0c4f03208f37a4e58c1878292b9a7952ac27e8cfde3d77ddb164e3adf8b",
+    "hexapod-server/include/observation/native_physical_observations.hpp": "1adcc5d3e0d1db3af345581d1ddb7c42526796af94dfc8e366afee57490c81f9",
+    "hexapod-server/include/observation/native_vertical_provider.hpp": "3ee9d1d5a1e25e140ea633fa4edbb2d324db7ed1732a93a7d1d3848e97db3510",
+    "hexapod-server/include/observation/native_vertical_set.hpp": "f49122f6af47fc31279ce56b5a0f481199d1ae160e6ce621d103dcb443d0fbe5",
+    "hexapod-server/include/utils/observation_worker.hpp": "7e5123623064fd7f00c7e57268ba0c5c0983d456f839e86642d3b289d0c7da80",
+    "hexapod-server/tests/support/native_geometry_fixture.hpp": "b65c013c03380dc69612ac2dda1af452a7df382eb6c96101ac56aa8f01520895",
+    "hexapod-server/tests/support/native_history_fixture.hpp": "0bde9f92bf2dbcb0d26549b50ec19c32c384e89e7acb3f80e3c2bb7e96d21016",
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "6ee08de618a439f62d9861720006c40e0c07a24a3260a4cf99510e08b22d6ed7",
+    "hexapod-server/tests/support/native_qualification_forward.hpp": "a8d83c86208a97dda5b38265050239dcf9ccb5772213fc19bc3e9a844e3350af",
+    "hexapod-server/tests/support/native_vertical_fixture.hpp": "0c37e6ce158da2748420be64641ab2b84336f986fb309b32e64e866870ac0ea2",
+    "hexapod-server/tests/test_native_continuous_scorer.py": "17d03f09bb9144211b508651cfcc2546f8ab2ab892bdf5837ba1f6ef39a3d5b8",
+    "hexapod-server/tests/test_native_qualification_arrivals.cpp": "e2bf0a7f0f4b03c62f9e04d1ab23dcd8793a1664e69ec318dbbdcb2e3293603a",
+    "hexapod-server/tests/test_native_qualification_forward.cpp": "1d518ba92080e92a000a952d158b68c148b027aa4f9e09d09e9ecb04011b1e89",
+    "hexapod-server/tests/test_practical_native_pipeline.cpp": "5b968b145b6ef68412c1e677d920e7e4fa33e5bb978706916f75e28e720479f7",
+    "hexapod-server/tests/test_practical_native_vertical.cpp": "16ecca09b3088cd7e198e33650b8aa06d15eae34d63b09a52f2175d422fffd82",
+    "hexapod-server/tools/audit_native_vertical_readiness.py": "ddc0f115f1d26b086b16a4bc0f808ef1a30331f981f452d4be3dabe68f1e6e1f",
+    "hexapod-server/tools/bench_native_continuous_qualification.cpp": "484f5dac7d2c61c73d4d065fcb026ca71446934379693f403c4d4597945031dd",
+    "hexapod-server/tools/run_native_continuous_development.py": "426c0e43b8bece2a1981700496e242bcba33e0e070700c869b71486ead5353b4",
+    "hexapod-server/tools/score_native_continuous_development.py": "fcc1bce85c6b2ce5facc162795260496b9856dd77804cb95a688a38da03c503a"
+  },
+  "active_source_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "archive": {
+    "path": "practical-native-independent-evidence-2026-10-22.tar.gz",
+    "scope": "selected current standalone transitive sources/docs, final 92-case development capsule and selected historical failure/correction evidence; not whole tree",
+    "earlier_experimental_source_bytes_not_fully_preserved": true
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-14",
+  "scope": "software_only_simulated_sensor_interval_and_shared_error_comparison",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty_worktree_preserved": true,
+    "committed": false,
+    "pushed": false
+  },
+  "authority": {
+    "physical_hardware_opened": false,
+    "pi_contacted": false,
+    "firmware_flashed": false,
+    "production_keys_issued": false,
+    "disposable_test_credentials_used": true,
+    "services_activated": false,
+    "firewall_or_clock_changed": false,
+    "production_estimator_changed": false,
+    "shadow_integrated": false,
+    "physical_aiding_enabled": false
+  },
+  "model": {
+    "scope": "declared_virtual_level_planar_projection_not_physical_calibration",
+    "state_dimension": 6,
+    "known_exposure_s_max": 0.04,
+    "constant_tilt_height_world_velocity_and_yaw_rate_required": true,
+    "tilted_mount_cases": 27,
+    "filter_cadences_us": [
+      5000,
+      10000,
+      20000
+    ],
+    "delivery_delay_us": 100000,
+    "projection_oracle_tolerance_mps": 1e-7,
+    "delayed_state_and_covariance_tolerance": 1e-12,
+    "covariance_inputs": [
+      "image_flow_x",
+      "image_flow_y",
+      "body_gyro_x",
+      "body_gyro_y",
+      "body_gyro_z",
+      "chassis_plane_height",
+      "roll",
+      "pitch",
+      "vertical_velocity"
+    ],
+    "raw_mtf_range_used_for_height": false,
+    "independent_per_exposure_noise_contract": true,
+    "persistent_height_error_supported": false,
+    "persistent_height_unknown_rejection": "persistent_height_error_not_modeled",
+    "shared_noise_current_prediction_and_compensation": true,
+    "ncp_or_plant_change": false
+  },
+  "verification": {
+    "unique_ctests": 15,
+    "server_ctests": [
+      "state_fusion",
+      "body_imu_shadow",
+      "body_imu_tls_telemetry",
+      "body_imu_uart_capture",
+      "flow_velocity_aid",
+      "fusion_evidence_integrity",
+      "flow_velocity_runtime",
+      "flow_velocity_physical_guard",
+      "optical_flow_tls_telemetry",
+      "optical_flow_uart_capture",
+      "optical_flow_stream_faults",
+      "relative_navigation_filter",
+      "relative_navigation_sensor_comparison"
+    ],
+    "physics_ctests": [
+      "test_optical_flow_geometry",
+      "test_optical_flow_sim_ipc"
+    ],
+    "status": "passed",
+    "repeated_same_binary_output_deterministic": true,
+    "noisy_delayed_seeds_per_sequence_case": 8,
+    "full_repository_verification": false,
+    "live_locomotion_remesure": false,
+    "native_pi_tests": false,
+    "physical_calibration": false,
+    "full_multistep_covariance_calibration": false,
+    "long_white_sequence_conservative_not_matched_process_prior": true
+  },
+  "metrics": {
+    "status": "passed",
+    "scope": "test_local_declared_virtual_interval_model",
+    "hardware_opened": false,
+    "control_qualified": false,
+    "shadow_integrated": false,
+    "seeds_per_case": 128,
+    "checks": 239386,
+    "matched_prior_one_step": {
+      "seeds": 4096,
+      "mean_nis_2d": 1.96641211079,
+      "mean_nees_velocity_yaw_3d": 3.05002401497
+    },
+    "shared_white": {
+      "mean_nis_2d": 1.97578064761,
+      "mean_nees_4d": 1.84114367202,
+      "mean_position_error_m": 0.000588552378079,
+      "rejection_fraction": 0.00953125
+    },
+    "incorrect_independence": {
+      "mean_nis_2d": 1.9735444725,
+      "mean_nees_4d": 1.71032379962,
+      "mean_position_error_m": 0.000588991068581,
+      "rejection_fraction": 0.00953125
+    },
+    "incorrect_white_height": {
+      "mean_nis_2d": 1.73382406689,
+      "mean_nees_4d": 27.2104788376,
+      "mean_position_error_m": 0.00214514157727,
+      "rejection_fraction": 0.0053125
+    }
+  },
+  "interpretation": {
+    "matched_prior_one_step_expected_nis_2d": 2,
+    "matched_prior_one_step_expected_nees_3d": 3,
+    "long_sequence_nees_4d_nominal": 4,
+    "long_white_screen": "conservative_not_nominal_4_calibration",
+    "fixed_height_negative_control_std_m": 0.002,
+    "fixed_height_negative_control": "expected_inconsistent_even_though_nis_looks_reasonable",
+    "physical_robot_failure_claim": false,
+    "decision": "keep_test_local_no_continuous_shadow_integration"
+  },
+  "next": [
+    "persistent_height_mount_and_attitude_uncertainty_across_frames",
+    "matched_multistep_stochastic_motion_and_prior_covariance_consistency",
+    "changing_motion_exposure_and_temporal_correlation",
+    "continuous_shadow_after_qualified_inputs_and_tests",
+    "deferred_physical_timing_and_mount_calibration"
+  ],
+  "source_sha256": {
+    "hexapod-server/tests/support/relative_navigation_sensor_model.hpp": "a1466cea39e3712c6dff4f32ea691a1d3973523a349335350f31de04b37e1a10",
+    "hexapod-server/tests/support/relative_navigation_sensor_model.cpp": "608fb1fa0d20d76c1dfaea734e5642e3384395af95fa35465d1834611b1fa139",
+    "hexapod-server/tests/test_relative_navigation_sensor_comparison.cpp": "828cae46600d592fc6537c43147ce8b723387338f6ac70bac6ad8fc4f5efd57b",
+    "hexapod-server/tests/support/relative_navigation_filter.hpp": "bef6c7277cb771abcba1b660d35201ee3a0e56e2cc9cc2b22609d1d1af9c2d73",
+    "hexapod-server/tests/support/relative_navigation_filter.cpp": "74a4c64699ec0e36212ab3bd7cc956e40eec5e9f87f20b93f0be9d428ae90e47"
+  }
+}

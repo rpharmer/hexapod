@@ -1,0 +1,245 @@
+{
+  "schema_version": 1,
+  "kind": "sensor_conditioned_coefficient_change_development_not_qualification",
+  "date": "2026-11-03",
+  "commit": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree_preserved": true,
+  "canonical_document": "docs/NATIVE_FUSION_INFORMATION_AND_DYNAMICS_CAMPAIGN.md section 33",
+  "artifact_directory": "/var/tmp/native-coefficient-change-20261103-a",
+  "context": {
+    "sequence": 314,
+    "source_trace_sha256": "93176b8adf14c76e4b114c457b708f81f3b4ffc7db5927231a5e66796e8a7677",
+    "flow_start_us": 7140000,
+    "flow_end_us": 7300000,
+    "query_us_unchanged": 7302000,
+    "flow_exposures": 8,
+    "hypothetical_force_integrals": 32,
+    "force_integrals_not_delivered_by_original_point_IMU": true,
+    "quarter_attitude_accuracy_is_hypothetical": true,
+    "width_gate_mps": 0.12,
+    "all_original_errors_motion_caps_receipts_query_tail_and_gates_unchanged": true,
+    "reference_frame": "fixed_local_gravity_frame_not_body",
+    "truth_or_candidate_used_to_compute_bound": false,
+    "earlier_epoch_extension_or_physical_feasibility_proved": false
+  },
+  "method": {
+    "prior_shared_core_and_component_Gram_certificates_replayed_before_use": true,
+    "strongest_component_interval_used_for_necessary_backward_conditioning_and_unresolved_fallback": true,
+    "symmetric_product_and_quotient_difference_identities": true,
+    "fixed_unknown_mount_origin_and_bias_retained": true,
+    "independent_point_attitude_errors_cancelled": false,
+    "signed_difference_intersected_with_original_Lipschitz_allowance": true,
+    "clipped_Lipschitz_time_integral_computed_exactly": true,
+    "within_cell_covariance_preserved": true,
+    "only_two_new_coarse_row_bounds_tightened": true,
+    "baseline_rows_variables_and_eight_PSD_blocks_unchanged": true,
+    "old_source_bound_helpers_byte_stable": true,
+    "new_graph_variables_or_readings": 0,
+    "setup_note": "An initial test fixture passed scalar matrices to an interval-only helper; test corrected before all scored runs. No scored production or bound equation was changed."
+  },
+  "current_variants": [
+    {
+      "tag": "quarter",
+      "attitude_error_factor": "1/4",
+      "prior_max_full_width_mps": 0.12689343506274403,
+      "max_full_width_mps": 0.12298546246100296,
+      "axis_full_width_mps": [
+        0.11711698069456308,
+        0.12298546246100296
+      ],
+      "combined_enclosure_mps": [
+        [
+          -0.06564743496960572,
+          0.051469545724957357
+        ],
+        [
+          -0.06968208634554553,
+          0.053303376115457435
+        ]
+      ],
+      "improvement_percent": 3.0797279621350926,
+      "passes_unchanged_width_gate": false,
+      "report": "/var/tmp/native-coefficient-change-20261103-a/quarter.json",
+      "report_sha256": "cb0b80e6945a972e818f97e7a27849144fb2db4d8264afccf45eda037640cfa8",
+      "artifact": {
+        "path": "/var/tmp/native-coefficient-change-20261103-a/quarter.bundle.json",
+        "sha256": "5d5528b24675e58a8a431d9345847a702de3261d485358b3a04836e57c0e09b5"
+      },
+      "checker_report": "/var/tmp/native-coefficient-change-20261103-a/quarter.check.json",
+      "checker_report_sha256": "dfbaefa1110009309428341c6e92fd300c7f0550b86e58d2ee625d030159170e",
+      "solver_stage_elapsed_s": 67.8347200449789,
+      "whole_command_elapsed_s": 182.65562135796063,
+      "new_coarse_rows": 31,
+      "tightened_new_rows": [
+        {
+          "axis": 0,
+          "row_index": 57017,
+          "old_bounds": [
+            -0.0013457228930099016,
+            0.0015165092973970905
+          ],
+          "new_bounds": [
+            -0.0010777279072009137,
+            0.0012485143115881026
+          ]
+        },
+        {
+          "axis": 1,
+          "row_index": 57018,
+          "old_bounds": [
+            -0.0008767472298544632,
+            0.002074968925849094
+          ],
+          "new_bounds": [
+            -0.00059784802493474,
+            0.0017960697209293709
+          ]
+        }
+      ],
+      "original_state_bindings": 161,
+      "additional_graph_variables_or_readings": 0,
+      "final_closure_remainder_m": [
+        [
+          -0.0011631216849006276,
+          0.0011631205338883855
+        ],
+        [
+          -0.001196958637741002,
+          0.0011969591081231056
+        ]
+      ]
+    },
+    {
+      "tag": "original",
+      "attitude_error_factor": "1",
+      "prior_max_full_width_mps": 0.1462326476661442,
+      "max_full_width_mps": 0.14222084126433887,
+      "axis_full_width_mps": [
+        0.13670723343142127,
+        0.14222084126433887
+      ],
+      "combined_enclosure_mps": [
+        [
+          -0.07544147945158983,
+          0.061265753979831444
+        ],
+        [
+          -0.07928904550581033,
+          0.06293179575852853
+        ]
+      ],
+      "improvement_percent": 2.743440993398716,
+      "passes_unchanged_width_gate": false,
+      "report": "/var/tmp/native-coefficient-change-20261103-a/original.json",
+      "report_sha256": "52a33afe13761e25ca7f1865b33975cfa3e688626c3b092c3479ef9d5f90be84",
+      "artifact": {
+        "path": "/var/tmp/native-coefficient-change-20261103-a/original.bundle.json",
+        "sha256": "62eef840aca0fe4f5bd3a5170414358114c47349ac964f1c9e12ed71d034ddc9"
+      },
+      "checker_report": "/var/tmp/native-coefficient-change-20261103-a/original.check.json",
+      "checker_report_sha256": "fffd07b0df340b7ca95fa9c7043ea04c9128ca38970bff73897bd3893bda4494",
+      "solver_stage_elapsed_s": 77.80379691103008,
+      "whole_command_elapsed_s": 193.92729202797636,
+      "new_coarse_rows": 31,
+      "tightened_new_rows": [
+        {
+          "axis": 0,
+          "row_index": 57017,
+          "old_bounds": [
+            -0.001548336086797597,
+            0.0017191249668952306
+          ],
+          "new_bounds": [
+            -0.0012719547977175555,
+            0.001442743677815189
+          ]
+        },
+        {
+          "axis": 1,
+          "row_index": 57018,
+          "old_bounds": [
+            -0.0010861521209389702,
+            0.002284372954944603
+          ],
+          "new_bounds": [
+            -0.0008008966623517897,
+            0.0019991174963574225
+          ]
+        }
+      ],
+      "original_state_bindings": 161,
+      "additional_graph_variables_or_readings": 0,
+      "final_closure_remainder_m": [
+        [
+          -0.001357351051127714,
+          0.0013573474244050272
+        ],
+        [
+          -0.001400006413169053,
+          0.001400007745540155
+        ]
+      ]
+    }
+  ],
+  "validation": {
+    "selected_regression_tests": 122,
+    "selected_regression_failures": 0,
+    "selected_regression_elapsed_s": 379.12,
+    "focused_tests": 15,
+    "focused_failures": 0,
+    "focused_elapsed_s": 4.83,
+    "new_standard_library_analytic_cases": 8,
+    "new_unique_exact_Gram_certificates_replayed": 8,
+    "inherited_unique_shared_core_and_component_certificates_replayed": 16,
+    "independent_source_axes_contained_without_epsilon": 4,
+    "prior_continuous_histories": 3,
+    "continuous_history_comparisons": 6,
+    "continuous_history_axes_contained": 12,
+    "post_checksum_corruption_cases_rejected": 8,
+    "git_diff_check_pass": true,
+    "full_repo_ASAN_Pi_deadline_or_physical_validation_claimed": false
+  },
+  "validation_files": {
+    "regression.command.json": "05dda4f935d18ad41fd7e0cbb22062abc26536898340cf7a4a2da3db53b323c3",
+    "regression.log": "435bbe22cb3fd10fb1afd32f94e3cb1766c1f433334f51cf4051c10b2183845f",
+    "regression.xml": "0c64ff38d743edcd21273adbbc0b83acfbb5e142dfe1bf787715ae98922a9d98",
+    "regression.run.json": "68027cd26f9f788afab709203c61e8d2454e026a0962c27bb6ef8c5a1bc3d0c2",
+    "focused.command.json": "7e9f37c49f8c2f26701f049027f9289cc3d6b07b10a29825da394bbd61808abf",
+    "focused.log": "88de4d8c609da710577093571fff4c737b1f8a5e3a58a8441b6607bfafd3cb6d",
+    "focused.xml": "940ba6f0595388c37b7f268e1a86911bfbb20aa929705037258e8147a8c6d14e",
+    "focused.run.json": "85e0bb9609d2acea957f3ef1bc1f400767be71b309c468900074e8845d66fda4",
+    "adversarial-verifier.json": "8fd304b586f92d559d37fe747a53993627b808d6b6a311d6765ea2c2972ad04f",
+    "continuous-history-containment.json": "cb68a0bb996d796011865824a7d6f3602960d3c7129741c47279ef41e84d8717"
+  },
+  "immutable_guards": {
+    "hexapod-server/tests/support/native_qualification_adapter.hpp": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "hexapod-server/tools/score_native_source_declaration.py": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+  },
+  "decision": {
+    "keep": "necessary sensor-conditioned coefficient-change enclosure, offline only",
+    "not_qualified": true,
+    "conditional_X_only_pass_is_not_complete_admission": true,
+    "production_runtime_default_or_authority_changed": false,
+    "research_F_unsealed": false,
+    "physical_P7_deferred": true,
+    "next": "signed gyro transport of rotation differences using all-time derivative enclosures and the same frozen pilots; no new graph grid or smaller declared errors",
+    "wide_outer_bound_not_proof_of_physical_indistinguishability": true
+  },
+  "evidence_archive": {
+    "path": "/home/volly/pico/hexapod-evidence/native-coefficient-change-2026-11-03.tar.gz",
+    "sha256": "29fa3093efadc5f7f9fb522e3faa10ad73eea8b02071ea7db894d98c9ec1474f",
+    "bytes": 35463489,
+    "file_members": 181,
+    "guarded_files": 142,
+    "all_members_verified": true,
+    "all_guarded_sources_and_inputs_unchanged_before_and_after": true,
+    "relative_input_resolved_from_original_component_context": {
+      "build-tests/project_native_gait_force": "/home/volly/pico/hexapod/hexapod-server/build-tests/project_native_gait_force"
+    },
+    "embedded_record_excludes_external_archive_identity_to_avoid_circular_hash": true
+  },
+  "uncertainty_qualified": false,
+  "control_admission": false,
+  "physical_operations": false
+}

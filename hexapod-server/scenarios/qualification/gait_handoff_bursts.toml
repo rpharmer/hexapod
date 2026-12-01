@@ -1,0 +1,103 @@
+name = "gait_handoff_bursts"
+duration_ms = 22000
+tick_ms = 20
+refresh_motion_intent = true
+
+[[events]]
+at_ms = 0
+mode = "SAFE_IDLE"
+gait = "TRIPOD"
+body_height_m = 0.14
+speed_mps = 0.000
+heading_rad = 0.000
+yaw_rad = 0.000
+
+[[events]]
+at_ms = 1000
+mode = "STAND"
+gait = "TRIPOD"
+body_height_m = 0.14
+speed_mps = 0.000
+heading_rad = 0.000
+yaw_rad = 0.000
+
+[[events]]
+at_ms = 3000
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+speed_mps = 0.060
+heading_rad = 0.000
+yaw_rad = 0.000
+
+[[events]]
+at_ms = 5000
+mode = "WALK"
+gait = "RIPPLE"
+body_height_m = 0.14
+speed_mps = 0.060
+heading_rad = 0.000
+yaw_rad = 0.000
+
+[[events]]
+at_ms = 7000
+mode = "WALK"
+gait = "WAVE"
+body_height_m = 0.14
+speed_mps = 0.050
+heading_rad = 3.140
+yaw_rad = -0.150
+
+[[events]]
+at_ms = 9500
+mode = "STAND"
+gait = "TRIPOD"
+body_height_m = 0.14
+speed_mps = 0.000
+heading_rad = 0.000
+yaw_rad = 0.000
+
+[[events]]
+at_ms = 11000
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+speed_mps = 0.060
+heading_rad = -1.570
+yaw_rad = 0.100
+
+[[events]]
+at_ms = 13200
+mode = "WALK"
+gait = "RIPPLE"
+body_height_m = 0.14
+speed_mps = 0.060
+heading_rad = 1.570
+yaw_rad = -0.100
+
+[[events]]
+at_ms = 15400
+mode = "WALK"
+gait = "WAVE"
+body_height_m = 0.14
+speed_mps = 0.050
+heading_rad = 0.000
+yaw_rad = 0.000
+
+[[events]]
+at_ms = 17900
+mode = "WALK"
+gait = "TRIPOD"
+body_height_m = 0.14
+speed_mps = 0.050
+heading_rad = 3.140
+yaw_rad = 0.100
+
+[[events]]
+at_ms = 20400
+mode = "STAND"
+gait = "TRIPOD"
+body_height_m = 0.14
+speed_mps = 0.000
+heading_rad = 0.000
+yaw_rad = 0.000

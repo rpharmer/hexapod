@@ -1,0 +1,137 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-06",
+  "scope": "Software-only completed-time contact references and control-response development",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree": "Existing dirty campaign preserved; no reset, commit, push or hardware command.",
+  "promoted": false,
+  "production_default_changed": false,
+  "physical_work": "deferred",
+  "new_qualification_run": false,
+  "historical_qualification": {
+    "total": 200,
+    "end_to_end_pass": 172,
+    "uncertainty_height_pass": 190,
+    "uncertainty_velocity_pass": 194,
+    "uncertainty_tilt_pass": 194,
+    "disposition": "Failed end-to-end; unchanged, not inherited by new candidates."
+  },
+  "protected_checks": {
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": {
+      "sha256": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+      "unchanged": true
+    },
+    "hexapod-server/tools/support/practical_interval_imu.hpp": {
+      "sha256": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+      "unchanged": true
+    },
+    "hexapod-server/build-tests/replay_practical_interval_imu": {
+      "sha256": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+      "unchanged": true
+    },
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": {
+      "sha256": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+      "unchanged": true
+    },
+    "docs/testing-baselines/hardware/practical-native-conditional-200-result-2026-11-05.json": {
+      "sha256": "0e9627556c4caa1553e2f1a5ddf531492b70a6eea6f1fa607cf438772fb36d15",
+      "unchanged": true
+    }
+  },
+  "artifacts": [
+    {
+      "directory": "/home/volly/pico/hexapod-evidence/native-height-reference-aligned-failure-regression-20261106-01",
+      "result_sha256": "30fee67fea3a54addcd52ba13ee0e4ba17ae7283e0a04247d869da8476f6646e",
+      "passed": 19,
+      "total": 28,
+      "decision": "Archived exact-query reference transport: all six domain cases clear; nine strafe misses remain."
+    },
+    {
+      "directory": "/home/volly/pico/hexapod-evidence/native-coherent-kinematics-development-20261106-01",
+      "result_sha256": "75937af333a57d78ba84b8bafafe3bca74831dd025ac7ff614628b6e7c58d175",
+      "passed": 11,
+      "total": 12,
+      "decision": "Retain coherent comparator; seed 17 strafe 0.6998454773924893 still fails; archive predates ring storage optimization."
+    },
+    {
+      "directory": "/home/volly/pico/hexapod-evidence/native-lateral-step-response-20261106-01",
+      "result_sha256": "b82693e157b7c34c1b58de3e375458bcdb4a4ef4fc42daf9b56a265ef32b8312",
+      "passed": 4,
+      "total": 4,
+      "decision": "Diagnostic signed steady response; paired seed 1; not a transition gate or qualification."
+    },
+    {
+      "directory": "/home/volly/pico/hexapod-evidence/native-lateral-feedforward-development-20261106-01",
+      "result_sha256": "e0c965ac1dc1c5dfa7d2a8e955b9614d35e026de6ad144920ed8d186c6457856",
+      "passed": 12,
+      "total": 13,
+      "decision": "Not promotable: seed 202611051192 domain exit during strafe-to-turn; fit not retuned."
+    },
+    {
+      "directory": "/home/volly/pico/hexapod-evidence/native-two-dof-response-development-20261106-01",
+      "result_sha256": "aae2cb00c750a01507bde48b757ac10c9e4a60e9ac012c41b18edc2cac7a20fc",
+      "passed": 6,
+      "total": 13,
+      "decision": "Reject and remove proportional feedback filter; seven transition domain exits."
+    }
+  ],
+  "retained": {
+    "height_reference": "default-off exact-query correction-minus-heave contact anchor transport",
+    "coherent_probe": "fixed four-state ring, exact original identity/time, current raw safety gyro",
+    "lateral_feedforward": "default-off coherent-only diagnostic fit, 1.7205249025782072; not promotable",
+    "fit_source": "/home/volly/pico/hexapod-evidence/native-lateral-step-response-20261106-01/cycle-analysis.json",
+    "fit_source_sha256": "5dc519bcb94648a8e977a9e04aaa75e406e4fe99e44ff7d529ead85c176c38da"
+  },
+  "paired_transition_audit": {
+    "path": "/home/volly/pico/hexapod-evidence/native-lateral-feedforward-development-20261106-01/transition-analysis.json",
+    "sha256": "aea908672ab9cd0d6f70d08ff8803556cf520d339ac6a9dd43b04f8531876315",
+    "matched_frames": 83,
+    "first_index": 1900,
+    "last_index": 1982,
+    "baseline_peak_speed_mps": 0.12593299555806298,
+    "feedforward_peak_speed_mps": 0.2569600213098454,
+    "baseline_slew_limited_fraction": 0.3614457831325301,
+    "feedforward_slew_limited_fraction": 0.927710843373494,
+    "stance_stroke_budget_hit_fraction": 0,
+    "maximum_stance_cartesian_distortion_m": 7.850462293418876e-17,
+    "conclusion": "No stroke/clipping lever in this matched window. Coupled controller/gait response, not an isolated solver defect."
+  },
+  "rejected_and_removed": [
+    "credible-height residual",
+    "reconstructed geometry height in height PI",
+    "planar P feedback filter combined with frozen nominal lateral feed-forward"
+  ],
+  "baseline_preservation": {
+    "log": "/var/tmp/native-reference-closeout-original-profile-20261106.log",
+    "sha256": "738e61201b6212ef7b80cb0a1e7d5b2356b33e13908d9a488ba1e8c18f83cce0",
+    "exact_translation_ratios": [
+      0.8037633132187422,
+      0.7191629613749828,
+      0.7128332253369125
+    ],
+    "original_profile_unchanged": true
+  },
+  "verification": {
+    "log": "/var/tmp/native-reference-closeout-checks-20261106.log",
+    "sha256": "26b58530a6ef5321f00b6337e48dc77cb16d8c1ef3986419082d810c8805d9b6",
+    "suites_pass": 8,
+    "suites_total": 8,
+    "production_server_built": true,
+    "broad_verify_or_soak_run": false
+  },
+  "resource_note": "WSL /tmp tmpfs full of retained regression logs. Final build/tests use TMPDIR=/var/tmp; no evidence deleted.",
+  "next_batch": [
+    "Audit old-to-new stance stroke and emitted twist during translation-to-yaw on paired saved traces.",
+    "If consistent, identify gait-cycle planar response and test a phase-aware outer controller, not another arbitrary low-pass.",
+    "Freeze the identified fix; pass exposed cases and six-profile development before any prospectively versioned <=200 qualification."
+  ],
+  "unchanged_constraints": [
+    "posterior and covariance",
+    "0.25 m/s observation domain",
+    "70% collection",
+    "current raw safety",
+    "actuator limits",
+    "rigid production solver",
+    "no implicit fallback"
+  ]
+}

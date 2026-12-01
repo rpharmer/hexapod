@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "practical-native-rate-screen-v1",
+  "frozen_before_first_execution": true,
+  "scope": "software characterization, not native admission or coverage scoring",
+  "duration_s": 10,
+  "imu_periods_ms": [10, 20, 40],
+  "range_period_ms": 100,
+  "flow_period_ms": 20,
+  "exposure_ms": 20,
+  "delivery_delay_ms": 1,
+  "query_period_ms": 1,
+  "fast_evidence_age_ms_max": 50,
+  "range_evidence_age_ms_max": 150,
+  "availability_target": 0.99,
+  "error_gates": {"height_rmse_m": 0.01, "height_max_m": 0.02, "velocity_rmse_mps": 0.03, "velocity_max_mps": 0.06},
+  "optimistic_assumption": "attitude/exposure context remains exact; only vertical inertial evidence cadence changes",
+  "hypothesis": "25 Hz native-like inertial cadence can fail oldest-evidence freshness even with small available-point errors",
+  "failure_policy": "record unsupported cadence, keep age/availability gates unchanged; no automatic native or rate-setting activation",
+  "physical_access": false,
+  "control_authority": false
+}

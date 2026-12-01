@@ -1,0 +1,92 @@
+{
+  "schema": "practical-native-imu-source-development-v1",
+  "date": "2026-11-04",
+  "tree_head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_worktree": true,
+  "role": "api_only_native_physics_imu_observation",
+  "source": "PhysicsSimBridge_native_sensor_response_not_RobotState_oracle",
+  "observer_profile": "world_mean_imu_endpoint_body_reconstruction_v1",
+  "scope": "Development linkage and lifecycle only, not native uncertainty or timing qualification.",
+  "settings": {
+    "simulation_acquisition_clock_explicit": true,
+    "clock_domain_explicit": true,
+    "bus_period_us": 5000,
+    "collection_allowance_us": 20000,
+    "queue_capacity_messages": 64,
+    "gravity_mps2": 9.81,
+    "noise": "ideal_native_sensor_values_no_physical_calibration_claim",
+    "seed": "first_complete_interval_installs_endpoint_context_without_prior_increment",
+    "heading": "first_native_yaw_defines_local_heading_gauge"
+  },
+  "sensor_roles": {
+    "imu": true,
+    "sonar": false,
+    "flow": false
+  },
+  "engineering_evidence": {
+    "ctests_passed": 4,
+    "ctest_elapsed_s": 2.74,
+    "ctests": [
+      "imu_physics",
+      "physics_sim_bridge_frame_conversion",
+      "practical_interval_integration",
+      "physics_interval_source"
+    ],
+    "native_smoke": {
+      "steps": 120,
+      "simulated_duration_s": 0.6,
+      "available_tilt_observations": 66,
+      "height_and_velocity_available": false,
+      "published_packets": 120,
+      "source_losses": 0,
+      "control_capability": false,
+      "checks": 357,
+      "smoke_runs": 2,
+      "reason_for_final_repeat": "Verify final future-reset/time-gate fix; initial and final smoke passed. No statistical qualification reruns."
+    },
+    "regular_server_build_pass": true,
+    "regular_visualiser_build_pass": true,
+    "full_suite_run": false,
+    "new_statistical_qualification_trials": 0,
+    "physical_work": false,
+    "final_future_time_gate_test_pass": true
+  },
+  "findings": [
+    "Existing sonar/flow side channels lack exact acquisition intervals; receipt age is not capture time.",
+    "SampleMountedSimFlow uses endpoint pose/velocity apparent-rate counts, not an accumulated 20 ms exposure.",
+    "Native source must declare actual 9.81 gravity instead of silently inheriting analytic 9.80665.",
+    "Missing range/flow deliberately keeps native height/velocity unavailable.",
+    "Arbitrary external pose/world corrections lack a source-generation marker; continuity across corrections is not admitted."
+  ],
+  "next_steps": [
+    "Versioned opt-in, step-identified simulator acquisition records; preserve default packet layouts.",
+    "Capture mounted sonar with explicit validity, obstruction and acquisition metadata.",
+    "Accumulate native optical-flow exposure across substeps, retaining lever, rotation, depth and coverage validity.",
+    "Compare native moment/exposure/noise assumptions with scoped analytic evidence before explicit component/control admission."
+  ],
+  "source_and_build_sha256": {
+    "hexapod-server/include/observation/physics_interval_source.hpp": "692a08917743e30a14dfc95b8c0a1f913f1d9163edc8930a01203fd312d5539b",
+    "hexapod-server/src/control/physics_interval_source.cpp": "17a465739863071a766ecce073fbf14087f575e90703c6458dfdd807ba4663fa",
+    "hexapod-server/include/hardware/physics_sim_bridge.hpp": "cecc9a1c33027bfc61f66ba63bf192c97219704976696df01462d100e8b56d19",
+    "hexapod-server/src/hardware/physics_sim_bridge.cpp": "e679a9c1a3802ae7fb1cd7448fdb787bde46db81aabb3ae5e029604c0c578d86",
+    "hexapod-server/tests/test_physics_interval_source.cpp": "ca3aa29de48092b99d9b347e39feb7710ee4d217fa749f583404576634e5b747",
+    "hexapod-server/CMakeLists.txt": "4c30d001a4b0af842fd416c4a4a1d304560ac1a2cb73e90862feeb51ae8edb88",
+    "hexapod-opengl-visualiser/src/app/legacy_main.cpp": "050d131c949a9012e342c4e3062f6b9b89e9ad9cf4872892d0b9317fab3fb6d4",
+    "hexapod-server/build/hexapod-server": "1f354504b3b56580fe7d2db863df8d6ba3b25ee8c3dda4d375d46c08401d71aa",
+    "hexapod-opengl-visualiser/build/hexapod-opengl-visualiser": "3360ae9dcad1cbd31f10075ea44779be2d078d4b95774638503456d49a70e7b2",
+    "hexapod-server/build-tests/replay_practical_interval_imu": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "hexapod-server/tools/support/practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "/var/tmp/practical-native-imu-source-20261104-01.ctest.log": "87d5b7e80348e4e1865335dde23c983c772af713c2fec709d9037e242b0ffc62",
+    "/var/tmp/practical-native-imu-source-20261104-01.smoke.log": "0589b41a9e3b259845e64d4882ddcb9abbc0a5b19516220b4dee2fb21bf66867",
+    "/var/tmp/practical-native-imu-source-20261104-02.ctest.log": "8a36dd034e82261a24732af610317e665f8d3904a8b53c5931187f1b53037a61",
+    "/var/tmp/practical-native-imu-source-20261104-02.smoke.log": "0589b41a9e3b259845e64d4882ddcb9abbc0a5b19516220b4dee2fb21bf66867"
+  },
+  "qualified_math_and_fixtures_unchanged": true,
+  "software_qualified": false,
+  "uncertainty_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false,
+  "joint_package_admission": false
+}

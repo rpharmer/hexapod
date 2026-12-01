@@ -1,0 +1,9 @@
+[Unit]
+Description=Hexapod optical-flow observation port allowlist
+Before=hexapod-optical-flow.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/hexapod-optical-flow/firewall.nft
+ExecStop=/usr/sbin/nft delete table inet hexapod_optical_flow

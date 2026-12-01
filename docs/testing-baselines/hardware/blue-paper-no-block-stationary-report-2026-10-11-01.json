@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_mtf02p_block_range_comparison",
+  "date": "2026-10-11",
+  "capture": "blue-paper-no-block-stationary-20261011-01",
+  "raw_sha256": "1f3c27b01adaf8833e844c0963ecaccb884aa0d40766e8b28fe740f454d3e7b6",
+  "reference": {
+    "sensor_window_height_mm": 185,
+    "target_raise_mm": 0.0,
+    "window_to_target_mm": 185.0,
+    "source": "operator setup; reference height approximate; unchanged sensor height assumed",
+    "surface_material": "blue-paper",
+    "uncertainty_quantified": false
+  },
+  "raw_range_min_median_max_mm": [
+    142,
+    144.0,
+    145
+  ],
+  "shortfall_vs_reference_mm": 41.0,
+  "fixed_prior_offset_candidate_mm": 35,
+  "candidate_predicted_raw_range_mm": 150.0,
+  "offline_corrected_median_mm": 179.0,
+  "offline_candidate_residual_mm": -6.0,
+  "offset_retuned_for_this_capture": false,
+  "correction_applied_to_runtime": false,
+  "qualified_for_control": false,
+  "samples": 1436,
+  "range_windows": [
+    {
+      "from_s": 0,
+      "to_s": 10,
+      "count": 479,
+      "median_mm": 144
+    },
+    {
+      "from_s": 10,
+      "to_s": 20,
+      "count": 479,
+      "median_mm": 144
+    },
+    {
+      "from_s": 20,
+      "to_s": 30,
+      "count": 478,
+      "median_mm": 144.0
+    }
+  ],
+  "independent_raw_audit_counts": {
+    "unframed_bytes": 0,
+    "message_81_length_20": 1436
+  },
+  "trailing_partial_bytes": 0,
+  "standard_capture_analysis": {
+    "schema_version": 1,
+    "analysis": "mtf02p_offline_capture",
+    "stream_id": "3729137e0d0342f2b45c74a92c7a71b7",
+    "protocol": "micolink",
+    "record_counts": {
+      "startup": 1,
+      "connection": 2,
+      "status": 121,
+      "raw_chunk": 2872,
+      "sample": 1436
+    },
+    "status_counts": {
+      "waiting": 1,
+      "fresh": 119,
+      "disconnected": 1
+    },
+    "invalid_sample_counts": {},
+    "latest_decoder_counts": {
+      "accepted_samples": 1436,
+      "range_flow_frames": 1436
+    },
+    "raw_chunk_bytes": 38772,
+    "range_mm": {
+      "min": 142,
+      "median": 144.0,
+      "max": 145
+    },
+    "flow_quality": {
+      "min": 16,
+      "median": 19.0,
+      "max": 22
+    },
+    "sensor_frame_velocity_candidates": 1436,
+    "epochs": [
+      {
+        "epoch": 1,
+        "samples": 1436,
+        "sensor_rate_hz": 47.76010117819344,
+        "sensor_gap_ms": {
+          "min": 20,
+          "median": 21,
+          "max": 22
+        },
+        "host_receipt_gap_ms": {
+          "min": 19.304606,
+          "median": 20.941216,
+          "max": 22.445361
+        },
+        "missing_sample_sequence_count": 0
+      }
+    ],
+    "qualified_for_control": false,
+    "decision": "diagnostic_only_no_threshold_or_physical_qualification"
+  },
+  "stderr_bytes": 0,
+  "decision": "held-out diagnostic comparison; no calibration or control promotion"
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "archive": "fusion-full-law-SMC-build-support-2026-10-19-01.tar.xz",
+  "archive_sha256": "7f2e34ba37725e01ea3226b5a7dfa0002c678fa9bebb4c45001656cf1259533f",
+  "archive_bytes": 261796,
+  "index_sha256": "bddee18e62743051099fb8e16f5b9702caad9edefaac462736f035a8486d1309",
+  "file_count": 99,
+  "every_member_verified": true,
+  "post_run_dependency_snapshot": true,
+  "full_rebuild_from_snapshot_executed": false,
+  "numerical_results_unchanged": true,
+  "main_archive_metadata": "fusion-full-law-SMC-2026-10-19-01.archive.json"
+}

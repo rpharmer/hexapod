@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "started_unix_ns": 1791743208316161637,
+  "services_before": [
+    {
+      "argv": [
+        "systemctl",
+        "is-active",
+        "hexapod-pi-bridge.service"
+      ],
+      "returncode": 3,
+      "stdout": "inactive",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "systemctl",
+        "is-active",
+        "hexapod-pi-bridge-drive.service"
+      ],
+      "returncode": 3,
+      "stdout": "inactive",
+      "stderr": ""
+    }
+  ],
+  "overlays_before": {
+    "argv": [
+      "sudo",
+      "-n",
+      "dtoverlay",
+      "-l"
+    ],
+    "returncode": 0,
+    "stdout": "No overlays loaded",
+    "stderr": ""
+  },
+  "actuator_interfaces_opened": false,
+  "sensor_settings_writes": 0,
+  "tool_sha256": {
+    "query_mtf02p_settings.py": "d0b65f1a50d8f252b3476d828174f1fa66ac3aaf9a388b6ac86be04d4c541ac1",
+    "mtf02p_msp.py": "cb26d2b82c40162e1927239096139c1de8dfefe0e92538af5b338fc81d591e7c",
+    "check_mtf02p_gpio_uart0.py": "b0d1fe532fc63e75550c215eb2bfbd8a21c1fb3f8663c14350d317fc186a674f"
+  },
+  "overlay_enable": {
+    "argv": [
+      "sudo",
+      "-n",
+      "dtoverlay",
+      "uart0-pi5"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "query_exit_code": 0,
+  "overlay_remove": {
+    "argv": [
+      "sudo",
+      "-n",
+      "dtoverlay",
+      "-r",
+      "uart0-pi5"
+    ],
+    "returncode": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "overlays_after": {
+    "argv": [
+      "sudo",
+      "-n",
+      "dtoverlay",
+      "-l"
+    ],
+    "returncode": 0,
+    "stdout": "No overlays loaded",
+    "stderr": ""
+  },
+  "pins_after": {
+    "argv": [
+      "pinctrl",
+      "get",
+      "14-15"
+    ],
+    "returncode": 0,
+    "stdout": "14: ip    pn | hi // GPIO14 = input\n15: ip    pu | hi // GPIO15 = input",
+    "stderr": ""
+  },
+  "finished_unix_ns": 1791743215471140659,
+  "files_sha256": {
+    "query.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "query.json": "08bf1faebacd9608ec420cfe8c003aa52857bd50cedd8c9fdc7a572162eb9279"
+  }
+}

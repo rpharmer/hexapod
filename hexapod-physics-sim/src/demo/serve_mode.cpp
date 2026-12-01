@@ -2,6 +2,9 @@
 
 #include "demo/frame_sink.hpp"
 #include "demo/matrix_lidar_sim.hpp"
+#include "demo/native_sensor_acquisition.hpp"
+#include "sonar_sim_protocol.hpp"
+#include "optical_flow_sim_protocol.hpp"
 #include "demo/process_resource_diagnostics.hpp"
 #include "demo/scene_json.hpp"
 #include "demo/scenes.hpp"
@@ -12,6 +15,7 @@
 #include "minphys3d/demo/hexapod_scene.hpp"
 #if defined(MINPHYS3D_ENABLE_PINOCCHIO)
 #include "minphys3d/demo/pinocchio_hexapod.hpp"
+#include "demo/accepted_substep_trace.hpp"
 #endif
 #include "minphys3d/math/vec3.hpp"
 #include "minphys3d/solver/types.hpp"
@@ -42,6 +46,7 @@
 #include <variant>
 #include <vector>
 #include <sys/time.h>
+#include <time.h>
 
 #if defined(__linux__) || defined(__APPLE__)
 #include <arpa/inet.h>
@@ -835,23 +840,22 @@ void FillFootContactsFromManifolds(
     }
 
     for (const Manifold& manifold : world.DebugManifolds()) {
-        const bool a_is_ground = manifold.a == scene.plane || world.IsTerrainAttachmentBody(manifold.a);
-        const bool b_is_ground = manifold.b == scene.plane || world.IsTerrainAttachmentBody(manifold.b);
-        if (a_is_ground == b_is_ground) {
-            continue;
-        }
-        const std::uint32_t dyn_id = a_is_ground ? manifold.b : manifold.a;
-        Vec3 n = manifold.normal;
-        if (Dot(n, plane_up) < 0.0f) {
-            n = n * -1.0f;
-        }
-        const int leg = LegIndexForTibia(dyn_id, tibia_ids);
-        if (leg < 0) {
-            continue;
-        }
-        const auto lu = static_cast<std::size_t>(leg);
-        if (manifold.contacts.empty()) {
-            continue;
+        if (manifold.contacts.empty()) continue;
+        const int leg_a = LegIndexForTibia(manifold.a, tibia_ids);
+        const int leg_b = LegIndexForTibia(manifold.b, tibia_ids);
+        if ((leg_a >= 0) == (leg_b >= 0)) continue;
+
+        const bool foot_is_a = leg_a >= 0;
+        const auto lu = static_cast<std::size_t>(foot_is_a ? leg_a : leg_b);
+        const auto surface = foot_is_a ? manifold.b : manifold.a;
+        Vec3 n = foot_is_a ? manifold.normal * -1.0f : manifold.normal;
+        if (surface == scene.plane || world.IsTerrainAttachmentBody(surface)) {
+            if (Dot(n, plane_up) < 0.0f) n = n * -1.0f;
+        } else {
+            // A static top can carry a stance foot. Orient the normal from
+            // the surface into the foot so a side or underside cannot count.
+            constexpr double kMinUpwardSupport = 0.5;
+            if (!world.GetBody(surface).isStatic || !(Dot(n, plane_up) >= kMinUpwardSupport)) continue;
         }
         out_contact[lu] = 1;
         accum[lu] = AverageUnitNormal(accum[lu], n);
@@ -876,6 +880,9 @@ struct ServePeerAddress {
 };
 
 using ServeInboundPayload = std::variant<
+    physics_sim::acquisition::Query,
+    hexapod_bridge::flow::SimQuery,
+    hexapod_bridge::sonar::SimQuery,
     physics_sim::ConfigCommand,
     physics_sim::StateCorrection,
     physics_sim::StepCommand>;
@@ -884,12 +891,35 @@ struct ServeInboundMessage {
     ServePeerAddress peer{};
     ServeInboundPayload payload{};
     bool step_joint_target_velocities_present{false};
+    DemoSteadyClock::time_point step_received{};
 };
+
+// Opt-in diagnostic only. No wire fields or scheduling changes.
+struct ServeStepTiming {
+    uint32_t sequence{};
+    DemoSteadyClock::time_point received{}, started{}, queued{}, send_started{}, sent{};
+    double solver_us{}, solver_cpu_us{}, native_us{}, lidar_us{};
+    unsigned substeps{}, iterations{};
+};
+
+double StepWallUs(DemoSteadyClock::duration elapsed) {
+    return std::chrono::duration<double, std::micro>(elapsed).count();
+}
+
+double StepThreadCpuUs() {
+#if defined(CLOCK_THREAD_CPUTIME_ID)
+    timespec stamp{};
+    if (::clock_gettime(CLOCK_THREAD_CPUTIME_ID, &stamp) == 0)
+        return double(stamp.tv_sec) * 1e6 + double(stamp.tv_nsec) * .001;
+#endif
+    return 0.;
+}
 
 struct ServeOutboundPacket {
     ServePeerAddress peer{};
     std::size_t size{0};
     std::array<std::byte, kServeOutboundPacketBytes> bytes{};
+    ServeStepTiming step_timing{};
 };
 
 template <typename T>
@@ -1247,6 +1277,11 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
 #if defined(MINPHYS3D_ENABLE_PINOCCHIO)
     std::unique_ptr<PinocchioHexapodModel> pinocchio_model;
     pinocchio_model = std::make_unique<PinocchioHexapodModel>(world, scene, wire_joints);
+    const bool traceAcceptedWork=[] {
+        const char* value=std::getenv("HEXAPOD_ACCEPTED_SUBSTEP_WORK_TRACE");
+        return value&&value[0]=='1'&&value[1]=='\0';
+    }();
+    pinocchio_model->enableAcceptedSubstepJournal(traceAcceptedWork);
 #endif
     std::array<float, 18> prev_angles{};
     std::array<float, 18> previous_joint_targets{};
@@ -1443,6 +1478,25 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
     std::atomic<int> serve_status{0};
     ServeMessageQueue<ServeInboundMessage> inbound_queue{};
     ServeMessageQueue<ServeOutboundPacket> outbound_queue{};
+    const char* timing_env = std::getenv("HEXAPOD_SERVE_STEP_TIMING");
+    const bool trace_step_timing = timing_env && std::strcmp(timing_env, "1") == 0;
+    // IO-thread-owned buffer. Emit only after the client goes quiet, so trace
+    // formatting/pipe writes do not sit on the measured response path.
+    std::vector<ServeStepTiming> step_timings;
+    if (trace_step_timing) step_timings.reserve(4096);
+    unsigned step_timing_dropped=0;
+    auto flushStepTimings = [&]() {
+        for (const auto& row : step_timings) {
+            std::fprintf(stderr, "serve_step_timing %u %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %u %u\n",
+                row.sequence, StepWallUs(row.started-row.received),
+                StepWallUs(row.queued-row.started), StepWallUs(row.send_started-row.queued),
+                StepWallUs(row.sent-row.send_started), row.solver_us, row.solver_cpu_us,
+                row.native_us, row.lidar_us, row.substeps, row.iterations);
+        }
+        step_timings.clear();
+        if (step_timing_dropped) std::fprintf(stderr, "serve_step_timing_dropped %u\n", step_timing_dropped);
+        step_timing_dropped=0;
+    };
 
     auto requestShutdown = [&]() {
         shutdown_requested.store(true, std::memory_order_release);
@@ -1455,6 +1509,7 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
         ServeOutboundPacket outbound{};
         while (outbound_queue.tryPop(outbound)) {
             const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::SendResponse));
+            if (outbound.step_timing.sequence) outbound.step_timing.send_started=DemoSteadyClock::now();
             (void)::sendto(
                 fd,
                 outbound.bytes.data(),
@@ -1462,6 +1517,11 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                 0,
                 reinterpret_cast<const sockaddr*>(&outbound.peer.addr),
                 outbound.peer.len);
+            if (outbound.step_timing.sequence) {
+                outbound.step_timing.sent=DemoSteadyClock::now();
+                if (step_timings.size()<4096) step_timings.push_back(outbound.step_timing);
+                else ++step_timing_dropped;
+            }
             (void)scope;
         }
     };
@@ -1471,8 +1531,11 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
         for (;;) {
             drainOutboundPackets();
             if (shutdown_requested.load(std::memory_order_acquire) && outbound_queue.empty()) {
+                if(trace_step_timing)flushStepTimings();
                 break;
             }
+            if(trace_step_timing&&!step_timings.empty()&&
+               DemoSteadyClock::now()-step_timings.back().sent>=std::chrono::milliseconds(60))flushStepTimings();
 
             struct pollfd pfds[2]{};
             pfds[0].fd = fd;
@@ -1533,6 +1596,24 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
 
                     const auto* bytes = reinterpret_cast<const std::byte*>(recv_buf.data());
                     const std::uint8_t mtype = static_cast<std::uint8_t>(*bytes);
+                    if(mtype==10){
+                        physics_sim::acquisition::Query query;
+                        if(physics_sim::acquisition::decode_query(bytes,static_cast<size_t>(n),query))
+                            inbound_queue.push(ServeInboundMessage{peer,query});
+                        continue;
+                    }
+                    if (mtype == 6) {
+                        hexapod_bridge::sonar::SimQuery query;
+                        if (hexapod_bridge::sonar::decode_sim_query(bytes, static_cast<size_t>(n), query))
+                            inbound_queue.push(ServeInboundMessage{peer, query});
+                        continue;
+                    }
+                    if(mtype==8) {
+                        hexapod_bridge::flow::SimQuery query;
+                        if(hexapod_bridge::flow::decode_sim_query(bytes,static_cast<size_t>(n),query))
+                            inbound_queue.push(ServeInboundMessage{peer,query});
+                        continue;
+                    }
                     if (mtype == static_cast<std::uint8_t>(physics_sim::MessageType::ConfigCommand)) {
                         physics_sim::ConfigCommand cmd{};
                         const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::DecodeConfig));
@@ -1562,7 +1643,8 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                             continue;
                         }
                         (void)scope;
-                        inbound_queue.push(ServeInboundMessage{peer, step, velocities_present});
+                        inbound_queue.push(ServeInboundMessage{peer, step, velocities_present,
+                            trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{}});
                     }
                 }
             }
@@ -1570,6 +1652,19 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
     });
 
     physics_sim::StateResponse rsp{};
+    uint64_t sonar_sequence = 0;
+    uint64_t flow_sequence=0;
+    std::array<uint8_t,16> flow_stream{};
+    const auto flow_epoch=std::chrono::steady_clock::now().time_since_epoch().count();
+    std::memcpy(flow_stream.data(),&flow_epoch,sizeof(flow_epoch));
+    const auto flow_pid=getpid();std::memcpy(flow_stream.data()+8,&flow_pid,sizeof(flow_pid));
+    NativeSensorSampler native_sensors(flow_stream);
+    uint32_t native_latest_step=0;
+    ServePeerAddress native_peer{},native_step_peer{},native_latest_step_peer{};
+    auto sameNativePeer=[&](const ServePeerAddress& p){
+        return p.addr.sin_addr.s_addr==native_peer.addr.sin_addr.s_addr&&p.addr.sin_port==native_peer.addr.sin_port;
+    };
+    static_assert(sizeof(physics_sim::acquisition::Reply)<=kServeOutboundPacketBytes);
     for (;;) {
         ServeInboundMessage inbound{};
         if (!inbound_queue.waitPopFor(inbound, std::chrono::milliseconds(100), shutdown_requested)) {
@@ -1580,7 +1675,10 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             continue;
         }
 
+        const auto step_started = trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{};
         if (const auto* cmd = std::get_if<physics_sim::ConfigCommand>(&inbound.payload)) {
+            native_sensors.invalidate(); // No continuity across changed dynamics/configuration.
+            native_latest_step=0;
             {
                 const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::ApplyConfig));
                 world.SetGravity(Vec3{(*cmd).gravity[0], (*cmd).gravity[1], (*cmd).gravity[2]});
@@ -1615,6 +1713,8 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
         }
 
         if (const auto* correction = std::get_if<physics_sim::StateCorrection>(&inbound.payload)) {
+            native_sensors.invalidate(); // Includes terrain/pose/twist discontinuities.
+            native_latest_step=0;
             AssimilationReport correction_report{};
             {
                 const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::ApplyCorrection));
@@ -1641,6 +1741,48 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             continue;
         }
 
+        if(const auto* query=std::get_if<physics_sim::acquisition::Query>(&inbound.payload)){
+            if(query->action==physics_sim::acquisition::Action::Start&&native_sensors.active()&&!sameNativePeer(inbound.peer))
+                native_sensors.invalidate();
+            auto reply=native_sensors.query(*query,native_latest_step,world,scene,terrain_patch);
+            if(reply.status==physics_sim::acquisition::Status::Ok){
+                if(query->action==physics_sim::acquisition::Action::Start){
+                    native_peer=inbound.peer;native_step_peer=native_latest_step_peer;
+                }
+                else if(!sameNativePeer(inbound.peer))reply.status=physics_sim::acquisition::Status::EpochMismatch;
+            }
+            outbound_queue.push(PackServeOutboundPacket(inbound.peer,reply,sizeof(reply)));
+            (void)WakeIoThread(wake_pipe[1]);continue;
+        }
+        if(const auto* query=std::get_if<hexapod_bridge::flow::SimQuery>(&inbound.payload)) {
+            namespace f=hexapod_bridge::flow;
+            f::Mount mount;mount.configured=true;
+            for(size_t i=0;i<3;++i){mount.position_m[i]=query->position_m[i];mount.x[i]=query->x[i];mount.y[i]=query->y[i];}
+            auto sample=SampleMountedSimFlow(world,scene,terrain_patch,mount);
+            sample.stream=flow_stream;sample.sequence=sample.range_sequence=sample.flow_sequence=++flow_sequence;
+            f::SimReply reply;const auto bytes=f::response(query->nonce,sample);
+            std::copy(bytes.begin(),bytes.end(),reply.observation.begin());
+            outbound_queue.push(PackServeOutboundPacket(inbound.peer,reply,sizeof(reply)));
+            (void)WakeIoThread(wake_pipe[1]);
+            continue; // No stepping, target write, configuration or assimilation.
+        }
+        if (const auto* query = std::get_if<hexapod_bridge::sonar::SimQuery>(&inbound.payload)) {
+            namespace sonar = hexapod_bridge::sonar;
+            const Real hit = CastMountedSimSonar(world, scene, terrain_patch, query->position_m, query->beam_axis);
+            sonar::Snapshot sample; sample.stream[0] = 1; sample.sequence = ++sonar_sequence;
+            sample.status = hit < 0 ? sonar::Status::NoEcho : sonar::Status::OutOfRange;
+            if (hit >= .02 && hit <= 4) {
+                sample.status = sonar::Status::Plausible;
+                sample.pulse_ns = static_cast<uint64_t>(std::llround(hit * 2e9 / sample.sound_speed_mps));
+                sample.distance_m = sample.pulse_ns * sample.sound_speed_mps / 2e9;
+            }
+            sonar::SimReply reply;
+            const auto encoded = sonar::response(query->nonce, sample);
+            std::copy(encoded.begin(), encoded.end(), reply.observation.begin());
+            outbound_queue.push(PackServeOutboundPacket(inbound.peer, reply, sizeof(reply)));
+            (void)WakeIoThread(wake_pipe[1]);
+            continue; // Read-only: no physics step, actuator update or assimilation.
+        }
         const auto* step = std::get_if<physics_sim::StepCommand>(&inbound.payload);
         if (step == nullptr) {
             logResourceSnapshot();
@@ -1695,6 +1837,8 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             logResourceSnapshot();
             continue;
         }
+        if(native_sensors.active()&&(inbound.peer.addr.sin_addr.s_addr!=native_step_peer.addr.sin_addr.s_addr||
+           inbound.peer.addr.sin_port!=native_step_peer.addr.sin_port))native_sensors.invalidate();
 
         {
             const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::ApplyJointTargets));
@@ -1730,6 +1874,8 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
         // their discontinuities into apparent physical acceleration.
         const auto linear_before = world.GetBody(scene.body).velocity;
         const auto angular_before = world.GetBody(scene.body).angularVelocity;
+        ServeStepTiming timing{.sequence=trace_step_timing?step->sequence_id:0,
+                               .received=inbound.step_received,.started=step_started};
         bool completed_physics_interval = true;
         {
             const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::PhysicsStep));
@@ -1739,15 +1885,38 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                 pinocchio_model->setCommandInterval(static_cast<double>(step->dt_seconds));
             }
 #endif
+            NativeImageRate image_before{};
+            // Sample each distinct endpoint once. Within this uninterrupted
+            // step, the previous right endpoint is the next left endpoint.
+            // Do not reuse across step/configuration/correction boundaries.
+            if(native_sensors.active()){
+                const auto began=trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{};
+                image_before=SampleNativeImageRate(world,scene,terrain_patch,native_sensors.cameraMount());
+                if(trace_step_timing)timing.native_us+=StepWallUs(DemoSteadyClock::now()-began);
+            }
             for (int substep_index = 0; substep_index < physics_substeps; ++substep_index) {
+                const auto solver_started=trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{};
+                const double cpu_started=trace_step_timing?StepThreadCpuUs():0.;
                 if (physics_sim::usesPinocchioProximal(solver_mode)) {
 #if defined(MINPHYS3D_ENABLE_PINOCCHIO)
                     ProximalStepDiagnostics substep_diagnostics{};
                     const bool usable = pinocchio_model->stepProximal(
                         world, substep_dt, proximal_settings, substep_diagnostics);
+                    if(traceAcceptedWork){
+                        std::vector<PinocchioHexapodModel::AcceptedSubstep> samples;
+                        const bool complete=pinocchio_model->debugLastAcceptedSubsteps(samples);
+                        std::ostringstream line;
+                        WriteAcceptedSubstepTrace(line,step->sequence_id,substep_index,usable,complete,samples);
+                        std::cerr << line.str();
+                    }
                     MergeProximalDiagnostics(
                         proximal_diagnostics, substep_diagnostics, have_proximal_diagnostics);
                     if (!usable) {
+                        if(trace_step_timing){
+                            timing.solver_cpu_us+=StepThreadCpuUs()-cpu_started;
+                            timing.solver_us+=StepWallUs(DemoSteadyClock::now()-solver_started);
+                            ++timing.substeps;
+                        }
                         completed_physics_interval = false;
                         break;
                     }
@@ -1758,9 +1927,28 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                 } else {
                     world.Step(substep_dt, solver_iterations);
                 }
+                if(trace_step_timing){
+                    timing.solver_cpu_us+=StepThreadCpuUs()-cpu_started;
+                    timing.solver_us+=StepWallUs(DemoSteadyClock::now()-solver_started);
+                    ++timing.substeps;
+                }
+                if(native_sensors.active()){
+                    const auto began=trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{};
+                    const auto image_after=SampleNativeImageRate(world,scene,terrain_patch,native_sensors.cameraMount());
+                    native_sensors.addSubstep(image_before,image_after,substep_dt);
+                    image_before=image_after;
+                    if(trace_step_timing)timing.native_us+=StepWallUs(DemoSteadyClock::now()-began);
+                }
             }
             (void)scope;
         }
+
+        native_latest_step=step->sequence_id;
+        native_latest_step_peer=inbound.peer;
+        const auto sensor_finish_started=trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{};
+        native_sensors.finishStep(step->sequence_id,step->dt_seconds,completed_physics_interval,
+            world,scene,terrain_patch);
+        if(trace_step_timing)timing.native_us+=StepWallUs(DemoSteadyClock::now()-sensor_finish_started);
 
         rsp = physics_sim::StateResponse{};
         rsp.message_type = static_cast<std::uint8_t>(physics_sim::MessageType::StateResponse);
@@ -1795,7 +1983,10 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                 static_cast<float>(proximal_diagnostics.sumFrictionImpulseWorldY);
             rsp.solver_contact_delta_vx = static_cast<float>(proximal_diagnostics.contactDeltaVx);
             rsp.solver_contact_delta_vz = static_cast<float>(proximal_diagnostics.contactDeltaVz);
+            rsp.solver_leg_normal_impulse_valid = 1;
             for (std::size_t leg = 0; leg < 6; ++leg) {
+                rsp.solver_leg_normal_impulse[leg] =
+                    static_cast<float>(proximal_diagnostics.legNormalImpulse[leg]);
                 rsp.solver_leg_friction_impulse_world_x[leg] =
                     static_cast<float>(proximal_diagnostics.legFrictionImpulseWorldX[leg]);
                 rsp.solver_leg_friction_impulse_world_z[leg] =
@@ -1959,7 +2150,9 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::PackResponse));
             FillFootContactsFromManifolds(world, scene, rsp.foot_contacts, rsp.foot_contact_normals);
             FillObstacleFootprints(world, obstacle_body_ids, rsp);
+            const auto began=trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{};
             refreshMatrixLidarFrame(rsp, world.GetBody(scene.body), step->dt_seconds, true);
+            if(trace_step_timing)timing.lidar_us=StepWallUs(DemoSteadyClock::now()-began);
             (void)scope;
         }
 
@@ -1967,19 +2160,31 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
         // actual compound collision sphere, not the server's reconstructed FK.
         // Impulses are summed across this command's physics substeps.
 #if defined(MINPHYS3D_ENABLE_PINOCCHIO)
-        static const bool traceFootPhysics = [] {
+        static const char traceFootPhysics = [] {
             const char* value = std::getenv("HEXAPOD_FOOT_PHYSICS_TRACE");
-            return value != nullptr && value[0] == '1' && value[1] == '\0';
+            return value != nullptr && (value[0] == '1' || value[0] == '2') && value[1] == '\0'
+                ? value[0] : '\0';
         }();
-        if (traceFootPhysics && physics_sim::usesPinocchioProximal(solver_mode)) {
+        if (traceFootPhysics != '\0' && physics_sim::usesPinocchioProximal(solver_mode)) {
+            const bool traceContactDynamics = traceFootPhysics == '2';
             const Body& plane = world.GetBody(scene.plane);
             const Vec3 planeNormal = Normalize(plane.planeNormal);
             std::ostringstream line;
             line << std::setprecision(12)
                  << "{\"kind\":\"foot_physics_trace\",\"schema_version\":1"
                  << ",\"sequence_id\":" << step->sequence_id
-                 << ",\"dt_s\":" << step->dt_seconds
-                 << ",\"legs\":[";
+                 << ",\"dt_s\":" << step->dt_seconds;
+            if (traceContactDynamics) {
+                line << ",\"chassis_position_sim_m\":["
+                     << chassis.position.x << ',' << chassis.position.y << ',' << chassis.position.z << ']'
+                     << ",\"chassis_velocity_sim_mps\":["
+                     << chassis.velocity.x << ',' << chassis.velocity.y << ',' << chassis.velocity.z << ']'
+                     << ",\"chassis_angular_velocity_sim_radps\":["
+                     << chassis.angularVelocity.x << ',' << chassis.angularVelocity.y << ','
+                     << chassis.angularVelocity.z << ']'
+                     << ",\"solver_status\":" << static_cast<unsigned>(rsp.solver_status);
+            }
+            line << ",\"legs\":[";
             for (std::size_t leg = 0; leg < scene.legs.size(); ++leg) {
                 if (leg != 0) line << ',';
                 const Body& tibia = world.GetBody(scene.legs[leg].tibia);
@@ -2007,15 +2212,26 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
                      << ",\"solver_contact_count\":"
                      << static_cast<unsigned>(proximal_diagnostics.legContactCount[leg])
                      << ",\"normal_impulse_ns\":"
-                     << proximal_diagnostics.legNormalImpulse[leg]
-                     << '}';
+                     << proximal_diagnostics.legNormalImpulse[leg];
+                if (traceContactDynamics) {
+                    line << ",\"friction_impulse_sim_xz_ns\":["
+                         << proximal_diagnostics.legFrictionImpulseWorldX[leg] << ','
+                         << proximal_diagnostics.legFrictionImpulseWorldZ[leg] << ']';
+                }
+                line << '}';
             }
             line << "]}";
             std::cerr << line.str() << '\n';
         }
 #endif
 
-        outbound_queue.push(PackServeOutboundPacket(inbound.peer, rsp, physics_sim::kStateResponseBytes));
+        auto response=PackServeOutboundPacket(inbound.peer, rsp, physics_sim::kStateResponseBytes);
+        if(trace_step_timing){
+            timing.iterations=rsp.solver_iterations;
+            timing.queued=DemoSteadyClock::now();
+            response.step_timing=timing;
+        }
+        outbound_queue.push(std::move(response));
         (void)WakeIoThread(wake_pipe[1]);
 
         preview_sim_time_s += step->dt_seconds;

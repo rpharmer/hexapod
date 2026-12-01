@@ -9,7 +9,13 @@ void PhysicsSimEstimator::reset() {
 }
 
 RobotState PhysicsSimEstimator::update(const RobotState& raw) {
-    RobotState out = fusion_.update(raw, state_fusion::FusionSourceMode::Measured);
+    RobotState source=raw;
+    source.estimation_evidence.simulated=true;
+    source.estimation_evidence.planar_position_measured=raw.has_body_twist_state;
+    source.estimation_evidence.planar_velocity_measured=raw.has_body_twist_state;
+    source.estimation_evidence.heading_measured=raw.has_body_twist_state;
+    source.estimation_evidence.independent_body_gyro=raw.has_imu&&raw.imu.valid&&raw.imu.source==ImuSourceKind::PhysicsSimulation;
+    RobotState out = fusion_.update(source, state_fusion::FusionSourceMode::Measured);
     if (raw.has_body_twist_state) {
         out.has_body_twist_state = true;
     }

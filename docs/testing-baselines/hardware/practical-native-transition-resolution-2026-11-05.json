@@ -1,0 +1,143 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-05",
+  "kind": "native_simulation_engineering_not_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "note": "Large prior campaign preserved. HEAD alone does not reconstruct this plant. Final binaries and selected development sources retained in the external evidence folder."
+  },
+  "decision": "keep_default_off_prototype_continue_transition_work",
+  "production_default_changed": false,
+  "physical_control_authority": false,
+  "general_native_control_admitted": false,
+  "new_uncertainty_qualification_run": false,
+  "hardware_activity": false,
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-transition-resolution-20261105-01",
+  "command_convention": "single_planar_request_v2",
+  "command_correction": {
+    "defect": "Harness populated planar yaw and additive body-rate yaw, while scoring only one request.",
+    "repair": "Populate planar request once and assert effective runtime yaw equals scored yaw.",
+    "historical_nominal_yaw_pass_withdrawn": true,
+    "frozen_acquisitions_unchanged": true,
+    "frozen_conditional_study_scope": "Unchanged actual sensor records and physical references on three fixed paths; not corrected nominal-command locomotion evidence."
+  },
+  "prototype": {
+    "environment": {
+      "HEXAPOD_NATIVE_MOTION_PI_SCREEN": "1",
+      "HEXAPOD_NATIVE_VELOCITY_ERROR_SCREEN": "0",
+      "HEXAPOD_EXACT_STANCE_END_SCREEN": "1"
+    },
+    "eligibility": "Fresh applied native completed-state simulation velocity, nonzero epoch, at least three consistent samples, independent valid simulated gyro.",
+    "p_gain": 1,
+    "integral_time": "current stance duration",
+    "yaw_filter_time": "existing locomotion command filter time constant",
+    "output_bounds": "existing command velocity and acceleration caps; bounded integral and conditional integration at hard velocity saturation",
+    "reset": "source/mode/epoch loss and direction reversal; planar memory transported through body yaw",
+    "geometry": "exact constant-planar-twist stance endpoint, nonplanar first-order fallback; short-step stance integration unchanged"
+  },
+  "scoring": {
+    "warmup_s": 2,
+    "full_motion_s": 10,
+    "bus_period_s": 0.005,
+    "noise_regime": "combined",
+    "noise_seed": 1,
+    "components": ["height", "velocity", "tilt"],
+    "policy": "native_atomic_completed_state_probe_v1",
+    "feedback_frames_per_case": 2001,
+    "changed_score_windows_or_gates": false,
+    "note": "Development screens only. Final-scored logs/traces match the recorded final binary. Earlier exact-turns.log straddled a binary relink and is not a valid paired comparison."
+  },
+  "results": {
+    "wave": {
+      "translation_collection_ratio": 0.8620744671318269,
+      "source_losses": 0,
+      "bus_failures": 0,
+      "runtime_faults": 0
+    },
+    "transitions": {
+      "aggregate_translation_collection_ratio": 0.7410364283577456,
+      "per_segment_translation_ratios": [0.8086264150319273, 0.6903229982147937, 0.7016298762685531],
+      "short_yaw_segment_diagnostic_ratio": 0.5908016592824087,
+      "whole_case_yaw_progress_rad": 0.5024086021936662,
+      "commanded_yaw_rad": 0.8767500000000028,
+      "all_segments_pass_70_percent": false,
+      "source_losses": 0,
+      "bus_failures": 0,
+      "runtime_faults": 0,
+      "note": "Per-segment yaw unwrap excludes the cross-boundary pair; whole-case yaw includes small heading changes during earlier translations. Neither is substituted for the other."
+    },
+    "curve": {
+      "translation_collection_ratio": 0.8084791040166804,
+      "yaw_progress_rad": 1.7219172972883732,
+      "commanded_yaw_rad": 2.0009999999998906,
+      "source_losses": 0,
+      "bus_failures": 0,
+      "runtime_faults": 0
+    },
+    "turn": {
+      "yaw_progress_rad": 2.5062078071109375,
+      "commanded_yaw_rad": 3.501749999999888,
+      "translation_m": 0.0015199008569423862,
+      "source_losses": 0,
+      "bus_failures": 0,
+      "runtime_faults": 0
+    },
+    "turn_reverse": {
+      "yaw_progress_rad": -2.475095489934473,
+      "commanded_yaw_rad": -3.501749999999888,
+      "translation_m": 0.0029584634827023734,
+      "source_losses": 0,
+      "bus_failures": 0,
+      "runtime_faults": 0
+    }
+  },
+  "transition_yaw_body_rate_loss_budget_rad": {
+    "requested": 0.8767499999999999,
+    "command_shaping": 0.19352977687835893,
+    "two_frame_pipeline": 0.002684385369786435,
+    "plant_tracking": 0.16469289641869844,
+    "note": "Exact telescoping channel budget using body-axis z rate, not an Euler-heading integral."
+  },
+  "transition_yaw_governor_reason_fractions": {
+    "low_support_margin": 0.9860279441117764,
+    "low_fusion_trust": 0.7864271457085829,
+    "high_tilt": 0,
+    "high_body_rate": 0,
+    "recovery_hold": 0,
+    "mean_governed_yaw_radps": 0.27446773300249566,
+    "note": "Existing model/contact diagnostics remain separate from native statistical H/V/tilt accuracy. Do not replace model trust with 1."
+  },
+  "verification": {
+    "server_build": "pass",
+    "focused_source_control_math_ctests": {"passed": 15, "failed": 0},
+    "explicit_combined_prototype_ctests": {"passed": 5, "failed": 0},
+    "default_path_regression_ctests": {
+      "passed": 4,
+      "failed": 0,
+      "cases": ["slow-forward height", "WAVE height", "tripod support", "all nine canonical locomotion cases"]
+    },
+    "original_no_pi_native_turn_screens": "known failed against the corrected single yaw; not hidden or relaxed",
+    "full_verify_run": false,
+    "stand_60s_rerun_this_batch": false,
+    "soak_or_seed_campaign_run": false
+  },
+  "sha256": {
+    "final_native_probe_binary": "ce47caafa12866f1e496b1d118f3eb067b87bcba096ddb0b930ed98b798383f9",
+    "final_server_binary": "730ef82a26b05542e16ff59c4e735c4a93a1e5fd28839dad14fba2ca1bf8834e",
+    "native_motion_tracking_screen.hpp": "7939991037c13346ca0a24f16b239bfa171633cb3430f2f6dc5cf38cfdf67c6b",
+    "twist_field.hpp": "6882eb8b0cd772c34e77ec162d8aefb829d517a1ae7a1b73b09063b6e251d320",
+    "body_controller.cpp": "9eb7999a882057dca81e4c2d9aacce7c34e42d510d1d91c1ea4c345e565804ba",
+    "test_physics_interval_source.cpp": "5d1ca02ecbd07f3568d8004bbf1a332df20841fb4a4e076f25fc699ba635ac54",
+    "unchanged_probabilistic_math": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "unchanged_interval_math": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "unchanged_qualified_replay_binary": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "unchanged_v16": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "unchanged_conditional_200_result": "0e9627556c4caa1553e2f1a5ddf531492b70a6eea6f1fa607cf438772fb36d15"
+  },
+  "next_batch": [
+    "Align the bounded tracking request with cadence and active stance/swing endpoint planning, which currently consume the earlier governed command.",
+    "Keep source freshness, raw safety, model/contact trust, support protection and every original score window/gate.",
+    "Screen short reverse/yaw segments and retain the five sustained prototype screens plus aggressive-governor regression; no new broad qualification sweep."
+  ]
+}

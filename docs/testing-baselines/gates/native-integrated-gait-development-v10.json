@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E6_same_model_time_integrated_IMU_acceleration_radius_development_not_qualification",
+  "extends_algorithm_contract": "native-integrated-gait-development-v9.json",
+  "candidate": "integrated-coupled-impulse",
+  "impulse_semantics": "IMU_point_acceleration_integral_in_m_per_s_not_contact_or_motor_impulse",
+  "force_radius_integral": "original_force_rate_times_trapezoid_upper_bound_of_max_distance_to_original_acquisition_interval",
+  "other_errors": "original_force_base_bias_norm_and_orientation_errors_integrated_without_independent_noise_averaging",
+  "original_whole_span_acceleration_integral": "mandatory_intersection",
+  "source_identity_timestamps_and_every_exposure_endpoint_retained": true,
+  "original_body_acceleration_cap_applied_to_IMU": false,
+  "missing_invalid_or_conflicting_impulse_proof": "unavailable_no_original_graph_fallback",
+  "sensor_error_cadence_freshness_or_motion_bounds_changed": false,
+  "runtime_selection_or_production_default_changed": false,
+  "qualification_admitted": false
+}

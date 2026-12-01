@@ -6,6 +6,8 @@
 #include "twist_field.hpp"
 #include "types.hpp"
 
+#include <array>
+
 /**
  * Parametric gait timing only: which legs are in swing vs stance and when (duty, phase offsets,
  * cadence, transition blending, speed-based preset blends). Does not own spatial foot paths —
@@ -16,6 +18,9 @@ public:
     explicit GaitScheduler(control_config::GaitConfig config = {});
 
     void reset();
+    [[nodiscard]] bool blending() const { return !transition_start_us_.isZero(); }
+    // Advance the next schedule to stance for a landed, independently executed tripod.
+    bool adoptTripodTouchdown(const GaitState& scheduled, int landed_leg);
     /// Test-only: seed the stride integrator and last committed gait from a dump.
     void debugRestore(const GaitState& gait);
     GaitState preview(const RobotState& est,
@@ -50,10 +55,37 @@ private:
     TimePointUs transition_start_us_{};
     bool have_last_blended_{false};
     bool walk_entry_blend_{false};
+    double transition_duration_s_{};
+    double transition_delay_s_{};
+    bool finite_tripod_entry_{};
+    bool wave_to_tripod_blend_{};
+    std::array<double, kNumLegs> previous_raw_phase_{};
+    std::array<bool, kNumLegs> reverse_wrap_hold_{};
     // A gait-type change already has a blend.  Keep STAND -> WALK separate so the first
     // walking frame is a six-leg stance frame rather than an immediate mid-swing tripod.
     bool was_walking_{false};
 
     double last_cmd_vx_mps_{0.0};
     double last_cmd_vy_mps_{0.0};
+    /// Time the measured-lift clock has already slowed this low-foot episode.
+    double measured_lift_stretch_s_{0.0};
 };
+
+/** Enable the paired gait-timing and lift policy in native simulation. */
+bool nativeGaitHandoffScreenEnabled();
+/** Enable fresh swing timing and its paired touchdown policy in native simulation. */
+bool nativeWaveReleaseClockEnabled();
+
+namespace gait_scheduler_detail {
+
+/**
+ * Shared-phase scale while an early-swing foot is still near the ground.
+ * Returns 0.5 only for a fresh native-WAVE lift. Otherwise 1.
+ */
+double measuredLiftClockScale(bool screen_enabled,
+                              bool native_wave,
+                              double swing_tau,
+                              double measured_clearance_m,
+                              double stretch_age_s);
+
+} // namespace gait_scheduler_detail

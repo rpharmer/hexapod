@@ -97,6 +97,14 @@ inline LegState servoLegFromSimWireAngles(
     return cal.toServoAngles(joint);
 }
 
+/// Time derivative of servoLegFromSimWireAngles in calibrated servo coordinates.
+inline std::array<double, kJointsPerLeg> servoRatesFromSimWire(
+    const ServoCalibration& cal, double sim_c, double sim_f, double sim_t) {
+    return {-normalizedServoSign(cal.coxaSign) * sim_c,
+            normalizedServoSign(cal.femurSign) * sim_f,
+            normalizedServoSign(cal.tibiaSign) * sim_t};
+}
+
 inline LegState jointMechanicalFromSimWireAngles(
     const ServoCalibration& cal,
     int leg_index,
@@ -140,15 +148,14 @@ inline void simWireVelocitiesFromServoLeg(
     float& out_sim_f,
     float& out_sim_t) {
     (void)leg_index;
-    const double coxa_joint_vel =
-        normalizedServoSign(cal.coxaSign) * servo_leg.joint_state[COXA].vel_radps.value;
-    const double femur_joint_vel =
-        normalizedServoSign(cal.femurSign) * servo_leg.joint_state[FEMUR].vel_radps.value;
-    const double tibia_joint_vel =
-        normalizedServoSign(cal.tibiaSign) * servo_leg.joint_state[TIBIA].vel_radps.value;
-    out_sim_c = static_cast<float>(-coxa_joint_vel);
-    out_sim_f = static_cast<float>(femur_joint_vel);
-    out_sim_t = static_cast<float>(tibia_joint_vel);
+    // Each derivative is a sign, so the same map is its own inverse.
+    const auto rates = servoRatesFromSimWire(cal,
+        servo_leg.joint_state[COXA].vel_radps.value,
+        servo_leg.joint_state[FEMUR].vel_radps.value,
+        servo_leg.joint_state[TIBIA].vel_radps.value);
+    out_sim_c = static_cast<float>(rates[COXA]);
+    out_sim_f = static_cast<float>(rates[FEMUR]);
+    out_sim_t = static_cast<float>(rates[TIBIA]);
 }
 
 } // namespace physics_sim_joint_wire_mapping

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "format": "practical_native_capture_inventory",
+  "records": [
+    {"role": "imu", "path": "hexapod-pi-bridge/captures/mounted-stationary-20261010-03/imu.jsonl", "sha256": "0d7d270398fdde77703b3d3435f643a93d0b358250956e281035351c9b219fd3"},
+    {"role": "flow_msp_v2", "path": "hexapod-pi-bridge/captures/mounted-stationary-20261010-03/mtf02p.jsonl", "sha256": "a28a43b2a0a397776c68f83a294a7c8460cd57868ccdf6df5d8c2dce5ab3f45b"},
+    {"role": "sonar", "path": "hexapod-pi-bridge/captures/sonar-floor-support-clearance-20261012-01/sonar.jsonl", "sha256": "d9555ead5329c23f24c8e9cef12d2a573179be6dff2bdd4f25c436dbc780d994"}
+  ]
+}

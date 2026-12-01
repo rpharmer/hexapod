@@ -1,0 +1,636 @@
+{
+  "schema_version": 1,
+  "kind": "locomotion_swing_transfer_census",
+  "reported_at_utc": "2026-11-09T18:56:45.920949+00:00",
+  "settings": {
+    "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN": null,
+    "HEXAPOD_WAVE_SUPPORT_MEMBERSHIP_SCREEN": null,
+    "default": "A11 clearance path"
+  },
+  "binary_sha256": {
+    "test_physics_sim_walk_distance": "a5640687322d29caef3ea50ecccaecc8ad555822a6ebe927b3957f72ac51ddfa",
+    "hexapod-physics-sim": "00fab4293210ca65415d39142aa074e4b6c64ad544152595f270d1ce8cd5e1be"
+  },
+  "evidence_dir": "/home/volly/pico/hexapod-evidence/batch-c-swing-transfer-20261109",
+  "any_limiting_warrant": true,
+  "cases": {
+    "forward_walk": {
+      "passed": true,
+      "any_limiting_warrant": true,
+      "limiting_pair_warrants": [
+        {
+          "pair": "rear",
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        },
+        {
+          "pair": "middle",
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        }
+      ],
+      "overall_events": {
+        "observed_events": 60,
+        "known_entry": 60,
+        "complete": 57,
+        "completed_without_contact_loss": 0,
+        "completed_without_contact_loss_fraction": 0.0,
+        "complete_with_recontact": 47,
+        "complete_with_recontact_fraction": 0.8245614035087719,
+        "first_contact_loss_ms_median": 45.0,
+        "liftoff_ms_p75_among_unloaded": 65.0,
+        "late_liftoff_above_p75_count": 13,
+        "late_liftoff_fraction": 0.22807017543859648,
+        "command_apex_gap_m_median": 0.0190435,
+        "command_apex_gap_m_mean": 0.018464016229824562,
+        "complete_measured_peak_m_median": 0.0255706
+      },
+      "pairs": {
+        "rear": {
+          "observed_events": 20,
+          "known_entry": 20,
+          "complete": 19,
+          "completed_without_contact_loss": 0,
+          "completed_without_contact_loss_fraction": 0.0,
+          "complete_with_recontact": 9,
+          "complete_with_recontact_fraction": 0.47368421052631576,
+          "first_contact_loss_ms_median": 62.5,
+          "liftoff_ms_p75_among_unloaded": 65.0,
+          "late_liftoff_above_p75_count": 3,
+          "late_liftoff_fraction": 0.15789473684210525,
+          "command_apex_gap_m_median": 0.013105900000000004,
+          "command_apex_gap_m_mean": 0.013433442368421054,
+          "complete_measured_peak_m_median": 0.0511098,
+          "early_swing_hold_fraction_mean": 0.2225112668412732,
+          "early_touchdown_spell_fraction_mean": 0.45,
+          "gait_hold_spell_fraction_mean": 0.8500000000000001
+        },
+        "middle": {
+          "observed_events": 20,
+          "known_entry": 20,
+          "complete": 19,
+          "completed_without_contact_loss": 0,
+          "completed_without_contact_loss_fraction": 0.0,
+          "complete_with_recontact": 19,
+          "complete_with_recontact_fraction": 1.0,
+          "first_contact_loss_ms_median": 75.0,
+          "liftoff_ms_p75_among_unloaded": 100.0,
+          "late_liftoff_above_p75_count": 5,
+          "late_liftoff_fraction": 0.2631578947368421,
+          "command_apex_gap_m_median": 0.019088200000000003,
+          "command_apex_gap_m_mean": 0.018813965436842106,
+          "complete_measured_peak_m_median": 0.0253197,
+          "early_swing_hold_fraction_mean": 0.2225112668412732,
+          "early_touchdown_spell_fraction_mean": 0.6,
+          "gait_hold_spell_fraction_mean": 0.8500000000000001
+        },
+        "front": {
+          "observed_events": 20,
+          "known_entry": 20,
+          "complete": 19,
+          "completed_without_contact_loss": 0,
+          "completed_without_contact_loss_fraction": 0.0,
+          "complete_with_recontact": 19,
+          "complete_with_recontact_fraction": 1.0,
+          "first_contact_loss_ms_median": 17.5,
+          "liftoff_ms_p75_among_unloaded": 25.0,
+          "late_liftoff_above_p75_count": 4,
+          "late_liftoff_fraction": 0.21052631578947367,
+          "command_apex_gap_m_median": 0.0233971,
+          "command_apex_gap_m_mean": 0.023144640884210525,
+          "complete_measured_peak_m_median": 0.0255702,
+          "early_swing_hold_fraction_mean": 0.0,
+          "early_touchdown_spell_fraction_mean": 0.44999999999999996,
+          "gait_hold_spell_fraction_mean": 0.0
+        }
+      },
+      "warrants": {
+        "rear": {
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        },
+        "middle": {
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        },
+        "front": {
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%"
+          ]
+        }
+      },
+      "legs": {
+        "0": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 9,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 4,
+            "complete_with_recontact_fraction": 0.4444444444444444,
+            "first_contact_loss_ms_median": 65.0,
+            "liftoff_ms_p75_among_unloaded": 65.0,
+            "late_liftoff_above_p75_count": 2,
+            "late_liftoff_fraction": 0.2222222222222222,
+            "command_apex_gap_m_median": 0.013105900000000004,
+            "command_apex_gap_m_mean": 0.01315317777777778,
+            "complete_measured_peak_m_median": 0.0511542
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.9,
+            "early_swing_hold_fraction": 0.23202614379084968,
+            "early_touchdown_spell_count": 4,
+            "early_touchdown_spell_fraction": 0.4
+          },
+          "physics_mid": {
+            "mid_swing_samples": 624,
+            "mid_manifold_contact_fraction": 0.0,
+            "mid_clearance_mean_m": 0.034397960600727875,
+            "mid_impulse_mean_ns": 0.0
+          }
+        },
+        "1": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 10,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 5,
+            "complete_with_recontact_fraction": 0.5,
+            "first_contact_loss_ms_median": 57.5,
+            "liftoff_ms_p75_among_unloaded": 63.75,
+            "late_liftoff_above_p75_count": 3,
+            "late_liftoff_fraction": 0.3,
+            "command_apex_gap_m_median": 0.013111649999999999,
+            "command_apex_gap_m_mean": 0.0136856805,
+            "complete_measured_peak_m_median": 0.0509203
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.8,
+            "early_swing_hold_fraction": 0.21299638989169675,
+            "early_touchdown_spell_count": 5,
+            "early_touchdown_spell_fraction": 0.5
+          },
+          "physics_mid": {
+            "mid_swing_samples": 591,
+            "mid_manifold_contact_fraction": 0.00676818950930626,
+            "mid_clearance_mean_m": 0.0358665008183376,
+            "mid_impulse_mean_ns": 3.443534232073604e-05
+          }
+        },
+        "2": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 10,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 10,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 60.0,
+            "liftoff_ms_p75_among_unloaded": 98.75,
+            "late_liftoff_above_p75_count": 3,
+            "late_liftoff_fraction": 0.3,
+            "command_apex_gap_m_median": 0.01913055,
+            "command_apex_gap_m_mean": 0.018539694330000002,
+            "complete_measured_peak_m_median": 0.0252549
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.8,
+            "early_swing_hold_fraction": 0.21299638989169675,
+            "early_touchdown_spell_count": 7,
+            "early_touchdown_spell_fraction": 0.7
+          },
+          "physics_mid": {
+            "mid_swing_samples": 591,
+            "mid_manifold_contact_fraction": 0.01015228426395939,
+            "mid_clearance_mean_m": 0.013693363456251197,
+            "mid_impulse_mean_ns": 0.00010655568724526227
+          }
+        },
+        "3": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 9,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 9,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 80.0,
+            "liftoff_ms_p75_among_unloaded": 95.0,
+            "late_liftoff_above_p75_count": 2,
+            "late_liftoff_fraction": 0.2222222222222222,
+            "command_apex_gap_m_median": 0.0190435,
+            "command_apex_gap_m_mean": 0.019118711111111113,
+            "complete_measured_peak_m_median": 0.0254333
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.9,
+            "early_swing_hold_fraction": 0.23202614379084968,
+            "early_touchdown_spell_count": 5,
+            "early_touchdown_spell_fraction": 0.5
+          },
+          "physics_mid": {
+            "mid_swing_samples": 624,
+            "mid_manifold_contact_fraction": 0.0016025641025641025,
+            "mid_clearance_mean_m": 0.013651827095313766,
+            "mid_impulse_mean_ns": 0.0
+          }
+        },
+        "4": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 9,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 9,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 25.0,
+            "liftoff_ms_p75_among_unloaded": 25.0,
+            "late_liftoff_above_p75_count": 2,
+            "late_liftoff_fraction": 0.2222222222222222,
+            "command_apex_gap_m_median": 0.023122499999999997,
+            "command_apex_gap_m_mean": 0.02437656666666667,
+            "complete_measured_peak_m_median": 0.0255702
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.0,
+            "early_swing_hold_fraction": 0.0,
+            "early_touchdown_spell_count": 3,
+            "early_touchdown_spell_fraction": 0.3
+          },
+          "physics_mid": {
+            "mid_swing_samples": 624,
+            "mid_manifold_contact_fraction": 0.0,
+            "mid_clearance_mean_m": 0.02079955685256974,
+            "mid_impulse_mean_ns": 0.0
+          }
+        },
+        "5": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 10,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 10,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 10.0,
+            "liftoff_ms_p75_among_unloaded": 23.75,
+            "late_liftoff_above_p75_count": 3,
+            "late_liftoff_fraction": 0.3,
+            "command_apex_gap_m_median": 0.02402995,
+            "command_apex_gap_m_mean": 0.02203590768,
+            "complete_measured_peak_m_median": 0.02559465
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.0,
+            "early_swing_hold_fraction": 0.0,
+            "early_touchdown_spell_count": 6,
+            "early_touchdown_spell_fraction": 0.6
+          },
+          "physics_mid": {
+            "mid_swing_samples": 591,
+            "mid_manifold_contact_fraction": 0.00676818950930626,
+            "mid_clearance_mean_m": 0.021129035837241298,
+            "mid_impulse_mean_ns": 1.2225932392538072e-05
+          }
+        }
+      },
+      "metrics_sha256": "e4971a35326835aa167cbbcab1491e5ebd40917631120840c62cfb483afc4663",
+      "traces_sha256": "d54e7f40e4e3d734980b9b83cbeb2b273841cf31995283da0046964ddf57f0bf"
+    },
+    "reverse_walk": {
+      "passed": true,
+      "any_limiting_warrant": true,
+      "limiting_pair_warrants": [
+        {
+          "pair": "front",
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        },
+        {
+          "pair": "middle",
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        }
+      ],
+      "overall_events": {
+        "observed_events": 60,
+        "known_entry": 60,
+        "complete": 57,
+        "completed_without_contact_loss": 0,
+        "completed_without_contact_loss_fraction": 0.0,
+        "complete_with_recontact": 45,
+        "complete_with_recontact_fraction": 0.7894736842105263,
+        "first_contact_loss_ms_median": 52.5,
+        "liftoff_ms_p75_among_unloaded": 75.0,
+        "late_liftoff_above_p75_count": 12,
+        "late_liftoff_fraction": 0.21052631578947367,
+        "command_apex_gap_m_median": 0.0191013,
+        "command_apex_gap_m_mean": 0.018297165561403508,
+        "complete_measured_peak_m_median": 0.025601
+      },
+      "pairs": {
+        "rear": {
+          "observed_events": 20,
+          "known_entry": 20,
+          "complete": 19,
+          "completed_without_contact_loss": 0,
+          "completed_without_contact_loss_fraction": 0.0,
+          "complete_with_recontact": 19,
+          "complete_with_recontact_fraction": 1.0,
+          "first_contact_loss_ms_median": 20.0,
+          "liftoff_ms_p75_among_unloaded": 25.0,
+          "late_liftoff_above_p75_count": 0,
+          "late_liftoff_fraction": 0.0,
+          "command_apex_gap_m_median": 0.022688100000000003,
+          "command_apex_gap_m_mean": 0.02261924505263158,
+          "complete_measured_peak_m_median": 0.0256146,
+          "early_swing_hold_fraction_mean": 0.0,
+          "early_touchdown_spell_fraction_mean": 0.45,
+          "gait_hold_spell_fraction_mean": 0.0
+        },
+        "middle": {
+          "observed_events": 20,
+          "known_entry": 20,
+          "complete": 19,
+          "completed_without_contact_loss": 0,
+          "completed_without_contact_loss_fraction": 0.0,
+          "complete_with_recontact": 19,
+          "complete_with_recontact_fraction": 1.0,
+          "first_contact_loss_ms_median": 90.0,
+          "liftoff_ms_p75_among_unloaded": 122.5,
+          "late_liftoff_above_p75_count": 5,
+          "late_liftoff_fraction": 0.2631578947368421,
+          "command_apex_gap_m_median": 0.0191013,
+          "command_apex_gap_m_mean": 0.018768766684210524,
+          "complete_measured_peak_m_median": 0.0253763,
+          "early_swing_hold_fraction_mean": 0.2299946450606505,
+          "early_touchdown_spell_fraction_mean": 0.6,
+          "gait_hold_spell_fraction_mean": 0.8500000000000001
+        },
+        "front": {
+          "observed_events": 20,
+          "known_entry": 20,
+          "complete": 19,
+          "completed_without_contact_loss": 0,
+          "completed_without_contact_loss_fraction": 0.0,
+          "complete_with_recontact": 7,
+          "complete_with_recontact_fraction": 0.3684210526315789,
+          "first_contact_loss_ms_median": 62.5,
+          "liftoff_ms_p75_among_unloaded": 65.0,
+          "late_liftoff_above_p75_count": 4,
+          "late_liftoff_fraction": 0.21052631578947367,
+          "command_apex_gap_m_median": 0.012889700000000004,
+          "command_apex_gap_m_mean": 0.01350348494736842,
+          "complete_measured_peak_m_median": 0.0512163,
+          "early_swing_hold_fraction_mean": 0.2299946450606505,
+          "early_touchdown_spell_fraction_mean": 0.4,
+          "gait_hold_spell_fraction_mean": 0.8500000000000001
+        }
+      },
+      "warrants": {
+        "rear": {
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%"
+          ]
+        },
+        "middle": {
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        },
+        "front": {
+          "fired": true,
+          "reasons": [
+            "complete_with_recontact>=25%",
+            "early_swing_hold_fraction>=15%"
+          ]
+        }
+      },
+      "legs": {
+        "0": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 9,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 9,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 20.0,
+            "liftoff_ms_p75_among_unloaded": 25.0,
+            "late_liftoff_above_p75_count": 0,
+            "late_liftoff_fraction": 0.0,
+            "command_apex_gap_m_median": 0.0228411,
+            "command_apex_gap_m_mean": 0.024692466666666666,
+            "complete_measured_peak_m_median": 0.0255143
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.0,
+            "early_swing_hold_fraction": 0.0,
+            "early_touchdown_spell_count": 4,
+            "early_touchdown_spell_fraction": 0.4
+          },
+          "physics_mid": {
+            "mid_swing_samples": 623,
+            "mid_manifold_contact_fraction": 0.0,
+            "mid_clearance_mean_m": 0.020742180358404704,
+            "mid_impulse_mean_ns": 0.0
+          }
+        },
+        "1": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 10,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 10,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 17.5,
+            "liftoff_ms_p75_among_unloaded": 25.0,
+            "late_liftoff_above_p75_count": 0,
+            "late_liftoff_fraction": 0.0,
+            "command_apex_gap_m_median": 0.0222194,
+            "command_apex_gap_m_mean": 0.0207533456,
+            "complete_measured_peak_m_median": 0.02571105
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.0,
+            "early_swing_hold_fraction": 0.0,
+            "early_touchdown_spell_count": 5,
+            "early_touchdown_spell_fraction": 0.5
+          },
+          "physics_mid": {
+            "mid_swing_samples": 594,
+            "mid_manifold_contact_fraction": 0.006734006734006734,
+            "mid_clearance_mean_m": 0.021101077540934106,
+            "mid_impulse_mean_ns": 1.5668515835649833e-05
+          }
+        },
+        "2": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 10,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 10,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 85.0,
+            "liftoff_ms_p75_among_unloaded": 126.25,
+            "late_liftoff_above_p75_count": 3,
+            "late_liftoff_fraction": 0.3,
+            "command_apex_gap_m_median": 0.0189734,
+            "command_apex_gap_m_mean": 0.0183777067,
+            "complete_measured_peak_m_median": 0.0254437
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.8,
+            "early_swing_hold_fraction": 0.2302158273381295,
+            "early_touchdown_spell_count": 6,
+            "early_touchdown_spell_fraction": 0.6
+          },
+          "physics_mid": {
+            "mid_swing_samples": 594,
+            "mid_manifold_contact_fraction": 0.008417508417508417,
+            "mid_clearance_mean_m": 0.01380643375816316,
+            "mid_impulse_mean_ns": 0.00010438734110848484
+          }
+        },
+        "3": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 9,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 9,
+            "complete_with_recontact_fraction": 1.0,
+            "first_contact_loss_ms_median": 92.5,
+            "liftoff_ms_p75_among_unloaded": 100.0,
+            "late_liftoff_above_p75_count": 2,
+            "late_liftoff_fraction": 0.2222222222222222,
+            "command_apex_gap_m_median": 0.019135799999999998,
+            "command_apex_gap_m_mean": 0.019203277777777777,
+            "complete_measured_peak_m_median": 0.0253519
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.9,
+            "early_swing_hold_fraction": 0.2297734627831715,
+            "early_touchdown_spell_count": 6,
+            "early_touchdown_spell_fraction": 0.6
+          },
+          "physics_mid": {
+            "mid_swing_samples": 623,
+            "mid_manifold_contact_fraction": 0.004815409309791332,
+            "mid_clearance_mean_m": 0.0135281394980253,
+            "mid_impulse_mean_ns": 0.0
+          }
+        },
+        "4": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 9,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 4,
+            "complete_with_recontact_fraction": 0.4444444444444444,
+            "first_contact_loss_ms_median": 60.0,
+            "liftoff_ms_p75_among_unloaded": 65.0,
+            "late_liftoff_above_p75_count": 2,
+            "late_liftoff_fraction": 0.2222222222222222,
+            "command_apex_gap_m_median": 0.012885399999999991,
+            "command_apex_gap_m_mean": 0.01302418888888889,
+            "complete_measured_peak_m_median": 0.0511986
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.9,
+            "early_swing_hold_fraction": 0.2297734627831715,
+            "early_touchdown_spell_count": 5,
+            "early_touchdown_spell_fraction": 0.5
+          },
+          "physics_mid": {
+            "mid_swing_samples": 623,
+            "mid_manifold_contact_fraction": 0.0,
+            "mid_clearance_mean_m": 0.03447184683987685,
+            "mid_impulse_mean_ns": 0.0
+          }
+        },
+        "5": {
+          "events": {
+            "observed_events": 10,
+            "known_entry": 10,
+            "complete": 10,
+            "completed_without_contact_loss": 0,
+            "completed_without_contact_loss_fraction": 0.0,
+            "complete_with_recontact": 3,
+            "complete_with_recontact_fraction": 0.3,
+            "first_contact_loss_ms_median": 65.0,
+            "liftoff_ms_p75_among_unloaded": 65.0,
+            "late_liftoff_above_p75_count": 2,
+            "late_liftoff_fraction": 0.2,
+            "command_apex_gap_m_median": 0.013109299999999997,
+            "command_apex_gap_m_mean": 0.013934851399999998,
+            "complete_measured_peak_m_median": 0.05122935
+          },
+          "capacity_overlay": {
+            "capacity_spells": 10,
+            "gait_hold_spell_fraction": 0.8,
+            "early_swing_hold_fraction": 0.2302158273381295,
+            "early_touchdown_spell_count": 3,
+            "early_touchdown_spell_fraction": 0.3
+          },
+          "physics_mid": {
+            "mid_swing_samples": 594,
+            "mid_manifold_contact_fraction": 0.006734006734006734,
+            "mid_clearance_mean_m": 0.03590758265937611,
+            "mid_impulse_mean_ns": 4.615594386880471e-05
+          }
+        }
+      },
+      "metrics_sha256": "4f21df68794f9dc758dc6702fc45696eb81023c2ab001414912308f07422ca96",
+      "traces_sha256": "3a943ffc5e11d9f1d8b6363ce010228f27988f1a83eeaa94b97c2e1b610b5b74"
+    }
+  }
+}

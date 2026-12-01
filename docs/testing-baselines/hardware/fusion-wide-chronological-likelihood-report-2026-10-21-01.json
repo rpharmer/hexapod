@@ -1,0 +1,523 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "case": "wide_fixed_history_likelihood_original_law_v1",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree": true,
+  "decision": "retain_test_only_wide_likelihood_connect_wide_particle_Gibbs_kernel_next",
+  "independent_build": {
+    "all_passed": true,
+    "source_archive_sha256": "98a7cb621acc1dc856bbe4ca2a6d14e6249fb6f0e533806a6c6df519875ad12c",
+    "results": [
+      {
+        "mode": "release",
+        "passed": true,
+        "binary_sha256": "ba6f1c1ddcd1154a3d1238ef9666ee6e67416d5f5f38fa3041e262068e831c26",
+        "contracts": {
+          "all_six_models_tested": true,
+          "checks": 208800,
+          "comparisons": 252,
+          "long_batch_oracle_comparisons": 36,
+          "long_sampler_tested": false,
+          "maximum_covariance_error": 6.902031030042721e-16,
+          "maximum_log_likelihood_error": 9.314680937677622e-07,
+          "maximum_mean_error": 2.7313734607403717e-11,
+          "maximum_tested_frames": 512,
+          "passed": true,
+          "production_connected": false
+        },
+        "audits": [
+          {
+            "key": "h0-drift-f4",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f4.source.json"
+            }
+          },
+          {
+            "key": "h0-drift-f8",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f8.source.json"
+            }
+          },
+          {
+            "key": "h0-drift-f16",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f16.source.json"
+            }
+          },
+          {
+            "key": "h0-drift-f64",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h0-drift-f64.source.json"
+            }
+          },
+          {
+            "key": "h1-drift-f4",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f4.source.json"
+            }
+          },
+          {
+            "key": "h1-drift-f8",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f8.source.json"
+            }
+          },
+          {
+            "key": "h1-drift-f16",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json"
+            }
+          },
+          {
+            "key": "h1-drift-f64",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f64.source.json"
+            }
+          },
+          {
+            "key": "h2-missing-f4",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f4.source.json"
+            }
+          },
+          {
+            "key": "h2-missing-f8",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f8.source.json"
+            }
+          },
+          {
+            "key": "h2-missing-f16",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f16.source.json"
+            }
+          },
+          {
+            "key": "h2-missing-f64",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h2-missing-f64.source.json"
+            }
+          },
+          {
+            "key": "h3-missing-f4",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f4.source.json"
+            }
+          },
+          {
+            "key": "h3-missing-f8",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f8.source.json"
+            }
+          },
+          {
+            "key": "h3-missing-f16",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f16.source.json"
+            }
+          },
+          {
+            "key": "h3-missing-f64",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h3-missing-f64.source.json"
+            }
+          }
+        ]
+      },
+      {
+        "mode": "asan-ubsan",
+        "passed": true,
+        "binary_sha256": "a9d55959305202d406a7c034bd0751004c89d2f5c8712fa642e820bbebcde713",
+        "contracts": {
+          "all_six_models_tested": true,
+          "checks": 208800,
+          "comparisons": 252,
+          "long_batch_oracle_comparisons": 36,
+          "long_sampler_tested": false,
+          "maximum_covariance_error": 6.902031030042721e-16,
+          "maximum_log_likelihood_error": 9.314680937677622e-07,
+          "maximum_mean_error": 2.7313734607403717e-11,
+          "maximum_tested_frames": 512,
+          "passed": true,
+          "production_connected": false
+        },
+        "audits": [
+          {
+            "key": "h1-drift-f16",
+            "passed": true,
+            "result": {
+              "audited_retained_rows": 4096,
+              "comparisons": 24576,
+              "computed": true,
+              "maximum_covariance_error": 0.0,
+              "maximum_log_likelihood_error": 0.0,
+              "maximum_mean_error": 0.0,
+              "models_per_row": 6,
+              "production_connected": false,
+              "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json"
+            }
+          }
+        ]
+      }
+    ],
+    "commands": [
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/common-0.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/common-1.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/src/kinematics/types.cpp",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/common-2.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O3",
+        "-DNDEBUG",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/tests/test_relative_navigation_wide_chronological_likelihood.cpp",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/common-0.o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/common-1.o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/wide-chronological-likelihood"
+      ],
+      [
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/release/wide-chronological-likelihood"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/common-0.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/common-1.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "-c",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/src/kinematics/types.cpp",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/common-2.o"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-pthread",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/include/kinematics",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-common/include",
+        "-I/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/source/hexapod-server/tests/test_relative_navigation_wide_chronological_likelihood.cpp",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/common-0.o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/common-1.o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/common-2.o",
+        "-o",
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/wide-chronological-likelihood"
+      ],
+      [
+        "/var/tmp/hexapod-wide-chronological-likelihood-validation-20261021-02/asan-ubsan/wide-chronological-likelihood"
+      ]
+    ],
+    "original_model_source_matches": true,
+    "original_adapter_unchanged": true,
+    "production_changed": false
+  },
+  "maximum_likelihood_frames": 512,
+  "maximum_existing_PGAS_frames": 64,
+  "source_audit": {
+    "source_histories": 16,
+    "original_truth_histories": 4,
+    "retained_paths": 65536,
+    "models_per_path": 6,
+    "comparisons": 393216,
+    "maximum_log_likelihood_error": 0.0,
+    "maximum_mean_error": 0.0,
+    "maximum_covariance_error": 0.0
+  },
+  "earlier_failed_build": {
+    "stage": "optimized_test_harness",
+    "diagnostic": "compiler bounds warning in late-label test",
+    "repair": "bounds_checked_access",
+    "numerical_data_used": false,
+    "preserved": true
+  },
+  "gaussian_oracle_independent": true,
+  "nonlinear_input_path_shared_with_batch_oracle": true,
+  "focused_ctest_passes": 14,
+  "parent_report_sha256": "5049b7fe224edee9d93cff39c06efa9c1c861a4a31dcf964dad91a26bbf5ae18",
+  "production_source_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "production_changed": false,
+  "held_out_opened": false,
+  "long_sampler_tested": false,
+  "mixing_qualified": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "host": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "artifacts": {
+    "docs/testing-baselines/hardware/fusion-wide-chronological-likelihood-source-2026-10-21-01.tar.xz": {
+      "sha256": "cbccd630d630044c199097d26b82980f9907aa1769dc8e5d99ac7778c1293dbf",
+      "bytes": 903420,
+      "files": 13
+    },
+    "docs/testing-baselines/hardware/fusion-wide-chronological-likelihood-evidence-2026-10-21-01.tar.xz": {
+      "sha256": "cca161a460f69e4b7f6423a4c4ddebaa9b69fcfab525b141f549092671cf78a2",
+      "bytes": 14540,
+      "files": 48
+    }
+  }
+}

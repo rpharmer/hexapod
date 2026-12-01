@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_hcsr04_trigger_idle_followup",
+  "date": "2026-10-12",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty campaign; bounded sonar-only diagnostic",
+  "qualified_for_control": false,
+  "electrical_voltage_measured": false,
+  "pi_boot_id": "c8edc063-9b39-4102-be6a-76bc954bf6da",
+  "gpio_chip": "/dev/gpiochip0",
+  "trigger_gpio": 17,
+  "echo_gpio": 27,
+  "phase_pattern": [
+    {
+      "mode": "output_low",
+      "gpio_trigger_high": false,
+      "echo_edge_count": 2
+    },
+    {
+      "mode": "input_pulldown",
+      "gpio_trigger_high": true,
+      "echo_edge_count": 0
+    },
+    {
+      "mode": "output_low",
+      "gpio_trigger_high": false,
+      "echo_edge_count": 2
+    },
+    {
+      "mode": "input_pulldown",
+      "gpio_trigger_high": true,
+      "echo_edge_count": 0
+    }
+  ],
+  "original_probe": {
+    "capture": "sonar-trigger-idle-check-20261012-01",
+    "sha256": "250c23f9b9b04feb4cd242c1ea6be208a9620223eb4dc3def637956ea6e22a7f",
+    "native_binary_sha256": "62115c657eeef423fcf4fac5edf46ed4f122bca7411416dac17fafd97d271c0d",
+    "deliberate_high_commands": 0,
+    "cleanup_request_flag": false,
+    "cleanup_bug": "SET_VALUES cannot drive TRIG LOW when already configured INPUT; input reconfiguration/release still occurred"
+  },
+  "corrected_probe": {
+    "capture": "sonar-trigger-idle-check-fixed-20261012-01",
+    "sha256": "3f1e7e3c1897ebf3fd70cc3221f8c399d1c79555495e451d2c766919a2b91f14",
+    "cleanup_request_flag": true,
+    "deliberate_high_commands": 0
+  },
+  "startup_guard": {
+    "capture": "sonar-startup-guard-20261012-01",
+    "sha256": "d58f0c191285be5e3fd30ff3c9cbda52916de388140f21bd3c1d18295f63c186",
+    "duration_s": 1,
+    "settling_status": "startup_edges_drained",
+    "settling_echo_edge_count": 2,
+    "settling_beam_distance_m": null,
+    "first_requested_echo_sequence": 3,
+    "samples": 9,
+    "plausible_samples": 9,
+    "range_m": {
+      "min": 0.208880826,
+      "median": 0.209004649,
+      "max": 0.2090332895
+    },
+    "fresh_reference_measurement": false,
+    "accuracy_qualified": false,
+    "cleanup_request_flag": true
+  },
+  "updated_native_source_sha256": {
+    "hcsr04.hpp": "9052ffd47222af9ece80c2d62ebe67410fa8a5ed540cb84e7a32e4def35aec03",
+    "hcsr04.cpp": "0a71e97f037f337fd3d227fcbc6e1f3b564e2c044323d4df82a86b1a4a66effb",
+    "hcsr04_linux.cpp": "6589cf17413009125ffe2a6e0c7bae136b77b2ec1e73c9d4490f6fef740e1eab",
+    "binary": "9f62692f4fee0af03f97542805ab2d019083506e1bf16a55addd4b99fd59b402"
+  },
+  "software_tests": {
+    "native_pi_core_checks": 73,
+    "wsl_hcsr04_ctests": 4
+  },
+  "post_probe": {
+    "gpio17": "input pulldown reads HIGH",
+    "gpio27": "input pulldown reads LOW",
+    "bridge_services": "both inactive",
+    "servo_relay_commands": false,
+    "physical_wiring_changes": false,
+    "boot_config_or_service_changes": false
+  },
+  "converter_identification": {
+    "source": "user-supplied product link",
+    "vendor": "Botland",
+    "index": "MOD-08590",
+    "ean": "5904422336660",
+    "url": "https://botland.store/voltage-converters/8590-8-channel-bi-directional-logic-level-converter-5904422336660.html",
+    "listed_references": "VCCA 3.3 V; VCCB 5 V; common ground",
+    "photo_observation": "Discrete channel components; no named translator IC identified",
+    "schematic_verified": false,
+    "transistor_and_pullup_values_verified": false
+  },
+  "interpretation": "Released trigger has an external HIGH bias/source. Identified converter is consistent with this, but its topology, analog levels and pull-up values are not verified. Handover causes unsolicited Echo activity, supporting a startup-race hypothesis, not proving the earlier 75 mm reading's cause.",
+  "decision": "Keep logged startup settling and cleanup fix. Recommend direct 3.3 V Trigger plus external 10 kohm idle pulldown, disconnecting both ends of its former converter channel. Retain Echo conversion. Physical idle-LOW remains unresolved until operator rewiring and repeat checks.",
+  "recommended_wiring": {
+    "applied": false,
+    "trigger": "GPIO17 physical 11 directly to HC-SR04 Trig; disconnect both ends of former Trigger converter channel",
+    "trigger_pulldown": "10 kohm to common ground on direct Trigger net",
+    "echo": "Keep HC-SR04 Echo through 5 V to 3.3 V converter to GPIO27 physical 13",
+    "reference": "https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts",
+    "clone_compatibility_verified": false,
+    "next_checks": ["operator power-off rewiring confirmation", "idle phases LOW with no unsolicited Echo", "stationary startup and range captures", "released idle check", "later sensor power-cycle check"]
+  },
+  "operator_followup_decision": {
+    "date": "2026-10-12",
+    "current_wiring_retained": true,
+    "hardware_idle_correction_deferred": true,
+    "temporary_scope": "supervised diagnostic development; active LOW during ownership plus logged startup guard",
+    "idle_low_outside_ownership_guaranteed": false,
+    "control_qualification": false,
+    "automatic_service_or_boot_change": false,
+    "next_software_checks": "startup cancellation and malformed/noisy event rejection; no live hardware access",
+    "software_followup": {
+      "wsl_core_checks": 87,
+      "address_and_undefined_behavior_sanitizers": "pass",
+      "focused_hcsr04_and_mtf_ctests": 11,
+      "native_pi_remesure": false,
+      "hardware_commands_sent": false
+    }
+  },
+  "candidate_directions": [
+    "For a verified standard HC-SR04 accepting 3.3 V TRIG: bypass conversion for TRIG only, add appropriate idle pull-down; retain Echo conversion.",
+    "Otherwise use a converter-specific idle pull-down or suitable directional level shifter based on its schematic; do not guess resistor values."
+  ]
+}

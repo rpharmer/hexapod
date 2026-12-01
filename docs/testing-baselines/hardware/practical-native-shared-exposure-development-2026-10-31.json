@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-31",
+  "purpose": "E4c_shared_gyro_integral_E4d_height_displacement_E5_equation_budget_development",
+  "tree": {"head": "bee95cd4b87831ef6c807e8f270130232448fa9a", "dirty": true, "preexisting_work_preserved": true},
+  "scope": {
+    "software_only": true, "physical_operations": false, "device_settings_changed": false,
+    "app_worker_or_production_selection_changed": false,
+    "sensor_error_freshness_or_motion_budgets_changed": false,
+    "frozen_fixture_component_scorer_or_qualification_recaptured": false,
+    "qualification_admitted": false, "control_authority": false, "commit_or_push": false
+  },
+  "policies_sha256": {
+    "shared_gyro_v7": "fb4b993640c201002c75395fed8e54b701cf094a11e76881c6e5d1cbd0a207ef",
+    "shared_height_v8": "e586eb637733a95899e986feb7e8602c51f89dc752b6183fea80ee68c02236f3",
+    "counterfactual_budget_v1": "ded08666ef667155c971bd310ef3752feb2dfb155ef3962864cc41342e7cd8ed"
+  },
+  "E4c": {
+    "candidate": "integrated-shared-gyro",
+    "velocity_point": "body_origin",
+    "IMU_point_branch_relabelled_or_silently_selected": false,
+    "original_body_result_and_pointwise_offset_constraints_mandatory": true,
+    "gyro_and_attitude_source_records_retained": true,
+    "whole_exposure_offset_is_pointwise_rate": false,
+    "noncommuting_remainder_and_all_acquisition_endpoints_retained": true,
+    "uncertain_endpoint_rule": "reference_complete_exposure_plus_two_W_delta_gyro_tail_bounds",
+    "missing_invalid_expired_or_empty_proof": "unavailable_no_fallback",
+    "streams": 14, "input_IMU_hz": 200, "analysis_hz": 100, "partition_us": 1000,
+    "source_packets_processed": 82334,
+    "vertical_ready": 17892, "vertical_queries": 17892,
+    "flow_ready": 8932, "flow_queries": 8932,
+    "shared_proof_ready_queries": 17864,
+    "initial_queries_before_flow": 28,
+    "height_and_chassis_reference_misses": 0,
+    "stream_maxima_regressed_against_E2": 0,
+    "previous_max_current_velocity_width_mps": 3.5988373514812464,
+    "max_current_velocity_width_mps": 2.796474238158245,
+    "max_height_width_m": 0.07328507498414187,
+    "forward_baseline_previous_width_mps": 1.4155864350862908,
+    "forward_baseline_width_mps": 1.2415099954006577,
+    "initial_run_group_p99_us_range": [8155.187999999999, 17859.388000000003],
+    "initial_run_estimator_operation_time_over_trace_duration_range": [0.7187925050860713, 0.8268896127543044],
+    "diagnostic_repeat_group_p99_us_range": [11088.007, 16791.002],
+    "repeat_is_independent_qualification": false,
+    "decision": "retain_measurable_improvement_all_development_outputs_contained_but_usefulness_and_control_admission_still_red"
+  },
+  "E4d": {
+    "candidate": "integrated-shared-height",
+    "new_constraint": "shared_fixed_plane_sonar_attitude_height_displacement_then_k0_delta_h_plus_changing_vertical_coefficient_remainder",
+    "true_range_change_bound": "existing_range_rate_times_fixed_exposure_duration",
+    "noisy_range_finite_difference_used_as_velocity": false,
+    "same_rigid_mount_calibration_plane_model": true,
+    "original_vertical_and_offset_constraints_mandatory": true,
+    "lost_height_proof_cannot_downgrade_to_gyro_only": true,
+    "forward_baseline_width_mps": 1.2409853879802621,
+    "turn_baseline_width_mps": 2.7851657322907784,
+    "all_pilot_queries_available_and_contained": true,
+    "full_14_stream_campaign_or_qualification_claimed": false,
+    "decision": "minor_gain_not_next_scaling_priority_retain_test_only_constraint"
+  },
+  "E5": {
+    "equation": "v_now=inverse(A)*(measured_angle-C+H)+after",
+    "one_term_midpoint_counterfactual_order": ["original_algebra", "matrix", "offset", "within_exposure_motion", "post_exposure_increment"],
+    "forward_max_width_mps": [1.2415099954006577, 1.046326791180889, 0.9004782690420093, 0.453455391498935, 1.1336897378553585],
+    "turn_max_width_mps": [2.796474238158245, 1.8589334356474925, 2.133915641608138, 0.8506144316214634, 2.68751926184542],
+    "counterfactuals_are_physical_bounds_or_estimates": false,
+    "counterfactuals_fed_back_to_observer_or_control": false,
+    "counterfactuals_use_reference_truth": false,
+    "counterfactual_scoring_in_estimator_timer": false,
+    "maxima_need_not_occur_at_same_query": true,
+    "additive_independent_error_attribution_claimed": false,
+    "before_mandatory_final_body_result_intersection": true,
+    "decision": "prioritize_valid_coupled_within_exposure_motion_constraints_not_more_offset_tuning_or_midpoint_substitution"
+  },
+  "tests": {
+    "targeted_regressions_passed": 46, "targeted_regressions_total": 46,
+    "historical_source_fidelity_passed": true,
+    "retained_qualification_adapter_sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9",
+    "shared_camera_height_and_budget_checks": 1895,
+    "integrated_pipeline_checks": 22177,
+    "alias_family_checks": 6858,
+    "100Hz_and_200Hz_indistinguishable_explanations_retained": true,
+    "uncertain_exposure_changing_axis_mount_and_source_fault_cases_tested": true,
+    "arrival_duplicates_expiry_and_cache_equivalence_tested": true,
+    "ASan_UBSan_shared_proof_and_pipeline_translation_units_passed": true,
+    "whole_core_instrumentation_claimed": false,
+    "normal_server_build_passed": true,
+    "full_repository_verification_run": false,
+    "Pi_worker_deadline_or_mechanical_feedback_qualification_run": false
+  },
+  "compute_scope": "WSL_concurrent_development_load_all_estimator_calls_excludes_JSON_queue_physical_latency_and_report_only_counterfactuals_not_deadline_or_control_admission",
+  "reports": [
+    {"path": "/var/tmp/native-e4c-full-gait-20261031.jsonl", "sha256": "8e8da3c3ba8d99f302d8da2af569b7499e9b288cc79d2f74f423a86246cbd6fa"},
+    {"path": "/var/tmp/native-e4d-forward-20261031.jsonl", "sha256": "62dc169b936e7aac546abe070c6ce6a8716be80f4c7fc65ab6c23e6cf4d3fe60"},
+    {"path": "/var/tmp/native-e4d-turn-20261031.jsonl", "sha256": "5bd361a835d8f1bfdb129ee2e4affba4732f2c589fa9397c792db06030456c40"},
+    {"path": "/var/tmp/native-e5-budget-forward-20261031.jsonl", "sha256": "5be1a4c2a6e4db611c926f7754f33736d5f6352ca6a1ac9790b1d1637d6888fb"},
+    {"path": "/var/tmp/native-e5-budget-turn-20261031.jsonl", "sha256": "aaca5851ca957185295a9f947a16655b36952c83bcbcfd0c8aeb79dcc4399f08"},
+    {"path": "/var/tmp/native-e5-final-shared-gait-20261031.jsonl", "sha256": "f91ebd30a6a60a4dbd0bd49a3abf357ac14f312c5a1ae88c19c52eebe92d1f27"},
+    {"path": "/var/tmp/native-e5-close-regressions-20261031.xml", "sha256": "26a6b249794b9d3d7cecd53e6e3e4f8a24ae58b3ec69b097c57984e844b1298b"},
+    {"path": "/var/tmp/native-e5-alias-20261031.jsonl", "sha256": "b9a8893bfab1d52b12e0f8e06e1872409df3a2d69640c8fddc4c6ab2bf0d5663"}
+  ],
+  "source_hashes": {
+    "native_exposure_transport.hpp": "5da044b898fcc46bf03b2f1a7e094e0e0705d2e2d964dac9469aa539291114d7",
+    "native_shared_gyro_flow.hpp": "9fa4aef7de53de39a25fbbf0f86ef8a30b2df3679072fa6313f7085229f0800c",
+    "native_height_difference.hpp": "a2e2fe37d93c69dc16cb7a81954f9bc393caf03b85612dcc4d4088b1f7005d61",
+    "native_integrated_pipeline.hpp": "d902077645717dd8ea0c86f4a15410b75c0a3835e0367b106ae8cb3361dd5092"
+  },
+  "previous_bundle_preserved": {
+    "path": "/home/volly/pico/hexapod-evidence/native-imu-point-e3-e4-2026-10-31.tar.gz",
+    "sha256": "6632fc83b55a43d39764f956b254f5c1a7daaf80dadf4ba751013624625cebbc"
+  },
+  "bundle": {
+    "path": "/home/volly/pico/hexapod-evidence/native-shared-exposure-e4-e5-2026-10-31.tar.gz",
+    "checksum_record": "/home/volly/pico/hexapod-evidence/native-shared-exposure-e4-e5-2026-10-31.tar.gz.sha256",
+    "type": "selected_development_sources_inputs_reports_not_complete_build_capsule"
+  },
+  "next": "E6_independent_weighted_body_IMU_lever_identity_then_coupled_valid_within_exposure_motion_constraints_preserving_all_original_bounds_before_forward_turn_pilots"
+}

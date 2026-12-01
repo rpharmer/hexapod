@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "kind": "native_feedback_development_not_qualification",
+  "date": "2026-11-05",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree": "existing dirty campaign preserved; file hashes identify kept code",
+  "evidence_directory": "/home/volly/pico/hexapod-evidence/native-feedback-turn-repair-20261105-01",
+  "decision": "keep centripetal posture repair; reject centred-stance experiment; translation admission still blocked",
+  "root_cause": "Yaw-only feedforward bank induced sustained roll during pure spin and banked forward curves outward.",
+  "kept_repair": "Bank is proportional to bounded normalized forward-speed times yaw-rate, with inward sign; pure spin has no automatic bank.",
+  "unchanged": ["filter mathematics", "uncertainty model", "0.25 m/s estimator domain", "50 mm turn translation", "70 percent collection", "servo model", "contact solver", "raw safety", "v16 fixture", "completed 200-trial result"],
+  "before_atomic_positive_turn": {
+    "completed": false,
+    "fault": "ESTIMATOR_INVALID",
+    "fault_step": 2142,
+    "peak_planar_speed_mps": 0.2656402358152102,
+    "peak_tilt_rad": 0.17498353158834495
+  },
+  "kept_engineering_screens": {
+    "noise_law": "existing combined native acquisition law, seed 1; not new independent trials",
+    "positive_atomic_turn": {
+      "walk_and_applied_frames": 2001,
+      "peak_planar_speed_mps": 0.06886746829351767,
+      "peak_tilt_rad": 0.010123376045877024,
+      "net_translation_m": 0.00129798366571822,
+      "yaw_progress_rad": 2.610046036372103,
+      "commanded_yaw_rad": 3.50175
+    },
+    "negative_atomic_turn": {
+      "walk_and_applied_frames": 2001,
+      "peak_planar_speed_mps": 0.06430346215373306,
+      "peak_tilt_rad": 0.012236930774996664
+    },
+    "positive_delayed_turn": {
+      "walk_and_applied_frames": 2001,
+      "peak_planar_speed_mps": 0.05229956568533896,
+      "net_translation_m": 0.0018114305228706378,
+      "yaw_progress_rad": 2.629328257691363,
+      "commanded_yaw_rad": 3.501749999999888
+    },
+    "wave_collection_ratio": 0.5267629616586367,
+    "transitions_collection_ratio": 0.4550598065318552,
+    "curve_collection_ratio": 0.31720087547381837,
+    "source_bus_and_runtime_failures": 0,
+    "translation_70_percent_gate": false
+  },
+  "tracking_census": {
+    "peak_reported_servo_torque_utilization": 0.3238495886325836,
+    "front_workspace_hit_fraction": [0.9766355140186916, 0.9781685870224378],
+    "front_reach_clip_mean_m_per_sample": [0.00017499132110413638, 0.0001737107257413301],
+    "stance_slew_displacement_mean_range_m": [0.000016523625612300674, 0.00011572253587273411],
+    "contact_continuous_fk_point_speed_mean_range_mps": [0.004644629191570223, 0.01927246530298589],
+    "caution": "FK-point motion is not a direct manifold slip measurement; repeated small reach clips are cumulative losses, not large single jumps. Generated target at frame k is not the input that produced raw state k."
+  },
+  "rejected_centered_stance": {
+    "rule": "Half translational stance sweep on each side of neutral; continue prior emitted XY at plant changes; pure translation only.",
+    "source_sha256": "a371bc7c48edb8742d589504e3cdd447a4b29946d9af15c4aa1d8bd69f59719e",
+    "wave_collection_ratio": 0.4928433841224825,
+    "transitions_collection_ratio": 0.35954447759156877,
+    "faults": 0,
+    "decision": "reject; code and environment selector removed, source retained only with evidence"
+  },
+  "verification": {
+    "focused_ctests_passed": 13,
+    "focused_ctests_total": 13,
+    "canonical_locomotion_cases_passed": 9,
+    "canonical_locomotion_cases_total": 9,
+    "aggressive_governor_stride_count": 2,
+    "production_server_build": "pass",
+    "diff_check": "pass",
+    "physical_work_performed": false,
+    "full_verification_or_soak_performed": false,
+    "new_uncertainty_qualification_trials": 0
+  },
+  "sha256": {
+    "hexapod-server/src/control/body_pose_controller.cpp": "80cfc1829bd9c8eddea5c0a88d47b8dd3240aa875a6f551a62eebbd8d1a5817b",
+    "hexapod-server/src/control/body_controller.cpp": "8eff32ed464bf9b32758ab8eefa5ab4686936e7130f93ea359c813b5df16dabe",
+    "hexapod-server/tests/test_locomotion_pose_and_stability.cpp": "282e862aa78ad4470acc1ed657e68360bed6aa1290eeaaab231bbe9cae47f51c",
+    "hexapod-server/tests/test_physics_interval_source.cpp": "b2a45846ee71bd4e457719b967331b5a3f0eb82986b5b6c6e4c9a989c44c3941",
+    "hexapod-server/tools/audit_native_motion_trace.py": "76e4d614c0eacfa433f33a36e8842ea95bd6645538ee8cad1195c89b945d057b",
+    "hexapod-server/build-tests/test_physics_interval_source": "e5640240dd807cd7be59aa50f2fe7c7b6c5cf0b1ceabc2fb0d6361062f205ce5"
+  },
+  "general_native_control_admitted": false,
+  "physical_control_admitted": false,
+  "conditional_200_trial_result_regraded": false
+}

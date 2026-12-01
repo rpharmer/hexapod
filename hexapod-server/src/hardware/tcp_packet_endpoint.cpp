@@ -3,14 +3,18 @@
 #include <chrono>
 #include <cerrno>
 #include <climits>
+#include <memory>
 #include <sys/stat.h>
 
 #include <arpa/inet.h>
 #include <fcntl.h>
+#include <netdb.h>
 #include <netinet/tcp.h>
 #include <poll.h>
 #include <sys/socket.h>
 #include <unistd.h>
+
+#include <openssl/x509v3.h>
 
 #include "framing.hpp"
 #include "hexapod-common.hpp"
@@ -37,6 +41,27 @@ bool wait_for(int fd, short events, Clock::time_point deadline) {
             return false;
         }
     }
+}
+
+bool valid_dns_name(const std::string& host) {
+    if (host.empty() || host.size() > 253) return false;
+    std::size_t label_length = 0;
+    char previous = '\0';
+    for (const char ch : host) {
+        if (ch == '.') {
+            if (label_length == 0 || label_length > 63 || previous == '-') return false;
+            label_length = 0;
+        } else if ((ch >= 'a' && ch <= 'z') ||
+                   (ch >= 'A' && ch <= 'Z') ||
+                   (ch >= '0' && ch <= '9') || ch == '-') {
+            if (label_length == 0 && ch == '-') return false;
+            ++label_length;
+        } else {
+            return false;
+        }
+        previous = ch;
+    }
+    return label_length > 0 && label_length <= 63 && host.back() != '-';
 }
 
 }  // namespace
@@ -84,13 +109,14 @@ std::unique_ptr<TcpPacketEndpoint> TcpPacketEndpoint::connect_loopback(uint16_t 
 }
 
 std::unique_ptr<TcpPacketEndpoint> TcpPacketEndpoint::connect_authenticated(
-    const std::string& ipv4_host, uint16_t port, int timeout_ms,
+    const std::string& host, uint16_t port, int timeout_ms,
     const std::string& ca_file, const std::string& client_cert_file,
     const std::string& client_key_file) {
     in_addr address{};
     struct stat key_stat{};
+    const bool host_is_ipv4 = ::inet_pton(AF_INET, host.c_str(), &address) == 1;
     if (port == 0 || timeout_ms <= 0 ||
-        ::inet_pton(AF_INET, ipv4_host.c_str(), &address) != 1 ||
+        (!host_is_ipv4 && !valid_dns_name(host)) ||
         ca_file.empty() || client_cert_file.empty() || client_key_file.empty() ||
         ::stat(client_key_file.c_str(), &key_stat) != 0 ||
         !S_ISREG(key_stat.st_mode) || (key_stat.st_mode & 0077) != 0) {
@@ -110,7 +136,8 @@ std::unique_ptr<TcpPacketEndpoint> TcpPacketEndpoint::connect_authenticated(
         return nullptr;
     }
     SSL_CTX_set_verify(endpoint->tls_context_, SSL_VERIFY_PEER, nullptr);
-    endpoint->ipv4_host_ = ipv4_host;
+    endpoint->host_ = host;
+    endpoint->host_is_ipv4_ = host_is_ipv4;
     endpoint->port_ = port;
     endpoint->tls_mode_ = true;
     if (!endpoint->connect_tls()) {
@@ -124,45 +151,67 @@ bool TcpPacketEndpoint::connect_tls() {
         return false;
     }
     const auto deadline = Clock::now() + std::chrono::milliseconds(timeout_ms_);
-    fd_ = ::socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
-    if (fd_ < 0) {
+    addrinfo hints{};
+    hints.ai_family = AF_INET;
+    hints.ai_socktype = SOCK_STREAM;
+    addrinfo* raw_addresses = nullptr;
+    if (::getaddrinfo(host_.c_str(), nullptr, &hints, &raw_addresses) != 0) {
         return false;
     }
-    const int no_delay = 1;
-    if (::setsockopt(fd_, IPPROTO_TCP, TCP_NODELAY, &no_delay, sizeof(no_delay)) != 0) {
-        disconnect();
-        return false;
-    }
-    sockaddr_in address{};
-    address.sin_family = AF_INET;
-    address.sin_port = htons(port_);
-    if (::inet_pton(AF_INET, ipv4_host_.c_str(), &address.sin_addr) != 1) {
-        disconnect();
-        return false;
-    }
-    const int result = ::connect(fd_, reinterpret_cast<sockaddr*>(&address), sizeof(address));
-    if (result != 0 && errno != EINPROGRESS) {
-        disconnect();
-        return false;
-    }
-    if (result != 0) {
-        if (!wait_for(fd_, POLLOUT, deadline)) {
+    std::unique_ptr<addrinfo, decltype(&::freeaddrinfo)> addresses(
+        raw_addresses, ::freeaddrinfo);
+    bool connected = false;
+    for (const addrinfo* candidate = addresses.get(); candidate != nullptr;
+         candidate = candidate->ai_next) {
+        if (candidate->ai_family != AF_INET ||
+            candidate->ai_addrlen < sizeof(sockaddr_in) ||
+            Clock::now() >= deadline) continue;
+        fd_ = ::socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | SOCK_NONBLOCK, 0);
+        if (fd_ < 0) continue;
+        const int no_delay = 1;
+        if (::setsockopt(fd_, IPPROTO_TCP, TCP_NODELAY, &no_delay,
+                         sizeof(no_delay)) != 0) {
             disconnect();
-            return false;
+            continue;
         }
-        int error = 0;
-        socklen_t length = sizeof(error);
-        if (::getsockopt(fd_, SOL_SOCKET, SO_ERROR, &error, &length) != 0 || error != 0) {
-            disconnect();
-            return false;
+        sockaddr_in address = *reinterpret_cast<const sockaddr_in*>(candidate->ai_addr);
+        address.sin_port = htons(port_);
+        const int result = ::connect(fd_, reinterpret_cast<sockaddr*>(&address),
+                                     sizeof(address));
+        if (result == 0) {
+            connected = true;
+            break;
         }
+        if (errno == EINPROGRESS && wait_for(fd_, POLLOUT, deadline)) {
+            int error = 0;
+            socklen_t length = sizeof(error);
+            if (::getsockopt(fd_, SOL_SOCKET, SO_ERROR, &error, &length) == 0 &&
+                error == 0) {
+                connected = true;
+                break;
+            }
+        }
+        disconnect();
     }
+    if (!connected) return false;
     tls_session_ = SSL_new(tls_context_);
-    if (!tls_session_ || SSL_set_fd(tls_session_, fd_) != 1 ||
-        X509_VERIFY_PARAM_set1_ip_asc(SSL_get0_param(tls_session_),
-                                       ipv4_host_.c_str()) != 1) {
+    if (!tls_session_ || SSL_set_fd(tls_session_, fd_) != 1) {
         disconnect();
         return false;
+    }
+    X509_VERIFY_PARAM* verify = SSL_get0_param(tls_session_);
+    if (host_is_ipv4_) {
+        if (X509_VERIFY_PARAM_set1_ip_asc(verify, host_.c_str()) != 1) {
+            disconnect();
+            return false;
+        }
+    } else {
+        X509_VERIFY_PARAM_set_hostflags(verify, X509_CHECK_FLAG_NO_WILDCARDS);
+        if (X509_VERIFY_PARAM_set1_host(verify, host_.c_str(), 0) != 1 ||
+            SSL_set_tlsext_host_name(tls_session_, host_.c_str()) != 1) {
+            disconnect();
+            return false;
+        }
     }
     while (true) {
         const int handshake = SSL_connect(tls_session_);
@@ -323,11 +372,17 @@ bool TcpPacketEndpoint::send_raw_tls(const std::vector<uint8_t>& bytes) {
     return false;
 }
 
+bool TcpPacketEndpoint::set_raw_tls_timeout_ms(int timeout_ms) {
+    if (!tls_mode_ || timeout_ms < 1 || timeout_ms > 2000) return false;
+    timeout_ms_ = timeout_ms;
+    return true;
+}
+
 std::optional<std::vector<uint8_t>> TcpPacketEndpoint::recv_raw_tls(int timeout_ms) {
     if (!tls_mode_ || fd_ < 0 || timeout_ms < 0) return std::nullopt;
     const auto deadline = Clock::now() + std::chrono::milliseconds(timeout_ms);
     while (true) {
-        if (SSL_pending(tls_session_) == 0 && !wait_for(fd_, POLLIN, deadline))
+        if (SSL_has_pending(tls_session_) == 0 && !wait_for(fd_, POLLIN, deadline))
             return std::vector<uint8_t>{};  // No new bytes; not a fresh state.
         uint8_t bytes[256]{};
         const int count = SSL_read(tls_session_, bytes, sizeof(bytes));

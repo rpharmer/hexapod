@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "contract_id": "practical-probabilistic-v1",
+  "batch": "B0",
+  "scope": "software_only_source_inventory_not_qualification",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "contract_sha256": "4c3184da77666dc0e20f75efbd3f7f126e9b85b95b5b7e26ed803b3473120560",
+  "sources": [
+    {
+      "path": "hexapod-server/src/control/robot_runtime.cpp",
+      "role": "active_estimator_then_optional_aids_not_practical_session",
+      "sha256": "46b4169ba378bd16ff17b15244de05255cb34c60f1cae30f19353524007df19d"
+    },
+    {
+      "path": "hexapod-server/src/control/state_fusion.cpp",
+      "role": "existing_body_contact_fusion_not_joint_statistical_filter",
+      "sha256": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59"
+    },
+    {
+      "path": "hexapod-server/src/control/native_set_control_aid.cpp",
+      "role": "separate_simulation_bounded_only_consumer",
+      "sha256": "626ff91da8ffa59077ef280ae4a68906f4e3d9d0acbd4c12eefdb82e63892392"
+    },
+    {
+      "path": "hexapod-server/include/control/control_config.hpp",
+      "role": "distinct_optional_observation_and_native_control_sources",
+      "sha256": "14301c9c23d15317c1ffff5a0fdc0c2e00de1c79a172d33ec6de150083a5dc20"
+    },
+    {
+      "path": "hexapod-server/include/control/native_set_control_settings.hpp",
+      "role": "old_native_width_gate_preserved",
+      "sha256": "ac40f26373e859b71ce03dce2fb18e70aff47be8744ca8c33b8c2dfd0d00ee73"
+    },
+    {
+      "path": "hexapod-server/src/sensors/flow_velocity_aid.cpp",
+      "role": "optional_two_state_velocity_error_aid_not_full_covariance",
+      "sha256": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+    },
+    {
+      "path": "hexapod-server/src/sensors/sonar_height_aid.cpp",
+      "role": "optional_height_aid_not_statistical_candidate",
+      "sha256": "1e0a4977e7dd70806195046aa64d794ac1f297b3b959a73ab73036708d1624b6"
+    },
+    {
+      "path": "hexapod-server/include/observation/practical_v1/practical_multirate_height.hpp",
+      "role": "reusable_height_comparator_100ms_lag_16_events_not_new_200Hz_profile",
+      "sha256": "1aa61fc6dc84efaca65eeb705001ca9f5c1043c1cedfcfbc7299cdf1f4e4433f"
+    },
+    {
+      "path": "hexapod-server/include/observation/practical_v1/practical_body_flow.hpp",
+      "role": "exposure_projection_with_shared_input_covariance_not_current_velocity",
+      "sha256": "686d9996cce72e17e9edae61d16dd64e7cca70a7ca522b1e5dcdeffeb9e34f69"
+    },
+    {
+      "path": "hexapod-server/include/observation/practical_v1/practical_joint_geometry.hpp",
+      "role": "geometry_and_covariance_comparator",
+      "sha256": "645ab8ee0c44634bb592615851c64d1b6eb79ee0ee57d19b6e2ebf1b2730d4ac"
+    },
+    {
+      "path": "hexapod-server/include/observation/practical_v1/practical_body_flow_worker.hpp",
+      "role": "bounded_synthetic_exact_timing_worker_not_physical_adapter",
+      "sha256": "a8d2b1f53da297673347169a1a81faf9ecd6a96a5a047c1326600372d17cec2a"
+    },
+    {
+      "path": "hexapod-server/include/observation/practical_v1/source.hpp",
+      "role": "synthetic_block_observe_only_session",
+      "sha256": "83dc6ed2044b202ebec39b9656f45d9493a1732955ccfba20c8c8deb55305673"
+    },
+    {
+      "path": "hexapod-server/include/observation/practical_v1/continuous_source.hpp",
+      "role": "separate_unqualified_synthetic_continuous_session",
+      "sha256": "09b8678a2a7e48cc426ee1a0b2c6f05d7362350bc646b48002b58411235fa984"
+    },
+    {
+      "path": "hexapod-server/include/utils/observation_worker.hpp",
+      "role": "bounded_queue_lifecycle_clock_infrastructure",
+      "sha256": "7e5123623064fd7f00c7e57268ba0c5c0983d456f839e86642d3b289d0c7da80"
+    },
+    {
+      "path": "hexapod-common/include/body_imu_observation.hpp",
+      "role": "HXI2_raw_channels_receipt_age_not_acquisition_operator",
+      "sha256": "e95651f0acf8c6eb82b9b5021f6cb5f3c994e103127bd266a4bb044297b03d6c"
+    },
+    {
+      "path": "hexapod-common/include/optical_flow_observation.hpp",
+      "role": "HXF1_raw_motion_not_declared_integral_duration",
+      "sha256": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42"
+    },
+    {
+      "path": "hexapod-common/include/sonar_observation.hpp",
+      "role": "sonar_pulse_range_mount_age_not_ground_truth",
+      "sha256": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52"
+    },
+    {
+      "path": "hexapod-server/tests/test_practical_local_v1_baseline.cpp",
+      "role": "legacy_baseline_scoring_not_new_contract_pass",
+      "sha256": "42952a4a85cc7131ba89c01f63006d91fcd81b333238238f8023c3df98c96b35"
+    },
+    {
+      "path": "hexapod-server/tests/support/native_qualification_adapter.hpp",
+      "role": "protected_research_adapter_no_change",
+      "sha256": "5adb63fcfed7cf85161beb51d0e3cd1b716bb8628f197d6b65689e3c19da0aa9"
+    },
+    {
+      "path": "hexapod-server/tools/score_native_source_declaration.py",
+      "role": "protected_research_scorer_no_change",
+      "sha256": "8707993493e54f5427cc3950400ebe8f3f49255b910d9fb0cbc972f0f46834c2"
+    },
+    {
+      "path": "hexapod-server/tests/fixtures/hexapod-commands-v16.txt",
+      "role": "protected_v16_no_recapture",
+      "sha256": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135"
+    },
+    {
+      "path": "hexapod-server/tools/audit_practical_probabilistic_contract.py",
+      "role": "B0_executable_contract_validator_and_inventory",
+      "sha256": "7be664a3897c8d11eae792596c8f0600609797ea21d4a0173980f952d368a3d9"
+    },
+    {
+      "path": "hexapod-server/tests/test_practical_probabilistic_contract.py",
+      "role": "B0_contract_negative_controls",
+      "sha256": "a4d28bb26bbc57fb251961bf4ba963060a08c40ef97e6d0fe17ae772cc9547b6"
+    }
+  ],
+  "software_qualified": false,
+  "hardware_qualified": false,
+  "control_authority": false
+}

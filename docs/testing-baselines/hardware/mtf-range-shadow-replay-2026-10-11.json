@@ -1,0 +1,199 @@
+{
+  "schema_version": 1,
+  "format": "hexapod_mtf02p_range_shadow_campaign",
+  "date": "2026-10-11",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty hardware campaign; no production sensor/control change",
+  "profile": "docs/testing-baselines/hardware/mtf-range-shadow-profile-2026-10-11.json",
+  "model": "offset_only_unit_gain",
+  "offset_mm": 35,
+  "qualified_for_control": false,
+  "raw_capture_modified": false,
+  "sensor_writes": false,
+  "independent_control_validation": false,
+  "reference_uncertainty": "operator approximate, not quantified; physical references 110..185 mm, not precisely re-surveyed",
+  "engineering_allowance_mm": 20,
+  "engineering_allowance_is_statistical_uncertainty": false,
+  "maximum_absolute_median_residual_mm": 11,
+  "total_corrected_samples": 10054,
+  "records": [
+    {
+      "capture": "wood-raised31-stationary-20261011-01",
+      "surface": "wood",
+      "approximate_reference_mm": 161,
+      "capture_sha256": "4f45b700d42188ce69fd06a62aaf353b4a5f2de0ea46ab419fed6b786a3e8ca2",
+      "profile_sha256": "d606ed8e4319d14588f4d5035730931926a97040a5728808df457fda46851891",
+      "raw_mm": {
+        "min": 124,
+        "median": 125,
+        "max": 126
+      },
+      "shadow_mm": {
+        "min": 159,
+        "median": 160,
+        "max": 161
+      },
+      "corrected_samples": 1435,
+      "reason_counts": {
+        "not_a_range_sample": 4429,
+        "experimental_offset_applied_diagnostic_only": 1435
+      },
+      "median_residual_mm": -1,
+      "qualified_for_control": false
+    },
+    {
+      "capture": "wood-return-stationary-20261011-01",
+      "surface": "wood",
+      "approximate_reference_mm": 130,
+      "capture_sha256": "713bffddea278bda54bea596c97baa36a300bb54a2ce239ee4c85ed23839668d",
+      "profile_sha256": "d606ed8e4319d14588f4d5035730931926a97040a5728808df457fda46851891",
+      "raw_mm": {
+        "min": 93,
+        "median": 95,
+        "max": 96
+      },
+      "shadow_mm": {
+        "min": 128,
+        "median": 130,
+        "max": 131
+      },
+      "corrected_samples": 1437,
+      "reason_counts": {
+        "not_a_range_sample": 4437,
+        "experimental_offset_applied_diagnostic_only": 1437
+      },
+      "median_residual_mm": 0,
+      "qualified_for_control": false
+    },
+    {
+      "capture": "wood-185-stationary-20261011-01",
+      "surface": "wood",
+      "approximate_reference_mm": 185,
+      "capture_sha256": "81f69e6b068451c305af25a93d49a6bb0f3c6fac9e76e4bae5ba674417bdba1a",
+      "profile_sha256": "d606ed8e4319d14588f4d5035730931926a97040a5728808df457fda46851891",
+      "raw_mm": {
+        "min": 149,
+        "median": 150,
+        "max": 151
+      },
+      "shadow_mm": {
+        "min": 184,
+        "median": 185,
+        "max": 186
+      },
+      "corrected_samples": 1432,
+      "reason_counts": {
+        "not_a_range_sample": 4421,
+        "experimental_offset_applied_diagnostic_only": 1432
+      },
+      "median_residual_mm": 0,
+      "qualified_for_control": false
+    },
+    {
+      "capture": "blue-paper-no-block-stationary-20261011-01",
+      "surface": "blue paper",
+      "approximate_reference_mm": 185,
+      "capture_sha256": "1f3c27b01adaf8833e844c0963ecaccb884aa0d40766e8b28fe740f454d3e7b6",
+      "profile_sha256": "d606ed8e4319d14588f4d5035730931926a97040a5728808df457fda46851891",
+      "raw_mm": {
+        "min": 142,
+        "median": 144,
+        "max": 145
+      },
+      "shadow_mm": {
+        "min": 177,
+        "median": 179,
+        "max": 180
+      },
+      "corrected_samples": 1436,
+      "reason_counts": {
+        "not_a_range_sample": 2996,
+        "experimental_offset_applied_diagnostic_only": 1436
+      },
+      "median_residual_mm": -6,
+      "qualified_for_control": false
+    },
+    {
+      "capture": "white-paper-no-block-stationary-20261011-01",
+      "surface": "white paper",
+      "approximate_reference_mm": 185,
+      "capture_sha256": "766e5314c8b141759c7cfde1e04961892019c17fb2d4fd34846f14e7ce7c3201",
+      "profile_sha256": "d606ed8e4319d14588f4d5035730931926a97040a5728808df457fda46851891",
+      "raw_mm": {
+        "min": 147,
+        "median": 148,
+        "max": 149
+      },
+      "shadow_mm": {
+        "min": 182,
+        "median": 183,
+        "max": 184
+      },
+      "corrected_samples": 1440,
+      "reason_counts": {
+        "not_a_range_sample": 3004,
+        "experimental_offset_applied_diagnostic_only": 1440
+      },
+      "median_residual_mm": -2,
+      "qualified_for_control": false
+    },
+    {
+      "capture": "block73-stationary-20261011-01",
+      "surface": "blue paper",
+      "approximate_reference_mm": 110,
+      "capture_sha256": "232f782597b18903418ad013f7683d2316c9a2fe67669b1a470d6f622e6f2c64",
+      "profile_sha256": "d606ed8e4319d14588f4d5035730931926a97040a5728808df457fda46851891",
+      "raw_mm": {
+        "min": 63,
+        "median": 64,
+        "max": 66
+      },
+      "shadow_mm": {
+        "min": 98,
+        "median": 99,
+        "max": 101
+      },
+      "corrected_samples": 1437,
+      "reason_counts": {
+        "not_a_range_sample": 2998,
+        "experimental_offset_applied_diagnostic_only": 1437
+      },
+      "median_residual_mm": -11,
+      "qualified_for_control": false
+    },
+    {
+      "capture": "white-paper-block73-stationary-20261011-01",
+      "surface": "white paper",
+      "approximate_reference_mm": 110,
+      "capture_sha256": "5083094a29e6cee580eb6265c00da2ec68a82ccdd09edebb58510fd0641e9044",
+      "profile_sha256": "d606ed8e4319d14588f4d5035730931926a97040a5728808df457fda46851891",
+      "raw_mm": {
+        "min": 66,
+        "median": 67,
+        "max": 69
+      },
+      "shadow_mm": {
+        "min": 101,
+        "median": 102,
+        "max": 104
+      },
+      "corrected_samples": 1437,
+      "reason_counts": {
+        "not_a_range_sample": 2998,
+        "experimental_offset_applied_diagnostic_only": 1437
+      },
+      "median_residual_mm": -8,
+      "qualified_for_control": false
+    }
+  ],
+  "tests": {
+    "mtf_ctest_suites_passed": 7,
+    "range_shadow_unit_tests_passed": 13
+  },
+  "decision": "retain previously declared +35 mm only as bounded shadow compensation; no production promotion, no per-surface fit or gain fit",
+  "remaining": [
+    "independently validate repeatability, physical reference and mount/identity association",
+    "confirm manufacturer offset calibration support and internal ranging device before any vendor-specific write",
+    "qualify range/status, flow axes, rotation/tilt compensation and timing before estimator use"
+  ]
+}

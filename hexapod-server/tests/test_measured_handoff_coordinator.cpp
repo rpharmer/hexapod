@@ -1,0 +1,209 @@
+#include "measured_handoff_coordinator.hpp"
+
+#include <cstdlib>
+#include <iostream>
+#include <limits>
+
+namespace {
+
+using Handoff = MeasuredHandoffCoordinator;
+using State = Handoff::State;
+using Reason = Handoff::Reason;
+using Action = Handoff::Action;
+
+constexpr unsigned kSupport = (1u << 0) | (1u << 3) | (1u << 4);
+constexpr std::uint64_t kStart = 1'000'000;
+constexpr std::uint64_t kSlotEnd = kStart + 300'000;
+
+void check(bool condition, const char* message) {
+    if (condition) return;
+    std::cerr << "FAIL: " << message << '\n';
+    std::exit(EXIT_FAILURE);
+}
+
+Handoff::Request request() {
+    return {2, kSupport, {kStart, kStart + 10'000, kSlotEnd, .080}, 5'000};
+}
+
+Handoff::Feedback sample(std::uint64_t id, std::uint64_t elapsed_us) {
+    return {id, kStart + elapsed_us, kSupport, true, true,
+        Handoff::SupportProof{kSupport, {.250, WaveSupportForecast::Limit::None}}, .120, false};
+}
+
+Handoff::Decision observe(Handoff& handoff, const Handoff::Feedback& feedback) {
+    return handoff.update(feedback.measured_us, true, feedback);
+}
+
+void release(Handoff& handoff) {
+    check(handoff.book(request()), "can book the support exchange");
+    check(observe(handoff, sample(10, 10'000)).state == State::Preparing,
+        "one measured sample does not release");
+    check(observe(handoff, sample(11, 15'000)).action == Action::Release,
+        "two consecutive proved samples release");
+}
+
+void testDelayedReleaseAndLanding() {
+    Handoff handoff;
+    check(handoff.book(request()), "valid request books");
+    check(!handoff.book(request()), "second proposal cannot overwrite active request");
+    check(observe(handoff, sample(10, 5'000)).reason == Reason::Early,
+        "booked support cannot release before its slot");
+    check(handoff.update(kStart + 10'000, true, std::nullopt).reason == Reason::MissingFeedback,
+        "missing feedback delays the original request");
+    auto feedback = sample(12, 15'000);
+    feedback.loaded_support_mask = kSupport & ~(1u << 4);
+    check(observe(handoff, feedback).reason == Reason::SupportNotProven,
+        "missing receiver load blocks the departure");
+    feedback = sample(13, 20'000);
+    feedback.donor_ready_to_release = false;
+    check(observe(handoff, feedback).reason == Reason::DonorNotReady,
+        "supporting load is insufficient while the donor still carries load");
+    feedback = sample(14, 25'000);
+    feedback.measured_support->forecast.duration_s = .199;
+    check(observe(handoff, feedback).reason == Reason::SupportHorizon,
+        "remaining support includes the landing grace");
+    feedback = sample(15, 30'000);
+    check(observe(handoff, feedback).state == State::Preparing, "new proof begins");
+    check(handoff.update(kStart + 32'000, true, feedback).action == Action::None,
+        "repeated sample cannot release");
+    check(handoff.activeRequest() && handoff.activeRequest()->donor == 2 &&
+          handoff.activeRequest()->support_mask == kSupport,
+        "the pending donor and its support survive delayed evidence");
+    check(observe(handoff, sample(16, 35'000)).action == Action::Release,
+        "pending donor releases on fresh proof");
+
+    auto landing = sample(17, 40'000);
+    landing.donor_return_loaded = true;
+    check(observe(handoff, landing).state == State::InFlight, "one landing sample is insufficient");
+    check(observe(handoff, landing).state == State::InFlight, "duplicate cannot confirm landing");
+    landing = sample(18, 45'000);
+    landing.donor_return_loaded = true;
+    check(observe(handoff, landing).state == State::Landed, "two fresh loaded samples close the exchange");
+    check(!handoff.activeRequest(), "landing returns ownership");
+}
+
+void testFeedbackAndExpiry() {
+    Handoff handoff;
+    auto booking = request();
+    booking.support_mask |= 1u << booking.donor;
+    check(!handoff.book(booking), "donor cannot be its own support");
+    check(handoff.book(request()), "valid replacement books");
+    auto feedback = sample(10, 10'000);
+    check(handoff.update(kStart + 16'000, true, feedback).reason == Reason::InvalidFeedback,
+        "old observation cannot confer release");
+    feedback = sample(11, 17'000);
+    feedback.fitted_swing_s = std::numeric_limits<double>::infinity();
+    check(observe(handoff, feedback).reason == Reason::SwingNotReady,
+        "non-finite fit cannot confer release");
+    check(observe(handoff, sample(12, 20'000)).action == Action::None, "collect first valid sample");
+    check(observe(handoff, sample(14, 25'000)).reason == Reason::FeedbackGap,
+        "skipped observation breaks the proof streak");
+    check(handoff.update(kStart + 27'000, true, sample(13, 24'000)).reason == Reason::InvalidFeedback,
+        "older sample cannot advance proof");
+    check(observe(handoff, sample(15, 30'000)).reason == Reason::AwaitingSecondProof,
+        "out-of-order evidence reset the streak");
+    feedback = sample(16, 35'000);
+    feedback.measured_support->mask = (1u << 0) | (1u << 3) | (1u << 5);
+    check(observe(handoff, feedback).reason == Reason::SupportNotProven,
+        "a forecast for another triangle cannot release the booked donor");
+    check(observe(handoff, sample(17, 40'000)).reason == Reason::AwaitingSecondProof,
+        "a new proof streak starts on the booked triangle");
+    check(observe(handoff, sample(18, 50'000)).reason == Reason::FeedbackGap,
+        "adjacent sample IDs across a timing gap do not prove continuous support");
+    const auto decision = handoff.update(kSlotEnd, true, std::nullopt);
+    check(decision.state == State::Cancelled && decision.reason == Reason::Expired,
+        "expiry cancels a pending request");
+
+    Handoff stopped;
+    check(stopped.book(request()), "can start another exchange");
+    const auto cancelled = stopped.update(kStart + 10'000, false, sample(10, 10'000));
+    check(cancelled.state == State::Cancelled && cancelled.reason == Reason::CommandChanged,
+        "stop before release cancels the request");
+}
+
+void testRecovery() {
+    Handoff handoff;
+    release(handoff);
+    auto feedback = sample(12, 20'000);
+    feedback.body_within_path = false;
+    const auto decision = observe(handoff, feedback);
+    check(decision.state == State::Returning && decision.action == Action::Return &&
+          decision.reason == Reason::BodyPath, "body excursion calls for a return");
+    check(handoff.activeRequest() && !handoff.book(request()), "recovering foot keeps ownership");
+    check(handoff.update(kSlotEnd + 1, false, std::nullopt).reason == Reason::BodyPath,
+        "recovery retains the cause through a stop or timeout");
+
+    feedback = sample(68, 305'000);
+    feedback.loaded_support_mask = 0;
+    feedback.body_within_path = false;
+    feedback.donor_return_loaded = true;
+    check(observe(handoff, feedback).state == State::Returning, "recovery waits for loaded return");
+    feedback = sample(70, 315'000);
+    feedback.donor_return_loaded = true;
+    check(observe(handoff, feedback).state == State::Returning, "gap resets landing proof");
+    feedback = sample(71, 320'000);
+    feedback.donor_return_loaded = true;
+    check(observe(handoff, feedback).state == State::Landed, "measured return finishes recovery");
+
+    Handoff lost_support;
+    release(lost_support);
+    feedback = sample(12, 20'000);
+    feedback.loaded_support_mask = 0;
+    check(observe(lost_support, feedback).reason == Reason::SupportNotProven,
+        "lost measured support triggers recovery");
+
+    Handoff timeout;
+    release(timeout);
+    const auto expired = observe(timeout, sample(51, 220'000));
+    check(expired.state == State::Returning && expired.reason == Reason::Expired,
+        "late landing requests a return even while the booked slot remains open");
+}
+
+void testRecordedApproachHorizon() {
+    // Four successful 2 mm approach fits from the staged R1 observe replay
+    // (server clock). Even the best loaded triangle cannot support the fit.
+    // See PLAN_WAVE_SWING_EXECUTION.md for the source tape and digest.
+    struct RecordedFit {
+        std::uint64_t time_us;
+        double fit_s;
+        double max_measured_support_s;
+        double max_braked_support_s;
+    };
+    constexpr RecordedFit fits[]{
+        {57'242'000, .211550, .080, .355},
+        {57'247'000, .206315, .100, .350},
+        {57'252'000, .206957, .100, .345},
+        {57'257'000, .207792, .100, .340},
+    };
+    // The trace records the eligible feet and the best horizon across their
+    // triangles. Supply any eligible triangle with that optimistic bound.
+    // This replay can prove rejection, not a particular triangle's viability.
+    constexpr unsigned kEligible = 46;
+    constexpr unsigned kCandidate = (1u << 1) | (1u << 2) | (1u << 3);
+    constexpr auto kReady = fits[0].time_us;
+    const auto window = WaveExchangeWindow::book(kReady, 0.0, fits[0].fit_s, .080, .355);
+    Handoff handoff;
+    check(window && handoff.book({4, kCandidate, *window, 5'000}),
+        "recorded approach has time in the booked window");
+    std::uint64_t id = 0;
+    for (const auto& fit : fits) {
+        check(fit.fit_s + .080 < fit.max_braked_support_s,
+            "braking counterfactual would appear to have adequate time");
+        const Handoff::Feedback feedback{++id, fit.time_us, kEligible, true, true,
+            Handoff::SupportProof{kCandidate, {fit.max_measured_support_s, WaveSupportForecast::Limit::None}},
+            fit.fit_s, false};
+        const auto decision = observe(handoff, feedback);
+        check(decision.state == State::Preparing && decision.action == Action::None &&
+              decision.reason == Reason::SupportHorizon,
+            "each recorded approach remains blocked by the measured support horizon");
+    }
+}
+
+} // namespace
+
+int main() {
+    testDelayedReleaseAndLanding();
+    testFeedbackAndExpiry();
+    testRecovery();
+    testRecordedApproachHorizon();
+}

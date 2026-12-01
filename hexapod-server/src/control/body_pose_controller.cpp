@@ -24,6 +24,24 @@ constexpr double kSlowStrideHz = 0.78;
 constexpr double kSlowStrideLeanBoost = 1.18;
 constexpr double kObliqueRollBlendLimit = 0.45;
 
+double marginScaleForLean(const double static_stability_margin_m, const double stride_phase_rate_hz) {
+    double margin_scale = std::clamp(
+        (static_stability_margin_m - kMarginHardM) / std::max(kMarginSoftM - kMarginHardM, 1e-6),
+        0.0,
+        1.0);
+    if (stride_phase_rate_hz < kSlowStrideHz) {
+        margin_scale = std::min(1.0, margin_scale * kSlowStrideLeanBoost);
+    }
+    return margin_scale;
+}
+
+double pitchLeanFromVxRad(const double vx_mps,
+                          const double static_stability_margin_m,
+                          const double stride_phase_rate_hz) {
+    const double vx_n = std::clamp(vx_mps / kLeanVxRefMps, -1.2, 1.2);
+    return -kLeanPitchPerVx * vx_n * marginScaleForLean(static_stability_margin_m, stride_phase_rate_hz);
+}
+
 } // namespace
 
 BodyPoseSetpoint computeBodyPoseSetpoint(const MotionIntent& intent,
@@ -36,19 +54,19 @@ BodyPoseSetpoint computeBodyPoseSetpoint(const MotionIntent& intent,
     out.pitch_rad = intent.twist.twist_pos_rad.y;
     out.yaw_rad = intent.twist.twist_pos_rad.z;
 
-    double margin_scale =
-        std::clamp((static_stability_margin_m - kMarginHardM) / std::max(kMarginSoftM - kMarginHardM, 1e-6), 0.0, 1.0);
-    if (stride_phase_rate_hz < kSlowStrideHz) {
-        margin_scale = std::min(1.0, margin_scale * kSlowStrideLeanBoost);
-    }
+    const double margin_scale = marginScaleForLean(static_stability_margin_m, stride_phase_rate_hz);
 
     const double vx_n = std::clamp(cmd.vx_mps / kLeanVxRefMps, -1.2, 1.2);
     const double vy_n = std::clamp(cmd.vy_mps / kLeanVxRefMps, -1.2, 1.2);
     const double yaw_n = std::clamp(cmd.yaw_rate_radps / kLeanYawRefRadps, -1.2, 1.2);
 
-    out.pitch_rad += -kLeanPitchPerVx * vx_n * margin_scale;
+    out.pitch_rad += pitchLeanFromVxRad(cmd.vx_mps, static_stability_margin_m, stride_phase_rate_hz);
 
-    const double yaw_roll = kLeanRollPerYaw * yaw_n * margin_scale;
+    // Bank responds to lateral acceleration v_x * yaw_rate, not yaw alone.
+    // Pure spin has no chassis-COM centripetal acceleration; the old yaw-only
+    // term imposed a sustained roll during turn-in-place. +vx/+yaw accelerates
+    // toward +Y and therefore needs negative roll (R_x(roll)*ez has y=-sin roll).
+    const double yaw_roll = -kLeanRollPerYaw * std::clamp(vx_n * yaw_n, -1.2, 1.2) * margin_scale;
     const double lateral_roll = kLeanRollPerVy * vy_n * margin_scale;
     double combined_roll = yaw_roll + lateral_roll;
     const bool same_sign = (yaw_roll >= 0.0 && lateral_roll >= 0.0) || (yaw_roll <= 0.0 && lateral_roll <= 0.0);
@@ -63,4 +81,13 @@ BodyPoseSetpoint computeBodyPoseSetpoint(const MotionIntent& intent,
     out.roll_rad += combined_roll;
 
     return out;
+}
+
+double reversePitchLeanSignFlipRad(const PlanarMotionCommand& cmd,
+                                   const double static_stability_margin_m,
+                                   const double stride_phase_rate_hz) {
+    if (!(cmd.vx_mps < 0.0)) {
+        return 0.0;
+    }
+    return -2.0 * pitchLeanFromVxRad(cmd.vx_mps, static_stability_margin_m, stride_phase_rate_hz);
 }

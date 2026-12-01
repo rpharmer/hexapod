@@ -1,9 +1,19 @@
 # Off-robot server and Wi-Fi bridge campaign
 
-Started: 2026-09-24. Updated: 2026-10-03. Status: **Pi 5 selected; opt-in async targets passed Pi-local and cross-host Wi-Fi/USB tests with the actual Pico and the servo rail disconnected. Relative-clock/lease preflight and a virtual-Pico fault soak are now software-tested. Powered safe-state choice, sustained loaded-Wi-Fi timing and physical fault qualification remain open. Do not use for powered driving yet.**
+Started: 2026-09-24. Updated: 2026-10-06. Status: **Pi 5 selected; opt-in async targets passed Pi-local and cross-host Wi-Fi/USB tests with the actual Pico and the servo rail disconnected. Relative-clock/lease preflight and a virtual-Pico fault soak are software-tested, and the present WSL–Pi clock bound is below 4 ms. Powered safe-state choice, sustained loaded-Wi-Fi timing and physical fault qualification remain open. Do not use for powered driving yet.**
 Architecture and current-code audit: [HARDWARE_LINK_ARCHITECTURE.md](HARDWARE_LINK_ARCHITECTURE.md).
+First-power gates and operator stop procedure:
+[FIRST_POWERED_BRINGUP.md](FIRST_POWERED_BRINGUP.md).
 Base checkpoint: `49c5c80` on `main`. This campaign does not certify the
 physical robot for walking.
+
+Software-only preparation on 2026-10-06 added an **uninstalled** manual
+async-drive unit template, separate from the deployed diagnostics unit. It
+has `Restart=no`, the existing firewall dependency, a fresh one-use token
+requirement and no boot-enable section. The example clock allowance is zero,
+so it cannot start a drive session as supplied. Package and virtual-Pico
+tests pass; installation, token issuance and powered use remain deferred until
+the physical safe-state and operator procedure are approved.
 
 ## Pi 5 and Servo 2040 non-actuating bring-up — 2026-09-30
 
@@ -33,14 +43,15 @@ joint-target, calibration, or firmware-flash command was sent.
   HELLO ACK lacked the newer capability byte. The connected firmware is thus
   older than the current source. The port was closed after each probe.
 
-This is a **partial USB/logic bring-up only**. Zero contact bits do not qualify
+At this 2026-09-30 checkpoint this was a **partial USB/logic bring-up only**. Zero contact bits do not qualify
 the foot sensors; zero angles are not measured joint feedback. The flashed
 firmware variant and startup servo-output state remain unverified. The default
 USB firmware in current source enables servo outputs after USB connection;
 diagnostics-only Pi bridge mode cannot override that. Do not connect servo
 power on this evidence. The robot-specific TLS certificates, service account,
 firewall, actual Wi-Fi path, emergency stop, power isolation, link-loss behavior,
-and supported powered tests are still open.
+and supported powered tests were still open. Later diagnostics installation and
+clock repair are recorded below; powered qualification remains open.
 
 ### Disabled-at-boot firmware flash and output-state retest
 
@@ -122,8 +133,10 @@ even the observed median Wi-Fi request/response is over four loop periods.
 Measure actual bus misses and applied-target age with a non-actuating harness,
 then decide whether to move the time-critical loop/target scheduling to the Pi
 or Pico, or redesign transport cadence. Do not increase the bus timeout or
-enable actuation to mask this mismatch. Robot-specific credentials, host/Pi
-clock synchronisation, firewall, power/isolation and fault tests remain open.
+enable actuation to mask this mismatch. At this bench checkpoint,
+robot-specific credentials, host/Pi clock synchronisation, firewall,
+power/isolation and fault tests remained open; see the later deployment and
+clock entries for their current status.
 
 ### Asynchronous Wi-Fi boundary with local target scheduling — 2026-10-01
 
@@ -482,9 +495,25 @@ not a source of autonomous gait, replacement heartbeats or cached commands.
   Pi 5 guidance recommends 5 V / 5 A; downstream USB is a shared 600 mA budget
   unless a suitable supply is detected/configured, then 1.6 A. USB logic power
   is not servo motor power.
-- [ ] Deploy robot-specific certificates, service account, firewall and clock
-  synchronisation. Linux key permissions do not protect against physical/root
-  compromise; ESP NVS/eFuse provisioning does not apply to this Pi service.
+- [x] Install robot-specific leaf certificates, non-login service account and
+  diagnostics-only Pi unit. The `raspberrypi.ultrahub` DNS-SAN identity was
+  installed and verified on 2026-10-05. The unit is `static`/inactive; no
+  actuation-capable unit is installed. Linux key permissions do not protect
+  against physical/root compromise; ESP NVS/eFuse provisioning does not apply
+  to this Pi service.
+- [x] Install the narrow bridge-port firewall and pass a rail-off TLS/read-only
+  trial. Only the chosen control-host DHCP address `192.168.1.15` is allowed
+  on TCP 9872; the rule fails closed if that address changes. The bridge was
+  stopped after the trial. No actuation command was sent.
+- [ ] Move the CA private keys to safe offline storage; the current archive on
+  WSL is owner-only but unencrypted. Verify DNS, DHCP allowlist, certificate
+  validity, firewall and inactive service state before another diagnostic run.
+  `.local` still does not resolve in WSL.
+- [ ] Establish a repeatable clock-health preflight and sustained bound. The
+  Windows/WSL time-service repair on 2026-10-06 brought three current-session
+  WSL→Pi 100-sample bounds below 4 ms; that is not a persistent guarantee.
+  Recheck after sleep/resume and before every robot trial. Powered fail-safe
+  qualification remains separate and open.
 - [ ] Run Wi-Fi interference, USB unplug, Pi reboot/crash, server crash,
   dual-server, clock skew, stale target and explicit re-arm physical tests.
 - [ ] Measure applied-target age and bus misses before powered trials. Initial
@@ -500,6 +529,77 @@ Build, credentials, CLI and deployment: [Pi bridge README](../hexapod-pi-bridge/
 
 ## Sensor hub follow-on (local IMU acquisition implemented; ingress open)
 
+- [x] Prepare a rail-off, read-only contact-switch census for the replacement
+  Servo 2040: require safe-boot capability, disabled outputs and low measured
+  rail, then capture six binary/analog channels while each switch is pressed.
+  Host-only fault tests and the first live read on the replacement board pass.
+- [x] Verify and flash the replacement board's safe-boot firmware after
+  physical rail-off/support confirmation. UF2 SHA-256 was verified on the Pi;
+  board re-enumerated as Pico USB CDC. Read-only preflight reports safe-boot
+  capability, all 18 outputs disabled, rail about 0.06 V and zero rail current.
+- [x] Verify all six switch channels in plug-in order with the servo rail off.
+  The user found and corrected two swapped wires that caused Servo 2040 resets
+  when one switch was pressed. After the repair, the 60-second, 100 ms capture
+  completed all 600 samples without USB reset. Presses 1–6 each raised only
+  corresponding firmware sensor index 0–5 and each returned low. Pressed
+  voltages were 3.270–3.299 V; released voltages were at most 0.031 V, far
+  from the firmware's 1.0 V threshold. One sample spanned switch 4's release
+  and was marked incoherent, as intended; all 599 others were coherent. The
+  rail median was 0.063 V and peak 0.322 V, with no reported rail current;
+  the peak was an uncharacterised rail-off transient. The final independent
+  preflight measured 0.060 V,
+  zero current and 18 disabled outputs. Raw capture:
+  `/home/volly/contact-switches-20261007-wiring-fixed.jsonl` on the Pi.
+  A read-only ADC-mux follow-up on 2026-10-07 compared the within-firmware
+  full-state voltage read with three separate voltage reads while connector
+  5 / R1 was held for 119 of 250 scans. All remained at or below 0.069 V;
+  maximum scan-versus-later difference was 0.0115 V. The earlier 0.322 V
+  excursion did not recur, and final rail-off preflight remained 18 outputs
+  disabled / 0.066 V / zero current. No firmware ADC timing change was made;
+  the earlier slowly decaying excursion is still not electrically explained.
+  The owner has chosen not to investigate it further now. Ordinary physical
+  supply/cutoff checks remain required by the first-power procedure.
+- [x] Confirm the physical foot-to-connector mapping with the owner: connectors
+  1–6 are **R3, L3, R2, L2, R1, L1**. The post-repair one-at-a-time census
+  established connector N → Pico sensor index N−1, and the firmware writes
+  that index unchanged into the protocol. `HardwareStateCodec` copies protocol
+  contact index unchanged into `RobotState`; the `LegID` enum and server
+  geometry use the same R3/L3/R2/L2/R1/L1 order. A one-hot six-case transport
+  test now protects this mapping. No targets or powered movement were part of
+  the switch census. Loaded-contact behavior remains untested.
+- 2026-10-07 Pi inspection: bridge service inactive. At boot GPIO14/15 had no
+  UART function and `/dev/ttyAMA0` was absent; `/dev/serial0` points to the
+  Pi 5 debug UART (`ttyAMA10`). `dtoverlay uart0-pi5` was applied **at runtime
+  only**; GPIO14/15 then mapped TXD0/RXD0 and the checked preflight passed.
+  The overlay was removed after capture: GPIO14/15 are inputs again and
+  `/dev/ttyAMA0` is absent. Boot configuration has not been changed. The
+  MTF-02P is wired but not mounted.
+- [x] Prepare MicoAir MTF-02P software-only Micolink decoding and a separate
+  receive-only Linux capture. Synthetic frame/PTY tests cover fragmentation,
+  checksum/length recovery, raw status retention, flow height scaling, device
+  time rollover/reversal, freshness, and no serial writes. Output is local,
+  sensor-frame and explicitly unqualified; the actuator daemon and estimator
+  are unchanged. [Reader and protocol limits](../hexapod-pi-bridge/README.md#mtf-02p-software-only-acquisition).
+- [x] Identify live MTF-02P UART output on Pi 5 GPIO14/15, using the temporary
+  `uart0-pi5` overlay and receive-only capture. The module emits MSP v2
+  `$X<` frames, IDs `0x1F01` range and `0x1F02` optical flow—not Micolink.
+  A CRC-checked MSP decoder was added. A 10-second read decoded 481 range and
+  481 flow packets (~48 Hz each) with zero parser errors; range was 64–66 mm,
+  flow quality 65–68 and raw motion zero while off-robot. This is below the
+  published 80 mm optical-flow working-distance minimum, so it does not
+  qualify velocity. The JSONL capture remains on the Pi at
+  `/home/volly/mtf02p-bench-20261007.jsonl`.
+  The Pi GPIO preflight fails closed on wrong pin mux, missing/unreadable tty,
+  serial console or active getty. Electrical TX level was user-confirmed safe,
+  not independently measured by this software test.
+- [ ] Qualify the MTF-02P for body velocity and decide permanent UART setup.
+  An offline capture analyser now reports cadence, gaps, range and flow
+  quality for Micolink without setting a pass threshold or publishing body
+  velocity; the MSP path currently reports host freshness and raw units only.
+  Qualify mounting
+  axes/signs, flow status/quality, motion compensation, timestamp delay,
+  uncertainty, surface/range limits and fault recovery before any body-velocity
+  or navigation use. No sensor service installation yet.
 - [x] Start USB bench with the connected Yahboom IMU. New-family `7E 23`
   stream verified at 115200 baud, ~25 Hz; 10 s read-only capture has 996 valid
   packets with no checksum/non-finite failures. Track qualification in
@@ -706,9 +806,9 @@ stale-target age, fault behavior, result and rollback procedure.
 |---|---|---|
 | Robot cable | Selected: Pi USB → Servo 2040 USB CDC. ESP UART remains an alternative. | USB enumeration, stable path, logic power and backfeed tests. |
 | Bridge board | Pi 5 selected; Pi-native build and non-actuating Pi/USB/Wi-Fi read path pass. FNK0104N code retained. | Power-isolation, e-stop and powered safety qualification. |
-| Server Wi-Fi transport | Linux connects to Pi over mutual TLS; IP SAN and a 100 ms authenticated ingress-age limit. Two read-only bench sessions passed; direct USB stays default. | Clock synchronisation, representative RTT/jitter, target age, bus misses and fault tests. |
+| Server Wi-Fi transport | Linux connects to Pi over mutual TLS; the current robot identity uses a DNS SAN and a 100 ms authenticated ingress-age limit. Robot-specific credentials and diagnostics-only service are installed; rail-off read-only sessions passed. Direct USB stays default. | Offline CA-key storage, fresh/sustained clock bounds, representative RTT/jitter, target age, bus misses and physical fault tests. |
 | Fail-safe | Current ACTIVE no-packet timeout is 2 s and cuts servo power/relay. This may cause a fall. | Supported-robot safe-state experiment and independent e-stop test. |
-| Loop cadence | Current hardware config requests 2 ms; diagnostic Wi-Fi read RTT p50 8.21 ms and p99 10.23 ms, versus direct USB p50 1.94 ms and p99 1.96 ms. It does not meet the synchronous bus period in this bench. | Correct clock skew; non-actuating bus-miss/target-age census, then decide where time-critical scheduling belongs. |
+| Loop cadence | Current hardware config requests 2 ms; diagnostic Wi-Fi read RTT p50 8.21 ms and p99 10.23 ms, versus direct USB p50 1.94 ms and p99 1.96 ms. It does not meet the synchronous bus period in this bench; the opt-in async path avoids making each bus step wait for this RTT. | Loaded-Wi-Fi applied-target-age and missed-bus census; do not infer an applied-age guarantee from the read RTT or repaired clock. |
 | Automatic failover | **Disabled by design.** CLI chooses one server link; Pico ownership changes only after safe release and explicit re-arm. | Dual-port contention/reconnect tests. |
 
 Related sources: [FIRMWARE.md](FIRMWARE.md),
@@ -718,3 +818,141 @@ and [3.5-inch schematic](https://github.com/Freenove/Freenove_ESP32_S3_Display/b
 Pimoroni [Servo 2040 schematic](https://cdn.shopify.com/s/files/1/0174/1800/files/servo2040_schematic.pdf?v=1648817752),
 `hexapod-client/firmware_boot.cpp`, `hexapod-client/command_dispatch.cpp`,
 `hexapod-server/src/hardware/bridge_link_manager.cpp`.
+
+### Main-hub production-TLS rail-off async remesure — 2026-10-14
+
+**Bounded screen passed; not powered-driving qualification.** Operator freshly
+confirmed physical rail OFF/support. After reconnecting and rebooting the Pi
+failed to restore USB, the authorized SWD reset reached both cores but still
+did not restore enumeration. Read-only USB registers showed controller/pull-up
+enabled. Replacing the USB cable restored the expected board
+`usb-Raspberry_Pi_Pico_E66598541B622B33-if00`; this strongly implicates the
+previous cable/connection, not a proven particular electrical defect. No flash.
+Initial preflight:18 outputs disabled,0.0603 V,0 A, protocol4/safe-boot grant.
+Pi direct20 full-state reads:1.920–2.909 ms,86-byte payloads, no actuator writes.
+
+The new C++ `probe_async_link_rail_off` uses the real server `AsyncDriveBridge`
+and installed role-separated trust/hostname validation. It sends only current
+command echoes; positions are **not measured servo feedback**. Real async
+arming temporarily enables PWM outputs, with physical rail OFF throughout.
+No relay command, deliberate pose change or powered movement. Pi source runs
+were transient20 s bounded units, no restart, fresh owner-only one-use tokens,
+explicit replacement device, unchanged9872 firewall allowlist from192.168.1.15.
+Main-hub preference and power-saving ON retained; no installed drive service.
+
+#### What the diagnosis changed
+
+The first C++ probe incorrectly waited for each applied ACK before submitting
+another target. That created a synchronous producer atop a20 ms independent
+dispatcher: target queue age increased, and conservative lease margins made
+the live stream expire. A loopback virtual board was too fast to expose this.
+Corrected **bench only** to independent4 ms production with latest-only handoff,
+as the real server control loop already does. No change to production scheduling,
+100 ms validity,50 ms uncertainty ceiling, firmware250 ms watchdog or servo model.
+Goal100 applied can drain up to two previously queued/in-flight echoes without
+renewing their creation times. Live result was101 applied from500 submissions.
+
+Clock settings are separate measurements, not a universal preset. Short SSH
+clock probes varied (best12.31..14.64 ms then0.53..2.87 ms), while authenticated
+DriveHello bounds included USB handshake processing.20 ms server budget rejected
+21.778/25.394 ms measured bounds **before any target**; failures are retained.
+The bench subsequently used30 ms server admission/continuity allowance and
+20 ms Pi uncertainty, with actual measured sender bound always subtracted from
+the100 ms wire lease. These are temporary per-run inputs, **not promoted defaults**.
+Never copy them to deployment or claim sustained clock qualification from a
+good sample. Runtime guard and one-use fault behaviour remain unchanged.
+
+#### Live result
+
+| Signal | Result |
+| --- | ---: |
+| Requested minimum / actual applied targets |100 /101 |
+| Latest-only producer submissions / cadence |500 /4 ms |
+| States explicitly validated by probe |96 |
+| Server total state receives at fault |98 |
+| Maximum conservative state age observed |15.544 ms |
+| Maximum observed applied-ACK gap |25.545 ms |
+| Fault after producer stop, including queued drain |38.201 ms |
+| Hello bound / total round-trip |26.720 /7.761 ms |
+| Captured1 s health ACK RTT samples (not all ACKs) |3.217 /3.468 ms |
+| Expired target (250 ms old /100 ms lease) |Rejected |
+| Expired-injection close time |3.308 ms |
+| Expired-injection accepted/applied ACKs / Pico target writes |0 /0 |
+
+Successful source logs contain101 target requests and matching application
+acknowledgements. Expired source logs contain only HELLO/output/state reads,
+an ingress with zero remaining lease, then `invalid-or-expired-target`; no
+Pico target or enable request. Starvation closes `async-work-or-target-deadline`;
+server observes TLS closure with101 accepted/applied ACKs. Both sessions consumed
+their token and exited0, with expected watchdog-latched NACK confirmed afterwards.
+Watchdog timing under load was not measured; latch confirmation is not a
+powered fall-safe test. Final supervised reset/preflight:18 outputs disabled,
+0.05743 V,0 A. No target/relay command after that readback.
+
+#### Failed attempts and rejected interpretations retained
+
+- 01: temporary `ProtectSystem=strict` sandbox prevented deleting the re-arm
+  token. Refused before targets; added writable access **only** to its test token
+  directory. The installed drive template's StateDirectory already supplies
+  its writable state; no installed service change.
+- 02/03:20 ms clock-preflight refusals, zero targets; no guard bypass.
+- 04/06: later target-deadline failures, not a missing first state. Initial
+  health log `states=0` was a startup snapshot, not final counters. Trace06
+  proved real state/target exchange; do not classify as slow ADC or no feedback.
+- 05: test candidate placed on `/run` (noexec) failed at EXEC before connection.
+  Moved temporary test executable to a root-owned executable staging directory.
+- 07: ACK-gated bench accepted7/applied6 before expiry; ingress remaining leases
+  fell34.34→21.984 ms. No payload/torque/firmware fix justified by this.
+- 08: independent producer passed, same physics/firmware/100 ms window.
+
+Fresh native rebuild **before tracing** matched installed bridge SHA256
+`5d70f8a118cbb3c3d87764bbc196b39636c109acaafd96bd3510e9f5ca90a8af` exactly.
+Therefore the older install date was **not** evidence of stale code. Final
+temporary candidate added opt-in USB tracing only (SHA256
+`ae538c81e6d33cec133fc95b9cc09526a72fc5b58ac6993be6bce15e9180f263`).
+No installed binary replacement; no firmware changes. New policy self-test11
+checks and3 hardware-free integration scenarios cover steady/latest-only
+echo→starvation, expired rejection and powered-rail refusal.9 focused CTests
+passed after changes. Full repo verify not rerun; existing dirty tree preserved.
+
+Cleanup: one-use tokens absent, all transient listeners gone, both motor bridge
+services inactive, drive base unit absent, SWD GPIO24/25 restored to inputs,
+temporary executable copies removed (native staging source/build and raw logs
+retained for reproduction). Original installed binary unchanged; firewall/key
+files unchanged. Clock tunnel cancelled. No commit/push.
+
+**Deployment issue found:** installed `bridge.env` and diagnostics manifest
+still use old board ID `E6617C93E344B32B`, not replacement `E66598541B622B33`.
+The bench used the correct path explicitly, so success does not qualify that
+service configuration. Next software batch: update the reviewed manifest/device
+path without starting drive, then sustained rail-off/full-runtime and adversarial
+Wi-Fi tests with fresh clock evidence. Powered startup/relay/loaded watchdog
+and walking qualification remain separately supervised work.
+
+[Machine-readable evidence and raw hashes](testing-baselines/hardware/async-main-hub-rail-off-report-2026-10-14-01.json).
+
+### Reviewed replacement-board deployment update — 2026-10-14
+
+The deployment finding above is resolved. Using the **installed** diagnostics
+installer and installed binary/credential sources, the reviewed plan changed
+only `/etc/hexapod-bridge/bridge.env` and
+`/etc/hexapod-bridge/diagnostics-manifest.json`:
+`E6617C93E344B32B` → `E66598541B622B33`. The new by-ID path exists
+and resolves to `/dev/ttyACM0`.
+
+Live apply and package verification passed, including credential permissions,
+trust checks and systemd unit validation. The subsequent plan reported zero
+changes. The installed bridge binary, keys/certificates, firewall allowlist and
+main-hub guard/drop-ins were not changed. The diagnostics unit remains static
+and inactive; the drive base unit remains absent/inactive. Port 9872 has no
+listener. No USB, relay, target or enable command was sent in this batch.
+
+Rollback data is retained on the Pi at
+`/var/lib/hexapod-bridge/backup-1791971394520040265`; use the installed
+diagnostics installer's rollback operation while the service is inactive.
+The longer rail-off test was **skipped at the owner's request**, not passed.
+The offline deployment-package regression passed (1/1, 11.75 seconds).
+Powered driving and sustained/adversarial Wi-Fi qualification remain open.
+No commit/push.
+
+[Deployment evidence](testing-baselines/hardware/servo2040-deployment-device-update-report-2026-10-14-01.json).

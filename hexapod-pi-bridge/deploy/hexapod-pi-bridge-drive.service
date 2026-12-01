@@ -1,0 +1,30 @@
+[Unit]
+Description=Hexapod manually armed async Wi-Fi drive (NOT INSTALLED)
+Wants=network-online.target time-sync.target
+After=network-online.target time-sync.target hexapod-bridge-firewall.service
+BindsTo=hexapod-bridge-firewall.service
+
+[Service]
+Type=simple
+User=hexapod
+SupplementaryGroups=dialout plugdev
+EnvironmentFile=/etc/hexapod-bridge/bridge.env
+EnvironmentFile=/etc/hexapod-bridge/drive.env
+StateDirectory=hexapod-drive
+StateDirectoryMode=0700
+# The operator must create a fresh, owner-only one-use token before each start.
+# The bridge checks its contents, ownership and age again before accepting drive.
+ExecStartPre=/usr/bin/test -f /var/lib/hexapod-drive/rearm.token
+ExecStartPre=/usr/bin/python3 /usr/local/libexec/hexapod-bridge/credentials.py check --role pi --issuer-ca ${PI_CA} --peer-ca ${CLIENT_CA} --cert ${BRIDGE_CERT} --key ${BRIDGE_KEY} --pi-dns ${PI_DNS}
+ExecStart=/usr/local/bin/hexapod-pi-bridge --serial-device ${SERIAL_DEVICE} --client-ca ${CLIENT_CA} --bridge-cert ${BRIDGE_CERT} --bridge-key ${BRIDGE_KEY} --listen-interface ${LISTEN_INTERFACE} --port ${LISTEN_PORT} --allow-actuation --async-drive --rearm-file /var/lib/hexapod-drive/rearm.token --clock-uncertainty-us ${CLOCK_UNCERTAINTY_US}
+Restart=no
+TimeoutStopSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+DevicePolicy=closed
+DeviceAllow=char-ttyACM rw
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
+CapabilityBoundingSet=
+UMask=0077

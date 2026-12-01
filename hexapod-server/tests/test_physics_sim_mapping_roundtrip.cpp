@@ -126,6 +126,33 @@ bool servo_targets_match_mechanical_wire_formula(const HexapodGeometry& geo) {
     return true;
 }
 
+bool wire_rates_match_angle_derivative(const HexapodGeometry& geo) {
+    constexpr float kDtS = 0.01f;
+    constexpr float kCoxaRate = 2.1f;
+    constexpr float kFemurRate = -1.3f;
+    constexpr float kTibiaRate = 0.8f;
+    using namespace physics_sim_joint_wire_mapping;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        const auto& cal = geo.legGeometry[static_cast<std::size_t>(leg)].servo;
+        auto servo = servoLegFromSimWireAngles(cal, leg, 0.12f, -0.34f, 0.56f);
+        const auto next = servoLegFromSimWireAngles(cal, leg,
+            0.12f + kDtS * kCoxaRate, -0.34f + kDtS * kFemurRate, 0.56f + kDtS * kTibiaRate);
+        const auto rates = servoRatesFromSimWire(cal, kCoxaRate, kFemurRate, kTibiaRate);
+        for (std::size_t joint = 0; joint < rates.size(); ++joint) {
+            const auto finite_difference = (next.joint_state[joint].pos_rad.value -
+                servo.joint_state[joint].pos_rad.value) / kDtS;
+            if (!expect(std::abs(rates[joint] - finite_difference) < 1.0e-5,
+                        "measured servo rate must match the derivative of the angle map")) return false;
+            servo.joint_state[joint].vel_radps = AngularRateRadPerSec{rates[joint]};
+        }
+        float c = 0.0f, f = 0.0f, t = 0.0f;
+        simWireVelocitiesFromServoLeg(cal, leg, servo, c, f, t);
+        if (!expect(c == kCoxaRate && f == kFemurRate && t == kTibiaRate,
+                    "servo to wire rate round-trip")) return false;
+    }
+    return true;
+}
+
 } // namespace
 
 int main() {
@@ -140,6 +167,7 @@ int main() {
                 "servo -> sim should preserve mechanical joints through the frame map")) {
         return EXIT_FAILURE;
     }
+    if (!wire_rates_match_angle_derivative(geo)) return EXIT_FAILURE;
     std::cout << "test_physics_sim_mapping_roundtrip ok\n";
     return EXIT_SUCCESS;
 }

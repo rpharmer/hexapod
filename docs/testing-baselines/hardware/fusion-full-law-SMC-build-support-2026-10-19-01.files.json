@@ -1,0 +1,500 @@
+{
+  "schema_version": 1,
+  "files": [
+    {
+      "path": "build-support.json",
+      "bytes": 36304,
+      "sha256": "834fd0a27630fc9c33e726967fc26f77bb98fb9adcaaf78ffcc5fde6607eff7e"
+    },
+    {
+      "path": "hexapod-fusion-smc-build-support-20261019-01.py",
+      "bytes": 3648,
+      "sha256": "b5d12486e35272ee27c431e617791c68ef56f65ae4f7d2a3341376111613cd45"
+    },
+    {
+      "path": "project/hexapod-common/include/hexapod_dynamics_constants.hpp",
+      "bytes": 2249,
+      "sha256": "2108b6641652e002bbd5f49abf804016c27bf4f141dac7351984b64fff8a693e"
+    },
+    {
+      "path": "project/hexapod-common/include/optical_flow_observation.hpp",
+      "bytes": 11544,
+      "sha256": "2f03e60467723e8b8633f871b8bb4046d73bcf713aa4b5f6efb146069a00fe42"
+    },
+    {
+      "path": "project/hexapod-common/include/protocol_layout.hpp",
+      "bytes": 1478,
+      "sha256": "933351a9d10530ed17f26f11421eed8d42cea952414d8e44a76956eef045d5f8"
+    },
+    {
+      "path": "project/hexapod-common/include/sonar_observation.hpp",
+      "bytes": 11425,
+      "sha256": "c0e856ba90d70cf539dc4bdd948ea62cd33fdf928869a261d2266d917680dd52"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/adl_serializer.hpp",
+      "bytes": 2279,
+      "sha256": "242b578e1a41c97dec6890bd88bdb824cdb76a9edd849c108299a59469d327e0"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/byte_container_with_subtype.hpp",
+      "bytes": 3533,
+      "sha256": "c7dc197cbb54b9168373b4b9a3e1cc57cc5583bfcf5008b722b363335bc53511"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/abi_macros.hpp",
+      "bytes": 3807,
+      "sha256": "1c7dc7c5062b199a35853f4056ed00ed359ef8fa5c7fb15a58bc79598ec21422"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/from_json.hpp",
+      "bytes": 18880,
+      "sha256": "b37ced0ba32f8ac5834b4c96058ca5e445bccea27f46299a359eed0ecbf2e58e"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_chars.hpp",
+      "bytes": 38562,
+      "sha256": "5fe11205c45dbd08373244d743f38e89ceefb8c9b5fc4c68077117c786d53bef"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/conversions/to_json.hpp",
+      "bytes": 16274,
+      "sha256": "73bad524856d475a6071fd7b5422f80df13ba7586f0d4b48141c2ec60cebcf89"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/exceptions.hpp",
+      "bytes": 9267,
+      "sha256": "55299c55106de2624ca7aa6a5705ad6ff53814c1b52f8fe8d2872f13c956c95a"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/hash.hpp",
+      "bytes": 4016,
+      "sha256": "74a9e3af772127cf0b12ee794abc8c47b5bea74ce658d0d20179a26be5d95d0d"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/binary_reader.hpp",
+      "bytes": 103146,
+      "sha256": "484bcc276c4fa6c7c61a93a8223f3e53bb4dc966e688e96641a93a50d7e503e9"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/input_adapters.hpp",
+      "bytes": 17402,
+      "sha256": "bd549419506089c82c94446f939587362ff01516b8e6624c472e704d27b1be42"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/json_sax.hpp",
+      "bytes": 21420,
+      "sha256": "9147c9d07784a5f3de890d68401ae07d03d0bc0db24ebcbe7beb8a31cfd858a0"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/lexer.hpp",
+      "bytes": 54569,
+      "sha256": "550c275f09d55deb1705b97b8a15b02f211ea0ba87e95452e7a023b854bb024c"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/parser.hpp",
+      "bytes": 19661,
+      "sha256": "094aed22cfdd641ac15ef59bfef8dd1e23fd92373633a92ed928cb580f0cbd7e"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/input/position_t.hpp",
+      "bytes": 958,
+      "sha256": "0c9c5be26020c0a7929f3cc1e7e0065589d6a8f4dc1bd2ee13f10ef1a7efaa24"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/internal_iterator.hpp",
+      "bytes": 1071,
+      "sha256": "e75cf5e3c9ae358055bf3335fa2c5b6bbfbd1e24ea3dfdb62c187f37a8e2b485"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iter_impl.hpp",
+      "bytes": 24046,
+      "sha256": "70d81ebb931db43a19fe3872a3fb1bc91fab27509c8d29ee4c4dd247b384cae1"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iteration_proxy.hpp",
+      "bytes": 8238,
+      "sha256": "839efba147f6f15c693c741039daa3d383c2f4afb8fe653e4dad49a9f998d1d1"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/iterator_traits.hpp",
+      "bytes": 1757,
+      "sha256": "04b0edaeb214aa1c932b9078849a8fbbbda9c7a241b4cbc28a90b6d11c959443"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/json_reverse_iterator.hpp",
+      "bytes": 3861,
+      "sha256": "031b45c4f90ab7d64ecb6606fad880d867a23fc63a431f0de34f0fc104307b66"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/iterators/primitive_iterator.hpp",
+      "bytes": 3227,
+      "sha256": "6c949107bb779cecb8beba0835f7292656b52b08c3f6a6d3b27229b58c28aefe"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_custom_base_class.hpp",
+      "bytes": 1178,
+      "sha256": "70da7c5b17777f8da6d83310d6526856542585efa8a078db61227b11aaf9ec0b"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_pointer.hpp",
+      "bytes": 37143,
+      "sha256": "4cf537ad88b2d686d5a349b26da7e012ba9a58b01a0ab2badaa796d9150e69bb"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/json_ref.hpp",
+      "bytes": 1811,
+      "sha256": "1660750dd10a562aac1eea37021f1e7138a5d6d50b051815708497a8d30bf60d"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_scope.hpp",
+      "bytes": 43639,
+      "sha256": "70d2b2aa49a93170ded3d0c0d1b0f76103fdd09704ba5ecc862bc03095920847"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/macro_unscope.hpp",
+      "bytes": 1252,
+      "sha256": "5f7040df475e2c943d9b22c335b61600deb14b1e48a69b3450de4c4a08c320bc"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/begin.hpp",
+      "bytes": 453,
+      "sha256": "379660c15a30b84ff2a67e22734638f608cc37b34648461c7e9167da1153d861"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/call_std/end.hpp",
+      "bytes": 451,
+      "sha256": "deca609bf200442f452b848c19f28ee30879df0ca35e959ed3b41f861c92df55"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/cpp_future.hpp",
+      "bytes": 5178,
+      "sha256": "486ba5a3724131d0c1646e36d9a4a9877505b2914078347e6067bb65593f01ce"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/detected.hpp",
+      "bytes": 2109,
+      "sha256": "f79aa1f107e4dfd4554753e6fe05364a1147ef4498d3125cfc939a5534d2d527"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/identity_tag.hpp",
+      "bytes": 526,
+      "sha256": "bba9559dec8519de3044b537e96a59a601831797a5a3c38bf8023a6d949118d0"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/is_sax.hpp",
+      "bytes": 6960,
+      "sha256": "1f81d6098b9aad02a95c27ec333bbb13eec3c5171b968e39b7ecb1b06b16c55b"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/std_fs.hpp",
+      "bytes": 766,
+      "sha256": "fb514154ea8c11c04a00efeb2e89edbfd40f149ed39ef36568d9b2a1062e85e0"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/type_traits.hpp",
+      "bytes": 29454,
+      "sha256": "1f901f9e4bcd585ff22c6b0c0956566ba8a4a1238a490a64e7755a2c313040d5"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/meta/void_t.hpp",
+      "bytes": 597,
+      "sha256": "581e7b157457eb9c488793f2cd7066b2c1ba31d5e9fea6f0d67c8c732b5088e4"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/binary_writer.hpp",
+      "bytes": 71152,
+      "sha256": "665ce1ea5fb2cb425896b713bdd8d8d5a6d69688924fa6e2efaffb4e9d132011"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/output_adapters.hpp",
+      "bytes": 4067,
+      "sha256": "1e0bcc375b4d84180649198e2f8061f5968a10a6913231fee097689d281ed565"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/output/serializer.hpp",
+      "bytes": 40163,
+      "sha256": "259c611d4b1147e3626d25bc05994b28f91f4fcca2e578e486dcf51c0234e5c8"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_concat.hpp",
+      "bytes": 5951,
+      "sha256": "e8001630045f800c0ebcfc19e2b2f90139a4d20a9a359e134657767fd6fa9aa2"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/string_escape.hpp",
+      "bytes": 2168,
+      "sha256": "3bf6687ffa7f6fd3034591adfdd6ea073584df83694c6b57feed9ada965801e7"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/detail/value_t.hpp",
+      "bytes": 4326,
+      "sha256": "60a7e24b34e93b8ba40eecf310a40c55042754328271c246f9cc1069f6a25958"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json.hpp",
+      "bytes": 198618,
+      "sha256": "2432cbf7f4258453538eca193cd937fc777462ae2ce8ee9f46e6ee460ef56bea"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/json_fwd.hpp",
+      "bytes": 2541,
+      "sha256": "c5b950b428534861b5869254fd773afc724112fc9e141bd1fc89189640a3ae5d"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/ordered_map.hpp",
+      "bytes": 11692,
+      "sha256": "31d1bb02500b734e09c27ce2cc216c8af188344fbc19a6946ae301a12c7b62df"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley.hpp",
+      "bytes": 86068,
+      "sha256": "20d6c1c6d6c30365f68a45093798937971b593919fb3051431f0c015dfa671fb"
+    },
+    {
+      "path": "project/hexapod-server/build-tests/_deps/nlohmann_json-src/include/nlohmann/thirdparty/hedley/hedley_undef.hpp",
+      "bytes": 5500,
+      "sha256": "0f8902f26872f40a2514e9c9be2fcebfce6cde0022e9364fddd17fb49575b146"
+    },
+    {
+      "path": "project/hexapod-server/include/kinematics/math_types.hpp",
+      "bytes": 4593,
+      "sha256": "e49d32d885df5720790e4dd202409bf10ab4a9157bbd0fb9fa699755aae041ca"
+    },
+    {
+      "path": "project/hexapod-server/include/kinematics/types.hpp",
+      "bytes": 16177,
+      "sha256": "4b6c6db14f85ffee6fa2402a8f6e45d2afb18b30273904e6a149e177bd799063"
+    },
+    {
+      "path": "project/hexapod-server/include/sensors/imu_source.hpp",
+      "bytes": 925,
+      "sha256": "a4dc989c812bd910899551e7e5cd8b90d2784fb72b129158ee912347dbf325ab"
+    },
+    {
+      "path": "project/hexapod-server/src/kinematics/types.cpp",
+      "bytes": 7045,
+      "sha256": "6ab45304670aecf89679db55d17c17521351564e274630fca12f568f46a9e747"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_block_summary.hpp",
+      "bytes": 7737,
+      "sha256": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_chain_comparison.hpp",
+      "bytes": 11520,
+      "sha256": "1af813bd5ea4303075183259484fe6b910d49b3a9c5e4b879217cbbd87301170"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_collapsed_motion.hpp",
+      "bytes": 18481,
+      "sha256": "5ec01034c4873e269d5bf43736089b6518b27e62baac4595e78e5a4654b21e1c"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp",
+      "bytes": 26468,
+      "sha256": "20ef6f266de43084835030d2073829dcb970fd06b256dd8dfdcf947a120df631"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_conditional_likelihood.hpp",
+      "bytes": 18117,
+      "sha256": "c95962e5d0a0404096757948ff8c17b46ffa7d906867078d8506f603ca210f04"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_conditional_trajectory.hpp",
+      "bytes": 54250,
+      "sha256": "08647656d9dafa0f27efb79029bc726f07394eb19b5e0b6fcbdec345c2f3de9c"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_continuous_inputs.hpp",
+      "bytes": 30752,
+      "sha256": "e8e15ce3fa2c87d7370f8b8369358be899d9c0727468a80bee2153c00130c417"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_covariance.hpp",
+      "bytes": 1692,
+      "sha256": "82d314cabf3f586022ae254fd95b26f5750d529b220ff6a972b7bf6ab063b1df"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_coverage_diagnostic.hpp",
+      "bytes": 3289,
+      "sha256": "34e8b019e303e71f0b09f5974a13b8def89b5042751b826cb538190cdfaaef35"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+      "bytes": 37980,
+      "sha256": "fc388218ca2683505cb701b0d4a920d36e430ff4c1fd883c2f65cb542f625945"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_exposure.hpp",
+      "bytes": 10108,
+      "sha256": "d055e67794a9d64710c8e1128dc69a70fd16f8eabd2a5d6f53482a93afbdedf9"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_fault_context.hpp",
+      "bytes": 4363,
+      "sha256": "804a4befe67a378808c046422546a49304d25ae67c567691ae47f5f1486757b8"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_fault_context_replay.hpp",
+      "bytes": 9614,
+      "sha256": "07666149477f3a59c9a0b2547ec76fecc2d94bb043585f7fb7ab2bf3899946dd"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_fault_input_grid.hpp",
+      "bytes": 2176,
+      "sha256": "81b91c4d157e6cad07a6e2c88cd88628b4c0e1eaba18f6979b5ed0c5a7a80398"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_fault_paths.hpp",
+      "bytes": 6427,
+      "sha256": "3c051626acacb196f7380fa1b977bcfa2446f63d857b90689a3e57fb69874a73"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_filter.cpp",
+      "bytes": 16226,
+      "sha256": "a52bc62e94774a60b0247f9a6ae4498325d015918a33472fba606604c3391546"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_filter.hpp",
+      "bytes": 3616,
+      "sha256": "c27fcbbf26ba223cac62d51a9642d338d9b33bbdaf77407ae457ca16f2d7beba"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_gaussian_family.hpp",
+      "bytes": 7808,
+      "sha256": "6b27d8958c47773b29c81de2938f66e07482681b13ace4263628756cc97f05aa"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_gaussian_moments.hpp",
+      "bytes": 5018,
+      "sha256": "2be49d1405c3da3e31190187681919fcb0e5f048d88ebb7945c7097b10ad572c"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_input_chart.hpp",
+      "bytes": 6916,
+      "sha256": "558b71a9399d4f571756944ece7f7403b857879c6026ad67f3a7da9572433ca2"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_input_metric.hpp",
+      "bytes": 5188,
+      "sha256": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_joint_annealing.hpp",
+      "bytes": 6795,
+      "sha256": "b57404343ad82413ffc37a3cf1ff3ed2f61a0216ce506fd7711664290668a52b"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_joint_context_annealing.hpp",
+      "bytes": 6971,
+      "sha256": "330b0daf8606b98e43ed8a206cc1b1a72c8e43f33706709e52402a34aa03a80c"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_joint_smc.hpp",
+      "bytes": 9081,
+      "sha256": "0caa9d6795e47a19f07d875a4f0378829f9476b18cd64cba7ca4014bca9e7d16"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_latent_integral.hpp",
+      "bytes": 17252,
+      "sha256": "8654ae624bcf1bbcb4b3182a7357259f00d9f6340af2cea8f8b93e1cac9d547b"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_latent_law.hpp",
+      "bytes": 5555,
+      "sha256": "bff9a4545f05d15290df39f86718b1c58c291bc5e2cca2304a2599353a63c96e"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp",
+      "bytes": 20126,
+      "sha256": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_local_window_oracle.hpp",
+      "bytes": 9901,
+      "sha256": "e1c8e65d112a8c1a024d3725e8aba2cd7e2c06a71b1616fc7da405f5ae2cb482"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_matched_candidate.hpp",
+      "bytes": 10245,
+      "sha256": "a860ba4ad2c1bad04fae6dd4d7cf3dc0b79fcf3de1d3ef82f4ab56f7ca588909"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_node_marginal_smc.hpp",
+      "bytes": 10579,
+      "sha256": "90c7caa1aa820c0f368dc7b0fb9d1c162d6cd7d5ca971f4a4aa049f8269fb001"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_nonlinear_update.hpp",
+      "bytes": 9411,
+      "sha256": "1424e58cb657486b75c96870571d3636e687bded9cce81a06d325d1990b18dfe"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_posterior_update.hpp",
+      "bytes": 12040,
+      "sha256": "677699ccccc364e9fa13be714aa132a523c2fad918185acea5b506ad6d50966a"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_product_bounds.hpp",
+      "bytes": 8943,
+      "sha256": "8b7550f63cd3c673182f237d46b66de68c88c05fbbe04aa0815a25f1bfb8b166"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_product_moments.hpp",
+      "bytes": 4881,
+      "sha256": "a39fed365e86ca96ce3b3059498eeb80811c94721a864ea63d46f2e6c11a2585"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_retrospective_faults.hpp",
+      "bytes": 36199,
+      "sha256": "c0efd05ecac53ad13817bda5bd6a4ac2cda089ca3c5ebce858f9905f10e1bd81"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_sensor_model.hpp",
+      "bytes": 1884,
+      "sha256": "fc40821ea8d25ecf12e82b2b55bb29ff1ef61ea33f229ab7c3213c96f038a68a"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_shape_rules.hpp",
+      "bytes": 5164,
+      "sha256": "c001489e41f524f5d605b85531a1ad0cc8856bf2d5238a211053c53651d4f359"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_shared_coverage.hpp",
+      "bytes": 15279,
+      "sha256": "af442e1e155a1b48da2b03e8c291123a7e82928f5406528a50f807d866c54d2c"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_shared_trajectory.hpp",
+      "bytes": 8477,
+      "sha256": "f17d1fd6d1f6c579c33e51ab6ebecbf0d4fac964b3f273fda60ab66a4ed65b72"
+    },
+    {
+      "path": "project/hexapod-server/tests/support/relative_navigation_sparse_normal.hpp",
+      "bytes": 5162,
+      "sha256": "9feb166b57ca5f11732fd2b52ea876bc0909f2531bdeb5bc8fbb2768f7853738"
+    },
+    {
+      "path": "project/hexapod-server/tests/test_relative_navigation_fault_paths.cpp",
+      "bytes": 22104,
+      "sha256": "47ecd9ea2f49b49be3d741d6dcb2949761935d88bac353c1e60b285c0962df38"
+    },
+    {
+      "path": "project/hexapod-server/tests/test_relative_navigation_joint_annealing.cpp",
+      "bytes": 24561,
+      "sha256": "a352950723de01414b46bbbd0b14bf7160c8345e06e7d594278c4c3523ca08df"
+    },
+    {
+      "path": "project/hexapod-server/tests/test_relative_navigation_node_marginal_smc.cpp",
+      "bytes": 14881,
+      "sha256": "a07eb8a6d2d720c4b433b58a56a9d7aa8f0175883f5464e724e62140f75bad9a"
+    },
+    {
+      "path": "project/hexapod-server/tests/test_relative_navigation_prefix_innovation.cpp",
+      "bytes": 7590,
+      "sha256": "ceb3a6dd013a6f9e380e1997bc095204374f813218aa721678dffc1e0bfbac42"
+    }
+  ]
+}

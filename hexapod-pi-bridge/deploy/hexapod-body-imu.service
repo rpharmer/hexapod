@@ -1,0 +1,34 @@
+[Unit]
+Description=Hexapod native Yahboom observation-only sensor
+Wants=network-online.target
+After=network-online.target
+BindsTo=hexapod-body-imu-firewall.service
+After=hexapod-body-imu-firewall.service
+
+[Service]
+Type=simple
+User=hexapod-imu
+SupplementaryGroups=dialout
+EnvironmentFile=/etc/hexapod-body-imu/sensor.env
+ExecStartPre=/usr/bin/test ${WIRING_REVIEWED} = yes
+ExecStartPre=/usr/bin/test -c ${SERIAL_DEVICE}
+ExecStartPre=/usr/bin/python3 /usr/local/libexec/hexapod-bridge/credentials.py check --role pi --issuer-ca ${PI_CA} --peer-ca ${CLIENT_CA} --cert ${SENSOR_CERT} --key ${SENSOR_KEY} --pi-dns ${PI_DNS}
+ExecStart=/usr/local/bin/hexapod-yahboom --serve --continuous --confirm-imu-reviewed --serial-device ${SERIAL_DEVICE} --listen ${LISTEN_IPV4} --port ${LISTEN_PORT} --ca-file ${CLIENT_CA} --server-cert ${SENSOR_CERT} --server-key ${SENSOR_KEY}
+Restart=no
+TimeoutStopSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+PrivateTmp=true
+DevicePolicy=closed
+DeviceAllow=char-ttyUSB r
+DeviceAllow=char-ttyACM r
+RestrictAddressFamilies=AF_INET AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

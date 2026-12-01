@@ -2,9 +2,12 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <limits>
 #include <string>
+#include <unistd.h>
 
 namespace {
 
@@ -153,12 +156,79 @@ bool testPerLegPropagationApply() {
     return restoreBaseline(baseline);
 }
 
+bool testImmutableSnapshotRoundTrip() {
+    const HexapodGeometry baseline = geometry_config::activeHexapodGeometry();
+    char directory_template[] = "/tmp/hexapod-profile-test-XXXXXX";
+    const char* created = ::mkdtemp(directory_template);
+    if (!expect(created != nullptr, "snapshot test directory should be created")) return false;
+    const std::filesystem::path directory(created);
+    const auto snapshot = directory / "geometry-v1.profile";
+    const auto corrupt = directory / "corrupt.profile";
+    const auto linked = directory / "linked.profile";
+
+    HexapodGeometry candidate = baseline;
+    candidate.toBottom = LengthM{baseline.toBottom.value + 0.003};
+    candidate.legGeometry[1].servo.tibiaOffset = AngleRad{0.123456789};
+    candidate.legGeometry[4].servoDynamics[TIBIA].negative_direction.vmax_radps = 4.321;
+    std::string error;
+    bool ok = expect(geometry_profile_service::preview(candidate, &error), "candidate preview") &&
+              expect(geometry_profile_service::apply(&error), "candidate apply") &&
+              expect(geometry_profile_service::persist(snapshot.string(), &error),
+                     "explicit immutable save");
+    ok = expect(geometry_profile_service::rollback(&error), "restore before load") && ok;
+    ok = expect(!geometry_profile_service::persist(snapshot.string(), &error),
+                "existing snapshot must not be overwritten") && ok;
+    ok = expect(geometry_profile_service::loadPreview(snapshot.string(), &error),
+                "valid snapshot loads as preview") && ok;
+    ok = expect(geometry_profile_service::previewSnapshot() != nullptr,
+                "load must not apply automatically") && ok;
+    ok = expect(std::abs(geometry_config::activeHexapodGeometry().toBottom.value -
+                         baseline.toBottom.value) < 1e-12,
+                "loading preview must leave active geometry unchanged") && ok;
+    ok = expect(geometry_profile_service::apply(&error), "apply loaded snapshot") && ok;
+    const auto& loaded = geometry_config::activeHexapodGeometry();
+    ok = expect(std::abs(loaded.legGeometry[1].servo.tibiaOffset.value - 0.123456789) < 1e-15,
+                "per-leg servo offset round-trips") && ok;
+    ok = expect(std::abs(loaded.legGeometry[4].servoDynamics[TIBIA]
+                          .negative_direction.vmax_radps - 4.321) < 1e-15,
+                "per-leg dynamics round-trip") && ok;
+    ok = expect(geometry_profile_service::rollback(&error), "rollback loaded geometry") && ok;
+
+    {
+        std::ofstream out(corrupt);
+        out << "HEXAPOD_GEOMETRY_PROFILE_V2\n";
+    }
+    ok = expect(!geometry_profile_service::loadPreview(corrupt.string(), &error),
+                "unknown schema must fail") && ok;
+    std::filesystem::create_symlink(snapshot, linked);
+    ok = expect(!geometry_profile_service::loadPreview(linked.string(), &error),
+                "symlinked snapshot must fail") && ok;
+    ok = expect(geometry_profile_service::previewSnapshot() == nullptr,
+                "failed load must not leave an active preview") && ok;
+    HexapodGeometry out_of_bounds = baseline;
+    out_of_bounds.legGeometry[2].femurLength = LengthM{0.5};
+    ok = expect(geometry_profile_service::preview(out_of_bounds, &error),
+                "preview-only geometry may remain experimental") && ok;
+    ok = expect(geometry_profile_service::apply(&error),
+                "apply experimental geometry for snapshot rejection") && ok;
+    ok = expect(!geometry_profile_service::persist((directory / "unsafe.profile").string(),
+                                                   &error),
+                "persistent snapshots enforce configuration bounds") && ok;
+    ok = expect(geometry_profile_service::rollback(&error),
+                "rollback experimental geometry") && ok;
+    ok = expect(!std::filesystem::exists(directory / "unsafe.profile"),
+                "rejected snapshot must not create a file") && ok;
+    std::filesystem::remove_all(directory);
+    return restoreBaseline(baseline) && ok;
+}
+
 } // namespace
 
 int main() {
     if (!testPreviewApplyRollbackTransitions() ||
         !testInvariantValidation() ||
-        !testPerLegPropagationApply()) {
+        !testPerLegPropagationApply() ||
+        !testImmutableSnapshotRoundTrip()) {
         return EXIT_FAILURE;
     }
     return EXIT_SUCCESS;

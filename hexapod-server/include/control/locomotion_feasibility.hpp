@@ -53,6 +53,7 @@ struct LocomotionFeasibility {
     control_config::ControlMarginSource control_margin_source{control_config::ControlMarginSource::Nominal};
     SupportAssessment support{};
     std::array<LegContactDecision, kNumLegs> contact{};
+    double liftoff_required_margin_m{};
     std::array<double, kNumLegs> lift_clearance_m{};
     std::array<bool, kNumLegs> safe_to_lift{};
     double nominal_margin_m{0.0};

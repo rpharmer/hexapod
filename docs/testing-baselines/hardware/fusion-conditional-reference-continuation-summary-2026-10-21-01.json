@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-21",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "final_focused_tests": 34,
+  "all_passed": true,
+  "final_test_log_sha256": "0fb31d6d156e009ab302bec2bdbd8a55c92efd9861eefd661cb09989c59196ab",
+  "main_report": {
+    "file": "fusion-six-conditional-reference-report-2026-10-21-01.json",
+    "sha256": "c86aaa91fdcb8634fdfc5480a387e598f8d02f7d469b7b4935f6d86a915ece15"
+  },
+  "gaussian_fault_cavity_report": {
+    "file": "fusion-gaussian-fault-cavity-report-2026-10-21-01.json",
+    "sha256": "68483da10436f9e13fb7771d377b9f82a103e5f6ee82a07cee72202a3d7da623"
+  },
+  "verification_archive": {
+    "file": "fusion-conditional-reference-final-verification-2026-10-21-01.tar.xz",
+    "sha256": "5f758f70aa9cdf0c6c90338ffa58b9850be1995aa4ba3ea90bc655226d8d2d57",
+    "bytes": 23280,
+    "members": {
+      "final-focused-ctest.log": {
+        "sha256": "0fb31d6d156e009ab302bec2bdbd8a55c92efd9861eefd661cb09989c59196ab",
+        "bytes": 6173
+      },
+      "record.py": {
+        "sha256": "231e78ebaf35ca1c9ceca224eea8b7b18013578c7466f5da0e1b1a1c8763521c",
+        "bytes": 3040
+      },
+      "CMakeLists.txt": {
+        "sha256": "b79bad12200f8615c2566cbfd19fae648dcb675ec0869ec8b93aba69c4244a59",
+        "bytes": 144532
+      },
+      "weight-coupling-tool.py": {
+        "sha256": "c9604e0edccae9871d1d044d4cd35dfd0be5658ada663d843f2ce82d8987048b",
+        "bytes": 4640
+      },
+      "weight-coupling-self-test.log": {
+        "sha256": "37f187355e7c84f064d6092860c0b4ee1a8bcb82f7fc15dbb449a8bfeb3bd40f",
+        "bytes": 61
+      },
+      "long-drift.weight-coupling.json": {
+        "sha256": "69bdf7777ecfa2dd7d22da7b8020acb2f0c517583c134f68d8cf57653285c174",
+        "bytes": 13284
+      },
+      "long-missing.weight-coupling.json": {
+        "sha256": "bc24ff22d5467b927652f16c3645f83fb4db48da3dacb77674676dced1d8f920",
+        "bytes": 13293
+      },
+      "functional-variance-summary.json": {
+        "sha256": "f01f2c2ca6bb8585184adff63b475d11553b6975d60a476b78643f8d9e24521c",
+        "bytes": 19023
+      },
+      "summarize-conditional-functional-variance-20261021-01.py": {
+        "sha256": "5937ec402697bee91ff33e81a56d2707097cdb8600cd0163d9b94d3e2bcbbb1e",
+        "bytes": 1947
+      }
+    },
+    "all_members_physically_verified": true
+  },
+  "original_model_cavity_adapter_connected": false,
+  "new_cavity_original_model_draws": false,
+  "main_reference_qualified": false,
+  "production_changed": false,
+  "held_out_opened": false,
+  "existing_dirty_tree_preserved": true
+}

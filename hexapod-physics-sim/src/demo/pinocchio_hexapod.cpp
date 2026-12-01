@@ -924,6 +924,9 @@ struct PinocchioHexapodModel::Impl {
     double staticReducedSupportDwellS = 0.0;
     double staticReducedSupportGainBlend = 0.0;
     bool warmstartRho = true;
+    double restoredAdmmRho = std::numeric_limits<double>::quiet_NaN();
+    double restoredSpectralRhoPower = std::numeric_limits<double>::quiet_NaN();
+    bool haveRestoredAdmmRho = false;
     bool denseAdmm = false;
     bool contactPrecondition = false;
     bool implicitDamping = false;
@@ -961,6 +964,12 @@ struct PinocchioHexapodModel::Impl {
     };
     static constexpr std::size_t kAcceptedStateBufferCapacity = 8;
     std::deque<AcceptedStateBufferEntry> acceptedStateBuffer{};
+    bool acceptedJournalEnabled = false;
+    bool acceptedJournalComplete = false;
+    bool acceptedJournalOverflow = false;
+    static constexpr std::size_t kAcceptedJournalCapacity = 16;
+    std::vector<PinocchioHexapodModel::AcceptedSubstep> stagedAcceptedJournal{};
+    std::vector<PinocchioHexapodModel::AcceptedSubstep> committedAcceptedJournal{};
     bool prefailureBufferCaptured = false;
     bool standCutpointCaptured = false;
     std::uint64_t lastContactSetSignature = 0;
@@ -1008,6 +1017,9 @@ struct PinocchioHexapodModel::Impl {
     std::vector<CommandStreamSample> commandStreamSamples{};
     bool commandStreamActive = false;
     bool commandStreamWritten = false;
+    double acceptedTimeS = 0.0;
+    bool exchangeCaptured = false;
+    bool exchangeArmStream = false;
 
     void startCommandStreamIfRequested();
     void recordCommandStreamAccepted(
@@ -1501,6 +1513,21 @@ bool PinocchioHexapodModel::debugLastServoBalance(ServoBalanceSample& out) const
     return true;
 }
 
+void PinocchioHexapodModel::enableAcceptedSubstepJournal(bool enabled) {
+    impl_->acceptedJournalEnabled = enabled;
+    impl_->acceptedJournalComplete = false;
+    impl_->acceptedJournalOverflow = false;
+    impl_->stagedAcceptedJournal.clear();
+    impl_->committedAcceptedJournal.clear();
+}
+
+bool PinocchioHexapodModel::debugLastAcceptedSubsteps(std::vector<AcceptedSubstep>& out) const {
+    out.clear();
+    if (!impl_->acceptedJournalEnabled || !impl_->acceptedJournalComplete) return false;
+    out = impl_->committedAcceptedJournal;
+    return true;
+}
+
 std::array<double, 18> PinocchioHexapodModel::servoStiffnessNmPerRad() const {
     return impl_->servoStiffnessNmPerRad;
 }
@@ -1730,6 +1757,12 @@ bool PinocchioHexapodModel::dumpDiagnosticCutpoint(const char* path) const {
     fixture << ",\"reduced_support_dwell_s\":" << impl_->staticReducedSupportDwellS;
     fixture << ",\"reduced_support_blend\":" << impl_->staticReducedSupportGainBlend;
     fixture << ",\"command_interval_s\":" << impl_->commandIntervalS;
+    if (std::isfinite(impl_->contactSolverResult.rho)) {
+        fixture << ",\"admm_rho\":" << impl_->contactSolverResult.rho;
+    }
+    if (std::isfinite(impl_->contactSolverResult.spectral_rho_power)) {
+        fixture << ",\"admm_spectral_rho_power\":" << impl_->contactSolverResult.spectral_rho_power;
+    }
     fixture << ",\"q\":";
     WriteJsonNumberArray(fixture, impl_->lastGoodQ);
     fixture << ",\"v\":";
@@ -2100,6 +2133,15 @@ bool PinocchioHexapodModel::restoreDiagnosticCutpoint(World& world, const char* 
     impl_->haveLoadBearingMask = true;
     impl_->haveLegNormalImpulseHistory = true;
     impl_->contactWarmStarts = std::move(warmStarts);
+    double restoredRho = 0.0;
+    if (extractNumber("admm_rho", restoredRho) && std::isfinite(restoredRho) && restoredRho > 0.0) {
+        impl_->restoredAdmmRho = restoredRho;
+        impl_->haveRestoredAdmmRho = true;
+        double restoredPower = 0.0;
+        if (extractNumber("admm_spectral_rho_power", restoredPower) && std::isfinite(restoredPower)) {
+            impl_->restoredSpectralRhoPower = restoredPower;
+        }
+    }
     impl_->standCutpointCaptured = true;
     if (!applyServoTargets(world, impl_->lastServoTargets)) {
         return false;
@@ -2175,6 +2217,9 @@ bool PinocchioHexapodModel::writeValidatedState(
 
 bool PinocchioHexapodModel::synchronizeAfterExternalCorrection(
     World& world, const ProximalSolverSettings& settings) {
+    impl_->acceptedJournalComplete = false;
+    impl_->stagedAcceptedJournal.clear();
+    impl_->committedAcceptedJournal.clear();
     std::vector<double> correctedQ;
     std::vector<double> correctedV;
     ProximalStepDiagnostics correctionDiagnostics{};
@@ -2219,6 +2264,10 @@ bool PinocchioHexapodModel::stepProximal(
         return std::chrono::duration<double, std::milli>(StepClock::now() - start).count();
     };
     diagnostics = {};
+    impl_->acceptedJournalComplete = false;
+    impl_->acceptedJournalOverflow = false;
+    impl_->stagedAcceptedJournal.clear();
+    impl_->committedAcceptedJournal.clear();
     if (!(dt > 0.0) || !std::isfinite(dt)) {
         diagnostics.status = ProximalStepStatus::HeldLastGood;
         diagnostics.failureReason = ProximalFailureReason::InvalidDt;
@@ -2825,6 +2874,7 @@ bool PinocchioHexapodModel::stepProximal(
         };
         std::vector<AcceptedContactGeometry> acceptedContactGeometry;
         std::vector<PendingContact> pendingContacts;
+        bool journalUsedCompliantContact = false;
         std::vector<std::array<double, 3>> bufferNormals;
         std::vector<std::array<double, 3>> bufferImpulses;
         contactIds.reserve(world.DebugManifolds().size() * 4U);
@@ -3355,6 +3405,17 @@ bool PinocchioHexapodModel::stepProximal(
                 result.resize(static_cast<std::size_t>(drift.size()));
                 result.reset();
             }
+            if (impl_->haveRestoredAdmmRho) {
+                // A restored result is not valid, so the solver will not read result.rho.
+                // Seed the same value through rho_init for this step; later steps keep
+                // the rho the solver just produced.
+                solverSettings.rho_init = impl_->restoredAdmmRho;
+                if (std::isfinite(impl_->restoredSpectralRhoPower)) {
+                    solverSettings.spectral_rho_power_init = impl_->restoredSpectralRhoPower;
+                }
+                solverSettings.warmstart_rho_with_previous_result = false;
+                impl_->haveRestoredAdmmRho = false;
+            }
             Eigen::VectorXd scaledWarm;
             Eigen::VectorXd scaledWarmVelocity;
             if (impl_->contactPrecondition) {
@@ -3405,6 +3466,7 @@ bool PinocchioHexapodModel::stepProximal(
                 || forceCompliantContact
                 || (compliantExperimentEnv != nullptr
                     && compliantExperimentEnv[0] != static_cast<char>(0));
+            journalUsedCompliantContact = compliantExperiment;
             bool compliantConverged = false;
             double compliantProjectedResidual =
                 std::numeric_limits<double>::infinity();
@@ -4440,6 +4502,49 @@ bool PinocchioHexapodModel::stepProximal(
             return false;
         }
         out.mechanicalEnergyDelta += energyDelta;
+        if (impl_->acceptedJournalEnabled) {
+            if (impl_->stagedAcceptedJournal.size() >= Impl::kAcceptedJournalCapacity) {
+                // Instrumentation may become unavailable, never alter physics
+                // or silently publish an incomplete prefix as a full chain.
+                impl_->acceptedJournalOverflow = true;
+            } else {
+                AcceptedSubstep sample;
+                sample.qBefore = qStorage;
+                sample.vBefore = vStorage;
+                sample.qAfter = qNewStorage;
+                sample.vAfter = vNewStorage;
+                sample.torques.assign(tau.data(), tau.data() + tau.size());
+                sample.freeVelocity.assign(vBeforeContact.data(), vBeforeContact.data() + vBeforeContact.size());
+                sample.targets = activeServoTargets;
+                sample.effectiveInertias = impl_->wireEffectiveInertias;
+                sample.gravityWorld = world.GetGravity();
+                sample.dt = subDt;
+                sample.positionGainScale = impl_->servoGainScale * loadGainScale * pdGainScale;
+                sample.dampingGainScale = impl_->servoGainScale * loadGainScale * (retryKeepDamping ? 1.0 : pdGainScale);
+                sample.energyBefore = energyBefore;
+                sample.energyAfter = energyAfter;
+                sample.compliantContact = journalUsedCompliantContact;
+                for (std::size_t i = 0; i < pendingContacts.size(); ++i) {
+                    const auto& pending = pendingContacts[i];
+                    AcceptedSubstepContact contact;
+                    contact.id = pending.id;
+                    contact.joint1 = static_cast<std::uint32_t>(pending.geometry.joint1);
+                    contact.joint2 = static_cast<std::uint32_t>(pending.geometry.joint2);
+                    contact.pointWorld = pending.geometry.point;
+                    contact.normalWorld = pending.geometry.normal;
+                    const Eigen::Matrix3d frame = ContactFrameRotation(pending.geometry.normal);
+                    for (int row = 0; row < 3; ++row)
+                        for (int col = 0; col < 3; ++col)
+                            contact.contactFrameRowMajor[static_cast<std::size_t>(3*row+col)] = frame(row,col);
+                    contact.impulseContact = bufferImpulses.at(i);
+                    contact.friction = pending.friction;
+                    contact.restitution = pending.restitution;
+                    contact.penetration = pending.penetration;
+                    sample.contacts.push_back(std::move(contact));
+                }
+                impl_->stagedAcceptedJournal.push_back(std::move(sample));
+            }
+        }
         out.integrationTimeMs += elapsedMs(integrationStart);
         if (traceServoCapacity && !impl_->implicitDamping) {
             servoCapacityTrace.emplace();
@@ -4474,6 +4579,9 @@ bool PinocchioHexapodModel::stepProximal(
     const bool haveFullSupportTargetsSnapshot = impl_->haveStaticFullSupportServoTargets;
     const auto preStepWarmStarts = impl_->contactWarmStarts;
     const auto restoreReducedSupportController = [&]() {
+        // Every solver-attempt rollback starts a new journal transaction.
+        impl_->stagedAcceptedJournal.clear();
+        impl_->acceptedJournalOverflow = false;
         impl_->staticReducedSupportDwellS = reducedSupportDwellSnapshot;
         impl_->staticReducedSupportGainBlend = reducedSupportBlendSnapshot;
         impl_->wireEffectiveInertias = effectiveInertiasSnapshot;
@@ -5026,6 +5134,17 @@ bool PinocchioHexapodModel::stepProximal(
         }
     }
 
+    if (impl_->acceptedJournalEnabled && !impl_->acceptedJournalOverflow
+        && (diagnostics.status == ProximalStepStatus::Healthy || diagnostics.status == ProximalStepStatus::RecoveredRetry)) {
+        double covered = 0.0;
+        for (const auto& sample : impl_->stagedAcceptedJournal) covered += sample.dt;
+        // Exact sums for the supported same/half/quarter-step retry paths.
+        if (!impl_->stagedAcceptedJournal.empty() && covered == dt) {
+            impl_->committedAcceptedJournal.swap(impl_->stagedAcceptedJournal);
+            impl_->acceptedJournalComplete = true;
+        }
+    }
+    impl_->stagedAcceptedJournal.clear();
     diagnostics.warmStartResets = impl_->totalWarmStartResets;
     diagnostics.retries = impl_->totalRetries;
     diagnostics.rollbackCount = impl_->totalRollbacks;
@@ -5072,6 +5191,34 @@ bool PinocchioHexapodModel::stepProximal(
     }
     if (diagnostics.status == ProximalStepStatus::Healthy
         || diagnostics.status == ProximalStepStatus::RecoveredRetry) {
+        impl_->acceptedTimeS += dt;
+        if (impl_->exchangeArmStream) {
+            const char* streamPath = std::getenv("HEXAPOD_PINOCCHIO_EXCHANGE_STREAM_PATH");
+            if (streamPath != nullptr && streamPath[0] != '\0') {
+                ::setenv("HEXAPOD_PINOCCHIO_COMMAND_STREAM_PATH", streamPath, 1);
+                impl_->startCommandStreamIfRequested();
+            }
+            impl_->exchangeArmStream = false;
+        }
+        if (!impl_->exchangeCaptured) {
+            const char* after = std::getenv("HEXAPOD_PINOCCHIO_EXCHANGE_CAPTURE_AFTER_S");
+            if (after != nullptr && after[0] != '\0') {
+                char* end = nullptr;
+                const double threshold = std::strtod(after, &end);
+                if (end != after && *end == '\0' && threshold > 0.0 && impl_->acceptedTimeS >= threshold) {
+                    impl_->exchangeCaptured = true;
+                    impl_->exchangeArmStream = true;
+                    const char* cutpointPath = std::getenv("HEXAPOD_PINOCCHIO_EXCHANGE_CUTPOINT_PATH");
+                    if (cutpointPath != nullptr && cutpointPath[0] != '\0') {
+                        std::error_code existsError;
+                        if (!std::filesystem::exists(cutpointPath, existsError)) {
+                            dumpDiagnosticCutpoint(cutpointPath);
+                        }
+                    }
+                    std::cerr << "[exchange-capture] accepted_s=" << impl_->acceptedTimeS << '\n';
+                }
+            }
+        }
         impl_->recordCommandStreamAccepted(dt, servoTargets);
     } else if (diagnostics.status == ProximalStepStatus::HeldLastGood
                || diagnostics.status == ProximalStepStatus::UnsupportedIsland) {

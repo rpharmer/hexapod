@@ -6,11 +6,13 @@
 
 namespace foot_reachability {
 
+inline constexpr double kPlanningInsetM = 0.004;
+
 /** Femur–tibia plane distance `d = hypot(rho, z)` in the leg frame (same convention as `LegIK`). */
 double femurPlaneDistanceM(const LegGeometry& leg, const Vec3& foot_pos_body_m);
 
 /** True when `d = hypot(rho, z)` lies in the inset femur–tibia annulus. */
-bool footInReachAnnulus(const LegGeometry& leg, const Vec3& foot_pos_body_m, double inset_m = 0.004);
+bool footInReachAnnulus(const LegGeometry& leg, const Vec3& foot_pos_body_m, double inset_m = kPlanningInsetM);
 
 /** Diagnostic query: continuous XY travel from an in-reach foot at fixed body-frame z,
  * along `direction_body_xy`, up to `max_travel_m`. Returns nullopt for an invalid
@@ -20,14 +22,14 @@ std::optional<double> planarTravelToReachBoundaryM(const LegGeometry& leg,
                                                     const Vec3& foot_pos_body_m,
                                                     const Vec3& direction_body_xy,
                                                     double max_travel_m = 0.25,
-                                                    double inset_m = 0.004);
+                                                    double inset_m = kPlanningInsetM);
 
 /**
  * If the foot lies outside the femur+tibia annulus (with inset), scale (rho, z) toward the coxa
  * along the same direction in the leg plane — same closure as `LegIK`, applied in body frame
  * before IK for predictable footholds.
  */
-Vec3 clampFootPositionBody(const LegGeometry& leg, const Vec3& foot_pos_body_m, double inset_m = 0.004);
+Vec3 clampFootPositionBody(const LegGeometry& leg, const Vec3& foot_pos_body_m, double inset_m = kPlanningInsetM);
 
 struct StrokeAlongStrokeResult {
     Vec3 pos_body_m{};
@@ -45,15 +47,17 @@ struct StrokeAlongStrokeResult {
 StrokeAlongStrokeResult clampFootPositionAlongStroke(const LegGeometry& leg,
                                                      const Vec3* last_in_reach_body_m,
                                                      const Vec3& desired_body_m,
-                                                     double inset_m = 0.004);
+                                                     double inset_m = kPlanningInsetM);
 
 /** Planted-foot variant: preserve requested height whenever the horizontal
- * reach slice exists, shortening XY instead of manufacturing a stance lift.
+ * reach slice exists, projecting XY onto that planar annulus instead of
+ * manufacturing a stance lift. Preserve feasible tangential motion at its
+ * boundary; do not pin the entire step to the previous XY.
  * An unreachable height falls back to the general stroke projector. */
 StrokeAlongStrokeResult clampPlantedFootPosition(const LegGeometry& leg,
                                                 const Vec3* last_in_reach_body_m,
                                                 const Vec3& desired_body_m,
-                                                double inset_m = 0.004);
+                                                double inset_m = kPlanningInsetM);
 
 /**
  * After `clampFootPositionBody`, remove the velocity component that pushes back outside the clamp

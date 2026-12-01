@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "analysis": "mtf02p_offline_capture",
+  "stream_id": "d2268cc01ab747c1ba4ed3d64d974672",
+  "protocol": "msp-v2",
+  "record_counts": {
+    "startup": 1,
+    "connection": 2,
+    "status": 121,
+    "raw_chunk": 2880,
+    "sample": 2880
+  },
+  "status_counts": {
+    "waiting": 1,
+    "fresh": 119,
+    "disconnected": 1
+  },
+  "invalid_sample_counts": {},
+  "latest_decoder_counts": {
+    "flow_frames": 1440,
+    "range_frames": 1440
+  },
+  "raw_chunk_bytes": 46080,
+  "range_mm": {
+    "min": 91,
+    "median": 92,
+    "max": 93
+  },
+  "flow_quality": {
+    "min": 14,
+    "median": 16,
+    "max": 19
+  },
+  "sensor_frame_velocity_candidates": 0,
+  "epochs": [
+    {
+      "epoch": 1,
+      "samples": 2880,
+      "sensor_rate_hz": null,
+      "msp_by_kind": {
+        "range": {
+          "samples": 1440,
+          "host_receipt_rate_hz": 47.98478998601423,
+          "host_receipt_gap_ms": {
+            "min": 19.703997,
+            "median": 20.941943,
+            "max": 22.035796
+          }
+        },
+        "flow": {
+          "samples": 1440,
+          "host_receipt_rate_hz": 47.98478998601423,
+          "host_receipt_gap_ms": {
+            "min": 19.703997,
+            "median": 20.941943,
+            "max": 22.035796
+          }
+        }
+      },
+      "missing_sample_sequence_count": 0
+    }
+  ],
+  "qualified_for_control": false,
+  "decision": "diagnostic_only_no_threshold_or_physical_qualification",
+  "experiment": {
+    "date": "2026-10-11",
+    "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "tree_state": "dirty campaign worktree",
+    "surface": "wood with slight sheen",
+    "reference_distance_mm": 130,
+    "reference_provenance": "operator confirms 130 mm distance, supported robot, sensor fixed and pointing down; not independently surveyed",
+    "imu_captured": false,
+    "imu_omission_reason": "No USB devices enumerated on Pi (root hubs only); Servo2040 also unavailable",
+    "servo_commands": false,
+    "relay_commands": false,
+    "device_settings_changed": false,
+    "prior_captures": {
+      "carpet_range_median_mm": 108,
+      "paper_range_median_mm": 88,
+      "surface_only_comparison_valid": false,
+      "confounder": "ranger removed/replaced with possible orientation change; exact timing unmeasured"
+    },
+    "range_error_mm": -38,
+    "flow_quality_note": "Raw device indicator, not a percentage or control-validity threshold; stationary capture is not a flow scale/sign/velocity qualification",
+    "decision": "diagnostic_only; fresh fixed-mount baseline, no causal surface claim, fixed correction or control enable"
+  },
+  "raw_audit": {
+    "capture_sha256": "54ff8596cf5fab1482914af630b9015070b4b4a3892f0fd42dca34d68538872c",
+    "manifest_sha256": "59cdfc64e13ba30127ff3c424d49a7ed6811ef668b89008ba010a6ea1cd08941",
+    "all_sample_crcs_valid": true,
+    "decoded_wire_mismatches": 0,
+    "record_sequence_gaps": 0,
+    "first_range": {
+      "wire_hex": "24583c00011f0500ff5c0000006f",
+      "distance_payload_hex": "5c000000",
+      "direct_signed_little_endian_distance_mm": 92
+    },
+    "range_quality": {
+      "min": 255,
+      "median": 255,
+      "max": 255
+    },
+    "nonzero_flow_frames": 0,
+    "flow_frames": 1440,
+    "raw_motion_x_range": [
+      0,
+      0
+    ],
+    "raw_motion_y_range": [
+      0,
+      0
+    ],
+    "reader_stderr_bytes": 0,
+    "uart_cleanup": {
+      "overlay_remove_exit": 0,
+      "stderr": ""
+    }
+  }
+}

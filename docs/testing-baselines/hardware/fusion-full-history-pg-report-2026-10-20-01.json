@@ -1,0 +1,1366 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-20",
+  "case": "whole_history_pg_and_full_future_ancestor_sampling_v1",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty_tree": true,
+  "decision": "full_future_PGAS_short_development_screen_cleared_retain_for_chronological_likelihood_adapter_not_promotion",
+  "ordinary_pilot": {
+    "report": {
+      "schema_version": 1,
+      "case": "whole_history_pg_fixed_h1_f16_pilot_v1",
+      "computed": true,
+      "validation": {
+        "retained_rows_reconstructed": 4096,
+        "full_covariance_checked": true,
+        "both_CDF_limits_checked": true,
+        "maximum_mean_difference_over_frozen_reference_SD": 0.12204657680267239,
+        "maximum_truth_CDF_difference": 0.050048828125,
+        "reference_qualified": false,
+        "confidence_qualified": false
+      },
+      "unchanged_short_point_screen_pass": false,
+      "chain_audit": [
+        {
+          "chain": 0,
+          "domain_zeros": 0,
+          "initial_input_changes": 276,
+          "initial_labels": "0",
+          "initial_model": 0,
+          "input_changes": 1221,
+          "label_changes": 125,
+          "model_changes": 998,
+          "sampling_seed": "16688964752282282948"
+        },
+        {
+          "chain": 1,
+          "domain_zeros": 0,
+          "initial_input_changes": 292,
+          "initial_labels": "65535",
+          "initial_model": 2,
+          "input_changes": 1221,
+          "label_changes": 144,
+          "model_changes": 1007,
+          "sampling_seed": "17599808385528555006"
+        },
+        {
+          "chain": 2,
+          "domain_zeros": 0,
+          "initial_input_changes": 313,
+          "initial_labels": "0",
+          "initial_model": 3,
+          "input_changes": 1230,
+          "label_changes": 154,
+          "model_changes": 987,
+          "sampling_seed": "16657972488419711518"
+        },
+        {
+          "chain": 3,
+          "domain_zeros": 0,
+          "initial_input_changes": 257,
+          "initial_labels": "65535",
+          "initial_model": 5,
+          "input_changes": 1217,
+          "label_changes": 123,
+          "model_changes": 986,
+          "sampling_seed": "412011580115615572"
+        }
+      ],
+      "node_probability": [
+        0.094970703125,
+        0.05322265625,
+        0.330078125,
+        0.2021484375,
+        0.18994140625,
+        0.129638671875
+      ],
+      "decision": "reject_fixed_bootstrap_pilot_as_short_accuracy_solution_no_long_campaign",
+      "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a",
+      "raw_sha256": "651021ba5ac8d40f401c53d1a32235e96bf3ef58b1b2e54132b995efb615d0ac",
+      "reference_qualified": false,
+      "confidence_qualified": false,
+      "control_qualified": false,
+      "deadline_qualified": false,
+      "production_changed": false
+    },
+    "maximum_mean_error": 0.12204657680267227,
+    "maximum_CDF_error": 0.050048828125
+  },
+  "full_future_pilot": {
+    "report": {
+      "schema_version": 1,
+      "case": "whole_history_pgas_fixed_h1_f16_pilot_v1",
+      "computed": true,
+      "validation": {
+        "retained_rows_reconstructed": 4096,
+        "full_covariance_checked": true,
+        "both_CDF_limits_checked": true,
+        "maximum_mean_difference_over_frozen_reference_SD": 0.052587158966198234,
+        "maximum_truth_CDF_difference": 0.040771484375,
+        "reference_qualified": false,
+        "confidence_qualified": false
+      },
+      "unchanged_short_point_screen_pass": true,
+      "chain_audit": [
+        {
+          "chain": 0,
+          "domain_zeros": 0,
+          "full_future_ancestor_evaluations": 286720,
+          "initial_input_changes": 1219,
+          "initial_labels": "0",
+          "initial_model": 0,
+          "input_changes": 1280,
+          "label_changes": 168,
+          "model_changes": 988,
+          "reference_ancestor_changes": 7366,
+          "sampling_seed": "7993626809365438165"
+        },
+        {
+          "chain": 1,
+          "domain_zeros": 0,
+          "full_future_ancestor_evaluations": 286720,
+          "initial_input_changes": 1216,
+          "initial_labels": "65535",
+          "initial_model": 2,
+          "input_changes": 1280,
+          "label_changes": 169,
+          "model_changes": 1004,
+          "reference_ancestor_changes": 7374,
+          "sampling_seed": "3967541353795758452"
+        },
+        {
+          "chain": 2,
+          "domain_zeros": 0,
+          "full_future_ancestor_evaluations": 286720,
+          "initial_input_changes": 1228,
+          "initial_labels": "0",
+          "initial_model": 3,
+          "input_changes": 1280,
+          "label_changes": 172,
+          "model_changes": 1025,
+          "reference_ancestor_changes": 7280,
+          "sampling_seed": "10867042192778355193"
+        },
+        {
+          "chain": 3,
+          "domain_zeros": 0,
+          "full_future_ancestor_evaluations": 286720,
+          "initial_input_changes": 1213,
+          "initial_labels": "65535",
+          "initial_model": 5,
+          "input_changes": 1280,
+          "label_changes": 213,
+          "model_changes": 1006,
+          "reference_ancestor_changes": 7397,
+          "sampling_seed": "17702118968458053969"
+        }
+      ],
+      "node_probability": [
+        0.1025390625,
+        0.05078125,
+        0.319091796875,
+        0.209716796875,
+        0.18701171875,
+        0.130859375
+      ],
+      "decision": "short_point_pass_requires_remaining_development_suite",
+      "source_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a",
+      "raw_sha256": "429e46c2c78e635d55b86e69058b227baba0f9edee0950957c61ff187c7a32e5",
+      "reference_qualified": false,
+      "confidence_qualified": false,
+      "control_qualified": false,
+      "deadline_qualified": false,
+      "production_changed": false
+    },
+    "maximum_mean_error": 0.05258715896619837,
+    "maximum_CDF_error": 0.040771484375
+  },
+  "screen": {
+    "schema_version": 1,
+    "case": "whole_history_pgas_development_screen_v1",
+    "all_completed_and_validated": true,
+    "accuracy_passes": 24,
+    "accuracy_denominator": 24,
+    "diagnostic_passes": 8,
+    "diagnostic_denominator": 8,
+    "all_short_point_gates_pass": true,
+    "outcomes": [
+      {
+        "key": "h0-drift-f4-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.278977231006138,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.040619802590675554,
+          "maximum_truth_CDF_difference": 0.009765625,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "2ea4b72dec01e601f8509a4e2f5637812a217975d2e09f051e6471cf399ba971",
+        "short_point_pass": true
+      },
+      {
+        "key": "h0-drift-f4-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.285544496029615,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.036310356843379556,
+          "maximum_truth_CDF_difference": 0.016845703125,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "bbf1367be5ec9d83e02e9e7256f66a1c68572b3e8187b5bd3bc09d1b6926d59f",
+        "short_point_pass": true
+      },
+      {
+        "key": "h0-drift-f8-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 32.96869606897235,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.028270464380064367,
+          "maximum_truth_CDF_difference": 0.012939453125,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "b7e70a9da22eda6cffb5bd43934d9eb830f36c5c8b798db96038e77983bee731",
+        "short_point_pass": true
+      },
+      {
+        "key": "h0-drift-f8-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 32.922498836996965,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.044199526553853584,
+          "maximum_truth_CDF_difference": 0.010078320799749019,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "ffdb65a1783e1156dc97173fc3bb83200b3696959cfb8fa5f16703231fbebd0f",
+        "short_point_pass": true
+      },
+      {
+        "key": "h0-drift-f16-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 186.23681798001053,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.06910926163963445,
+          "maximum_truth_CDF_difference": 0.02184007325010298,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "a86847ad2dbe3cba40565cd74b89601c75fea1054e07edafd7de62060ccdd455",
+        "short_point_pass": true
+      },
+      {
+        "key": "h0-drift-f16-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 187.81750194303459,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.0607293949710218,
+          "maximum_truth_CDF_difference": 0.0302734375,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "7359b943304762c9ecaebe3d3f3cc22a4e971c1e240cfc55c9340ba96205b34f",
+        "short_point_pass": true
+      },
+      {
+        "key": "h1-drift-f4-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.942354508966673,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.0313478872600762,
+          "maximum_truth_CDF_difference": 0.015625,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "51083078908cdedf6c613d25f481010400890f014be3b2ed89552f5d29ba0185",
+        "short_point_pass": true
+      },
+      {
+        "key": "h1-drift-f4-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.896457281021867,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.029025393914760476,
+          "maximum_truth_CDF_difference": 0.01513671875,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "104dd4b8afab9fc05039d2ed59fcad84c00065f3c1c5029b3eda64d6fe483d10",
+        "short_point_pass": true
+      },
+      {
+        "key": "h1-drift-f8-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 33.331477928033564,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.022749348667822734,
+          "maximum_truth_CDF_difference": 0.017578125,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "2180dc07b8eb063913380aff8838c3159496b6fb64329c0914ef300557085f1d",
+        "short_point_pass": true
+      },
+      {
+        "key": "h1-drift-f8-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 33.29976683598943,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.0533825920895922,
+          "maximum_truth_CDF_difference": 0.03125,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "2e5f3b00cbcba4b55a3654aa39659abda1e32ae3b65223d6cddb4a1d293c508c",
+        "short_point_pass": true
+      },
+      {
+        "key": "h1-drift-f16-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 187.589123712969,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.08258957163574326,
+          "maximum_truth_CDF_difference": 0.0263671875,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "4aecce253836d56e69270d3a90a3db54060da350e8ab165f81c7f16b30e284a7",
+        "short_point_pass": true
+      },
+      {
+        "key": "h1-drift-f16-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 190.13950061798096,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.060672660898896356,
+          "maximum_truth_CDF_difference": 0.022009660394056052,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "1968df845feb5215517c343898d51854b6e38cddd34b1cef558f40ba6bebe7dc",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.069978642044589,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.035036502876997444,
+          "maximum_truth_CDF_difference": 0.024324987533056674,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "1cdd505f66f010d8ffa7c3613cb5b55ec42d3a5fe418e3d4a227ff0173d1ca85",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.076829624013044,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.01291514711218799,
+          "maximum_truth_CDF_difference": 0.01646608459623103,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "9ccbb5bc39bdee6860901e35cb013dce15effdf52c4c7b6cf4d8a5792eb5ed07",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f8-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 28.97611800796585,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.019253634234958968,
+          "maximum_truth_CDF_difference": 0.00830078125,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "2ca5a67d1d245a750eb4e312392616a34751fdb1e97f7488b2edeb804bba800b",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f8-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 29.358635775977746,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.028660526050422366,
+          "maximum_truth_CDF_difference": 0.009033203125,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "bf437ede9610284af3c2df22951b0070290b77134445b69ab512c11cb9fdccfe",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f16-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 133.70225766999647,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.024433455774797108,
+          "maximum_truth_CDF_difference": 0.007653121546743968,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "29a7ee1fab19d63a1117621be2a82733e824bae07e68d0f553dc3baf12f6e280",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f16-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 131.72962612804258,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.04558923556687552,
+          "maximum_truth_CDF_difference": 0.0224609375,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "02f0a09419a8292b76edcd5af9d5830ede4c3c561fede88aed81939b6582a568",
+        "short_point_pass": true
+      },
+      {
+        "key": "h3-missing-f4-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 7.941250484960619,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.04247778648341439,
+          "maximum_truth_CDF_difference": 0.019775390625,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "9eacf7b2ec9266f4a576adb1e7ba30330f7cfacb89aa7f5a7c72b465456a4ca3",
+        "short_point_pass": true
+      },
+      {
+        "key": "h3-missing-f4-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.966353280004114,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.03622400374640784,
+          "maximum_truth_CDF_difference": 0.01904296875,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "9ab88b66d54d3c322471a66f6ed9a14f7d96ad6cd94df7d89f69635391cc4ae8",
+        "short_point_pass": true
+      },
+      {
+        "key": "h3-missing-f8-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 30.12706320802681,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.03158707833594313,
+          "maximum_truth_CDF_difference": 0.01416015625,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "00d5478a4c8325c528fba42ef19cd71bee4354d287a5dd184a09938fc5aea2a9",
+        "short_point_pass": true
+      },
+      {
+        "key": "h3-missing-f8-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 29.92653582902858,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.032590356438826046,
+          "maximum_truth_CDF_difference": 0.01513671875,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "1403d7e82abf208243aad239cb3c13733d9f96bbb6765bca8caa961a1d138761",
+        "short_point_pass": true
+      },
+      {
+        "key": "h3-missing-f16-r0",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 123.73129814799177,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.03035482313610813,
+          "maximum_truth_CDF_difference": 0.010525539420613572,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "d30538492bda066369e5699fd029d819473fcea3d906d80771a9f8c196af7f9d",
+        "short_point_pass": true
+      },
+      {
+        "key": "h3-missing-f16-r1",
+        "group": "accuracy",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 122.37513049598783,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.017666716910566756,
+          "maximum_truth_CDF_difference": 0.009954286455949424,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "f3d9d34cf24e0f555614173844a38114bc9625da695f5419c31c6d7596d05c82",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d0",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 9.331100273993798,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.02481131557218899,
+          "maximum_truth_CDF_difference": 0.022109688035447855,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "a1b57adf77fd901263a8b0e8c51d27e08cd819b25cf2c0166bbbe104c13b59ac",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d1",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 9.450717116007581,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.05239479285820005,
+          "maximum_truth_CDF_difference": 0.02027263844682367,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "ea60dc03dcf8f36dcb015d177bc53a0219412e16503b30c0958ee2f3534b86a9",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d2",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 9.157309925998561,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.02102463220025861,
+          "maximum_truth_CDF_difference": 0.01318359375,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "3764dfc5b4703225b8179e664a1254f7ed2304b7d0cb512326eb48b8f1d5246b",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d3",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 9.089091087982524,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.008386571926661845,
+          "maximum_truth_CDF_difference": 0.010901815735227388,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "9bc79bd28cdd03f6f027bca349a62d3e738621c672e0a4f09b584f2cf7f6b61a",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d4",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.889746991975699,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.007507362937757155,
+          "maximum_truth_CDF_difference": 0.016597667145281186,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "d01a60b1d065c14962a75a5f7a8db34d58488a59ab073fd3b6139fc2d853feb2",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d5",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.811130093992688,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.018868328503475855,
+          "maximum_truth_CDF_difference": 0.018680744944021527,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "b4be8bf60e96f14d6661f331e3107ba73a7b76032261706dca07c650c4bb419a",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d6",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.659628922992852,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.03222824088724312,
+          "maximum_truth_CDF_difference": 0.012939453125,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "18a28296afdf6a715f6e44961a0a8689548b14c9a48320ac39f6c833d5d83378",
+        "short_point_pass": true
+      },
+      {
+        "key": "h2-missing-f4-d7",
+        "group": "computational_diagnostic",
+        "status": "validated_complete",
+        "exit_code": 0,
+        "seconds": 8.64159698097501,
+        "validation": {
+          "retained_rows_reconstructed": 4096,
+          "full_covariance_checked": true,
+          "both_CDF_limits_checked": true,
+          "maximum_mean_difference_over_frozen_reference_SD": 0.047421509223596815,
+          "maximum_truth_CDF_difference": 0.02109503207438715,
+          "reference_qualified": false,
+          "confidence_qualified": false
+        },
+        "error": null,
+        "raw_sha256": "562a93c7a65b45d8edd4d8acb8a0d255cf58ed029a6af9f388b98a4ba969399e",
+        "short_point_pass": true
+      }
+    ],
+    "decision": "retain_for_exact_long_history_likelihood_adapter_not_promotion",
+    "new_independent_truth_histories": 0,
+    "reference_qualified": false,
+    "confidence_qualified": false,
+    "control_qualified": false,
+    "deadline_qualified": false,
+    "held_out_opened": false,
+    "production_changed": false
+  },
+  "worst_mean_error": 0.08258957163574326,
+  "worst_CDF_error": 0.03125,
+  "retained_screen_records_reconstructed": 131072,
+  "default_retention": {
+    "passed": true,
+    "compared_values": 497269,
+    "all_existing_fields_exact": true,
+    "elapsed_time_excluded": true,
+    "new_diagnostic_keys_allowed": true,
+    "baseline_sha256": "651021ba5ac8d40f401c53d1a32235e96bf3ef58b1b2e54132b995efb615d0ac",
+    "candidate_sha256": "b5f1ecaff60d33ea5b66cf25a9e7070db78ab66bf693806b7855be039c457fea",
+    "production_changed": false
+  },
+  "independent_frozen_builds": [
+    {
+      "all_passed": true,
+      "source_archive_sha256": "59a4230ea0bfd80d1903c7c4021b798c4476b272c201e6cfbf21ee5a9617ae23",
+      "source_trace_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a",
+      "results": [
+        {
+          "mode": "release",
+          "passed": true,
+          "binary_sha256": "c2968e03059d634a68446c58f0058aa9b04c2e7cd2c364b9ccb7ddd9b4ec4d80",
+          "prefix_audit": {
+            "audited_retained_rows": 4096,
+            "case": "full_history_pg_prefix_audit",
+            "computed": true,
+            "maximum_leading_marginal_error": 4.263256414560601e-14,
+            "new_random_draws": 0,
+            "prefixes_per_row": 8,
+            "production_connected": false,
+            "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json"
+          }
+        },
+        {
+          "mode": "asan-ubsan",
+          "passed": true,
+          "binary_sha256": "09202e28e5a211b2c4875cf30ba3c408275d43ca330da2bad1e260a634ac407f",
+          "prefix_audit": {
+            "audited_retained_rows": 4096,
+            "case": "full_history_pg_prefix_audit",
+            "computed": true,
+            "maximum_leading_marginal_error": 4.263256414560601e-14,
+            "new_random_draws": 0,
+            "prefixes_per_row": 8,
+            "production_connected": false,
+            "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json"
+          }
+        }
+      ],
+      "commands": [
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/common-0.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/common-1.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/src/kinematics/types.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/common-2.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/tests/test_relative_navigation_full_history_pg.cpp",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/common-0.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/common-1.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/common-2.o",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/release/full-history-pg",
+          "--source",
+          "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+          "--audit-only"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/common-0.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/common-1.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/src/kinematics/types.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/common-2.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/source/hexapod-server/tests/test_relative_navigation_full_history_pg.cpp",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/common-0.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/common-1.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/common-2.o",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-01/asan-ubsan/full-history-pg",
+          "--source",
+          "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+          "--audit-only"
+        ]
+      ],
+      "original_model_source_matches": true,
+      "production_changed": false
+    },
+    {
+      "all_passed": true,
+      "source_archive_sha256": "6d015bc0691f0285fe1c4f84179c8d51eb41bca8a16f6a5d946e6ccf4ef4edb2",
+      "source_trace_sha256": "6b5b2306b85c76b27c68853d25209042c44d6660eb5b66bc181f34152606dc0a",
+      "results": [
+        {
+          "mode": "release",
+          "passed": true,
+          "binary_sha256": "7f42936649d6baa6aab0171d09320230a86dbadb2907f95ecbd446c4301a63f6",
+          "prefix_audit": {
+            "audited_retained_rows": 4096,
+            "case": "full_history_pg_prefix_audit",
+            "computed": true,
+            "maximum_leading_marginal_error": 4.263256414560601e-14,
+            "new_random_draws": 0,
+            "prefixes_per_row": 8,
+            "production_connected": false,
+            "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json"
+          }
+        },
+        {
+          "mode": "asan-ubsan",
+          "passed": true,
+          "binary_sha256": "e29fc17b438d473bed73d13ca07e08b8090e3de0427b947dcda577cd1c8658ee",
+          "prefix_audit": {
+            "audited_retained_rows": 4096,
+            "case": "full_history_pg_prefix_audit",
+            "computed": true,
+            "maximum_leading_marginal_error": 4.263256414560601e-14,
+            "new_random_draws": 0,
+            "prefixes_per_row": 8,
+            "production_connected": false,
+            "source_path": "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json"
+          }
+        }
+      ],
+      "commands": [
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/common-0.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/common-1.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/src/kinematics/types.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/common-2.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O3",
+          "-DNDEBUG",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/tests/test_relative_navigation_full_history_pg.cpp",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/common-0.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/common-1.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/common-2.o",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/release/full-history-pg",
+          "--source",
+          "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+          "--audit-only"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/tests/support/relative_navigation_exposure.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/common-0.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/tests/support/relative_navigation_filter.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/common-1.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "-c",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/src/kinematics/types.cpp",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/common-2.o"
+        ],
+        [
+          "c++",
+          "-std=c++20",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-pthread",
+          "-O1",
+          "-g1",
+          "-fsanitize=address,undefined",
+          "-fno-omit-frame-pointer",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/include/kinematics",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-common/include",
+          "-I/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/build-tests/_deps/nlohmann_json-src/include",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/source/hexapod-server/tests/test_relative_navigation_full_history_pg.cpp",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/common-0.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/common-1.o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/common-2.o",
+          "-o",
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/full-history-pg"
+        ],
+        [
+          "/var/tmp/hexapod-full-history-pg-validation-20261020-02/asan-ubsan/full-history-pg",
+          "--source",
+          "/var/tmp/hexapod-node-marginal-smc-screen-20261019-01/h1-drift-f16.source.json",
+          "--audit-only"
+        ]
+      ],
+      "original_model_source_matches": true,
+      "production_changed": false
+    }
+  ],
+  "finite_oracle": {
+    "all_passed": true,
+    "source_sha256": "ee3671cd3c6c4176f36b280db38e4465a045917db26e1e296e5f7c59c8b00054",
+    "commands": [
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-O3",
+        "-DNDEBUG",
+        "/var/tmp/hexapod-full-future-as-oracle-validation-20261020-01/test_relative_navigation_full_history_particle_gibbs_oracle.cpp",
+        "-o",
+        "/var/tmp/hexapod-full-future-as-oracle-validation-20261020-01/release"
+      ],
+      [
+        "/var/tmp/hexapod-full-future-as-oracle-validation-20261020-01/release"
+      ],
+      [
+        "c++",
+        "-std=c++20",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-O1",
+        "-g1",
+        "-fsanitize=address,undefined",
+        "-fno-omit-frame-pointer",
+        "/var/tmp/hexapod-full-future-as-oracle-validation-20261020-01/test_relative_navigation_full_history_particle_gibbs_oracle.cpp",
+        "-o",
+        "/var/tmp/hexapod-full-future-as-oracle-validation-20261020-01/asan-ubsan"
+      ],
+      [
+        "/var/tmp/hexapod-full-future-as-oracle-validation-20261020-01/asan-ubsan"
+      ]
+    ],
+    "results": [
+      {
+        "mode": "release",
+        "result": {
+          "passed": true,
+          "checks": 442,
+          "models": 6,
+          "paths_per_model": 4,
+          "particles": 2,
+          "full_history_support_restored": true,
+          "full_future_ancestor_sampling_verified": true,
+          "within_model_moves_do_not_repair_evidence": true,
+          "continuous_kernel_implemented": false,
+          "production_connected": false
+        },
+        "binary_sha256": "35ccb9eef7a73c5cf61559c7ad447398338a51792e3a2c7b47c7e37c3d85e0f5"
+      },
+      {
+        "mode": "asan-ubsan",
+        "result": {
+          "passed": true,
+          "checks": 442,
+          "models": 6,
+          "paths_per_model": 4,
+          "particles": 2,
+          "full_history_support_restored": true,
+          "full_future_ancestor_sampling_verified": true,
+          "within_model_moves_do_not_repair_evidence": true,
+          "continuous_kernel_implemented": false,
+          "production_connected": false
+        },
+        "binary_sha256": "a38a156e9d09a18b6e011735112d70ae9a9004725c2615ae0af84a4c96e104d7"
+      }
+    ]
+  },
+  "focused_ctest_passes": 8,
+  "maximum_supported_frames": 64,
+  "parent_report_sha256": "88b0b0c01243374fc4bfdebdb0746109caf0eab46dad19a51694558fe1ef4ca5",
+  "production_source_sha256": {
+    "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+    "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+  },
+  "production_changed": false,
+  "held_out_opened": false,
+  "long_history_tested": false,
+  "reference_qualified": false,
+  "confidence_qualified": false,
+  "control_qualified": false,
+  "deadline_qualified": false,
+  "compiler": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+  "host": "Linux-6.18.40.1-microsoft-standard-WSL2-x86_64-with-glibc2.43",
+  "artifacts": {
+    "docs/testing-baselines/hardware/fusion-full-history-pg-source-2026-10-20-01.tar.xz": {
+      "sha256": "5a44102f2e0a5c050ec09c8f829f1b148b2e842a7fd4ed97c45b4f14cb33f0e7",
+      "bytes": 878076,
+      "files": 20
+    },
+    "docs/testing-baselines/hardware/fusion-full-history-pg-evidence-2026-10-20-01.tar.xz": {
+      "sha256": "8827c83d41d70ba252d84980cdbdbac35cc6ed5973bc7b2a22cad1abd35f7556",
+      "bytes": 15875320,
+      "files": 93
+    },
+    "docs/testing-baselines/hardware/fusion-full-history-pg-screen-drift-evidence-2026-10-20-01.tar.xz": {
+      "sha256": "fc6a9df4d4624e452b04bd3940d0b89301b7afb411d8af2c75ae679a58b1bc28",
+      "bytes": 67553852,
+      "files": 42
+    },
+    "docs/testing-baselines/hardware/fusion-full-history-pg-screen-missing-evidence-2026-10-20-01.tar.xz": {
+      "sha256": "025ef6a63e0bafb3db0656949152c762741654bcaf645cb4ad88915180a287b5",
+      "bytes": 67667020,
+      "files": 42
+    },
+    "docs/testing-baselines/hardware/fusion-full-history-pg-screen-diagnostics-evidence-2026-10-20-01.tar.xz": {
+      "sha256": "a393fc75ca99a911a7363bed9f1074efbb70daeb892d58e5be31e96ec99a37df",
+      "bytes": 26409944,
+      "files": 25
+    }
+  }
+}

@@ -1,0 +1,639 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-18",
+  "campaign": "frozen_correlation_aligned_input_proposals",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "preexisting_changes_preserved": true,
+    "source_sha256": {
+      "hexapod-server/tests/support/relative_navigation_input_metric.hpp": "b2b635f37965d5352f373f504eb9e1650af1f7ebdb2b1fe1a76a2e34aa8cbacf",
+      "hexapod-server/tests/support/relative_navigation_conditional_blocks.hpp": "d74b56a036f12bb67a7313f8db9fd9c940156361315e30429432b68c41e60402",
+      "hexapod-server/tests/support/relative_navigation_block_summary.hpp": "cd6ab93897a39a143c718d5c01f34e50e0764cb169a5f040a124e4e7bb3bde5d",
+      "hexapod-server/tests/support/relative_navigation_latent_trajectory.hpp": "8289ca3e6700ef5ae22f97f9d40bb40d879f4d1120bb1ed511365e03679da80f",
+      "hexapod-server/tests/test_relative_navigation_conditional_blocks.cpp": "00ba79e1d2b11e9411ac66d78250d46ec81de6ff9d7283b1232d84ea4008d337",
+      "hexapod-server/CMakeLists.txt": "34256dfe96fe9897b235a458174ad9fe5d6f5d4e792492bffd91d000008d4de2",
+      "hexapod-server/src/control/state_fusion.cpp": "0b5c8ca2757dfd9f1cd6ea4a6f1f09b6a88013db74fd96d5996b7bc965af4e59",
+      "hexapod-server/src/sensors/flow_velocity_aid.cpp": "784180fd31f151135d5265da31a861af147c4d7e9c34f9d42834c556ef1924ef"
+    },
+    "optimized_test_binary_sha256": "629777bade9d27a9cbbcbe099dffb4380429f1dd5574685505f1f02627197afb",
+    "production_and_generative_and_summary_hashes_unchanged": true
+  },
+  "implementation": {
+    "test_local_only": true,
+    "output_schema_version": 5,
+    "default_input_scheme": "global",
+    "default_pilot": "none",
+    "target": "pi(n)*phi(u)*phi(m)*p(b|n)*L(y|n,u,m,b)*original_domain_indicator",
+    "proposal_metric": "K=0.95*C_pilot+0.05*I, original standardized input coordinates",
+    "prior_or_sensor_noise_or_reported_covariance_replaced": false,
+    "pilot_mean_used_as_prior_or_proposal_center": false,
+    "pilot_all_states_including_rejected_self_loops": true,
+    "pilot_streams_independent_from_sampling": true,
+    "metric_frozen_before_sampling_warmup": true,
+    "retained_adaptation": false,
+    "cn_delta": "beta^2/(1+sqrt(1-beta^2))^2",
+    "drift": "A=(I+dK)^-1(I-dK)",
+    "noise": "B=2*sqrt(d)*(I+dK)^-1*chol(K)",
+    "original_standard_gaussian_prior_reversible": true,
+    "prior_checks": "symmetry(A); A*A^T+B*B^T=I; B*B^T positive definite",
+    "roundoff_audit_tolerance": "512*input_dimension*machine_epsilon",
+    "full_likelihood_and_joint_domain_in_MH": true,
+    "scheduled_global_move_period": 8,
+    "scheduled_global_first_move": true,
+    "metric_fit_failure_invalidates_run_without_fallback": true,
+    "all_original_nodes_and_revisable_labels_accessible": true,
+    "motion_marginalized_input_node_label_moves_then_fresh_joint_motion_before_augmented_labels": true,
+    "within_conditional_motion_covariance_and_CDF_retained": true,
+    "hypothesis_pruning": false,
+    "importance_weights": false,
+    "full_DILI_implementation": false
+  },
+  "experiment_design": {
+    "frames": 64,
+    "input_dimension": 130,
+    "chains": 4,
+    "data_seed": 990901,
+    "drift_chain_seed": "881901",
+    "missing_chain_seed": "881902",
+    "sampling_warmup_per_chain": 1024,
+    "retained_per_chain": 2048,
+    "input_step": 0.8,
+    "input_moves": 1,
+    "node_period": 8,
+    "collapsed_single_label_updates": 4,
+    "pilot_warmup_per_chain": 256,
+    "pilot_draws_per_chain": 256,
+    "pooled_pilot_states": 1024,
+    "global_control_performs_identical_pilot_without_applying_metric": true,
+    "paired_pilot_inputs_and_metric_exactly_identical": true,
+    "sampling_input_proposals_per_chain": 3072,
+    "sampling_aligned_proposals_per_aligned_chain": 2688,
+    "sampling_global_proposals_per_aligned_chain": 384,
+    "node_updates_per_chain": 384,
+    "point_evaluations_per_chain": 4993,
+    "pilot_input_proposals_per_chain": 512,
+    "pilot_point_evaluations_per_chain": 833,
+    "drift_independent_repeat_chain_seed": "881905",
+    "independent_repeat_selected_after_inspecting_mixed_initial_drift_results": true,
+    "independent_repeat_changes_pilot_and_sampling_streams_not_data": true,
+    "timings_include_pilot": true,
+    "controlled_performance_or_deadline_benchmark": false,
+    "interrupted_missing_jobs": "Initial empty missing-data processes ceased before emitting JSON during session interruption; the same preset requests were rerun in full. No computed result or failed chain was filtered."
+  },
+  "verification": {
+    "focused_ctests_passed": 8,
+    "focused_ctests_failed": 0,
+    "optimized_contract_assertions": 463509,
+    "asan_ubsan_contract_assertions": 463509,
+    "leak_detection": true,
+    "sanitized_aligned_paired_label_smoke_computed": true,
+    "invalid_cli_combinations_rejected": 38,
+    "closed_form_non_diagonal_two_dimensional_CN_and_Gaussian_detailed_balance": true,
+    "wrong_scalar_drift_plus_fitted_noise_negative_control_rejected": true,
+    "independent_original_prior_sample_pairs": 65536,
+    "pilot_streaming_covariance_independent_batch_formula": true,
+    "rank_zero_pilot_full_support": true,
+    "pilot_updates_transactional_on_failure": true,
+    "later_pilot_mutation_cannot_change_owned_frozen_metric": true,
+    "rotated_nonlinear_full_mean_input_motion_covariance_node_label_and_CDF_oracle": true,
+    "stale_motion_negative_control_rejected": true,
+    "fixed_7_in_8_aligned_schedule_verified": true,
+    "cache_and_uint64_ID_order_identity": true,
+    "global_default16_and_global_control64_results_unchanged": true,
+    "aligned_seed_zero_repeat_identical_except_elapsed": true,
+    "all_pair_pilot_and_proposal_budgets_reconciled": true,
+    "git_diff_check": true,
+    "full_repository_verification": false,
+    "physical_or_Pi_work": false
+  },
+  "decision": {
+    "keep": "explicit offline/test-local aligned proposal and reproducible diagnostics",
+    "promote": false,
+    "global_default_unchanged": true,
+    "reason": "Mixed state/fault-label finite-chain diagnostics despite higher acceptance. Original-target invariance is not finite-chain mixing qualification.",
+    "parameter_sweep_performed": false,
+    "successful_chain_or_history_selection": false,
+    "coverage_or_mixing_or_confidence_or_deadline_or_control_qualified": false,
+    "next": "small all-requested-history diagnostic coverage/PIT pilot with same-history independent repeats and explicit unavailable/insufficient-sampling results; not full calibration qualification",
+    "prospective_if_sampling_error_changes_coverage": "separately audited likelihood-informed or joint input/discrete-state proposals, preserving the full target and proposal density",
+    "full_128_history_coverage_campaign_run": false
+  },
+  "primary_design_references": [
+    {
+      "title": "MCMC Methods for Functions: Modifying Old Algorithms to Make Them Faster",
+      "url": "https://arxiv.org/abs/1202.0709"
+    },
+    {
+      "title": "Dimension-independent likelihood-informed MCMC",
+      "url": "https://arxiv.org/abs/1411.3688"
+    }
+  ],
+  "comparison_diagnostics": {
+    "descriptive_not_certificates_or_new_gates": true,
+    "cases": {
+      "drift-control": {
+        "computed": true,
+        "failures": [],
+        "scheme": "global",
+        "max_mean_rhat": 1.0138581429360818,
+        "max_covariance_rhat": 1.0126062950023726,
+        "max_label_rhat": 1.0294232469483728,
+        "max_node_rhat": 1.0140953766561724,
+        "max_cdf_rhat": 1.012749437297019,
+        "max_left_cdf_rhat": 1.012749437297019,
+        "nonfinite_mean_rhat": 0,
+        "nonfinite_covariance_rhat": 0,
+        "nonfinite_label_rhat": 0,
+        "nonfinite_node_rhat": 0,
+        "constant_labels": 13,
+        "constant_nodes": 0,
+        "min_nonconstant_mean_batch_ess": 425.4019853795064,
+        "min_nonconstant_label_batch_ess": 338.2689270829599,
+        "mean_acceptance": 0.14615885416666666,
+        "accepted_standard_input_squared_jump_per_attempt": 15.067064081319147,
+        "elapsed_s": 207.762161707,
+        "sampling_and_summary_s": 183.176484605,
+        "pilot_s": 24.56439879,
+        "pilot_fingerprint": "8560999547885244443",
+        "pilot_symmetry_error": 2.7755575615628914e-16,
+        "pilot_stationary_error": 3.552713678800501e-15,
+        "pilot_max_abs_metric_correlation": 0.46859673942136865,
+        "qualification_flags": {
+          "confidence": false,
+          "control": false,
+          "mixing": false,
+          "deadline": false
+        }
+      },
+      "drift-candidate": {
+        "computed": true,
+        "failures": [],
+        "scheme": "aligned",
+        "max_mean_rhat": 1.0229989868303646,
+        "max_covariance_rhat": 1.0060426407552379,
+        "max_label_rhat": 1.0114208304317147,
+        "max_node_rhat": 1.0072016506387542,
+        "max_cdf_rhat": 1.01139408548321,
+        "max_left_cdf_rhat": 1.01139408548321,
+        "nonfinite_mean_rhat": 0,
+        "nonfinite_covariance_rhat": 0,
+        "nonfinite_label_rhat": 0,
+        "nonfinite_node_rhat": 0,
+        "constant_labels": 13,
+        "constant_nodes": 0,
+        "min_nonconstant_mean_batch_ess": 502.8583675105745,
+        "min_nonconstant_label_batch_ess": 397.01410319283787,
+        "mean_acceptance": 0.3207194010416667,
+        "accepted_standard_input_squared_jump_per_attempt": 25.198542940784062,
+        "elapsed_s": 208.981581323,
+        "sampling_and_summary_s": 183.116311005,
+        "pilot_s": 25.843961915,
+        "pilot_fingerprint": "8560999547885244443",
+        "pilot_symmetry_error": 2.7755575615628914e-16,
+        "pilot_stationary_error": 3.552713678800501e-15,
+        "pilot_max_abs_metric_correlation": 0.46859673942136865,
+        "qualification_flags": {
+          "confidence": false,
+          "control": false,
+          "mixing": false,
+          "deadline": false
+        }
+      },
+      "missing-control": {
+        "computed": true,
+        "failures": [],
+        "scheme": "global",
+        "max_mean_rhat": 1.0224293558300805,
+        "max_covariance_rhat": 1.0165217763736665,
+        "max_label_rhat": 1.0371642971004233,
+        "max_node_rhat": 1.006140803963433,
+        "max_cdf_rhat": 1.0160787526873187,
+        "max_left_cdf_rhat": 1.0160787526873187,
+        "nonfinite_mean_rhat": 0,
+        "nonfinite_covariance_rhat": 0,
+        "nonfinite_label_rhat": 0,
+        "nonfinite_node_rhat": 0,
+        "constant_labels": 12,
+        "constant_nodes": 0,
+        "min_nonconstant_mean_batch_ess": 439.85969780085986,
+        "min_nonconstant_label_batch_ess": 277.6344753158398,
+        "mean_acceptance": 0.157958984375,
+        "accepted_standard_input_squared_jump_per_attempt": 16.26030368455349,
+        "elapsed_s": 159.874378629,
+        "sampling_and_summary_s": 136.783578897,
+        "pilot_s": 23.065504484,
+        "pilot_fingerprint": "17165915020750898738",
+        "pilot_symmetry_error": 2.0816681711721685e-16,
+        "pilot_stationary_error": 3.552713678800501e-15,
+        "pilot_max_abs_metric_correlation": 0.48528965999243784,
+        "qualification_flags": {
+          "confidence": false,
+          "control": false,
+          "mixing": false,
+          "deadline": false
+        }
+      },
+      "missing-candidate": {
+        "computed": true,
+        "failures": [],
+        "scheme": "aligned",
+        "max_mean_rhat": 1.0201862426448494,
+        "max_covariance_rhat": 1.0137040718370876,
+        "max_label_rhat": 1.0437705059109423,
+        "max_node_rhat": 1.0055442491345115,
+        "max_cdf_rhat": 1.0149230959155529,
+        "max_left_cdf_rhat": 1.0149230959155529,
+        "nonfinite_mean_rhat": 0,
+        "nonfinite_covariance_rhat": 0,
+        "nonfinite_label_rhat": 0,
+        "nonfinite_node_rhat": 0,
+        "constant_labels": 10,
+        "constant_nodes": 0,
+        "min_nonconstant_mean_batch_ess": 474.942949055921,
+        "min_nonconstant_label_batch_ess": 276.63394740693633,
+        "mean_acceptance": 0.3780110677083333,
+        "accepted_standard_input_squared_jump_per_attempt": 28.304650651056747,
+        "elapsed_s": 159.10423115,
+        "sampling_and_summary_s": 133.43212603,
+        "pilot_s": 25.650172379,
+        "pilot_fingerprint": "17165915020750898738",
+        "pilot_symmetry_error": 2.0816681711721685e-16,
+        "pilot_stationary_error": 3.552713678800501e-15,
+        "pilot_max_abs_metric_correlation": 0.48528965999243784,
+        "qualification_flags": {
+          "confidence": false,
+          "control": false,
+          "mixing": false,
+          "deadline": false
+        }
+      },
+      "drift-repeat-control": {
+        "computed": true,
+        "failures": [],
+        "scheme": "global",
+        "max_mean_rhat": 1.0119480764725792,
+        "max_covariance_rhat": 1.0200726144758514,
+        "max_label_rhat": 1.0191091117750621,
+        "max_node_rhat": 1.0133290265840817,
+        "max_cdf_rhat": 1.015779676397575,
+        "max_left_cdf_rhat": 1.015779676397575,
+        "nonfinite_mean_rhat": 0,
+        "nonfinite_covariance_rhat": 0,
+        "nonfinite_label_rhat": 0,
+        "nonfinite_node_rhat": 0,
+        "constant_labels": 14,
+        "constant_nodes": 0,
+        "min_nonconstant_mean_batch_ess": 452.6431240050601,
+        "min_nonconstant_label_batch_ess": 441.76544400309996,
+        "mean_acceptance": 0.13623046875,
+        "accepted_standard_input_squared_jump_per_attempt": 14.040039187925464,
+        "elapsed_s": 188.738858948,
+        "sampling_and_summary_s": 163.756835273,
+        "pilot_s": 24.957263721,
+        "pilot_fingerprint": "16276505805354567230",
+        "pilot_symmetry_error": 1.942890293094024e-16,
+        "pilot_stationary_error": 3.6637359812630166e-15,
+        "pilot_max_abs_metric_correlation": 0.5454995964458392,
+        "qualification_flags": {
+          "confidence": false,
+          "control": false,
+          "mixing": false,
+          "deadline": false
+        }
+      },
+      "drift-repeat-candidate": {
+        "computed": true,
+        "failures": [],
+        "scheme": "aligned",
+        "max_mean_rhat": 1.0343844592776064,
+        "max_covariance_rhat": 1.0096538645606055,
+        "max_label_rhat": 1.0322911411031273,
+        "max_node_rhat": 1.0105623251346838,
+        "max_cdf_rhat": 1.0161902284867719,
+        "max_left_cdf_rhat": 1.0161902284867719,
+        "nonfinite_mean_rhat": 0,
+        "nonfinite_covariance_rhat": 0,
+        "nonfinite_label_rhat": 0,
+        "nonfinite_node_rhat": 0,
+        "constant_labels": 14,
+        "constant_nodes": 0,
+        "min_nonconstant_mean_batch_ess": 482.0544960676218,
+        "min_nonconstant_label_batch_ess": 410.01003627860047,
+        "mean_acceptance": 0.343505859375,
+        "accepted_standard_input_squared_jump_per_attempt": 25.67059018879473,
+        "elapsed_s": 162.94846163,
+        "sampling_and_summary_s": 138.607447777,
+        "pilot_s": 24.323254,
+        "pilot_fingerprint": "16276505805354567230",
+        "pilot_symmetry_error": 1.942890293094024e-16,
+        "pilot_stationary_error": 3.6637359812630166e-15,
+        "pilot_max_abs_metric_correlation": 0.5454995964458392,
+        "qualification_flags": {
+          "confidence": false,
+          "control": false,
+          "mixing": false,
+          "deadline": false
+        }
+      }
+    },
+    "comparisons": {
+      "drift": {
+        "mean": {
+          "max_combined_batch_se": 2.1580094388439686,
+          "at": [
+            1,
+            0
+          ]
+        },
+        "covariance": {
+          "max_combined_batch_se": 2.626644820648323,
+          "at": [
+            1,
+            7
+          ]
+        },
+        "cdf_at_truth": {
+          "max_combined_batch_se": 2.3313692118479623,
+          "at": [
+            1,
+            0
+          ]
+        },
+        "cdf_left_at_truth": {
+          "max_combined_batch_se": 2.3313692118479623,
+          "at": [
+            1,
+            0
+          ]
+        },
+        "node_probability": {
+          "max_combined_batch_se": 2.0565801578748655,
+          "at": [
+            2,
+            0
+          ]
+        },
+        "label_probability": {
+          "max_combined_batch_se": 2.9199638299395025,
+          "at": [
+            19,
+            0
+          ]
+        }
+      },
+      "missing": {
+        "mean": {
+          "max_combined_batch_se": 2.2634406424949307,
+          "at": [
+            4,
+            0
+          ]
+        },
+        "covariance": {
+          "max_combined_batch_se": 1.7985252225945365,
+          "at": [
+            13,
+            14
+          ]
+        },
+        "cdf_at_truth": {
+          "max_combined_batch_se": 2.1302353561153713,
+          "at": [
+            4,
+            0
+          ]
+        },
+        "cdf_left_at_truth": {
+          "max_combined_batch_se": 2.476172643977161,
+          "at": [
+            13,
+            0
+          ]
+        },
+        "node_probability": {
+          "max_combined_batch_se": 1.6759639887469757,
+          "at": [
+            3,
+            0
+          ]
+        },
+        "label_probability": {
+          "max_combined_batch_se": 1.853047161780774,
+          "at": [
+            31,
+            0
+          ]
+        }
+      },
+      "drift-repeat": {
+        "mean": {
+          "max_combined_batch_se": 2.0466774936605727,
+          "at": [
+            0,
+            0
+          ]
+        },
+        "covariance": {
+          "max_combined_batch_se": 1.737578263123524,
+          "at": [
+            2,
+            2
+          ]
+        },
+        "cdf_at_truth": {
+          "max_combined_batch_se": 2.3700769345717134,
+          "at": [
+            0,
+            0
+          ]
+        },
+        "cdf_left_at_truth": {
+          "max_combined_batch_se": 2.3700769345717134,
+          "at": [
+            0,
+            0
+          ]
+        },
+        "node_probability": {
+          "max_combined_batch_se": 2.5031722252616273,
+          "at": [
+            3,
+            0
+          ]
+        },
+        "label_probability": {
+          "max_combined_batch_se": 2.62342389658562,
+          "at": [
+            21,
+            0
+          ]
+        }
+      },
+      "drift-global-independent-repeat": {
+        "mean": {
+          "max_combined_batch_se": 2.6245656941940343,
+          "at": [
+            1,
+            0
+          ]
+        },
+        "covariance": {
+          "max_combined_batch_se": 2.302960506104308,
+          "at": [
+            7,
+            7
+          ]
+        },
+        "cdf_at_truth": {
+          "max_combined_batch_se": 2.000021557183123,
+          "at": [
+            14,
+            0
+          ]
+        },
+        "cdf_left_at_truth": {
+          "max_combined_batch_se": 2.2593586628043507,
+          "at": [
+            13,
+            0
+          ]
+        },
+        "node_probability": {
+          "max_combined_batch_se": 2.8770297916095844,
+          "at": [
+            2,
+            0
+          ]
+        },
+        "label_probability": {
+          "max_combined_batch_se": 2.854854611154011,
+          "at": [
+            11,
+            0
+          ]
+        }
+      },
+      "drift-aligned-independent-repeat": {
+        "mean": {
+          "max_combined_batch_se": 1.788862580543046,
+          "at": [
+            6,
+            0
+          ]
+        },
+        "covariance": {
+          "max_combined_batch_se": 1.5542198163675889,
+          "at": [
+            3,
+            5
+          ]
+        },
+        "cdf_at_truth": {
+          "max_combined_batch_se": 1.7883617881912361,
+          "at": [
+            14,
+            0
+          ]
+        },
+        "cdf_left_at_truth": {
+          "max_combined_batch_se": 1.662618423128449,
+          "at": [
+            8,
+            0
+          ]
+        },
+        "node_probability": {
+          "max_combined_batch_se": 1.7564761229790744,
+          "at": [
+            3,
+            0
+          ]
+        },
+        "label_probability": {
+          "max_combined_batch_se": 2.994726324328175,
+          "at": [
+            39,
+            0
+          ]
+        }
+      }
+    },
+    "checks": {
+      "drift-identical-pilot-and-budgets": true,
+      "drift-global-numerically-unchanged": true,
+      "missing-identical-pilot-and-budgets": true,
+      "missing-global-numerically-unchanged": true,
+      "drift-repeat-identical-pilot-and-budgets": true,
+      "small-aligned-same-seed-identical-except-runtime": true,
+      "default16-numerically-unchanged": true
+    }
+  },
+  "artifacts": [
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-contracts-2026-10-18-01.json",
+      "case": "contracts",
+      "sha256": "958fbecef5815e77ba002e201047c8ce68ef9be8beacbc3144891ed87f159829"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-sanitizer-contracts-2026-10-18-01.json",
+      "case": "asan-contracts",
+      "sha256": "958fbecef5815e77ba002e201047c8ce68ef9be8beacbc3144891ed87f159829"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-sanitizer-smoke-2026-10-18-01.json",
+      "case": "asan-smoke",
+      "sha256": "42e7ded7826e448846c40be1bf3acbc7c0a88149a62727a03d42205749c59822"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-default16-2026-10-18-01.json",
+      "case": "default16",
+      "sha256": "6efd89f1aa0cc844d385f7c00fea9500aa9f64498a29f556aae27be919249434"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-drift-global-2026-10-18-01.json",
+      "case": "drift-control",
+      "sha256": "9162a365e754915ec300d386bb62b467d0596f29c4a98ea5a0170dde621f7fdf"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-drift-aligned-2026-10-18-01.json",
+      "case": "drift-candidate",
+      "sha256": "c2171424a0a1208bcdc101992edd56483b372acd975a9e717ded7a72de326441"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-missing-global-2026-10-18-01.json",
+      "case": "missing-control",
+      "sha256": "553d404addd41db7d70c8e9a4696b734790177ffd732c12810a7731e00b69be0"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-missing-aligned-2026-10-18-01.json",
+      "case": "missing-candidate",
+      "sha256": "482b332ed187dbb047cc476db0f620939b523dcf0c2c55cb54dfd8d47925ba29"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-drift-repeat-global-2026-10-18-01.json",
+      "case": "drift-repeat-control",
+      "sha256": "f9ceaeace51ee077d85b9e175283ec77ca672c154198db5f3fa1a62b542fb39f"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-drift-repeat-aligned-2026-10-18-01.json",
+      "case": "drift-repeat-candidate",
+      "sha256": "70a69a9cf79f544c6408ee161fbe6cb5a9d4e1d0cd5d106e90b4bb0b27250f4d"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-small-global-2026-10-18-01.json",
+      "case": "small-control",
+      "sha256": "febf6823b6a375e5b41ec65476484ac964b7202fc2a310bb7990bf5f465f2fa5"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-small-repeat-a-2026-10-18-01.json",
+      "case": "small-a",
+      "sha256": "14e0ba071a0f2318073833c94a390d1c62c4c1102deb05a40ce5819cd2747a90"
+    },
+    {
+      "path": "docs/testing-baselines/hardware/fusion-aligned-input-small-repeat-b-2026-10-18-01.json",
+      "case": "small-b",
+      "sha256": "794bc88ec791bf6d1f8ec3a28aa5fb94ec92dcb2616112c2f9d29c3905bf1175"
+    }
+  ]
+}

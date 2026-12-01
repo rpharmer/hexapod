@@ -1,0 +1,20 @@
+{
+  "schema":1,
+  "role":"prepared_test_local_calibration_quantiles_not_authority_certificate",
+  "source_manifest":"practical-block-development-2026-10-22.json",
+  "source_manifest_sha256":"3ed570dd6f0686434c4f7c1503258f1f32dc9229667fc0c56db44fc2a9002185",
+  "source_archive":"practical-block-development-source-2026-10-22.tar.gz",
+  "source_archive_sha256":"73a5255e6914589d15134b9c5f7d710ef221688dcf4006c734f6b287da2c09d7",
+  "reference_signature":4505889458552089144,
+  "score_method":"BlockMaximum",
+  "records_per_group":2048,
+  "rank":1947,
+  "alpha":0.05,
+  "thresholds_by_group":[[1.383647055608255,2.0801773166604249,2.0801773166604249],[1.554571260603625,2.5430720022460136,2.6153418809469957],[1.4331653500503458,2.6482562807648193,3.5710694878461777]],
+  "envelope_thresholds":[1.554571260603625,2.6482562807648193,3.5710694878461777],
+  "thresholds_selected_using_evaluation_data":false,
+  "runtime_profile_selection":false,
+  "software_admission_passed":false,
+  "uncertainty_qualified":false,
+  "control_authority":false
+}

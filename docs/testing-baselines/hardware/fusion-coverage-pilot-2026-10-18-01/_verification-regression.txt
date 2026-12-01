@@ -1,0 +1,23 @@
+Test project /home/volly/pico/hexapod/hexapod-server/build-tests
+    Start 172: relative_navigation_conditional_likelihood
+    Start 154: relative_navigation_conditional_block_contracts
+    Start 156: relative_navigation_collapsed_motion_contracts
+1/9 Test #156: relative_navigation_collapsed_motion_contracts .......   Passed    5.67 sec
+    Start 153: relative_navigation_local_mixture_batch_contracts
+2/9 Test #154: relative_navigation_conditional_block_contracts ......   Passed    6.43 sec
+    Start 151: relative_navigation_latent_law_contracts
+3/9 Test #151: relative_navigation_latent_law_contracts .............   Passed    0.64 sec
+    Start 158: relative_navigation_learned_input_contracts
+4/9 Test #158: relative_navigation_learned_input_contracts ..........   Passed    0.33 sec
+    Start 152: relative_navigation_latent_chronological_contracts
+5/9 Test #152: relative_navigation_latent_chronological_contracts ...   Passed    0.31 sec
+    Start 157: relative_navigation_frozen_fault_contracts
+6/9 Test #157: relative_navigation_frozen_fault_contracts ...........   Passed    0.10 sec
+    Start 155: relative_navigation_coverage_pilot_contracts
+7/9 Test #155: relative_navigation_coverage_pilot_contracts .........   Passed    0.14 sec
+8/9 Test #153: relative_navigation_local_mixture_batch_contracts ....   Passed    2.34 sec
+9/9 Test #172: relative_navigation_conditional_likelihood ...........   Passed    8.93 sec
+
+100% tests passed, 0 tests failed out of 9
+
+Total Test time (real) =   8.94 sec

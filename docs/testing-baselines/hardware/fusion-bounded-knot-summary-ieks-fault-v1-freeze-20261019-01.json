@@ -1,0 +1,24 @@
+{
+  "report": "fusion-bounded-knot-summary-ieks-fault-v1-freeze-20261019-01",
+  "date": "2026-10-19",
+  "frozen_before_scoring": true,
+  "estimator": "bounded_knot_summary_ieks_fault_v1",
+  "predecessor": "bounded_knot_summary",
+  "gates_unchanged": {
+    "mean_over_reference_SD": 0.25,
+    "truth_CDF": 0.05,
+    "deadline_seconds": 0.05
+  },
+  "method": {
+    "max_newton_steps": 4,
+    "newton_step_tol": 1e-05,
+    "refine_supports": false,
+    "label_components": ["good", "fault"],
+    "node_parallelism": "std::async per six-node leaf",
+    "physical_jacobian": "one_sided_fd_through_kept_boundary",
+    "newton_damping": "solve_only_leveled_ridge_not_in_RQ",
+    "exact_mixture": false,
+    "held_out_opened": false
+  },
+  "notes": "Successor after bounded_knot_summary one-shot Laplace failed 0/24. Freeze precedes rescreen; gates not retuned; capacity budgets not raised. Solve-only damping added for PD Newton without changing physical R/Q."
+}

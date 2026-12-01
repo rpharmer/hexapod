@@ -1,0 +1,6 @@
+# Manual Pi 5 /boot/firmware/config.txt excerpt; NOT installed automatically.
+# Review existing sections and pin claims before adding this under [pi5].
+# Do not enable a serial login or kernel console on ttyAMA0/serial0.
+# Do not enable early RP1/UART0 debug output on GPIO14/15 for the sensor link.
+[pi5]
+dtoverlay=uart0-pi5

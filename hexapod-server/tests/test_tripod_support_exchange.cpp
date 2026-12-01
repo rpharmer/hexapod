@@ -1,0 +1,639 @@
+#include "tripod_support_exchange.hpp"
+
+#include "geometry_config.hpp"
+#include "leg_fk.hpp"
+#include "leg_ik.hpp"
+#include "locomotion_stability.hpp"
+#include "rate_feasible_swing.hpp"
+#include "support_assessment.hpp"
+#include "wave_swing_execution.hpp"
+
+#include <cmath>
+#include <cstdlib>
+#include <iostream>
+
+namespace {
+constexpr double kDt = .005;
+
+void require(bool condition, const char* message) {
+    if (!condition) {
+        std::cerr << message << '\n';
+        std::exit(EXIT_FAILURE);
+    }
+}
+
+struct Replay {
+    TripodSupportExchange exchange;
+    HexapodGeometry geometry{defaultHexapodGeometry()};
+    RobotState robot{};
+    SafetyState safety{};
+    JointTargets issued{};
+    std::array<TripodTravelPreview, kNumLegs> previews{};
+    GaitState previous{};
+    std::uint64_t time_us{10'000};
+    int anchor{};
+    int receiver{};
+    int held{};
+    int next{};
+    double slot_s{};
+    bool retain_receiver_request{};
+    bool reserve_measured_support{};
+    bool reserve_tripod_group{};
+    bool check_measured_support{};
+    bool repeat_observation{};
+    int raw_contact_removed_leg{-1};
+    LocomotionStability stability;
+
+    void init(int anchor_leg, int held_leg, int next_leg) {
+        anchor = anchor_leg;
+        receiver = contralateralSameRowPartner(anchor);
+        held = held_leg;
+        next = next_leg;
+        robot = {};
+        robot.foot_contacts.fill(true);
+        robot.body_twist_state.body_trans_m.z = .14;
+        for (auto& quality : robot.joint_state_quality) {
+            quality.position_valid = true;
+            quality.source = JointStateSource::Simulated;
+        }
+        const auto& geo = geometry.legGeometry[held];
+        const auto toe = [&](const LegState& j) -> Vec3 {
+            return LegFK{}.footInBodyFrame(j, geo).pos_body_m;
+        };
+        LegState lift{};
+        lift.joint_state[FEMUR].pos_rad.value = .24;
+        lift.joint_state[TIBIA].pos_rad.value = -.18;
+        const auto lifted = LegIK::solveReachableFoot(FootTarget{toe(lift)}, geo);
+        const auto planted = LegIK::solveReachableFoot(FootTarget{toe({})}, geo);
+        require(lifted.has_value() && planted.has_value(), "Fixture IK needs reachable waypoints");
+        const auto need = minimumSwingSlot({}, *lifted, *planted, geo, kDt, 1.0,
+                                          SwingJointProfile::TrapezoidalVelocity);
+        require(need.has_value(), "Fixture needs a rate-limited lift and landing");
+        slot_s = *need + .100;
+        previews = {};
+        previews[held] = {0, toe(lift), toe({}), 1.0};
+        previous = stance();
+    }
+
+    GaitState stance() const {
+        GaitState gait;
+        gait.in_stance.fill(true);
+        gait.phase.fill(.25);
+        gait.swing_duration_s = slot_s;
+        return gait;
+    }
+
+    static void planSwing(GaitState& gait, int leg, double phase) {
+        gait.in_stance[leg] = false;
+        gait.phase[leg] = phase;
+    }
+
+    GaitState tick(GaitType kind, GaitState gait, bool release_receiver = true,
+                   bool release_held = true, bool fresh_preview = true) {
+        time_us += 5'000;
+        if (!repeat_observation) ++robot.sample_id;
+        previews[held].sample_us = fresh_preview ? time_us-5'000 : 0;
+        auto raw_contacts = robot.foot_contacts;
+        if (raw_contact_removed_leg >= 0) raw_contacts[raw_contact_removed_leg] = false;
+        const TripodSupportExchange::Sample sample{robot, safety, geometry, kind, time_us, kDt,
+            retain_receiver_request, reserve_measured_support, reserve_tripod_group,
+            reserve_tripod_group ? &raw_contacts : nullptr};
+        exchange.prepare(sample, &previous, gait);
+        if (check_measured_support) {
+            MotionIntent intent{};
+            intent.gait = kind;
+            intent.requested_mode = RobotMode::WALK;
+            intent.twist.body_trans_m.z = .14;
+            stability.apply(robot, intent, gait, nullptr, safety);
+        } else {
+            gait.support_liftoff_safe_to_lift.fill(true);
+            gait.support_liftoff_safe_to_lift[receiver] = release_receiver;
+            gait.support_liftoff_safe_to_lift[held] = release_held;
+        }
+        exchange.resolve(sample, &issued, previews, gait);
+        previous = gait;
+        return gait;
+    }
+
+    GaitState reserve(bool fresh_preview = true) {
+        auto gait = stance();
+        tick(GaitType::RIPPLE, gait);
+        tick(GaitType::WAVE, gait);
+        planSwing(gait, anchor, .75);
+        tick(GaitType::WAVE, gait);
+
+        robot.foot_contacts[anchor] = false;
+        robot.body_twist_state.body_trans_m.z = .144;
+        tick(GaitType::TRIPOD, gait);
+        tick(GaitType::TRIPOD, gait);
+        robot.foot_contacts[anchor] = true;
+        robot.body_twist_state.body_trans_m.z = .14;
+        gait = stance();
+        tick(GaitType::TRIPOD, gait);
+        tick(GaitType::TRIPOD, gait);
+
+        planSwing(gait, next, .53);
+        planSwing(gait, receiver, .56);
+        for (int i = 0; i < 6; ++i) tick(GaitType::TRIPOD, gait, false);
+        planSwing(gait, held, .5 + .5*.100/slot_s);
+        const auto hold = tick(GaitType::TRIPOD, gait, false);
+        require(hold.in_stance[held], "Keep the borrowed support planted for the receiver");
+        require(exchange.targets().preview_requested[held], "Request travel for the borrowed foot");
+
+        robot.foot_contacts[receiver] = false;
+        robot.body_twist_state.body_trans_m.z = .144;
+        tick(GaitType::TRIPOD, gait, true, false);
+        const auto blocked = tick(GaitType::TRIPOD, gait, true, false);
+        require(blocked.in_stance[held] && !exchange.targets().returns[held].start_us,
+                "A clear receiver cannot override the borrowed foot's support gate");
+        tick(GaitType::TRIPOD, gait, true, true, fresh_preview);
+        require(!exchange.targets().returns[held].start_us,
+                "The first swing command follows release authorization");
+        return gait;
+    }
+
+    void finishAndCheckFollowingRelease() {
+        auto gait = reserve();
+        tick(GaitType::TRIPOD, gait);
+        const auto first = exchange.targets().returns[held].start_us;
+        require(first == time_us, "Start the return on the first authorized swing command");
+        robot.foot_contacts[held] = false;
+        robot.body_twist_state.body_trans_m.z = .148;
+        gait = stance();
+        tick(GaitType::TRIPOD, gait);
+        planSwing(gait, next, .53);
+        const auto pending = tick(GaitType::TRIPOD, gait);
+        require(!pending.in_stance[held] && pending.in_stance[next],
+                "The following scheduled departure must preserve support for the unfinished return");
+        // Keep the original touchdown pending until two measured contacts.
+        gait = stance();
+        for (int i = 0; i < static_cast<int>(slot_s/kDt); ++i) tick(GaitType::TRIPOD, gait);
+        require(exchange.targets().returns[held].start_us == first,
+                "A planned touchdown cannot finish an airborne return");
+        robot.foot_contacts[held] = true;
+        const auto one = tick(GaitType::TRIPOD, gait);
+        require(!one.in_stance[held], "One touch sample is insufficient to complete the return");
+        const auto two = tick(GaitType::TRIPOD, gait);
+        require(two.in_stance[held] && !exchange.targets().returns[held].start_us,
+                "Two contact samples complete the return and retire its target");
+        planSwing(gait, next, .53);
+        const auto next_release = tick(GaitType::TRIPOD, gait);
+        require(!next_release.in_stance[next],
+                "The following leg can take its authorized release after contact");
+    }
+};
+
+struct RecordedReturnFoot {
+    Vec3 toe_body_m;
+    double phase;
+    double raw_load_n;
+    bool raw_contact;
+    bool fused_contact;
+    ContactPhase fused_phase;
+};
+
+struct RecordedReturnSample {
+    double duty;
+    double swing_s;
+    double height_m;
+    double pitch_rad;
+    std::array<RecordedReturnFoot, kNumLegs> feet;
+};
+
+// Four excerpted samples from the archived and current second returns.
+// The production support check is applied to each observation independently.
+void checkRecordedReturnSupport() {
+    // 47.725 s
+    const RecordedReturnSample blocked_receiver{0.550444077, 0.579437034, 0.158614692, 0.000292313383, {{
+            {{0.195839723, 0.146222897, -0.137400274}, 0.527237184, 4.7905759, true, true, ContactPhase::ConfirmedStance},
+            {{0.131038201, -0.166313411, -0.132546394}, 0.0272371835, 0, false, false, ContactPhase::Search},
+            {{0.0327097006, 0.214806587, -0.136523414}, 0.0535101401, 0.959446854, true, true, ContactPhase::ConfirmedStance},
+            {{0.0290565708, -0.212463361, -0.143337906}, 0.55351014, 0.930530733, true, true, ContactPhase::ConfirmedStance},
+            {{-0.127357143, 0.189458053, -0.136843424}, 0.579783097, 0.695779325, true, true, ContactPhase::ConfirmedStance},
+            {{-0.18122907, -0.13935347, -0.142277025}, 0.0797830966, 5.88926642, true, true, ContactPhase::ConfirmedStance},
+    }}};
+    // 47.750 s
+    const RecordedReturnSample overlapping_departure{0.533887552, 0.695063123, 0.159237525, -0.000128276262, {{
+            {{0.194546511, 0.144382126, -0.139114923}, 0.544671474, 3.4216453, true, true, ContactPhase::ConfirmedStance},
+            {{0.13125674, -0.158648312, -0.137557356}, 0.0446714737, 0, false, false, ContactPhase::Search},
+            {{0.031213863, 0.21308833, -0.138580355}, 0.0623212402, 3.39991817, true, true, ContactPhase::ConfirmedStance},
+            {{0.027252527, -0.213215886, -0.14266149}, 0.543965043, 3.17061273, true, true, ContactPhase::ConfirmedStance},
+            {{-0.135416819, 0.185055931, -0.137893056}, 0.579971007, 0, false, false, ContactPhase::LostCandidate},
+            {{-0.182536023, -0.140977396, -0.141902691}, 0.0799710067, 3.81677493, true, true, ContactPhase::ConfirmedStance},
+    }}};
+    // 47.775 s
+    const RecordedReturnSample loaded_receivers{0.520108171, 0.608642709, 0.159251823, 0.00308565533, {{
+            {{0.195795027, 0.140408714, -0.139957084}, 0.563108201, 1.60677692, true, true, ContactPhase::ConfirmedStance},
+            {{0.133146444, -0.1554615, -0.140505597}, 0.0631082008, 4.27477066, true, true, ContactPhase::ConfirmedStance},
+            {{0.0327341713, 0.210197495, -0.140615623}, 0.0735812068, 5.02118329, true, true, ContactPhase::ConfirmedStance},
+            {{0.0263133411, -0.214313485, -0.140594568}, 0.53653675, 0.577585362, true, true, ContactPhase::ConfirmedStance},
+            {{-0.145703916, 0.180904156, -0.137259192}, 0.584054213, 0, false, false, ContactPhase::Search},
+            {{-0.183002302, -0.142744177, -0.141275115}, 0.0840542127, 3.03220838, true, true, ContactPhase::ConfirmedStance},
+    }}};
+    // 47.760 s
+    const RecordedReturnSample ordinary_receiver{0.528016836, 0.653463183, 0.158024773, 0.0426923195, {{
+            {{0.182033137, 0.158917634, -0.133257305}, 0.51394771, 3.20724794, true, true, ContactPhase::ConfirmedStance},
+            {{0.152812904, -0.172334023, -0.131975227}, 0.0139477103, 2.66736968, true, true, ContactPhase::ConfirmedStance},
+            {{0.0428246054, 0.205221828, -0.140172009}, 0.0285398126, 1.80852111, true, true, ContactPhase::ConfirmedStance},
+            {{0.0518435411, -0.212264059, -0.136110086}, 0.528539813, 0.116747833, false, true, ContactPhase::ConfirmedStance},
+            {{-0.115767426, 0.123088012, -0.146645096}, 0.543131915, 2.03653532, true, true, ContactPhase::ConfirmedStance},
+            {{-0.139211932, -0.168400804, -0.145024185}, 0.043131915, 4.16755371, true, true, ContactPhase::ConfirmedStance},
+    }}};
+
+    const auto evaluate = [](const RecordedReturnSample& observation) {
+        Replay replay;
+        replay.init(2, 0, 4);
+        // Reconstruct the measured joint positions from the recorded toe centers.
+        // The replay's existing compact-return test covers the execution after the vote.
+        replay.robot.valid = true;
+        replay.robot.has_body_twist_state = true;
+        replay.robot.has_foot_contact_observation = true;
+        replay.robot.has_foot_normal_impulse = true;
+        replay.robot.body_twist_state.body_trans_m.z = observation.height_m;
+        replay.robot.body_twist_state.twist_pos_rad.y = observation.pitch_rad;
+        auto schedule = replay.stance();
+        schedule.duty_factor = observation.duty;
+        schedule.swing_duration_s = observation.swing_s;
+        schedule.stride_phase_rate_hz = FrequencyHz{(1.0 - observation.duty) / observation.swing_s};
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            const auto& foot = observation.feet[leg];
+            const auto joints = LegIK::solveReachableFoot(FootTarget{foot.toe_body_m}, replay.geometry.legGeometry[leg]);
+            require(joints.has_value(), "Recorded support geometry must have a reachable joint state");
+            replay.robot.leg_states[leg] = *joints;
+            replay.robot.foot_contacts[leg] = foot.fused_contact;
+            replay.robot.foot_contact_fusion[leg].phase = foot.fused_phase;
+            replay.robot.foot_normal_impulse_ns[leg] = foot.raw_load_n * kDt;
+            schedule.phase[leg] = foot.phase;
+            schedule.in_stance[leg] = foot.phase < observation.duty;
+        }
+        MotionIntent intent{};
+        intent.requested_mode = RobotMode::WALK;
+        intent.gait = GaitType::TRIPOD;
+        intent.twist.body_trans_m.z = .155;
+        replay.stability.apply(replay.robot, intent, schedule, nullptr, replay.safety);
+        return schedule;
+    };
+    constexpr int support = 1; // L3
+    constexpr int receiver = 3; // L2
+    constexpr int next_donor = 0; // R3
+    const auto loaded = [](const RecordedReturnSample& sample, int leg) {
+        return sample.feet[leg].raw_contact && sample.feet[leg].raw_load_n > kWaveSwingReleaseLoadN;
+    };
+    require(!loaded(blocked_receiver, support) && !loaded(overlapping_departure, support) &&
+            loaded(loaded_receivers, support) && loaded(ordinary_receiver, support),
+            "Recorded raw support must distinguish the two returns");
+    const auto blocked = evaluate(blocked_receiver);
+    require(!blocked.support_liftoff_safe_to_lift[receiver] && blocked.stability_hold_stance[receiver],
+            "The archived L2 request must wait while L3 is airborne");
+    const auto overlapping = evaluate(overlapping_departure);
+    require(!overlapping.support_liftoff_safe_to_lift[next_donor] && overlapping.stability_hold_stance[next_donor],
+            "The archived overlapping R3 request must keep stance");
+    const auto recovered = evaluate(loaded_receivers);
+    require(recovered.support_liftoff_safe_to_lift[receiver],
+            "The archived L2 request can open once the missing support lands");
+    const auto ordinary = evaluate(ordinary_receiver);
+    require(ordinary.support_liftoff_safe_to_lift[receiver] && !ordinary.stability_hold_stance[receiver],
+            "The current second return has enough support for the ordinary L2 release");
+}
+
+void checkMeasuredReservation() {
+    const int donor = 4;
+    auto fixture = [&] {
+        Replay replay;
+        replay.init(1, donor, 2);
+        replay.reserve_measured_support = true;
+        replay.retain_receiver_request = true;
+        replay.robot.valid = true;
+        replay.robot.has_body_twist_state = true;
+        replay.robot.has_foot_contact_observation = true;
+        replay.robot.has_foot_normal_impulse = true;
+        replay.robot.foot_normal_impulse_ns.fill(3.0 * kDt);
+        replay.slot_s = .500;
+        return replay;
+    };
+    auto departure = [&](Replay& replay) {
+        auto gait = replay.stance();
+        gait.phase[0] = .490;
+        gait.phase[3] = .495;
+        replay.tick(GaitType::WAVE, gait);
+        Replay::planSwing(gait, donor, .501);
+        return gait;
+    };
+
+    auto replay = fixture();
+    auto gait = departure(replay);
+    require(replay.tick(GaitType::TRIPOD, gait).in_stance[donor],
+            "Two imminent support departures require a measured reservation");
+    require(replay.exchange.targets().preserve_measured_support &&
+                replay.exchange.targets().measured_plants_world[donor],
+            "The support exchange must keep the donor planted during load transfer");
+
+    replay.robot.foot_normal_impulse_ns[donor] = .5 * kDt;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[donor].start_us,
+            "One measured transfer sample cannot authorize the swing");
+    replay.repeat_observation = true;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[donor].start_us,
+            "A repeated sample cannot confirm a measured transfer");
+    replay.repeat_observation = false;
+    require(!replay.tick(GaitType::TRIPOD, gait).in_stance[donor] &&
+                replay.exchange.targets().returns[donor].compact,
+            "Confirmed load transfer must start a fitted swing from the issued state");
+
+    replay.reserve_tripod_group = true;
+    gait = replay.stance();
+    replay.robot.foot_contacts[donor] = false;
+    replay.robot.foot_normal_impulse_ns[donor] = 0.0;
+    replay.robot.body_twist_state.body_trans_m.z = .144;
+    for (int tick = 0; tick < 40; ++tick) replay.tick(GaitType::TRIPOD, gait);
+    replay.robot.foot_contacts[donor] = true;
+    replay.robot.foot_normal_impulse_ns[donor] = 3.0 * kDt;
+    replay.robot.body_twist_state.body_trans_m.z = .14;
+    replay.raw_contact_removed_leg = donor;
+    auto fitted = replay.exchange.targets().returns[donor].compact;
+    for (int tick = 0; tick < 59 && fitted && fitted->landing_blend < 1.0; ++tick) {
+        replay.tick(GaitType::TRIPOD, gait);
+        fitted = replay.exchange.targets().returns[donor].compact;
+    }
+    require(fitted && fitted->landing_blend == 1.0, "The test must reach the fitted arrival");
+    for (int tick = 0; tick < 3; ++tick) replay.tick(GaitType::TRIPOD, gait);
+    require(replay.exchange.targets().returns[donor].start_us,
+            "Fused stance and impulse alone cannot confirm touchdown when raw contact is lost");
+    replay.raw_contact_removed_leg = -1;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(replay.exchange.targets().returns[donor].start_us, "One raw touchdown needs confirmation");
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[donor].start_us, "Two loaded raw samples confirm touchdown");
+    for (int tick = 0; tick < 20; ++tick) replay.tick(GaitType::TRIPOD, gait);
+    for (int leg : {0, 3, 4}) Replay::planSwing(gait, leg, .501);
+    const auto blocked_group = replay.tick(GaitType::TRIPOD, gait);
+    require(blocked_group.in_stance[0] && blocked_group.in_stance[3] && blocked_group.in_stance[4],
+            "A synchronized return must hold all outgoing feet during preparation");
+    replay.robot.foot_normal_impulse_ns[3] = replay.robot.foot_normal_impulse_ns[4] = .5 * kDt;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[3].start_us && !replay.exchange.targets().returns[4].start_us,
+            "Two ready legs cannot start while the third still carries load");
+    replay.robot.foot_normal_impulse_ns[0] = .5 * kDt;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[0].start_us, "The group needs two distinct ready observations");
+    const auto released_group = replay.tick(GaitType::TRIPOD, gait);
+    for (int leg : {0, 3, 4}) {
+        require(!released_group.in_stance[leg] && replay.exchange.targets().returns[leg].start_us == replay.time_us,
+                "All fitted group swings must start on the same sample");
+    }
+
+    const auto complete_group = [gait = replay.stance()](Replay& group) {
+        for (int leg : {0, 3, 4}) {
+            group.robot.foot_contacts[leg] = false;
+            group.robot.foot_normal_impulse_ns[leg] = 0.0;
+        }
+        group.robot.body_twist_state.body_trans_m.z = .149;
+        for (int tick = 0; tick < 60; ++tick) group.tick(GaitType::TRIPOD, gait);
+        require(group.exchange.targets().returns[0].start_us,
+                "The group must still own touchdown after measured flight");
+        for (int leg : {0, 3, 4}) {
+            group.robot.foot_contacts[leg] = true;
+            group.robot.foot_normal_impulse_ns[leg] = 3.0 * kDt;
+        }
+        group.robot.body_twist_state.body_trans_m.z = .14;
+        for (int tick = 0; tick < 20 && group.exchange.targets().returns[0].start_us; ++tick) {
+            group.tick(GaitType::TRIPOD, gait);
+        }
+        require(group.exchange.targets().group_owns_stance,
+                "A landed group must enter stance handback");
+    };
+    complete_group(replay);
+    require(replay.exchange.targets().recent_group_landing == std::array<bool, kNumLegs>{},
+            "A group in handback must not authorize the next ordinary release");
+    auto unloaded_group = replay;
+    unloaded_group.raw_contact_removed_leg = 3;
+    for (int tick = 0; tick < 18; ++tick) {
+        replay.tick(GaitType::TRIPOD, replay.stance());
+        unloaded_group.tick(GaitType::TRIPOD, unloaded_group.stance());
+    }
+    require(unloaded_group.exchange.targets().recent_group_landing == std::array<bool, kNumLegs>{},
+            "Missing raw contact at handback must withhold lift-first evidence");
+    require(replay.exchange.targets().recent_group_landing == std::array{true, false, false, true, true, false},
+            "Only the legs in the confirmed reload group should carry lift-first evidence");
+    auto expired_group = replay;
+    expired_group.time_us += static_cast<std::uint64_t>(replay.slot_s / (1.0 - gait.duty_factor) * 1e6);
+    expired_group.tick(GaitType::TRIPOD, expired_group.stance());
+    require(expired_group.exchange.targets().recent_group_landing == std::array<bool, kNumLegs>{},
+            "Lift-first evidence must expire after one gait cycle");
+    replay.tick(GaitType::WAVE, replay.stance());
+    require(replay.exchange.targets().recent_group_landing == std::array<bool, kNumLegs>{},
+            "Lift-first evidence must be discarded on leaving TRIPOD");
+
+    replay = fixture();
+    gait = departure(replay);
+    replay.tick(GaitType::TRIPOD, gait);
+    replay.time_us += 250'000;
+    const auto expired = replay.tick(GaitType::TRIPOD, gait);
+    require(expired.in_stance[donor] && !replay.exchange.targets().returns[donor].start_us &&
+                !replay.exchange.targets().preserve_measured_support,
+            "The preparation deadline must cancel the swing with no ordinary fallback");
+    require(replay.tick(GaitType::TRIPOD, gait).in_stance[donor],
+            "Cancellation must suppress the remainder of the same scheduled swing");
+}
+}
+
+int main() {
+    checkRecordedReturnSupport();
+    checkMeasuredReservation();
+    Replay replay;
+    replay.init(2, 0, 4);
+    replay.finishAndCheckFollowingRelease();
+    replay.init(5, 1, 0);
+    replay.finishAndCheckFollowingRelease();
+
+    replay.init(2, 0, 4);
+    auto gait = replay.reserve(false);
+    const auto blocked = replay.tick(GaitType::TRIPOD, gait, true, true, false);
+    require(blocked.in_stance[0] && !replay.exchange.targets().returns[0].start_us,
+            "A stale preview must preserve stance until a return fits");
+    replay.tick(GaitType::TRIPOD, gait);
+    replay.tick(GaitType::TRIPOD, gait);
+    require(replay.exchange.targets().returns[0].start_us,
+            "A fresh feasible preview can recover the held departure");
+
+    replay.init(2, 0, 4);
+    gait = replay.reserve();
+    replay.tick(GaitType::TRIPOD, gait);
+    require(replay.exchange.targets().returns[0].start_us, "Missed-lift trial did not start");
+    for (int i = 0; i < static_cast<int>(replay.slot_s/kDt); ++i) {
+        replay.tick(GaitType::TRIPOD, gait);
+    }
+    require(replay.previous.in_stance[0] && !replay.exchange.targets().returns[0].start_us,
+            "A missed lift retires its swing target and holds the grounded foot");
+
+    replay.init(2, 0, 4);
+    gait = replay.reserve();
+    replay.tick(GaitType::TRIPOD, gait);
+    require(replay.exchange.targets().returns[0].start_us, "Observation-loss trial did not start");
+    replay.robot.joint_state_quality[0].source = JointStateSource::CommandEcho;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[0].start_us, "Observation loss must clear the timed command");
+
+    replay.init(2, 0, 4);
+    gait = replay.reserve();
+    replay.tick(GaitType::TRIPOD, gait);
+    require(replay.exchange.targets().returns[0].start_us, "Timeout trial did not start");
+    replay.robot.foot_contacts[0] = false;
+    replay.time_us += 1'000'000;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[0].start_us, "An expired return must clear the timed command");
+    replay.time_us = 10'000;
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.exchange.targets().returns[0].start_us, "A rewound clock must retire the exchange");
+
+    Replay pending;
+    pending.init(3, 0, 4);
+    pending.retain_receiver_request = true;
+    gait = pending.stance();
+    pending.tick(GaitType::WAVE, gait);
+    Replay::planSwing(gait, pending.anchor, .75);
+    pending.tick(GaitType::WAVE, gait);
+    pending.robot.foot_contacts[pending.anchor] = false;
+    pending.robot.body_twist_state.body_trans_m.z = .144;
+    pending.tick(GaitType::TRIPOD, gait);
+    pending.tick(GaitType::TRIPOD, gait);
+    gait = pending.stance();
+    Replay::planSwing(gait, pending.receiver, .53);
+    require(pending.tick(GaitType::TRIPOD, gait).in_stance[pending.receiver],
+            "The receiver must stay planted while the previous anchor is still airborne");
+    pending.robot.foot_contacts[pending.anchor] = true;
+    pending.robot.body_twist_state.body_trans_m.z = .14;
+    Replay::planSwing(gait, pending.receiver, .54);
+    require(pending.tick(GaitType::TRIPOD, gait).in_stance[pending.receiver],
+            "One anchor contact sample must not release the queued receiver");
+    Replay::planSwing(gait, pending.receiver, .55);
+    const auto released = pending.tick(GaitType::TRIPOD, gait);
+    require(!released.in_stance[pending.receiver] &&
+                std::abs(released.phase[pending.receiver] - .53) < 1e-9,
+            "The queued receiver must retain its original swing phase once anchor contact is confirmed");
+
+    Replay rewind;
+    rewind.init(3, 0, 4);
+    rewind.retain_receiver_request = true;
+    gait = rewind.stance();
+    gait.phase[rewind.next] = .001;
+    rewind.tick(GaitType::WAVE, gait);
+    Replay::planSwing(gait, rewind.next, .999);
+    require(rewind.tick(GaitType::TRIPOD, gait).in_stance[rewind.next],
+            "A backwards phase wrap must preserve a measured plant");
+    Replay::planSwing(gait, rewind.next, .98);
+    require(rewind.tick(GaitType::TRIPOD, gait).in_stance[rewind.next],
+            "Retain the plant while the blended phase is still in late swing");
+    rewind.robot.foot_contacts[rewind.next] = false;
+    require(rewind.tick(GaitType::TRIPOD, gait).in_stance[rewind.next],
+            "A contact flicker at the same height must preserve the plant");
+    rewind.robot.body_twist_state.body_trans_m.z = .144;
+    require(!rewind.tick(GaitType::TRIPOD, gait).in_stance[rewind.next],
+            "A phase wrap hold must stop after measured clearance");
+
+    const auto replay_early_support_edge = [](bool receiver_recovers) {
+        // Start with one completed return, then create another support conflict
+        // from measured contacts and use the production support checker.
+        Replay conflict;
+        conflict.init(2, 0, 4);
+        conflict.finishAndCheckFollowingRelease();
+        conflict.init(2, 0, 4);
+        conflict.check_measured_support = true;
+        conflict.retain_receiver_request = true;
+        conflict.slot_s = .640;
+        conflict.robot.valid = true;
+        conflict.robot.has_foot_contact_observation = true;
+        conflict.robot.has_foot_normal_impulse = true;
+        auto gait = conflict.stance();
+        conflict.tick(GaitType::WAVE, gait);
+        Replay::planSwing(gait, conflict.anchor, .75);
+        conflict.tick(GaitType::WAVE, gait);
+        conflict.robot.foot_contacts[conflict.anchor] = false;
+        conflict.robot.body_twist_state.body_trans_m.z = .144;
+        conflict.tick(GaitType::TRIPOD, gait);
+        conflict.tick(GaitType::TRIPOD, gait);
+        conflict.robot.foot_contacts.fill(false);
+        for (int leg : {conflict.anchor, conflict.receiver, conflict.held}) {
+            conflict.robot.foot_contacts[leg] = true;
+        }
+        conflict.robot.body_twist_state.body_trans_m.z = .14;
+        gait = conflict.stance();
+        conflict.tick(GaitType::TRIPOD, gait);
+        conflict.tick(GaitType::TRIPOD, gait);
+        Replay::planSwing(gait, conflict.receiver, .54);
+        gait.phase[conflict.held] = .49;
+        for (int tick = 0; tick < 6; ++tick) {
+            if (tick == 4) {
+                Replay::planSwing(gait, conflict.held, .53);
+            }
+            if (tick == 5 && receiver_recovers) {
+                conflict.robot.foot_contacts.fill(true);
+            }
+            const auto observed = conflict.tick(GaitType::TRIPOD, gait);
+            if (tick == 5 && receiver_recovers) {
+                require(observed.support_liftoff_safe_to_lift[conflict.receiver] &&
+                            !observed.in_stance[conflict.held],
+                        "A fresh receiver authorization must leave the existing support hold with stability");
+                return;
+            }
+            require(!observed.support_liftoff_safe_to_lift[conflict.receiver] &&
+                        observed.stability_hold_stance[conflict.receiver],
+                    "The receiver must wait when removing it leaves only two measured supports");
+            if (tick == 4) {
+                require(!observed.in_stance[conflict.held] && observed.stability_hold_stance[conflict.held],
+                        "Stability must keep the early departure planted during the receiver's dwell");
+            }
+        }
+        // Match the archived timing. R3 becomes due 20 ms into the
+        // wait, and L2 does not regain support authorization until 50 ms.
+        for (int tick = 6; tick < 10; ++tick) {
+            const auto borrowed = conflict.tick(GaitType::TRIPOD, gait);
+            require(!borrowed.in_stance[conflict.held] && borrowed.stability_hold_stance[conflict.held] &&
+                        conflict.exchange.targets().preview_requested[conflict.held],
+                    "Keep R3 planted during the measured-support wait without resetting its planned swing");
+        }
+        conflict.robot.foot_contacts.fill(true);
+        conflict.robot.foot_contacts[conflict.receiver] = false;
+        conflict.robot.body_twist_state.body_trans_m.z = .144;
+        conflict.tick(GaitType::TRIPOD, gait);
+        conflict.tick(GaitType::TRIPOD, gait);
+        conflict.tick(GaitType::TRIPOD, gait);
+        const auto& return_target = conflict.exchange.targets().returns[conflict.held];
+        require(return_target.start_us != 0 && return_target.compact.has_value(),
+                "Measured touchdown elsewhere must start the fitted compact return");
+        const auto& command = *return_target.compact;
+        const auto& geo = conflict.geometry.legGeometry[conflict.held];
+        const auto entry = swingJointTravelTime(conflict.issued.leg_states[conflict.held], command.current, geo, 1.0);
+        const auto step = swingJointTravelTime(command.current, command.next, geo, 1.0);
+        require(entry && *entry < 1e-9 && step && *step <= kDt + 1e-9,
+                "The compact return must start at the issued joints and respect the first tick's slew");
+        gait = conflict.stance();
+        conflict.robot.foot_contacts[conflict.held] = false;
+        conflict.robot.body_twist_state.body_trans_m.z = .149;
+        for (int i = 0; i < static_cast<int>(conflict.slot_s / kDt); ++i) conflict.tick(GaitType::TRIPOD, gait);
+        conflict.robot.foot_contacts[conflict.held] = true;
+        conflict.robot.body_twist_state.body_trans_m.z = .14;
+        conflict.tick(GaitType::TRIPOD, gait);
+        conflict.tick(GaitType::TRIPOD, gait);
+        require(conflict.exchange.targets().returns[conflict.held].start_us,
+                "Touch without load cannot close the compact return");
+        conflict.robot.foot_normal_impulse_ns[conflict.held] = 2.0 * kDt;
+        conflict.tick(GaitType::TRIPOD, gait);
+        conflict.repeat_observation = true;
+        conflict.tick(GaitType::TRIPOD, gait);
+        require(conflict.exchange.targets().returns[conflict.held].start_us,
+                "Reusing a loaded observation cannot supply the second touchdown sample");
+        conflict.repeat_observation = false;
+        const auto landed = conflict.tick(GaitType::TRIPOD, gait);
+        require(landed.in_stance[conflict.held] && !conflict.exchange.targets().returns[conflict.held].start_us,
+                "Two fresh loaded observations must close the compact return");
+        conflict.robot.foot_contacts.fill(true);
+        Replay::planSwing(gait, conflict.next, .53);
+        const auto following = conflict.tick(GaitType::TRIPOD, gait);
+        require(!following.in_stance[conflict.next] && following.support_liftoff_safe_to_lift[conflict.next],
+                "The support checker must allow the next departure after the loaded return");
+    };
+    replay_early_support_edge(true);
+    replay_early_support_edge(false);
+}

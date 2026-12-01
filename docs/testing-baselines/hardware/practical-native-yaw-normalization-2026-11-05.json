@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-05",
+  "kind": "native_simulation_behaviour_development_not_qualification",
+  "tree": {
+    "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+    "dirty": true,
+    "scope": "Retained source subset and built binaries, not a transitive whole-tree freeze"
+  },
+  "decision": {
+    "keep": "Explicit opt-in dimensionless yaw normalisation for eligible native simulated feedback",
+    "named_fixed_seed_transition_blocker_closed": true,
+    "production_default_changed": false,
+    "physical_control_authority_granted": false,
+    "uncertainty_qualification_granted": false,
+    "hardware_work_performed": false,
+    "full_fusion_admission": false
+  },
+  "root_cause": {
+    "translation_term": "hypot(vx, vy) / nominal_planar_speed",
+    "legacy_yaw_term": "abs(omega) * turn_radius / nominal_yaw_rate",
+    "corrected_yaw_term": "abs(omega) / nominal_yaw_rate",
+    "combined_normalisation": "hypot(translation_term, yaw_term) / sqrt(2)",
+    "defect": "The legacy yaw term has units of length while the translation term is dimensionless",
+    "physical_radius_retained": "TwistField point velocity still uses v + omega cross p",
+    "cadence_multiplier_claim": "None: existing floors, offsets and clamps mean the radius error is not a fixed cadence multiplier"
+  },
+  "selection": {
+    "environment": {
+      "HEXAPOD_NATIVE_YAW_NORMALIZATION_SCREEN": "1",
+      "HEXAPOD_NATIVE_MOTION_PI_SCREEN": "1",
+      "HEXAPOD_NATIVE_FOOT_TRACKING_SCREEN": "1"
+    },
+    "additional_guard": "nativeMotionTrackingEvidence(est) must accept the native simulated estimate",
+    "ordinary_builder_default": "LegacyRadiusWeighted",
+    "physical_point_or_unapplied_native_evidence": "Rejected by eligibility guard",
+    "new_phase_reset_or_extra_timing_feedback_loop": false
+  },
+  "rejected_candidate": {
+    "name": "Slow yaw integral-only timing correction",
+    "positive_active_segment_yaw_ratio_approx": 0.703,
+    "negative_active_segment_yaw_ratio_approx": 0.6455,
+    "whole_profile_yaw_gate": "Failed in both directions",
+    "decision": "Insufficient; remove the extra loop rather than stack it with the dimensional correction",
+    "runtime_implementation_removed": true,
+    "archive": "/home/volly/pico/hexapod-evidence/native-slow-timing-20261105-01/rejected-integral-timing",
+    "historical_audit_field_support_retained": true
+  },
+  "screen": {
+    "noise_regime": "combined",
+    "noise_seed": 1,
+    "stand_seconds": 2,
+    "motion_seconds": 10,
+    "bus_period_seconds": 0.005,
+    "selected_components_mask": 7,
+    "translation_gate": 0.70,
+    "yaw_gate": 0.70,
+    "turn_translation_gate_m": 0.05,
+    "gates_relaxed": false,
+    "translation_segment_window": "Each complete 500-frame translating segment",
+    "yaw_scopes": "Both whole-profile yaw and yaw accumulated while the current yaw command is nonzero"
+  },
+  "results": {
+    "turn": {
+      "yaw_ratio": 0.7990382975660878,
+      "translation_drift_m": 0.0006797881870372478,
+      "pass": true
+    },
+    "turn_reverse": {
+      "yaw_ratio": 0.7959575571432163,
+      "translation_drift_m": 0.0003582263773033947,
+      "pass": true
+    },
+    "wave": {
+      "translation_ratio": 0.8759357669879017,
+      "pass": true
+    },
+    "curve": {
+      "translation_ratio": 0.8593930862976045,
+      "yaw_ratio": 0.9045800265971561,
+      "pass": true
+    },
+    "transitions": {
+      "translation_ratio": 0.7505927333916,
+      "translation_segment_ratios": [0.8008988608955596, 0.730443136981088, 0.7036674931302643],
+      "whole_profile_yaw_ratio": 0.7369373736865737,
+      "active_segment_yaw_ratio": 0.7639383340736969,
+      "commanded_yaw_rad": 0.8767500000000028,
+      "whole_profile_yaw_progress_rad": 0.6461098423797056,
+      "active_segment_yaw_progress_rad": 0.669782934399116,
+      "pass": true
+    },
+    "transitions_yaw_reverse": {
+      "translation_ratio": 0.7505927333916,
+      "translation_segment_ratios": [0.8008988608955596, 0.730443136981088, 0.7036674931302643],
+      "whole_profile_yaw_ratio": 0.7537640492611606,
+      "active_segment_yaw_ratio": 0.7267630888740374,
+      "commanded_yaw_rad": -0.8767500000000028,
+      "whole_profile_yaw_progress_rad": -0.6608626301897247,
+      "active_segment_yaw_progress_rad": -0.6371895381703143,
+      "pass": true
+    },
+    "all_six_cases": {
+      "bus_failures": 0,
+      "source_losses": 0,
+      "runtime_faults": 0
+    },
+    "pre_yaw_prefix": {
+      "exactly_equal_physical_and_foot_trace_frames": 1848,
+      "fields": ["position", "world_velocity", "rpy", "feet"],
+      "baseline": "/var/tmp/native-transition-coordination-final-transitions.jsonl",
+      "candidate": "/var/tmp/native-yaw-units-final-transitions.jsonl"
+    }
+  },
+  "verification": {
+    "new_native_behaviour_ctests": {"passed": 6, "total": 6},
+    "focused_ctests": {"passed": 15, "total": 15},
+    "canonical_locomotion_cases": {"passed": 9, "total": 9},
+    "canonical_scope": "Ordinary non-native estimates with experimental selectors set, demonstrating eligibility prevents activation",
+    "closeout_unit_ctests": {"passed": 4, "total": 4},
+    "final_traced_strict_transition_repeats": {"passed": 2, "total": 2},
+    "server_build": "passed",
+    "full_verify_run": false,
+    "stand_60s_rerun": false,
+    "v16_replay_rerun": false,
+    "new_200_trial_qualification": false,
+    "hardware_or_live_sensor_tests": false
+  },
+  "sha256": {
+    "hexapod-server/build-tests/test_physics_interval_source": "ec081b4283774c4516e674584cef9a0112b3862fe3aca22b35ea4f97ee08ec58",
+    "hexapod-server/build-tests/hexapod-server": "44c36125215605c7be6b2f65b4fb4cfcfbb75feb155058b93fc8a94b84f9e214",
+    "hexapod-server/src/control/gait_params.cpp": "c5f3e82531329b3a745161cc87581dbff44f4e2dd9e3e7f2bee9d09cc5d9a3e4",
+    "hexapod-server/src/control/gait_scheduler.cpp": "435adc31aa6a3b36fe663c5120646944d63c52b087d7d176c3e1ce740f8db83b",
+    "hexapod-server/include/control/gait_params.hpp": "87f3a6a580535d465b034572a94e804f449bebbb86389b932a472451a0e6f2d9",
+    "hexapod-server/tests/test_native_yaw_normalization.cpp": "632fef7b60daad6912f2293bca61451950f596b9b63d91e2f64f4cfa6df1469d",
+    "hexapod-server/tests/test_physics_interval_source.cpp": "2c424fef1ed80f054ac7a1bd6ff569e5828ad415232ef61664190c4e9e6c5097",
+    "hexapod-server/include/control/native_foot_tracking_screen.hpp": "94c379b9f2446fed98b4e118f2abdd38dcf55a84d90b00283652edf7ebd1d842",
+    "hexapod-server/tools/audit_native_motion_trace.py": "7aac1c3772a24a69deb92da64ccedba696309eb6954b8e3220c5433a4735bdc1",
+    "hexapod-server/CMakeLists.txt": "65fcb1167ddc6cc1272af697b05d442b19dcb520ad3d06f5674440eb67ca7e45",
+    "hexapod-server/include/control/native_motion_tracking_screen.hpp": "7939991037c13346ca0a24f16b239bfa171633cb3430f2f6dc5cf38cfdf67c6b",
+    "hexapod-server/tools/support/practical_probabilistic_filter.hpp": "b831fc515a06a3c12860c595e68210f7bd810abeb372067f8c681127766d637c",
+    "hexapod-server/tools/support/practical_interval_imu.hpp": "601a0943f3d7f29f80f8edb4fb36a1cfc49dfb9d34b896aa16381f359faf6d63",
+    "hexapod-server/build-tests/replay_practical_interval_imu": "39b6beb84fea532a03c11a9814f52fbda556875c682e616a8d922580fc0744bc",
+    "hexapod-server/tests/fixtures/hexapod-commands-v16.txt": "d47248a183592342ab17b894fdf62514e757596c251bc0e5150fe7be2dccc135",
+    "docs/testing-baselines/hardware/practical-native-conditional-200-result-2026-11-05.json": "0e9627556c4caa1553e2f1a5ddf531492b70a6eea6f1fa607cf438772fb36d15"
+  },
+  "archive": "/home/volly/pico/hexapod-evidence/native-slow-timing-20261105-01/final",
+  "logs": [
+    "/var/tmp/native-yaw-units-six-screens.log",
+    "/var/tmp/native-yaw-units-focused-tests.log",
+    "/var/tmp/native-yaw-units-canonical.log",
+    "/var/tmp/native-yaw-units-close-unit-tests.log",
+    "/var/tmp/native-yaw-units-final-transitions.log",
+    "/var/tmp/native-yaw-units-final-transitions-audit.json",
+    "/var/tmp/native-yaw-units-final-transitions_yaw_reverse.log",
+    "/var/tmp/native-yaw-units-final-transitions_yaw_reverse-audit.json"
+  ],
+  "remaining": [
+    "Review the narrow 70.4% strafe margin before promotion",
+    "Review uncertainty and performance evidence for new motion trajectories; do not transfer old conditional-200 qualification",
+    "Keep ordinary production behaviour and control admission unchanged pending a separate promotion decision",
+    "Physical validation remains deferred"
+  ]
+}

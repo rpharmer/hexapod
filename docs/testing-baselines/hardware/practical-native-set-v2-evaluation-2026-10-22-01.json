@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-22",
+  "scope": "conditional_native_set_software_evaluation_record",
+  "head": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "dirty": true,
+  "candidate": "profile-8 trace-v2, twelve-direction vertical set with exact unchanged-prefix reuse",
+  "planned_trajectories": 4000,
+  "completed_trajectories": 1007,
+  "completed_by_regime": [1000, 7, 0, 0],
+  "complete": false,
+  "stopped_early": true,
+  "decision": "reject_usefulness_not_containment_availability_or_compute",
+  "failed_trial": {
+    "regime": 1,
+    "trial": 4,
+    "seed": 18000000100004,
+    "height_error_upper_bound_rms_m": 0.010349937336913995,
+    "height_rms_gate_m": 0.01,
+    "height_error_upper_bound_p95_m": 0.012984919277514412,
+    "height_p95_gate_m": 0.02,
+    "planar_error_upper_bound_rms_mps": 0.01753179996790879,
+    "processing_p99_ns": 3711440,
+    "available": {"height": 600, "vertical": 600, "flow": 300},
+    "truth_outside": {"height": 0, "vertical": 0, "flow": 0},
+    "input_sha256": "88b6bef2b423f2ed984a524386a59ae75569f6460a8b60c19959df14cf21c409"
+  },
+  "nominal_smooth": {
+    "passed": 1000,
+    "pooled_height_error_upper_bound_rms_m": 0.004954529376364995,
+    "pooled_planar_error_upper_bound_rms_mps": 0.009648113466649205,
+    "simultaneous_containment_trials": 1000,
+    "one_sided_95_wilson_lower_diagnostic": 0.9973017567602394
+  },
+  "freeze": {
+    "manifest": "native-set-v2-freeze-2026-10-22-01.json",
+    "manifest_sha256": "ea31e5a66b1b8c60dba2b06540c641afe821fb2c35f9be046caf8bd42b121efb",
+    "source_binary_archive": "native-set-v2-freeze-2026-10-22-01.tar.gz",
+    "archive_sha256": "893660084bef5c7287e2853b3b81c53b8826c5189776dce91f58e9550f6711dd",
+    "source_files": 34,
+    "regular_archive_members": 37,
+    "seed_range_consumed": true,
+    "may_restart_or_reuse_for_qualification": false
+  },
+  "evidence": {
+    "all_original_traces_directory": "/var/tmp/native-set-v2-evaluation-20261022-01",
+    "selected_failure_and_full_trial_log_archive": "native-set-v2-failed-evaluation-2026-10-22-01.tar.gz",
+    "selected_archive_sha256": "f3509fd3ed33422144eddd2be77e4703ab0817283e7a97f63e30d34415ea82dd",
+    "all_scores_recomputed_from_original_raw": 1007,
+    "integrity_pass": true,
+    "result_log_sha256": "b10990875b13ebb7c27870f36fd920937d4f00f49f9843c1070d8d13d5402f5d",
+    "artifact_chain_sha256": "56303db5fc4248db527ea797ef67c21df68286010efe22320d09303717480042"
+  },
+  "preflight": {
+    "expanded_development_passed": 92,
+    "paced_worker_regimes_passed": 4,
+    "focused_ctests_passed": 43,
+    "additional_long_event_time_replay_passed": true,
+    "standalone_arrival_asan_ubsan_passed": true
+  },
+  "conditional_software_set_qualified": false,
+  "native_qualified": false,
+  "uncertainty_qualified": false,
+  "control_authority": false,
+  "normal_app_selection_changed": false,
+  "physical_operations_performed": false
+}

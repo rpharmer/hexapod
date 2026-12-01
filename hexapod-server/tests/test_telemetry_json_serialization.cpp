@@ -381,6 +381,98 @@ bool test_control_step_packet_includes_fusion_diagnostics()
 
 int main()
 {
+    {
+        telemetry::ControlStepTelemetry sample;
+        const auto baseline=telemetry_json::serializeControlStepPacket(sample);
+        if(!expect(baseline.find("relative_navigation_shadow")==std::string::npos,"shadow absent by default"))return EXIT_FAILURE;
+        server_shadow::SessionHealth h;h.enabled=true;h.state=server_shadow::SessionState::Faulted;
+        h.source=server_shadow::SessionSource::QualifiedReplay;h.fault=server_shadow::SessionFault::InputHistoryLost;
+        h.manifest_id=901;h.generation=2;h.recoveries=1;h.history_complete=false;
+        h.confidence_qualified=h.control_qualified=true; // Cannot grant authority on wire.
+        sample.relative_navigation_shadow=h;const auto packet=telemetry_json::serializeControlStepPacket(sample);
+        const auto object=server_shadow::sessionHealthJson(h);
+        if(!expect(packet.find("\"relative_navigation_shadow\":"+object)!=std::string::npos&&
+            object.find("\"fault\":\"input_history_lost\"")!=std::string::npos&&
+            object.find("\"control_qualified\":false")!=std::string::npos&&object.find("\"confidence_qualified\":false")!=std::string::npos,
+            "shadow health includes loss/provenance but cannot acquire authority"))return EXIT_FAILURE;
+        sample.relative_navigation_shadow.reset();
+        if(!expect(telemetry_json::serializeControlStepPacket(sample)==baseline,"shadow diagnostics do not change robot/control telemetry"))return EXIT_FAILURE;
+        if(!expect(baseline.find("practical_local_observation")==std::string::npos,"practical observation absent by default"))return EXIT_FAILURE;
+        telemetry::PracticalLocalObservation observed;
+        observed.height_m=0.14;observed.variance_m2=2.5e-5;observed.age_us=107;observed.sequence=4;observed.epoch=1;observed.available=true;observed.reason="accepted\"control";
+        sample.practical_local_observation=observed;
+        const auto practical=telemetry_json::serializeControlStepPacket(sample);
+        if(!expect(practical.find("\"practical_local_observation\":{\"role\":\"observed\",\"active\":false,\"control_qualified\":false,\"confidence_qualified\":false")!=std::string::npos
+            &&practical.find("\"uncertainty_scope\":\"scalar_height_at_assumed_5mm\"")!=std::string::npos
+            &&practical.find("\"uncertainty_qualified\":false")!=std::string::npos
+            &&practical.find("uncertainty_qualified\":true")==std::string::npos
+            &&practical.find("\"reason\":\"unavailable\"")!=std::string::npos
+            &&practical.find("control_qualified\":true")==std::string::npos,
+            "practical observation stays observed and cannot acquire authority"))return EXIT_FAILURE;
+        observed.joint_ci=true;observed.reason="observed_joint_ci";
+        observed.variance_m2=.0001;observed.world_velocity_mps={.08,-.04};
+        observed.joint_covariance={.0001,.00001,0,.00001,.0002,0,0,0,.0002};observed.exposure_us=20000;
+        sample.practical_local_observation=observed;
+        const auto joint=telemetry_json::serializeControlStepPacket(sample);
+        if(!expect(joint.find("\"uncertainty_scope\":\"local_joint_exposure_ci\"")!=std::string::npos&&
+            joint.find("\"height_frame\":\"ground_clearance\"")!=std::string::npos&&
+            joint.find("\"world_velocity_mps\":[0.08,-0.04]")!=std::string::npos&&
+            joint.find("\"joint_covariance\":[")!=std::string::npos&&
+            joint.find("uncertainty_qualified\":true")==std::string::npos,
+            "joint observation carries covariance and explicit frames without authority"))return EXIT_FAILURE;
+        observed.joint_covariance[0]=-1;sample.practical_local_observation=observed;
+        const auto bad_joint=telemetry_json::serializeControlStepPacket(sample);
+        if(!expect(bad_joint.find("\"reason\":\"invalid_observation\"")!=std::string::npos&&
+            bad_joint.find("\"joint_covariance\":[0,0,0,0,0,0,0,0,0]")!=std::string::npos,
+            "invalid joint covariance cannot escape as available data"))return EXIT_FAILURE;
+        sample.practical_local_observation.reset();
+        if(!expect(telemetry_json::serializeControlStepPacket(sample)==baseline,"clearing the observation restores the control packet"))return EXIT_FAILURE;
+    }
+    {
+        telemetry::ControlStepTelemetry sample;
+        sample.locomotion_debug.fused_contact_phase.fill(5);
+        const auto original = telemetry_json::serializeControlStepPacket(sample);
+        if (!expect(original.find("\"fused_contact_phase\":[5,5,5,5,5,5]") != std::string::npos,
+                    "uint8 contact phases must be JSON numbers")) return EXIT_FAILURE;
+        if (!expect(original.find("sonar_observation") == std::string::npos, "disabled sonar appeared")) return EXIT_FAILURE;
+        namespace sonar = hexapod_bridge::sonar;
+        sonar::Snapshot snapshot; snapshot.stream[0] = 1; snapshot.sequence = 1;
+        snapshot.status = sonar::Status::Plausible; snapshot.pulse_ns = 1'028'908;
+        snapshot.distance_m = snapshot.pulse_ns * snapshot.sound_speed_mps / 2e9;
+        sonar::ReceiverState receiver;
+        receiver.accept(snapshot, 1000, 2000);
+        sample.sonar_observation = receiver.view(2000);
+        auto fresh = telemetry_json::serializeControlStepPacket(sample);
+        if (!expect(fresh.find("\"sonar_observation\":{") != std::string::npos &&
+                    fresh.find("\"health\":\"fresh_unqualified\"") != std::string::npos &&
+                    fresh.find("\"qualified_for_control\":false") != std::string::npos,
+                    "fresh diagnostic sonar missing/overqualified")) return EXIT_FAILURE;
+        sample.sonar_observation = receiver.view(302001);
+        auto stale = telemetry_json::serializeControlStepPacket(sample);
+        if (!expect(stale.find("\"beam_distance_m\":null") != std::string::npos &&
+                    stale.find("\"health\":\"stale\"") != std::string::npos,
+                    "stale sonar range leaked")) return EXIT_FAILURE;
+        sample.sonar_observation.reset();
+        if (!expect(telemetry_json::serializeControlStepPacket(sample) == original,
+                    "sonar mutated robot/control telemetry")) return EXIT_FAILURE;
+    }
+    {
+        telemetry::ControlStepTelemetry sample;const auto unchanged=telemetry_json::serializeControlStepPacket(sample);
+        if(!expect(unchanged.find("imu_sampling")==std::string::npos,"absent IMU gained timing claim"))return EXIT_FAILURE;
+        sample.estimated_state.has_imu=sample.estimated_state.imu.valid=true;
+        sample.estimated_state.imu.acceleration_operator=ImuAccelerationOperator::PhysicsWorldMeanEndpointBodyAtCom;
+        sample.estimated_state.imu.integration_interval_s=.005;
+        const auto named=telemetry_json::serializeControlStepPacket(sample);
+        if(!expect(named.find("\"acceleration_operator\":\"physics_world_mean_endpoint_body_at_com\"")!=std::string::npos&&
+            named.find("\"integration_interval_s\":0.005")!=std::string::npos&&
+            named.find("\"acquisition_clock_qualified\":false")!=std::string::npos,
+            "typed interval timing missing or promoted to clock qualification"))return EXIT_FAILURE;
+        sample.estimated_state.imu.integration_interval_s=std::nan("");
+        const auto bad=telemetry_json::serializeControlStepPacket(sample);
+        if(!expect(bad.find("\"integration_interval_s\":0")!=std::string::npos&&
+            bad.find("\"interval_duration_valid\":false")!=std::string::npos,
+            "invalid timing emitted nonfinite JSON or valid interval"))return EXIT_FAILURE;
+    }
     if (!test_exact_keys_and_schema_version()) {
         return EXIT_FAILURE;
     }

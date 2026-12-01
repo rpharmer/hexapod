@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "artifact_type": "neutral_local_cues_install_and_rail_off_rehearsal",
+  "date": "2026-10-10",
+  "tree_revision": "bee95cd4b87831ef6c807e8f270130232448fa9a",
+  "tree_state": "dirty; pre-existing work preserved",
+  "protocol_revision": 4,
+  "firmware": {
+    "path_on_pi": "/tmp/hexapod-client-local-cues-20261010.elf",
+    "sha256": "9ae82dcd069e08b735e0bd60e32c4e2705eeb0c5db780e0bff1a04172d5b3924",
+    "program_verify": "Verified OK; reset"
+  },
+  "previous_flash": {
+    "path_on_pi": "/home/volly/pico/servo2040-before-local-cues-20261010-01.bin",
+    "size_bytes": 2097152,
+    "sha256": "90237c3470468d9d4ca581d8d0d482ba5d603f190467df9623f83a96cc8365b4",
+    "previous_image_verified_against": "/tmp/hexapod-client-neutral-20261010.elf"
+  },
+  "tool_bundle_on_pi": "/tmp/hexapod-local-cues.w52uwv/hexapod-pi-bridge",
+  "tools_sha256": {
+    "bench_neutral_stance_supported_py": "b784678a0e5a966fbfb9e007c09f2cd119bbc61402757a249929c28f155fba01",
+    "neutral_bench_cues_py": "5f35cc10a658345503c28fe492070801eb91fafc85d2df4c9f5e7494776dbb80",
+    "rehearse_neutral_cues_py": "2e68f3fe9a0e4797ea977787b877884343fec54d3a8e19aaef8ce4d911eee6da"
+  },
+  "safety_context": {
+    "physical_servo_supply_off_confirmed": true,
+    "robot_supported_confirmed": true,
+    "leds_visible_confirmed": true,
+    "powered_movement_authorized_this_batch": false
+  },
+  "cue_contract_probe": {
+    "capabilities": 134,
+    "neutral_cue_contract_version": 1,
+    "neutral_shutdown_red_override": true,
+    "outputs_disabled": 18,
+    "rail_voltage_v": 0.06317232549190521,
+    "rail_current_a": 0
+  },
+  "source_capture": {
+    "pi_path": "/home/volly/pico/neutral-led-rehearsal-20261010-01.json",
+    "local_path": "docs/testing-baselines/hardware/neutral-led-rehearsal-2026-10-10-01.json",
+    "sha256": "eb99fad1bd4d22f30b56018d14cfdc2c5365914385b598b6185f06678eed7349",
+    "preserved_unchanged": true
+  },
+  "rehearsal": {
+    "status": "led_rehearsal_completed_no_actuation",
+    "samples": 1426,
+    "max_rail_v": 0.06891526281833649,
+    "min_rail_v": 0.05742938444018364,
+    "max_current_a": 0,
+    "final_voltage_v": 0.06030085310339928,
+    "final_current_a": 0,
+    "events": [
+      {
+        "event": "rehearsal_supported",
+        "elapsed_s": 0.013029301539063454
+      },
+      {
+        "event": "rehearsal_lower",
+        "elapsed_s": 3.0161809930577874
+      },
+      {
+        "event": "rehearsal_raise",
+        "elapsed_s": 13.01271058153361
+      }
+    ],
+    "no_actuator_commands_sent": true,
+    "rail_off_readback_confirmed": true
+  },
+  "operator_observation": "Yes—colours and countdown clear",
+  "shutdown_red_testing": "Native firmware tests verify watchdog/liveness, relay/all-off and mask fault override, non-red rejection, no freshness refresh. Device contract queried. Hardware watchdog-under-load not tested in this batch.",
+  "final_readonly": {
+    "outputs_disabled": 18,
+    "rail_voltage_v": 0.06317232549190521,
+    "rail_current_a": 0,
+    "bridge_services": "both inactive"
+  },
+  "tests": {
+    "native_firmware_ctests": "3/3",
+    "selected_bridge_ctests": "7/7",
+    "server_protocol_metadata": "1/1",
+    "pi_native_neutral_tests": "28/28",
+    "pi_native_cue_tests": "7/7",
+    "release_usb_firmware_build": "pass"
+  },
+  "decision": "Keep local LED/console cues. Chat-only guided transfer is blocked. No servo, relay or target commands in the rehearsal; no new loaded stance or gait qualification. Next requires direct interactive operator console/control, catching support and fresh physical review. No automatic powered run."
+}
