@@ -12,7 +12,10 @@ on:
 
 jobs:
   quality-gates:
-    runs-on: ubuntu-latest
+    # Pin to 24.04: ubuntu-latest is 26.04 (GCC 15 / Python 3.14). Pip
+    # pin==4.1.0 wheels there link the sim, but hexapod-physics-sim --serve
+    # exits before ConfigAck and every live PhysicsSimBridge CTest fails.
+    runs-on: ubuntu-24.04
     env:
       DEPS_PREFIX: ${{ github.workspace }}/.deps/install
       DEPS_SRC: ${{ github.workspace }}/.deps/src
@@ -29,20 +32,19 @@ jobs:
           path: |
             .ccache
             .deps/install
-            .deps/pinocchio
             .deps/src/toml11/build
             .deps/src/CppLinuxSerial/build
             hexapod-physics-sim/build
             hexapod-server/build-tests
             hexapod-client/build-host-tests
-          key: ${{ runner.os }}-quality-gates-${{ hashFiles('.github/workflows/ci.yml', 'scripts/verify.sh', 'scripts/setup_pinocchio.sh', 'scripts/lib/pinocchio_env.sh', '**/CMakeLists.txt', '**/CMakePresets.json') }}
+          key: ${{ runner.os }}-quality-gates-24.04-${{ hashFiles('.github/workflows/ci.yml', 'scripts/verify.sh', 'scripts/setup_pinocchio.sh', 'scripts/lib/pinocchio_env.sh', '**/CMakeLists.txt', '**/CMakePresets.json') }}
 
       - name: Install dependencies
         run: |
           set -euo pipefail
 
           sudo apt-get update
-          sudo apt-get install -y cmake build-essential git ccache python3-pip
+          sudo apt-get install -y cmake build-essential git ccache
 
           mkdir -p "$DEPS_PREFIX" "$DEPS_SRC"
 
@@ -67,21 +69,9 @@ jobs:
             cmake --install "$DEPS_SRC/CppLinuxSerial/build"
           fi
 
-          # Pinocchio 4.1 is required by hexapod-physics-sim on UNIX. Use the
-          # repository-local pip prefix so Actions can cache `.deps/pinocchio`
-          # (robotpkg installs under /opt/openrobots are not cacheable here).
-          if [[ ! -f .deps/pinocchio/cmeel.prefix/lib/cmake/pinocchio/pinocchioConfig.cmake ]]; then
-            mkdir -p .deps/pinocchio
-            python3 -m pip install --upgrade --target .deps/pinocchio \
-              "pin==4.1.0" cmeel-eigen cmeel-urdfdom-headers
-          fi
-          if [[ ! -f .deps/pinocchio/cmeel.prefix/lib/cmake/pinocchio/pinocchioConfig.cmake ]]; then
-            echo "Pinocchio 4.1 CMake package missing after pip install" >&2
-            exit 1
-          fi
-          # shellcheck disable=SC1091
-          source scripts/lib/pinocchio_env.sh
-          echo "Pinocchio CMake package ready under .deps/pinocchio/cmeel.prefix"
+          # Supported Ubuntu 24.04 path: robotpkg Pinocchio 4.1 under
+          # /opt/openrobots (see scripts/setup_pinocchio.sh).
+          ./scripts/setup_pinocchio.sh
 
           ccache --show-stats || true
 
