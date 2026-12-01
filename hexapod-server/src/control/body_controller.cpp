@@ -3689,7 +3689,7 @@ LegTargets BodyController::update(const RobotState& est,
             }
         }
         const bool measured_exchange_live = tripod_exchange &&
-            (tripod_exchange->stop_owned ||
+            (tripod_exchange->return_owned ||
              (walking && intent.gait == GaitType::TRIPOD));
         if (measured_exchange_live &&
             used_stance_kinematics && issued_targets && tripod_exchange->measured_handoff_feet[leg]) {
@@ -3722,7 +3722,7 @@ LegTargets BodyController::update(const RobotState& est,
             }
         }
         if (measured_exchange_live &&
-            (used_stance_kinematics || tripod_exchange->stop_owned) && measured_pose_valid &&
+            (used_stance_kinematics || tripod_exchange->return_owned) && measured_pose_valid &&
             issued_targets && tripod_exchange->measured_plants_world[leg]) {
             const auto& geo = geometry_.legGeometry[leg];
             const Vec3 previous = LegFK{}.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m;

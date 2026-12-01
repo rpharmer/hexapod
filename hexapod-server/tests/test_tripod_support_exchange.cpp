@@ -468,9 +468,10 @@ void checkCommandedStopRetainsActiveReturn() {
 
     const std::uint64_t stop_us = replay.time_us + 5'000;
     replay.exchange.reset(stop_us);
-    require(replay.exchange.ownsCommandedStop(),
+    require(replay.exchange.ownsActiveReturn() &&
+                replay.exchange.returnOwnership() == TripodSupportExchange::ReturnOwnership::Stop,
             "STAND must hand ownership to the active return");
-    require(replay.exchange.targets().stop_owned &&
+    require(replay.exchange.targets().return_owned &&
                 replay.exchange.targets().preserve_measured_support,
             "Stop ownership must drop travel demand and keep publishing returns");
 
@@ -481,7 +482,7 @@ void checkCommandedStopRetainsActiveReturn() {
     replay.robot.foot_normal_impulse_ns[donor] = 0.0;
     replay.robot.body_twist_state.body_trans_m.z = .144;
     const auto held = replay.tick(GaitType::TRIPOD, gait);
-    require(replay.exchange.ownsCommandedStop(),
+    require(replay.exchange.ownsActiveReturn(),
             "Stop ownership must survive the next control tick");
     require(replay.exchange.targets().returns[donor].start_us == start_us &&
                 replay.exchange.targets().returns[donor].compact,
@@ -493,9 +494,87 @@ void checkCommandedStopRetainsActiveReturn() {
             "The owned return leg must remain a swing command through STAND");
 
     replay.exchange.reset();
-    require(!replay.exchange.ownsCommandedStop() &&
+    require(!replay.exchange.ownsActiveReturn() &&
                 !replay.exchange.targets().returns[donor].start_us,
             "A safety wipe must still clear stop ownership immediately");
+}
+
+void checkCommandChangeAndEventRetainActiveReturn() {
+    const int donor = 4;
+    auto launch = [&] {
+        Replay replay;
+        replay.init(1, donor, 2);
+        replay.reserve_measured_support = true;
+        replay.retain_receiver_request = true;
+        replay.robot.valid = true;
+        replay.robot.has_body_twist_state = true;
+        replay.robot.has_foot_contact_observation = true;
+        replay.robot.has_foot_normal_impulse = true;
+        replay.robot.foot_normal_impulse_ns.fill(3.0 * kDt);
+        replay.slot_s = .500;
+        auto gait = replay.stance();
+        gait.phase[0] = .490;
+        gait.phase[3] = .495;
+        replay.tick(GaitType::WAVE, gait);
+        Replay::planSwing(gait, donor, .501);
+        require(replay.tick(GaitType::TRIPOD, gait).in_stance[donor],
+                "Reversal fixture needs a measured reservation");
+        replay.robot.foot_normal_impulse_ns[donor] = .5 * kDt;
+        replay.tick(GaitType::TRIPOD, gait);
+        replay.tick(GaitType::TRIPOD, gait);
+        require(!replay.tick(GaitType::TRIPOD, gait).in_stance[donor] &&
+                    replay.exchange.targets().returns[donor].compact,
+                "Reversal fixture needs an airborne measured return");
+        return replay;
+    };
+
+    {
+        auto replay = launch();
+        const auto start_us = replay.exchange.targets().returns[donor].start_us;
+        require(replay.exchange.retainActiveReturns(
+                    replay.time_us + 5'000, TripodSupportExchange::ReturnOwnership::CommandChange),
+                "A reversal must retain an airborne return");
+        require(replay.exchange.ownsActiveReturn() &&
+                    replay.exchange.returnOwnership() ==
+                        TripodSupportExchange::ReturnOwnership::CommandChange &&
+                    replay.exchange.targets().return_owned &&
+                    !replay.exchange.targets().preserve_measured_support,
+                "Reversal ownership keeps body demand while inhibiting new departures");
+        auto gait = replay.stance();
+        Replay::planSwing(gait, 0, .55);
+        replay.robot.foot_contacts[donor] = false;
+        replay.robot.foot_normal_impulse_ns[donor] = 0.0;
+        replay.robot.body_twist_state.body_trans_m.z = .144;
+        const auto held = replay.tick(GaitType::TRIPOD, gait);
+        require(replay.exchange.targets().returns[donor].start_us == start_us &&
+                    replay.exchange.targets().returns[donor].compact,
+                "Reversal must keep the bounded descent");
+        require(held.in_stance[0],
+                "Reversal ownership must inhibit a newly scheduled departure");
+        require(!held.in_stance[donor],
+                "The owned return leg must remain a swing command through reversal");
+    }
+
+    {
+        auto replay = launch();
+        const auto start_us = replay.exchange.targets().returns[donor].start_us;
+        // Drop the evidence that usableMeasuredSupport requires. prepare must
+        // promote the airborne return to event ownership instead of wiping it.
+        replay.robot.has_foot_normal_impulse = false;
+        auto gait = replay.stance();
+        replay.robot.foot_contacts[donor] = false;
+        replay.robot.body_twist_state.body_trans_m.z = .144;
+        const auto held = replay.tick(GaitType::TRIPOD, gait);
+        require(replay.exchange.ownsActiveReturn() &&
+                    replay.exchange.returnOwnership() == TripodSupportExchange::ReturnOwnership::Event,
+                "Evidence loss mid-flight must become an event-triggered handoff");
+        require(replay.exchange.targets().returns[donor].start_us == start_us &&
+                    replay.exchange.targets().returns[donor].compact &&
+                    !replay.exchange.targets().preserve_measured_support,
+                "Event ownership keeps the bounded descent without zeroing travel");
+        require(!held.in_stance[donor],
+                "Event ownership must keep commanding the owned return");
+    }
 }
 }
 
@@ -503,6 +582,7 @@ int main() {
     checkRecordedReturnSupport();
     checkMeasuredReservation();
     checkCommandedStopRetainsActiveReturn();
+    checkCommandChangeAndEventRetainActiveReturn();
     Replay replay;
     replay.init(2, 0, 4);
     replay.finishAndCheckFollowingRelease();

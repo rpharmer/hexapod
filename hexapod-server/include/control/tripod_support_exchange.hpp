@@ -36,9 +36,9 @@ struct TripodExchangeTargets {
     std::array<TripodReturnTarget, kNumLegs> returns{};
     std::array<std::optional<Vec3>, kNumLegs> measured_plants_world{};
     bool preserve_measured_support{};
-    // STAND interrupted an airborne measured return. Keep emitting the bounded
-    // descent and planted anchors even while walking is false.
-    bool stop_owned{};
+    // An owned measured return must finish (STAND, reversal, or event). Keep
+    // emitting the bounded descent and planted anchors; inhibit new bookings.
+    bool return_owned{};
     bool group_owns_stance{};
     std::array<bool, kNumLegs> recent_group_landing{};
     int landed_tripod_leg{-1};
@@ -66,13 +66,20 @@ public:
         const std::array<bool, kNumLegs>* raw_sim_contacts{};
     };
 
+    enum class ReturnOwnership { None, Stop, CommandChange, Event };
+
     void reset(std::uint64_t commanded_stop_us = 0);
+    // Keep airborne measured returns through a stop, reversal, or event. Returns
+    // false when nothing was airborne (caller may wipe or ignore).
+    bool retainActiveReturns(std::uint64_t now_us, ReturnOwnership reason);
     void prepare(const Sample& sample, const GaitState* previous, GaitState& gait);
     void resolve(const Sample& sample, const JointTargets* issued,
                  const std::array<TripodTravelPreview, kNumLegs>& previews, GaitState& gait);
 
     [[nodiscard]] bool completedMeasuredGroup() const { return recent_group_until_us_ != 0; }
-    [[nodiscard]] bool ownsCommandedStop() const { return stop_owned_; }
+    [[nodiscard]] bool hasActiveMeasuredReturn() const;
+    [[nodiscard]] bool ownsActiveReturn() const { return return_owned_; }
+    [[nodiscard]] ReturnOwnership returnOwnership() const { return ownership_; }
     const TripodExchangeTargets& targets() const { return targets_; }
 
 private:
@@ -158,8 +165,7 @@ private:
     void prepareMeasuredReservation(const Sample& sample, const GaitState* previous, GaitState& gait);
     void resolveMeasuredReservation(const Sample& sample, const JointTargets* issued, GaitState& gait);
     void cancelMeasuredReservation(GaitState& gait);
-    [[nodiscard]] bool hasActiveMeasuredReturn() const;
-    void finishCommandedStopIfIdle();
+    void finishReturnOwnershipIfIdle();
 
     void observeTransition(const Sample& sample, const GaitState* previous, const GaitState& gait);
     void prepareReceiver(const Sample& sample, const GaitState* previous, GaitState& gait);
@@ -196,6 +202,7 @@ private:
     bool reserve_window_{};
     bool waiting_for_receiver_{};
     bool exchange_live_{};
-    bool stop_owned_{};
-    std::uint64_t stop_us_{};
+    bool return_owned_{};
+    ReturnOwnership ownership_{ReturnOwnership::None};
+    std::uint64_t retain_us_{};
 };

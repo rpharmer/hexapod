@@ -142,4 +142,7 @@ private:
     InPlaceTurnHold turn_hold_{};
     TripodSupportExchange tripod_exchange_{};
     bool absolute_position_feedback_{false};
+    bool have_tripod_exchange_cmd_{false};
+    double previous_exchange_cmd_vx_{};
+    double previous_exchange_cmd_vy_{};
 };

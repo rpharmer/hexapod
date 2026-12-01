@@ -7151,18 +7151,19 @@ response-reservation/owned-body-continuation directory.
 `TripodSupportExchange::reset(commanded_stop_us)` no longer
 wipes an airborne measured return. On STAND it keeps the
 active `WaveStepExecutor` descents and planted anchors,
-sets `targets_.stop_owned` / `preserve_measured_support`,
-and fills `skip_measured_departure_` so no new booking can
-open. Pending (not yet released) reservations are cancelled.
+sets `ReturnOwnership::Stop` with `targets_.return_owned` /
+`preserve_measured_support`, and fills
+`skip_measured_departure_` so no new booking can open.
+Pending (not yet released) reservations are cancelled.
 A zero-argument `reset()` still clears everything for safety
 faults and recovery holds.
 
 `control_pipeline` calls that stop handoff when mode is STAND,
 then keeps `prepare` / `resolve` running while
-`ownsCommandedStop()` is true even though `coordinate_gait`
+`ownsActiveReturn()` is true even though `coordinate_gait`
 (and therefore `exchange_enabled`) is false outside WALK.
 `body_controller` applies measured return and plant targets
-when `stop_owned` is set, so the bounded descent continues
+when `return_owned` is set, so the bounded descent continues
 while walking is false.
 
 Focused CTests: `test_tripod_support_exchange` (new
@@ -7170,7 +7171,32 @@ Focused CTests: `test_tripod_support_exchange` (new
 `test_measured_handoff_coordinator` pass. The archived
 `l1-ground-recovery/shared-fitter` stop physics fixture still
 depends on experimental `HEXAPOD_TEST_*` trial-server patches
-outside this tree; it was not re-scored here. Next H3 screen
-after wiring that fixture (or an equivalent in-tree scenario):
-retest the exact stop tape, then a reversal and a general
-event-triggered handoff.
+outside this tree; it was not re-scored here.
+
+##### Timing / reversal and event-triggered return ownership (2026-12-01)
+
+Generalize the stop owner into
+`TripodSupportExchange::retainActiveReturns(now_us, reason)`
+with `ReturnOwnership::{Stop,CommandChange,Event}`:
+
+- **Stop** (STAND): zeros travel via
+  `preserve_measured_support` and finishes airborne returns.
+- **CommandChange** (reversal): planar command cosine
+  `< -0.5` while a measured return is airborne. Keeps body
+  demand; still inhibits new departures until the owned
+  descent lands.
+- **Event**: evidence loss mid-flight
+  (`!usableMeasuredSupport` while a return is active)
+  promotes the descent to ownership instead of wiping it.
+
+`control_pipeline` tracks the previous exchange command and
+calls `retainActiveReturns(..., CommandChange)` on reversal.
+Ownership clears via `finishReturnOwnershipIfIdle()` once no
+active measured return remains.
+
+Focused CTests: `test_tripod_support_exchange` adds
+`checkCommandChangeAndEventRetainActiveReturn`;
+`test_measured_handoff_coordinator` still passes. Next H3→H4
+screen: retest the archived stop physics fixture (or an
+in-tree equivalent), then a paired reversal timing window
+under H4 comparison criteria.
