@@ -526,9 +526,10 @@ Definitions in `hexapod-common/include/physics_sim_protocol.hpp`.
     cleared). Existing frozen cutpoints are never recaptured.
     Sequential turn-entry never retriggers this one-shot (`standCutpointCaptured`).
   - Topology rebuild resets Pinocchio's `ADMMSolverResult` (`isValid=false`), so
-    `warmstart_rho_with_previous_result` alone cannot recover rho. The plant
-    stashes the last accepted rho and re-seeds via `rho_init`; cutpoint restore
-    reloads that stash. Host `test_replay_exchange_cutpoint` compares live
+    `warmstart_rho_with_previous_result` alone cannot recover rho across a
+    cutpoint exchange. Cutpoint restore reloads the stashed last accepted rho
+    and arms a one-shot `rho_init` re-seed; live contact-count changes keep
+    spectral rho init. Host `test_replay_exchange_cutpoint` compares live
     mid-window continuation against a fresh-model restore with and without the
     dumped rho.
 - `HEXAPOD_PINOCCHIO_CUTPOINT_DUMP_REQUEST=<trigger-file>` /

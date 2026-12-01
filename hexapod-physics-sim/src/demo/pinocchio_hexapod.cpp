@@ -928,11 +928,13 @@ struct PinocchioHexapodModel::Impl {
     bool contactPrecondition = false;
     bool implicitDamping = false;
     std::uint64_t contactOrderSeed = 0;
-    /// Survives `contactSolverResult.reset()` on topology rebuild so Pinocchio
-    /// can still warm-start rho via `rho_init` when `res.isValid()` is false.
+    /// Survives `contactSolverResult.reset()` so a cutpoint restore can re-seed
+    /// Pinocchio via `rho_init` when `res.isValid()` is false. Live topology
+    /// rebuilds must not use this path — that changes gait vs spectral init.
     double lastAdmmRho = 0.0;
     double lastSpectralRhoPower = 0.0;
     bool haveLastAdmmRho = false;
+    bool seedAdmmRhoFromStash = false;
 
     struct WarmContact {
         Eigen::Vector3d impulse = Eigen::Vector3d::Zero();
@@ -1449,6 +1451,7 @@ void PinocchioHexapodModel::resetWarmStarts() {
     impl_->lastAdmmRho = 0.0;
     impl_->lastSpectralRhoPower = 0.0;
     impl_->haveLastAdmmRho = false;
+    impl_->seedAdmmRhoFromStash = false;
     impl_->contactSolverResult.reset();
     impl_->contactSolver.reset();
 }
@@ -2155,14 +2158,16 @@ bool PinocchioHexapodModel::restoreDiagnosticCutpoint(World& world, const char* 
             (std::isfinite(spectralRhoPowerValue) ? spectralRhoPowerValue
                                                   : impl_->spectralRhoPowerInit);
         impl_->haveLastAdmmRho = true;
-        // Seed Pinocchio's result so same-process warmstart_rho can also see it
-        // before the next topology rebuild. Fresh models still rely on rho_init.
+        // One-shot: next proximal solve re-seeds via rho_init after topology
+        // rebuild clears result.isValid(). Do not leave this armed for live gait.
+        impl_->seedAdmmRhoFromStash = true;
         impl_->contactSolverResult.rho = impl_->lastAdmmRho;
         impl_->contactSolverResult.spectral_rho_power = impl_->lastSpectralRhoPower;
     } else {
         impl_->lastAdmmRho = 0.0;
         impl_->lastSpectralRhoPower = 0.0;
         impl_->haveLastAdmmRho = false;
+        impl_->seedAdmmRhoFromStash = false;
     }
     if (!applyServoTargets(world, impl_->lastServoTargets)) {
         return false;
@@ -3411,15 +3416,17 @@ bool PinocchioHexapodModel::stepProximal(
             solverSettings.tau = impl_->admmTau;
             solverSettings.spectral_rho_power_init = impl_->spectralRhoPowerInit;
             solverSettings.warmstart_rho_with_previous_result = impl_->warmstartRho;
-            // Topology rebuild resets ADMMSolverResult (isValid=false), so Pinocchio
-            // ignores warmstart_rho_with_previous_result. Re-seed via rho_init from
-            // the stashed last accepted rho (also restored from cutpoints).
-            if (impl_->haveLastAdmmRho && impl_->warmstartRho
+            // Cutpoint restore only: topology rebuild resets ADMMSolverResult
+            // (isValid=false), so warmstart_rho_with_previous_result is ignored.
+            // Armed by restoreDiagnosticCutpoint; cleared after one apply so live
+            // contact-count changes keep spectral rho init.
+            if (impl_->seedAdmmRhoFromStash && impl_->haveLastAdmmRho && impl_->warmstartRho
                 && std::isfinite(impl_->lastAdmmRho) && impl_->lastAdmmRho > 0.0) {
                 solverSettings.rho_init = impl_->lastAdmmRho;
                 if (std::isfinite(impl_->lastSpectralRhoPower)) {
                     solverSettings.spectral_rho_power_init = impl_->lastSpectralRhoPower;
                 }
+                impl_->seedAdmmRhoFromStash = false;
             }
             solverSettings.solve_ncp = true;
             solverSettings.stat_record = false;

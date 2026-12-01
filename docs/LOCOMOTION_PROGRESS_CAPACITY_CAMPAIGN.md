@@ -318,9 +318,10 @@ and simulator SHA-256 `386db54c80feb2926530645002634fbaef6feb0f793f61465aaf42314
 
 Diagnostic underlay for exact plant exchange, not a gait lever. Mid-window
 `stand_cutpoint` dumps now persist `admm_rho` / `spectral_rho_power`,
-`contact_order_seed`, and `contact_set_signature`. Restore reloads them; the
-proximal step re-seeds Pinocchio via `rho_init` because topology rebuild resets
-`ADMMSolverResult` and breaks `warmstart_rho_with_previous_result`. Host
+`contact_order_seed`, and `contact_set_signature`. Restore reloads them and
+arms a one-shot proximal `rho_init` re-seed (topology rebuild resets
+`ADMMSolverResult` and breaks `warmstart_rho_with_previous_result`). Live
+contact-count changes keep spectral rho init so gait does not change. Host
 `test_replay_exchange_cutpoint` gates that a fresh-model restore with dumped rho
 matches live continuation at least as well as a stripped cutpoint. Frozen P0/P5
 fixtures are unchanged. Pre-release / early-gait exchange drift may still remain
