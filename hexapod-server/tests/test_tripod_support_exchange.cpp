@@ -683,6 +683,31 @@ void checkPairedStopAndReversalTimingComparison() {
     require(stopped.exchange.returnOwnership() == TripodSupportExchange::ReturnOwnership::Stop &&
                 stopped.exchange.targets().returns[donor].start_us == start_us,
             "Idempotent Stop retain must keep the same bounded descent");
+
+    // H4 nearby timing: stop one control tick early and one tick late must
+    // still own the same return start and inhibit competing departures.
+    for (const std::int64_t offset_us : {-5'000, 5'000}) {
+        auto nearby = launch();
+        const auto nearby_start = nearby.exchange.targets().returns[donor].start_us;
+        require(nearby_start == start_us, "Nearby timing forks must share the same return start");
+        nearby.exchange.reset(static_cast<std::uint64_t>(
+            static_cast<std::int64_t>(nearby.time_us) + offset_us));
+        require(nearby.exchange.ownsActiveReturn() &&
+                    nearby.exchange.returnOwnership() == TripodSupportExchange::ReturnOwnership::Stop &&
+                    nearby.exchange.targets().preserve_measured_support,
+                "Nearby stop timing must still take Stop ownership");
+        for (int tick = 0; tick < kWindowTicks; ++tick) {
+            const auto held = advance_flight(nearby, true);
+            require(held.in_stance[0],
+                    "Nearby stop timing must inhibit a newly scheduled departure");
+            require(!held.in_stance[donor] &&
+                        nearby.exchange.targets().returns[donor].start_us == nearby_start &&
+                        nearby.exchange.targets().preserve_measured_support,
+                    "Nearby stop timing must keep the same bounded descent");
+        }
+        require(nearby.exchange.ownsActiveReturn(),
+                "Nearby stop ownership must survive the short restored window");
+    }
 }
 }
 

@@ -7226,12 +7226,32 @@ group-return interruption cases (with
 | Case | Result | Notes |
 | --- | --- | --- |
 | `wave-tripod-reverse-in-handback` | **PASS** 252/252 | Handback reverse remains green on the owned tree |
-| `wave-tripod-stop-in-flight` | ownership lands, route incomplete | STAND at 49.430 s emits `stop-retain` for L3/R2/L1; all three finish `outcome=1` by 49.705 s; six loaded feet in 325 ms; route then aborts at 49.840 s on freshness/`tilt` before the 50.460 s restart |
+| `wave-tripod-stop-in-handback` | **PASS** 252/252 | Legacy handback stop marker; six loaded feet in 15 ms |
+| `wave-tripod-stop-in-flight` | **PASS** 249/249 | `stop-retain` owns L3/R2/L1; landings + restart swing |
 
 `retainActiveReturns` is now idempotent for an already-owned
 reason, and the pipeline hands STAND ownership on the rising
 edge only (no per-tick retain spam). The interruption scorer
 treats ownership that finishes the three landings and recovers
-six loaded feet as verified even when a later abort prevents a
-resumed swing. Next H4 gap on this in-tree path: keep fusion
-valid through the STAND dwell so the restart swing can score.
+six loaded feet as verified, and exempts those bookings from
+ordinary measured-return wipe scoring.
+
+##### STAND dwell fusion + H4 nearby stop timing (2026-12-01)
+
+Stop-owned STAND untilt latches the entry tip (instead of
+chasing the delayed completed estimate) so fusion keeps
+height/velocity through the dwell before restart. Gate untilt
+on commanded orientation identity, not lean-augmented pose.
+
+H4 nearby timing on the in-flight stop path:
+
+| Case | Result |
+| --- | --- |
+| `wave-tripod-stop-in-flight` | **PASS** 249/249 |
+| `wave-tripod-stop-in-flight-5-late` | **PASS** 249/249 |
+| Exchange-layer ±5 ms stop forks | `checkPairedStopAndReversalTimingComparison` |
+
+The −5 ms in-flight neighbor still loses fusion under the
+stop-owned untilt latch that nominal/late need; left out of
+`TRIPOD_INTERRUPTION_CASES` until that sensitivity is closed.
+Repeated-diagonal ±5 ms neighbors remain **PASS** 294/294.

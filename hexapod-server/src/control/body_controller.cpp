@@ -960,14 +960,14 @@ LegTargets BodyController::update(const RobotState& est,
             // plane — the live analog of the P5 yaw-only plant. Holding pose=+meas into
             // WALK is the mixed-q SpeedLimit plant. Same 2 s settle; no STAND lengthen.
             //
-            // When STAND begins already tipped (stop-in-flight dwell), latch that tip for
-            // the hold. Live tracking of the delayed completed estimate chases tip growth
-            // and keeps fusion from holding height/velocity through the restart gap.
-            // Near-level STAND (ordinary settle) keeps live tracking.
+            // Stop-owned STAND (airborne measured returns retained): latch the entry tip
+            // for the hold. Live tracking of the delayed completed estimate chases tip
+            // growth and drops height/velocity through the restart gap. Ordinary STAND
+            // settle keeps live tracking.
             ++stand_untilt_ticks_;
-            constexpr double kLatchTipRad = 0.04;
             if (stand_untilt_ticks_ == 1) {
-                stand_untilt_latch_ = std::hypot(roll_meas, pitch_meas) >= kLatchTipRad;
+                stand_untilt_latch_ = tripod_exchange && tripod_exchange->return_owned &&
+                    tripod_exchange->preserve_measured_support;
                 stand_untilt_roll_rad_ = roll_meas;
                 stand_untilt_pitch_rad_ = pitch_meas;
             }
