@@ -576,6 +576,106 @@ void checkCommandChangeAndEventRetainActiveReturn() {
                 "Event ownership must keep commanding the owned return");
     }
 }
+
+// H4-style short restored window at the exchange layer: fork one airborne
+// measured return into uninterrupted / stop / reverse / wipe branches and
+// compare ownership, travel demand, departure inhibition and return continuity.
+void checkPairedStopAndReversalTimingComparison() {
+    const int donor = 4;
+    constexpr int kWindowTicks = 8;
+    auto launch = [&] {
+        Replay replay;
+        replay.init(1, donor, 2);
+        replay.reserve_measured_support = true;
+        replay.retain_receiver_request = true;
+        replay.robot.valid = true;
+        replay.robot.has_body_twist_state = true;
+        replay.robot.has_foot_contact_observation = true;
+        replay.robot.has_foot_normal_impulse = true;
+        replay.robot.foot_normal_impulse_ns.fill(3.0 * kDt);
+        replay.slot_s = .500;
+        auto gait = replay.stance();
+        gait.phase[0] = .490;
+        gait.phase[3] = .495;
+        replay.tick(GaitType::WAVE, gait);
+        Replay::planSwing(gait, donor, .501);
+        require(replay.tick(GaitType::TRIPOD, gait).in_stance[donor],
+                "Paired timing fixture needs a measured reservation");
+        replay.robot.foot_normal_impulse_ns[donor] = .5 * kDt;
+        replay.tick(GaitType::TRIPOD, gait);
+        replay.tick(GaitType::TRIPOD, gait);
+        require(!replay.tick(GaitType::TRIPOD, gait).in_stance[donor] &&
+                    replay.exchange.targets().returns[donor].compact,
+                "Paired timing fixture needs an airborne measured return");
+        return replay;
+    };
+    auto advance_flight = [&](Replay& replay, bool schedule_competing_departure) {
+        auto gait = replay.stance();
+        if (schedule_competing_departure) Replay::planSwing(gait, 0, .55);
+        replay.robot.foot_contacts[donor] = false;
+        replay.robot.foot_normal_impulse_ns[donor] = 0.0;
+        replay.robot.body_twist_state.body_trans_m.z = .144;
+        return replay.tick(GaitType::TRIPOD, gait);
+    };
+
+    auto uninterrupted = launch();
+    auto stopped = uninterrupted;
+    auto reversed = uninterrupted;
+    auto wiped = uninterrupted;
+    const auto fork_us = uninterrupted.time_us;
+    const auto start_us = uninterrupted.exchange.targets().returns[donor].start_us;
+    require(start_us != 0, "Paired timing fork needs a started return");
+
+    stopped.exchange.reset(fork_us + 5'000);
+    require(stopped.exchange.ownsActiveReturn() &&
+                stopped.exchange.returnOwnership() == TripodSupportExchange::ReturnOwnership::Stop &&
+                stopped.exchange.targets().preserve_measured_support,
+            "Stop branch zeros travel while owning the descent");
+    require(reversed.exchange.retainActiveReturns(
+                fork_us + 5'000, TripodSupportExchange::ReturnOwnership::CommandChange) &&
+                reversed.exchange.returnOwnership() ==
+                    TripodSupportExchange::ReturnOwnership::CommandChange &&
+                !reversed.exchange.targets().preserve_measured_support,
+            "Reverse branch keeps body demand under CommandChange ownership");
+    wiped.exchange.reset();
+    require(!wiped.exchange.ownsActiveReturn() &&
+                !wiped.exchange.targets().returns[donor].start_us,
+            "Legacy wipe branch must clear the airborne return at the fork");
+
+    for (int tick = 0; tick < kWindowTicks; ++tick) {
+        const auto free = advance_flight(uninterrupted, true);
+        const auto held_stop = advance_flight(stopped, true);
+        const auto held_reverse = advance_flight(reversed, true);
+        advance_flight(wiped, true);
+
+        require(!free.in_stance[donor] &&
+                    uninterrupted.exchange.targets().returns[donor].start_us == start_us,
+                "Uninterrupted branch must keep commanding the same return");
+        require(!uninterrupted.exchange.ownsActiveReturn(),
+                "Uninterrupted branch must not enter return ownership");
+        require(held_stop.in_stance[0],
+                "Stop ownership must inhibit a newly scheduled departure");
+        require(!held_stop.in_stance[donor] &&
+                    stopped.exchange.targets().returns[donor].start_us == start_us &&
+                    stopped.exchange.targets().preserve_measured_support,
+                "Stop branch must keep the bounded descent and zero travel");
+        require(held_reverse.in_stance[0],
+                "Reverse ownership must inhibit a newly scheduled departure");
+        require(!held_reverse.in_stance[donor] &&
+                    reversed.exchange.targets().returns[donor].start_us == start_us &&
+                    !reversed.exchange.targets().preserve_measured_support,
+                "Reverse branch must keep the bounded descent without zeroing travel");
+        require(!wiped.exchange.targets().returns[donor].start_us,
+                "Wipe branch must stay empty through the comparison window");
+    }
+
+    require(uninterrupted.exchange.targets().returns[donor].start_us == start_us &&
+                stopped.exchange.targets().returns[donor].start_us == start_us &&
+                reversed.exchange.targets().returns[donor].start_us == start_us,
+            "Paired stop and reverse must preserve the same return start as the uninterrupted branch");
+    require(stopped.exchange.ownsActiveReturn() && reversed.exchange.ownsActiveReturn(),
+            "Ownership must survive the short restored timing window");
+}
 }
 
 int main() {
@@ -583,6 +683,7 @@ int main() {
     checkMeasuredReservation();
     checkCommandedStopRetainsActiveReturn();
     checkCommandChangeAndEventRetainActiveReturn();
+    checkPairedStopAndReversalTimingComparison();
     Replay replay;
     replay.init(2, 0, 4);
     replay.finishAndCheckFollowingRelease();

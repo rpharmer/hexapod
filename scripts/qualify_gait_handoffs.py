@@ -1768,8 +1768,11 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
     restart = restart_ms * 1000 // PERIOD_US + 1
     log.seek(0)
     stops, phase_adoptions, handback_ends = [], [], []
+    retain_events = []
     marker = re.compile(rb"\[(tripod-handoff-stop|tripod-touchdown-phase|tripod-handoff-end)\] "
                         rb"time_us=(\d+)(?: loaded=([01]))?")
+    retain_marker = re.compile(
+        rb"\[tripod-measured-(stop-retain|command-retain|event-retain)\] time_us=(\d+) donor=(\d+)")
     for line in log:
         if match := marker.search(line):
             ticks, remainder = divmod(int(match[2]) - FIRST_CONTROL_US, PERIOD_US)
@@ -1782,6 +1785,12 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
                 stops.append(seq)
             else:
                 phase_adoptions.append(seq)
+        if retain := retain_marker.search(line):
+            ticks, remainder = divmod(int(retain[2]) - FIRST_CONTROL_US, PERIOD_US)
+            seq = ticks + 1
+            if remainder or seq not in frames:
+                raise ValueError("Invalid measured return ownership sample")
+            retain_events.append((retain[1].decode(), seq, int(retain[3])))
 
     groups = {}
     for index, entry in enumerate(reservations):
@@ -1796,6 +1805,7 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
     expected_event = False
     completed_sample = None
     adopted = False
+    owned_retain = [event for event in retain_events if event[1] == change]
     if group:
         launch = reservations[group[0]]["launch_sample"]
         group_phases = [seq for seq in phase_adoptions if seq >= launch]
@@ -1808,8 +1818,16 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
                          not frames[seq][1][leg][2] and frames[seq][1][leg][0] >= .002]
                 if any(b == a + 1 for a, b in zip(clear, clear[1:])):
                     airborne.append(leg)
-            expected_event = (len(interrupted) == 3 and bool(airborne) and
-                              not group_phases and not group_ends and not stops)
+            # H3 ownership retains airborne returns on STAND instead of wiping
+            # them. Accept either the legacy interrupt witness or stop-retain
+            # while the booked returns stay active through the change sample.
+            still_active = [i for i in group if reservations[i].get("end_sample") is None or
+                            reservations[i].get("end_sample", 0) > change]
+            owned_stop = (bool(airborne) and not group_phases and not group_ends and not stops and
+                          len(still_active) == 3 and
+                          any(kind == "stop-retain" for kind, _, _ in owned_retain))
+            expected_event = ((len(interrupted) == 3 and bool(airborne) and
+                               not group_phases and not group_ends and not stops) or owned_stop)
         elif all(reservations[i]["verified"] and reservations[i]["end_sample"] < change for i in group):
             if stage == "handback":
                 expected_event = stops == [change] and not group_phases and not group_ends
@@ -1847,6 +1865,8 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
                   swing["peak_middle_m"] > CLEARANCE_M for swing in swings)
     return {"stage": stage, "change_ms": change_ms, "restart_ms": restart_ms,
             "interrupted_bookings": interrupted, "airborne_legs": airborne,
+            "ownership_retains": [
+                {"kind": kind, "sample": seq, "donor": donor} for kind, seq, donor in owned_retain],
             "six_loaded_feet_ms": regained_ms, "resumed_swing": resumed,
             "handback_completed_sample": completed_sample, "scheduler_adopted": adopted,
             "verified": expected_event and resumed and (stage == "reverse" or regained_ms is not None)}

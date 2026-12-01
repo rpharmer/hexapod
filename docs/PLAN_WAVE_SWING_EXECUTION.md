@@ -7196,7 +7196,25 @@ active measured return remains.
 
 Focused CTests: `test_tripod_support_exchange` adds
 `checkCommandChangeAndEventRetainActiveReturn`;
-`test_measured_handoff_coordinator` still passes. Next H3→H4
-screen: retest the archived stop physics fixture (or an
-in-tree equivalent), then a paired reversal timing window
-under H4 comparison criteria.
+`test_measured_handoff_coordinator` still passes.
+
+##### Paired stop / reversal timing window (2026-12-01)
+
+In-tree H4-style short restored window at the exchange layer:
+`checkPairedStopAndReversalTimingComparison` forks one airborne
+measured return into uninterrupted / stop / reverse / wipe
+branches and checks that stop and reverse preserve the same
+`start_us`, inhibit competing departures, keep ownership for
+the window, and differ on travel demand
+(`preserve_measured_support` only for Stop). The wipe branch
+still clears immediately.
+
+`scripts/qualify_gait_handoffs.py` interruption audit now
+accepts `[tripod-measured-stop-retain]` (and records
+command/event retain markers) for
+`wave-tripod-stop-in-flight` instead of requiring the legacy
+wipe `interrupt` witness. Full physics scoring of that case
+still needs a rebuilt server + Pinocchio sim under
+`--tripod-group-return`; the archived
+`l1-ground-recovery/shared-fitter` stop tape remains blocked
+on out-of-tree `HEXAPOD_TEST_*` trial-server patches.
