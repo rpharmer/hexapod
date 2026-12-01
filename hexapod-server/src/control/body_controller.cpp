@@ -105,9 +105,7 @@ void BodyController::reset() {
     have_support_contact_world_xy_.fill(false);
     last_r2_swing_decomp_ = {};
     stand_untilt_ticks_ = 0;
-    stand_untilt_latch_ = false;
-    stand_untilt_roll_rad_ = 0.0;
-    stand_untilt_pitch_rad_ = 0.0;
+    stand_untilt_stop_owned_ = false;
     wave_receiver_squat_m_ = 0.0;
     wave_body_overshoot_bleed_m_ = 0.0;
 }
@@ -960,37 +958,40 @@ LegTargets BodyController::update(const RobotState& est,
             // plane — the live analog of the P5 yaw-only plant. Holding pose=+meas into
             // WALK is the mixed-q SpeedLimit plant. Same 2 s settle; no STAND lengthen.
             //
-            // Stop-owned STAND (airborne measured returns retained): latch the entry tip
-            // for the hold. Live tracking of the delayed completed estimate chases tip
-            // growth and drops height/velocity through the restart gap. Ordinary STAND
-            // settle keeps live tracking.
-            ++stand_untilt_ticks_;
-            if (stand_untilt_ticks_ == 1) {
-                stand_untilt_latch_ = tripod_exchange && tripod_exchange->return_owned &&
-                    tripod_exchange->preserve_measured_support;
-                stand_untilt_roll_rad_ = roll_meas;
-                stand_untilt_pitch_rad_ = pitch_meas;
+            // Stop-owned STAND (airborne measured returns retained): oppose the live tip
+            // with the walk tilt correction instead of holding pose=+meas. Matching the
+            // delayed completed estimate chases tip growth through the restart gap, and
+            // a single latch/hold policy cannot cover the H4 ±5 ms stop neighbors.
+            // Sticky after ownership clears so the dwell through restart keeps opposing.
+            // Ordinary STAND settle keeps the hold-then-fade plant.
+            const bool stop_owned = tripod_exchange && tripod_exchange->return_owned &&
+                tripod_exchange->preserve_measured_support;
+            if (stop_owned || stand_untilt_stop_owned_) {
+                stand_untilt_stop_owned_ = true;
+                ++stand_untilt_ticks_;
+                pose.roll_rad += body_controller_detail::walkTiltCorrectionRad(
+                    roll_meas, pose.roll_rad, trust_scale);
+                pose.pitch_rad += body_controller_detail::walkTiltCorrectionRad(
+                    pitch_meas, pose.pitch_rad, trust_scale);
+            } else {
+                ++stand_untilt_ticks_;
+                constexpr int kHoldTicks = 80;
+                constexpr int kFadeTicks = 240;
+                double fade = 0.0;
+                if (stand_untilt_ticks_ <= kHoldTicks) {
+                    fade = 1.0;
+                } else if (stand_untilt_ticks_ < kHoldTicks + kFadeTicks) {
+                    const double u = static_cast<double>(stand_untilt_ticks_ - kHoldTicks) /
+                                     static_cast<double>(kFadeTicks);
+                    fade = 0.5 * (1.0 + std::cos(3.141592653589793 * u));
+                }
+                pose.roll_rad = fade * roll_meas;
+                pose.pitch_rad = fade * pitch_meas;
             }
-            constexpr int kHoldTicks = 80;
-            constexpr int kFadeTicks = 240;
-            double fade = 0.0;
-            if (stand_untilt_ticks_ <= kHoldTicks) {
-                fade = 1.0;
-            } else if (stand_untilt_ticks_ < kHoldTicks + kFadeTicks) {
-                const double u = static_cast<double>(stand_untilt_ticks_ - kHoldTicks) /
-                                 static_cast<double>(kFadeTicks);
-                fade = 0.5 * (1.0 + std::cos(3.141592653589793 * u));
-            }
-            const double roll_ref = stand_untilt_latch_ ? stand_untilt_roll_rad_ : roll_meas;
-            const double pitch_ref = stand_untilt_latch_ ? stand_untilt_pitch_rad_ : pitch_meas;
-            pose.roll_rad = fade * roll_ref;
-            pose.pitch_rad = fade * pitch_ref;
         }
     } else {
         stand_untilt_ticks_ = 0;
-        stand_untilt_latch_ = false;
-        stand_untilt_roll_rad_ = 0.0;
-        stand_untilt_pitch_rad_ = 0.0;
+        stand_untilt_stop_owned_ = false;
     }
     if (walking && est.has_body_twist_state) {
         const double roll_meas = est.body_twist_state.twist_pos_rad.x;

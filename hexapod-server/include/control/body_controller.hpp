@@ -301,9 +301,7 @@ private:
     std::array<bool, kNumLegs> have_support_contact_world_xy_{};
     R2SwingDecompSnapshot last_r2_swing_decomp_{};
     int stand_untilt_ticks_{0};
-    bool stand_untilt_latch_{false};
-    double stand_untilt_roll_rad_{0.0};
-    double stand_untilt_pitch_rad_{0.0};
+    bool stand_untilt_stop_owned_{false};
     double wave_receiver_squat_m_{0.0};
     double wave_body_overshoot_bleed_m_{0.0};
 };

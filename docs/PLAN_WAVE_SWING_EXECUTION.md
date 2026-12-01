@@ -7238,9 +7238,11 @@ ordinary measured-return wipe scoring.
 
 ##### STAND dwell fusion + H4 nearby stop timing (2026-12-01)
 
-Stop-owned STAND untilt latches the entry tip (instead of
-chasing the delayed completed estimate) so fusion keeps
-height/velocity through the dwell before restart. Gate untilt
+Stop-owned STAND untilt opposes live tip with the walk tilt
+correction (sticky through ownership clear) instead of holding
+`pose=+meas`, which chased the delayed completed estimate and
+could not cover the H4 ±5 ms stop neighbors with one latch/hold
+policy. Ordinary STAND settle keeps hold-then-fade. Gate untilt
 on commanded orientation identity, not lean-augmented pose.
 
 H4 nearby timing on the in-flight stop path:
@@ -7248,10 +7250,8 @@ H4 nearby timing on the in-flight stop path:
 | Case | Result |
 | --- | --- |
 | `wave-tripod-stop-in-flight` | **PASS** 249/249 |
+| `wave-tripod-stop-in-flight-5-early` | **PASS** 249/249 |
 | `wave-tripod-stop-in-flight-5-late` | **PASS** 249/249 |
 | Exchange-layer ±5 ms stop forks | `checkPairedStopAndReversalTimingComparison` |
 
-The −5 ms in-flight neighbor still loses fusion under the
-stop-owned untilt latch that nominal/late need; left out of
-`TRIPOD_INTERRUPTION_CASES` until that sensitivity is closed.
 Repeated-diagonal ±5 ms neighbors remain **PASS** 294/294.

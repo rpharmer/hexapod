@@ -38,9 +38,8 @@ TRIPOD_FALL_EARLY_CASE = "wave-tripod-fall-5-early"
 TRIPOD_FALL_112_CASE = "wave-tripod-fall-112mm"
 TRIPOD_INTERRUPTION_CASES = {
     "wave-tripod-stop-in-flight": ("flight", 49_430, 50_460),
-    # H4 nearby timing: +one native control tick. The -5 ms neighbor still
-    # loses fusion in the STAND dwell under the stop-owned untilt latch that
-    # the nominal/late screens need; keep that sensitivity out of CASES.
+    # H4 nearby timing: ± one native control tick around the in-flight stop.
+    "wave-tripod-stop-in-flight-5-early": ("flight", 49_425, 50_455),
     "wave-tripod-stop-in-flight-5-late": ("flight", 49_435, 50_465),
     "wave-tripod-stop-in-handback": ("handback", 49_700, 50_730),
     "wave-tripod-reverse-in-handback": ("reverse", 49_700, 49_700),
