@@ -574,6 +574,11 @@ swing window is still open. A booked donor keeps its stance target
 continuous through nominal phase wrap. Use this flag on its own among
 the WAVE timing experiments.
 
+With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
+live `MeasuredHandoffCoordinator` release gate
+(`HEXAPOD_NATIVE_MEASURED_HANDOFF=1`). `--measured-handoff-shadow` logs the
+same book/update decisions without gating release. Defaults stay off.
+
 The simulation-only `--wave-exchange-reach-shift` screen adds a bounded
 stance adjustment for a deferred exchange with little measured reach left.
 Its swing fits allow settling time, and the descending target tracks the

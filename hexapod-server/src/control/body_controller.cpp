@@ -79,6 +79,7 @@ void BodyController::reset() {
     previous_wave_duty_.reset();
     wave_receiving_group_.reset();
     wave_exchange_window_.reset();
+    measured_handoff_ = {};
     wave_standby_feet_.fill({});
     wave_support_load_sample_ = 0;
     have_stance_pos_.fill(false);
@@ -1301,6 +1302,7 @@ LegTargets BodyController::update(const RobotState& est,
         wave_support_shift_goal_world_ = {};
         wave_receiving_group_.reset();
         wave_exchange_window_.reset();
+        measured_handoff_ = {};
     }
     const bool observed_wave_load = await_wave_transfer && est.valid && est.bus_ok &&
         est.has_foot_contact_observation && est.has_foot_normal_impulse && est.sample_id &&
@@ -1329,6 +1331,7 @@ LegTargets BodyController::update(const RobotState& est,
             wave_exchange_donor_ = -1;
             wave_receiving_group_.reset();
             wave_exchange_window_.reset();
+            if (!measured_handoff_.activeRequest()) measured_handoff_ = {};
         } else if (observed_wave_load && wave_receiving_group_) {
             const auto normalLoad = [&](int leg) {
                 const double n = est.foot_normal_impulse_ns[leg] / dt_s;
@@ -2100,7 +2103,57 @@ LegTargets BodyController::update(const RobotState& est,
                         }
                     }
                 }
-                const auto decision = transfer.update(preparation_window, start, est.sample_id, ready);
+                const bool handoff_live = measuredHandoffEnabled() && coordinate_wave_transfer;
+                const bool handoff_shadow = measuredHandoffShadowEnabled() && coordinate_wave_transfer;
+                const bool handoff_caller = handoff_live || handoff_shadow;
+                const bool same_command = intent.requested_mode == RobotMode::WALK;
+                MeasuredHandoffCoordinator::Decision handoff_decision{};
+                bool handoff_release = false;
+                if (handoff_caller && measured_handoff_.activeRequest() &&
+                    measured_handoff_.activeRequest()->donor == leg && wave_receiving_group_ &&
+                    wave_exchange_window_) {
+                    unsigned loaded_mask = 0;
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        if (safety.leg_enabled[foot] && est.foot_contacts[foot] &&
+                            waveSwingFootLoaded(observed_wave_load,
+                                est.foot_normal_impulse_ns[foot] / dt_s, true)) {
+                            loaded_mask |= 1u << foot;
+                        }
+                    }
+                    unsigned support_mask = 0;
+                    for (int foot : wave_receiving_group_->legs) support_mask |= 1u << foot;
+                    const bool donor_ready =
+                        ready && exchange_now >= wave_exchange_window_->release_us;
+                    const bool donor_return_loaded =
+                        wave_step && wave_step->active() && wave_step->leg() == leg &&
+                        est.foot_contacts[leg] &&
+                        waveSwingFootLoaded(observed_wave_load, load_n, true);
+                    MeasuredHandoffCoordinator::Feedback feedback{
+                        est.sample_id, exchange_now, loaded_mask, donor_ready, true /* body path */,
+                        std::nullopt, std::nullopt, donor_return_loaded};
+                    if (fitted_swing) {
+                        feedback.fitted_swing_s = fitted_swing->duration_s;
+                        feedback.measured_support = MeasuredHandoffCoordinator::SupportProof{
+                            support_mask, fitted_horizon};
+                    }
+                    handoff_decision = measured_handoff_.update(exchange_now, same_command, feedback);
+                    if (traceFootholdReach || handoff_caller) {
+                        std::fprintf(stderr,
+                            "[measured-handoff] time_us=%llu leg=%d state=%d reason=%d action=%d\n",
+                            static_cast<unsigned long long>(exchange_now), leg,
+                            static_cast<int>(handoff_decision.state),
+                            static_cast<int>(handoff_decision.reason),
+                            static_cast<int>(handoff_decision.action));
+                    }
+                    if (handoff_live) {
+                        // Coordinator owns release confirmation; avoid stacking a
+                        // second two-sample ready gate on WaveLoadTransfer.
+                        ready = false;
+                        handoff_release =
+                            handoff_decision.action == MeasuredHandoffCoordinator::Action::Release;
+                    }
+                }
+                auto decision = transfer.update(preparation_window, start, est.sample_id, ready);
                 if (coordinate_wave_transfer && traceFootholdReach && preparation_window &&
                     (propose_transfer || prepare_fitted_release || retry_deferred)) {
                     std::fprintf(stderr, "[wave-exchange-proposal] time_us=%llu leg=%d loaded_margin_m=%.6f "
@@ -2129,14 +2182,35 @@ LegTargets BodyController::update(const RobotState& est,
                     wave_exchange_donor_ = leg;
                     wave_receiving_group_ = proposed_group;
                     wave_exchange_window_ = proposed_window;
-                    if (fitted_swing) {
+                    bool handoff_booked = true;
+                    if (handoff_caller && proposed_group && proposed_window) {
+                        unsigned support_mask = 0;
+                        for (int foot : proposed_group->legs) support_mask |= 1u << foot;
+                        handoff_booked = measured_handoff_.book(
+                            {leg, support_mask, *proposed_window, 10'000});
+                        if (traceFootholdReach || handoff_caller) {
+                            std::fprintf(stderr,
+                                "[measured-handoff-book] time_us=%llu leg=%d support_mask=%u booked=%d\n",
+                                static_cast<unsigned long long>(exchange_now), leg, support_mask,
+                                static_cast<int>(handoff_booked));
+                        }
+                        if (!handoff_booked && handoff_live) {
+                            // Live mode requires the coordinator to own the reservation.
+                            wave_load_transfers_[leg] = {};
+                            wave_exchange_donor_ = -1;
+                            wave_receiving_group_.reset();
+                            wave_exchange_window_.reset();
+                            decision = Transfer::Inactive;
+                        }
+                    }
+                    if (decision == Transfer::Started && fitted_swing) {
                         const double ascent_wait_s = wave_ascent_wait_enabled
                             ? std::max(0.0, fitted_swing->duration_s - fitted_swing->arrival_s - command_dt_s)
                             : 0.0;
                         trace_exchange_timing(preparation_s, ascent_wait_s, kGraceS,
                             preparation_s + WaveStepExecutor::kMaximumSwingS + kGraceS);
                     }
-                    if (wave_support_shift_enabled && retry_deferred) {
+                    if (decision == Transfer::Started && wave_support_shift_enabled && retry_deferred) {
                         std::array<Vec3, 3> anchors{};
                         const auto& group = *wave_receiving_group_;
                         bool observed = true;
@@ -2153,7 +2227,7 @@ LegTargets BodyController::update(const RobotState& est,
                                 margin_required, policy.support_inset_m, kWaveSupportShiftM);
                         }
                     }
-                    if (traceFootholdReach) {
+                    if (decision == Transfer::Started && traceFootholdReach) {
                         std::fprintf(stderr, "[wave-exchange-book] time_us=%llu leg=%d release_us=%llu deadline_us=%llu\n",
                             static_cast<unsigned long long>(exchange_now), leg,
                             static_cast<unsigned long long>(wave_exchange_window_->release_us),
@@ -2164,6 +2238,12 @@ LegTargets BodyController::update(const RobotState& est,
                                 wave_support_shift_goal_world_.x, wave_support_shift_goal_world_.y);
                         }
                     }
+                }
+                if (handoff_live && handoff_release) {
+                    // Mirror WaveLoadTransfer::Released clearing so unload/stance
+                    // hold ends when the coordinator authorizes departure.
+                    wave_load_transfers_[leg] = {};
+                    decision = Transfer::Released;
                 }
                 if (coordinate_wave_transfer && decision == Transfer::Released) {
                     const double ascent_wait_s = wave_ascent_wait_enabled && fitted_swing

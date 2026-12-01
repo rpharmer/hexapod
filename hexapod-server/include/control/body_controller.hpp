@@ -10,6 +10,7 @@
 #include "swing_trajectory.hpp"
 #include "locomotion_feasibility.hpp"
 #include "twist_field.hpp"
+#include "measured_handoff_coordinator.hpp"
 #include "tripod_support_exchange.hpp"
 #include "wave_swing_reservation.hpp"
 #include "wave_step_executor.hpp"
@@ -261,6 +262,7 @@ private:
     std::array<double, kNumLegs> wave_support_filtered_load_n_{};
     std::uint64_t wave_support_load_sample_{};
     std::optional<WaveExchangeWindow> wave_exchange_window_;
+    MeasuredHandoffCoordinator measured_handoff_;
     std::array<bool, kNumLegs> have_stance_pos_{};
     std::array<Vec3, kNumLegs> latched_stance_pos_{};
     std::array<Vec3, kNumLegs> latched_plant_pos_{};

@@ -6847,7 +6847,8 @@ support, missing evidence, a body-path excursion, or a
 command change requests a return. The owner keeps the
 reservation until fresh measurements confirm the donor is
 loaded. The caller supplies body-path membership and return
-evidence. There is no live caller yet.
+evidence. An opt-in live caller now exists behind
+`HEXAPOD_NATIVE_MEASURED_HANDOFF` (see below); defaults stay off.
 
 The first H2 screen replays the four successful R1 approach
 fits at server times 57.242–57.257 s from
@@ -7291,3 +7292,30 @@ Loaded owned WAVE landings verified on all three. This retains the
 294/294 clearance bar for the candidate; it does not promote the
 opt-in flags to production defaults. Trace output:
 `/tmp/hexapod-h4-diagonal-20261201b`.
+
+##### Live MeasuredHandoffCoordinator caller (2026-12-01)
+
+Opt-in only (`HEXAPOD_NATIVE_MEASURED_HANDOFF=1` / qualifier
+`--measured-handoff`). Shadow logging without gating:
+`HEXAPOD_NATIVE_MEASURED_HANDOFF_SHADOW=1` /
+`--measured-handoff-shadow`. Both require
+`--wave-support-exchange`. Production defaults stay off.
+
+`BodyController` owns a `MeasuredHandoffCoordinator`. On
+`WaveLoadTransfer::Started` it books the donor + receiving
+triangle + exchange window. While that request is active it
+feeds measured load / fitted swing / support-horizon feedback
+on the donor tick only. Live mode makes the coordinator the
+release authority (`Action::Release` commits the WAVE step);
+shadow mode logs the same decisions without changing the
+legacy two-sample release gate. STAND / non-WALK clears
+`same_command`.
+
+| Screen | Result |
+| --- | --- |
+| stop-in-flight (flags unset) | **PASS** 249/249 — default-off noninterference |
+| repeated-diagonal + `--measured-handoff-shadow` | **PASS** 294/294 — one book, donor-only updates, Release then Return observed |
+| repeated-diagonal + `--measured-handoff` | **PASS** 294/294 — live release gate exercised; still opt-in |
+
+Not promoted to defaults. Body-path membership is currently
+passed as true; tighter path membership remains follow-on.

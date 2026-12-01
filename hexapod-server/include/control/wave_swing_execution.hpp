@@ -41,6 +41,25 @@ inline bool waveSupportExchangeEnabled() {
     return enabled;
 }
 
+// Opt-in live MeasuredHandoffCoordinator caller on the WAVE support-exchange
+// path. Default off. Does not promote production defaults.
+inline bool measuredHandoffEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_MEASURED_HANDOFF");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
+
+// Log coordinator decisions without gating release (noninterference screen).
+inline bool measuredHandoffShadowEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_MEASURED_HANDOFF_SHADOW");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
+
 struct WaveReceivingGroup {
     std::array<int, 3> legs{};
     std::array<double, 3> load_share{};

@@ -2103,6 +2103,10 @@ def main():
                         help="Screen held WAVE releases using measured support and donor unloading.")
     parser.add_argument("--wave-support-exchange", action="store_true",
                         help="Test a WAVE receiving group, measured load transfer, and owned rate-feasible swing.")
+    parser.add_argument("--measured-handoff", action="store_true",
+                        help="Opt-in live MeasuredHandoffCoordinator release gate on WAVE support exchange.")
+    parser.add_argument("--measured-handoff-shadow", action="store_true",
+                        help="Log MeasuredHandoffCoordinator decisions without gating WAVE release.")
     parser.add_argument("--wave-stance-reservation", action="store_true",
                         help="Reserve world stance points and verify a measured receiving triangle through touchdown.")
     parser.add_argument("--wave-support-backup", action="store_true",
@@ -2165,6 +2169,10 @@ def main():
     if args.wave_support_exchange and (args.wave_step_executor or args.wave_load_transfer
             or args.wave_slot_reservation or args.wave_swing_execution):
         parser.error("--wave-support-exchange is a separate WAVE experiment")
+    if args.measured_handoff and args.measured_handoff_shadow:
+        parser.error("Choose either --measured-handoff or --measured-handoff-shadow")
+    if (args.measured_handoff or args.measured_handoff_shadow) and not args.wave_support_exchange:
+        parser.error("--measured-handoff requires --wave-support-exchange")
     if args.wave_exchange_reach_shift and not args.wave_support_exchange:
         parser.error("--wave-exchange-reach-shift requires --wave-support-exchange")
     if args.wave_apex_search and not args.wave_support_backup:
@@ -2241,6 +2249,10 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_LOAD_TRANSFER"] = "1"
     if args.wave_support_exchange:
         settings["HEXAPOD_NATIVE_WAVE_SUPPORT_EXCHANGE"] = "1"
+    if args.measured_handoff:
+        settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
+    if args.measured_handoff_shadow:
+        settings["HEXAPOD_NATIVE_MEASURED_HANDOFF_SHADOW"] = "1"
     if args.wave_apex_search:
         settings["HEXAPOD_NATIVE_WAVE_APEX_SEARCH"] = "1"
     if args.wave_support_interval_continuation:
