@@ -983,7 +983,18 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     const TripodSupportExchange::Sample exchange_sample{estimated, safety_state,
         geometry_config::activeHexapodGeometry(), governed_intent.gait, command_clock.value, control_dt_s,
         manage_tripod_return, reserve_measured_return, reserve_tripod_group, raw_sim_contacts};
-    if (exchange_enabled && !wave_step_.active()) {
+    const bool commanded_stop = intent.requested_mode == RobotMode::STAND &&
+        active_mode == RobotMode::STAND && bus_ok && !safety_state.inhibit_motion && !safety_state.torque_cut;
+    if (exchange_requested && commanded_stop) {
+        // STAND drops coordinate_gait / exchange_enabled. Hand the airborne
+        // measured returns to the stop owner instead of wiping them.
+        tripod_exchange_.reset(command_clock.value);
+    } else if (exchange_requested && !exchange_enabled && !tripod_exchange_.ownsCommandedStop()) {
+        tripod_exchange_.reset();
+    }
+    const bool run_tripod_exchange = !wave_step_.active() &&
+        (exchange_enabled || tripod_exchange_.ownsCommandedStop());
+    if (run_tripod_exchange) {
         // Keep the scheduler phase from before the exchange substitutes foot targets.
         const auto scheduled = gait_state;
         tripod_exchange_.prepare(exchange_sample, have_last_gait_state_ ? &last_gait_state_ : nullptr, gait_state);
@@ -992,10 +1003,6 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             std::fprintf(stderr, "[tripod-touchdown-phase] time_us=%llu leg=%d\n",
                 static_cast<unsigned long long>(command_clock.value), leg);
         }
-    } else if (exchange_requested) {
-        const bool commanded_stop = intent.requested_mode == RobotMode::STAND &&
-            active_mode == RobotMode::STAND && bus_ok && !safety_state.inhibit_motion && !safety_state.torque_cut;
-        tripod_exchange_.reset(commanded_stop ? command_clock.value : 0);
     }
 
     if (coordinated_wave_exchange && native_wave_step && !wave_step_.active()) {
@@ -1027,7 +1034,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         (void)stability_scope;
     }
 
-    if (exchange_enabled) {
+    if (run_tripod_exchange) {
         tripod_exchange_.resolve(exchange_sample, gravity_feedforward_.enabled ? nullptr : issued_targets,
                                  body_.tripodTravelPreviews(), gait_state);
     }
@@ -1276,11 +1283,13 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         const auto return_policy = opening_return && wave_opening_return_after_stop_
             ? TripodReturnPolicy::RetainReceivers
             : (manage_tripod_return || opening_return ? TripodReturnPolicy::Traction : TripodReturnPolicy::Ordinary);
+        const bool publish_tripod_exchange =
+            (exchange_enabled || tripod_exchange_.ownsCommandedStop()) &&
+            !hold_like_stage_before_finalize && !recovery_force_stand;
         const LegTargets targets =
             body_.update(estimated, body_intent, gait_state, safety_state, support_twist, terrain_snapshot,
                          contact_modes, gravity_feedforward_.enabled ? nullptr : issued_targets, control_dt_s,
-                         exchange_enabled && !hold_like_stage_before_finalize && !recovery_force_stand
-                             ? &tripod_exchange_.targets() : nullptr,
+                         publish_tripod_exchange ? &tripod_exchange_.targets() : nullptr,
                          ((native_wave_step && (wave_step_admit_ || coordinated_wave_exchange)) ||
                               wave_step_.active()) &&
                                  !hold_like_stage_before_finalize && !recovery_force_stand

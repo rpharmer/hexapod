@@ -188,7 +188,57 @@ std::optional<RateFeasibleSwing> compactSwing(const TripodTravelPreview& preview
 }
 }
 
+bool TripodSupportExchange::hasActiveMeasuredReturn() const {
+    if (measured_.step.active()) return true;
+    if (!measured_group_.deadline_us || !measured_group_.release_us) return false;
+    for (std::size_t i = 0; i < measured_group_.outgoing.size(); ++i) {
+        if (!measured_group_.settled[i] && measured_group_.steps[i].active()) return true;
+    }
+    return false;
+}
+
+void TripodSupportExchange::finishCommandedStopIfIdle() {
+    if (!stop_owned_ || hasActiveMeasuredReturn()) return;
+    *this = {};
+}
+
 void TripodSupportExchange::reset(std::uint64_t commanded_stop_us) {
+    if (commanded_stop_us && hasActiveMeasuredReturn()) {
+        // Route STAND through the active return owner: keep airborne descents and
+        // planted anchors, inhibit new departures, and drop travel demand.
+        if (measured_.donor >= 0 && !measured_.step.active()) measured_ = {};
+        if (measured_group_.deadline_us && !measured_group_.release_us) measured_group_ = {};
+        skip_measured_departure_.fill(true);
+        transition_us_ = 0;
+        anchor_ = -1;
+        receiver_ = -1;
+        reception_ = {};
+        support_group_ = {};
+        support_ = {};
+        next_group_until_us_ = 0;
+        next_group_member_ = -1;
+        wave_departures_ = {};
+        rewind_plant_height_ = {};
+        stop_owned_ = true;
+        stop_us_ = commanded_stop_us;
+        targets_.preserve_measured_support = true;
+        targets_.stop_owned = true;
+        if (traceExchange()) {
+            if (measured_.step.active()) {
+                std::fprintf(stderr, "[tripod-measured-stop-retain] time_us=%llu donor=%d\n",
+                    static_cast<unsigned long long>(commanded_stop_us), measured_.donor);
+            }
+            if (measured_group_.deadline_us) {
+                for (std::size_t i = 0; i < measured_group_.outgoing.size(); ++i) {
+                    if (!measured_group_.settled[i] && measured_group_.steps[i].active()) {
+                        std::fprintf(stderr, "[tripod-measured-stop-retain] time_us=%llu donor=%d\n",
+                            static_cast<unsigned long long>(commanded_stop_us), measured_group_.outgoing[i]);
+                    }
+                }
+            }
+        }
+        return;
+    }
     if (commanded_stop_us && traceExchange()) {
         if (measured_.step.active()) {
             std::fprintf(stderr, "[tripod-measured-interrupt] time_us=%llu donor=%d\n",
@@ -392,17 +442,19 @@ bool TripodSupportExchange::prepareReturn(
 void TripodSupportExchange::prepare(const Sample& sample, const GaitState* previous, GaitState& gait) {
     targets_.returns = {};
     targets_.measured_plants_world = {};
-    targets_.preserve_measured_support = false;
+    targets_.preserve_measured_support = stop_owned_;
+    targets_.stop_owned = stop_owned_;
     targets_.group_owns_stance = false;
     targets_.recent_group_landing.fill(false);
     targets_.landed_tripod_leg = -1;
     targets_.measured_handoff_feet = {};
     targets_.measured_handoff_blend = 0.0;
+    const bool stop_return = stop_owned_ && hasActiveMeasuredReturn();
     if (!sample.time_us || sample.time_us <= last_sample_us_ ||
         !(sample.dt_s > 0.0 && sample.dt_s < .05) ||
         !(gait.duty_factor > 0.0 && gait.duty_factor < 1.0) ||
         !(gait.swing_duration_s > 0.0 && std::isfinite(gait.swing_duration_s)) ||
-        (sample.gait != GaitType::WAVE && sample.gait != GaitType::TRIPOD)) {
+        (!stop_return && sample.gait != GaitType::WAVE && sample.gait != GaitType::TRIPOD)) {
         reset();
         return;
     }
@@ -434,6 +486,15 @@ void TripodSupportExchange::prepare(const Sample& sample, const GaitState* previ
             gait.in_stance[leg] = true;
             gait.phase[leg] = 0.0;
         }
+    }
+    if (stop_return) {
+        // STAND owns only the already-airborne measured returns. Do not open
+        // ordinary WAVE/TRIPOD exchanges or book a new departure.
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (skip_measured_departure_[leg]) holdStance(gait, leg);
+        }
+        prepareMeasuredReservation(sample, previous, gait);
+        return;
     }
     observeTransition(sample, previous, gait);
     const auto now = sample.time_us;
@@ -645,6 +706,11 @@ void TripodSupportExchange::resolve(const Sample& sample, const JointTargets* is
     }
     resolveMeasuredReservation(sample, issued, gait);
     resolveGroupReservation(sample, issued, gait);
+    if (stop_owned_) {
+        targets_.preserve_measured_support = true;
+        targets_.stop_owned = true;
+        finishCommandedStopIfIdle();
+    }
 }
 
 void TripodSupportExchange::cancelMeasuredReservation(GaitState& gait) {
@@ -658,7 +724,7 @@ void TripodSupportExchange::cancelMeasuredReservation(GaitState& gait) {
 
 void TripodSupportExchange::prepareMeasuredReservation(
     const Sample& sample, const GaitState* previous, GaitState& gait) {
-    if (sample.gait != GaitType::TRIPOD) {
+    if (sample.gait != GaitType::TRIPOD && !stop_owned_) {
         skip_measured_departure_ = {};
         measured_ = {};
         measured_handoff_us_ = 0;
@@ -674,12 +740,15 @@ void TripodSupportExchange::prepareMeasuredReservation(
     }
     for (int leg = 0; leg < kNumLegs; ++leg) {
         if (!skip_measured_departure_[leg]) continue;
-        if (gait.in_stance[leg]) skip_measured_departure_[leg] = false;
+        // During a commanded stop keep inhibiting every departure until the
+        // owned returns finish, even if the scheduler reports stance.
+        if (!stop_owned_ && gait.in_stance[leg]) skip_measured_departure_[leg] = false;
         else holdStance(gait, leg);
     }
-    if (!usableMeasuredSupport(sample)) {
+    if (!usableMeasuredSupport(sample) && !(stop_owned_ && hasActiveMeasuredReturn())) {
         if (measured_.donor >= 0) cancelMeasuredReservation(gait);
         if (measured_group_.deadline_us) retireGroup(gait, sample.time_us);
+        finishCommandedStopIfIdle();
         return;
     }
 
@@ -722,6 +791,17 @@ void TripodSupportExchange::prepareMeasuredReservation(
         measured_handoff_feet_ = {};
     }
     if (now < recent_group_until_us_) targets_.recent_group_landing = recent_group_landing_;
+    if (stop_owned_) {
+        // Keep an already-released group or single return alive; never book.
+        if (measured_group_.deadline_us) {
+            prepareGroupReservation(sample, previous, gait);
+            return;
+        }
+        if (measured_.donor >= 0 && measured_.step.active()) {
+            requestSwing(gait, measured_.donor, measured_.step.phase(now, sample.dt_s));
+        }
+        return;
+    }
     if (prepareGroupReservation(sample, previous, gait)) return;
     const double cycle_s = gait.swing_duration_s / (1.0 - gait.duty_factor);
     if (measured_.donor < 0 && previous && sample.retain_receiver_request) {
@@ -817,7 +897,7 @@ void TripodSupportExchange::resolveMeasuredReservation(
                 static_cast<unsigned long long>(now), donor, static_cast<int>(outcome));
             if (outcome == WaveStepExecutor::Outcome::Landed) {
                 measured_handoff_us_ = now;
-                if (sample.reserve_tripod_group) {
+                if (sample.reserve_tripod_group && !stop_owned_) {
                     const double cycle_s = gait.swing_duration_s / (1.0 - gait.duty_factor);
                     next_group_until_us_ = now + static_cast<std::uint64_t>(cycle_s * 1e6 + .5);
                     next_group_member_ = donor;
@@ -833,6 +913,16 @@ void TripodSupportExchange::resolveMeasuredReservation(
     }
     if (measured_.step.active() && now >= measured_.deadline_us) {
         cancelMeasuredReservation(gait);
+        return;
+    }
+
+    if (stop_owned_ && measured_.step.active()) {
+        const auto& step = measured_.step;
+        const double phase = step.phase(now, sample.dt_s);
+        requestSwing(gait, donor, phase);
+        targets_.returns[donor] = {step.startUs(), phase, TripodReturnTarget::CompactPose{
+            step.sample(now, 0.0), step.sample(now, sample.dt_s), step.groundZ(),
+            false, step.landing(), step.landingBlend(now, 0.0), step.descentExtension()}};
         return;
     }
 
@@ -894,6 +984,7 @@ void TripodSupportExchange::resolveMeasuredReservation(
     }
 
     if (!measured_.step.active()) {
+        if (stop_owned_) return;
         targets_.measured_plants_world[donor] = measured_.donor_anchor + Vec3{0.0, 0.0, measured_.unload_m};
         const auto id = sample.robot.sample_id;
         if (id <= measured_.last_sample) return;
@@ -967,6 +1058,7 @@ bool TripodSupportExchange::prepareGroupReservation(
     if (!sample.reserve_tripod_group || measured_.donor >= 0) return false;
     auto& group = measured_group_;
     const auto now = sample.time_us;
+    if (!group.deadline_us && stop_owned_) return false;
     if (!group.deadline_us && next_group_until_us_ >= now && previous && sample.raw_sim_contacts) {
         std::array<int, 3> outgoing{}, receiving{};
         std::size_t departures = 0, plants = 0;
@@ -1075,6 +1167,7 @@ void TripodSupportExchange::resolveGroupReservation(
     }
 
     if (!group.release_us) {
+        if (stop_owned_) return;
         bool all_unloaded = loaded && triangle.has_value();
         for (std::size_t i = 0; i < group.outgoing.size(); ++i) {
             const int leg = group.outgoing[i];

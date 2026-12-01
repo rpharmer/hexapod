@@ -3688,7 +3688,10 @@ LegTargets BodyController::update(const RobotState& est,
                 }
             }
         }
-        if (tripod_exchange && walking && intent.gait == GaitType::TRIPOD &&
+        const bool measured_exchange_live = tripod_exchange &&
+            (tripod_exchange->stop_owned ||
+             (walking && intent.gait == GaitType::TRIPOD));
+        if (measured_exchange_live &&
             used_stance_kinematics && issued_targets && tripod_exchange->measured_handoff_feet[leg]) {
             const auto& geo = geometry_.legGeometry[leg];
             const Vec3 prior = LegFK{}.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m;
@@ -3718,9 +3721,9 @@ LegTargets BodyController::update(const RobotState& est,
                 latched_plant_pos_[leg].y = stance.y;
             }
         }
-        if (tripod_exchange && walking && intent.gait == GaitType::TRIPOD &&
-            used_stance_kinematics && measured_pose_valid && issued_targets &&
-            tripod_exchange->measured_plants_world[leg]) {
+        if (measured_exchange_live &&
+            (used_stance_kinematics || tripod_exchange->stop_owned) && measured_pose_valid &&
+            issued_targets && tripod_exchange->measured_plants_world[leg]) {
             const auto& geo = geometry_.legGeometry[leg];
             const Vec3 previous = LegFK{}.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m;
             const Vec3 goal = measured_rotation.transpose() *
@@ -3732,7 +3735,7 @@ LegTargets BodyController::update(const RobotState& est,
             target = reachable.pos_body_m;
             target_vel = (target - previous) * (1.0 / command_dt_s);
         }
-        if (tripod_exchange && walking && intent.gait == GaitType::TRIPOD &&
+        if (measured_exchange_live &&
             !used_stance_kinematics && tripod_exchange->returns[leg].compact) {
             const auto& compact = *tripod_exchange->returns[leg].compact;
             const auto& geo = geometry_.legGeometry[emit_index];

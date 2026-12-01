@@ -436,11 +436,73 @@ void checkMeasuredReservation() {
     require(replay.tick(GaitType::TRIPOD, gait).in_stance[donor],
             "Cancellation must suppress the remainder of the same scheduled swing");
 }
+
+void checkCommandedStopRetainsActiveReturn() {
+    const int donor = 4;
+    Replay replay;
+    replay.init(1, donor, 2);
+    replay.reserve_measured_support = true;
+    replay.retain_receiver_request = true;
+    replay.robot.valid = true;
+    replay.robot.has_body_twist_state = true;
+    replay.robot.has_foot_contact_observation = true;
+    replay.robot.has_foot_normal_impulse = true;
+    replay.robot.foot_normal_impulse_ns.fill(3.0 * kDt);
+    replay.slot_s = .500;
+
+    auto gait = replay.stance();
+    gait.phase[0] = .490;
+    gait.phase[3] = .495;
+    replay.tick(GaitType::WAVE, gait);
+    Replay::planSwing(gait, donor, .501);
+    require(replay.tick(GaitType::TRIPOD, gait).in_stance[donor],
+            "Stop fixture needs a measured reservation");
+    replay.robot.foot_normal_impulse_ns[donor] = .5 * kDt;
+    replay.tick(GaitType::TRIPOD, gait);
+    replay.tick(GaitType::TRIPOD, gait);
+    require(!replay.tick(GaitType::TRIPOD, gait).in_stance[donor] &&
+                replay.exchange.targets().returns[donor].compact,
+            "Stop fixture needs an airborne measured return");
+    const auto start_us = replay.exchange.targets().returns[donor].start_us;
+    require(start_us != 0, "Stop fixture needs a started return command");
+
+    const std::uint64_t stop_us = replay.time_us + 5'000;
+    replay.exchange.reset(stop_us);
+    require(replay.exchange.ownsCommandedStop(),
+            "STAND must hand ownership to the active return");
+    require(replay.exchange.targets().stop_owned &&
+                replay.exchange.targets().preserve_measured_support,
+            "Stop ownership must drop travel demand and keep publishing returns");
+
+    // Mimic the STAND scheduler: all feet reported in stance, but the stop
+    // owner still advances the already-airborne descent.
+    gait = replay.stance();
+    replay.robot.foot_contacts[donor] = false;
+    replay.robot.foot_normal_impulse_ns[donor] = 0.0;
+    replay.robot.body_twist_state.body_trans_m.z = .144;
+    const auto held = replay.tick(GaitType::TRIPOD, gait);
+    require(replay.exchange.ownsCommandedStop(),
+            "Stop ownership must survive the next control tick");
+    require(replay.exchange.targets().returns[donor].start_us == start_us &&
+                replay.exchange.targets().returns[donor].compact,
+            "Commanded stop must keep the bounded descent instead of wiping it");
+    require(held.in_stance[0] && held.in_stance[1] && held.in_stance[2] &&
+                held.in_stance[3] && held.in_stance[5],
+            "Stop ownership must inhibit new departures on supporting feet");
+    require(!held.in_stance[donor],
+            "The owned return leg must remain a swing command through STAND");
+
+    replay.exchange.reset();
+    require(!replay.exchange.ownsCommandedStop() &&
+                !replay.exchange.targets().returns[donor].start_us,
+            "A safety wipe must still clear stop ownership immediately");
+}
 }
 
 int main() {
     checkRecordedReturnSupport();
     checkMeasuredReservation();
+    checkCommandedStopRetainsActiveReturn();
     Replay replay;
     replay.init(2, 0, 4);
     replay.finishAndCheckFollowingRelease();

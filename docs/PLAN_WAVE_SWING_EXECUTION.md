@@ -7145,3 +7145,32 @@ event-triggered handoff.
 Run builders, scenario receipts and scorecards are
 archived under l1-ground-recovery in the campaign's
 response-reservation/owned-body-continuation directory.
+
+##### Route STAND through the active return owner (2026-12-01)
+
+`TripodSupportExchange::reset(commanded_stop_us)` no longer
+wipes an airborne measured return. On STAND it keeps the
+active `WaveStepExecutor` descents and planted anchors,
+sets `targets_.stop_owned` / `preserve_measured_support`,
+and fills `skip_measured_departure_` so no new booking can
+open. Pending (not yet released) reservations are cancelled.
+A zero-argument `reset()` still clears everything for safety
+faults and recovery holds.
+
+`control_pipeline` calls that stop handoff when mode is STAND,
+then keeps `prepare` / `resolve` running while
+`ownsCommandedStop()` is true even though `coordinate_gait`
+(and therefore `exchange_enabled`) is false outside WALK.
+`body_controller` applies measured return and plant targets
+when `stop_owned` is set, so the bounded descent continues
+while walking is false.
+
+Focused CTests: `test_tripod_support_exchange` (new
+`checkCommandedStopRetainsActiveReturn`) and
+`test_measured_handoff_coordinator` pass. The archived
+`l1-ground-recovery/shared-fitter` stop physics fixture still
+depends on experimental `HEXAPOD_TEST_*` trial-server patches
+outside this tree; it was not re-scored here. Next H3 screen
+after wiring that fixture (or an equivalent in-tree scenario):
+retest the exact stop tape, then a reversal and a general
+event-triggered handoff.

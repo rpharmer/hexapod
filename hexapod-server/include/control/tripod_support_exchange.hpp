@@ -36,6 +36,9 @@ struct TripodExchangeTargets {
     std::array<TripodReturnTarget, kNumLegs> returns{};
     std::array<std::optional<Vec3>, kNumLegs> measured_plants_world{};
     bool preserve_measured_support{};
+    // STAND interrupted an airborne measured return. Keep emitting the bounded
+    // descent and planted anchors even while walking is false.
+    bool stop_owned{};
     bool group_owns_stance{};
     std::array<bool, kNumLegs> recent_group_landing{};
     int landed_tripod_leg{-1};
@@ -69,6 +72,7 @@ public:
                  const std::array<TripodTravelPreview, kNumLegs>& previews, GaitState& gait);
 
     [[nodiscard]] bool completedMeasuredGroup() const { return recent_group_until_us_ != 0; }
+    [[nodiscard]] bool ownsCommandedStop() const { return stop_owned_; }
     const TripodExchangeTargets& targets() const { return targets_; }
 
 private:
@@ -154,6 +158,8 @@ private:
     void prepareMeasuredReservation(const Sample& sample, const GaitState* previous, GaitState& gait);
     void resolveMeasuredReservation(const Sample& sample, const JointTargets* issued, GaitState& gait);
     void cancelMeasuredReservation(GaitState& gait);
+    [[nodiscard]] bool hasActiveMeasuredReturn() const;
+    void finishCommandedStopIfIdle();
 
     void observeTransition(const Sample& sample, const GaitState* previous, const GaitState& gait);
     void prepareReceiver(const Sample& sample, const GaitState* previous, GaitState& gait);
@@ -190,4 +196,6 @@ private:
     bool reserve_window_{};
     bool waiting_for_receiver_{};
     bool exchange_live_{};
+    bool stop_owned_{};
+    std::uint64_t stop_us_{};
 };
