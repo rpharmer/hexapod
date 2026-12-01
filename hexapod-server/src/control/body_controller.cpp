@@ -2128,8 +2128,24 @@ LegTargets BodyController::update(const RobotState& est,
                         wave_step && wave_step->active() && wave_step->leg() == leg &&
                         est.foot_contacts[leg] &&
                         waveSwingFootLoaded(observed_wave_load, load_n, true);
+                    // Path membership: tip within WAVE tilt limit and projected COM
+                    // still inside the booked triangle with the exchange margin.
+                    bool body_within_path = false;
+                    if (est.has_body_twist_state) {
+                        const double tip_rad = std::hypot(est.body_twist_state.twist_pos_rad.x,
+                                                          est.body_twist_state.twist_pos_rad.y);
+                        SupportAssessment path_support =
+                            loaded_wave_support ? *loaded_wave_support
+                                                : assessSupportState(est, intent, gait, geometry_, safety);
+                        if (!loaded_wave_support) {
+                            path_support.foot_xy_body_m = path_support.actual_foot_xy_body_m;
+                        }
+                        body_within_path = measuredHandoffBodyWithinPath(
+                            tip_rad, path_support, wave_receiving_group_->legs, margin_required,
+                            policy.support_inset_m);
+                    }
                     MeasuredHandoffCoordinator::Feedback feedback{
-                        est.sample_id, exchange_now, loaded_mask, donor_ready, true /* body path */,
+                        est.sample_id, exchange_now, loaded_mask, donor_ready, body_within_path,
                         std::nullopt, std::nullopt, donor_return_loaded};
                     if (fitted_swing) {
                         feedback.fitted_swing_s = fitted_swing->duration_s;

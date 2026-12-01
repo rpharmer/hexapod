@@ -168,6 +168,31 @@ int main() {
         std::cerr << "FAIL: swing execution must wait for three supporting feet and a load at or under 1 N\n";
         return EXIT_FAILURE;
     }
+    {
+        SupportAssessment path{};
+        // Wide triangle centered on the origin so the exchange margin still fits.
+        path.foot_xy_body_m = {{{0.20, 0.20}, {0.20, -0.20}, {-0.25, 0.0},
+                                {0.0, 0.25}, {0.0, -0.25}, {-0.20, 0.20}}};
+        path.support_point_source.fill(SupportPointSource::JointFk);
+        path.projected_com_xy_m = {0.0, 0.0};
+        const std::array legs{0, 1, 2};
+        if (!measuredHandoffBodyWithinPath(0.0, path, legs, 0.008, 0.002) ||
+            measuredHandoffBodyWithinPath(0.21, path, legs, 0.008, 0.002)) {
+            std::cerr << "FAIL: measured handoff path membership must accept level COM in-triangle and reject over-tilt\n";
+            return EXIT_FAILURE;
+        }
+        path.projected_com_xy_m = {0.50, 0.50};
+        if (measuredHandoffBodyWithinPath(0.0, path, legs, 0.008, 0.002)) {
+            std::cerr << "FAIL: measured handoff path membership must reject COM outside the booked triangle\n";
+            return EXIT_FAILURE;
+        }
+        path.projected_com_xy_m = {0.0, 0.0};
+        path.support_point_source[1] = SupportPointSource::Nominal;
+        if (measuredHandoffBodyWithinPath(0.0, path, legs, 0.008, 0.002)) {
+            std::cerr << "FAIL: measured handoff path membership requires JointFk geometry on all booked feet\n";
+            return EXIT_FAILURE;
+        }
+    }
     const double budget = waveSwingActuatorBudgetS();
     if (!(budget > 0.08 && budget < 0.12)) {
         std::cerr << "FAIL: actuator budget must include the 25 rad/s lag and the 0.20 rad trail\n";

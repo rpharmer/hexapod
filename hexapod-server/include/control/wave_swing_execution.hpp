@@ -149,6 +149,26 @@ inline bool waveSwingSupportCoversSlot(int other_supporting_feet,
         std::isfinite(tilt_rad) && tilt_rad <= kWaveSwingTiltLimitRad;
 }
 
+/** Opt-in MeasuredHandoffCoordinator body-path membership: tip within the
+ * WAVE tilt limit and the projected COM still inside the booked triangle. */
+inline bool measuredHandoffBodyWithinPath(double tip_rad,
+                                          SupportAssessment support,
+                                          const std::array<int, 3>& support_legs,
+                                          double margin_m,
+                                          double inset_m) {
+    if (!(std::isfinite(tip_rad) && tip_rad <= kWaveSwingTiltLimitRad)) return false;
+    support.effective_support.fill(false);
+    for (int foot : support_legs) {
+        if (foot < 0 || foot >= kNumLegs ||
+            support.support_point_source[foot] != SupportPointSource::JointFk) {
+            return false;
+        }
+        support.effective_support[foot] = true;
+    }
+    const double clearance = supportPolygonClearanceExcludingLeg(support, -1, margin_m, inset_m);
+    return std::isfinite(clearance) && clearance >= 0.0;
+}
+
 inline bool waveSwingMayLift(bool support_covers_slot, bool loaded) {
     return support_covers_slot && !loaded;
 }

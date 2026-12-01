@@ -7317,5 +7317,22 @@ legacy two-sample release gate. STAND / non-WALK clears
 | repeated-diagonal + `--measured-handoff-shadow` | **PASS** 294/294 — one book, donor-only updates, Release then Return observed |
 | repeated-diagonal + `--measured-handoff` | **PASS** 294/294 — live release gate exercised; still opt-in |
 
-Not promoted to defaults. Body-path membership is currently
-passed as true; tighter path membership remains follow-on.
+##### Body-path membership for the live caller (2026-12-01)
+
+`body_within_path` is no longer hard-coded true.
+`measuredHandoffBodyWithinPath` requires measured tip
+`≤ kWaveSwingTiltLimitRad` and projected COM clearance
+`≥ 0` inside the booked triangle using the exchange
+margin/inset and JointFk toe geometry. Out-of-path tips or
+COM force `Reason::BodyPath` (blocks release / requests
+return). Defaults stay off.
+
+| Screen | Result |
+| --- | --- |
+| stop-in-flight (flags unset) | **PASS** 249/249 |
+| repeated-diagonal (flags unset) | **PASS** 294/294 |
+| repeated-diagonal + `--measured-handoff-shadow` | **PASS** 294/294 — no `BodyPath` trips on this route |
+| repeated-diagonal + `--measured-handoff` | **PASS** 294/294 — live gate with tightened membership |
+
+Focused helper coverage is in `test_swing_trajectory`. Not
+promoted to defaults.
