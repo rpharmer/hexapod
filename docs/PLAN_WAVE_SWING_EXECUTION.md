@@ -7272,5 +7272,22 @@ Focused CTests:
 `testPairedRetainGateNoninterferenceComparison` in
 `test_measured_handoff_coordinator` and
 `checkPairedRetainGateNoninterferenceComparison` in
-`test_tripod_support_exchange`. Full-route clearance retain for a
-promotion candidate remains outside this short window.
+`test_tripod_support_exchange`.
+
+##### H4 full-route clearance retain (2026-12-01)
+
+Promotion-candidate retain on the measured-handoff opt-in stack
+(`--tripod-measured-return --tripod-group-return` with the same
+WAVE/TRIPOD exchange flags used for the interruption screens;
+`--tripod-issued-start-at-ms 40735`). Defaults stay off.
+
+| Case | Result | Notes |
+| --- | --- | --- |
+| `wave-tripod-repeated-diagonal` | **PASS** 294/294 | 12,700 samples; physics digest `9d30c3ae…` matches the archived passing comparison |
+| `wave-tripod-repeated-diagonal-5-early` | **PASS** 294/294 | Timing neighbor; peak penetration 2.0 mm |
+| `wave-tripod-repeated-diagonal-5-late` | **PASS** 294/294 | Timing neighbor; peak penetration 2.0 mm |
+
+Loaded owned WAVE landings verified on all three. This retains the
+294/294 clearance bar for the candidate; it does not promote the
+opt-in flags to production defaults. Trace output:
+`/tmp/hexapod-h4-diagonal-20261201b`.
