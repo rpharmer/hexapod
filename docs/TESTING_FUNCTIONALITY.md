@@ -254,7 +254,8 @@ Representative tests include:
 - `test_hexapod_live`, `test_hexapod_live_pose_hold`, `test_hexapod_planted_foot_drift`, `test_hexapod_zero_g`
 - `test_serve_ipc`, `test_serve_ipc_preview`, `test_state_correction_protocol`
 - `test_pinocchio_p0_p1`, `test_p5_turn_entry_identity` (Pinocchio stand-cutpoint
-  restore+redump; skip `missing_fixture`)
+  restore+redump; skip `missing_fixture`), `test_replay_exchange_cutpoint`
+  (mid-window dump/restore with ADMM rho / contact-set fields; A/B vs stripped)
 
 ### Zero-g no-terrain robustness procedure (self-collision ON)
 
@@ -373,8 +374,10 @@ These are the highest-value tests for tracking improvements across commits.
   preceding accepted-state ring on that first trip; log
   `[proximal-prefailure-buffer]`. `HEXAPOD_PINOCCHIO_STAND_CUTPOINT_PATH` writes
   a stand-end physics cutpoint; log `[proximal-stand-cutpoint]`. New dumps include
-  the warm-start `frame` 3×3; `restoreDiagnosticCutpoint` loads schema-1
-  `stand_cutpoint` and treats a missing frame as `have_frame=false`.
+  the warm-start `frame` 3×3 plus optional `admm_rho` / `spectral_rho_power`,
+  `contact_order_seed`, and `contact_set_signature`; `restoreDiagnosticCutpoint`
+  loads schema-1 `stand_cutpoint`, treats a missing frame as `have_frame=false`,
+  and reseeds solver rho continuity when those optional fields are present.
   `HEXAPOD_PINOCCHIO_COMMAND_STREAM_PATH` writes accepted substep `{dt, targets,
   q, v}` after that cutpoint; log `[proximal-command-stream]`. Existing files are
   never overwritten. Production

@@ -314,6 +314,19 @@ walk-distance SHA-256 `cf6be2afc8479364ec9f3c9c4fe6beaea04b4d6b63be5334b999faedf
 canonical-suite SHA-256 `c9d0e64442170aabfffadff1dace472fba6747211d8f4842fb022f766cd82676`,
 and simulator SHA-256 `386db54c80feb2926530645002634fbaef6feb0f793f61465aaf4231489bd317`.
 
+## Cutpoint solver continuity — ADMM rho / contact set (2026-12-01)
+
+Diagnostic underlay for exact plant exchange, not a gait lever. Mid-window
+`stand_cutpoint` dumps now persist `admm_rho` / `spectral_rho_power`,
+`contact_order_seed`, and `contact_set_signature`. Restore reloads them; the
+proximal step re-seeds Pinocchio via `rho_init` because topology rebuild resets
+`ADMMSolverResult` and breaks `warmstart_rho_with_previous_result`. Host
+`test_replay_exchange_cutpoint` gates that a fresh-model restore with dumped rho
+matches live continuation at least as well as a stripped cutpoint. Frozen P0/P5
+fixtures are unchanged. Pre-release / early-gait exchange drift may still remain
+after this continuity fix; do not treat stand-settle exchange as a full walk
+replay certificate.
+
 ## Batch A12 — start live visualiser command qualification (2026-09-24)
 
 The campaign checklist was reconciled with A1–A11 before starting this batch:

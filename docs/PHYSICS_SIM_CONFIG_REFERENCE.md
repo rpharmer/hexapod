@@ -517,11 +517,20 @@ Definitions in `hexapod-common/include/physics_sim_protocol.hpp`.
 - `HEXAPOD_PINOCCHIO_STAND_CUTPOINT_PATH=<file>`
   - One-shot dump of last-good q/v, warm starts, load-bearing mask, inertias and
     reduced-support blend at the first post-stance command change after six-foot
-    stand latch. New dumps include the warm-start contact `frame` 3×3; frozen
-    stand-end files omit it. Test-only restore is
+    stand latch. New dumps include the warm-start contact `frame` 3×3 plus
+    optional solver continuity fields `admm_rho` / `spectral_rho_power`,
+    `contact_order_seed`, and `contact_set_signature`; frozen stand-end files
+    omit the optional fields. Test-only restore is
     `PinocchioHexapodModel::restoreDiagnosticCutpoint` (missing `frame` loads as
-    `have_frame=false`). Existing frozen cutpoints are never recaptured.
+    `have_frame=false`; missing solver fields leave seed/rho unchanged or
+    cleared). Existing frozen cutpoints are never recaptured.
     Sequential turn-entry never retriggers this one-shot (`standCutpointCaptured`).
+  - Topology rebuild resets Pinocchio's `ADMMSolverResult` (`isValid=false`), so
+    `warmstart_rho_with_previous_result` alone cannot recover rho. The plant
+    stashes the last accepted rho and re-seeds via `rho_init`; cutpoint restore
+    reloads that stash. Host `test_replay_exchange_cutpoint` compares live
+    mid-window continuation against a fresh-model restore with and without the
+    dumped rho.
 - `HEXAPOD_PINOCCHIO_CUTPOINT_DUMP_REQUEST=<trigger-file>` /
   `HEXAPOD_PINOCCHIO_CUTPOINT_DUMP_PATH=<file>`
   - Test-only file IPC polled at the start of `stepProximal`. If the request
