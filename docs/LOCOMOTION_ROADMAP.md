@@ -251,6 +251,5 @@ fixture and publish the supported profile only after its stated gate.
 - Complementary §3 inventory:
   [gait operating envelopes](GAIT_OPERATING_ENVELOPES.md) and
   `scripts/list_gait_operating_envelopes.py`. WAVE slow/recovery and TRIPOD
-  steady seeds mapped; TRIPOD reverse catalogued as the first direction-axis
-  expansion. Next axis recommendation: TRIPOD yaw margins (or WAVE height
-  ladder retain fields).
+  steady seeds mapped; TRIPOD reverse (direction) and spot ±yaw (yaw-axis)
+  catalogued. Next: WAVE height retain fields or TRIPOD joint-rate margins.

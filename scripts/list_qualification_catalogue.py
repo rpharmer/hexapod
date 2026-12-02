@@ -33,6 +33,7 @@ from qualify_gait_handoffs import (  # noqa: E402
 REGRESSION_LEVEL_FLOOR = (
     "steady_forward_walk",
     "turn_in_place",
+    "turn_in_place_negative",
     "gait_transition_stability",
     "aggressive_governor",
     "command_timeout_fallback",

@@ -250,6 +250,8 @@ def test_gait_operating_envelope_seeds():
         "tripod-slow-forward-clearance",
         "tripod-forward-walk-distance",
         "tripod-reverse-walk-distance",
+        "tripod-yaw-positive-regression",
+        "tripod-yaw-negative-regression",
     ):
         check(required_id in by_id, f"missing envelope point {required_id}")
     check(by_id["wave-slow-forward-clearance"]["gait"] == "WAVE", "WAVE slow seed gait")
@@ -260,10 +262,33 @@ def test_gait_operating_envelope_seeds():
           "TRIPOD reverse must be the catalogued direction-axis expansion")
     check(by_id["tripod-reverse-walk-distance"]["axes"]["direction"] == "-X",
           "TRIPOD reverse direction")
+    check(by_id["tripod-yaw-positive-regression"]["axes"]["yaw_radps"] == 0.45,
+          "TRIPOD +yaw rate")
+    check(by_id["tripod-yaw-negative-regression"]["axes"]["yaw_radps"] == -0.45,
+          "TRIPOD -yaw rate")
+    check(by_id["tripod-yaw-positive-regression"]["status"] == "mapped", "+yaw mapped")
+    check(by_id["tripod-yaw-negative-regression"]["status"] == "mapped", "-yaw mapped")
+    check(by_id["tripod-yaw-positive-regression"]["limiting_mechanism"] ==
+          "translation_and_path_bounds", "+yaw limiting mechanism")
+    check(by_id["tripod-yaw-negative-regression"]["limiting_mechanism"] ==
+          "translation_and_path_bounds", "-yaw limiting mechanism")
+    check(by_id["tripod-yaw-negative-regression"]["case"] == "turn_in_place_negative",
+          "-yaw harness case")
     ripple = [row for row in payload["points"] if row["gait"] == "RIPPLE"]
     check(ripple and all(row["status"] == "inventory" for row in ripple),
           "RIPPLE must stay inventory-only until a fixed-gait envelope exists")
     check(payload["next_axis_recommendation"], "next axis recommendation required")
+
+
+def test_qualification_catalogue_includes_negative_yaw():
+    """§2 level-floor catalogue lists both TRIPOD spot-yaw regression cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    level = next(row for row in catalogue.catalogue()["stages"]
+                 if row["stage"] == "level-floor-matrix")
+    check("turn_in_place" in level["cases"], "+yaw regression in level-floor")
+    check("turn_in_place_negative" in level["cases"], "-yaw regression in level-floor")
 
 
 def main():
@@ -275,6 +300,7 @@ def main():
     test_batch5_route_matrix_contract()
     test_qualification_catalogue_stages()
     test_gait_operating_envelope_seeds()
+    test_qualification_catalogue_includes_negative_yaw()
     print("ok")
 
 

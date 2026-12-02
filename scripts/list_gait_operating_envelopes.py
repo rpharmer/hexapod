@@ -142,10 +142,10 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         "notes": "Direction-axis expansion: TRIPOD reverse catalogued from existing walk_distance.",
     },
     {
-        "id": "tripod-turn-in-place-regression",
+        "id": "tripod-yaw-positive-regression",
         "gait": "TRIPOD",
         "role": "yaw",
-        "status": "inventory",
+        "status": "mapped",
         "axes": {
             "speed_mps": 0.0,
             "direction": "spot",
@@ -155,10 +155,50 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         },
         "harness": "hexapod-server/tests/test_locomotion_regression_suite.cpp",
         "case": "turn_in_place",
-        "margins": ["yaw_progress", "translation_bound", "tilt_retain"],
+        "margins": [
+            "yaw_delta_abs_min_rad",
+            "commanded_yaw_direction",
+            "net_displacement_m_max",
+            "path_length_m_max",
+            "stride_count_min",
+            "fault_free",
+        ],
         "limiting_leg": None,
-        "limiting_mechanism": None,
-        "notes": "Candidate for next axis expansion (fixed-gait yaw margins).",
+        "limiting_mechanism": "translation_and_path_bounds",
+        "notes": (
+            "Default-supported +yaw spot turn. Gates retain |Δψ| and sign; "
+            "longer windows tip via rapid body rate / clearance "
+            "(see test_physics_sim_turn_foot_clearance)."
+        ),
+    },
+    {
+        "id": "tripod-yaw-negative-regression",
+        "gait": "TRIPOD",
+        "role": "yaw",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": 0.0,
+            "direction": "spot",
+            "yaw_radps": -0.45,
+            "cadence": "scheduler_default",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_locomotion_regression_suite.cpp",
+        "case": "turn_in_place_negative",
+        "margins": [
+            "yaw_delta_abs_min_rad",
+            "commanded_yaw_direction",
+            "net_displacement_m_max",
+            "path_length_m_max",
+            "stride_count_min",
+            "fault_free",
+        ],
+        "limiting_leg": None,
+        "limiting_mechanism": "translation_and_path_bounds",
+        "notes": (
+            "Yaw-axis expansion: −yaw mirror of turn_in_place under the same "
+            "default height/rate. Same retain bounds; limiting leg unset."
+        ),
     },
     {
         "id": "ripple-mixed-transition-only",
@@ -217,7 +257,7 @@ def catalogue() -> dict[str, Any]:
         "axes": list(AXES),
         "points": ENVELOPE_POINTS,
         "gaps": gaps,
-        "next_axis_recommendation": "tripod-yaw-margins",
+        "next_axis_recommendation": "wave-height-retain-fields",
     }
 
 

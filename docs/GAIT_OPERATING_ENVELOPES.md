@@ -32,7 +32,7 @@ promotion of new flags.
 | TRIPOD | Slow forward clearance | 0.06 m/s | +X | 0 | scheduler default | 0.14 m | `test_physics_sim_slow_fwd_walk_foot_clearance` | Clearance, contact loss, body undershoot | **Seed** |
 | TRIPOD | Steady-travel speed probe | 0.20 m/s | +X | 0 | scheduler default | config height | `test_physics_sim_walk_distance` forward | Distance / speed / height metrics | **Seed** (probe) |
 
-## Direction-axis expansion (this slice)
+## Direction-axis expansion
 
 Cheapest closed expansion beyond forward-only for TRIPOD steady travel:
 
@@ -43,13 +43,33 @@ Cheapest closed expansion beyond forward-only for TRIPOD steady travel:
 WAVE airborne reverse remains under the BATCH5 interruption seed above, not
 as a sustained reverse envelope.
 
+## Yaw-axis expansion (TRIPOD spot turns)
+
+Default-supported spot turns at ±0.45 rad/s, height 0.14 m, scheduler
+cadence. Both directions share the same retain bounds; the signed Δψ check
+is required.
+
+| Gait | Role | Yaw | Height | Harness / case | Limiting mechanism | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| TRIPOD | Spot +yaw | +0.45 rad/s | 0.14 m | regression `turn_in_place` | translation_and_path_bounds (longer windows tip via rapid body rate / clearance) | **Mapped** |
+| TRIPOD | Spot −yaw | −0.45 rad/s | 0.14 m | regression `turn_in_place_negative` | same | **Mapped** |
+
+Limiting leg is unset on these rows (route-level gates only). Focused screen:
+
+```bash
+cd hexapod-server
+cmake --build --preset tests -j2 --target test_locomotion_regression_suite
+./build-tests/test_locomotion_regression_suite --case turn_in_place
+./build-tests/test_locomotion_regression_suite --case turn_in_place_negative
+```
+
 ## Coverage vs §3 axes
 
 | Axis | WAVE | TRIPOD | RIPPLE |
 | --- | --- | --- | --- |
 | Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, probe 0.20; no joint-rate margin table yet | Only mixed in `gait_transition_stability` (~0.05 m/s) |
 | Direction | Diagonal / reverse as handoff interruptions | Forward + reverse mapped; strafes absent | Oblique snippet in transition case only |
-| Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | `turn_in_place` 0.45 rad/s; mixed yaw probe | Transition snippet only |
+| Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
 | Cadence | Not an independent axis (scheduler default) | Same | Same |
 | Body height | Qualify height rise/level/fall / raised supports | Mostly 0.14 m plant; walk_distance uses config height | Same plant as transition case |
 
@@ -64,10 +84,8 @@ as a sustained reverse envelope.
 5. **Governor refusal outside envelope** — intentional command refusals are
    not catalogued as envelope boundary rows.
 
-Recommended next axis after this scaffold: **TRIPOD yaw** as a fixed-gait
-envelope point (reuse `turn_in_place` / walk_distance turn metrics and add
-margin columns), or a **WAVE height** ladder from existing qualify height
-cases once retain fields are named.
+Recommended next axis: **WAVE height** retain fields on existing qualify
+height cases, or a TRIPOD joint-rate margin table at the 0.20 m/s probe.
 
 ## Relation to §2 catalogue
 
