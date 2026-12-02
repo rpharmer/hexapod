@@ -823,7 +823,8 @@ void appendJsonNumber(char* buffer, std::size_t capacity, double value) {
 }  // namespace
 
 void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor,
-                      unsigned receiving_mask, bool booked) {
+                      unsigned receiving_mask, bool booked, bool touchdown_applied,
+                      bool body_shift_applied) {
     const char* kind = decision.kind == DecisionKind::Feasible ? "feasible"
         : decision.kind == DecisionKind::Prepare ? "prepare" : "refuse";
     char fitted_arrival[32];
@@ -847,19 +848,46 @@ void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor
         "\"time_us\":%llu,\"donor\":%d,\"receiving_mask\":%u,\"booked\":%s,"
         "\"decision\":\"%s\",\"binding\":%d,\"screened\":%d,\"fitted\":%d,"
         "\"rate_fit\":%s,\"body_path\":%d,\"fitted_arrival_s\":%s,"
-        "\"fitted_duration_s\":%s,\"support_reserve_s\":%s,\"reach_reserve_m\":%s",
+        "\"fitted_duration_s\":%s,\"support_reserve_s\":%s,\"reach_reserve_m\":%s,"
+        "\"touchdown_applied\":%s,\"body_shift_applied\":%s",
         static_cast<unsigned long long>(time_us), donor, receiving_mask,
         booked ? "true" : "false", kind, static_cast<int>(decision.binding),
         decision.candidates_screened, decision.candidates_fitted,
         (decision.proposal && decision.proposal->used_rate_fit) ? "true" : "false",
         decision.proposal ? static_cast<int>(decision.proposal->body_path) : -1,
-        fitted_arrival, fitted_duration, support_reserve, reach_reserve);
+        fitted_arrival, fitted_duration, support_reserve, reach_reserve,
+        touchdown_applied ? "true" : "false", body_shift_applied ? "true" : "false");
     if (decision.proposal) {
         std::fprintf(stderr, ",\"touchdown_world\":[%.6f,%.6f,%.6f]",
                      decision.proposal->touchdown_world.x, decision.proposal->touchdown_world.y,
                      decision.proposal->touchdown_world.z);
     }
     std::fprintf(stderr, "}\n");
+}
+
+std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
+    const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
+    double command_dt_s, double rate_scale, double max_xy_shift_m) {
+    if (!(max_xy_shift_m >= 0.0) || !(command_dt_s >= 0.001) || !(rate_scale > 0.0) ||
+        !(swing.duration_s > 3.0 * command_dt_s)) {
+        return std::nullopt;
+    }
+    if (!std::isfinite(landing_body_m.x) || !std::isfinite(landing_body_m.y) ||
+        !std::isfinite(landing_body_m.z)) {
+        return std::nullopt;
+    }
+    LegFK fk;
+    const Vec3 current = fk.footInBodyFrame(swing.landing, leg).pos_body_m;
+    const double shift_xy = std::hypot(landing_body_m.x - current.x, landing_body_m.y - current.y);
+    if (!(std::isfinite(shift_xy) && shift_xy <= max_xy_shift_m + 1e-9)) {
+        return std::nullopt;
+    }
+    const auto landing = LegIK::solveReachableFoot(FootTarget{landing_body_m}, leg);
+    if (!landing) {
+        return std::nullopt;
+    }
+    return fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, swing.duration_s,
+                                command_dt_s, rate_scale, swing.profile);
 }
 
 Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,

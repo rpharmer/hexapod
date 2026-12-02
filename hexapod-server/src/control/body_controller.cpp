@@ -2503,9 +2503,60 @@ LegTargets BodyController::update(const RobotState& est,
                             {leg, support_mask, *proposed_window, 10'000,
                              {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true},
                              booked_path});
+                        bool touchdown_applied = false;
+                        bool body_shift_applied = false;
+                        // Tightly gated motion apply: only Feasible publishes, only within
+                        // the live touchdown budget / Hold|Slowdown body-path nudge.
+                        if (handoff_booked && decision == Transfer::Started && live_planner_decision &&
+                            live_planner_decision->kind == body_foothold::DecisionKind::Feasible &&
+                            live_planner_decision->proposal) {
+                            const auto& proposal = *live_planner_decision->proposal;
+                            if (fitted_swing) {
+                                const Vec3 land_body =
+                                    exchange_pose.toBody(proposal.touchdown_world, 0.0);
+                                if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
+                                        *fitted_swing, geometry_.legGeometry[leg], land_body,
+                                        command_dt_s, walkSlewNoLoadFraction())) {
+                                    fitted_swing = *retargeted;
+                                    touchdown_applied = true;
+                                }
+                            }
+                            const bool brake_path =
+                                proposal.body_path == body_foothold::BodyPathKind::Hold ||
+                                proposal.body_path == body_foothold::BodyPathKind::Slowdown;
+                            if (brake_path && wave_support_shift_enabled && wave_receiving_group_ &&
+                                loaded_wave_support) {
+                                std::array<Vec3, 3> anchors{};
+                                const auto& group = *wave_receiving_group_;
+                                bool observed = true;
+                                for (std::size_t i = 0; i < group.legs.size(); ++i) {
+                                    const int foot = group.legs[i];
+                                    observed &= est.foot_contacts[foot];
+                                    anchors[i] = exchange_pose.toWorld(LegFK{}.footInBodyFrame(
+                                        est.leg_states[foot], geometry_.legGeometry[foot]).pos_body_m,
+                                        0.0);
+                                }
+                                if (observed) {
+                                    const auto com = loaded_wave_support->projected_com_xy_m;
+                                    const double max_shift =
+                                        proposal.body_path == body_foothold::BodyPathKind::Hold
+                                            ? kWaveSupportShiftM
+                                            : 0.5 * kWaveSupportShiftM;
+                                    const Vec3 goal = proposeWaveSupportBodyShift(
+                                        exchange_pose, geometry_.legGeometry, group.legs, anchors,
+                                        {com.x, com.y, 0.0}, margin_required, policy.support_inset_m,
+                                        max_shift);
+                                    if (vecNorm(goal) > 0.0) {
+                                        wave_support_shift_goal_world_ = goal;
+                                        body_shift_applied = true;
+                                    }
+                                }
+                            }
+                        }
                         if (live_planner_decision) {
-                            body_foothold::traceLivePublish(*live_planner_decision, exchange_now,
-                                                           leg, live_planner_mask, handoff_booked);
+                            body_foothold::traceLivePublish(
+                                *live_planner_decision, exchange_now, leg, live_planner_mask,
+                                handoff_booked, touchdown_applied, body_shift_applied);
                         }
                         if (traceFootholdReach || handoff_caller) {
                             std::fprintf(stderr,

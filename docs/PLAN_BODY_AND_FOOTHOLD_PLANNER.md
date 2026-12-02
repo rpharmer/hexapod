@@ -229,9 +229,11 @@ screen: one diagonal + one stop before full BATCH5.
 publishes selected body/foothold references onto
 `MeasuredHandoffCoordinator::Request::BookedSupportPath` (shared window
 deadline already booked; commit acknowledgement unchanged). Emits
-`body_foothold_live` JSON. Does not rewrite swing/body commands in this
-slice, so unset-flag digests stay intact. Next: apply published
-touchdown/body path to the exchange, then batch 5 repeated/interrupted.
+`body_foothold_live` JSON. When the decision is Feasible, a tightly gated
+apply may retarget the fitted swing landing (`tryRetargetSwingTouchdown`,
+≤20 mm XY) and nudge `wave_support_shift_goal_world_` for Hold/Slowdown
+body paths. Unset-flag digests stay intact. Next: batch 5
+repeated/interrupted exchanges.
 
 ## Acceptance and experiment decisions
 

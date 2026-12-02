@@ -2,6 +2,9 @@
 
 #include "foot_reachability.hpp"
 #include "geometry_config.hpp"
+#include "leg_fk.hpp"
+#include "leg_ik.hpp"
+#include "rate_feasible_swing.hpp"
 #include "support_exchange_preview.hpp"
 
 #include <cmath>
@@ -205,6 +208,49 @@ void testRateFitRejectsImpossibleBudget() {
           "impossible rate-fit budget surfaces Rate/time binding");
 }
 
+void testRetargetSwingTouchdownRespectsBudget() {
+    const HexapodGeometry geometry = defaultHexapodGeometry();
+    auto fixture = body_foothold::makeFixture(FixtureId::PositiveSupportedReturn);
+    body_foothold::alignFixtureToGeometry(fixture, geometry);
+    const auto decision =
+        body_foothold::evaluate(fixture.snapshot, fixture.request, &geometry);
+    check(decision.kind == DecisionKind::Feasible && decision.proposal &&
+              decision.proposal->used_rate_fit,
+          "aligned feasible fixture must rate-fit before retarget tests");
+    const int donor = fixture.request.donor;
+    const auto& geo = geometry.legGeometry[static_cast<std::size_t>(donor)];
+    const LegState issued = [&] {
+        LegState state{};
+        const auto& joints = fixture.snapshot.legs[static_cast<std::size_t>(donor)].issued_joints_rad;
+        state.joint_state[0].pos_rad = AngleRad{joints.x};
+        state.joint_state[1].pos_rad = AngleRad{joints.y};
+        state.joint_state[2].pos_rad = AngleRad{joints.z};
+        return state;
+    }();
+    LegFK fk;
+    const Vec3 start = fk.footInBodyFrame(issued, geo).pos_body_m;
+    const Vec3 land = SupportExchangePose{
+        fixture.snapshot.body_position_world,
+        EulerAnglesRad3{fixture.snapshot.body_rpy_rad.x, fixture.snapshot.body_rpy_rad.y,
+                        fixture.snapshot.body_rpy_rad.z},
+        {},
+        {},
+    }.toBody(decision.proposal->touchdown_world, 0.0);
+    const Vec3 apex{0.5 * (start.x + land.x), 0.5 * (start.y + land.y),
+                    0.5 * (start.z + land.z) + fixture.request.lift_clearance_m};
+    const auto lift = LegIK::solveReachableFoot(FootTarget{apex}, geo);
+    const auto landing = LegIK::solveReachableFoot(FootTarget{land}, geo);
+    check(lift && landing, "retarget fixture needs IK lift/landing");
+    const auto swing = fitRateFeasibleSwing(issued, *lift, *landing, geo, 0.25, 0.005, 1.0);
+    check(swing.has_value(), "baseline swing must fit");
+    const Vec3 nearby{land.x + 0.010, land.y, land.z};
+    const auto ok = body_foothold::tryRetargetSwingTouchdown(*swing, geo, nearby, 0.005, 1.0);
+    check(ok.has_value(), "small published touchdown shift must retarget");
+    const Vec3 far{land.x + 0.050, land.y, land.z};
+    const auto refused = body_foothold::tryRetargetSwingTouchdown(*swing, geo, far, 0.005, 1.0);
+    check(!refused, "touchdown beyond live apply budget must refuse");
+}
+
 }  // namespace
 
 int main() {
@@ -218,6 +264,7 @@ int main() {
     testEvaluateShadowMatchesEvaluate();
     testGeometryHelperShadowOnAlignedFixtures();
     testRateFitRejectsImpossibleBudget();
+    testRetargetSwingTouchdownRespectsBudget();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }

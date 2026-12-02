@@ -1,6 +1,7 @@
 #pragma once
 
 #include "kinematics/math_types.hpp"
+#include "rate_feasible_swing.hpp"
 #include "types.hpp"
 
 #include <array>
@@ -20,6 +21,8 @@ constexpr int kMaxBodyPaths = 3;
 constexpr int kMaxTouchdownsPerPath = 5;
 constexpr int kMaxSupportTriangles = 10;
 constexpr int kMaxFitFinalists = 6;
+/** Max XY shift when applying a published touchdown to the live exchange swing. */
+constexpr double kMaxLiveTouchdownApplyM = 0.020;
 
 enum class FixtureId {
     R1ShortHorizonInsufficientSupport,
@@ -181,7 +184,15 @@ void alignFixtureToGeometry(FixtureCase& fixture, const HexapodGeometry& geometr
                                       const char* event = "book");
 /** Emit one `body_foothold_live` JSON observation for a decision published into the owner. */
 void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor,
-                      unsigned receiving_mask, bool booked);
+                      unsigned receiving_mask, bool booked, bool touchdown_applied = false,
+                      bool body_shift_applied = false);
+
+/** Retarget an already-fitted swing landing in body frame if the XY shift fits
+ * the live apply budget and `fitRateFeasibleSwing` still closes in the same slot. */
+[[nodiscard]] std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
+    const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
+    double command_dt_s, double rate_scale,
+    double max_xy_shift_m = kMaxLiveTouchdownApplyM);
 
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);
