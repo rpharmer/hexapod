@@ -1,6 +1,10 @@
 ## Current implementation direction
 
-The active work is a measured handoff coordinator shared by the gait execution paths. Its first scope is one WAVE-to-TRIPOD boundary. It retains the release request and owns body motion and supporting feet through the loaded landing. The gait scheduler continues to propose steps. See the [active campaign and acceptance batches](PLAN_WAVE_SWING_EXECUTION.md#one-owner-for-the-measured-gait-handoff) for the decision, replay fixtures and gates.
+The gait scheduler proposes steps. A measured handoff owner should arbitrate the body path, supporting feet, release and loaded touchdown. The in-tree TRIPOD stop trial retains active returns. The opt-in WAVE caller has executor acknowledgement and terminal handback. It still needs a live recovery that fits motion and loaded confirmation within the original deadline. See the [current locomotion review and implementation plan](PLAN_WAVE_SWING_EXECUTION.md#locomotion-review-and-implementation-plan-2026-12-02) for the verified evidence, open issues and qualification order.
+
+The [longer-term locomotion roadmap](LOCOMOTION_ROADMAP.md) covers gait consolidation, simulation release, the physical pilot, capacity and terrain.
+
+The [body and foothold planner implementation plan](PLAN_BODY_AND_FOOTHOLD_PLANNER.md) specifies the simulation prototype, runtime authority and exit gates.
 
 I've reviewed the campaign, particularly the November 9–10 experiments. It changes my understanding of your hexapod quite substantially.
 

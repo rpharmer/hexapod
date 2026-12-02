@@ -305,9 +305,30 @@ fixture and publish the supported profile only after its stated gate.
 - §6.4: [gait choice / obstacle recovery](NAVIGATION_GAIT_OBSTACLE_RECOVERY.md)
   — pure `nav_gait_obstacle_recovery`: WAVE↔TRIPOD hysteresis as data,
   endpoint replanning within bounds, bounded lateral recovery with
-  clear/exhausted entry–exit; RIPPLE never automatic
+  clear/exhausted entry–exit. RIPPLE selection stays manual.
 - §4.1: [hardware software-only prep](HARDWARE_SOFTWARE_PREP.md)
   — pure `hardware_software_prep` host fixtures for firmware compatibility,
   link leases, telemetry time alignment, watchdog terminal state, and
   software recovery (server/bridge/actuation lease loss). Physical deferred;
   defaults off (`scripts/list_hardware_software_prep.py`).
+
+### Integration review (2026-12-02)
+
+- **Navigation command adapter held for correction.** An occupied
+  0.25 m goal yielded 0.08 m/s and zero replans with the agent's opt-in.
+  A coincident goal with a 0.8 rad yaw error completed at once.
+  Preserve local map routing and final yaw for the whole request, then
+  test occupied goals, obstacles inserted mid-route, and a yaw-only goal
+  through NavigationManager. The terrain and obstacle runtime adapters
+  also remain on the experiment branch. Their host fixtures are included.
+- **Measured WAVE return still needs live recovery proof.** The agent's
+  40 ms return requests logged `replanned=0`. The live fitter subtracts
+  80 ms for landing proof before it attempts to fit descent. Allocate
+  proof from the actual confirmation cadence within the existing
+  deadline, and test a committed descent followed by loaded handback.
+  The reversal replay changed command during handback with no airborne
+  donor. Add an exposed reversal before admitting that path.
+- **Foothold planner stays observational.** Booking and swing fitting
+  evidence is available. Admission needs proof that the chosen target
+  survives through executor commit and changes the issued trajectory.
+  See the [planner replay review](PLAN_BODY_AND_FOOTHOLD_PLANNER.md#batch-5-repeated-and-interrupted-screens-2026-12-02).

@@ -222,37 +222,32 @@ digests. Geometry finalists run `fitRateFeasibleSwing` (at most six) and
 record `used_rate_fit` / fitted arrival/duration. Short-route digest
 screen: one diagonal + one stop before full BATCH5.
 
-### Batch 4 live WAVE publish (opt-in, default off)
+### Batch 4 WAVE booking observations (opt-in, default off)
 
 `HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE=1` / qualify `--body-foothold-live`
-(requires `--measured-handoff`) evaluates the planner at WAVE book and
-publishes selected body/foothold references onto
-`MeasuredHandoffCoordinator::Request::BookedSupportPath` (shared window
-deadline already booked; commit acknowledgement unchanged). Emits
-`body_foothold_live` JSON. When the decision is Feasible, a tightly gated
-apply may retarget the fitted swing landing (`tryRetargetSwingTouchdown`,
-≤20 mm XY) and nudge `wave_support_shift_goal_world_` for Hold/Slowdown
-body paths. Unset-flag digests stay intact.
+(requires `--measured-handoff`) evaluates the planner when WAVE books a
+step and records the proposal on the measured owner's request. The owner
+still uses the existing support proof, deadline and commit acknowledgement.
+The planner emits `body_foothold_live` JSON for observation. Landings and
+body targets continue through the existing exchange commands.
 
-### Batch 5 repeated/interrupted screens (2026-12-02)
+### Batch 5 repeated and interrupted screens (2026-12-02)
 
-Full `BATCH5_ROUTE_MATRIX` on the measured-handoff stack: (1) foothold
-flags unset — all eight digests match the prior green matrix; (2)
-`--body-foothold-shadow` + `--body-foothold-live` — same digests, with
-live/shadow telemetry on each route (Prepare at book; motion apply
-no-ops). Artifacts under `/var/tmp/hexapod-batch5-foothold-{off,live-shadow}-20261202a`.
+The agent's unpaced `BATCH5_ROUTE_MATRIX` reports eight passing routes
+with identical physics digests between the planner-off and planner-on
+runs. The feasible booking experiment logged a retarget at 46.727 s on
+the repeated diagonal. The executor committed a newly fitted swing
+90 ms later. The retarget was local to the booking tick, and the
+release path did not read the stored proposal. The scores verify
+noninterference. Actuation remains parked in the integration candidate.
 
-### Feasible live apply evidence (2026-12-02)
-
-Live book IO uses a body-horizontal working frame, seeds touchdown from the
-fitted landing, skips inventing a following step without forecast, and does
-not double-count window prep/grace in `motionBudgetS`. Finalist rate-fit
-calls `selectRateFeasibleSwing` (same search as the exchange fitter). Full
-`BATCH5_ROUTE_MATRIX` with `--body-foothold-live`: each route books
-`decision=feasible`, `rate_fit=true`, `touchdown_applied=true`; unset and
-live digests match batch-5 refs. Artifacts
-`/var/tmp/hexapod-batch6-foothold-{off,live}-20261202a`. Defaults remain
-off. Next: plan batch 6 broader admission.
+For the next live admission, carry one booked proposal identity from
+booking to commit, revalidate and fit it from the actual issued state
+within the original deadline, then log the swing and body references
+accepted by the executor. The test needs a feasible, meaningfully
+different target whose issued trajectory demonstrably changes.
+Original artifacts are under
+`/var/tmp/hexapod-batch6-foothold-{off,live}-20261202a`.
 
 ## Acceptance and experiment decisions
 

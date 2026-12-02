@@ -2527,66 +2527,15 @@ LegTargets BodyController::update(const RobotState& est,
                             booked_path.valid = anchored == 3;
                         }
                         publish_body_foothold_live(booked_path);
-                        bool touchdown_applied = false;
-                        bool body_shift_applied = false;
-                        // Proposal touchdowns are body-horizontal; map into the physics
-                        // world before booking so the owner never stores fake Z-up coords.
-                        std::optional<Vec3> proposal_land_body;
+                        // The planner uses a body-horizontal frame for this screen.
+                        // Store its proposal in the same world frame as the booked support.
                         if (live_planner_decision && live_planner_decision->proposal) {
                             const SupportExchangePose working_pose{
                                 {0.0, 0.0, commanded_body_height_m}, {}, {}, {}};
-                            proposal_land_body =
+                            const Vec3 touchdown_body =
                                 working_pose.toBody(live_planner_decision->proposal->touchdown_world,
                                                     0.0);
-                            booked_path.donor_touchdown_world =
-                                exchange_pose.toWorld(*proposal_land_body, 0.0);
-                        }
-                        // Apply Feasible motion before book so the owner path matches the
-                        // swing that will actually run.
-                        if (decision == Transfer::Started && live_planner_decision &&
-                            live_planner_decision->kind == body_foothold::DecisionKind::Feasible &&
-                            live_planner_decision->proposal) {
-                            const auto& proposal = *live_planner_decision->proposal;
-                            if (fitted_swing && proposal_land_body) {
-                                if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
-                                        *fitted_swing, geometry_.legGeometry[leg],
-                                        *proposal_land_body, command_dt_s,
-                                        walkSlewNoLoadFraction())) {
-                                    fitted_swing = *retargeted;
-                                    touchdown_applied = true;
-                                }
-                            }
-                            const bool brake_path =
-                                proposal.body_path == body_foothold::BodyPathKind::Hold ||
-                                proposal.body_path == body_foothold::BodyPathKind::Slowdown;
-                            if (brake_path && wave_support_shift_enabled && wave_receiving_group_ &&
-                                loaded_wave_support) {
-                                std::array<Vec3, 3> anchors{};
-                                const auto& group = *wave_receiving_group_;
-                                bool observed = true;
-                                for (std::size_t i = 0; i < group.legs.size(); ++i) {
-                                    const int foot = group.legs[i];
-                                    observed &= est.foot_contacts[foot];
-                                    anchors[i] = exchange_pose.toWorld(LegFK{}.footInBodyFrame(
-                                        est.leg_states[foot], geometry_.legGeometry[foot]).pos_body_m,
-                                        0.0);
-                                }
-                                if (observed) {
-                                    const auto com = loaded_wave_support->projected_com_xy_m;
-                                    const double max_shift =
-                                        proposal.body_path == body_foothold::BodyPathKind::Hold
-                                            ? kWaveSupportShiftM
-                                            : 0.5 * kWaveSupportShiftM;
-                                    const Vec3 goal = proposeWaveSupportBodyShift(
-                                        exchange_pose, geometry_.legGeometry, group.legs, anchors,
-                                        {com.x, com.y, 0.0}, margin_required, policy.support_inset_m,
-                                        max_shift);
-                                    if (vecNorm(goal) > 0.0) {
-                                        wave_support_shift_goal_world_ = goal;
-                                        body_shift_applied = true;
-                                    }
-                                }
-                            }
+                            booked_path.donor_touchdown_world = exchange_pose.toWorld(touchdown_body, 0.0);
                         }
                         handoff_booked = measured_handoff_.book(
                             {leg, support_mask, *proposed_window, 10'000,
@@ -2595,7 +2544,7 @@ LegTargets BodyController::update(const RobotState& est,
                         if (live_planner_decision) {
                             body_foothold::traceLivePublish(
                                 *live_planner_decision, exchange_now, leg, live_planner_mask,
-                                handoff_booked, touchdown_applied, body_shift_applied);
+                                handoff_booked);
                         }
                         if (traceFootholdReach || handoff_caller) {
                             std::fprintf(stderr,

@@ -1,5 +1,9 @@
 # First powered hexapod bring-up
 
+**Physical work deferred (2026-12-02).** The current locomotion campaign
+uses simulation and host-side tests. This record preserves earlier tests
+and the steps for a separately approved restart.
+
 Status: **supported single-joint L33/R33 trials, a near-centred pair hold and
 one bounded paired ~7° move/return, plus supported sequential centring of
 all 18 joints and a 1 s neutral hold completed; simultaneous startup,
