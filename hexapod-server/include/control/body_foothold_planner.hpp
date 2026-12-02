@@ -159,6 +159,12 @@ void alignFixtureToGeometry(FixtureCase& fixture, const HexapodGeometry& geometr
 [[nodiscard]] Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
                                 const HexapodGeometry* geometry = nullptr);
 
+/** Opt-in simulation shadow (`HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW=1`). Default off. */
+[[nodiscard]] bool shadowEnabled();
+/** Evaluate without mutating control and emit one JSON observation line. */
+[[nodiscard]] Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
+                                      const HexapodGeometry* geometry, std::uint64_t time_us);
+
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);
 [[nodiscard]] bool identitiesMatch(const Request& a, const Request& b);

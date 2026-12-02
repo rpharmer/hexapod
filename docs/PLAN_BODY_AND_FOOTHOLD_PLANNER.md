@@ -210,8 +210,16 @@ Reach/support helpers are wired into the optional geometry cheap screen:
 `forecastWaveSupport`, and `forecastFollowingWaveSupport`, with
 `alignFixtureToGeometry` placing anchors on `computeNominalStance`. A host
 shadow unit compares numeric vs geometry decisions on the three fixtures.
-Full batch-3 qualify shadow remains later. Next: `fitRateFeasibleSwing` for
-finalists, then simulation shadow on reviewed tip.
+
+### Batch 3 simulation shadow (opt-in, default off)
+
+`HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW=1` / qualify `--body-foothold-shadow`
+(requires `--wave-support-exchange`) runs observation-only
+`evaluateShadow` at WAVE exchange book `Transfer::Started`. It emits a
+`body_foothold_shadow` JSON line and must not gate release or change
+physics digests. Short-route digest screen: one diagonal + one stop before
+full BATCH5. Next after green shadow digests: `fitRateFeasibleSwing`
+finalists, then batch 4 live WAVE exchange.
 
 ## Acceptance and experiment decisions
 

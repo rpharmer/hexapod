@@ -2255,6 +2255,8 @@ def main():
                         help="Opt-in live MeasuredHandoffCoordinator release gate on WAVE support exchange.")
     parser.add_argument("--measured-handoff-shadow", action="store_true",
                         help="Log MeasuredHandoffCoordinator decisions without gating WAVE release.")
+    parser.add_argument("--body-foothold-shadow", action="store_true",
+                        help="Log BodyFootholdPlanner shadow evaluations without changing release.")
     parser.add_argument("--wave-stance-reservation", action="store_true",
                         help="Reserve world stance points and verify a measured receiving triangle through touchdown.")
     parser.add_argument("--wave-support-backup", action="store_true",
@@ -2321,6 +2323,8 @@ def main():
         parser.error("Choose either --measured-handoff or --measured-handoff-shadow")
     if (args.measured_handoff or args.measured_handoff_shadow) and not args.wave_support_exchange:
         parser.error("--measured-handoff requires --wave-support-exchange")
+    if args.body_foothold_shadow and not args.wave_support_exchange:
+        parser.error("--body-foothold-shadow requires --wave-support-exchange")
     if args.wave_exchange_reach_shift and not args.wave_support_exchange:
         parser.error("--wave-exchange-reach-shift requires --wave-support-exchange")
     if args.wave_apex_search and not args.wave_support_backup:
@@ -2401,6 +2405,8 @@ def main():
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF_SHADOW"] = "1"
+    if args.body_foothold_shadow:
+        settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW"] = "1"
     if args.wave_apex_search:
         settings["HEXAPOD_NATIVE_WAVE_APEX_SEARCH"] = "1"
     if args.wave_support_interval_continuation:

@@ -6,6 +6,9 @@
 #include "support_exchange_preview.hpp"
 
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <string_view>
 
 namespace body_foothold {
 namespace {
@@ -634,6 +637,44 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
         return best_prepare;
     }
     return refuse(BindingConstraint::Reach, screened, fitted);
+}
+
+bool shadowEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
+
+Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
+                        const HexapodGeometry* geometry, std::uint64_t time_us) {
+    const Decision decision = evaluate(snapshot, request, geometry);
+    const char* kind = decision.kind == DecisionKind::Feasible ? "feasible"
+        : decision.kind == DecisionKind::Prepare ? "prepare" : "refuse";
+    std::fprintf(stderr,
+        "{\"kind\":\"body_foothold_shadow\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"sample_id\":%llu,\"donor\":%d,\"receiving_mask\":%u,"
+        "\"decision\":\"%s\",\"binding\":%d,\"screened\":%d,\"fitted\":%d,"
+        "\"measured_support_s\":%.6f,\"following_support_s\":%.6f,"
+        "\"required_swing_s\":%.6f,\"helpers\":%s",
+        static_cast<unsigned long long>(time_us),
+        static_cast<unsigned long long>(snapshot.sample_id), request.donor,
+        request.receiving_mask, kind, static_cast<int>(decision.binding),
+        decision.candidates_screened, decision.candidates_fitted,
+        request.measured_support_horizon_s, request.following_support_horizon_s,
+        request.required_swing_s,
+        (decision.proposal && decision.proposal->used_geometry_helpers) ? "true" : "false");
+    if (decision.proposal) {
+        std::fprintf(stderr,
+            ",\"support_reserve_s\":%.6f,\"reach_reserve_m\":%.6f,"
+            "\"forecast_support_s\":%.6f,\"following_feasible\":%s",
+            decision.proposal->support_reserve_s, decision.proposal->reach_reserve_m,
+            decision.proposal->forecast_support_s,
+            decision.proposal->following_feasible ? "true" : "false");
+    }
+    std::fprintf(stderr, "}\n");
+    return decision;
 }
 
 }  // namespace body_foothold

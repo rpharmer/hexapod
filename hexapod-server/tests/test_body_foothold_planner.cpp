@@ -135,6 +135,16 @@ void testAlignedNominalTouchdownInAnnulus() {
           "aligned nominal touchdown must lie in the donor annulus");
 }
 
+void testEvaluateShadowMatchesEvaluate() {
+    unsetenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW");
+    const auto fixture = body_foothold::makeFixture(FixtureId::PositiveSupportedReturn);
+    const auto plain = body_foothold::evaluate(fixture.snapshot, fixture.request, nullptr);
+    const auto shadowed =
+        body_foothold::evaluateShadow(fixture.snapshot, fixture.request, nullptr, 1);
+    check(plain.kind == shadowed.kind && plain.binding == shadowed.binding,
+          "shadow evaluation must match plain evaluate");
+}
+
 void testGeometryHelperShadowOnAlignedFixtures() {
     const HexapodGeometry geometry = defaultHexapodGeometry();
     for (const auto id : {
@@ -176,6 +186,7 @@ int main() {
     testDeadEndNextStepPrepares();
     testInvalidEvidenceRefuses();
     testAlignedNominalTouchdownInAnnulus();
+    testEvaluateShadowMatchesEvaluate();
     testGeometryHelperShadowOnAlignedFixtures();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
