@@ -17,6 +17,23 @@ def check(cond: bool, msg: str) -> None:
         raise AssertionError(msg)
 
 
+def run_analyzer(*extra: str) -> dict:
+    fixture = (
+        ROOT
+        / "hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl"
+    )
+    analyzer = ROOT / "scripts/analyze_completed_strides.py"
+    proc = subprocess.run(
+        [sys.executable, str(analyzer), *extra],
+        input=fixture.read_text(encoding="utf-8"),
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    check(proc.returncode == 0, f"analyzer failed ({extra}): {proc.stderr}")
+    return json.loads(proc.stdout)
+
+
 def test_catalogue() -> None:
     import list_stride_capacity_observation as catalogue  # noqa: WPS433
 
@@ -47,6 +64,10 @@ def test_catalogue() -> None:
     check("walk_distance_forward_metrics" in screens, "forward screen")
     check("opt_in_completed_stride_table" in screens, "completed-stride screen")
     check("opt_in_stride_servo_capacity_join" in screens, "servo join screen")
+    check(
+        "opt_in_actual_contact_boundary_strides" in screens,
+        "actual-contact screen",
+    )
     check("opt_in_servo_capacity" in screens, "servo capacity screen")
     useful = next(
         row for row in payload["accounting_categories"] if row["id"] == "useful_stroke"
@@ -70,36 +91,28 @@ def test_catalogue() -> None:
         "torque_limiting_joint_name" in completed["fields"],
         "torque limiting joint field",
     )
+    check(
+        "planned_stance_fraction" in completed["fields"],
+        "planned fraction field",
+    )
     torque = next(
         row for row in payload["accounting_categories"] if row["id"] == "torque_headroom"
     )
     check(torque["status"] == "opt_in_available", "torque headroom joined")
     check(
-        payload["next_slice_recommendation"] == "actual-contact-boundary-strides",
+        payload["next_slice_recommendation"]
+        == "physical-supply-deferred-or-stride-intervention-rank",
         "next slice",
     )
     gap_ids = {row["id"] for row in payload["gaps"]}
-    check("per_leg_limiting_joint" not in gap_ids, "limiting-joint gap closed")
-    check("actual_contact_boundary_strides" in gap_ids, "contact-boundary gap remains")
+    check("actual_contact_boundary_strides" not in gap_ids, "contact-boundary gap closed")
+    check("physical_supply" in gap_ids, "physical supply remains")
 
 
 def test_completed_stride_fixture() -> None:
-    fixture = (
-        ROOT
-        / "hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl"
-    )
-    analyzer = ROOT / "scripts/analyze_completed_strides.py"
-    check(fixture.is_file(), "fixture exists")
-    proc = subprocess.run(
-        [sys.executable, str(analyzer)],
-        input=fixture.read_text(encoding="utf-8"),
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    check(proc.returncode == 0, f"analyzer failed: {proc.stderr}")
-    payload = json.loads(proc.stdout)
+    payload = run_analyzer()
     check(payload["kind"] == "completed_stride_table", "kind")
+    check(payload["boundary"] == "planned", "default boundary planned")
     check(payload["completed_strides"] == 2, "two completed strides")
     check(payload["by_leg"]["5"]["stride_count"] == 2, "L1 has two strides")
     check(payload["servo_capacity_samples"] > 0, "servo samples parsed")
@@ -122,9 +135,36 @@ def test_completed_stride_fixture() -> None:
     check(second["peak_requested_over_available"] > 1.0, "second saturated util")
 
 
+def test_actual_contact_boundary_fixture() -> None:
+    payload = run_analyzer("--boundary", "actual_contact")
+    check(payload["boundary"] == "actual_contact", "actual boundary")
+    check(payload["contact_signal"] == "raw_contact", "raw contact signal")
+    check(payload["min_airborne_samples"] == 3, "default airborne debounce")
+    check(payload["min_contact_samples"] == 2, "default contact debounce")
+    check(payload["completed_strides"] == 2, "two actual-contact strides")
+    first, second = payload["strides"]
+    check(first["boundary"] == "actual_contact", "first row boundary")
+    check(first["unload_time_s"] == 0.0, "actual unload is zero by definition")
+    check(first["stance_start_step"] == 0, "first actual stance start")
+    check(first["touchdown_step"] == 9, "first actual touchdown")
+    check(first["planned_stance_fraction"] < 1.0, "includes late contact beyond plan")
+    check(second["touchdown_step"] == 18, "second actual touchdown")
+    check(second["torque_limiting_joint_name"] == "tibia", "torque join still works")
+
+    compare = run_analyzer("--boundary", "compare", "--summary-only")
+    check(compare["kind"] == "completed_stride_boundary_compare", "compare kind")
+    check(compare["planned"]["completed_strides"] == 2, "compare planned count")
+    check(
+        compare["actual_contact"]["completed_strides"] == 2,
+        "compare actual count",
+    )
+    check("delta_actual_minus_planned" in compare, "delta present")
+
+
 def main() -> None:
     test_catalogue()
     test_completed_stride_fixture()
+    test_actual_contact_boundary_fixture()
     print("ok")
 
 

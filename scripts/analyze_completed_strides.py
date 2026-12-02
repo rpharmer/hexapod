@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Build a completed-stride table from walk_capacity_trace JSON lines on stdin.
 
-Observation-only. Pairs planned-stance intervals with the following swing up to
-the next planned stance (scheduled liftoff → scheduled touchdown). Emits
-commanded vs useful stroke, lateral waste, unload/hold/settle times, slip
-tracking, workspace hits, and peak joint rate per completed stride.
+Observation-only. Default boundary is planned_stance (scheduled liftoff →
+scheduled touchdown). `--boundary actual_contact` instead pairs debounced
+raw-contact (or fused-load) liftoff → touchdown runs so short contact chatter
+does not invent extra strides. Emits commanded vs useful stroke, lateral waste,
+unload/hold/settle times, slip tracking, workspace hits, and peak joint rate.
 
 When the same stream also carries opt-in `proximal_servo_capacity` records
 inside a `walk_capacity_window`, each stride is joined to that leg's torque /
@@ -17,6 +18,7 @@ Does not enable flags or change defaults. Pair with:
     HEXAPOD_WALK_TEST_CHILD_STDIO=1 \\
     ...test_physics_sim_walk_distance... 2>trace.jsonl
   python3 scripts/analyze_completed_strides.py < trace.jsonl
+  python3 scripts/analyze_completed_strides.py --boundary actual_contact < trace.jsonl
 """
 
 from __future__ import annotations
@@ -31,6 +33,13 @@ from typing import Any
 
 LEG_NAMES = ("R3", "L3", "R2", "L2", "R1", "L1")
 JOINT_NAMES = ("coxa", "femur", "tibia")
+
+BOUNDARY_PLANNED = "planned"
+BOUNDARY_ACTUAL_CONTACT = "actual_contact"
+CONTACT_RAW = "raw_contact"
+CONTACT_FUSED = "fused_load"
+DEFAULT_MIN_AIRBORNE_SAMPLES = 3
+DEFAULT_MIN_CONTACT_SAMPLES = 2
 
 
 def mean(values: list[float]) -> float | None:
@@ -148,15 +157,35 @@ def parse_records(lines) -> list[dict[str, Any]]:
     return walk_rows
 
 
-def segment_strides(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Return completed strides for one leg (records already filtered/sorted)."""
+def _contact_value(row: dict[str, Any], signal: str) -> bool:
+    if signal == CONTACT_FUSED:
+        return bool(row.get("fused_load"))
+    return bool(row.get("raw_contact"))
+
+
+def _run_length_encode(records: list[dict[str, Any]], signal: str) -> list[tuple[bool, int, int]]:
+    """Return [(value, start_idx, end_idx_inclusive), ...] for a contact signal."""
+    runs: list[tuple[bool, int, int]] = []
+    n = len(records)
+    i = 0
+    while i < n:
+        value = _contact_value(records[i], signal)
+        j = i + 1
+        while j < n and _contact_value(records[j], signal) == value:
+            j += 1
+        runs.append((value, i, j - 1))
+        i = j
+    return runs
+
+
+def segment_strides_planned(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Completed strides from planned_stance liftoff → next planned stance."""
     if not records:
         return []
     strides: list[dict[str, Any]] = []
     i = 0
     n = len(records)
     while i < n:
-        # Seek next planned stance sample.
         while i < n and not records[i]["planned_stance"]:
             i += 1
         if i >= n:
@@ -164,28 +193,123 @@ def segment_strides(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
         stance_start = i
         while i < n and records[i]["planned_stance"]:
             i += 1
-        stance_end = i - 1  # last stance sample
+        stance_end = i - 1
         if stance_end < stance_start:
             break
-        # Swing until next planned stance (exclusive).
         swing_start = i
         while i < n and not records[i]["planned_stance"]:
             i += 1
         if i >= n:
-            # Incomplete: no scheduled touchdown in the captured window.
             break
         swing_end = i - 1
-        touchdown = i  # first next-stance sample
+        touchdown = i
         strides.append(
             {
+                "boundary": BOUNDARY_PLANNED,
+                "contact_signal": None,
                 "stance": records[stance_start : stance_end + 1],
                 "swing": records[swing_start : swing_end + 1],
                 "touchdown": records[touchdown],
+                "follow_on": records[touchdown + 1 : touchdown + 8],
             }
         )
-        # Next loop resumes at touchdown stance sample so consecutive strides share
-        # the boundary stance start.
     return strides
+
+
+def segment_strides_actual_contact(
+    records: list[dict[str, Any]],
+    *,
+    contact_signal: str = CONTACT_RAW,
+    min_airborne_samples: int = DEFAULT_MIN_AIRBORNE_SAMPLES,
+    min_contact_samples: int = DEFAULT_MIN_CONTACT_SAMPLES,
+) -> list[dict[str, Any]]:
+    """Completed strides from debounced contact liftoff → confirmed touchdown.
+
+    Short opposite-phase runs below the thresholds are treated as chatter:
+    brief airborne blips stay inside stance; brief contact blips do not confirm
+    touchdown. Observation-only; does not change controller behavior.
+    """
+    if not records:
+        return []
+    if min_airborne_samples < 1 or min_contact_samples < 1:
+        raise SystemExit("contact debounce thresholds must be >= 1")
+    runs = _run_length_encode(records, contact_signal)
+    strides: list[dict[str, Any]] = []
+    idx = 0
+    while idx < len(runs):
+        # Seek a confirmed contact run.
+        while idx < len(runs) and (
+            not runs[idx][0] or (runs[idx][2] - runs[idx][1] + 1) < min_contact_samples
+        ):
+            idx += 1
+        if idx >= len(runs):
+            break
+        stance_start = runs[idx][1]
+        stance_end = runs[idx][2]
+        chatter_absorbed = 0
+        idx += 1
+        completed = False
+        while idx < len(runs):
+            value, start, end = runs[idx]
+            length = end - start + 1
+            if (not value) and length >= min_airborne_samples:
+                swing_start, swing_end = start, end
+                idx += 1
+                # Absorb short contact blips and trailing short airborne into swing
+                # until a confirmed contact run appears.
+                while idx < len(runs) and (
+                    not runs[idx][0]
+                    or (runs[idx][2] - runs[idx][1] + 1) < min_contact_samples
+                ):
+                    swing_end = runs[idx][2]
+                    if runs[idx][0]:
+                        chatter_absorbed += runs[idx][2] - runs[idx][1] + 1
+                    idx += 1
+                if idx >= len(runs):
+                    break
+                touchdown = runs[idx][1]
+                strides.append(
+                    {
+                        "boundary": BOUNDARY_ACTUAL_CONTACT,
+                        "contact_signal": contact_signal,
+                        "stance": records[stance_start : stance_end + 1],
+                        "swing": records[swing_start : swing_end + 1],
+                        "touchdown": records[touchdown],
+                        "follow_on": records[touchdown + 1 : touchdown + 8],
+                        "chatter_absorbed_samples": chatter_absorbed,
+                        "min_airborne_samples": min_airborne_samples,
+                        "min_contact_samples": min_contact_samples,
+                    }
+                )
+                completed = True
+                # Next loop reuses this confirmed contact run as the next stance.
+                break
+            if (not value) and length < min_airborne_samples:
+                # Brief airborne flicker: keep stance continuous across it.
+                chatter_absorbed += length
+                idx += 1
+                if idx < len(runs) and runs[idx][0]:
+                    stance_end = runs[idx][2]
+                    idx += 1
+                continue
+            # Additional contact: extend stance.
+            stance_end = end
+            idx += 1
+        if not completed:
+            break
+    return strides
+
+
+def segment_strides(
+    records: list[dict[str, Any]],
+    boundary: str = BOUNDARY_PLANNED,
+    **kwargs: Any,
+) -> list[dict[str, Any]]:
+    if boundary == BOUNDARY_PLANNED:
+        return segment_strides_planned(records)
+    if boundary == BOUNDARY_ACTUAL_CONTACT:
+        return segment_strides_actual_contact(records, **kwargs)
+    raise SystemExit(f"unsupported boundary mode: {boundary}")
 
 
 def empty_servo_join() -> dict[str, Any]:
@@ -278,6 +402,8 @@ def summarize_stride(
     stance: list[dict[str, Any]] = parts["stance"]
     swing: list[dict[str, Any]] = parts["swing"]
     touchdown: dict[str, Any] = parts["touchdown"]
+    follow_on: list[dict[str, Any]] = parts.get("follow_on") or []
+    boundary = parts.get("boundary", BOUNDARY_PLANNED)
     s0, s1 = stance[0], stance[-1]
     dt_stance = max(s1["time_s"] - s0["time_s"], 0.0)
     if swing:
@@ -334,9 +460,24 @@ def summarize_stride(
                 peak_rate = ar
                 peak_joint = j
 
-    # Unload: scheduled liftoff → first swing sample without raw contact.
+    # Unload / settle depend on boundary definition.
     unload_time_s = None
-    if swing:
+    settle_time_s = None
+    if boundary == BOUNDARY_ACTUAL_CONTACT:
+        # Liftoff *is* confirmed loss of contact, so unload delay is zero.
+        if swing and not swing[0].get("raw_contact"):
+            unload_time_s = 0.0
+        contacted = touchdown if touchdown.get("raw_contact") else None
+        if contacted is not None:
+            settled = None
+            for r in [touchdown, *follow_on]:
+                if r.get("fused_load"):
+                    settled = r
+                    break
+            if settled is not None:
+                settle_time_s = max(settled["time_s"] - contacted["time_s"], 0.0)
+    elif swing:
+        # Planned: scheduled liftoff → first swing sample without raw contact.
         t_lift = swing[0]["time_s"]
         unloaded = next((r for r in swing if not r.get("raw_contact")), None)
         if unloaded is not None:
@@ -344,17 +485,13 @@ def summarize_stride(
         elif not swing[0].get("raw_contact"):
             unload_time_s = 0.0
 
-    # Settle: first re-contact after unload → first fused_load true.
-    settle_time_s = None
-    if swing:
         unloaded_idx = next(
             (idx for idx, r in enumerate(swing) if not r.get("raw_contact")),
             None,
         )
-        search = swing if unloaded_idx is None else swing[unloaded_idx:]
+        search = list(swing if unloaded_idx is None else swing[unloaded_idx:])
+        search.extend([touchdown, *follow_on])
         contacted = next((r for r in search if r.get("raw_contact")), None)
-        if contacted is None and touchdown.get("raw_contact"):
-            contacted = touchdown
         if contacted is not None:
             settled = None
             for r in search:
@@ -363,8 +500,6 @@ def summarize_stride(
                 if r.get("fused_load"):
                     settled = r
                     break
-            if settled is None and touchdown.get("fused_load"):
-                settled = touchdown
             if settled is not None:
                 settle_time_s = max(settled["time_s"] - contacted["time_s"], 0.0)
 
@@ -379,11 +514,19 @@ def summarize_stride(
         sample_dt = (swing[-1]["time_s"] - swing[0]["time_s"]) / (len(swing) - 1)
     wait_hold_time_s = (hold_samples * sample_dt) if sample_dt is not None else None
 
+    planned_fraction = (
+        sum(1 for row in stance if row.get("planned_stance")) / len(stance)
+        if stance
+        else None
+    )
+
     # Rate-based limiter from walk_capacity_trace; torque join is separate.
     result = {
         "case": case,
         "leg": leg,
         "leg_name": LEG_NAMES[leg],
+        "boundary": boundary,
+        "contact_signal": parts.get("contact_signal"),
         "stance_start_step": s0["step"],
         "stance_end_step": s1["step"],
         "touchdown_step": touchdown["step"],
@@ -404,6 +547,8 @@ def summarize_stride(
         ),
         "mean_tracking_error_xy_m": mean(tracking),
         "workspace_hit_fraction": workspace_hits / len(stance) if stance else None,
+        "planned_stance_fraction": planned_fraction,
+        "chatter_absorbed_samples": parts.get("chatter_absorbed_samples", 0),
         "unload_time_s": unload_time_s,
         "wait_hold_time_s": wait_hold_time_s,
         "settle_time_s": settle_time_s,
@@ -433,6 +578,7 @@ def summarize_table(strides: list[dict[str, Any]]) -> dict[str, Any]:
         "useful_over_commanded",
         "mean_tracking_error_xy_m",
         "workspace_hit_fraction",
+        "planned_stance_fraction",
         "unload_time_s",
         "wait_hold_time_s",
         "settle_time_s",
@@ -455,12 +601,20 @@ def summarize_table(strides: list[dict[str, Any]]) -> dict[str, Any]:
         )
     else:
         summary["torque_limiting_joint_name_mode"] = None
+    summary["chatter_absorbed_samples_total"] = sum(
+        int(row.get("chatter_absorbed_samples") or 0) for row in strides
+    )
     return summary
 
 
 def analyze(
     records: list[dict[str, Any]],
     servo_samples: list[dict[str, Any]] | None = None,
+    *,
+    boundary: str = BOUNDARY_PLANNED,
+    contact_signal: str = CONTACT_RAW,
+    min_airborne_samples: int = DEFAULT_MIN_AIRBORNE_SAMPLES,
+    min_contact_samples: int = DEFAULT_MIN_CONTACT_SAMPLES,
 ) -> dict[str, Any]:
     by_leg: dict[int, list[dict[str, Any]]] = defaultdict(list)
     case = None
@@ -470,11 +624,22 @@ def analyze(
     for leg in by_leg:
         by_leg[leg].sort(key=lambda r: (r["step"], r["time_s"]))
 
+    segment_kwargs: dict[str, Any] = {}
+    if boundary == BOUNDARY_ACTUAL_CONTACT:
+        segment_kwargs = {
+            "contact_signal": contact_signal,
+            "min_airborne_samples": min_airborne_samples,
+            "min_contact_samples": min_contact_samples,
+        }
+
     strides: list[dict[str, Any]] = []
     incomplete_trailing_swings = 0
     for leg, rows in sorted(by_leg.items()):
-        parts_list = segment_strides(rows)
-        if rows and not rows[-1]["planned_stance"]:
+        parts_list = segment_strides(rows, boundary=boundary, **segment_kwargs)
+        if boundary == BOUNDARY_PLANNED:
+            if rows and not rows[-1]["planned_stance"]:
+                incomplete_trailing_swings += 1
+        elif rows and not _contact_value(rows[-1], contact_signal):
             incomplete_trailing_swings += 1
         for parts in parts_list:
             strides.append(
@@ -494,6 +659,16 @@ def analyze(
         "kind": "completed_stride_table",
         "defaults": "off",
         "case": case,
+        "boundary": boundary,
+        "contact_signal": (
+            contact_signal if boundary == BOUNDARY_ACTUAL_CONTACT else None
+        ),
+        "min_airborne_samples": (
+            min_airborne_samples if boundary == BOUNDARY_ACTUAL_CONTACT else None
+        ),
+        "min_contact_samples": (
+            min_contact_samples if boundary == BOUNDARY_ACTUAL_CONTACT else None
+        ),
         "trace_samples": len(records),
         "servo_capacity_samples": len(servo_samples or []),
         "completed_strides": len(strides),
@@ -505,6 +680,62 @@ def analyze(
     }
 
 
+def compare_boundaries(
+    planned: dict[str, Any], actual: dict[str, Any]
+) -> dict[str, Any]:
+    """Observation delta between planned and actual-contact summaries."""
+    keys = [
+        "stride_count",
+        "mean_commanded_stroke_xy_m",
+        "mean_measured_stroke_xy_m",
+        "mean_propulsion_stroke_m",
+        "mean_useful_over_commanded",
+        "mean_unload_time_s",
+        "mean_settle_time_s",
+        "mean_stance_duration_s",
+        "mean_swing_duration_s",
+        "mean_planned_stance_fraction",
+    ]
+    delta = {}
+    for key in keys:
+        left = planned["summary"].get(key)
+        right = actual["summary"].get(key)
+        if left is None or right is None:
+            delta[key] = None
+        else:
+            delta[key] = right - left
+    return {
+        "schema_version": 1,
+        "kind": "completed_stride_boundary_compare",
+        "defaults": "off",
+        "case": planned.get("case") or actual.get("case"),
+        "planned": {
+            k: planned[k]
+            for k in (
+                "boundary",
+                "completed_strides",
+                "summary",
+                "by_leg",
+            )
+            if k in planned
+        },
+        "actual_contact": {
+            k: actual[k]
+            for k in (
+                "boundary",
+                "contact_signal",
+                "min_airborne_samples",
+                "min_contact_samples",
+                "completed_strides",
+                "summary",
+                "by_leg",
+            )
+            if k in actual
+        },
+        "delta_actual_minus_planned": delta,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -512,13 +743,63 @@ def main() -> int:
         action="store_true",
         help="Omit per-stride rows (keep summary + by_leg).",
     )
+    parser.add_argument(
+        "--boundary",
+        choices=(BOUNDARY_PLANNED, BOUNDARY_ACTUAL_CONTACT, "compare"),
+        default=BOUNDARY_PLANNED,
+        help="Stride boundary definition (default: planned).",
+    )
+    parser.add_argument(
+        "--contact-signal",
+        choices=(CONTACT_RAW, CONTACT_FUSED),
+        default=CONTACT_RAW,
+        help="Contact signal for actual_contact boundary (default: raw_contact).",
+    )
+    parser.add_argument(
+        "--min-airborne-samples",
+        type=int,
+        default=DEFAULT_MIN_AIRBORNE_SAMPLES,
+        help="Debounce: minimum airborne samples to accept liftoff.",
+    )
+    parser.add_argument(
+        "--min-contact-samples",
+        type=int,
+        default=DEFAULT_MIN_CONTACT_SAMPLES,
+        help="Debounce: minimum contact samples to confirm stance/touchdown.",
+    )
     args = parser.parse_args()
     walk_rows, servo_samples = parse_stream(sys.stdin)
     if not walk_rows:
         raise SystemExit("no walk_capacity_trace records on stdin")
-    payload = analyze(walk_rows, servo_samples)
-    if args.summary_only:
-        payload = {k: v for k, v in payload.items() if k != "strides"}
+
+    if args.boundary == "compare":
+        planned = analyze(walk_rows, servo_samples, boundary=BOUNDARY_PLANNED)
+        actual = analyze(
+            walk_rows,
+            servo_samples,
+            boundary=BOUNDARY_ACTUAL_CONTACT,
+            contact_signal=args.contact_signal,
+            min_airborne_samples=args.min_airborne_samples,
+            min_contact_samples=args.min_contact_samples,
+        )
+        if args.summary_only:
+            planned = {k: v for k, v in planned.items() if k != "strides"}
+            actual = {k: v for k, v in actual.items() if k != "strides"}
+        payload = compare_boundaries(planned, actual)
+        if not args.summary_only:
+            payload["planned"]["strides"] = planned.get("strides")
+            payload["actual_contact"]["strides"] = actual.get("strides")
+    else:
+        payload = analyze(
+            walk_rows,
+            servo_samples,
+            boundary=args.boundary,
+            contact_signal=args.contact_signal,
+            min_airborne_samples=args.min_airborne_samples,
+            min_contact_samples=args.min_contact_samples,
+        )
+        if args.summary_only:
+            payload = {k: v for k, v in payload.items() if k != "strides"}
     print(json.dumps(payload, indent=2, allow_nan=False))
     return 0
 

@@ -152,10 +152,10 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
     {
         "id": "completed_stride_events",
         "detail": (
-            "Completed-stride table from planned-stance liftoff→touchdown pairs: "
-            "commanded vs useful/lateral stroke, unload/hold/settle times, slip "
-            "tracking, workspace hits, peak joint rate, and optional servo-capacity "
-            "torque limiting joint."
+            "Completed-stride table from planned-stance or debounced actual-contact "
+            "liftoff→touchdown pairs: commanded vs useful/lateral stroke, unload/"
+            "hold/settle times, slip tracking, workspace hits, peak joint rate, and "
+            "optional servo-capacity torque limiting joint."
         ),
         "fields": [
             "commanded_stroke_xy_m",
@@ -168,6 +168,7 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
             "settle_time_s",
             "mean_tracking_error_xy_m",
             "workspace_hit_fraction",
+            "planned_stance_fraction",
             "peak_joint_measured_rate_radps",
             "limiting_joint_name",
             "peak_requested_over_available",
@@ -182,8 +183,8 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
             "hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl"
         ),
         "caveat": (
-            "Uses scheduled planned_stance boundaries; actual contact unload/settle "
-            "are measured inside that window. Torque join needs "
+            "Default boundary is planned_stance; --boundary actual_contact uses "
+            "debounced raw_contact (or fused_load). Torque join needs "
             "HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1 in the same stream. "
             "Early-swing liftoff census remains scripts/analyze_swing_liftoff.py."
         ),
@@ -303,6 +304,36 @@ SCREENS: list[dict[str, Any]] = [
         ),
     },
     {
+        "id": "opt_in_actual_contact_boundary_strides",
+        "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
+        "case": "forward_walk",
+        "flag": "HEXAPOD_WALK_CAPACITY_TRACE=1",
+        "analyzer": "scripts/analyze_completed_strides.py",
+        "fixture": (
+            "hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl"
+        ),
+        "command": (
+            "cd hexapod-server && cmake --build --preset tests -j2 "
+            "--target test_physics_sim_walk_distance && "
+            "HEXAPOD_WALK_CAPACITY_TRACE=1 HEXAPOD_WALK_TEST_CASE=forward_walk "
+            "./build-tests/test_physics_sim_walk_distance "
+            "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+            "--emit-metrics-json 2>/tmp/walk_capacity_trace.jsonl ; "
+            "python3 ../scripts/analyze_completed_strides.py "
+            "--boundary compare --summary-only </tmp/walk_capacity_trace.jsonl"
+        ),
+        "covers": [
+            "completed_stride_events",
+            "commanded_stroke",
+            "useful_stroke",
+            "unload_wait_settle",
+        ],
+        "notes": (
+            "Compares planned_stance vs debounced raw_contact boundaries "
+            "(default min_airborne=3, min_contact=2)."
+        ),
+    },
+    {
         "id": "opt_in_servo_capacity",
         "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
         "case": "forward_walk",
@@ -314,13 +345,6 @@ SCREENS: list[dict[str, Any]] = [
 ]
 
 GAPS = [
-    {
-        "id": "actual_contact_boundary_strides",
-        "detail": (
-            "Completed-stride table currently uses planned_stance boundaries; optional "
-            "actual-contact liftoff/touchdown pairing remains open."
-        ),
-    },
     {
         "id": "physical_supply",
         "detail": "Physical supply sag / current / thermal remain deferred with physical work.",
@@ -341,7 +365,7 @@ def catalogue() -> dict[str, Any]:
         "accounting_categories": ACCOUNTING_CATEGORIES,
         "screens": SCREENS,
         "gaps": GAPS,
-        "next_slice_recommendation": "actual-contact-boundary-strides",
+        "next_slice_recommendation": "physical-supply-deferred-or-stride-intervention-rank",
     }
 
 

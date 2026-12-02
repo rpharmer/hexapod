@@ -138,10 +138,42 @@ Europe/London): 15/15 strides joined; 0 torque saturations; peak
 (rate-limiting mode stayed tibia-heavy). Snapshot:
 [stride-servo-capacity-join-forward-walk-20261202.json](contact-snapshots/stride-servo-capacity-join-forward-walk-20261202.json).
 
+## Actual-contact boundary strides
+
+`--boundary actual_contact` rebuilds the table from debounced contact runs
+instead of `planned_stance`. Default signal is `raw_contact`; short opposite
+runs below `--min-airborne-samples` (default 3) / `--min-contact-samples`
+(default 2) are treated as chatter and absorbed. Unload delay is zero by
+definition (liftoff *is* confirmed loss of contact). Settle still measures
+raw touchdown → first `fused_load`.
+
+```bash
+# Fixture / host:
+python3 scripts/analyze_completed_strides.py --boundary actual_contact \
+  < hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl
+python3 scripts/analyze_completed_strides.py --boundary compare --summary-only \
+  < hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl
+
+# Live compare (defaults remain off):
+HEXAPOD_WALK_CAPACITY_TRACE=1 HEXAPOD_WALK_TEST_CASE=forward_walk \
+  ./build-tests/test_physics_sim_walk_distance \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --emit-metrics-json 2>/tmp/walk_capacity_trace.jsonl
+python3 ../scripts/analyze_completed_strides.py --boundary compare --summary-only \
+  </tmp/walk_capacity_trace.jsonl
+```
+
+Example short `forward_walk` compare (step limit 600, 2026-12-02
+Europe/London): planned 15 strides vs debounced actual-contact 18; actual
+stances keep a high `planned_stance_fraction` while absorbing brief contact
+flickers. Snapshot:
+[stride-boundary-compare-forward-walk-20261202.json](contact-snapshots/stride-boundary-compare-forward-walk-20261202.json).
+
 ## Gaps (next §5 slices)
 
-1. **Actual-contact boundary strides** — table uses planned_stance
-   boundaries; optional actual-contact liftoff/touchdown pairing remains open.
-2. **Physical supply** — deferred with physical work.
+1. **Physical supply** — deferred with physical work.
+2. **Intervention ranking** — use the observation table to rank lost-stroke /
+   limit time before proposing one change at a time (§5.2).
 
-Recommended next slice: actual-contact boundary strides.
+Recommended next slice: rank lost-stroke / limit time for a first intervention
+(or wait on deferred physical supply).
