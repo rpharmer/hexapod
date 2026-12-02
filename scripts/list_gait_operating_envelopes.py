@@ -249,6 +249,90 @@ INDEPENDENT_CADENCE_HOST_RETAINS = (
     "requested_vx_mps",
 )
 
+# Observation-only named default + rollback stubs derived from the current
+# envelope inventory. Not a release profile: defaults stay off; no flag
+# promotion; section3_readiness.default_profile_table_ready remains false.
+DEFAULT_PROFILE_STUB = {
+    "name": "level_floor_sim_candidate_v0",
+    "status": "observation_stub",
+    "defaults_promoted": False,
+    "release_ready": False,
+    "plant": "physics-sim / host fixtures",
+    "primary_gait": "TRIPOD",
+    "secondary_gait": "WAVE",
+    "ripple_role": "slow_seed_only_not_default",
+    "body_height_m": 0.14,
+    "cadence": "scheduler_default_speed_coupled",
+    "supported": {
+        "tripod_forward_speed_mps_nominal": 0.08,
+        "tripod_forward_speed_mps_upper_mapped": 0.20,
+        "tripod_reverse_speed_mps_upper_mapped": 0.20,
+        "tripod_strafe_speed_mps": 0.05,
+        "tripod_spot_yaw_radps": 0.45,
+        "wave_slow_speed_mps": 0.05,
+        "wave_height_m_min": 0.110,
+        "wave_height_m_nominal": 0.14,
+        "wave_height_m_max": 0.155,
+        "ripple_slow_speed_mps": 0.06,
+    },
+    "known_limits": [
+        "Independent plant cadence (fixed speed / varied Hz) blocked — no Hz knob.",
+        "RIPPLE is slow-forward seed only; not a default or automatic transition.",
+        "Limiting-leg retains exist only on TRIPOD 0.20 m/s ±X (L1 / L3).",
+        "TRIPOD strafe mapped only at 0.05 m/s; higher-speed / WAVE strafe open.",
+        "Outside-envelope response is soft attenuation + freshness hard-stop only.",
+        "0.20 m/s TRIPOD is an upper mapped joint-rate point, not the nominal default.",
+    ],
+    "envelope_point_ids": [
+        "tripod-steady-forward-regression",
+        "tripod-slow-forward-clearance",
+        "tripod-forward-walk-distance",
+        "tripod-reverse-walk-distance",
+        "tripod-strafe-left-compass",
+        "tripod-strafe-right-compass",
+        "tripod-yaw-positive-regression",
+        "tripod-yaw-negative-regression",
+        "wave-slow-forward-clearance",
+        "wave-height-level-qualify",
+        "wave-height-rise-qualify",
+        "wave-height-fall-qualify",
+        "wave-batch5-recovery-interruptions",
+        "ripple-slow-forward-compare",
+        "governor-refusal-aggressive-attenuation",
+        "governor-refusal-command-timeout",
+    ],
+    "rollback_profile": "level_floor_sim_rollback_v0",
+}
+ROLLBACK_PROFILE_STUB = {
+    "name": "level_floor_sim_rollback_v0",
+    "status": "observation_stub",
+    "defaults_promoted": False,
+    "release_ready": False,
+    "pointer_from": "level_floor_sim_candidate_v0",
+    "primary_gait": "WAVE",
+    "secondary_gait": "TRIPOD",
+    "ripple_role": "excluded",
+    "body_height_m": 0.14,
+    "cadence": "scheduler_default_speed_coupled",
+    "supported": {
+        "wave_slow_speed_mps": 0.05,
+        "tripod_forward_speed_mps_max": 0.06,
+        "tripod_spot_yaw_radps": 0.0,
+        "tripod_strafe_speed_mps": 0.0,
+        "wave_height_m": 0.14,
+    },
+    "known_limits": [
+        "Rollback excludes TRIPOD 0.20 m/s travel, ±Y strafe, spot yaw, and RIPPLE.",
+        "WAVE height ladder variants stay opt-in qualify screens, not rollback admits.",
+        "Still observation-only; does not flip runtime defaults.",
+    ],
+    "envelope_point_ids": [
+        "wave-slow-forward-clearance",
+        "tripod-slow-forward-clearance",
+        "governor-refusal-command-timeout",
+    ],
+}
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -784,6 +868,14 @@ def catalogue() -> dict[str, Any]:
                 "cap; stepped speed ladders and per-leg limiting-joint ids remain open."
             ),
         },
+        {
+            "axis": "profile",
+            "detail": (
+                "Observation-only stubs level_floor_sim_candidate_v0 + "
+                "level_floor_sim_rollback_v0 exist; not release-ready and defaults "
+                "remain off."
+            ),
+        },
     ]
     return {
         "schema_version": 1,
@@ -817,17 +909,21 @@ def catalogue() -> dict[str, Any]:
         "independent_cadence_sweep_blocker": INDEPENDENT_CADENCE_SWEEP_BLOCKER,
         "independent_cadence_host_sweep": INDEPENDENT_CADENCE_HOST_SWEEP,
         "independent_cadence_host_retains": list(INDEPENDENT_CADENCE_HOST_RETAINS),
+        "default_profile_stub": DEFAULT_PROFILE_STUB,
+        "rollback_profile_stub": ROLLBACK_PROFILE_STUB,
         "gaps": gaps,
-        "next_axis_recommendation": "ripple-breadth-or-default-profile",
+        "next_axis_recommendation": "pause-section3-for-section5-capacity",
         "section3_readiness": {
             "default_profile_table_ready": False,
+            "default_profile_stub_published": True,
+            "section3_pause_for_section5_ok": True,
             "reason": (
-                "Axes speed/direction/yaw/height/boundary/cadence have mapped seeds "
-                "(cadence is speed-coupled default + governor-scaled boundary; "
-                "independent plant Hz sweep blocked — host substitute only), "
-                "but RIPPLE is slow-only, limiting-leg coverage is narrow "
-                "(0.20 m/s TRIPOD only), and no single supported default profile "
-                "with rollback is published yet."
+                "Observation-only stubs level_floor_sim_candidate_v0 / "
+                "level_floor_sim_rollback_v0 name a candidate config, known "
+                "limits, and rollback pointer from the current inventory. "
+                "Still not release-ready: defaults remain off; RIPPLE is "
+                "slow-only; independent plant cadence is blocked; limiting-leg "
+                "coverage is narrow. §3 may pause for §5 capacity work."
             ),
         },
     }
@@ -858,6 +954,7 @@ def main() -> int:
             "limiting-leg",
             "cadence",
             "independent-cadence",
+            "default-profile",
         ),
         help="Print one focused envelope screen (cases + retain field names).",
     )
@@ -1154,6 +1251,45 @@ def main() -> int:
                     f"stride_phase_rate_hz={row['stride_phase_rate_hz']}"
                 )
             print("command:", screen["command"])
+        return 0
+    if args.screen == "default-profile":
+        by_id = {row["id"]: row for row in payload["points"]}
+        missing = [
+            pid
+            for pid in DEFAULT_PROFILE_STUB["envelope_point_ids"]
+            if pid not in by_id
+        ]
+        screen = {
+            "screen": "default-profile",
+            "default_profile_stub": DEFAULT_PROFILE_STUB,
+            "rollback_profile_stub": ROLLBACK_PROFILE_STUB,
+            "missing_envelope_point_ids": missing,
+            "section3_readiness": payload["section3_readiness"],
+            "note": (
+                "Observation-only stubs. Defaults remain off. "
+                "Not a release-ready profile table."
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen default-profile")
+            print("note:", screen["note"])
+            print("candidate:", DEFAULT_PROFILE_STUB["name"])
+            print("rollback:", ROLLBACK_PROFILE_STUB["name"])
+            print("release_ready:", DEFAULT_PROFILE_STUB["release_ready"])
+            print("defaults_promoted:", DEFAULT_PROFILE_STUB["defaults_promoted"])
+            print(
+                "section3_pause_for_section5_ok:",
+                payload["section3_readiness"]["section3_pause_for_section5_ok"],
+            )
+            print("supported:", json.dumps(DEFAULT_PROFILE_STUB["supported"]))
+            print("known_limits:")
+            for limit in DEFAULT_PROFILE_STUB["known_limits"]:
+                print(f"- {limit}")
+            print("rollback_supported:", json.dumps(ROLLBACK_PROFILE_STUB["supported"]))
+            if missing:
+                print("missing_envelope_point_ids:", ", ".join(missing))
         return 0
 
     points = payload["points"]

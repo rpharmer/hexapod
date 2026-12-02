@@ -20,6 +20,7 @@ python3 scripts/list_gait_operating_envelopes.py --screen governor-refusal
 python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
 python3 scripts/list_gait_operating_envelopes.py --screen cadence
 python3 scripts/list_gait_operating_envelopes.py --screen independent-cadence
+python3 scripts/list_gait_operating_envelopes.py --screen default-profile
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -344,20 +345,64 @@ cmake --build --preset tests -j2 --target test_gait_params
    yaw/strafe/height/WAVE/RIPPLE still route-level only.
 5. **Broader refusal catalogue** — hard speed caps and explicit reject
    telemetry beyond soft scale / timeout remain thin.
-6. **Default profile + rollback** — no single supported default profile is
-   published yet (see readiness note below).
+6. **Release-ready default profile table** — observation stubs exist (below);
+   they are **not** a promoted release profile.
+
+## Named default profile + rollback stubs (observation-only)
+
+These stubs name a candidate supported configuration and a rollback pointer
+from the current envelope inventory. They do **not** flip defaults, promote
+flags, or claim release readiness.
+
+### Candidate — `level_floor_sim_candidate_v0`
+
+| Field | Value |
+| --- | --- |
+| Primary gait | TRIPOD |
+| Secondary gait | WAVE |
+| RIPPLE | Slow seed only (not default) |
+| Body height | 0.14 m nominal; WAVE ladder 0.110–0.155 m |
+| Cadence | Scheduler default (speed-coupled) |
+| TRIPOD forward | Nominal 0.08 m/s seed; upper mapped 0.20 m/s |
+| TRIPOD reverse | Upper mapped 0.20 m/s |
+| TRIPOD strafe | ±Y at 0.05 m/s |
+| TRIPOD spot yaw | ±0.45 rad/s |
+| WAVE slow | 0.05 m/s |
+| Rollback pointer | `level_floor_sim_rollback_v0` |
+
+Known limits (summary): independent plant Hz blocked; RIPPLE slow-only;
+limiting-leg only on TRIPOD 0.20 m/s ±X; strafe only at 0.05 m/s; outside
+envelope = soft attenuation + freshness hard-stop; 0.20 m/s is upper mapped
+not nominal.
+
+### Rollback — `level_floor_sim_rollback_v0`
+
+| Field | Value |
+| --- | --- |
+| Primary gait | WAVE |
+| Secondary gait | TRIPOD |
+| RIPPLE | Excluded |
+| Body height | 0.14 m only |
+| WAVE slow | 0.05 m/s |
+| TRIPOD forward max | 0.06 m/s |
+| Strafe / spot yaw | Excluded |
+
+Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen default-profile
+```
 
 ## §3 readiness vs default profile table
 
-Not yet ready to publish a **default profile table**. Mapped coverage spans
-speed/direction/yaw/height/boundary/cadence (speed-coupled) plus a RIPPLE
-slow seed and two limiting-leg rows. Independent plant cadence is blocked
-(host substitute only); RIPPLE breadth, limiting-leg coverage, and a named
-supported configuration with rollback remain open. Treat the current
-catalogue as an observation inventory, not a release profile.
+**Release profile table: not ready** (`default_profile_table_ready: false`).
+Observation stubs are published (`default_profile_stub_published: true`) with
+known limits and a rollback pointer; defaults remain off.
 
-Recommended next work: RIPPLE breadth **or** draft the default-profile +
-rollback package with plant independent cadence deferred until a knob exists.
+**§3 may pause for §5 capacity work** (`section3_pause_for_section5_ok: true`).
+Remaining §3 depth (plant independent cadence knob, RIPPLE breadth,
+limiting-leg expansion) can stay deferred while capacity/progress work uses
+the candidate stub as an observation baseline.
 
 ## Relation to §2 catalogue
 

@@ -705,6 +705,48 @@ def test_independent_cadence_sweep_blocker_and_host_substitute():
           "§2 catalogue exposes independent-cadence host sweep")
 
 
+def test_default_profile_and_rollback_stubs():
+    """§3 observation-only default + rollback stubs name config without promoting."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    default = envelopes.DEFAULT_PROFILE_STUB
+    rollback = envelopes.ROLLBACK_PROFILE_STUB
+    check(default["name"] == "level_floor_sim_candidate_v0", "default name")
+    check(rollback["name"] == "level_floor_sim_rollback_v0", "rollback name")
+    check(default["rollback_profile"] == rollback["name"], "rollback pointer")
+    check(default["defaults_promoted"] is False, "default not promoted")
+    check(default["release_ready"] is False, "default not release-ready")
+    check(rollback["defaults_promoted"] is False, "rollback not promoted")
+    check(rollback["release_ready"] is False, "rollback not release-ready")
+    check(default["primary_gait"] == "TRIPOD", "default primary TRIPOD")
+    check(rollback["primary_gait"] == "WAVE", "rollback primary WAVE")
+    check(default["supported"]["tripod_forward_speed_mps_nominal"] == 0.08,
+          "nominal forward")
+    check(default["supported"]["tripod_forward_speed_mps_upper_mapped"] == 0.20,
+          "upper mapped forward")
+    check(rollback["supported"]["tripod_forward_speed_mps_max"] == 0.06,
+          "rollback caps TRIPOD")
+
+    payload = envelopes.catalogue()
+    check(payload["default_profile_stub"] == default, "catalogue embeds default")
+    check(payload["rollback_profile_stub"] == rollback, "catalogue embeds rollback")
+    ready = payload["section3_readiness"]
+    check(ready["default_profile_table_ready"] is False, "table not release-ready")
+    check(ready["default_profile_stub_published"] is True, "stub published")
+    check(ready["section3_pause_for_section5_ok"] is True, "may pause for §5")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for pid in default["envelope_point_ids"]:
+        check(pid in by_id, f"default cites existing point {pid}")
+    for pid in rollback["envelope_point_ids"]:
+        check(pid in by_id, f"rollback cites existing point {pid}")
+
+    cat = catalogue.catalogue()
+    check(cat["default_profile_stub"] == default, "§2 exposes default stub")
+    check(cat["rollback_profile_stub"] == rollback, "§2 exposes rollback stub")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -723,6 +765,7 @@ def main():
     test_limiting_leg_envelope_retains()
     test_cadence_envelope_retains()
     test_independent_cadence_sweep_blocker_and_host_substitute()
+    test_default_profile_and_rollback_stubs()
     print("ok")
 
 

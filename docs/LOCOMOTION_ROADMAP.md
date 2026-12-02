@@ -259,7 +259,9 @@ fixture and publish the supported profile only after its stated gate.
   retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits), and
   cadence operating points (speed-coupled ~0.79 Hz default at 0.20 m/s plus
   governor-scaled attenuation) catalogued; independent plant fixed-speed/Hz
-  sweep documented as blocked with host-forced cadence_scale substitute.
-  §3 is **not** yet default-profile-table ready (plant independent cadence
-  still needs a new knob, RIPPLE breadth, and named rollback profile still
-  open).
+  sweep documented as blocked with host-forced cadence_scale substitute;
+  observation-only stubs `level_floor_sim_candidate_v0` /
+  `level_floor_sim_rollback_v0` name a candidate config, known limits, and
+  rollback pointer (defaults still off; not release-ready). §3 may pause
+  for §5 capacity work while plant independent cadence / RIPPLE breadth
+  remain deferred.
