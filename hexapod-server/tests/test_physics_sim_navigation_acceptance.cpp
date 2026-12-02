@@ -996,6 +996,7 @@ int main(int argc, char** argv) {
         return EXIT_FAILURE;
     }
 
+    // The corridor scene is on simulator +Z, the server's -X goal direction.
     const auto blocked = runNavigationCase("blocked_corridor",
                                            sim_exe,
                                            blocked_corridor.string(),
