@@ -169,11 +169,57 @@ stances keep a high `planned_stance_fraction` while absorbing brief contact
 flickers. Snapshot:
 [stride-boundary-compare-forward-walk-20261202.json](contact-snapshots/stride-boundary-compare-forward-walk-20261202.json).
 
+## Limiter ranking → first sim-only intervention
+
+Rank **limit-time** first (workspace / hold / unload / settle / slew / stroke),
+with lost-stroke as a secondary board. Physical supply is deferred and excluded.
+
+```bash
+# From a completed-stride snapshot or analyzer JSON:
+python3 scripts/rank_stride_limiters.py \
+  docs/contact-snapshots/completed-stride-table-forward-walk-20261202.json
+
+# Or pipe walk_distance --emit-metrics-json / combined objects on stdin.
+```
+
+Short `forward_walk` evidence (step limit 600, 2026-12-02 Europe/London):
+
+| Rank (limit-time) | Limiter | Share |
+| --- | --- | --- |
+| 1 | workspace_reach (L1) | ≈ 55% of loaded-stance samples |
+| 2 | hold_wait | ≈ 9% |
+| 3 | stroke_clamp | ≈ 6% |
+| 4 | unload_delay | ≈ 3% |
+| — | torque saturation | 0 (sim util peak ≈ 0.57) |
+
+Snapshot:
+[stride-limiter-ranking-forward-walk-20261202.json](contact-snapshots/stride-limiter-ranking-forward-walk-20261202.json).
+
+### Candidate — `tripod_forward_workspace_stance_shift_v0`
+
+Matches §5.2 (“recover useful stroke when reach runs out”) using the existing
+default-off screen:
+
+```bash
+HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1 HEXAPOD_WALK_CAPACITY_TRACE=1 \
+  HEXAPOD_WALK_TEST_CASE=forward_walk HEXAPOD_WALK_TEST_STEP_LIMIT=600 \
+  ./build-tests/test_physics_sim_walk_distance \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim --emit-metrics-json
+```
+
+Short TRIPOD forward A/B (same step limit): workspace-hit share 0.55→0.47,
+stride workspace-hit fraction 0.47→0.37, propulsion +2.1 mm mean, **0 held**,
+gate still passed. Prior WAVE A19 abort risk remains — keep opt-in only; do
+**not** promote defaults; do not enable on WAVE screens. Rollback: unset the
+flag. A/B snapshot:
+[stride-intervention-ab-stance-shift-forward-walk-20261202.json](contact-snapshots/stride-intervention-ab-stance-shift-forward-walk-20261202.json).
+
 ## Gaps (next §5 slices)
 
 1. **Physical supply** — deferred with physical work.
-2. **Intervention ranking** — use the observation table to rank lost-stroke /
-   limit time before proposing one change at a time (§5.2).
+2. **Broader candidate scoring** — reverse / sustained / clearance retains for
+   the stance-shift candidate, or move to the next-ranked limiter if it fails.
 
-Recommended next slice: rank lost-stroke / limit time for a first intervention
-(or wait on deferred physical supply).
+Recommended next slice: broader scoring of
+`tripod_forward_workspace_stance_shift_v0` (still defaults off), or the next
+ranked limiter if that candidate is rejected.

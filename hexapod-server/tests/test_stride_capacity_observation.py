@@ -51,6 +51,7 @@ def test_catalogue() -> None:
         "limiting_joint_rate",
         "torque_headroom",
         "completed_stride_events",
+        "limiter_ranking",
     ):
         check(required in ids, f"missing category {required}")
     for field in (
@@ -69,6 +70,7 @@ def test_catalogue() -> None:
         "actual-contact screen",
     )
     check("opt_in_servo_capacity" in screens, "servo capacity screen")
+    check("opt_in_stride_limiter_ranking" in screens, "limiter ranking screen")
     useful = next(
         row for row in payload["accounting_categories"] if row["id"] == "useful_stroke"
     )
@@ -99,14 +101,25 @@ def test_catalogue() -> None:
         row for row in payload["accounting_categories"] if row["id"] == "torque_headroom"
     )
     check(torque["status"] == "opt_in_available", "torque headroom joined")
+    candidate = payload["intervention_candidate_v0"]
+    check(
+        candidate["name"] == "tripod_forward_workspace_stance_shift_v0",
+        "candidate name",
+    )
+    check(candidate["defaults_promoted"] is False, "candidate not promoted")
+    check(
+        candidate["opt_in_flag"] == "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1",
+        "candidate flag",
+    )
     check(
         payload["next_slice_recommendation"]
-        == "physical-supply-deferred-or-stride-intervention-rank",
+        == "score-stance-shift-candidate-broader-or-next-ranked-limiter",
         "next slice",
     )
     gap_ids = {row["id"] for row in payload["gaps"]}
     check("actual_contact_boundary_strides" not in gap_ids, "contact-boundary gap closed")
     check("physical_supply" in gap_ids, "physical supply remains")
+    check("stance_shift_wave_risk" in gap_ids, "WAVE risk gap remains")
 
 
 def test_completed_stride_fixture() -> None:
@@ -133,6 +146,34 @@ def test_completed_stride_fixture() -> None:
     check(second["torque_limiting_joint_name"] == "tibia", "second torque limiter")
     check(second["torque_limiting_metric"] == "saturation", "sat metric")
     check(second["peak_requested_over_available"] > 1.0, "second saturated util")
+
+
+def test_limiter_ranking_snapshot() -> None:
+    ranker = ROOT / "scripts/rank_stride_limiters.py"
+    snapshot = (
+        ROOT / "docs/contact-snapshots/completed-stride-table-forward-walk-20261202.json"
+    )
+    proc = subprocess.run(
+        [sys.executable, str(ranker), str(snapshot)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    check(proc.returncode == 0, f"ranker failed: {proc.stderr}")
+    payload = json.loads(proc.stdout)
+    check(payload["kind"] == "stride_limiter_ranking", "ranking kind")
+    check(payload["defaults"] == "off", "ranking defaults off")
+    check(payload["physical"] == "deferred", "physical deferred")
+    check(payload["primary_limiter"] == "workspace_reach", "primary workspace")
+    check(payload["ranked_limit_time"][0]["id"] == "workspace_reach", "limit-time #1")
+    check(
+        payload["intervention_candidate"]["selection"] == "selected",
+        "candidate selected",
+    )
+    check(
+        payload["intervention_candidate"]["defaults_promoted"] is False,
+        "candidate not promoted",
+    )
 
 
 def test_actual_contact_boundary_fixture() -> None:
@@ -165,6 +206,7 @@ def main() -> None:
     test_catalogue()
     test_completed_stride_fixture()
     test_actual_contact_boundary_fixture()
+    test_limiter_ranking_snapshot()
     print("ok")
 
 

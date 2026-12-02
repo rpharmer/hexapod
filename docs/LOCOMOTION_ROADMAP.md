@@ -274,5 +274,9 @@ fixture and publish the supported profile only after its stated gate.
   JSON emits latched/used stroke fields; completed-stride table via
   `scripts/analyze_completed_strides.py` on opt-in capacity traces, with
   servo-capacity limiting-joint join and `--boundary actual_contact` /
-  `--boundary compare` for debounced contact liftoff/touchdown). Next: rank
-  lost-stroke / limit time for a first intervention (physical supply deferred).
+  `--boundary compare`). Limiter ranking via
+  `scripts/rank_stride_limiters.py`; first sim-only candidate
+  `tripod_forward_workspace_stance_shift_v0` =
+  `HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1` (defaults still off; WAVE risk).
+  Next: broader candidate scoring or next-ranked limiter (physical supply
+  deferred).

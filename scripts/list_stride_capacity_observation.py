@@ -189,6 +189,27 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
             "Early-swing liftoff census remains scripts/analyze_swing_liftoff.py."
         ),
     },
+    {
+        "id": "limiter_ranking",
+        "detail": (
+            "Rank limit-time (workspace / hold / unload / settle / slew / stroke) "
+            "and secondary lost-stroke boards from completed-stride and/or "
+            "walk_distance metrics; propose one opt-in sim intervention candidate."
+        ),
+        "fields": [
+            "ranked_limit_time",
+            "ranked_lost_stroke",
+            "primary_limiter",
+            "intervention_candidate",
+        ],
+        "source": "stride_limiter_ranking",
+        "status": "opt_in_available",
+        "analyzer": "scripts/rank_stride_limiters.py",
+        "caveat": (
+            "Physical supply deferred and excluded. Candidate uses existing "
+            "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN under opt-in only; defaults stay off."
+        ),
+    },
 ]
 
 SCREENS: list[dict[str, Any]] = [
@@ -342,6 +363,22 @@ SCREENS: list[dict[str, Any]] = [
         "covers": ["torque_headroom", "limiting_joint_rate"],
         "notes": "Whole-run torque envelope; per-stride join is opt_in_stride_servo_capacity_join.",
     },
+    {
+        "id": "opt_in_stride_limiter_ranking",
+        "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
+        "case": "forward_walk",
+        "analyzer": "scripts/rank_stride_limiters.py",
+        "command": (
+            "python3 scripts/rank_stride_limiters.py "
+            "docs/contact-snapshots/completed-stride-table-forward-walk-20261202.json"
+        ),
+        "covers": ["limiter_ranking", "limiting_leg_mechanism", "useful_stroke"],
+        "notes": (
+            "Primary board is limit-time. First candidate "
+            "tripod_forward_workspace_stance_shift_v0 uses "
+            "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1 on TRIPOD forward only."
+        ),
+    },
 ]
 
 GAPS = [
@@ -349,10 +386,20 @@ GAPS = [
         "id": "physical_supply",
         "detail": "Physical supply sag / current / thermal remain deferred with physical work.",
     },
+    {
+        "id": "stance_shift_wave_risk",
+        "detail": (
+            "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN remains default-off; prior WAVE A19 "
+            "abort means the candidate must not be enabled on WAVE screens or promoted."
+        ),
+    },
 ]
 
 
 def catalogue() -> dict[str, Any]:
+    # Import lazily so the catalogue module stays importable without the ranker path hacks.
+    import rank_stride_limiters as ranker  # noqa: WPS433
+
     return {
         "schema_version": 1,
         "doc": "docs/STRIDE_CAPACITY_OBSERVATION.md",
@@ -365,7 +412,10 @@ def catalogue() -> dict[str, Any]:
         "accounting_categories": ACCOUNTING_CATEGORIES,
         "screens": SCREENS,
         "gaps": GAPS,
-        "next_slice_recommendation": "physical-supply-deferred-or-stride-intervention-rank",
+        "intervention_candidate_v0": ranker.INTERVENTION_CANDIDATE_V0,
+        "next_slice_recommendation": (
+            "score-stance-shift-candidate-broader-or-next-ranked-limiter"
+        ),
     }
 
 
