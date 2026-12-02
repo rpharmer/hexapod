@@ -315,3 +315,7 @@ fixture and publish the supported profile only after its stated gate.
   link leases, telemetry time alignment, watchdog terminal state, and
   software recovery (server/bridge/actuation lease loss). Physical deferred;
   defaults off (`scripts/list_hardware_software_prep.py`).
+- Live terrain proposals: [opt-in §6.2–§6.3](NAVIGATION_TERRAIN_LIVE_ADAPTER.md)
+  — `nav_terrain_live` behind `HEXAPOD_NAV_TERRAIN_LIVE` /
+  `Tuning.NavTerrainFootholdLive` (default off); perception proposes,
+  measured owner retains release; `sensor_authority` false.

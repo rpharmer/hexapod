@@ -16,6 +16,7 @@ TERRAIN_DOC = "docs/NAVIGATION_TERRAIN_OBSERVATIONS.md"
 FOOTHOLD_ADMIT_DOC = "docs/NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md"
 RECOVERY_DOC = "docs/NAVIGATION_GAIT_OBSTACLE_RECOVERY.md"
 LIVE_DOC = "docs/NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md"
+LIVE_TERRAIN_DOC = "docs/NAVIGATION_TERRAIN_LIVE_ADAPTER.md"
 ROADMAP = "docs/LOCOMOTION_ROADMAP.md#6-coordinate-navigation-with-executable-footholds"
 NAV_CAMPAIGN = "docs/NAVIGATION_INTERACTION_CAMPAIGN.md"
 TOF_PLAN = "docs/MATRIX_TOF_TERRAIN_FUSION_PLAN.md"
@@ -424,10 +425,17 @@ RECOVERY_LIMITS = {
 
 GAPS = [
     {
+        "id": "live_terrain_foothold_proposals",
+        "detail": (
+            "Opt-in §6.2–§6.3 live terrain observation + foothold-admission "
+            "proposals landed (default off; sensor_authority false)."
+        ),
+    },
+    {
         "id": "live_navigation_manager_adapter_followups",
         "detail": (
             "Opt-in nav.goto + nav.waypoints executable adapter landed (default off). "
-            "Follow-ups: §6.2–§6.4 live proposals, stacked PR merges."
+            "Follow-ups: §6.4 live proposals, stacked PR merges."
         ),
     },
     {
@@ -459,6 +467,7 @@ def catalogue() -> dict[str, Any]:
         "foothold_admit_doc": FOOTHOLD_ADMIT_DOC,
         "recovery_doc": RECOVERY_DOC,
         "live_doc": LIVE_DOC,
+        "live_terrain_doc": LIVE_TERRAIN_DOC,
         "roadmap": ROADMAP,
         "pointers_only": [NAV_CAMPAIGN, TOF_PLAN],
         "defaults": "off",
@@ -525,7 +534,7 @@ def catalogue() -> dict[str, Any]:
         "gait_obstacle_recovery_fixtures": GAIT_OBSTACLE_RECOVERY_FIXTURES,
         "gaps": GAPS,
         "next_slice_recommendation": (
-            "stacked-pr-merges-or-live-terrain-proposals"
+            "stacked-pr-merges-or-live-section6-4-proposals"
         ),
     }
 

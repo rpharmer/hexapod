@@ -76,6 +76,14 @@ void NavigationManager::startNavigateToPose(MotionIntent walk_base,
     monitor_.goal = goal_pose_;
     monitor_.executable_footholds_live =
         nav_executable_live::liveEnabled(nav_bridge_config_.executable_footholds_live);
+    monitor_.terrain_foothold_live =
+        nav_terrain_live::liveEnabled(nav_bridge_config_.terrain_foothold_live);
+    monitor_.terrain_proposal_emitted = false;
+    monitor_.terrain_admission_verdict = "";
+    monitor_.terrain_admission_reason = "";
+    monitor_.terrain_sensor_authority = false;
+    monitor_.terrain_release_authority_measured_owner = true;
+    terrain_proposal_id_ = 0;
 }
 
 void NavigationManager::startRawFollowWaypoints(MotionIntent walk_base,
@@ -253,6 +261,7 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
             plan_blocked = plan_blocked || activeSegmentBlocked(snapshot, pose);
             monitor_.map_fresh = snapshot.fresh;
             monitor_.nearest_obstacle_distance_m = snapshot.nearest_obstacle_distance_m;
+            maybeEvaluateTerrainProposalLocked(pose, snapshot, now);
         }
 
         nav_executable_live::TickResult result{};
@@ -355,6 +364,14 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
     monitor_.executable_footholds_live = false;
     monitor_.executable_outcome = "";
     monitor_.executable_stop_reason = "";
+    if (!nav_terrain_live::liveEnabled(nav_bridge_config_.terrain_foothold_live)) {
+        monitor_.terrain_foothold_live = false;
+        monitor_.terrain_proposal_emitted = false;
+        monitor_.terrain_admission_verdict = "";
+        monitor_.terrain_admission_reason = "";
+        monitor_.terrain_sensor_authority = false;
+        monitor_.terrain_release_authority_measured_owner = true;
+    }
 
     if (!map_aware_mode_) {
         MotionIntent out = bridge_.mergeIntent(fallback, est, dt_s);
@@ -382,6 +399,8 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
         stampIntentStreamMotionFields(out);
         return out;
     }
+
+    maybeEvaluateTerrainProposalLocked(pose, snapshot, now);
 
     const bool need_replan =
         !bridge_.active() ||
@@ -693,4 +712,98 @@ const LocalMapSnapshot* NavigationManager::footTerrainSnapshot(const TimePointUs
         return nullptr;
     }
     return &cached_map_snapshot_;
+}
+
+std::optional<nav_terrain::ObservationSet> NavigationManager::observationFromSnapshotLocked(
+    const NavPose2d& pose, const LocalMapSnapshot& snapshot, const TimePointUs now) const {
+    if (!snapshot.ground_elevation_has_data || snapshot.elevation_ground_mean_z.empty() ||
+        snapshot.raw.empty()) {
+        return std::nullopt;
+    }
+
+    nav_terrain::ObservationSet obs{};
+    obs.capture_time_us = now.value;
+    const double c = std::cos(pose.yaw_rad);
+    const double s = std::sin(pose.yaw_rad);
+    // Sample a small body-frame patch around the candidate foothold.
+    constexpr double kOffsetsM[] = {-0.04, -0.02, 0.0, 0.02, 0.04};
+    for (double dx : kOffsetsM) {
+        for (double dy : kOffsetsM) {
+            if (obs.count >= nav_terrain::kMaxSamples) {
+                break;
+            }
+            const double bx = terrain_candidate_x_m_ + dx;
+            const double by = terrain_candidate_y_m_ + dy;
+            const double wx = pose.x_m + c * bx - s * by;
+            const double wy = pose.y_m + s * bx + c * by;
+            int cell_x = 0;
+            int cell_y = 0;
+            if (!snapshot.raw.worldToCell(wx, wy, cell_x, cell_y)) {
+                continue;
+            }
+            if (!snapshot.elevation_ground_mean_z.containsCell(cell_x, cell_y)) {
+                continue;
+            }
+            const double z = snapshot.elevation_ground_mean_z.maxHitZAtCell(cell_x, cell_y);
+            nav_terrain::TerrainSample sample{};
+            sample.x_m = bx;
+            sample.y_m = by;
+            sample.time_us = now.value;
+            if (std::isfinite(z)) {
+                sample.z_m = z;
+                sample.valid = true;
+                sample.sigma_z_m = nav_terrain::kDefaultSigmaZM;
+            } else {
+                sample.z_m = nav_terrain::kNaN;
+                sample.valid = false;
+            }
+            obs.samples[static_cast<std::size_t>(obs.count++)] = sample;
+        }
+    }
+    if (obs.count <= 0) {
+        return std::nullopt;
+    }
+    return obs;
+}
+
+void NavigationManager::maybeEvaluateTerrainProposalLocked(const NavPose2d& pose,
+                                                           const LocalMapSnapshot& snapshot,
+                                                           const TimePointUs now) {
+    const bool live =
+        nav_terrain_live::liveEnabled(nav_bridge_config_.terrain_foothold_live);
+    monitor_.terrain_foothold_live = live;
+    if (!live) {
+        monitor_.terrain_proposal_emitted = false;
+        monitor_.terrain_admission_verdict = "";
+        monitor_.terrain_admission_reason = "";
+        monitor_.terrain_sensor_authority = false;
+        monitor_.terrain_release_authority_measured_owner = true;
+        return;
+    }
+
+    nav_terrain_live::ProposalTickInput input{};
+    input.touchdown_x_m = terrain_candidate_x_m_;
+    input.touchdown_y_m = terrain_candidate_y_m_;
+    input.nominal_stance_z_m = terrain_nominal_stance_z_m_;
+    input.now_us = now.value;
+    input.proposal_id = ++terrain_proposal_id_;
+    input.observations = observationFromSnapshotLocked(pose, snapshot, now);
+    input.evidence.backup_reachable = true;
+    input.evidence.stop_available = true;
+    input.evidence.contact_fresh = snapshot.fresh || !snapshot.has_primary_observations;
+    input.evidence.reach_margin_m = 0.02;
+    input.evidence.descent_clearance_m = 0.020;
+    input.sensor_authority_requested = false;
+
+    const nav_terrain_live::ProposalTickResult result =
+        nav_terrain_live::evaluateProposalTick(input);
+    monitor_.terrain_proposal_emitted = result.proposal_emitted;
+    monitor_.terrain_proposal_id = result.proposal.proposal_id;
+    monitor_.terrain_admission_verdict = nav_foothold_admit::verdictName(result.admission.verdict);
+    monitor_.terrain_admission_reason =
+        result.admission.verdict == nav_foothold_admit::Verdict::Refuse
+            ? nav_foothold_admit::refuseReasonName(result.admission.reason)
+            : "";
+    monitor_.terrain_sensor_authority = false;
+    monitor_.terrain_release_authority_measured_owner = true;
 }

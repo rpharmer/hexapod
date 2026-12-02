@@ -5,6 +5,7 @@
 #include "control_config.hpp"
 #include "nav_locomotion_bridge.hpp"
 #include "nav_executable_live_adapter.hpp"
+#include "nav_terrain_live_adapter.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -46,6 +47,14 @@ struct NavigationMonitorSnapshot {
     const char* executable_stop_reason{""};
     /** Active waypoint index when live `nav.waypoints` path is engaged. */
     std::size_t executable_waypoint_index{0};
+    /** Opt-in §6.2–§6.3 live terrain foothold proposal monitor (default off). */
+    bool terrain_foothold_live{false};
+    bool terrain_proposal_emitted{false};
+    const char* terrain_admission_verdict{""};
+    const char* terrain_admission_reason{""};
+    std::uint64_t terrain_proposal_id{0};
+    bool terrain_sensor_authority{false};
+    bool terrain_release_authority_measured_owner{true};
 };
 
 class NavigationManager {
@@ -94,6 +103,11 @@ private:
     void refreshMonitorFromBridge();
     [[nodiscard]] bool shouldRefreshTerrainSnapshot(const RobotState& est, TimePointUs now) const;
     LocalMapSnapshot refreshTerrainSnapshotLocked(const NavPose2d& pose, const RobotState& est, TimePointUs now);
+    void maybeEvaluateTerrainProposalLocked(const NavPose2d& pose,
+                                            const LocalMapSnapshot& snapshot,
+                                            TimePointUs now);
+    [[nodiscard]] std::optional<nav_terrain::ObservationSet> observationFromSnapshotLocked(
+        const NavPose2d& pose, const LocalMapSnapshot& snapshot, TimePointUs now) const;
 
     LocalMapBuilder local_map_builder_{};
     LocalPlannerConfig planner_config_{};
@@ -120,4 +134,8 @@ private:
     std::uint64_t executable_request_id_{0};
     std::size_t executable_waypoint_index_{0};
     std::optional<nav_executable::Request> executable_active_request_{};
+    std::uint64_t terrain_proposal_id_{0};
+    double terrain_candidate_x_m_{0.12};
+    double terrain_candidate_y_m_{0.0};
+    double terrain_nominal_stance_z_m_{0.0};
 };

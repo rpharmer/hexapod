@@ -311,6 +311,8 @@ struct NavBridgeConfig {
     double body_frame_integral_abs_cap_m_s{kDefaultNavBodyFrameIntegralAbsCapMetersSeconds};
     /** Opt-in §6 live executable footholds adapter for nav.goto. Default off. */
     bool executable_footholds_live{false};
+    /** Opt-in §6.2–§6.3 live terrain observation + foothold-admission proposals. Default off. */
+    bool terrain_foothold_live{false};
 };
 
 struct CommandGovernorConfig {
