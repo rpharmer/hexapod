@@ -114,9 +114,17 @@ cmake --build build-tests -j2 --target test_nav_executable_motion
 python3 ../scripts/list_navigation_executable_footholds.py
 ```
 
+## §6.2 terrain observations
+
+Simulated terrain patches (plane / slope / edge / low obstacle / missing
+returns) with uncertainty and time live in
+[NAVIGATION_TERRAIN_OBSERVATIONS.md](NAVIGATION_TERRAIN_OBSERVATIONS.md)
+(`nav_terrain_observation`). Sensor authority stays false.
+
 ## Non-goals (this PR)
 
 - Live `NavigationManager` / UDP `nav.goto` adapter
 - Sensor or matrix-ToF authority
 - Promoting envelope defaults or WAVE enablement
 - Obstacle replanning / gait selection / higher-speed strafe
+- Terrain foothold admission (§6.3)

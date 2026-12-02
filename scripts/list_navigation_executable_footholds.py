@@ -12,6 +12,7 @@ import json
 from typing import Any
 
 DOC = "docs/NAVIGATION_EXECUTABLE_FOOTHOLDS.md"
+TERRAIN_DOC = "docs/NAVIGATION_TERRAIN_OBSERVATIONS.md"
 ROADMAP = "docs/LOCOMOTION_ROADMAP.md#6-coordinate-navigation-with-executable-footholds"
 NAV_CAMPAIGN = "docs/NAVIGATION_INTERACTION_CAMPAIGN.md"
 TOF_PLAN = "docs/MATRIX_TOF_TERRAIN_FUSION_PLAN.md"
@@ -216,6 +217,51 @@ LIFECYCLE_FIXTURES = [
     },
 ]
 
+TERRAIN_FIXTURES = [
+    {
+        "id": "PlaneKnown",
+        "kind": "plane",
+        "expected": "plane+fresh+match",
+        "notes": "Flat floor ground estimate; sensor_authority false",
+    },
+    {
+        "id": "SlopeChange",
+        "kind": "slope",
+        "expected": "slope+fresh+match",
+        "notes": "z rises with +x",
+    },
+    {
+        "id": "EdgeDrop",
+        "kind": "edge",
+        "expected": "edge+fresh+match",
+        "notes": "Drop past edge_x_m",
+    },
+    {
+        "id": "LowObstacle",
+        "kind": "low_obstacle",
+        "expected": "low_obstacle+fresh+match",
+        "notes": "Local height bump on plane",
+    },
+    {
+        "id": "MissingReturns",
+        "kind": "missing_returns",
+        "expected": "missing_returns+fresh+match",
+        "notes": "Majority invalid samples → unknown space",
+    },
+    {
+        "id": "StaleObservation",
+        "kind": "plane",
+        "expected": "stale+no_match",
+        "notes": "Age beyond timeout; still no sensor authority",
+    },
+    {
+        "id": "UnknownSpaceDominant",
+        "kind": "missing_returns",
+        "expected": "missing_returns+disagree_plane_ref",
+        "notes": "High missing_fraction vs plane reference",
+    },
+]
+
 GAPS = [
     {
         "id": "live_navigation_manager_adapter",
@@ -225,10 +271,17 @@ GAPS = [
         ),
     },
     {
-        "id": "terrain_footholds_and_tof",
+        "id": "terrain_foothold_admission",
         "detail": (
-            "§6.2–6.3 terrain representation and foothold admission; matrix ToF "
-            "authority deferred (MATRIX_TOF_TERRAIN_FUSION_PLAN)."
+            "§6.3 admit terrain footholds with reach, clearance, backup/stop, and "
+            "contact confirmation before any sensor authority."
+        ),
+    },
+    {
+        "id": "sensor_tof_authority",
+        "detail": (
+            "Matrix ToF / physical sensor authority deferred "
+            "(MATRIX_TOF_TERRAIN_FUSION_PLAN)."
         ),
     },
     {
@@ -249,31 +302,47 @@ def catalogue() -> dict[str, Any]:
         "schema_version": 1,
         "kind": "navigation_executable_footholds_catalogue",
         "doc": DOC,
+        "terrain_doc": TERRAIN_DOC,
         "roadmap": ROADMAP,
         "pointers_only": [NAV_CAMPAIGN, TOF_PLAN],
         "defaults": "off",
         "physical": "deferred",
         "sensor_authority": "deferred",
-        "slice": "section6_1_modes_and_lifecycle_pure_interface",
+        "slice": "section6_1_complete_and_section6_2_terrain_pure_fixtures",
         "module": {
             "header": "hexapod-server/include/control/nav_executable_motion.hpp",
             "source": "hexapod-server/src/control/nav_executable_motion.cpp",
             "host_test": "hexapod-server/tests/test_nav_executable_motion.cpp",
             "ctest_name": "nav_executable_motion",
         },
+        "terrain_module": {
+            "header": "hexapod-server/include/control/nav_terrain_observation.hpp",
+            "source": "hexapod-server/src/control/nav_terrain_observation.cpp",
+            "host_test": "hexapod-server/tests/test_nav_terrain_observation.cpp",
+            "ctest_name": "nav_terrain_observation",
+        },
         "outcomes": ["progress", "adjust", "stop"],
         "modes": ["straight", "turn_and_walk", "lateral_correction"],
         "phases": ["none", "turning", "walking", "settling_yaw", "strafing"],
         "lifecycle_stops": ["cancelled", "goal_replaced", "plan_blocked", "overshoot", "goal_reached"],
+        "terrain_kinds": [
+            "plane",
+            "slope",
+            "edge",
+            "low_obstacle",
+            "missing_returns",
+            "unknown",
+        ],
         "envelope_seed": ENVELOPE_SEED,
         "fixtures": fixtures,
         "straight_fixtures": STRAIGHT_FIXTURES,
         "turn_and_walk_fixtures": TURN_AND_WALK_FIXTURES,
         "lateral_fixtures": LATERAL_FIXTURES,
         "lifecycle_fixtures": LIFECYCLE_FIXTURES,
+        "terrain_fixtures": TERRAIN_FIXTURES,
         "gaps": GAPS,
         "next_slice_recommendation": (
-            "opt-in-live-adapter-or-section6-2-terrain-fixtures"
+            "section6-3-terrain-foothold-admission-fixtures-or-opt-in-live-adapter"
         ),
     }
 
@@ -307,6 +376,9 @@ def main() -> int:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## lifecycle fixtures")
     for row in payload["lifecycle_fixtures"]:
+        print(f"- {row['id']}: {row['expected']}")
+    print("\n## terrain fixtures (§6.2)")
+    for row in payload["terrain_fixtures"]:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## gaps")
     for row in payload["gaps"]:
