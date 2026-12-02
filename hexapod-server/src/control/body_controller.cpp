@@ -16,6 +16,7 @@
 #include "motion_intent_utils.hpp"
 #include "native_foot_tracking_screen.hpp"
 #include "measured_handoff_path.hpp"
+#include "body_foothold_planner.hpp"
 #include "requested_motion_change.hpp"
 #include "servo_dynamics_clamp.hpp"
 
@@ -2283,12 +2284,185 @@ LegTargets BodyController::update(const RobotState& est,
                     }
                 }
                 auto decision = transfer.update(preparation_window, start, est.sample_id, ready);
-                if (coordinate_wave_transfer && traceFootholdReach && preparation_window &&
+                struct BodyFootholdIo {
+                    body_foothold::MeasuredSnapshot snapshot;
+                    body_foothold::Request request;
+                    unsigned receiving_mask{};
+                };
+                const auto build_body_foothold_io = [&]() -> std::optional<BodyFootholdIo> {
+                    const WaveReceivingGroup* group =
+                        proposed_group ? &*proposed_group
+                                       : (wave_receiving_group_ ? &*wave_receiving_group_ : nullptr);
+                    const WaveExchangeWindow* window =
+                        proposed_window ? &*proposed_window
+                                        : (wave_exchange_window_ ? &*wave_exchange_window_ : nullptr);
+                    if (!group || (!window && !fitted_swing)) {
+                        return std::nullopt;
+                    }
+                    // Planner contract is Z-up with body XY horizontal (same as host
+                    // fixtures). Physics world is Y-up — evaluate in a body-horizontal
+                    // working frame so annulus/touchdown screens see coherent points.
+                    const double height = commanded_body_height_m;
+                    BodyFootholdIo io{};
+                    io.snapshot.command_time_us = exchange_now;
+                    io.snapshot.acquisition_time_us = exchange_now;
+                    io.snapshot.sample_id = est.sample_id;
+                    io.snapshot.frame_epoch = 1;
+                    io.snapshot.pose_valid = measured_pose_valid || est.has_body_twist_state;
+                    io.snapshot.body_position_world = {0.0, 0.0, height};
+                    io.snapshot.body_rpy_rad = {};
+                    const Vec3 body_twist = measured_rotation.transpose() * exchange_pose.velocity_world;
+                    io.snapshot.body_twist_world_mps = {body_twist.x, body_twist.y, 0.0};
+                    io.snapshot.body_yaw_rate_radps = exchange_pose.angular_rate_body.z;
+                    io.snapshot.intent_generation = 1;
+                    io.snapshot.command_identity = 1;
+                    io.snapshot.floor_height_m = 0.0;
+                    io.snapshot.landing_patch_known = true;
+                    for (int foot : group->legs) io.receiving_mask |= 1u << foot;
+                    LegFK fk;
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        auto& evidence = io.snapshot.legs[static_cast<std::size_t>(foot)];
+                        evidence.joints_valid = std::isfinite(
+                            est.leg_states[foot].joint_state[0].pos_rad.value);
+                        evidence.contact_raw = est.foot_contacts[foot];
+                        evidence.contact_fused = est.foot_contacts[foot];
+                        evidence.load_n = est.foot_normal_impulse_ns[foot] / std::max(dt_s, 1e-6);
+                        evidence.joint_age_us = 0;
+                        evidence.measured_joints_rad = {
+                            est.leg_states[foot].joint_state[0].pos_rad.value,
+                            est.leg_states[foot].joint_state[1].pos_rad.value,
+                            est.leg_states[foot].joint_state[2].pos_rad.value};
+                        const LegState& joints = issued_targets ? issued_targets->leg_states[foot]
+                                                               : est.leg_states[foot];
+                        evidence.issued_joints_rad = {
+                            joints.joint_state[0].pos_rad.value,
+                            joints.joint_state[1].pos_rad.value,
+                            joints.joint_state[2].pos_rad.value};
+                        const Vec3 toe_body =
+                            fk.footInBodyFrame(joints, geometry_.legGeometry[foot]).pos_body_m;
+                        // Working-frame "world": body toe expressed with chassis at z=height.
+                        evidence.stance_anchor_world = {toe_body.x, toe_body.y, toe_body.z + height};
+                    }
+                    io.request.intent_generation = 1;
+                    io.request.proposal_identity = est.sample_id;
+                    io.request.command_identity = 1;
+                    io.request.donor = leg;
+                    io.request.next_donor = next_donor;
+                    io.request.receiving_mask = io.receiving_mask;
+                    io.request.nominal_lift_s = preparation_s;
+                    // Window endpoints already net preparation and landing grace;
+                    // leave Request reserves at 0 so motionBudgetS / need do not
+                    // double-count them (fixtures that pass absolute times still
+                    // set reserves explicitly).
+                    io.request.preparation_reserve_s = 0.0;
+                    io.request.landing_proof_reserve_s = 0.0;
+                    io.request.stance_height_m = height;
+                    io.request.margin_m = margin_required;
+                    io.request.inset_m = policy.support_inset_m;
+                    io.request.measured_support_horizon_s = fitted_horizon.duration_s > 0.0
+                        ? fitted_horizon.duration_s
+                        : proposed_horizon.duration_s;
+                    // Only require following when a forecast exists; inventing support
+                    // would hide DeadEndNextStep without evidence.
+                    io.request.following_support_horizon_s =
+                        fitted_following_support_s.value_or(0.0);
+                    io.request.following_step_required =
+                        next_donor >= 0 && fitted_following_support_s.has_value();
+                    io.request.command_dt_s = command_dt_s;
+                    io.request.rate_scale = walkSlewNoLoadFraction();
+                    if (window) {
+                        io.request.earliest_release_s =
+                            std::max(0.0, (window->release_us - exchange_now) * 1e-6);
+                        io.request.confirm_by_s =
+                            std::max(0.0, (window->deadline_us - exchange_now) * 1e-6);
+                    } else {
+                        io.request.earliest_release_s = preparation_s;
+                        io.request.confirm_by_s =
+                            preparation_s + fitted_swing->duration_s + kGraceS;
+                    }
+                    io.request.nominal_touchdown_s =
+                        fitted_swing ? fitted_swing->arrival_s : io.request.confirm_by_s;
+                    io.request.required_swing_s =
+                        fitted_swing ? fitted_swing->duration_s : io.request.confirm_by_s;
+                    // Prefer the already-fitted exchange start as donor issued
+                    // evidence so planner finalist rate-fit sees the same slot
+                    // the controller closed, not a mid-prep plant.
+                    if (fitted_swing) {
+                        auto& donor_ev =
+                            io.snapshot.legs[static_cast<std::size_t>(leg)];
+                        donor_ev.issued_joints_rad = {
+                            fitted_swing->start.joint_state[0].pos_rad.value,
+                            fitted_swing->start.joint_state[1].pos_rad.value,
+                            fitted_swing->start.joint_state[2].pos_rad.value};
+                        donor_ev.joints_valid = true;
+                    }
+                    // Seed touchdown from the fitted landing (body XY at floor), not the
+                    // current plant — the plant is outside the reach budget mid-exchange.
+                    if (fitted_swing) {
+                        const Vec3 land_body =
+                            fk.footInBodyFrame(fitted_swing->landing, geometry_.legGeometry[leg])
+                                .pos_body_m;
+                        io.request.nominal_touchdown_world = {land_body.x, land_body.y, 0.0};
+                    } else if (io.snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world) {
+                        const Vec3& plant =
+                            *io.snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
+                        io.request.nominal_touchdown_world = {plant.x, plant.y, 0.0};
+                    }
+                    return io;
+                };
+                const auto emit_body_foothold_shadow = [&](const char* event) {
+                    if (!body_foothold::shadowEnabled()) {
+                        return;
+                    }
+                    if (const auto io = build_body_foothold_io()) {
+                        // Observation only: never gates release or mutates ownership.
+                        (void)body_foothold::evaluateShadow(io->snapshot, io->request, &geometry_,
+                                                            exchange_now, event);
+                    }
+                };
+                std::optional<body_foothold::Decision> live_planner_decision;
+                unsigned live_planner_mask = 0;
+                const auto publish_body_foothold_live =
+                    [&](MeasuredHandoffCoordinator::Request::BookedSupportPath& booked_path) {
+                        if (!body_foothold::liveEnabled()) {
+                            return;
+                        }
+                        const auto io = build_body_foothold_io();
+                        if (!io) {
+                            return;
+                        }
+                        const auto planner =
+                            body_foothold::evaluate(io->snapshot, io->request, &geometry_);
+                        booked_path.planner_published = true;
+                        booked_path.planner_feasible =
+                            planner.kind == body_foothold::DecisionKind::Feasible;
+                        booked_path.planner_binding = static_cast<int>(planner.binding);
+                        booked_path.planner_sample_id = io->snapshot.sample_id;
+                        if (planner.proposal) {
+                            booked_path.planner_body_path =
+                                static_cast<int>(planner.proposal->body_path);
+                            booked_path.donor_touchdown_world = planner.proposal->touchdown_world;
+                            booked_path.planner_fitted_arrival_s = planner.proposal->fitted_arrival_s;
+                            booked_path.planner_fitted_duration_s =
+                                planner.proposal->fitted_duration_s;
+                            booked_path.planner_support_reserve_s =
+                                planner.proposal->support_reserve_s;
+                            booked_path.planner_reach_reserve_m = planner.proposal->reach_reserve_m;
+                        }
+                        // Publish references into the owner only; swing/body commands stay
+                        // on the existing exchange path so unset-flag digests are intact.
+                        live_planner_decision = planner;
+                        live_planner_mask = io->receiving_mask;
+                    };
+                if (coordinate_wave_transfer && preparation_window &&
                     (propose_transfer || prepare_fitted_release || retry_deferred)) {
-                    std::fprintf(stderr, "[wave-exchange-proposal] time_us=%llu leg=%d loaded_margin_m=%.6f "
-                        "receiver_fills=%d fitted_departure=%d deferred=%d group=%d busy=%d\n",
-                        static_cast<unsigned long long>(exchange_now), leg, loaded_margin, receiver_fills_gap,
-                        prepare_fitted_release, retry_deferred, proposed_group.has_value(), wave_exchange_donor_ >= 0);
+                    if (traceFootholdReach) {
+                        std::fprintf(stderr, "[wave-exchange-proposal] time_us=%llu leg=%d loaded_margin_m=%.6f "
+                            "receiver_fills=%d fitted_departure=%d deferred=%d group=%d busy=%d\n",
+                            static_cast<unsigned long long>(exchange_now), leg, loaded_margin, receiver_fills_gap,
+                            prepare_fitted_release, retry_deferred, proposed_group.has_value(), wave_exchange_donor_ >= 0);
+                    }
+                    emit_body_foothold_shadow("proposal");
                 }
                 const auto trace_exchange_timing = [&](double prepare_s, double ascent_wait_s,
                                                        double window_s, double horizon_limit_s) {
@@ -2352,10 +2526,77 @@ LegTargets BodyController::update(const RobotState& est,
                             }
                             booked_path.valid = anchored == 3;
                         }
+                        publish_body_foothold_live(booked_path);
+                        bool touchdown_applied = false;
+                        bool body_shift_applied = false;
+                        // Proposal touchdowns are body-horizontal; map into the physics
+                        // world before booking so the owner never stores fake Z-up coords.
+                        std::optional<Vec3> proposal_land_body;
+                        if (live_planner_decision && live_planner_decision->proposal) {
+                            const SupportExchangePose working_pose{
+                                {0.0, 0.0, commanded_body_height_m}, {}, {}, {}};
+                            proposal_land_body =
+                                working_pose.toBody(live_planner_decision->proposal->touchdown_world,
+                                                    0.0);
+                            booked_path.donor_touchdown_world =
+                                exchange_pose.toWorld(*proposal_land_body, 0.0);
+                        }
+                        // Apply Feasible motion before book so the owner path matches the
+                        // swing that will actually run.
+                        if (decision == Transfer::Started && live_planner_decision &&
+                            live_planner_decision->kind == body_foothold::DecisionKind::Feasible &&
+                            live_planner_decision->proposal) {
+                            const auto& proposal = *live_planner_decision->proposal;
+                            if (fitted_swing && proposal_land_body) {
+                                if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
+                                        *fitted_swing, geometry_.legGeometry[leg],
+                                        *proposal_land_body, command_dt_s,
+                                        walkSlewNoLoadFraction())) {
+                                    fitted_swing = *retargeted;
+                                    touchdown_applied = true;
+                                }
+                            }
+                            const bool brake_path =
+                                proposal.body_path == body_foothold::BodyPathKind::Hold ||
+                                proposal.body_path == body_foothold::BodyPathKind::Slowdown;
+                            if (brake_path && wave_support_shift_enabled && wave_receiving_group_ &&
+                                loaded_wave_support) {
+                                std::array<Vec3, 3> anchors{};
+                                const auto& group = *wave_receiving_group_;
+                                bool observed = true;
+                                for (std::size_t i = 0; i < group.legs.size(); ++i) {
+                                    const int foot = group.legs[i];
+                                    observed &= est.foot_contacts[foot];
+                                    anchors[i] = exchange_pose.toWorld(LegFK{}.footInBodyFrame(
+                                        est.leg_states[foot], geometry_.legGeometry[foot]).pos_body_m,
+                                        0.0);
+                                }
+                                if (observed) {
+                                    const auto com = loaded_wave_support->projected_com_xy_m;
+                                    const double max_shift =
+                                        proposal.body_path == body_foothold::BodyPathKind::Hold
+                                            ? kWaveSupportShiftM
+                                            : 0.5 * kWaveSupportShiftM;
+                                    const Vec3 goal = proposeWaveSupportBodyShift(
+                                        exchange_pose, geometry_.legGeometry, group.legs, anchors,
+                                        {com.x, com.y, 0.0}, margin_required, policy.support_inset_m,
+                                        max_shift);
+                                    if (vecNorm(goal) > 0.0) {
+                                        wave_support_shift_goal_world_ = goal;
+                                        body_shift_applied = true;
+                                    }
+                                }
+                            }
+                        }
                         handoff_booked = measured_handoff_.book(
                             {leg, support_mask, *proposed_window, 10'000,
                              {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true},
                              booked_path});
+                        if (live_planner_decision) {
+                            body_foothold::traceLivePublish(
+                                *live_planner_decision, exchange_now, leg, live_planner_mask,
+                                handoff_booked, touchdown_applied, body_shift_applied);
+                        }
                         if (traceFootholdReach || handoff_caller) {
                             std::fprintf(stderr,
                                 "[measured-handoff-book] time_us=%llu leg=%d support_mask=%u booked=%d\n",
@@ -2394,6 +2635,9 @@ LegTargets BodyController::update(const RobotState& est,
                                 geometry_.legGeometry, group.legs, anchors, {com.x, com.y, 0.0},
                                 margin_required, policy.support_inset_m, kWaveSupportShiftM);
                         }
+                    }
+                    if (decision == Transfer::Started && proposed_group && proposed_window) {
+                        emit_body_foothold_shadow("book");
                     }
                     if (decision == Transfer::Started && traceFootholdReach) {
                         std::fprintf(stderr, "[wave-exchange-book] time_us=%llu leg=%d release_us=%llu deadline_us=%llu\n",

@@ -119,6 +119,7 @@ set(HEXAPOD_SERVER_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/rate_feasible_swing.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/support_exchange_preview.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/measured_handoff_coordinator.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/control/body_foothold_planner.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/tripod_support_exchange.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/mode_runners.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/motion_intent_utils.cpp"
@@ -493,6 +494,9 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     add_executable(test_measured_handoff_coordinator tests/test_measured_handoff_coordinator.cpp)
     target_link_libraries(test_measured_handoff_coordinator PRIVATE hexapod_server_core)
     add_test(NAME measured_handoff_coordinator COMMAND test_measured_handoff_coordinator)
+    add_executable(test_body_foothold_planner tests/test_body_foothold_planner.cpp)
+    target_link_libraries(test_body_foothold_planner PRIVATE hexapod_server_core)
+    add_test(NAME body_foothold_planner COMMAND test_body_foothold_planner)
     add_test(NAME qualify_handoff_verdicts COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qualify_handoff_verdicts.py)
 
