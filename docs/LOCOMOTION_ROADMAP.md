@@ -314,6 +314,21 @@ fixture and publish the supported profile only after its stated gate.
 
 ### Integration review (2026-12-02)
 
+The local review branch keeps the stack through the pure navigation fixtures
+(`34bf586`) plus the hardware-prep and disturbance-matrix host fixtures.
+The runtime navigation commits remain on
+`cursor/disturbance-matrix-depth-a600` at `3fae400`. The integration
+branch keeps the measured handoff opt-in and limits foothold planning to
+observation.
+
+The reviewed code at `12a1423` passed 19 focused CTests, including live
+WAVE and slow-forward clearance, tripod support and navigation. A fresh
+repeated-diagonal pair scored 294/294 swings both ways with identical
+physics digests and a booked planner observation. The test logs are in
+`/var/tmp/hexapod-integration-ctest-20261202.log` and
+`/var/tmp/hexapod-integration-replay.rQJAbO`. Full repository verification
+and GitHub CI remain unscored on this integrated tree.
+
 - **Navigation command adapter held for correction.** An occupied
   0.25 m goal yielded 0.08 m/s and zero replans with the agent's opt-in.
   A coincident goal with a 0.8 rad yaw error completed at once.
