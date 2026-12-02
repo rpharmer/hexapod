@@ -5,6 +5,10 @@ Starting baseline: `24cf1c0`; the visualiser and command-channel work is include
 Plant: built-in hexapod, 0.14 m body command, Pinocchio proximal solver mode 1.
 Scope: more useful forward/reverse/strafe progress at a given input without losing the recently recovered support and swing clearance. Keep the existing architecture and safety limits.
 
+Roadmap §5 observation map (accounting categories → existing fields/traces,
+defaults off): [STRIDE_CAPACITY_OBSERVATION.md](STRIDE_CAPACITY_OBSERVATION.md)
+(`scripts/list_stride_capacity_observation.py`).
+
 This campaign follows [the support and clearance repair](SEQUENTIAL_WALK_DISTANCE_LEFTOVERS.md#326-planted-foot-reach-and-measured-contact-swing-clearance-2026-09-22). Its benchmark is the **measured body motion**, not the requested step length. It also follows the developing [visualiser command channel](VISUALISER_COMMAND_CHANNEL.md); existing visualiser changes belong to their author and are preserved.
 
 ## First evidence and interpretation

@@ -163,7 +163,10 @@ when physical work is resumed with separate approval.
 
 Use the [progress and capacity campaign](LOCOMOTION_PROGRESS_CAPACITY_CAMPAIGN.md)
 for the earlier results. Start with observation and rank the limitations
-by time spent at the limit.
+by time spent at the limit. The live observation map of §5.1 accounting
+fields to harnesses/traces is
+[STRIDE_CAPACITY_OBSERVATION.md](STRIDE_CAPACITY_OBSERVATION.md)
+(`scripts/list_stride_capacity_observation.py`).
 
 1. Measure each stride from actual liftoff and touchdown. Separate
    commanded stroke, achievable stroke, the portion used for propulsion,
@@ -265,3 +268,8 @@ fixture and publish the supported profile only after its stated gate.
   rollback pointer (defaults still off; not release-ready). §3 may pause
   for §5 capacity work while plant independent cadence / RIPPLE breadth
   remain deferred.
+- Complementary §5 observation inventory:
+  [stride capacity observation](STRIDE_CAPACITY_OBSERVATION.md) and
+  `scripts/list_stride_capacity_observation.py` (observation-only; walk_distance
+  JSON now emits latched/used stroke fields). Next: completed-stride table
+  from the opt-in capacity trace.
