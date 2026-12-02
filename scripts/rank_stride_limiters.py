@@ -56,6 +56,91 @@ INTERVENTION_CANDIDATE_V0 = {
     ],
 }
 
+# Broader scoring of next-ranked limit-time boards after workspace_reach.
+# Each entry uses an existing opt-in / test-only lever or records that none is safe.
+NEXT_LIMITER_CANDIDATES = [
+    {
+        "limiter": "hold_wait",
+        "rank_after_workspace": 1,
+        "name": "tripod_hold_wait_stability_holds_diagnostic_v0",
+        "status": "diagnostic_only",
+        "defaults_promoted": False,
+        "release_ready": False,
+        "opt_in_flag": "HEXAPOD_DISABLE_STABILITY_HOLDS=1",
+        "opt_in_scope": [
+            "TRIPOD forward_walk / reverse_walk short step-limit A/B only",
+            "Test-only diagnostic; not a production config key",
+        ],
+        "known_risks": [
+            "Disables liftoff/tilt stability holds; not an intervention candidate.",
+        ],
+        "rollback": "unset HEXAPOD_DISABLE_STABILITY_HOLDS",
+        "verdict": "diagnostic_only_not_intervention",
+        "verdict_reason": (
+            "Short ±X A/B zeros hold_share as expected but barely moves propulsion "
+            "(~0 mm forward, slight reverse regression). Useful to size hold cost; "
+            "do not treat as a stride intervention."
+        ),
+    },
+    {
+        "limiter": "stroke_clamp",
+        "rank_after_workspace": 2,
+        "name": "tripod_stroke_clamp_no_dedicated_lever_v0",
+        "status": "no_safe_dedicated_opt_in",
+        "defaults_promoted": False,
+        "release_ready": False,
+        "opt_in_flag": None,
+        "opt_in_scope": [
+            "Observe stroke_limited shares under workspace / hold / unload A/Bs",
+        ],
+        "known_risks": [
+            "No dedicated default-off screen only removes the planar stroke clamp.",
+        ],
+        "rollback": None,
+        "verdict": "no_dedicated_lever_observe_under_workspace_candidate",
+        "verdict_reason": (
+            "Stroke-clamp share co-moves with workspace_reach (stance-shift forward "
+            "cut stroke_share ~0.061→0.032). Keep observing under the workspace "
+            "candidate; do not invent a stroke-clamp-only production lever here."
+        ),
+    },
+    {
+        "limiter": "unload_delay",
+        "rank_after_workspace": 3,
+        "name": "tripod_unload_delay_swing_unload_hold_v0",
+        "status": "rejected_for_unload_limiter",
+        "defaults_promoted": False,
+        "release_ready": False,
+        "opt_in_flag": "HEXAPOD_SWING_UNLOAD_HOLD_SCREEN=1",
+        "opt_in_scope": [
+            "TRIPOD forward_walk / reverse_walk short step-limit A/B only",
+        ],
+        "known_risks": [
+            "Prior WAVE A19 clearance failure; increases planned-swing contact.",
+            "Holds stance kinematics until unload, so unload_time_s can rise.",
+        ],
+        "rollback": "unset HEXAPOD_SWING_UNLOAD_HOLD_SCREEN",
+        "verdict": "reject_for_unload_keep_default_off",
+        "verdict_reason": (
+            "Short ±X A/B raises path length but also raises mean_unload_time_s and "
+            "planned_swing_contact_share (~+8 pp). Not a clean unload-delay fix; "
+            "keep default-off."
+        ),
+    },
+]
+
+# Workspace candidate broader ±X retain (still opt-in only).
+WORKSPACE_CANDIDATE_BROADER_SCORE = {
+    "candidate": "tripod_forward_workspace_stance_shift_v0",
+    "opt_in_flag": "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1",
+    "cases_scored": ["forward_walk", "reverse_walk"],
+    "verdict": "keep_opt_in_only_tripod_pm_x",
+    "verdict_reason": (
+        "Reverse_walk mirrors forward workspace-share reduction (~0.55→0.48) with "
+        "propulsion gain and zero held. WAVE risk unchanged; defaults stay off."
+    ),
+}
+
 
 def _mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
@@ -408,12 +493,15 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         "ranked_actuator": actuator,
         "primary_limiter": primary,
         "intervention_candidate": candidate,
+        "next_limiter_candidates": list(NEXT_LIMITER_CANDIDATES),
+        "workspace_candidate_broader_score": dict(WORKSPACE_CANDIDATE_BROADER_SCORE),
         "notes": [
             "Primary ranking is limit-time (§5.1 'time spent at the limit').",
             "Lost-stroke is a secondary board (along-track / lateral waste).",
             "Physical supply / current / thermal are deferred and not ranked.",
             "Torque rows are simulated headroom only.",
             "Workspace-hit time is a stance-sample proxy, not a stopwatch of saturated IK.",
+            "Next-limiter A/B verdicts are observation-only; defaults stay off.",
         ],
     }
 

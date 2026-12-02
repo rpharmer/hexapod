@@ -71,6 +71,7 @@ def test_catalogue() -> None:
     )
     check("opt_in_servo_capacity" in screens, "servo capacity screen")
     check("opt_in_stride_limiter_ranking" in screens, "limiter ranking screen")
+    check("opt_in_next_limiter_ab" in screens, "next-limiter A/B screen")
     useful = next(
         row for row in payload["accounting_categories"] if row["id"] == "useful_stroke"
     )
@@ -113,13 +114,34 @@ def test_catalogue() -> None:
     )
     check(
         payload["next_slice_recommendation"]
-        == "score-stance-shift-candidate-broader-or-next-ranked-limiter",
+        == "sustained-clearance-score-workspace-stance-shift-opt-in",
         "next slice",
+    )
+    next_limiters = {row["limiter"] for row in payload["next_limiter_candidates"]}
+    check({"hold_wait", "stroke_clamp", "unload_delay"} <= next_limiters, "next limiters")
+    hold = next(
+        row for row in payload["next_limiter_candidates"] if row["limiter"] == "hold_wait"
+    )
+    check(hold["verdict"] == "diagnostic_only_not_intervention", "hold verdict")
+    unload = next(
+        row
+        for row in payload["next_limiter_candidates"]
+        if row["limiter"] == "unload_delay"
+    )
+    check(unload["verdict"] == "reject_for_unload_keep_default_off", "unload verdict")
+    check(
+        payload["workspace_candidate_broader_score"]["verdict"]
+        == "keep_opt_in_only_tripod_pm_x",
+        "workspace broader verdict",
     )
     gap_ids = {row["id"] for row in payload["gaps"]}
     check("actual_contact_boundary_strides" not in gap_ids, "contact-boundary gap closed")
     check("physical_supply" in gap_ids, "physical supply remains")
     check("stance_shift_wave_risk" in gap_ids, "WAVE risk gap remains")
+    check(
+        "stance_shift_sustained_clearance" in gap_ids,
+        "sustained clearance gap remains",
+    )
 
 
 def test_completed_stride_fixture() -> None:
@@ -174,6 +196,21 @@ def test_limiter_ranking_snapshot() -> None:
         payload["intervention_candidate"]["defaults_promoted"] is False,
         "candidate not promoted",
     )
+    check(len(payload["next_limiter_candidates"]) >= 3, "next limiter candidates")
+    check(
+        payload["workspace_candidate_broader_score"]["verdict"]
+        == "keep_opt_in_only_tripod_pm_x",
+        "broader workspace score",
+    )
+    ab = (
+        ROOT
+        / "docs/contact-snapshots/stride-next-limiter-ab-forward-reverse-20261202.json"
+    )
+    check(ab.is_file(), "next-limiter A/B snapshot exists")
+    ab_payload = json.loads(ab.read_text(encoding="utf-8"))
+    check(ab_payload["kind"] == "stride_next_limiter_ab_snapshot", "ab kind")
+    check(ab_payload["defaults"] == "off", "ab defaults off")
+    check(len(ab_payload["experiments"]) >= 3, "ab experiments")
 
 
 def test_actual_contact_boundary_fixture() -> None:

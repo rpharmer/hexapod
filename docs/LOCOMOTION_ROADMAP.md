@@ -278,5 +278,7 @@ fixture and publish the supported profile only after its stated gate.
   `scripts/rank_stride_limiters.py`; first sim-only candidate
   `tripod_forward_workspace_stance_shift_v0` =
   `HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1` (defaults still off; WAVE risk).
-  Next: broader candidate scoring or next-ranked limiter (physical supply
-  deferred).
+  Next-limiter ±X A/Bs: hold-off diagnostic-only; unload-hold rejected for
+  unload; stroke_clamp has no dedicated lever; stance-shift keep-opt-in on
+  TRIPOD ±X. Next: sustained / clearance scoring of the workspace candidate
+  (physical supply deferred).

@@ -376,7 +376,22 @@ SCREENS: list[dict[str, Any]] = [
         "notes": (
             "Primary board is limit-time. First candidate "
             "tripod_forward_workspace_stance_shift_v0 uses "
-            "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1 on TRIPOD forward only."
+            "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1 on TRIPOD ±X (opt-in only)."
+        ),
+    },
+    {
+        "id": "opt_in_next_limiter_ab",
+        "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
+        "case": "forward_walk+reverse_walk",
+        "analyzer": "scripts/rank_stride_limiters.py",
+        "fixture": (
+            "docs/contact-snapshots/stride-next-limiter-ab-forward-reverse-20261202.json"
+        ),
+        "covers": ["limiter_ranking", "unload_wait_settle"],
+        "notes": (
+            "hold_wait→DISABLE_STABILITY_HOLDS diagnostic-only; "
+            "unload_delay→SWING_UNLOAD_HOLD_SCREEN rejected; "
+            "stroke_clamp has no dedicated lever."
         ),
     },
 ]
@@ -391,6 +406,13 @@ GAPS = [
         "detail": (
             "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN remains default-off; prior WAVE A19 "
             "abort means the candidate must not be enabled on WAVE screens or promoted."
+        ),
+    },
+    {
+        "id": "stance_shift_sustained_clearance",
+        "detail": (
+            "Workspace stance-shift candidate still needs sustained-route and "
+            "clearance retains under opt-in before any promotion discussion."
         ),
     },
 ]
@@ -413,8 +435,12 @@ def catalogue() -> dict[str, Any]:
         "screens": SCREENS,
         "gaps": GAPS,
         "intervention_candidate_v0": ranker.INTERVENTION_CANDIDATE_V0,
+        "next_limiter_candidates": list(ranker.NEXT_LIMITER_CANDIDATES),
+        "workspace_candidate_broader_score": dict(
+            ranker.WORKSPACE_CANDIDATE_BROADER_SCORE
+        ),
         "next_slice_recommendation": (
-            "score-stance-shift-candidate-broader-or-next-ranked-limiter"
+            "sustained-clearance-score-workspace-stance-shift-opt-in"
         ),
     }
 

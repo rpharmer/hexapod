@@ -214,12 +214,27 @@ gate still passed. Prior WAVE A19 abort risk remains — keep opt-in only; do
 flag. A/B snapshot:
 [stride-intervention-ab-stance-shift-forward-walk-20261202.json](contact-snapshots/stride-intervention-ab-stance-shift-forward-walk-20261202.json).
 
+### Broader scoring — next-ranked limiters (±X, opt-in only)
+
+Short forward/reverse step-limit 600 A/Bs after workspace_reach
+(2026-12-02 Europe/London):
+
+| Limiter | Opt-in lever | Verdict |
+| --- | --- | --- |
+| hold_wait | `HEXAPOD_DISABLE_STABILITY_HOLDS=1` | **Diagnostic only** — zeros hold share; propulsion ~flat; not an intervention |
+| stroke_clamp | *(none dedicated)* | **No dedicated lever** — co-moves with workspace candidate on forward |
+| unload_delay | `HEXAPOD_SWING_UNLOAD_HOLD_SCREEN=1` | **Reject for unload** — path length up, but unload time and swing contact worsen |
+| workspace_reach (broader) | `HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1` | **Keep opt-in** on TRIPOD ±X — reverse mirrors forward workspace-share cut |
+
+Snapshot:
+[stride-next-limiter-ab-forward-reverse-20261202.json](contact-snapshots/stride-next-limiter-ab-forward-reverse-20261202.json).
+Catalogue: `scripts/rank_stride_limiters.py` → `next_limiter_candidates`.
+
 ## Gaps (next §5 slices)
 
 1. **Physical supply** — deferred with physical work.
-2. **Broader candidate scoring** — reverse / sustained / clearance retains for
-   the stance-shift candidate, or move to the next-ranked limiter if it fails.
+2. **Sustained / clearance retains** — longer routes and clearance gates for the
+   kept workspace stance-shift candidate (still defaults off).
 
-Recommended next slice: broader scoring of
-`tripod_forward_workspace_stance_shift_v0` (still defaults off), or the next
-ranked limiter if that candidate is rejected.
+Recommended next slice: sustained / clearance scoring of
+`tripod_forward_workspace_stance_shift_v0` under opt-in only.
