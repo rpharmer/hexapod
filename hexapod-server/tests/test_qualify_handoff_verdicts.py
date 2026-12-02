@@ -16,9 +16,12 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from qualify_gait_handoffs import (  # noqa: E402
+    BATCH5_ROUTE_MATRIX,
     FIRST_CONTROL_US,
     PERIOD_US,
+    TRIPOD_INTERRUPTION_CASES,
     TRIPOD_INTERRUPTION_EXPECTATIONS,
+    TRIPOD_MIXED_CASES,
     apply_interruption_expectations,
     audit_tripod_interruption,
 )
@@ -193,12 +196,30 @@ def test_negative_premature_departure_before_load():
           "premature departure before fresh load must not pass")
 
 
+def test_batch5_route_matrix_contract():
+    """Batch 5 catalogue: diagonal ±5 ms, stop neighbors, airborne reversal."""
+    required_families = {"diagonal", "stop", "stop_handback", "airborne_reversal"}
+    families = {row["family"] for row in BATCH5_ROUTE_MATRIX.values()}
+    check(required_families <= families, f"missing families: {required_families - families}")
+    for name, meta in BATCH5_ROUTE_MATRIX.items():
+        if meta["family"] in {"stop", "stop_handback", "airborne_reversal"}:
+            check(name in TRIPOD_INTERRUPTION_CASES, f"{name} missing interruption case")
+            check(name in TRIPOD_INTERRUPTION_EXPECTATIONS, f"{name} missing expectations")
+        elif meta["family"] == "diagonal":
+            check(name in TRIPOD_MIXED_CASES, f"{name} missing mixed diagonal case")
+    check(BATCH5_ROUTE_MATRIX["wave-tripod-stop-in-flight-5-early"]["neighbor_ms"] == -5,
+          "stop early neighbor must be -5 ms")
+    check(BATCH5_ROUTE_MATRIX["wave-tripod-repeated-diagonal-5-late"]["neighbor_ms"] == 5,
+          "diagonal late neighbor must be +5 ms")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
     test_negative_competing_departure()
     test_negative_failed_restart()
     test_negative_premature_departure_before_load()
+    test_batch5_route_matrix_contract()
     print("ok")
 
 

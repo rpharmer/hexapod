@@ -1,8 +1,10 @@
 #pragma once
 
 #include "support_exchange_preview.hpp"
+#include "types.hpp"
 #include "wave_swing_reservation.hpp"
 
+#include <array>
 #include <cstdint>
 #include <optional>
 
@@ -23,6 +25,17 @@ public:
             double yaw_rate_radps{};
             bool valid{false};
         } booked_demand{};
+        /** Booked receiver world anchors and envelope limits (batch 3). */
+        struct BookedSupportPath {
+            std::array<std::optional<Vec3>, kNumLegs> receiver_world{};
+            std::uint64_t acquisition_sample_id{};
+            std::uint64_t acquisition_us{};
+            double margin_m{0.008};
+            double inset_m{0.002};
+            /** Max horizontal (XZ) drift of a booked receiver before path fails. */
+            double anchor_drift_m{0.020};
+            bool valid{false};
+        } booked_path{};
     };
 
     struct SupportProof {
@@ -42,6 +55,9 @@ public:
         std::optional<double> fitted_swing_s;
         // Per-sample contact and load evidence after a verified return.
         bool donor_return_loaded{};
+        /** Measured receiver world points matching the booked support path. */
+        std::array<std::optional<Vec3>, kNumLegs> measured_receiver_world{};
+        bool has_measured_receivers{false};
     };
 
     enum class State { Idle, Preparing, InFlight, Returning, Landed, Cancelled };
@@ -91,6 +107,8 @@ public:
         }
         return (return_deadline_us_ - now_us) * 1e-6;
     }
+    /** Samples where a booked receiver unloaded or drifted while owned. */
+    [[nodiscard]] unsigned supportGapSamples() const { return support_gap_samples_; }
 
 private:
     Decision block(Reason reason);
@@ -106,5 +124,6 @@ private:
     std::uint64_t return_deadline_us_{};
     unsigned ready_samples_{};
     unsigned landing_samples_{};
+    unsigned support_gap_samples_{};
     bool awaiting_commit_{};
 };

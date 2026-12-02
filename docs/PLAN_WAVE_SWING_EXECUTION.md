@@ -7545,6 +7545,20 @@ absolute budget). Batches 2–5 and full qualify re-matrix remain.
 - Compact fixture covers reverse-while-airborne → Return + inhibit +
   loaded handback. Batch 3 anchor/envelope checks remain separate.
 
+##### Batch 3 booked anchors / envelope + batch 5 matrix contract (2026-12-02)
+
+- `Request::BookedSupportPath` stores receiver world anchors, acquisition
+  sample/time, margin/inset and horizontal drift limit at book.
+- `assessBookedSupportPath` + coordinator feedback compare measured
+  receivers; drift or unload counts `supportGapSamples` and requests
+  Return (`BodyPath` / `SupportNotProven`) while Preparing/InFlight.
+- Live book fills anchors from issued JointFk world toes; feedback prefers
+  booked anchors over a rebuilt hull for path membership.
+- Compact fixture: held path lands with zero gaps; drifted/unloaded
+  receivers open a gap. Batch 5 `BATCH5_ROUTE_MATRIX` catalogues diagonal
+  ±5 ms, stop neighbors and airborne reversal with expectation wiring;
+  full sim screens deferred (no local server binary this turn).
+
 Review replays and focused test logs were written to
 /var/tmp/hexapod-locomotion-review.PxLfvo on the WSL
 workstation.

@@ -1,4 +1,5 @@
 #include "measured_handoff_coordinator.hpp"
+#include "measured_handoff_path.hpp"
 
 #include <algorithm>
 #include <bit>
@@ -21,6 +22,7 @@ bool MeasuredHandoffCoordinator::book(const Request& request) {
     reason_ = Reason::None;
     last_update_us_ = window.booked_us;
     last_sample_id_ = last_measurement_us_ = released_us_ = return_deadline_us_ = 0;
+    support_gap_samples_ = 0;
     awaiting_commit_ = false;
     clearProof();
     return true;
@@ -81,7 +83,18 @@ MeasuredHandoffCoordinator::Decision MeasuredHandoffCoordinator::update(
     }
 
     if (state_ != State::Returning) {
+        if (request_.booked_path.valid) {
+            const auto path = assessBookedSupportPath(
+                request_.booked_path, request_.support_mask, sample.loaded_support_mask,
+                sample.measured_receiver_world, sample.has_measured_receivers);
+            if (path.unloaded_receivers) ++support_gap_samples_;
+            if (sample.has_measured_receivers && !path.anchors_held) {
+                ++support_gap_samples_;
+                return block(Reason::BodyPath);
+            }
+        }
         if ((sample.loaded_support_mask & request_.support_mask) != request_.support_mask) {
+            if (!request_.booked_path.valid) ++support_gap_samples_;
             return block(Reason::SupportNotProven);
         }
         if (!sample.body_within_path) return block(Reason::BodyPath);

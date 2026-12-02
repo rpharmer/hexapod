@@ -98,6 +98,18 @@ TRIPOD_MIXED_CASES = {
     "wave-tripod-repeated-diagonal-5-early": 53_495,
     "wave-tripod-repeated-diagonal-5-late": 53_505,
 }
+# Batch 5 focused route matrix from PLAN_WAVE_SWING_EXECUTION Further work.
+# Full sim expansion stays operator-gated; units assert this catalogue is wired.
+BATCH5_ROUTE_MATRIX = {
+    "wave-tripod-repeated-diagonal": {"family": "diagonal", "neighbor_ms": 0},
+    "wave-tripod-repeated-diagonal-5-early": {"family": "diagonal", "neighbor_ms": -5},
+    "wave-tripod-repeated-diagonal-5-late": {"family": "diagonal", "neighbor_ms": 5},
+    "wave-tripod-stop-in-flight": {"family": "stop", "neighbor_ms": 0},
+    "wave-tripod-stop-in-flight-5-early": {"family": "stop", "neighbor_ms": -5},
+    "wave-tripod-stop-in-flight-5-late": {"family": "stop", "neighbor_ms": 5},
+    "wave-tripod-stop-in-handback": {"family": "stop_handback", "neighbor_ms": 0},
+    "wave-tripod-reverse-in-handback": {"family": "airborne_reversal", "neighbor_ms": 0},
+}
 WAVE_OPENING_INTERRUPTION_CASES = {
     "wave-opening-stop-during-drain": ("drain_stop", 53_750, 54_850),
     "wave-opening-stop-during-height-hold": ("height_stop", 53_950, 55_050),

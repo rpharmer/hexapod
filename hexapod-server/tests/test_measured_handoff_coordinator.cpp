@@ -1,4 +1,5 @@
 #include "measured_handoff_coordinator.hpp"
+#include "measured_handoff_path.hpp"
 #include "requested_motion_change.hpp"
 #include "wave_step_executor.hpp"
 
@@ -427,6 +428,81 @@ void testCommandChangeRetainAgainstBookedDemand() {
         "fresh load closes the reverse-owned return");
 }
 
+Handoff::Request::BookedSupportPath trianglePath() {
+    Handoff::Request::BookedSupportPath path{};
+    path.receiver_world[0] = Vec3{0.10, 0.0, 0.05};
+    path.receiver_world[3] = Vec3{-0.05, 0.0, 0.12};
+    path.receiver_world[4] = Vec3{-0.05, 0.0, -0.12};
+    path.acquisition_sample_id = 10;
+    path.acquisition_us = kStart + 10'000;
+    path.anchor_drift_m = 0.020;
+    path.valid = true;
+    return path;
+}
+
+Handoff::Feedback pathSample(std::uint64_t id, std::uint64_t elapsed_us, bool drift = false,
+                             bool unload = false) {
+    auto feedback = sample(id, elapsed_us);
+    feedback.has_measured_receivers = true;
+    feedback.measured_receiver_world[0] = Vec3{0.10 + (drift ? 0.05 : 0.0), 0.0, 0.05};
+    feedback.measured_receiver_world[3] = Vec3{-0.05, 0.0, 0.12};
+    feedback.measured_receiver_world[4] = Vec3{-0.05, 0.0, -0.12};
+    if (unload) feedback.loaded_support_mask = kSupport & ~(1u << 4);
+    return feedback;
+}
+
+// Batch 3: booked anchors + envelope — hold path through release/landing; drifted
+// or unloaded receivers open a support gap and request Return.
+void testBookedSupportPathEnvelope() {
+    const auto assessment = assessBookedSupportPath(
+        trianglePath(), kSupport, kSupport, pathSample(1, 0).measured_receiver_world, true);
+    check(assessment.ok() && assessment.worst_anchor_drift_m < 1e-9,
+        "identical measured anchors stay inside the envelope");
+    const auto drifted = assessBookedSupportPath(
+        trianglePath(), kSupport, kSupport, pathSample(1, 0, true).measured_receiver_world, true);
+    check(!drifted.anchors_held && drifted.worst_anchor_drift_m > 0.020,
+        "horizontal drift beyond the booked limit fails the path");
+
+    Handoff held;
+    auto req = request();
+    req.booked_path = trianglePath();
+    check(held.book(req), "path reservation books");
+    check(observe(held, pathSample(10, 10'000)).state == State::Preparing, "path first proof");
+    check(observe(held, pathSample(11, 15'000)).action == Action::Release, "path release");
+    check(held.acknowledgeCommit(kStart + 15'000), "path commit");
+    check(held.supportGapSamples() == 0, "held anchors record no support gaps");
+    auto land1 = pathSample(12, 20'000);
+    land1.donor_return_loaded = true;
+    check(observe(held, land1).state == State::InFlight, "path first landing sample");
+    auto land2 = pathSample(13, 25'000);
+    land2.donor_return_loaded = true;
+    check(observe(held, land2).state == State::Landed && held.supportGapSamples() == 0,
+        "committed return lands inside the original envelope with zero gaps");
+
+    Handoff drifted_owner;
+    req = request();
+    req.booked_path = trianglePath();
+    check(drifted_owner.book(req), "drift case books");
+    check(observe(drifted_owner, pathSample(10, 10'000)).state == State::Preparing, "drift proof");
+    check(observe(drifted_owner, pathSample(11, 15'000)).action == Action::Release, "drift release");
+    check(drifted_owner.acknowledgeCommit(kStart + 15'000), "drift commit");
+    const auto lost = observe(drifted_owner, pathSample(12, 20'000, true));
+    check(lost.state == State::Returning && lost.action == Action::Return &&
+          drifted_owner.supportGapSamples() >= 1,
+        "moved booked anchor requests Return and counts a support gap");
+
+    Handoff unloaded;
+    req = request();
+    req.booked_path = trianglePath();
+    check(unloaded.book(req), "unload case books");
+    check(observe(unloaded, pathSample(10, 10'000)).state == State::Preparing, "unload proof");
+    check(observe(unloaded, pathSample(11, 15'000)).action == Action::Release, "unload release");
+    check(unloaded.acknowledgeCommit(kStart + 15'000), "unload commit");
+    const auto gap = observe(unloaded, pathSample(12, 20'000, false, true));
+    check(gap.state == State::Returning && unloaded.supportGapSamples() >= 1,
+        "unloaded booked receiver counts a support gap and recovers");
+}
+
 } // namespace
 
 int main() {
@@ -439,4 +515,5 @@ int main() {
     testOwnershipClockAndTerminalHandback();
     testCompactPositiveHandoffFixture();
     testCommandChangeRetainAgainstBookedDemand();
+    testBookedSupportPathEnvelope();
 }

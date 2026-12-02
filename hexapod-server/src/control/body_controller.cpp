@@ -15,6 +15,7 @@
 #include "leg_ik.hpp"
 #include "motion_intent_utils.hpp"
 #include "native_foot_tracking_screen.hpp"
+#include "measured_handoff_path.hpp"
 #include "requested_motion_change.hpp"
 #include "servo_dynamics_clamp.hpp"
 
@@ -2207,6 +2208,31 @@ LegTargets BodyController::update(const RobotState& est,
                         feedback.measured_support = MeasuredHandoffCoordinator::SupportProof{
                             support_mask, fitted_horizon};
                     }
+                    // Prefer booked world anchors over rebuilt hull membership when the
+                    // reservation recorded a path; still require tip/COM membership.
+                    if (const auto* active = measured_handoff_.activeRequest();
+                        active && active->booked_path.valid && issued_targets && measured_pose_valid) {
+                        unsigned measured_points = 0;
+                        for (int foot : wave_receiving_group_->legs) {
+                            const auto& geo = geometry_.legGeometry[foot];
+                            LegFK fk;
+                            const Vec3 world = exchange_pose.toWorld(
+                                fk.footInBodyFrame(est.leg_states[foot], geo).pos_body_m, 0.0);
+                            if (std::isfinite(world.x) && std::isfinite(world.y) &&
+                                std::isfinite(world.z)) {
+                                feedback.measured_receiver_world[foot] = world;
+                                ++measured_points;
+                            }
+                        }
+                        feedback.has_measured_receivers = measured_points == 3;
+                        if (feedback.has_measured_receivers) {
+                            const auto path = assessBookedSupportPath(
+                                active->booked_path, support_mask, loaded_mask,
+                                feedback.measured_receiver_world, true);
+                            body_within_path = body_within_path && path.anchors_held;
+                            feedback.body_within_path = body_within_path;
+                        }
+                    }
                     handoff_decision = measured_handoff_.update(exchange_now, same_command, feedback);
                     if (traceFootholdReach || handoff_caller) {
                         std::fprintf(stderr,
@@ -2305,9 +2331,31 @@ LegTargets BodyController::update(const RobotState& est,
                         unsigned support_mask = 0;
                         for (int foot : proposed_group->legs) support_mask |= 1u << foot;
                         const PlanarMotionCommand booked = planarMotionCommand(intent);
+                        MeasuredHandoffCoordinator::Request::BookedSupportPath booked_path{};
+                        booked_path.acquisition_sample_id = est.sample_id;
+                        booked_path.acquisition_us = exchange_now;
+                        booked_path.margin_m = margin_required;
+                        booked_path.inset_m = policy.support_inset_m;
+                        if (issued_targets && measured_pose_valid) {
+                            unsigned anchored = 0;
+                            for (int foot : proposed_group->legs) {
+                                const auto& geo = geometry_.legGeometry[foot];
+                                LegFK fk;
+                                const Vec3 world = exchange_pose.toWorld(
+                                    fk.footInBodyFrame(issued_targets->leg_states[foot], geo).pos_body_m,
+                                    0.0);
+                                if (std::isfinite(world.x) && std::isfinite(world.y) &&
+                                    std::isfinite(world.z)) {
+                                    booked_path.receiver_world[foot] = world;
+                                    ++anchored;
+                                }
+                            }
+                            booked_path.valid = anchored == 3;
+                        }
                         handoff_booked = measured_handoff_.book(
                             {leg, support_mask, *proposed_window, 10'000,
-                             {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true}});
+                             {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true},
+                             booked_path});
                         if (traceFootholdReach || handoff_caller) {
                             std::fprintf(stderr,
                                 "[measured-handoff-book] time_us=%llu leg=%d support_mask=%u booked=%d\n",
