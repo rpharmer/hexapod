@@ -272,5 +272,6 @@ fixture and publish the supported profile only after its stated gate.
   [stride capacity observation](STRIDE_CAPACITY_OBSERVATION.md) and
   `scripts/list_stride_capacity_observation.py` (observation-only; walk_distance
   JSON emits latched/used stroke fields; completed-stride table via
-  `scripts/analyze_completed_strides.py` on opt-in capacity traces). Next:
-  servo-capacity limiting-joint join.
+  `scripts/analyze_completed_strides.py` on opt-in capacity traces, with
+  servo-capacity limiting-joint join when both opt-in traces share a stream).
+  Next: actual-contact boundary strides.

@@ -46,6 +46,7 @@ def test_catalogue() -> None:
     screens = {row["id"] for row in payload["screens"]}
     check("walk_distance_forward_metrics" in screens, "forward screen")
     check("opt_in_completed_stride_table" in screens, "completed-stride screen")
+    check("opt_in_stride_servo_capacity_join" in screens, "servo join screen")
     check("opt_in_servo_capacity" in screens, "servo capacity screen")
     useful = next(
         row for row in payload["accounting_categories"] if row["id"] == "useful_stroke"
@@ -66,9 +67,20 @@ def test_catalogue() -> None:
         "completed-stride analyzer",
     )
     check(
-        payload["next_slice_recommendation"] == "servo-capacity-limiting-joint-join",
+        "torque_limiting_joint_name" in completed["fields"],
+        "torque limiting joint field",
+    )
+    torque = next(
+        row for row in payload["accounting_categories"] if row["id"] == "torque_headroom"
+    )
+    check(torque["status"] == "opt_in_available", "torque headroom joined")
+    check(
+        payload["next_slice_recommendation"] == "actual-contact-boundary-strides",
         "next slice",
     )
+    gap_ids = {row["id"] for row in payload["gaps"]}
+    check("per_leg_limiting_joint" not in gap_ids, "limiting-joint gap closed")
+    check("actual_contact_boundary_strides" in gap_ids, "contact-boundary gap remains")
 
 
 def test_completed_stride_fixture() -> None:
@@ -90,14 +102,24 @@ def test_completed_stride_fixture() -> None:
     check(payload["kind"] == "completed_stride_table", "kind")
     check(payload["completed_strides"] == 2, "two completed strides")
     check(payload["by_leg"]["5"]["stride_count"] == 2, "L1 has two strides")
+    check(payload["servo_capacity_samples"] > 0, "servo samples parsed")
     summary = payload["summary"]
     check(summary["mean_commanded_stroke_xy_m"] > 0.0, "commanded stroke")
     check(summary["mean_propulsion_stroke_m"] > 0.0, "propulsion stroke")
     check(0.0 < summary["mean_useful_over_commanded"] <= 1.0 + 1e-9, "useful ratio")
     check(summary["mean_unload_time_s"] is not None, "unload time present")
-    first = payload["strides"][0]
+    check(summary["servo_joined_stride_count"] == 2, "both strides joined")
+    first, second = payload["strides"]
     check(first["leg_name"] == "L1", "first stride leg")
-    check(first["limiting_joint_name"] in ("coxa", "femur", "tibia"), "joint name")
+    check(first["limiting_joint_name"] in ("coxa", "femur", "tibia"), "rate joint name")
+    check(first["servo_capacity_joined"] is True, "first joined")
+    check(first["torque_limiting_joint_name"] == "femur", "first torque limiter")
+    check(first["torque_limiting_metric"] == "requested_over_available", "util metric")
+    check(abs(first["peak_requested_over_available"] - 0.7) < 1e-9, "first util")
+    check(first["torque_saturation_fraction"] == 0.0, "first unsaturated")
+    check(second["torque_limiting_joint_name"] == "tibia", "second torque limiter")
+    check(second["torque_limiting_metric"] == "saturation", "sat metric")
+    check(second["peak_requested_over_available"] > 1.0, "second saturated util")
 
 
 def main() -> None:

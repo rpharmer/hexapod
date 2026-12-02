@@ -124,8 +124,9 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
         "source": "walk_distance_metrics_json",
         "status": "partial",
         "caveat": (
-            "Target-rate saturation ≠ measured joint speed. Measured rate / torque "
-            "need HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1."
+            "Target-rate saturation ≠ measured joint speed. Per-stride measured "
+            "rate / torque limiting joints come from the completed-stride join when "
+            "HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1 is also set."
         ),
     },
     {
@@ -136,18 +137,25 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
             "available_torque_nm",
             "applied_torque_nm",
             "saturated",
+            "peak_requested_over_available",
+            "torque_limiting_joint_name",
         ],
         "source": "opt_in_proximal_servo_capacity_trace",
-        "status": "opt_in",
-        "analyzer": "scripts/analyze_locomotion_capacity.py",
+        "status": "opt_in_available",
+        "analyzer": "scripts/analyze_completed_strides.py",
         "flag": "HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1",
+        "caveat": (
+            "Whole-run envelope summary remains scripts/analyze_locomotion_capacity.py; "
+            "per-stride torque limiting joint is joined inside analyze_completed_strides.py."
+        ),
     },
     {
         "id": "completed_stride_events",
         "detail": (
             "Completed-stride table from planned-stance liftoff→touchdown pairs: "
             "commanded vs useful/lateral stroke, unload/hold/settle times, slip "
-            "tracking, workspace hits, peak joint rate."
+            "tracking, workspace hits, peak joint rate, and optional servo-capacity "
+            "torque limiting joint."
         ),
         "fields": [
             "commanded_stroke_xy_m",
@@ -162,6 +170,9 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
             "workspace_hit_fraction",
             "peak_joint_measured_rate_radps",
             "limiting_joint_name",
+            "peak_requested_over_available",
+            "torque_limiting_joint_name",
+            "torque_saturation_fraction",
         ],
         "source": "opt_in_walk_capacity_trace",
         "status": "opt_in_available",
@@ -172,8 +183,9 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
         ),
         "caveat": (
             "Uses scheduled planned_stance boundaries; actual contact unload/settle "
-            "are measured inside that window. Early-swing liftoff census remains "
-            "scripts/analyze_swing_liftoff.py."
+            "are measured inside that window. Torque join needs "
+            "HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1 in the same stream. "
+            "Early-swing liftoff census remains scripts/analyze_swing_liftoff.py."
         ),
     },
 ]
@@ -258,12 +270,46 @@ SCREENS: list[dict[str, Any]] = [
         ],
     },
     {
+        "id": "opt_in_stride_servo_capacity_join",
+        "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
+        "case": "forward_walk",
+        "flag": (
+            "HEXAPOD_WALK_CAPACITY_TRACE=1 "
+            "HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1"
+        ),
+        "analyzer": "scripts/analyze_completed_strides.py",
+        "fixture": (
+            "hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl"
+        ),
+        "command": (
+            "cd hexapod-server && cmake --build --preset tests -j2 "
+            "--target test_physics_sim_walk_distance && "
+            "HEXAPOD_WALK_CAPACITY_TRACE=1 HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1 "
+            "HEXAPOD_WALK_TEST_CHILD_STDIO=1 HEXAPOD_WALK_TEST_CASE=forward_walk "
+            "./build-tests/test_physics_sim_walk_distance "
+            "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+            "--emit-metrics-json 2>/tmp/walk_stride_servo_join.jsonl ; "
+            "python3 ../scripts/analyze_completed_strides.py --summary-only "
+            "</tmp/walk_stride_servo_join.jsonl"
+        ),
+        "covers": [
+            "completed_stride_events",
+            "torque_headroom",
+            "limiting_joint_rate",
+        ],
+        "notes": (
+            "Joins servo-capacity samples onto completed strides by integrated "
+            "walk_capacity_window time; rate limiter and torque limiter are separate fields."
+        ),
+    },
+    {
         "id": "opt_in_servo_capacity",
         "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
         "case": "forward_walk",
         "flag": "HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1",
         "analyzer": "scripts/analyze_locomotion_capacity.py",
         "covers": ["torque_headroom", "limiting_joint_rate"],
+        "notes": "Whole-run torque envelope; per-stride join is opt_in_stride_servo_capacity_join.",
     },
 ]
 
@@ -273,13 +319,6 @@ GAPS = [
         "detail": (
             "Completed-stride table currently uses planned_stance boundaries; optional "
             "actual-contact liftoff/touchdown pairing remains open."
-        ),
-    },
-    {
-        "id": "per_leg_limiting_joint",
-        "detail": (
-            "Stride rows expose peak measured joint rate; map torque saturation to a "
-            "per-leg limiting joint via the servo-capacity trace next."
         ),
     },
     {
@@ -302,7 +341,7 @@ def catalogue() -> dict[str, Any]:
         "accounting_categories": ACCOUNTING_CATEGORIES,
         "screens": SCREENS,
         "gaps": GAPS,
-        "next_slice_recommendation": "servo-capacity-limiting-joint-join",
+        "next_slice_recommendation": "actual-contact-boundary-strides",
     }
 
 

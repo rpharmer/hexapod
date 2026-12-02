@@ -32,8 +32,8 @@ printed to the console.
 | Slip | Available | world slip, tracking error, post-clamp distortion |
 | Unload / wait / settle | Partial | liftoff delay, hold-stance samples, planned-swing contact |
 | Limiting leg / mechanism | Available | workspace / slew / stroke hit arrays + workspace argmax |
-| Limiting joint rate | Partial | target-rate peaks (joint-type); measured rate/torque opt-in |
-| Torque headroom | Opt-in | `HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1` + `analyze_locomotion_capacity.py` |
+| Limiting joint rate | Partial | target-rate peaks (joint-type); per-stride measured/torque join opt-in |
+| Torque headroom | Opt-in available | `HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1` (+ stride join / whole-run analyzer) |
 | Completed-stride events | Opt-in available | `HEXAPOD_WALK_CAPACITY_TRACE=1` + `analyze_completed_strides.py` |
 
 Leg index order (protocol `LegID`): R3, L3, R2, L2, R1, L1.
@@ -74,11 +74,11 @@ Fuse each planned-stance interval with the following swing up to the next
 planned stance. Observation-only; requires the opt-in capacity trace.
 
 ```bash
-# Fixture (host, no sim):
+# Fixture (host, no sim; includes servo-capacity join samples):
 python3 scripts/analyze_completed_strides.py --summary-only \
   < hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl
 
-# Live (defaults remain off; flag is opt-in):
+# Live (defaults remain off; flags are opt-in):
 cd hexapod-server
 cmake --build --preset tests -j2 --target test_physics_sim_walk_distance
 HEXAPOD_WALK_CAPACITY_TRACE=1 HEXAPOD_WALK_TEST_CASE=forward_walk \
@@ -92,8 +92,8 @@ python3 ../scripts/analyze_completed_strides.py --summary-only \
 Per completed stride the analyzer reports commanded vs measured XY stroke,
 propulsion / lateral components, useful/commanded ratio, unload / hold /
 settle times, mean tracking error, workspace-hit fraction, and peak measured
-joint rate (limiting joint name). Early-swing first-quarter census remains
-`scripts/analyze_swing_liftoff.py`.
+joint rate (rate-based `limiting_joint_name`). Early-swing first-quarter
+census remains `scripts/analyze_swing_liftoff.py`.
 
 Example short `forward_walk` observation (step limit 600, 2026-12-02
 Europe/London): 15 completed strides; mean commanded XY stroke ≈ 50 mm,
@@ -101,12 +101,47 @@ mean propulsion ≈ 37 mm, useful/commanded ≈ 0.95, mean unload ≈ 30 ms,
 mean workspace-hit fraction ≈ 0.47. Snapshot:
 [completed-stride-table-forward-walk-20261202.json](contact-snapshots/completed-stride-table-forward-walk-20261202.json).
 
+## Servo-capacity limiting-joint join
+
+When the same stderr stream also carries
+`HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1` samples inside a
+`walk_capacity_window`, `analyze_completed_strides.py` joins each stride to
+that leg's torque envelope by integrated window time (half-open
+`[stance_start_time_s, touchdown_time_s)` so consecutive strides do not
+double-count the shared boundary). Forward child stderr with
+`HEXAPOD_WALK_TEST_CHILD_STDIO=1` so the physics-sim motor records appear
+in the captured stream.
+
+```bash
+HEXAPOD_WALK_CAPACITY_TRACE=1 HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1 \
+  HEXAPOD_WALK_TEST_CHILD_STDIO=1 HEXAPOD_WALK_TEST_CASE=forward_walk \
+  ./build-tests/test_physics_sim_walk_distance \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --emit-metrics-json 2>/tmp/walk_stride_servo_join.jsonl
+python3 ../scripts/analyze_completed_strides.py --summary-only \
+  </tmp/walk_stride_servo_join.jsonl
+```
+
+Per joined stride:
+
+- `peak_requested_over_available` and per-joint peaks
+- `torque_saturation_fraction` / `saturated_samples_by_joint`
+- `torque_limiting_joint_name` — saturation count first, else peak utilization
+- rate-based `limiting_joint_name` stays independent (walk_capacity_trace)
+
+Whole-run envelope checks remain `scripts/analyze_locomotion_capacity.py`.
+Fixture expects femur util-limit on stride 0 and tibia saturation on stride 1.
+
+Example short `forward_walk` join (step limit 600, 2026-12-02
+Europe/London): 15/15 strides joined; 0 torque saturations; peak
+`|requested|/available` ≈ 0.57; torque-limiting joint mode = coxa
+(rate-limiting mode stayed tibia-heavy). Snapshot:
+[stride-servo-capacity-join-forward-walk-20261202.json](contact-snapshots/stride-servo-capacity-join-forward-walk-20261202.json).
+
 ## Gaps (next §5 slices)
 
 1. **Actual-contact boundary strides** — table uses planned_stance
    boundaries; optional actual-contact liftoff/touchdown pairing remains open.
-2. **Per-leg limiting joint via torque** — join servo-capacity saturation onto
-   stride rows.
-3. **Physical supply** — deferred with physical work.
+2. **Physical supply** — deferred with physical work.
 
-Recommended next slice: servo-capacity limiting-joint join.
+Recommended next slice: actual-contact boundary strides.

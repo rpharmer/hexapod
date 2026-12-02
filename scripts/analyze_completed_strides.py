@@ -6,8 +6,16 @@ the next planned stance (scheduled liftoff → scheduled touchdown). Emits
 commanded vs useful stroke, lateral waste, unload/hold/settle times, slip
 tracking, workspace hits, and peak joint rate per completed stride.
 
+When the same stream also carries opt-in `proximal_servo_capacity` records
+inside a `walk_capacity_window`, each stride is joined to that leg's torque /
+rate envelope samples by integrated window time (matching walk_capacity_trace
+`time_s`). The join reports per-stride torque utilization and a torque-based
+limiting joint without changing defaults.
+
 Does not enable flags or change defaults. Pair with:
-  HEXAPOD_WALK_CAPACITY_TRACE=1 ...test_physics_sim_walk_distance... 2>trace.jsonl
+  HEXAPOD_WALK_CAPACITY_TRACE=1 HEXAPOD_PROXIMAL_TRACE_SERVO_CAPACITY=1 \\
+    HEXAPOD_WALK_TEST_CHILD_STDIO=1 \\
+    ...test_physics_sim_walk_distance... 2>trace.jsonl
   python3 scripts/analyze_completed_strides.py < trace.jsonl
 """
 
@@ -39,24 +47,105 @@ def project(dx: float, dy: float, ux: float, uy: float) -> tuple[float, float]:
     return along, lat
 
 
-def parse_records(lines) -> list[dict[str, Any]]:
-    rows: list[dict[str, Any]] = []
-    for line in lines:
-        line = line.strip()
+def parse_stream(lines) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Parse walk_capacity_trace rows and time-stamped servo-capacity samples."""
+    walk_rows: list[dict[str, Any]] = []
+    servo_samples: list[dict[str, Any]] = []
+    active_case: str | None = None
+    window_time_s = 0.0
+    last_dt_s: float | None = None
+    for raw in lines:
+        line = raw.strip()
         if not line.startswith("{"):
             continue
         try:
             record = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if record.get("kind") != "walk_capacity_trace":
+        kind = record.get("kind")
+        if kind == "walk_capacity_window":
+            phase = record.get("phase")
+            if phase == "begin":
+                active_case = record.get("case")
+                window_time_s = 0.0
+                last_dt_s = None
+            elif phase == "end":
+                active_case = None
+            continue
+        if kind == "walk_capacity_trace":
+            if record.get("schema_version") != 1:
+                raise SystemExit("unsupported walk_capacity_trace schema")
+            if record.get("leg") not in range(6):
+                continue
+            walk_rows.append(record)
+            continue
+        if kind == "proximal_servo_capacity_skip":
+            # Skips omit dt_s in the emitter; reuse the last healthy dt so the
+            # integrated window clock stays aligned with walk_capacity_trace time.
+            if active_case is None:
+                continue
+            dt = record.get("dt_s")
+            dt = float(dt) if dt is not None else (last_dt_s or 0.0)
+            if dt > 0.0 and math.isfinite(dt):
+                window_time_s += dt
+            continue
+        if kind != "proximal_servo_capacity":
+            continue
+        if active_case is None:
             continue
         if record.get("schema_version") != 1:
-            raise SystemExit("unsupported walk_capacity_trace schema")
-        if record.get("leg") not in range(6):
-            continue
-        rows.append(record)
-    return rows
+            raise SystemExit("unsupported proximal_servo_capacity schema")
+        joints = record.get("joints")
+        if not isinstance(joints, list) or len(joints) != 18:
+            raise SystemExit("servo-capacity trace must contain 18 joints")
+        if sorted(int(j["wire"]) for j in joints) != list(range(18)):
+            raise SystemExit("servo-capacity trace must contain each wire once")
+        dt = float(record["dt_s"])
+        if not (math.isfinite(dt) and dt > 0.0):
+            raise SystemExit("invalid servo-capacity dt_s")
+        last_dt_s = dt
+        stall = float(record["stall_torque_nm"])
+        sample_time = window_time_s
+        window_time_s += dt
+        for joint in joints:
+            requested = float(joint["requested_torque_nm"])
+            available = float(joint["available_torque_nm"])
+            applied = float(joint["applied_torque_nm"])
+            rate = float(joint["rate_radps"])
+            if not all(math.isfinite(v) for v in (requested, available, applied, rate)):
+                raise SystemExit("non-finite servo-capacity value")
+            utilization = (
+                abs(requested) / available if available > 1e-9 else None
+            )
+            servo_samples.append(
+                {
+                    "case": active_case,
+                    "time_s": sample_time,
+                    "dt_s": dt,
+                    "step": record.get("step"),
+                    "leg": int(joint["leg"]),
+                    "joint": int(joint["joint"]),
+                    "wire": int(joint["wire"]),
+                    "load_bearing": bool(joint["load_bearing"]),
+                    "saturated": bool(joint["saturated"]),
+                    "requested_torque_nm": requested,
+                    "available_torque_nm": available,
+                    "applied_torque_nm": applied,
+                    "rate_radps": rate,
+                    "stall_torque_nm": stall,
+                    "requested_over_available": utilization,
+                    "applied_over_stall": (
+                        abs(applied) / stall if stall > 1e-9 else None
+                    ),
+                }
+            )
+    return walk_rows, servo_samples
+
+
+def parse_records(lines) -> list[dict[str, Any]]:
+    """Backward-compatible walk-only parse used by older callers/tests."""
+    walk_rows, _ = parse_stream(lines)
+    return walk_rows
 
 
 def segment_strides(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -99,7 +188,93 @@ def segment_strides(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return strides
 
 
-def summarize_stride(leg: int, case: str, parts: dict[str, Any]) -> dict[str, Any]:
+def empty_servo_join() -> dict[str, Any]:
+    return {
+        "servo_capacity_joined": False,
+        "servo_samples": 0,
+        "peak_requested_over_available": None,
+        "torque_saturation_fraction": None,
+        "torque_limiting_joint": None,
+        "torque_limiting_joint_name": None,
+        "torque_limiting_metric": None,
+        "peak_requested_over_available_by_joint": None,
+        "peak_abs_rate_radps_by_joint_servo": None,
+        "saturated_samples_by_joint": None,
+        "servo_load_bearing_fraction": None,
+    }
+
+
+def join_servo_capacity(
+    leg: int,
+    t0: float,
+    t1: float,
+    servo_samples: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Join servo-capacity samples onto one stride time window for one leg."""
+    # Half-open [t0, t1) so consecutive strides do not double-count the shared
+    # touchdown / next-stance boundary sample.
+    rows = [
+        row
+        for row in servo_samples
+        if row["leg"] == leg and t0 - 1e-12 <= row["time_s"] < t1 - 1e-12
+    ]
+    if not rows:
+        return empty_servo_join()
+
+    peak_util = [0.0, 0.0, 0.0]
+    peak_rate = [0.0, 0.0, 0.0]
+    sat_counts = [0, 0, 0]
+    sample_counts = [0, 0, 0]
+    load_bearing = 0
+    for row in rows:
+        j = row["joint"]
+        if j not in (0, 1, 2):
+            continue
+        sample_counts[j] += 1
+        if row["saturated"]:
+            sat_counts[j] += 1
+        if row["load_bearing"]:
+            load_bearing += 1
+        util = row["requested_over_available"]
+        if util is not None and util > peak_util[j]:
+            peak_util[j] = util
+        ar = abs(row["rate_radps"])
+        if ar > peak_rate[j]:
+            peak_rate[j] = ar
+
+    total = sum(sample_counts)
+    if total == 0:
+        return empty_servo_join()
+
+    if any(sat_counts):
+        # Prefer the joint that spent the most samples saturated; tie-break on util.
+        limiting = max(range(3), key=lambda j: (sat_counts[j], peak_util[j], j))
+        metric = "saturation"
+    else:
+        limiting = max(range(3), key=lambda j: (peak_util[j], j))
+        metric = "requested_over_available"
+
+    return {
+        "servo_capacity_joined": True,
+        "servo_samples": total,
+        "peak_requested_over_available": max(peak_util),
+        "torque_saturation_fraction": sum(sat_counts) / total,
+        "torque_limiting_joint": limiting,
+        "torque_limiting_joint_name": JOINT_NAMES[limiting],
+        "torque_limiting_metric": metric,
+        "peak_requested_over_available_by_joint": peak_util,
+        "peak_abs_rate_radps_by_joint_servo": peak_rate,
+        "saturated_samples_by_joint": sat_counts,
+        "servo_load_bearing_fraction": load_bearing / total,
+    }
+
+
+def summarize_stride(
+    leg: int,
+    case: str,
+    parts: dict[str, Any],
+    servo_samples: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     stance: list[dict[str, Any]] = parts["stance"]
     swing: list[dict[str, Any]] = parts["swing"]
     touchdown: dict[str, Any] = parts["touchdown"]
@@ -204,13 +379,16 @@ def summarize_stride(leg: int, case: str, parts: dict[str, Any]) -> dict[str, An
         sample_dt = (swing[-1]["time_s"] - swing[0]["time_s"]) / (len(swing) - 1)
     wait_hold_time_s = (hold_samples * sample_dt) if sample_dt is not None else None
 
-    return {
+    # Rate-based limiter from walk_capacity_trace; torque join is separate.
+    result = {
         "case": case,
         "leg": leg,
         "leg_name": LEG_NAMES[leg],
         "stance_start_step": s0["step"],
         "stance_end_step": s1["step"],
         "touchdown_step": touchdown["step"],
+        "stance_start_time_s": s0["time_s"],
+        "touchdown_time_s": touchdown["time_s"],
         "stance_duration_s": dt_stance,
         "swing_duration_s": dt_swing,
         "commanded_stroke_xy_m": commanded_stroke_xy_m,
@@ -235,6 +413,13 @@ def summarize_stride(leg: int, case: str, parts: dict[str, Any]) -> dict[str, An
         "stance_samples": len(stance),
         "swing_samples": len(swing),
     }
+    if servo_samples is None:
+        result.update(empty_servo_join())
+    else:
+        result.update(
+            join_servo_capacity(leg, s0["time_s"], touchdown["time_s"], servo_samples)
+        )
+    return result
 
 
 def summarize_table(strides: list[dict[str, Any]]) -> dict[str, Any]:
@@ -254,15 +439,29 @@ def summarize_table(strides: list[dict[str, Any]]) -> dict[str, Any]:
         "stance_duration_s",
         "swing_duration_s",
         "peak_joint_measured_rate_radps",
+        "peak_requested_over_available",
+        "torque_saturation_fraction",
     ]
     summary = {"stride_count": len(strides)}
     for key in keys:
         values = [row[key] for row in strides if row.get(key) is not None]
         summary[f"mean_{key}"] = mean(values)
+    joined = [row for row in strides if row.get("servo_capacity_joined")]
+    summary["servo_joined_stride_count"] = len(joined)
+    if joined:
+        names = [row["torque_limiting_joint_name"] for row in joined]
+        summary["torque_limiting_joint_name_mode"] = max(
+            set(names), key=names.count
+        )
+    else:
+        summary["torque_limiting_joint_name_mode"] = None
     return summary
 
 
-def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
+def analyze(
+    records: list[dict[str, Any]],
+    servo_samples: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     by_leg: dict[int, list[dict[str, Any]]] = defaultdict(list)
     case = None
     for row in records:
@@ -278,7 +477,9 @@ def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
         if rows and not rows[-1]["planned_stance"]:
             incomplete_trailing_swings += 1
         for parts in parts_list:
-            strides.append(summarize_stride(leg, case or "unknown", parts))
+            strides.append(
+                summarize_stride(leg, case or "unknown", parts, servo_samples)
+            )
 
     by_leg_summary = {}
     for leg in range(6):
@@ -294,6 +495,7 @@ def analyze(records: list[dict[str, Any]]) -> dict[str, Any]:
         "defaults": "off",
         "case": case,
         "trace_samples": len(records),
+        "servo_capacity_samples": len(servo_samples or []),
         "completed_strides": len(strides),
         "incomplete_trailing_swings": incomplete_trailing_swings,
         "leg_names": list(LEG_NAMES),
@@ -311,10 +513,10 @@ def main() -> int:
         help="Omit per-stride rows (keep summary + by_leg).",
     )
     args = parser.parse_args()
-    records = parse_records(sys.stdin)
-    if not records:
+    walk_rows, servo_samples = parse_stream(sys.stdin)
+    if not walk_rows:
         raise SystemExit("no walk_capacity_trace records on stdin")
-    payload = analyze(records)
+    payload = analyze(walk_rows, servo_samples)
     if args.summary_only:
         payload = {k: v for k, v in payload.items() if k != "strides"}
     print(json.dumps(payload, indent=2, allow_nan=False))
