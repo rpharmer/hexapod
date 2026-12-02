@@ -7,7 +7,8 @@ Scope: more useful forward/reverse/strafe progress at a given input without losi
 
 Roadmap §5 observation map (accounting categories → existing fields/traces,
 defaults off): [STRIDE_CAPACITY_OBSERVATION.md](STRIDE_CAPACITY_OBSERVATION.md)
-(`scripts/list_stride_capacity_observation.py`).
+(`scripts/list_stride_capacity_observation.py`). Completed-stride table from
+opt-in `HEXAPOD_WALK_CAPACITY_TRACE`: `scripts/analyze_completed_strides.py`.
 
 This campaign follows [the support and clearance repair](SEQUENTIAL_WALK_DISTANCE_LEFTOVERS.md#326-planted-foot-reach-and-measured-contact-swing-clearance-2026-09-22). Its benchmark is the **measured body motion**, not the requested step length. It also follows the developing [visualiser command channel](VISUALISER_COMMAND_CHANNEL.md); existing visualiser changes belong to their author and are preserved.
 

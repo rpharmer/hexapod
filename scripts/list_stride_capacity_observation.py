@@ -144,15 +144,36 @@ ACCOUNTING_CATEGORIES: list[dict[str, Any]] = [
     },
     {
         "id": "completed_stride_events",
-        "detail": "Actual liftoff/touchdown pairing for per-stride accounting.",
-        "fields": ["walk_capacity_trace phase/contact samples"],
+        "detail": (
+            "Completed-stride table from planned-stance liftoff→touchdown pairs: "
+            "commanded vs useful/lateral stroke, unload/hold/settle times, slip "
+            "tracking, workspace hits, peak joint rate."
+        ),
+        "fields": [
+            "commanded_stroke_xy_m",
+            "measured_stroke_xy_m",
+            "propulsion_stroke_m",
+            "lateral_stroke_m",
+            "useful_over_commanded",
+            "unload_time_s",
+            "wait_hold_time_s",
+            "settle_time_s",
+            "mean_tracking_error_xy_m",
+            "workspace_hit_fraction",
+            "peak_joint_measured_rate_radps",
+            "limiting_joint_name",
+        ],
         "source": "opt_in_walk_capacity_trace",
-        "status": "opt_in",
-        "analyzer": "scripts/analyze_swing_liftoff.py",
+        "status": "opt_in_available",
+        "analyzer": "scripts/analyze_completed_strides.py",
         "flag": "HEXAPOD_WALK_CAPACITY_TRACE=1",
+        "fixture": (
+            "hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl"
+        ),
         "caveat": (
-            "Trace exists; fused commanded-vs-useful completed-stride table is still "
-            "an open §5.1 deliverable."
+            "Uses scheduled planned_stance boundaries; actual contact unload/settle "
+            "are measured inside that window. Early-swing liftoff census remains "
+            "scripts/analyze_swing_liftoff.py."
         ),
     },
 ]
@@ -205,7 +226,36 @@ SCREENS: list[dict[str, Any]] = [
         "case": "forward_walk",
         "flag": "HEXAPOD_WALK_CAPACITY_TRACE=1",
         "analyzer": "scripts/analyze_swing_liftoff.py",
-        "covers": ["completed_stride_events", "unload_wait_settle"],
+        "covers": ["unload_wait_settle"],
+        "notes": "Early-swing first-quarter census; not the completed-stride table.",
+    },
+    {
+        "id": "opt_in_completed_stride_table",
+        "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
+        "case": "forward_walk",
+        "flag": "HEXAPOD_WALK_CAPACITY_TRACE=1",
+        "analyzer": "scripts/analyze_completed_strides.py",
+        "fixture": (
+            "hexapod-server/tests/fixtures/walk_capacity_trace_completed_strides.jsonl"
+        ),
+        "command": (
+            "cd hexapod-server && cmake --build --preset tests -j2 "
+            "--target test_physics_sim_walk_distance && "
+            "HEXAPOD_WALK_CAPACITY_TRACE=1 HEXAPOD_WALK_TEST_CASE=forward_walk "
+            "./build-tests/test_physics_sim_walk_distance "
+            "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+            "--emit-metrics-json 2>/tmp/walk_capacity_trace.jsonl ; "
+            "python3 ../scripts/analyze_completed_strides.py --summary-only "
+            "</tmp/walk_capacity_trace.jsonl"
+        ),
+        "covers": [
+            "completed_stride_events",
+            "commanded_stroke",
+            "useful_stroke",
+            "slip",
+            "unload_wait_settle",
+            "limiting_joint_rate",
+        ],
     },
     {
         "id": "opt_in_servo_capacity",
@@ -219,17 +269,17 @@ SCREENS: list[dict[str, Any]] = [
 
 GAPS = [
     {
-        "id": "completed_stride_table",
+        "id": "actual_contact_boundary_strides",
         "detail": (
-            "Fuse liftoff→touchdown events into one row of commanded stroke, useful "
-            "propulsion stroke, lateral waste, unload/wait/slip/settle times."
+            "Completed-stride table currently uses planned_stance boundaries; optional "
+            "actual-contact liftoff/touchdown pairing remains open."
         ),
     },
     {
         "id": "per_leg_limiting_joint",
         "detail": (
-            "Map target-rate / torque saturation to a per-leg limiting joint id, not "
-            "only joint-type peaks."
+            "Stride rows expose peak measured joint rate; map torque saturation to a "
+            "per-leg limiting joint via the servo-capacity trace next."
         ),
     },
     {
@@ -252,7 +302,7 @@ def catalogue() -> dict[str, Any]:
         "accounting_categories": ACCOUNTING_CATEGORIES,
         "screens": SCREENS,
         "gaps": GAPS,
-        "next_slice_recommendation": "completed-stride-table-from-capacity-trace",
+        "next_slice_recommendation": "servo-capacity-limiting-joint-join",
     }
 
 
