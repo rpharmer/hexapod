@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from list_gait_operating_envelopes import (  # noqa: E402
+    RIPPLE_SLOW_ENVELOPE_MATRIX,
     TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
     TRIPOD_STRAFE_ENVELOPE_MATRIX,
 )
@@ -168,6 +169,7 @@ def catalogue():
         "wave_height_envelope_matrix": WAVE_HEIGHT_ENVELOPE_MATRIX,
         "tripod_joint_rate_envelope_matrix": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
         "tripod_strafe_envelope_matrix": TRIPOD_STRAFE_ENVELOPE_MATRIX,
+        "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
     }
 
 

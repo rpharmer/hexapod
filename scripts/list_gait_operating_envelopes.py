@@ -82,6 +82,24 @@ TRIPOD_STRAFE_ENVELOPE_RETAINS = (
     "fault_free",
 )
 
+# Focused §3 seed: fixed-gait RIPPLE slow forward via motion_performance
+# gait_compare_ripple (0.06 m/s, +X, height 0.14 m). Forward-like gates.
+RIPPLE_SLOW_ENVELOPE_MATRIX = {
+    "gait_compare_ripple": {
+        "speed_mps": 0.06,
+        "direction": "+X",
+        "role": "slow_travel",
+        "body_height_m": 0.14,
+    },
+}
+RIPPLE_SLOW_ENVELOPE_RETAINS = (
+    "max_commanded_tracking_error_m",
+    "max_contact_anchor_max_drift_m",
+    "max_contact_tracking_error_m",
+    "min_fk_foot_tip_world_z_m",
+    "fault_free",
+)
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -399,6 +417,30 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         ),
     },
     {
+        "id": "ripple-slow-forward-compare",
+        "gait": "RIPPLE",
+        "role": "slow_travel",
+        "status": "seed",
+        "axes": {
+            "speed_mps": RIPPLE_SLOW_ENVELOPE_MATRIX["gait_compare_ripple"]["speed_mps"],
+            "direction": RIPPLE_SLOW_ENVELOPE_MATRIX["gait_compare_ripple"]["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": RIPPLE_SLOW_ENVELOPE_MATRIX["gait_compare_ripple"][
+                "body_height_m"
+            ],
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "gait_compare_ripple",
+        "margins": list(RIPPLE_SLOW_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "forward_tracking_and_clearance",
+        "notes": (
+            "Fixed-gait RIPPLE slow seed at 0.06 m/s +X. motion_performance "
+            "forward-like gates; not a promotion or automatic transition claim."
+        ),
+    },
+    {
         "id": "ripple-mixed-transition-only",
         "gait": "RIPPLE",
         "role": "mixed_transition_snippet",
@@ -415,7 +457,10 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         "margins": ["fault_free", "multi_gait_segments"],
         "limiting_leg": None,
         "limiting_mechanism": None,
-        "notes": "Not a fixed-gait RIPPLE envelope; listed so the gap is explicit.",
+        "notes": (
+            "Mixed-transition inventory only; fixed-gait seed is "
+            "ripple-slow-forward-compare."
+        ),
     },
 ]
 
@@ -438,7 +483,10 @@ def catalogue() -> dict[str, Any]:
         },
         {
             "axis": "gait",
-            "detail": "RIPPLE lacks fixed-gait slow/steady points outside mixed transitions.",
+            "detail": (
+                "RIPPLE fixed-gait slow forward seed exists; steady/strafe/yaw "
+                "RIPPLE rows and automatic-transition claims remain open."
+            ),
         },
         {
             "axis": "margins",
@@ -479,8 +527,10 @@ def catalogue() -> dict[str, Any]:
         "tripod_joint_rate_no_load_radps": TRIPOD_JOINT_RATE_NO_LOAD_RADPS,
         "tripod_strafe_envelope_matrix": TRIPOD_STRAFE_ENVELOPE_MATRIX,
         "tripod_strafe_envelope_retains": list(TRIPOD_STRAFE_ENVELOPE_RETAINS),
+        "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
+        "ripple_slow_envelope_retains": list(RIPPLE_SLOW_ENVELOPE_RETAINS),
         "gaps": gaps,
-        "next_axis_recommendation": "ripple-fixed-gait-seed",
+        "next_axis_recommendation": "governor-refusal-boundaries",
     }
 
 
@@ -500,7 +550,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--screen",
-        choices=("wave-height", "tripod-joint-rate", "tripod-strafe"),
+        choices=("wave-height", "tripod-joint-rate", "tripod-strafe", "ripple-slow"),
         help="Print one focused envelope screen (cases + retain field names).",
     )
     args = parser.parse_args()
@@ -605,6 +655,36 @@ def main() -> int:
                 print(
                     f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
                     f"heading={meta['heading_rad']} role={meta['role']}"
+                )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "ripple-slow":
+        screen = {
+            "screen": "ripple-slow",
+            "matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
+            "retains": list(RIPPLE_SLOW_ENVELOPE_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"] == "ripple-slow-forward-compare"
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_motion_performance_suite && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case gait_compare_ripple --emit-metrics-json"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen ripple-slow")
+            print("retains:", ", ".join(screen["retains"]))
+            for name, meta in RIPPLE_SLOW_ENVELOPE_MATRIX.items():
+                print(
+                    f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
+                    f"h={meta['body_height_m']} role={meta['role']}"
                 )
             print("command:", screen["command"])
         return 0

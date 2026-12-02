@@ -259,6 +259,8 @@ def test_gait_operating_envelope_seeds():
         "wave-height-level-qualify",
         "wave-height-rise-qualify",
         "wave-height-fall-qualify",
+        "ripple-slow-forward-compare",
+        "ripple-mixed-transition-only",
     ):
         check(required_id in by_id, f"missing envelope point {required_id}")
     check(by_id["wave-slow-forward-clearance"]["gait"] == "WAVE", "WAVE slow seed gait")
@@ -281,9 +283,12 @@ def test_gait_operating_envelope_seeds():
           "translation_and_path_bounds", "-yaw limiting mechanism")
     check(by_id["tripod-yaw-negative-regression"]["case"] == "turn_in_place_negative",
           "-yaw harness case")
-    ripple = [row for row in payload["points"] if row["gait"] == "RIPPLE"]
-    check(ripple and all(row["status"] == "inventory" for row in ripple),
-          "RIPPLE must stay inventory-only until a fixed-gait envelope exists")
+    ripple = {row["id"]: row for row in payload["points"] if row["gait"] == "RIPPLE"}
+    check("ripple-slow-forward-compare" in ripple, "RIPPLE fixed-gait slow seed present")
+    check(ripple["ripple-slow-forward-compare"]["status"] == "seed",
+          "RIPPLE slow forward must be seed status")
+    check(ripple["ripple-mixed-transition-only"]["status"] == "inventory",
+          "mixed RIPPLE transition stays inventory")
     check(payload["next_axis_recommendation"], "next axis recommendation required")
 
 
@@ -464,6 +469,47 @@ def test_tripod_strafe_envelope_retains():
           "§2 catalogue exposes TRIPOD strafe envelope matrix")
 
 
+def test_ripple_slow_envelope_retains():
+    """§3 RIPPLE fixed-gait slow seed names retain fields and case."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.RIPPLE_SLOW_ENVELOPE_MATRIX
+    retains = envelopes.RIPPLE_SLOW_ENVELOPE_RETAINS
+    check(set(matrix) == {"gait_compare_ripple"}, "ripple slow matrix case")
+    check(matrix["gait_compare_ripple"]["speed_mps"] == 0.06, "ripple speed 0.06")
+    check(matrix["gait_compare_ripple"]["direction"] == "+X", "ripple +X")
+    check(matrix["gait_compare_ripple"]["body_height_m"] == 0.14, "ripple height")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing ripple retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["ripple_slow_envelope_matrix"] == matrix,
+          "envelope catalogue embeds ripple slow matrix")
+    check(set(payload["ripple_slow_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds ripple slow retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    row = by_id["ripple-slow-forward-compare"]
+    check(row["status"] == "seed", "ripple slow is seed")
+    check(row["case"] == "gait_compare_ripple", "ripple harness case")
+    check(row["axes"]["speed_mps"] == 0.06, "ripple point speed")
+    check(row["limiting_mechanism"] == "forward_tracking_and_clearance",
+          "ripple limiting mechanism")
+    for field in retains:
+        check(field in row["margins"], f"ripple margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["ripple_slow_envelope_matrix"] == matrix,
+          "§2 catalogue exposes RIPPLE slow envelope matrix")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -477,6 +523,7 @@ def main():
     test_wave_height_envelope_retains()
     test_tripod_joint_rate_envelope_retains()
     test_tripod_strafe_envelope_retains()
+    test_ripple_slow_envelope_retains()
     print("ok")
 
 

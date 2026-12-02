@@ -15,6 +15,7 @@ python3 scripts/list_gait_operating_envelopes.py --axis speed
 python3 scripts/list_gait_operating_envelopes.py --screen wave-height
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-joint-rate
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-strafe
+python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -33,6 +34,7 @@ promotion of new flags.
 | WAVE | Recovery / interruption | scenario | diagonal / stop / reverse | 0 | scenario | ~0.12 m | qualify `BATCH5_ROUTE_MATRIX` stop/reverse (+ measured-handoff stack, opt-in) | Clearance, penetration, progress ≥70%, interruption ownership | **Seed** (handoff) |
 | TRIPOD | Steady forward | 0.08 m/s | +X | 0 | scheduler default | 0.14 m | regression `steady_forward_walk` | Fault/holds/strides/tilt retain | **Seed** |
 | TRIPOD | Slow forward clearance | 0.06 m/s | +X | 0 | scheduler default | 0.14 m | `test_physics_sim_slow_fwd_walk_foot_clearance` | Clearance, contact loss, body undershoot | **Seed** |
+| RIPPLE | Slow forward | 0.06 m/s | +X | 0 | scheduler default | 0.14 m | motion_performance `gait_compare_ripple` | Forward-like tracking / FK clearance / fault-free | **Seed** |
 | TRIPOD | Steady travel + joint rate | 0.20 m/s | +X | 0 | scheduler default | config height | `test_physics_sim_walk_distance` forward | Distance / speed / height + servo target-rate retains | **Mapped** (see joint-rate section) |
 
 ## Direction-axis expansion
@@ -169,27 +171,57 @@ cmake --build --preset tests -j2 --target test_motion_performance_suite
   --profile full --case compass_strafe_right --emit-metrics-json
 ```
 
+## RIPPLE fixed-gait slow seed
+
+First fixed-gait RIPPLE operating point (not a mixed transition). Uses
+`motion_performance` `gait_compare_ripple` at 0.06 m/s +X, height 0.14 m.
+Named retains (`RIPPLE_SLOW_ENVELOPE_RETAINS`):
+
+- `max_commanded_tracking_error_m`
+- `max_contact_anchor_max_drift_m`
+- `max_contact_tracking_error_m`
+- `min_fk_foot_tip_world_z_m`
+- `fault_free`
+
+| Gait | Role | Speed | Direction | Height | Case | Limiting mechanism | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RIPPLE | Slow travel | 0.06 m/s | +X | 0.14 m | `gait_compare_ripple` | `forward_tracking_and_clearance` | **Seed** |
+
+Evidence (2026-12-02 Europe/London, `--profile full`): PASS under forward_like
+gates; net ≈ 0.27 m; progress along command ≈ 0.27 m; FK tip Z ≥ 0.017 m.
+Limiting **leg** unset. Steady/strafe/yaw RIPPLE and automatic-transition
+claims remain open. Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
+cd hexapod-server
+cmake --build --preset tests -j2 --target test_motion_performance_suite
+./build-tests/test_motion_performance_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --profile full --case gait_compare_ripple --emit-metrics-json
+```
+
 ## Coverage vs §3 axes
 
 | Axis | WAVE | TRIPOD | RIPPLE |
 | --- | --- | --- | --- |
-| Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Only mixed in `gait_transition_stability` (~0.05 m/s) |
-| Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe mapped | Oblique snippet in transition case only |
+| Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Slow 0.06 m/s fixed-gait seed; mixed transition inventory remains |
+| Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe mapped | Forward seed only; oblique mixed snippet inventory |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
 | Cadence | Not an independent axis (scheduler default) | Same | Same |
-| Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | Same plant as transition case |
+| Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | 0.14 m on slow seed |
 
 ## Explicit gaps (next axes)
 
 1. **Cadence** — no harness varies stride rate independently of speed.
 2. **Higher-speed / WAVE strafe** — TRIPOD ±Y mapped only at 0.05 m/s compass cases.
-3. **RIPPLE fixed-gait envelope** — only appears inside mixed transitions;
-   needs its own slow/steady points before degraded-mode claims.
+3. **RIPPLE expansion** — slow forward seed only; steady/strafe/yaw and
+   automatic-transition claims remain open.
 4. **Limiting leg** — mechanism labels exist; per-leg retain fields still absent.
 5. **Governor refusal outside envelope** — intentional command refusals are
    not catalogued as envelope boundary rows.
 
-Recommended next axis: **RIPPLE fixed-gait slow seed**.
+Recommended next axis: **governor refusal boundaries**.
 
 ## Relation to §2 catalogue
 
