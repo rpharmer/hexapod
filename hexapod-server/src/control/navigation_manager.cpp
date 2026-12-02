@@ -67,11 +67,15 @@ void NavigationManager::startNavigateToPose(MotionIntent walk_base,
     last_merge_timestamp_ = TimePointUs{};
     local_map_builder_.reset();
     bridge_.deactivate();
+    ++executable_request_id_;
+    executable_active_request_.reset();
     monitor_ = NavigationMonitorSnapshot{};
     monitor_.active = true;
     monitor_.lifecycle = NavigationLifecycleState::Running;
     monitor_.has_goal = true;
     monitor_.goal = goal_pose_;
+    monitor_.executable_footholds_live =
+        nav_executable_live::liveEnabled(nav_bridge_config_.executable_footholds_live);
 }
 
 void NavigationManager::startRawFollowWaypoints(MotionIntent walk_base,
@@ -121,6 +125,7 @@ void NavigationManager::cancel() {
     monitor_.paused = false;
     monitor_.lifecycle = NavigationLifecycleState::Cancelled;
     active_segment_.clear();
+    executable_active_request_.reset();
     bridge_.cancel();
 }
 
@@ -129,11 +134,14 @@ void NavigationManager::deactivate() {
     monitor_ = NavigationMonitorSnapshot{};
     bridge_.deactivate();
     active_segment_.clear();
+    executable_active_request_.reset();
     blocked_since_ = TimePointUs{};
 }
 
 void NavigationManager::reset() {
     const std::lock_guard<std::mutex> lock(mutex_);
+    executable_active_request_.reset();
+    executable_request_id_ = 0;
     local_map_builder_.reset();
     cached_map_snapshot_ = LocalMapSnapshot{};
     blocked_since_ = TimePointUs{};
@@ -194,6 +202,94 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
     const NavPose2d pose = navPose2dFromRobotState(est);
     const double dt_s = secondsBetween(now, last_merge_timestamp_);
     last_merge_timestamp_ = now;
+
+    const bool executable_live =
+        map_aware_mode_ && monitor_.has_goal &&
+        nav_executable_live::liveEnabled(nav_bridge_config_.executable_footholds_live);
+    if (executable_live) {
+        const LocalMapSnapshot snapshot = refreshTerrainSnapshotLocked(pose, est, now);
+        if (snapshot.has_primary_observations && !snapshot.fresh) {
+            monitor_.lifecycle = NavigationLifecycleState::MapUnavailable;
+            monitor_.planner_status = LocalPlanStatus::MapUnavailable;
+            monitor_.executable_footholds_live = true;
+            monitor_.executable_outcome = "stop";
+            monitor_.executable_stop_reason = "map_unavailable";
+            bridge_.deactivate();
+            executable_active_request_.reset();
+            MotionIntent out = makeStopIntent();
+            stampIntentStreamMotionFields(out);
+            return out;
+        }
+
+        const bool plan_blocked =
+            monitor_.lifecycle == NavigationLifecycleState::Blocked ||
+            activeSegmentBlocked(snapshot, pose);
+
+        nav_executable_live::TickInput tick{};
+        tick.walk_base = walk_base_;
+        tick.pose = pose;
+        tick.goal = goal_pose_;
+        tick.requested_gait = walk_base_.gait;
+        tick.cancel = false;
+        tick.plan_blocked = plan_blocked;
+        tick.require_final_yaw = true;
+        tick.request_id = executable_request_id_ == 0 ? 1 : executable_request_id_;
+        tick.active_request = executable_active_request_;
+
+        const nav_executable_live::TickResult result = nav_executable_live::evaluateTick(tick);
+        executable_active_request_ = result.request_used;
+        monitor_.executable_footholds_live = true;
+        monitor_.executable_outcome = nav_executable::outcomeKindName(result.lifecycle.current.kind);
+        monitor_.executable_stop_reason =
+            result.lifecycle.current.kind == nav_executable::OutcomeKind::Stop
+                ? nav_executable::stopReasonName(result.lifecycle.current.stop)
+                : "";
+        monitor_.map_fresh = snapshot.fresh;
+        monitor_.nearest_obstacle_distance_m = snapshot.nearest_obstacle_distance_m;
+
+        if (plan_blocked && result.stop_navigation) {
+            if (blocked_since_.isZero()) {
+                blocked_since_ = now;
+            }
+            monitor_.lifecycle = NavigationLifecycleState::Blocked;
+            monitor_.planner_status = LocalPlanStatus::Blocked;
+            monitor_.blocked_elapsed_s = secondsBetween(now, blocked_since_);
+            if (monitor_.blocked_elapsed_s >= planner_config_.blocked_timeout_s) {
+                monitor_.lifecycle = NavigationLifecycleState::Failed;
+                monitor_.active = false;
+                executable_active_request_.reset();
+            }
+            MotionIntent out = result.intent;
+            stampIntentStreamMotionFields(out);
+            return out;
+        }
+
+        blocked_since_ = TimePointUs{};
+        monitor_.blocked_elapsed_s = 0.0;
+
+        if (result.stop_navigation) {
+            monitor_.active = false;
+            executable_active_request_.reset();
+            if (result.lifecycle.current.stop == nav_executable::StopReason::GoalReached) {
+                monitor_.lifecycle = NavigationLifecycleState::Completed;
+            } else if (result.lifecycle.current.stop == nav_executable::StopReason::Cancelled) {
+                monitor_.lifecycle = NavigationLifecycleState::Cancelled;
+            } else {
+                monitor_.lifecycle = NavigationLifecycleState::Failed;
+            }
+        } else {
+            monitor_.lifecycle = NavigationLifecycleState::Running;
+            monitor_.planner_status = LocalPlanStatus::Ready;
+        }
+
+        MotionIntent out = result.intent;
+        stampIntentStreamMotionFields(out);
+        return out;
+    }
+
+    monitor_.executable_footholds_live = false;
+    monitor_.executable_outcome = "";
+    monitor_.executable_stop_reason = "";
 
     if (!map_aware_mode_) {
         MotionIntent out = bridge_.mergeIntent(fallback, est, dt_s);

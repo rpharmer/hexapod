@@ -124,6 +124,7 @@ set(HEXAPOD_SERVER_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_terrain_observation.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_terrain_foothold_admission.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_gait_obstacle_recovery.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_executable_live_adapter.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/tripod_support_exchange.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/mode_runners.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/motion_intent_utils.cpp"
@@ -517,6 +518,10 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     add_executable(test_nav_gait_obstacle_recovery tests/test_nav_gait_obstacle_recovery.cpp)
     target_link_libraries(test_nav_gait_obstacle_recovery PRIVATE hexapod_server_core)
     add_test(NAME nav_gait_obstacle_recovery COMMAND test_nav_gait_obstacle_recovery)
+
+    add_executable(test_nav_executable_live_adapter tests/test_nav_executable_live_adapter.cpp)
+    target_link_libraries(test_nav_executable_live_adapter PRIVATE hexapod_server_core)
+    add_test(NAME nav_executable_live_adapter COMMAND test_nav_executable_live_adapter)
     add_test(NAME qualify_handoff_verdicts COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qualify_handoff_verdicts.py)
 

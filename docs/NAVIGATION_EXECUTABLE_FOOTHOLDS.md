@@ -135,9 +135,13 @@ Autonomous gait hysteresis, endpoint replanning, and bounded obstacle recovery
 [NAVIGATION_GAIT_OBSTACLE_RECOVERY.md](NAVIGATION_GAIT_OBSTACLE_RECOVERY.md)
 (`nav_gait_obstacle_recovery`).
 
-## Non-goals (this PR)
+## Live adapter (separate PR)
 
-- Live `NavigationManager` / UDP `nav.goto` adapter
+Opt-in `NavigationManager` / `nav.goto` wiring (default off):
+[NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md](NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md).
+
+## Non-goals (pure fixture PR)
+
 - Sensor or matrix-ToF authority
 - Promoting envelope defaults or WAVE enablement
 - Higher-speed strafe beyond the §3 seed

@@ -185,6 +185,8 @@ void parseTuningSection(const toml::value& root,
   out.navBodyFrameIntegralAbsCapMetersSeconds = config_validation::parseDoubleWithFallback(
       root, "Tuning.NavBodyFrameIntegralAbsCapMetersSeconds",
       control_config::kDefaultNavBodyFrameIntegralAbsCapMetersSeconds, 0.0, 50.0, "tuning", logger);
+  out.navExecutableFootholdsLive = config_validation::parseBoolWithFallback(
+      root, "Tuning.NavExecutableFootholdsLive", false);
   out.governorLowSpeedPlanarCutoffMps = config_validation::parseDoubleWithFallback(
       root, "Tuning.GovernorLowSpeedPlanarCutoffMps", control_config::kDefaultGovernorLowSpeedPlanarCutoffMps,
       0.0, 1.0, "tuning", logger);
