@@ -143,7 +143,9 @@ private:
     TripodSupportExchange tripod_exchange_{};
     bool absolute_position_feedback_{false};
     bool have_tripod_exchange_cmd_{false};
+    // Pre-slew requested planar+yaw (not the slew-limited cmd_twist).
     double previous_exchange_cmd_vx_{};
     double previous_exchange_cmd_vy_{};
+    double previous_exchange_cmd_yaw_{};
     bool previous_commanded_stop_{false};
 };

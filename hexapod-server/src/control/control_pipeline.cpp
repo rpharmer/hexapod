@@ -8,6 +8,7 @@
 #include "locomotion_command.hpp"
 #include "motion_intent_utils.hpp"
 #include "native_foot_tracking_screen.hpp"
+#include "requested_motion_change.hpp"
 #include "support_assessment.hpp"
 #include "support_exchange_preview.hpp"
 
@@ -99,6 +100,7 @@ void ControlPipeline::reset() {
     have_tripod_exchange_cmd_ = false;
     previous_exchange_cmd_vx_ = 0.0;
     previous_exchange_cmd_vy_ = 0.0;
+    previous_exchange_cmd_yaw_ = 0.0;
     previous_commanded_stop_ = false;
 }
 
@@ -865,7 +867,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
     if (wave_step_.active()) {
         const int leg = wave_step_.leg();
-        const bool usable = step_evidence && usable_joint_positions(leg);
+        // Keep an owned measured return alive when ordinary WAVE admission
+        // drops (mode/gait gate); joints and contact evidence still required.
+        const bool owned_return = body_.measuredHandoffOwnsReturn(leg);
+        const bool usable = (step_evidence || owned_return) && usable_joint_positions(leg);
         const double gap = usable ? observed_toe_z(leg) - wave_step_.groundZ() : 0.0;
         const unsigned previous_support_mask = wave_step_.currentSupportMask();
         bool contacting = estimated.foot_contacts[leg];
@@ -989,17 +994,22 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         manage_tripod_return, reserve_measured_return, reserve_tripod_group, raw_sim_contacts};
     const bool commanded_stop = intent.requested_mode == RobotMode::STAND &&
         active_mode == RobotMode::STAND && bus_ok && !safety_state.inhibit_motion && !safety_state.torque_cut;
-    const double exchange_cmd_vx = cmd_twist.linear_mps.x;
-    const double exchange_cmd_vy = cmd_twist.linear_mps.y;
-    const double prev_cmd_speed = std::hypot(previous_exchange_cmd_vx_, previous_exchange_cmd_vy_);
-    const double cmd_speed = std::hypot(exchange_cmd_vx, exchange_cmd_vy);
-    const bool command_reversed = have_tripod_exchange_cmd_ && exchange_enabled &&
-        tripod_exchange_.hasActiveMeasuredReturn() && prev_cmd_speed > 0.02 && cmd_speed > 0.02 &&
-        (exchange_cmd_vx * previous_exchange_cmd_vx_ + exchange_cmd_vy * previous_exchange_cmd_vy_) /
-            (prev_cmd_speed * cmd_speed) < -0.5;
+    // Pre-slew requested demand: slew-limited cmd_twist cannot reverse past the
+    // cosine gate in one 5 ms tick under the default linear accel cap.
+    const PlanarMotionCommand requested_exchange = planarMotionCommand(intent);
+    const auto requested_change = classifyRequestedMotionChange(
+        previous_exchange_cmd_vx_, previous_exchange_cmd_vy_, previous_exchange_cmd_yaw_,
+        requested_exchange.vx_mps, requested_exchange.vy_mps, requested_exchange.yaw_rate_radps,
+        have_tripod_exchange_cmd_, intent.requested_mode == RobotMode::WALK);
+    const bool command_reversed = exchange_enabled && tripod_exchange_.hasActiveMeasuredReturn() &&
+        (requested_change == RequestedMotionChange::Reverse ||
+         requested_change == RequestedMotionChange::Heading);
+    const bool soft_stop_retain = exchange_enabled && tripod_exchange_.hasActiveMeasuredReturn() &&
+        requested_change == RequestedMotionChange::Stop;
     if (bus_ok && !safety_state.inhibit_motion && !safety_state.torque_cut) {
-        previous_exchange_cmd_vx_ = exchange_cmd_vx;
-        previous_exchange_cmd_vy_ = exchange_cmd_vy;
+        previous_exchange_cmd_vx_ = requested_exchange.vx_mps;
+        previous_exchange_cmd_vy_ = requested_exchange.vy_mps;
+        previous_exchange_cmd_yaw_ = requested_exchange.yaw_rate_radps;
         have_tripod_exchange_cmd_ = true;
     }
     if (exchange_requested && commanded_stop) {
@@ -1007,7 +1017,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         // measured returns to the stop owner once on entry, then keep prepare
         // live while ownsActiveReturn() remains true.
         if (!previous_commanded_stop_) tripod_exchange_.reset(command_clock.value);
-    } else if (command_reversed) {
+    } else if (command_reversed || soft_stop_retain) {
         tripod_exchange_.retainActiveReturns(
             command_clock.value, TripodSupportExchange::ReturnOwnership::CommandChange);
     } else if (exchange_requested && !exchange_enabled && !tripod_exchange_.ownsActiveReturn()) {

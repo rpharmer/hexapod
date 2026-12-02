@@ -16,6 +16,13 @@ public:
         WaveExchangeWindow window;
         // Bounds both evidence age and the gap between consecutive measurements.
         std::uint64_t max_feedback_gap_us{};
+        /** Pre-slew planar+yaw demand captured at book time for stop/reversal. */
+        struct BookedDemand {
+            double vx_mps{};
+            double vy_mps{};
+            double yaw_rate_radps{};
+            bool valid{false};
+        } booked_demand{};
     };
 
     struct SupportProof {

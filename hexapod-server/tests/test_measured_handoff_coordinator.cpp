@@ -1,4 +1,5 @@
 #include "measured_handoff_coordinator.hpp"
+#include "requested_motion_change.hpp"
 #include "wave_step_executor.hpp"
 
 #include <cstdlib>
@@ -23,7 +24,28 @@ void check(bool condition, const char* message) {
 }
 
 Handoff::Request request() {
-    return {2, kSupport, {kStart, kStart + 10'000, kSlotEnd, .080}, 5'000};
+    return {2, kSupport, {kStart, kStart + 10'000, kSlotEnd, .080}, 5'000,
+            {/*vx*/ 0.20, /*vy*/ 0.0, /*yaw*/ 0.0, /*valid*/ true}};
+}
+
+void testPreSlewRequestedMotionChange() {
+    check(classifyRequestedMotionChange(0.20, 0.0, 0.0, -0.20, 0.0, 0.0, true, true) ==
+              RequestedMotionChange::Reverse,
+        "pre-slew planar opposite travel is a reverse");
+    check(classifyRequestedMotionChange(0.20, 0.0, 0.0, 0.19, 0.0, 0.0, true, true) ==
+              RequestedMotionChange::None,
+        "a one-tick slew-sized nudge is not a reverse");
+    check(classifyRequestedMotionChange(0.20, 0.0, 0.0, 0.0, 0.0, 0.0, true, true) ==
+              RequestedMotionChange::Stop,
+        "travel collapsing below the live threshold is a stop");
+    check(classifyRequestedMotionChange(0.20, 0.0, 0.0, 0.0, 0.0, 0.0, true, false) ==
+              RequestedMotionChange::Stop,
+        "leaving WALK is a stop");
+    check(classifyRequestedMotionChange(0.0, 0.0, 0.40, 0.0, 0.0, -0.40, true, true) ==
+              RequestedMotionChange::Heading,
+        "frame-consistent yaw sign flip is a heading change");
+    check(requestedMotionContinues(0.20, 0.0, 0.0, 0.18, 0.02, 0.0, true, true),
+        "small heading-preserving change continues the booked demand");
 }
 
 Handoff::Feedback sample(std::uint64_t id, std::uint64_t elapsed_us) {
@@ -371,9 +393,44 @@ void testCompactPositiveHandoffFixture() {
     check(handoff.book(competing), "restart book proceeds after loaded terminal handback");
 }
 
+// Batch 2: pre-slew reverse / stop against the booked demand keeps an owned
+// return (Return action + inhibit) instead of wiping; Preparing still cancels.
+void testCommandChangeRetainAgainstBookedDemand() {
+    Handoff preparing;
+    auto booked = request();
+    check(preparing.book(booked), "preparing case books with forward demand");
+    check(preparing.update(kStart + 10'000, false, sample(10, 10'000)).state == State::Cancelled &&
+          preparing.reason() == Reason::CommandChanged,
+        "stop before release still cancels the pending book");
+
+    Handoff airborne;
+    release(airborne);
+    check(airborne.ownsBoundedReturn() && airborne.inhibitsNewDeparture(),
+        "released donor owns the return");
+    // Pre-slew reverse relative to booked +0.20 m/s → same_command false.
+    auto feedback = sample(12, 20'000);
+    feedback.body_within_path = true;
+    const auto reversed = airborne.update(kStart + 20'000, false, feedback);
+    check(reversed.state == State::Returning && reversed.action == Action::Return &&
+          airborne.ownsBoundedReturn() && airborne.inhibitsNewDeparture(),
+        "pre-slew reverse while airborne requests bounded return and keeps ownership");
+    auto competing = request();
+    competing.window = {kStart + 25'000, kStart + 35'000, kStart + 325'000, .080};
+    check(!airborne.book(competing), "competing departure stays refused while settling");
+
+    auto first_land = sample(13, 25'000);
+    first_land.donor_return_loaded = true;
+    check(observe(airborne, first_land).state == State::Returning, "first landing sample");
+    auto landing = sample(14, 30'000);
+    landing.donor_return_loaded = true;
+    check(observe(airborne, landing).state == State::Landed && !airborne.ownsBoundedReturn(),
+        "fresh load closes the reverse-owned return");
+}
+
 } // namespace
 
 int main() {
+    testPreSlewRequestedMotionChange();
     testDelayedReleaseAndLanding();
     testFeedbackAndExpiry();
     testRecovery();
@@ -381,4 +438,5 @@ int main() {
     testPairedRetainGateNoninterferenceComparison();
     testOwnershipClockAndTerminalHandback();
     testCompactPositiveHandoffFixture();
+    testCommandChangeRetainAgainstBookedDemand();
 }

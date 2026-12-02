@@ -15,6 +15,7 @@
 #include "leg_ik.hpp"
 #include "motion_intent_utils.hpp"
 #include "native_foot_tracking_screen.hpp"
+#include "requested_motion_change.hpp"
 #include "servo_dynamics_clamp.hpp"
 
 #include <algorithm>
@@ -1303,7 +1304,10 @@ LegTargets BodyController::update(const RobotState& est,
         wave_support_shift_goal_world_ = {};
         wave_receiving_group_.reset();
         wave_exchange_window_.reset();
-        measured_handoff_ = {};
+        // Keep an owned InFlight/Returning handoff across gait-admission drops;
+        // do not hold the exchange triangle (that broke 294/294). Preparing
+        // bookings clear with the WAVE path.
+        if (!measured_handoff_.ownsBoundedReturn()) measured_handoff_ = {};
     }
     const bool observed_wave_load = await_wave_transfer && est.valid && est.bus_ok &&
         est.has_foot_contact_observation && est.has_foot_normal_impulse && est.sample_id &&
@@ -2112,7 +2116,19 @@ LegTargets BodyController::update(const RobotState& est,
                 const bool handoff_live = measuredHandoffEnabled() && coordinate_wave_transfer;
                 const bool handoff_shadow = measuredHandoffShadowEnabled() && coordinate_wave_transfer;
                 const bool handoff_caller = handoff_live || handoff_shadow;
-                const bool same_command = intent.requested_mode == RobotMode::WALK;
+                // Continuity uses the pre-slew requested demand vs the booked
+                // request (not slew-limited cmd_twist). Stop/reverse/heading
+                // while InFlight requests Return; Preparing still cancels.
+                const PlanarMotionCommand requested_demand = planarMotionCommand(intent);
+                bool same_command = intent.requested_mode == RobotMode::WALK;
+                if (const auto* active = measured_handoff_.activeRequest();
+                    active && active->booked_demand.valid) {
+                    same_command = requestedMotionContinues(
+                        active->booked_demand.vx_mps, active->booked_demand.vy_mps,
+                        active->booked_demand.yaw_rate_radps, requested_demand.vx_mps,
+                        requested_demand.vy_mps, requested_demand.yaw_rate_radps, true,
+                        intent.requested_mode == RobotMode::WALK);
+                }
                 MeasuredHandoffCoordinator::Decision handoff_decision{};
                 bool handoff_release = false;
                 const auto clear_wave_exchange = [&] {
@@ -2288,8 +2304,10 @@ LegTargets BodyController::update(const RobotState& est,
                     if (handoff_caller && proposed_group && proposed_window) {
                         unsigned support_mask = 0;
                         for (int foot : proposed_group->legs) support_mask |= 1u << foot;
+                        const PlanarMotionCommand booked = planarMotionCommand(intent);
                         handoff_booked = measured_handoff_.book(
-                            {leg, support_mask, *proposed_window, 10'000});
+                            {leg, support_mask, *proposed_window, 10'000,
+                             {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true}});
                         if (traceFootholdReach || handoff_caller) {
                             std::fprintf(stderr,
                                 "[measured-handoff-book] time_us=%llu leg=%d support_mask=%u booked=%d\n",

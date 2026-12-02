@@ -7531,6 +7531,20 @@ absolute budget). Batches 2–5 and full qualify re-matrix remain.
   loaded samples → terminal clear → restart book. Seeds batches 2–3 exit
   checks without reopening plant-hold or expanding the route matrix.
 
+##### Batch 2 retain across command changes (2026-12-02)
+
+- `classifyRequestedMotionChange` / `requestedMotionContinues` classify
+  stop, planar reverse and yaw heading change from pre-slew requested
+  demand (not slew-limited `cmd_twist`).
+- TRIPOD retain uses that classifier against the previous requested
+  demand; soft stop and yaw reverse take `CommandChange` ownership.
+- WAVE books store `Request::booked_demand`; continuity vs that demand
+  drives `same_command`. Owned InFlight/Returning handoffs survive WAVE
+  admission drops (exchange triangle still cleared; plant-hold not
+  reopened). Active owned `wave_step` stays usable when joints are valid.
+- Compact fixture covers reverse-while-airborne → Return + inhibit +
+  loaded handback. Batch 3 anchor/envelope checks remain separate.
+
 Review replays and focused test logs were written to
 /var/tmp/hexapod-locomotion-review.PxLfvo on the WSL
 workstation.

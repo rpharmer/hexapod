@@ -96,6 +96,13 @@ public:
                wave_exchange_window_ && wave_exchange_window_->contains(now) &&
                now >= wave_exchange_window_->release_us ? wave_exchange_donor_ : -1;
     }
+    /** Opt-in measured handoff still owns an airborne / returning donor. */
+    [[nodiscard]] bool measuredHandoffOwnsReturn(int leg = -1) const {
+        if (!measured_handoff_.ownsBoundedReturn()) return false;
+        if (leg < 0) return true;
+        const auto* request = measured_handoff_.activeRequest();
+        return request && request->donor == leg;
+    }
 
     const std::array<TripodTravelPreview, kNumLegs>& tripodTravelPreviews() const {
         return tripod_travel_previews_;
