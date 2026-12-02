@@ -21,6 +21,7 @@ bool MeasuredHandoffCoordinator::book(const Request& request) {
     reason_ = Reason::None;
     last_update_us_ = window.booked_us;
     last_sample_id_ = last_measurement_us_ = released_us_ = return_deadline_us_ = 0;
+    awaiting_commit_ = false;
     clearProof();
     return true;
 }
@@ -118,5 +119,37 @@ MeasuredHandoffCoordinator::Decision MeasuredHandoffCoordinator::update(
     return_deadline_us_ = now_us + std::min(return_us, request_.window.deadline_us - now_us);
     state_ = State::InFlight;
     reason_ = Reason::None;
+    awaiting_commit_ = true;
     return {state_, reason_, Action::Release};
+}
+
+bool MeasuredHandoffCoordinator::acknowledgeCommit(std::uint64_t now_us) {
+    if (!awaiting_commit_ || state_ != State::InFlight || now_us < released_us_) return false;
+    awaiting_commit_ = false;
+    last_update_us_ = std::max(last_update_us_, now_us);
+    return true;
+}
+
+MeasuredHandoffCoordinator::Decision MeasuredHandoffCoordinator::finish(Terminal terminal) {
+    if (state_ == State::Idle || state_ == State::Landed || state_ == State::Cancelled) {
+        return {state_, reason_};
+    }
+    clearProof();
+    awaiting_commit_ = false;
+    last_update_us_ = std::max(last_update_us_, released_us_);
+    if (terminal == Terminal::Landed) {
+        state_ = State::Landed;
+        reason_ = Reason::None;
+        return {state_, reason_};
+    }
+    state_ = State::Cancelled;
+    switch (terminal) {
+        case Terminal::CommitFailed: reason_ = Reason::SwingNotReady; break;
+        case Terminal::MissedLift: reason_ = Reason::DonorNotReady; break;
+        case Terminal::Expired: reason_ = Reason::Expired; break;
+        case Terminal::SupportLost: reason_ = Reason::SupportNotProven; break;
+        case Terminal::Interrupted:
+        default: reason_ = Reason::CommandChanged; break;
+    }
+    return {state_, reason_};
 }

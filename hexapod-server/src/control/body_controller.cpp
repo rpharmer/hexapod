@@ -2115,6 +2115,39 @@ LegTargets BodyController::update(const RobotState& est,
                 const bool same_command = intent.requested_mode == RobotMode::WALK;
                 MeasuredHandoffCoordinator::Decision handoff_decision{};
                 bool handoff_release = false;
+                const auto clear_wave_exchange = [&] {
+                    if (wave_exchange_donor_ == leg) {
+                        wave_exchange_donor_ = -1;
+                        wave_receiving_group_.reset();
+                        wave_exchange_window_.reset();
+                        wave_support_shift_goal_world_ = {};
+                    }
+                    wave_load_transfers_[leg] = {};
+                };
+                // Same-tick terminal handback: pipeline may have ended the executor
+                // before this donor update. Finish the owner and clear exchange together.
+                if (handoff_live && measured_handoff_.activeRequest() &&
+                    measured_handoff_.activeRequest()->donor == leg && wave_step &&
+                    !wave_step->active()) {
+                    if (const auto outcome = wave_step->takeLastOutcome()) {
+                        using StepOutcome = WaveStepExecutor::Outcome;
+                        using Terminal = MeasuredHandoffCoordinator::Terminal;
+                        const auto terminal = *outcome == StepOutcome::Landed ? Terminal::Landed
+                            : *outcome == StepOutcome::MissedLift ? Terminal::MissedLift
+                            : *outcome == StepOutcome::LandingTimeout ? Terminal::Expired
+                            : *outcome == StepOutcome::SupportLost ? Terminal::SupportLost
+                            : Terminal::Interrupted;
+                        handoff_decision = measured_handoff_.finish(terminal);
+                        clear_wave_exchange();
+                        if (traceFootholdReach || handoff_live) {
+                            std::fprintf(stderr,
+                                "[measured-handoff-terminal] time_us=%llu leg=%d outcome=%d state=%d\n",
+                                static_cast<unsigned long long>(exchange_now), leg,
+                                static_cast<int>(*outcome),
+                                static_cast<int>(handoff_decision.state));
+                        }
+                    }
+                }
                 if (handoff_caller && measured_handoff_.activeRequest() &&
                     measured_handoff_.activeRequest()->donor == leg && wave_receiving_group_ &&
                     wave_exchange_window_) {
@@ -2173,15 +2206,18 @@ LegTargets BodyController::update(const RobotState& est,
                         ready = false;
                         handoff_release =
                             handoff_decision.action == MeasuredHandoffCoordinator::Action::Release;
-                        // H3: path/support departure requests a bounded return or
-                        // one recovery replan while the booked receivers stay planted.
+                        // H3: path/support departure requests a bounded return.
+                        // Fit motion inside the absolute return deadline after
+                        // reserving landing confirmation; same-tick sample OK.
                         if (handoff_decision.action == MeasuredHandoffCoordinator::Action::Return &&
                             wave_step && wave_step->active() && wave_step->leg() == leg &&
                             issued_targets && have_support_foot_world_z_[leg] &&
                             command_dt_s > 0.0) {
-                            const double motion_budget_s = std::min(
+                            const double absolute_budget_s = std::min(
                                 measured_handoff_.boundedReturnBudgetS(exchange_now),
                                 WaveStepExecutor::kMaximumSwingS);
+                            constexpr double kConfirmS = WaveStepExecutor::kLandingGraceS;
+                            const double motion_budget_s = absolute_budget_s - kConfirmS;
                             bool replanned = false;
                             if (motion_budget_s > command_dt_s) {
                                 if (const auto recovery = fitGroundRecoveryDescent(
@@ -2192,7 +2228,7 @@ LegTargets BodyController::update(const RobotState& est,
                                     replanned = wave_step->replanBoundedReturn(
                                         exchange_now, est.sample_id, *recovery,
                                         support_foot_world_z_[leg],
-                                        std::optional{WaveStepExecutor::kLandingGraceS});
+                                        std::optional{kConfirmS}, absolute_budget_s);
                                 }
                             }
                             std::fprintf(stderr,
@@ -2200,7 +2236,7 @@ LegTargets BodyController::update(const RobotState& est,
                                 "budget_ms=%.3f replanned=%d\n",
                                 static_cast<unsigned long long>(exchange_now), leg,
                                 static_cast<int>(handoff_decision.reason),
-                                motion_budget_s * 1000.0, static_cast<int>(replanned));
+                                absolute_budget_s * 1000.0, static_cast<int>(replanned));
                         }
                     }
                 }
@@ -2322,6 +2358,15 @@ LegTargets BodyController::update(const RobotState& est,
                         wave_ascent_wait_enabled || vecNorm(wave_support_shift_goal_world_) > 0.0,
                         ascent_wait_s, loaded_landing_window, stance_reservation);
                     use_stance_kinematics = !committed;
+                    if (handoff_live && handoff_release) {
+                        if (committed) {
+                            measured_handoff_.acknowledgeCommit(exchange_now);
+                        } else {
+                            measured_handoff_.finish(
+                                MeasuredHandoffCoordinator::Terminal::CommitFailed);
+                            clear_wave_exchange();
+                        }
+                    }
                     if (committed) {
                         trace_exchange_timing(0.0, ascent_wait_s,
                             loaded_landing_window.value_or(WaveStepExecutor::kLandingGraceS), time_left + kGraceS);

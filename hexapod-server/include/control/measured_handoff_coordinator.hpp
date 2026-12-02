@@ -44,6 +44,10 @@ public:
         SwingNotReady, SupportHorizon, Expired, CommandChanged
     };
     enum class Action { None, Release, Return };
+    /** Executor / exchange terminal that clears ownership once. */
+    enum class Terminal {
+        Landed, CommitFailed, MissedLift, Expired, Interrupted, SupportLost
+    };
 
     struct Decision {
         State state;
@@ -55,10 +59,15 @@ public:
     [[nodiscard]] const Request* activeRequest() const;
     [[nodiscard]] Decision update(std::uint64_t now_us, bool same_command,
                                   const std::optional<Feedback>& feedback);
+    /** Release stays provisional until the WAVE executor accepts the commit. */
+    bool acknowledgeCommit(std::uint64_t now_us);
+    /** Clear the active request from a single terminal executor/exchange result. */
+    Decision finish(Terminal terminal);
 
     [[nodiscard]] State state() const { return state_; }
     [[nodiscard]] Reason reason() const { return reason_; }
     [[nodiscard]] std::uint64_t returnDeadlineUs() const { return return_deadline_us_; }
+    [[nodiscard]] bool awaitingCommit() const { return awaiting_commit_; }
     /** Preparing / in-flight / returning: do not open a competing WAVE departure. */
     [[nodiscard]] bool inhibitsNewDeparture() const {
         return state_ == State::Preparing || state_ == State::InFlight ||
@@ -90,4 +99,5 @@ private:
     std::uint64_t return_deadline_us_{};
     unsigned ready_samples_{};
     unsigned landing_samples_{};
+    bool awaiting_commit_{};
 };

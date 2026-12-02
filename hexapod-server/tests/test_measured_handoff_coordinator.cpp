@@ -40,6 +40,9 @@ void release(Handoff& handoff) {
         "one measured sample does not release");
     check(observe(handoff, sample(11, 15'000)).action == Action::Release,
         "two consecutive proved samples release");
+    check(handoff.awaitingCommit() && handoff.acknowledgeCommit(kStart + 15'000) &&
+          !handoff.awaitingCommit(),
+        "release stays provisional until the executor commit is acknowledged");
 }
 
 void testDelayedReleaseAndLanding() {
@@ -274,6 +277,51 @@ void testPairedRetainGateNoninterferenceComparison() {
         "identical proof cannot invent a handoff on the unbooked comparison");
 }
 
+void testOwnershipClockAndTerminalHandback() {
+    using Terminal = Handoff::Terminal;
+
+    // Failed commit clears ownership once so a later reservation can book.
+    Handoff failed_commit;
+    check(failed_commit.book(request()), "commit-fail case books");
+    check(observe(failed_commit, sample(10, 10'000)).state == State::Preparing, "first proof");
+    check(observe(failed_commit, sample(11, 15'000)).action == Action::Release, "release requested");
+    check(failed_commit.awaitingCommit(), "commit is still outstanding");
+    check(failed_commit.finish(Terminal::CommitFailed).state == State::Cancelled &&
+          !failed_commit.activeRequest() && !failed_commit.awaitingCommit(),
+        "failed commit clears ownership once");
+    auto next = request();
+    next.window = {kStart + 20'000, kStart + 30'000, kStart + 320'000, .080};
+    check(failed_commit.book(next), "a second reservation can book after terminal handback");
+
+    // Successful landing terminal also clears for a follow-on book.
+    Handoff landed;
+    release(landed);
+    check(landed.finish(Terminal::Landed).state == State::Landed && !landed.activeRequest(),
+        "executor landing finishes ownership");
+    next.window = {kStart + 40'000, kStart + 50'000, kStart + 340'000, .080};
+    check(landed.book(next), "landing handback allows a new book");
+
+    // Missed lift / hard expiry each clear once.
+    Handoff missed;
+    release(missed);
+    check(missed.finish(Terminal::MissedLift).state == State::Cancelled && !missed.activeRequest(),
+        "missed lift clears ownership");
+    Handoff expired;
+    release(expired);
+    check(expired.finish(Terminal::Expired).state == State::Cancelled && !expired.activeRequest(),
+        "hard expiry clears ownership");
+
+    // Stale acknowledge is refused; only the outstanding commit is accepted.
+    Handoff pending;
+    check(pending.book(request()), "pending-ack case books");
+    check(observe(pending, sample(10, 10'000)).state == State::Preparing, "pending first proof");
+    check(observe(pending, sample(11, 15'000)).action == Action::Release, "pending release");
+    check(!pending.acknowledgeCommit(kStart + 14'000), "acknowledge before release time is refused");
+    check(pending.acknowledgeCommit(kStart + 16'000) && !pending.awaitingCommit(),
+        "fresh acknowledge accepts the outstanding commit");
+    check(!pending.acknowledgeCommit(kStart + 17'000), "duplicate acknowledge is refused");
+}
+
 } // namespace
 
 int main() {
@@ -282,4 +330,5 @@ int main() {
     testRecovery();
     testRecordedApproachHorizon();
     testPairedRetainGateNoninterferenceComparison();
+    testOwnershipClockAndTerminalHandback();
 }

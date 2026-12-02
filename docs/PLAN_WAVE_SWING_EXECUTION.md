@@ -7364,3 +7364,156 @@ opt-in flags (defaults stay off):
 Focused CTests: `test_measured_handoff_coordinator` (ownership /
 budget / inhibit after Return) and `test_swing_trajectory`
 (bounded replan keeps the donor). Not promoted to defaults.
+
+### Locomotion review and implementation plan (2026-12-02)
+
+The [longer-term locomotion roadmap](LOCOMOTION_ROADMAP.md) carries this work through qualification, a physical pilot, and terrain-aware navigation.
+
+This review covers branch
+cursor/h3-stop-return-owner-a600 at 1565308, with 007aab1
+as the main checkpoint. Keep the measured handoff off by
+default. The in-tree TRIPOD stop owner is worth retaining
+as a simulation candidate. The live WAVE coordinator still
+needs an integrated recovery and a terminal handback.
+
+#### Evidence at the reviewed revision
+
+Rebuilt the server and ran the five focused CTests for the
+measured handoff, swing trajectory, support exchange preview,
+TRIPOD exchange and body controller. All passed. Replayed
+three routes with the archived final live settings and the
+same simulator. Each run had zero held states.
+
+| Route | Score | What the replay exercised |
+| --- | ---: | --- |
+| Repeated diagonal | 294/294, 12,700 samples | WAVE booking, release and a return request. Physics digest matches the archived comparison exactly. |
+| Stop during TRIPOD flight | 249/249, 11,100 samples | Three retained returns, six loaded feet after 465 ms and a resumed swing. |
+| Reversal during TRIPOD handback | 252/252, 11,100 samples | Existing handback reversal and resumed swing. No airborne command-change owner exercised. |
+
+In the three live runs the WAVE return at 46.992 s logs
+40 ms remaining and replanned=0. On the diagonal, the
+executor lands at 47.032 s and the last coordinator
+sample at 47.027 s is still Returning. The matching
+physics digest proves retention of the reference behaviour
+on that route. It supplies no evidence of a committed
+recovery descent. The previous R1/L1 recovery and
+57.802 s stop reproducer were different experiments.
+The current green stop case enters STAND at 49.430 s of
+scenario time. Treat coverage of the old stop as open.
+
+#### Review findings in priority order
+
+1. **The WAVE replan is evaluated after the executor consumes
+   the sample.** The pipeline observes first, then the body
+   controller passes that same sample to the replan. The
+   executor rejects sample IDs at or below the last observed
+   ID. This also means the executor can end on support loss
+   before the coordinator sees the repairable event.
+   The fitter is given the whole remaining time, then the
+   executor adds landing grace on top. A successful replan
+   must fit motion and confirmation inside one absolute
+   deadline.
+   [Observation order](../hexapod-server/src/control/control_pipeline.cpp#L947),
+   [caller](../hexapod-server/src/control/body_controller.cpp#L2178),
+   [replan check](../hexapod-server/include/control/wave_step_executor.hpp#L89).
+
+2. **WAVE ownership can outlive the executor or finish before
+   the executor's landing proof.** Exchange cleanup clears
+   the receiving group and window but leaves an active
+   coordinator in place. Its updates require those cleared
+   objects, while new bookings consult its inhibit flag.
+   The diagonal log shows the Returning state surviving
+   to the tick before the executor lands. There is no
+   executor outcome passed to the owner on that terminal
+   tick. The opposite ordering is also possible. The
+   coordinator's landing input is contact and load while
+   the swing is active, without the executor's clearance,
+   arrival and receiving-stance confirmation.
+   [Cleanup](../hexapod-server/src/control/body_controller.cpp#L1324),
+   [landing input](../hexapod-server/src/control/body_controller.cpp#L2133),
+   [executor proof](../hexapod-server/include/control/wave_step_executor.hpp#L137).
+
+3. **Stop, reversal and evidence loss have different coverage.**
+   The successful stop owns active measured TRIPOD returns.
+   WAVE still invalidates its executor when normal gait
+   admission drops, and the body controller clears the
+   coordinator outside WAVE. Within WAVE, same_command
+   checks WALK mode alone. The TRIPOD reversal detector
+   compares consecutive slew-limited planar commands.
+   With the default 2 m/s² and a 5 ms tick, their change is
+   at most 0.01 m/s. The detector needs a change greater
+   than 0.0346 m/s when both speeds exceed 0.02 m/s and
+   their dot product indicates a turn over 120 degrees.
+   Smooth reversal can therefore pass through zero
+   without raising the event. Event ownership also needs
+   a policy for genuinely missing evidence. A group can
+   retain on one branch and be retired immediately for a
+   missing raw contact view on the next.
+   [WAVE admission](../hexapod-server/src/control/control_pipeline.cpp#L778),
+   [reversal detector](../hexapod-server/src/control/control_pipeline.cpp#L990),
+   [TRIPOD evidence gate](../hexapod-server/src/control/tripod_support_exchange.cpp#L1124).
+
+4. **The body check covers the current hull and tip.** It
+   does not certify the booked world anchors and the
+   achieved reach reserve through the remaining flight.
+   The release fit uses a forecast of measured twist, but
+   the live caller rebuilds its anchors on each query. It
+   also stamps feedback with the command time. The owner
+   needs the acquisition sample identity and age, a
+   distinction between expected and measured motion, and
+   explicit treatment of a receiver that moves or unloads.
+   [Forecast anchors](../hexapod-server/src/control/body_controller.cpp#L1804),
+   [membership](../hexapod-server/include/control/wave_swing_execution.hpp#L152),
+   [feedback](../hexapod-server/src/control/body_controller.cpp#L2153).
+
+5. **The stop result must keep independent completion gates.**
+   The scorer's ownership_complete alternative can verify
+   the interruption without checking resumed swing or the
+   complete expected event shape. Keep a completed stop as
+   positive evidence even if restart fails. A stop/restart
+   case needs both verdicts for a pass. Check no competing
+   departure and fresh load at handback explicitly.
+   [Interruption scorer](../scripts/qualify_gait_handoffs.py#L1872).
+
+#### Further work
+
+| Batch | Engineering work | Exit evidence |
+| --- | --- | --- |
+| 1. Fix WAVE ownership and clock order | Move the release/return outcome exchange to a single pipeline tick boundary. Either request a replan before the observation is consumed or replace from an explicitly accepted current sample without consuming it twice. Use one absolute motion-plus-confirmation deadline. Feed executor commit, terminal landing and failed/expired results back on the same tick. Release requires commit acknowledgement. Finish or recover explicitly when the executor or its context ends. Clear the request and exchange context together. | A deterministic pipeline test commits a feasible same-tick return and rejects stale evidence and a one-tick-short budget. Failed commit, missed lift, hard expiry and successful landing each clear ownership once. A second reservation can book after terminal handback. |
+| 2. Retain returns across command changes | Detect stop and reversal from the requested motion relative to the booked request before slew, including yaw and a frame-consistent heading change. Keep the admitted owner alive when normal gait admission drops. Reject new departures while settling. Bound the existing returns and give hard fault, torque cut and invalid actuator output priority. Define a conservative no-proof path for stale pose, invalid joints or missing raw contact. | An airborne WAVE and an airborne TRIPOD case each exercise stop and reversal. Verify zero new departures, measured ground return or explicit bounded recovery, fresh load before handback, and independent restart proof. Reproduce the named 57.802 s stop or preserve a deterministic equivalent with the same failure mechanism. |
+| 3. Qualify the achieved support path | Store the booked world anchors and a body path envelope with the reservation. Compare the current pose and twist with the remaining reach and support horizon, including the servo response and landing confirmation. Preserve coherent stance targets while owning a return. Test the anchored vertical stance and ground-directed L1 recovery against matched alternatives. Use the existing margin and load gates. If considering backup support, require an independently proved reachable and loaded triangle. Keep interval impulse, endpoint contact and substep continuity separate. | One exposed simulation case logs a committed return and loaded touchdown within the original deadline. Preserve R1/L1 and their downstream handoffs. Count support gaps and detect excessive stance hold, missed lift, slip, sinking or late reacquisition. The previously unexercised full-route comparison remains a separate check. |
+| 4. Make replay verdicts explicit | Score activation, admissible release, replan accepted/refused with reason, terminal result, loaded handback, support continuity, resumed gait and command progress as separate fields. Give each case an expectation for how many qualifying events it must exercise. Record revision, settings, 5 ms sample IDs, effective support identity and physics digest. Use small synthetic or restored cutpoints to iterate once the complete controller, estimator and plant state reproduces the reference suffix. | Seed negative cases for missing exposure, stale evidence, premature landing, unsupported interval continuation and failed restart. A replay cannot pass for a path it never enters. Preserve exact digest checks for unaffected routes. |
+| 5. Requalify locomotion before considering promotion | Run the positive diagonal, its ±5 ms neighbors, the stop neighbors, airborne reversal, and the independent early/late WAVE entries. Compare equivalent settings with the observer off, shadow and live where the comparison is meaningful. Expand to existing forward/reverse, strafe, yaw, mixed-gait and stand/idle tests only after the focused cases pass. Inspect stride length, clearance, standing height, contact load, solver holds, speed, progress and control timing together. Diagnose unrelated fusion exits separately. | Full route and command coverage, unchanged penetration and joint limits, zero held states, existing 70% progress gate and the release-specific loaded-touchdown/support checks. No regressions in the passing comparison. Keep the experiment off through end-to-end software qualification and separate physical evidence. |
+
+Start with batch 1 and the scorer assertions from batch 4.
+Then exercise batches 2 and 3 on a compact positive fixture
+before expanding the route matrix in batch 5. Keep the existing gait proposals, rate fitter,
+estimator and physics solver. Consolidate authority around
+the booked request and committed executor outcome. Avoid
+using another phase offset, larger preload or longer
+deadline to compensate for stale ownership.
+
+##### Batch 1 ownership / clock slice (2026-12-02)
+
+Landed under the existing opt-in measured-handoff flags
+(defaults stay off; plant-hold-across-Returning not reopened):
+
+- `WaveStepExecutor::replanBoundedReturn` accepts the current
+  observed sample and refuses absolute budgets that cannot cover
+  motion plus confirmation; exposes `takeLastOutcome()`.
+- Live Return fits inside the absolute return deadline after
+  reserving landing grace (no stacked grace beyond the deadline).
+- `MeasuredHandoffCoordinator::acknowledgeCommit` /
+  `finish(Terminal)` — release is provisional until commit;
+  failed commit, missed lift, expiry, interrupt, support loss and
+  landing each clear ownership once so a second book can proceed.
+- Live caller finishes the owner from the executor terminal on the
+  same donor tick and clears the WAVE exchange with it.
+
+Focused CTests: `measured_handoff_coordinator` (commit ack +
+terminal handback) and `swing_trajectory` (same-tick replan /
+absolute budget). Batches 2–5 and full qualify re-matrix remain.
+
+Review replays and focused test logs were written to
+/var/tmp/hexapod-locomotion-review.PxLfvo on the WSL
+workstation.

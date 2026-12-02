@@ -81,15 +81,20 @@ public:
         contact_ticks_ = loaded_landing_ticks_ = clear_ticks_ = 0;
         flew_ = false;
         descent_extension_m_ = apex_extension_m_ = 0.0;
+        last_outcome_.reset();
         return true;
     }
 
     /** Replace the active swing with one bounded recovery plan. Keeps the donor
-     * leg and any prior airborne proof so landing confirmation can finish. */
+     * leg and any prior airborne proof so landing confirmation can finish.
+     * Accepts the current observed sample (same tick) so the pipeline can
+     * observe then replan without inventing a future sample ID. When
+     * `absolute_budget_s` is set, motion plus confirmation must fit inside it. */
     bool replanBoundedReturn(std::uint64_t now, std::uint64_t sample,
                              const RateFeasibleSwing& plan, double ground_z_m,
-                             std::optional<double> loaded_landing_window_s = std::nullopt) {
-        if (!plan_ || !now || !sample || now < last_us_ || sample <= last_sample_ ||
+                             std::optional<double> loaded_landing_window_s = std::nullopt,
+                             std::optional<double> absolute_budget_s = std::nullopt) {
+        if (!plan_ || !now || !sample || now < last_us_ || sample < last_sample_ ||
             !std::isfinite(ground_z_m) ||
             !(plan.duration_s > 0 && plan.duration_s <= kMaximumSwingS) ||
             !(plan.lift_s > 0 && plan.arrival_s >= plan.lift_s &&
@@ -98,6 +103,13 @@ public:
              !(*loaded_landing_window_s > 0.0 &&
                *loaded_landing_window_s <= kLandingGraceS))) {
             return false;
+        }
+        const double confirm_s = loaded_landing_window_s.value_or(0.0);
+        if (absolute_budget_s) {
+            if (!(std::isfinite(*absolute_budget_s) && *absolute_budget_s > 0.0) ||
+                plan.duration_s + confirm_s > *absolute_budget_s + 1e-12) {
+                return false;
+            }
         }
         plan_ = plan;
         start_us_ = last_us_ = now;
@@ -109,7 +121,15 @@ public:
         confirmed_delay_s_ = 0.0;
         contact_ticks_ = loaded_landing_ticks_ = clear_ticks_ = 0;
         descent_extension_m_ = apex_extension_m_ = 0.0;
+        last_outcome_.reset();
         return true;
+    }
+
+    /** Last terminal observe result, if the step ended since the previous take. */
+    [[nodiscard]] std::optional<Outcome> takeLastOutcome() {
+        const auto outcome = last_outcome_;
+        last_outcome_.reset();
+        return outcome;
     }
 
     Outcome observe(std::uint64_t now, std::uint64_t sample, bool usable,
@@ -240,6 +260,7 @@ public:
 
 private:
     Outcome end(Outcome outcome) {
+        last_outcome_ = outcome;
         plan_.reset();
         return outcome;
     }
@@ -285,6 +306,7 @@ private:
     unsigned loaded_landing_ticks_{};
     bool flew_{};
     bool follow_ground_{};
+    std::optional<Outcome> last_outcome_{};
 };
 
 // Observes an authorized ordinary swing relinquishing a held WAVE stance.
