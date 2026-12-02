@@ -1518,6 +1518,12 @@ std::string motionRunResultMetricsJson(const MotionRunResult& result,
           << formatDouble(result.mean_loaded_stance_commanded_sweep_mps[leg]);
     }
     o << ']';
+    o << ",\"mean_loaded_stance_pre_slew_sweep_mps\":[";
+    for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+        o << (leg == 0 ? "" : ",")
+          << formatDouble(result.mean_loaded_stance_pre_slew_sweep_mps[leg]);
+    }
+    o << ']';
     o << ",\"mean_loaded_stance_measured_sweep_mps\":[";
     for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
         o << (leg == 0 ? "" : ",")
@@ -1536,6 +1542,24 @@ std::string motionRunResultMetricsJson(const MotionRunResult& result,
           << formatDouble(result.mean_loaded_stance_tracking_error_m[leg]);
     }
     o << ']';
+    o << ",\"mean_loaded_stance_post_clamp_distortion_m\":[";
+    for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+        o << (leg == 0 ? "" : ",")
+          << formatDouble(result.mean_loaded_stance_post_clamp_distortion_m[leg]);
+    }
+    o << ']';
+    o << ",\"mean_loaded_stance_latched_length_m\":[";
+    for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+        o << (leg == 0 ? "" : ",")
+          << formatDouble(result.mean_loaded_stance_latched_length_m[leg]);
+    }
+    o << ']';
+    o << ",\"mean_loaded_stance_used_length_m\":[";
+    for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
+        o << (leg == 0 ? "" : ",")
+          << formatDouble(result.mean_loaded_stance_used_length_m[leg]);
+    }
+    o << ']';
     o << ",\"loaded_stance_samples\":[";
     for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
         o << (leg == 0 ? "" : ",") << result.loaded_stance_samples[leg];
@@ -1547,6 +1571,8 @@ std::string motionRunResultMetricsJson(const MotionRunResult& result,
                     result.loaded_stance_workspace_limited_samples);
     appendUintArray(o, ",\"loaded_stance_stroke_limited_samples\":",
                     result.loaded_stance_stroke_limited_samples);
+    appendUintArray(o, ",\"loaded_stance_hold_samples\":",
+                    result.loaded_stance_hold_samples);
     {
         std::size_t limiting_leg = 0;
         for (std::size_t leg = 1; leg < kNumLegs; ++leg) {

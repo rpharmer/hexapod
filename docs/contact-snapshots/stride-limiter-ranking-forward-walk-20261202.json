@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "kind": "stride_limiter_ranking",
+  "defaults": "off",
+  "physical": "deferred",
+  "sources": [
+    "completed_stride_table",
+    "walk_distance_metrics"
+  ],
+  "case": "forward_walk",
+  "ranked_limit_time": [
+    {
+      "id": "workspace_reach",
+      "family": "limit_time",
+      "metric": "workspace_hit_time_proxy_s",
+      "value_s": 3.0259419247091968,
+      "share_of_cycle": 0.5522222222222222,
+      "detail": "mean_workspace_hit_fraction=0.4713 over stance; 47.1% of stance samples",
+      "walk_metrics": {
+        "id": "workspace_reach",
+        "family": "limit_time",
+        "metric": "loaded_stance_workspace_limited_share",
+        "value": 0.5522222222222222,
+        "share_of_loaded_stance_samples": 0.5522222222222222,
+        "by_leg": [
+          0,
+          0,
+          229,
+          211,
+          261,
+          293
+        ],
+        "limiting_leg": 5,
+        "limiting_leg_name": "L1",
+        "detail": "workspace_limited=[0, 0, 229, 211, 261, 293], argmax=L1"
+      },
+      "share_of_loaded_stance_samples": 0.5522222222222222,
+      "limiting_leg_name": "L1",
+      "limiting_leg": 5,
+      "by_leg": [
+        0,
+        0,
+        229,
+        211,
+        261,
+        293
+      ],
+      "rank": 1
+    },
+    {
+      "id": "hold_wait",
+      "family": "limit_time",
+      "metric": "wait_hold_time_s",
+      "value_s": 0.81,
+      "share_of_cycle": 0.09222222222222222,
+      "detail": "mean_wait_hold_time_s=0.054000000000000006",
+      "walk_metrics": {
+        "id": "hold_wait",
+        "family": "limit_time",
+        "metric": "loaded_stance_hold_share",
+        "value": 0.09222222222222222,
+        "share_of_loaded_stance_samples": 0.09222222222222222,
+        "by_leg": [
+          45,
+          32,
+          32,
+          45,
+          10,
+          2
+        ],
+        "detail": "hold_samples=[45, 32, 32, 45, 10, 2]"
+      },
+      "share_of_loaded_stance_samples": 0.09222222222222222,
+      "by_leg": [
+        45,
+        32,
+        32,
+        45,
+        10,
+        2
+      ],
+      "rank": 2
+    },
+    {
+      "id": "stroke_clamp",
+      "family": "limit_time",
+      "metric": "loaded_stance_stroke_limited_share",
+      "value": 0.06111111111111111,
+      "share_of_loaded_stance_samples": 0.06111111111111111,
+      "by_leg": [
+        35,
+        25,
+        18,
+        29,
+        3,
+        0
+      ],
+      "detail": "stroke_limited=[35, 25, 18, 29, 3, 0]",
+      "rank": 3
+    },
+    {
+      "id": "unload_delay",
+      "family": "limit_time",
+      "metric": "unload_time_s",
+      "value_s": 0.44499999999999945,
+      "share_of_cycle": 0.03126097646645588,
+      "detail": "mean_unload_time_s=0.02966666666666663",
+      "rank": 4
+    },
+    {
+      "id": "slew_limit",
+      "family": "limit_time",
+      "metric": "loaded_stance_slew_limited_share",
+      "value": 0.030555555555555555,
+      "share_of_loaded_stance_samples": 0.030555555555555555,
+      "by_leg": [
+        10,
+        3,
+        12,
+        7,
+        12,
+        11
+      ],
+      "detail": "slew_limited=[10, 3, 12, 7, 12, 11]",
+      "rank": 5
+    },
+    {
+      "id": "settle_delay",
+      "family": "limit_time",
+      "metric": "settle_time_s",
+      "value_s": 0.023076923076922842,
+      "share_of_cycle": 0.0016211396611817942,
+      "detail": "mean_settle_time_s=0.0015384615384615228",
+      "rank": 6
+    }
+  ],
+  "ranked_lost_stroke": [
+    {
+      "id": "lateral_stroke_waste",
+      "family": "lost_stroke",
+      "metric": "lateral_stroke_m",
+      "value_m": 0.020689580250319504,
+      "share_of_commanded": 0.4111236177288152,
+      "detail": "mean_lateral_stroke_m=0.0207",
+      "rank": 1
+    },
+    {
+      "id": "lost_along_track_stroke",
+      "family": "lost_stroke",
+      "metric": "commanded_minus_propulsion_m",
+      "value_m": 0.013518861507719804,
+      "share_of_commanded": 0.2686339299001855,
+      "detail": "mean_commanded=0.0503 m, mean_propulsion=0.0368 m, useful_over_commanded=0.9525075463521957",
+      "walk_metrics": {
+        "id": "lost_along_track_stroke",
+        "family": "lost_stroke",
+        "metric": "latched_minus_used_length_m",
+        "value_m": 0.051596833333333335,
+        "by_leg_m": [
+          0.050496,
+          0.060402000000000004,
+          0.060687,
+          0.050499,
+          0.039091,
+          0.048406
+        ],
+        "detail": "latched=[0.078475, 0.087275, 0.087782, 0.07875, 0.078573, 0.087672], used=[0.027979, 0.026873, 0.027095, 0.028251, 0.039482, 0.039266]"
+      },
+      "rank": 2
+    }
+  ],
+  "ranked_actuator": [
+    {
+      "id": "torque_envelope",
+      "family": "actuator",
+      "metric": "peak_solver_servo_torque_utilization",
+      "value": 0.434327572584,
+      "detail": "Sim peak utilization only; physical supply deferred.",
+      "rank": 1
+    }
+  ],
+  "primary_limiter": "workspace_reach",
+  "intervention_candidate": {
+    "name": "tripod_forward_workspace_stance_shift_v0",
+    "status": "observation_candidate",
+    "defaults_promoted": false,
+    "release_ready": false,
+    "physical": "deferred",
+    "primary_limiter": "workspace_reach",
+    "rationale": "Completed-stride and walk_distance evidence show workspace-hit time dominating the limit budget (~half of stance samples; L1 argmax), while torque saturation is absent and unload/settle are smaller. Roadmap \u00a75.2 starts with recovering useful stroke when reach runs out.",
+    "opt_in_flag": "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1",
+    "opt_in_scope": [
+      "TRIPOD forward_walk only for first A/B",
+      "Score with rank_stride_limiters.py + analyze_completed_strides.py"
+    ],
+    "known_risks": [
+      "Prior WAVE A19 placement on this screen aborted mid-route; do not enable on WAVE screens.",
+      "Still default-off; not a production lever."
+    ],
+    "rollback": "unset HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN",
+    "success_metrics": [
+      "lower mean_workspace_hit_fraction / workspace_limited sample share",
+      "higher mean_useful_over_commanded or mean_propulsion_stroke_m",
+      "hold / fault counts not worse on the short forward_walk gate"
+    ],
+    "retain_gates": [
+      "solver_held_steps == 0 on short forward_walk",
+      "walk_distance forward_walk passed"
+    ],
+    "selection": "selected",
+    "selection_reason": "Top limit-time limiter is workspace_reach; candidate matches \u00a75.2 foothold / placement recovery under opt-in only."
+  },
+  "notes": [
+    "Primary ranking is limit-time (\u00a75.1 'time spent at the limit').",
+    "Lost-stroke is a secondary board (along-track / lateral waste).",
+    "Physical supply / current / thermal are deferred and not ranked.",
+    "Torque rows are simulated headroom only.",
+    "Workspace-hit time is a stance-sample proxy, not a stopwatch of saturated IK."
+  ],
+  "captured": "2026-12-02 Europe/London",
+  "ab_snapshot": "docs/contact-snapshots/stride-intervention-ab-stance-shift-forward-walk-20261202.json"
+}

@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "kind": "stride_intervention_ab_snapshot",
+  "defaults": "off",
+  "case": "forward_walk",
+  "captured": "2026-12-02 Europe/London",
+  "step_limit": 600,
+  "candidate": "tripod_forward_workspace_stance_shift_v0",
+  "opt_in_flag": "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1",
+  "baseline": {
+    "workspace_hit_fraction_stride": 0.47133051786747604,
+    "workspace_limited_share_samples": 0.5522222222222222,
+    "useful_over_commanded": 0.9525075463521957,
+    "propulsion_stroke_m": 0.0368056135604256,
+    "walk_path_length_m": 0.365179,
+    "solver_held_steps": 0,
+    "passed": true,
+    "limiting_leg": "L1"
+  },
+  "opt_in": {
+    "workspace_hit_fraction_stride": 0.3717120065874119,
+    "workspace_limited_share_samples": 0.4664410603496898,
+    "useful_over_commanded": 1.2564523703368264,
+    "propulsion_stroke_m": 0.038915953163443755,
+    "walk_path_length_m": 0.363155,
+    "solver_held_steps": 0,
+    "passed": true,
+    "limiting_leg": "L1"
+  },
+  "delta_opt_in_minus_baseline": {
+    "workspace_hit_fraction_stride": -0.09961851128006416,
+    "workspace_limited_share_samples": -0.08578116187253237,
+    "useful_over_commanded": 0.30394482398463074,
+    "propulsion_stroke_m": 0.002110339603018152,
+    "walk_path_length_m": -0.0020239999999999703,
+    "solver_held_steps": 0,
+    "passed": 0,
+    "limiting_leg": null
+  },
+  "verdict": "keep_opt_in_only",
+  "verdict_reason": "Short TRIPOD forward_walk A/B reduced workspace-hit share and raised propulsion with zero held and a passing gate. Prior WAVE A19 risk remains; do not promote defaults."
+}

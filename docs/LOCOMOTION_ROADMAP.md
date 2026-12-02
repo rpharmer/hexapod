@@ -163,7 +163,10 @@ when physical work is resumed with separate approval.
 
 Use the [progress and capacity campaign](LOCOMOTION_PROGRESS_CAPACITY_CAMPAIGN.md)
 for the earlier results. Start with observation and rank the limitations
-by time spent at the limit.
+by time spent at the limit. The live observation map of §5.1 accounting
+fields to harnesses/traces is
+[STRIDE_CAPACITY_OBSERVATION.md](STRIDE_CAPACITY_OBSERVATION.md)
+(`scripts/list_stride_capacity_observation.py`).
 
 1. Measure each stride from actual liftoff and touchdown. Separate
    commanded stroke, achievable stroke, the portion used for propulsion,
@@ -265,3 +268,18 @@ fixture and publish the supported profile only after its stated gate.
   rollback pointer (defaults still off; not release-ready). §3 may pause
   for §5 capacity work while plant independent cadence / RIPPLE breadth
   remain deferred.
+- Complementary §5 observation inventory:
+  [stride capacity observation](STRIDE_CAPACITY_OBSERVATION.md) and
+  `scripts/list_stride_capacity_observation.py` (observation-only; walk_distance
+  JSON emits latched/used stroke fields; completed-stride table via
+  `scripts/analyze_completed_strides.py` on opt-in capacity traces, with
+  servo-capacity limiting-joint join and `--boundary actual_contact` /
+  `--boundary compare`). Limiter ranking via
+  `scripts/rank_stride_limiters.py`; first sim-only candidate
+  `tripod_forward_workspace_stance_shift_v0` =
+  `HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1` (defaults still off; WAVE risk).
+  Next-limiter ±X A/Bs: hold-off diagnostic-only; unload-hold rejected for
+  unload; stroke_clamp has no dedicated lever; stance-shift keep-opt-in on
+  TRIPOD ±X. Sustained (step_limit 1800) + slow-forward clearance retain under
+  the same opt-in; defaults still off; WAVE screens forbidden. Next: freeze
+  workspace stance-shift opt-in; physical supply deferred with the pilot.
