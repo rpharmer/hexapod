@@ -189,6 +189,8 @@ void parseTuningSection(const toml::value& root,
       root, "Tuning.NavExecutableFootholdsLive", false);
   out.navTerrainFootholdLive = config_validation::parseBoolWithFallback(
       root, "Tuning.NavTerrainFootholdLive", false);
+  out.navObstacleRecoveryLive = config_validation::parseBoolWithFallback(
+      root, "Tuning.NavObstacleRecoveryLive", false);
   out.governorLowSpeedPlanarCutoffMps = config_validation::parseDoubleWithFallback(
       root, "Tuning.GovernorLowSpeedPlanarCutoffMps", control_config::kDefaultGovernorLowSpeedPlanarCutoffMps,
       0.0, 1.0, "tuning", logger);

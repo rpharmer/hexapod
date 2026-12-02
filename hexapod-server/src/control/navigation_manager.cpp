@@ -84,6 +84,22 @@ void NavigationManager::startNavigateToPose(MotionIntent walk_base,
     monitor_.terrain_sensor_authority = false;
     monitor_.terrain_release_authority_measured_owner = true;
     terrain_proposal_id_ = 0;
+    monitor_.obstacle_recovery_live =
+        nav_obstacle_live::liveEnabled(nav_bridge_config_.obstacle_recovery_live);
+    monitor_.obstacle_proposal_emitted = false;
+    monitor_.obstacle_gait_verdict = "";
+    monitor_.obstacle_gait_reason = "";
+    monitor_.obstacle_gait_selected = "";
+    monitor_.obstacle_replan_verdict = "";
+    monitor_.obstacle_replan_reason = "";
+    monitor_.obstacle_recovery_verdict = "";
+    monitor_.obstacle_recovery_reason = "";
+    monitor_.obstacle_sensor_authority = false;
+    monitor_.obstacle_release_authority_measured_owner = true;
+    monitor_.obstacle_live_authority = false;
+    obstacle_recovery_steps_used_ = 0;
+    obstacle_gait_stable_ticks_ = 0;
+    obstacle_last_speed_mps_ = 0.0;
 }
 
 void NavigationManager::startRawFollowWaypoints(MotionIntent walk_base,
@@ -262,6 +278,7 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
             monitor_.map_fresh = snapshot.fresh;
             monitor_.nearest_obstacle_distance_m = snapshot.nearest_obstacle_distance_m;
             maybeEvaluateTerrainProposalLocked(pose, snapshot, now);
+            maybeEvaluateObstacleProposalLocked(pose, snapshot, now);
         }
 
         nav_executable_live::TickResult result{};
@@ -373,6 +390,21 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
         monitor_.terrain_release_authority_measured_owner = true;
     }
 
+    if (!nav_obstacle_live::liveEnabled(nav_bridge_config_.obstacle_recovery_live)) {
+        monitor_.obstacle_recovery_live = false;
+        monitor_.obstacle_proposal_emitted = false;
+        monitor_.obstacle_gait_verdict = "";
+        monitor_.obstacle_gait_reason = "";
+        monitor_.obstacle_gait_selected = "";
+        monitor_.obstacle_replan_verdict = "";
+        monitor_.obstacle_replan_reason = "";
+        monitor_.obstacle_recovery_verdict = "";
+        monitor_.obstacle_recovery_reason = "";
+        monitor_.obstacle_sensor_authority = false;
+        monitor_.obstacle_release_authority_measured_owner = true;
+        monitor_.obstacle_live_authority = false;
+    }
+
     if (!map_aware_mode_) {
         MotionIntent out = bridge_.mergeIntent(fallback, est, dt_s);
         refreshMonitorFromBridge();
@@ -401,6 +433,7 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
     }
 
     maybeEvaluateTerrainProposalLocked(pose, snapshot, now);
+    maybeEvaluateObstacleProposalLocked(pose, snapshot, now);
 
     const bool need_replan =
         !bridge_.active() ||
@@ -806,4 +839,90 @@ void NavigationManager::maybeEvaluateTerrainProposalLocked(const NavPose2d& pose
             : "";
     monitor_.terrain_sensor_authority = false;
     monitor_.terrain_release_authority_measured_owner = true;
+}
+
+void NavigationManager::maybeEvaluateObstacleProposalLocked(const NavPose2d& pose,
+                                                            const LocalMapSnapshot& snapshot,
+                                                            const TimePointUs now) {
+    (void)now;
+    const bool live =
+        nav_obstacle_live::liveEnabled(nav_bridge_config_.obstacle_recovery_live);
+    monitor_.obstacle_recovery_live = live;
+    if (!live) {
+        monitor_.obstacle_proposal_emitted = false;
+        monitor_.obstacle_gait_verdict = "";
+        monitor_.obstacle_gait_reason = "";
+        monitor_.obstacle_gait_selected = "";
+        monitor_.obstacle_replan_verdict = "";
+        monitor_.obstacle_replan_reason = "";
+        monitor_.obstacle_recovery_verdict = "";
+        monitor_.obstacle_recovery_reason = "";
+        monitor_.obstacle_sensor_authority = false;
+        monitor_.obstacle_release_authority_measured_owner = true;
+        monitor_.obstacle_live_authority = false;
+        return;
+    }
+
+    const double speed = std::hypot(walk_base_.cmd_vx_mps.value, walk_base_.cmd_vy_mps.value);
+    if (std::abs(speed - obstacle_last_speed_mps_) < 1e-3) {
+        ++obstacle_gait_stable_ticks_;
+    } else {
+        obstacle_gait_stable_ticks_ = 1;
+        obstacle_last_speed_mps_ = speed;
+    }
+
+    const bool obstacle_ahead =
+        snapshot.nearest_obstacle_distance_m >= 0.0 &&
+        snapshot.nearest_obstacle_distance_m < 0.35;
+    const bool path_clear = !obstacle_ahead;
+
+    nav_obstacle_live::ProposalTickInput input{};
+    input.gait.current = nav_obstacle_live::gaitLabelFromType(walk_base_.gait);
+    input.gait.commanded_speed_mps = speed;
+    input.gait.stable_ticks_at_speed = obstacle_gait_stable_ticks_;
+    input.gait.support_boundary_safe = true;
+    input.gait.request_ripple = false;
+    input.gait.request_rollback_wave = false;
+
+    input.replan.goal = {goal_pose_.x_m, goal_pose_.y_m};
+    // Bounded lateral alternate proposal (observation only).
+    const double lateral = obstacle_ahead ? 0.12 : 0.0;
+    input.replan.proposed_alternate = {goal_pose_.x_m, goal_pose_.y_m + lateral};
+    input.replan.obstacle_ahead = obstacle_ahead;
+    input.replan.occupancy_clear_on_alternate = snapshot.fresh || !snapshot.has_primary_observations;
+    input.replan.stop_available = true;
+    input.replan.path_clear = path_clear;
+
+    input.recovery.requested_lateral_offset_m = obstacle_ahead ? 0.10 : 0.0;
+    input.recovery.recovery_steps_used = obstacle_recovery_steps_used_;
+    input.recovery.obstacle_present = obstacle_ahead;
+    input.recovery.path_now_clear = path_clear;
+    input.recovery.occupancy_ok = snapshot.fresh || !snapshot.has_primary_observations;
+    input.recovery.stop_available = true;
+
+    const nav_obstacle_live::ProposalTickResult result =
+        nav_obstacle_live::evaluateProposalTick(input);
+
+    monitor_.obstacle_proposal_emitted =
+        result.gait_emitted || result.replan_emitted || result.recovery_emitted;
+    monitor_.obstacle_gait_verdict = nav_recovery::verdictName(result.gait.verdict);
+    monitor_.obstacle_gait_reason = nav_recovery::reasonName(result.gait.reason);
+    monitor_.obstacle_gait_selected = nav_recovery::gaitLabelName(result.gait.selected);
+    monitor_.obstacle_replan_verdict = nav_recovery::verdictName(result.replan.verdict);
+    monitor_.obstacle_replan_reason = nav_recovery::reasonName(result.replan.reason);
+    monitor_.obstacle_recovery_verdict = nav_recovery::verdictName(result.recovery.verdict);
+    monitor_.obstacle_recovery_reason = nav_recovery::reasonName(result.recovery.reason);
+    monitor_.obstacle_sensor_authority = false;
+    monitor_.obstacle_release_authority_measured_owner = true;
+    monitor_.obstacle_live_authority = false;
+
+    // Track recovery steps for bounded proposal observation only (no plant apply).
+    if (result.recovery.verdict == nav_recovery::Verdict::Recover) {
+        ++obstacle_recovery_steps_used_;
+    } else if (result.recovery.verdict == nav_recovery::Verdict::Hold &&
+               result.recovery.reason == nav_recovery::Reason::RecoveryClear) {
+        obstacle_recovery_steps_used_ = 0;
+    }
+
+    (void)pose;
 }

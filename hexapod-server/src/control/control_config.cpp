@@ -105,6 +105,7 @@ ControlConfig fromParsedToml(const ParsedToml& config) {
     parsed.nav_bridge.body_frame_integral_abs_cap_m_s = config.navBodyFrameIntegralAbsCapMetersSeconds;
     parsed.nav_bridge.executable_footholds_live = config.navExecutableFootholdsLive;
     parsed.nav_bridge.terrain_foothold_live = config.navTerrainFootholdLive;
+    parsed.nav_bridge.obstacle_recovery_live = config.navObstacleRecoveryLive;
     parsed.command_governor.low_speed_planar_cutoff_mps = config.governorLowSpeedPlanarCutoffMps;
     parsed.command_governor.low_speed_yaw_cutoff_radps = config.governorLowSpeedYawCutoffRadps;
     parsed.command_governor.startup_support_margin_m = config.governorStartupSupportMarginM;

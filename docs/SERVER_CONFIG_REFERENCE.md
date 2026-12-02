@@ -469,6 +469,9 @@ Primary parser: `tuning_section_parser.cpp`.
   terrain observation + foothold-admission proposals; also
   `HEXAPOD_NAV_TERRAIN_LIVE=1`. See
   [NAVIGATION_TERRAIN_LIVE_ADAPTER.md](NAVIGATION_TERRAIN_LIVE_ADAPTER.md).
+- `Tuning.NavObstacleRecoveryLive` (bool, default `false`) — opt-in §6.4 live
+  gait-choice / obstacle-recovery proposals; also `HEXAPOD_NAV_OBSTACLE_LIVE=1`.
+  See [NAVIGATION_OBSTACLE_LIVE_ADAPTER.md](NAVIGATION_OBSTACLE_LIVE_ADAPTER.md).
 
 ### Command governor
 
