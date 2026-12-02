@@ -287,8 +287,10 @@ fixture and publish the supported profile only after its stated gate.
   TRIPOD ±X. Sustained (step_limit 1800) + slow-forward clearance retain under
   the same opt-in; defaults still off; WAVE screens forbidden. Workspace
   stance-shift frozen opt-in; physical supply deferred with the pilot.
-- §6.1 first slice: [navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md)
-  — pure `nav_executable_motion` straight-approach Progress/Adjust/Stop
-  fixtures against the §3 TRIPOD envelope seed (`scripts/list_navigation_executable_footholds.py`).
-  Defaults off; no live NavigationManager adapter; sensor/ToF deferred.
-  Next: opt-in live adapter or turn-and-walk / lateral fixtures.
+- §6.1: [navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md)
+  — pure `nav_executable_motion` Progress/Adjust/Stop against the §3 TRIPOD
+  envelope seed: straight approach plus turn-and-walk phases (Turning /
+  Walking / SettlingYaw) for longer goals
+  (`scripts/list_navigation_executable_footholds.py`). Defaults off; no live
+  NavigationManager adapter; sensor/ToF deferred. Next: short lateral
+  correction fixtures or opt-in live adapter.

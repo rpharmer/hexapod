@@ -22,6 +22,64 @@ double clampAbs(double value, double limit) {
     return std::clamp(value, -limit, limit);
 }
 
+double wrapPi(double rad) {
+    while (rad > kPi) {
+        rad -= 2.0 * kPi;
+    }
+    while (rad < -kPi) {
+        rad += 2.0 * kPi;
+    }
+    return rad;
+}
+
+bool commonStops(const QualifiedEnvelope& envelope, const Request& request, Decision& out) {
+    out.request_id = request.request_id;
+    out.mode = request.mode;
+    if (request.cancel) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::Cancelled;
+        out.detail = "cancel requested";
+        return true;
+    }
+    if (!envelope.available) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::EnvelopeUnavailable;
+        out.detail = "qualified envelope unavailable";
+        return true;
+    }
+    if (request.requested_gait != envelope.gait) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::GaitNotInEnvelope;
+        out.detail = "requested gait outside qualified envelope";
+        return true;
+    }
+    return false;
+}
+
+double chooseSpeed(const Request& request, double max_axis, double nominal, bool* clamped) {
+    double desired = request.requested_speed_mps;
+    if (desired <= kEpsM) {
+        desired = nominal;
+    }
+    *clamped = desired > max_axis + kEpsM;
+    if (*clamped) {
+        desired = max_axis;
+    }
+    return clampAbs(desired, max_axis);
+}
+
+double chooseYawRate(const Request& request, double max_yaw, double nominal, bool* clamped) {
+    double desired = request.requested_yaw_rate_radps;
+    if (desired <= kEpsRad) {
+        desired = nominal;
+    }
+    *clamped = desired > max_yaw + kEpsRad;
+    if (*clamped) {
+        desired = max_yaw;
+    }
+    return clampAbs(desired, max_yaw);
+}
+
 }  // namespace
 
 QualifiedEnvelope tripodLevelFloorSeedEnvelope() {
@@ -34,8 +92,11 @@ QualifiedEnvelope tripodLevelFloorSeedEnvelope() {
     env.max_strafe_mps = 0.05;
     env.max_yaw_radps = 0.45;
     env.nominal_forward_mps = 0.08;
+    env.nominal_yaw_radps = kDefaultNominalYawRadps;
     env.goal_tolerance_m = kDefaultGoalToleranceM;
     env.cross_track_tolerance_m = kDefaultCrossTrackToleranceM;
+    env.yaw_tolerance_rad = kDefaultYawToleranceRad;
+    env.long_goal_min_range_m = kDefaultLongGoalMinRangeM;
     env.available = true;
     return env;
 }
@@ -70,6 +131,8 @@ const char* stopReasonName(StopReason reason) {
             return "zero_displacement_goal";
         case StopReason::EnvelopeUnavailable:
             return "envelope_unavailable";
+        case StopReason::YawNotInEnvelope:
+            return "yaw_not_in_envelope";
     }
     return "unknown";
 }
@@ -82,30 +145,39 @@ const char* adjustReasonName(AdjustReason reason) {
             return "speed_clamped_to_envelope";
         case AdjustReason::ProjectedOntoApproachAxis:
             return "projected_onto_approach_axis";
+        case AdjustReason::YawRateClampedToEnvelope:
+            return "yaw_rate_clamped_to_envelope";
+    }
+    return "unknown";
+}
+
+const char* approachModeName(ApproachMode mode) {
+    switch (mode) {
+        case ApproachMode::Straight:
+            return "straight";
+        case ApproachMode::TurnAndWalk:
+            return "turn_and_walk";
+    }
+    return "unknown";
+}
+
+const char* approachPhaseName(ApproachPhase phase) {
+    switch (phase) {
+        case ApproachPhase::None:
+            return "none";
+        case ApproachPhase::Turning:
+            return "turning";
+        case ApproachPhase::Walking:
+            return "walking";
+        case ApproachPhase::SettlingYaw:
+            return "settling_yaw";
     }
     return "unknown";
 }
 
 Decision evaluateStraightApproach(const QualifiedEnvelope& envelope, const Request& request) {
     Decision out;
-    out.request_id = request.request_id;
-
-    if (request.cancel) {
-        out.kind = OutcomeKind::Stop;
-        out.stop = StopReason::Cancelled;
-        out.detail = "cancel requested";
-        return out;
-    }
-    if (!envelope.available) {
-        out.kind = OutcomeKind::Stop;
-        out.stop = StopReason::EnvelopeUnavailable;
-        out.detail = "qualified envelope unavailable";
-        return out;
-    }
-    if (request.requested_gait != envelope.gait) {
-        out.kind = OutcomeKind::Stop;
-        out.stop = StopReason::GaitNotInEnvelope;
-        out.detail = "requested gait outside qualified envelope";
+    if (commonStops(envelope, request, out)) {
         return out;
     }
 
@@ -113,6 +185,8 @@ Decision evaluateStraightApproach(const QualifiedEnvelope& envelope, const Reque
     out.progress_along_approach_m = 0.0;
     out.remaining_along_approach_m = body_goal.x_m;
     out.cross_track_m = body_goal.y_m;
+    out.path_bearing_rad = request.pose.yaw_rad;
+    out.heading_error_rad = 0.0;
 
     const double planar = std::hypot(body_goal.x_m, body_goal.y_m);
     if (planar <= envelope.goal_tolerance_m) {
@@ -153,19 +227,10 @@ Decision evaluateStraightApproach(const QualifiedEnvelope& envelope, const Reque
     }
 
     const bool reverse = body_goal.x_m < 0.0;
-
-    const double max_axis =
-        reverse ? envelope.max_reverse_mps : envelope.max_forward_mps;
-    double desired = request.requested_speed_mps;
-    if (desired <= kEpsM) {
-        desired = envelope.nominal_forward_mps;
-    }
+    const double max_axis = reverse ? envelope.max_reverse_mps : envelope.max_forward_mps;
     bool speed_clamped = false;
-    if (desired > max_axis + kEpsM) {
-        desired = max_axis;
-        speed_clamped = true;
-    }
-    desired = clampAbs(desired, max_axis);
+    const double desired =
+        chooseSpeed(request, max_axis, envelope.nominal_forward_mps, &speed_clamped);
     if (desired <= kEpsM) {
         out.kind = OutcomeKind::Stop;
         out.stop = StopReason::EnvelopeUnavailable;
@@ -178,18 +243,14 @@ Decision evaluateStraightApproach(const QualifiedEnvelope& envelope, const Reque
     cmd.vx_body_mps = reverse ? -desired : desired;
     cmd.vy_body_mps = 0.0;
     cmd.yaw_rate_radps = 0.0;
-    if (!request.hold_heading) {
-        // Straight-approach slice still refuses yaw commands; report adjust.
-        // Future turn-and-walk belongs in a later slice.
-        cmd.yaw_rate_radps = 0.0;
-    }
 
     const bool projected = std::abs(body_goal.y_m) > kEpsM &&
                            std::abs(body_goal.y_m) <= envelope.cross_track_tolerance_m;
 
     out.command = cmd;
     out.commanded_speed_mps = desired;
-    // Signed remaining along body ±X (positive = goal still ahead).
+    out.commanded_yaw_rate_radps = 0.0;
+    out.phase = ApproachPhase::Walking;
     out.remaining_along_approach_m = axis_remaining;
     out.progress_along_approach_m = axis_remaining;
 
@@ -211,12 +272,164 @@ Decision evaluateStraightApproach(const QualifiedEnvelope& envelope, const Reque
     return out;
 }
 
+Decision evaluateTurnAndWalk(const QualifiedEnvelope& envelope, const Request& request) {
+    Decision out;
+    if (commonStops(envelope, request, out)) {
+        return out;
+    }
+
+    const double dx = request.goal.x_m - request.pose.x_m;
+    const double dy = request.goal.y_m - request.pose.y_m;
+    const double planar = std::hypot(dx, dy);
+    const Pose2d body_goal = goalInBody(request.pose, request.goal);
+    out.cross_track_m = body_goal.y_m;
+    out.remaining_along_approach_m = planar;
+    out.progress_along_approach_m = planar;
+
+    const bool xy_reached = planar <= envelope.goal_tolerance_m;
+    const double yaw_error_to_goal = wrapPi(request.goal.yaw_rad - request.pose.yaw_rad);
+
+    if (xy_reached) {
+        if (request.require_final_yaw &&
+            std::abs(yaw_error_to_goal) > envelope.yaw_tolerance_rad) {
+            if (envelope.max_yaw_radps <= kEpsRad) {
+                out.kind = OutcomeKind::Stop;
+                out.stop = StopReason::YawNotInEnvelope;
+                out.detail = "final yaw settle needs yaw in envelope";
+                return out;
+            }
+            bool yaw_clamped = false;
+            const double rate = chooseYawRate(
+                request, envelope.max_yaw_radps, envelope.nominal_yaw_radps, &yaw_clamped);
+            if (rate <= kEpsRad) {
+                out.kind = OutcomeKind::Stop;
+                out.stop = StopReason::YawNotInEnvelope;
+                out.detail = "yaw rate limit is zero";
+                return out;
+            }
+            BodyMotionCommand cmd;
+            cmd.gait = envelope.gait;
+            cmd.vx_body_mps = 0.0;
+            cmd.vy_body_mps = 0.0;
+            cmd.yaw_rate_radps = (yaw_error_to_goal >= 0.0) ? rate : -rate;
+            out.command = cmd;
+            out.phase = ApproachPhase::SettlingYaw;
+            out.heading_error_rad = yaw_error_to_goal;
+            out.path_bearing_rad = request.goal.yaw_rad;
+            out.commanded_yaw_rate_radps = cmd.yaw_rate_radps;
+            out.commanded_speed_mps = 0.0;
+            if (yaw_clamped) {
+                out.kind = OutcomeKind::Adjust;
+                out.adjust = AdjustReason::YawRateClampedToEnvelope;
+                out.detail = "final yaw settle; yaw rate clamped to envelope";
+            } else {
+                out.kind = OutcomeKind::Progress;
+                out.detail = "final yaw settle after XY arrival";
+            }
+            return out;
+        }
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::GoalReached;
+        out.detail = request.require_final_yaw ? "XY and yaw within tolerance"
+                                              : "within goal tolerance";
+        return out;
+    }
+
+    if (planar <= kEpsM) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::ZeroDisplacementGoal;
+        out.detail = "zero displacement goal";
+        return out;
+    }
+
+    const double path_bearing = std::atan2(dy, dx);
+    const double heading_error = wrapPi(path_bearing - request.pose.yaw_rad);
+    out.path_bearing_rad = path_bearing;
+    out.heading_error_rad = heading_error;
+
+    // Turn phase: face the path before walking.
+    if (std::abs(heading_error) > envelope.yaw_tolerance_rad) {
+        if (envelope.max_yaw_radps <= kEpsRad) {
+            out.kind = OutcomeKind::Stop;
+            out.stop = StopReason::YawNotInEnvelope;
+            out.detail = "turn-and-walk needs yaw in envelope";
+            return out;
+        }
+        bool yaw_clamped = false;
+        const double rate = chooseYawRate(
+            request, envelope.max_yaw_radps, envelope.nominal_yaw_radps, &yaw_clamped);
+        if (rate <= kEpsRad) {
+            out.kind = OutcomeKind::Stop;
+            out.stop = StopReason::YawNotInEnvelope;
+            out.detail = "yaw rate limit is zero";
+            return out;
+        }
+        BodyMotionCommand cmd;
+        cmd.gait = envelope.gait;
+        cmd.vx_body_mps = 0.0;
+        cmd.vy_body_mps = 0.0;
+        cmd.yaw_rate_radps = (heading_error >= 0.0) ? rate : -rate;
+        out.command = cmd;
+        out.phase = ApproachPhase::Turning;
+        out.commanded_yaw_rate_radps = cmd.yaw_rate_radps;
+        out.commanded_speed_mps = 0.0;
+        if (yaw_clamped) {
+            out.kind = OutcomeKind::Adjust;
+            out.adjust = AdjustReason::YawRateClampedToEnvelope;
+            out.detail = "turn phase; yaw rate clamped to envelope";
+        } else {
+            out.kind = OutcomeKind::Progress;
+            out.detail = "turn phase toward path bearing";
+        }
+        return out;
+    }
+
+    // Walk phase: heading aligned; drive forward along body +X (path ahead).
+    bool speed_clamped = false;
+    const double desired =
+        chooseSpeed(request, envelope.max_forward_mps, envelope.nominal_forward_mps, &speed_clamped);
+    if (desired <= kEpsM) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::EnvelopeUnavailable;
+        out.detail = "forward speed limit is zero";
+        return out;
+    }
+    BodyMotionCommand cmd;
+    cmd.gait = envelope.gait;
+    cmd.vx_body_mps = desired;
+    cmd.vy_body_mps = 0.0;
+    cmd.yaw_rate_radps = 0.0;
+    out.command = cmd;
+    out.phase = ApproachPhase::Walking;
+    out.commanded_speed_mps = desired;
+    out.commanded_yaw_rate_radps = 0.0;
+    out.remaining_along_approach_m = body_goal.x_m;
+    out.progress_along_approach_m = body_goal.x_m;
+    if (speed_clamped) {
+        out.kind = OutcomeKind::Adjust;
+        out.adjust = AdjustReason::SpeedClampedToEnvelope;
+        out.detail = "walk phase; speed clamped to envelope";
+    } else {
+        out.kind = OutcomeKind::Progress;
+        out.detail = "walk phase along path bearing";
+    }
+    return out;
+}
+
+Decision evaluate(const QualifiedEnvelope& envelope, const Request& request) {
+    if (request.mode == ApproachMode::TurnAndWalk) {
+        return evaluateTurnAndWalk(envelope, request);
+    }
+    return evaluateStraightApproach(envelope, request);
+}
+
 Fixture makeFixture(FixtureId id) {
     Fixture fixture;
     fixture.id = id;
     fixture.envelope = tripodLevelFloorSeedEnvelope();
     fixture.request.requested_gait = GaitType::TRIPOD;
     fixture.request.hold_heading = true;
+    fixture.request.mode = ApproachMode::Straight;
     fixture.request.request_id = static_cast<std::uint64_t>(id) + 1;
 
     switch (id) {
@@ -224,21 +437,23 @@ Fixture makeFixture(FixtureId id) {
             fixture.label = "straight_approach_progress";
             fixture.request.pose = {0.0, 0.0, 0.0};
             fixture.request.goal = {0.20, 0.0, 0.0};
-            fixture.request.requested_speed_mps = 0.0;  // nominal
+            fixture.request.requested_speed_mps = 0.0;
             fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::Walking;
             break;
         case FixtureId::SpeedClampAdjust:
             fixture.label = "speed_clamp_adjust";
             fixture.request.pose = {0.0, 0.0, 0.0};
             fixture.request.goal = {0.40, 0.0, 0.0};
-            fixture.request.requested_speed_mps = 0.50;  // above 0.20 envelope
+            fixture.request.requested_speed_mps = 0.50;
             fixture.expected_kind = OutcomeKind::Adjust;
             fixture.expected_adjust = AdjustReason::SpeedClampedToEnvelope;
+            fixture.expected_phase = ApproachPhase::Walking;
             break;
         case FixtureId::GoalReachedStop:
             fixture.label = "goal_reached_stop";
             fixture.request.pose = {0.0, 0.0, 0.0};
-            fixture.request.goal = {0.02, 0.0, 0.0};  // inside 0.05 m tol
+            fixture.request.goal = {0.02, 0.0, 0.0};
             fixture.expected_kind = OutcomeKind::Stop;
             fixture.expected_stop = StopReason::GoalReached;
             break;
@@ -256,22 +471,82 @@ Fixture makeFixture(FixtureId id) {
             fixture.request.goal = {-0.20, 0.0, 0.0};
             fixture.request.requested_speed_mps = 0.0;
             fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::Walking;
             break;
         case FixtureId::OffAxisRejectStop:
             fixture.label = "off_axis_reject_stop";
             fixture.request.pose = {0.0, 0.0, 0.0};
-            // Along-track still outside tolerance; lateral dominates.
             fixture.request.goal = {0.10, 0.20, 0.0};
             fixture.expected_kind = OutcomeKind::Stop;
             fixture.expected_stop = StopReason::OffAxisGoal;
             break;
         case FixtureId::OvershootStop:
             fixture.label = "overshoot_stop";
-            // Along-track error 0; cross-track 0.10 m > goal tolerance.
             fixture.request.pose = {0.20, 0.0, 0.0};
             fixture.request.goal = {0.20, 0.10, 0.0};
             fixture.expected_kind = OutcomeKind::Stop;
             fixture.expected_stop = StopReason::Overshoot;
+            break;
+        case FixtureId::TurnAndWalkTurnPhaseProgress:
+            fixture.label = "turn_and_walk_turn_phase_progress";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            // Long diagonal goal; heading 0 → need ~π/4 turn first.
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.50, 0.50, 0.0};
+            fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::Turning;
+            break;
+        case FixtureId::TurnAndWalkWalkPhaseProgress:
+            fixture.label = "turn_and_walk_walk_phase_progress";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            // Heading already on path bearing (π/4).
+            fixture.request.pose = {0.0, 0.0, kPi / 4.0};
+            fixture.request.goal = {0.50, 0.50, 0.0};
+            fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::Walking;
+            break;
+        case FixtureId::TurnAndWalkYawClampAdjust:
+            fixture.label = "turn_and_walk_yaw_clamp_adjust";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.50, 0.50, 0.0};
+            fixture.request.requested_yaw_rate_radps = 1.0;  // above 0.45
+            fixture.expected_kind = OutcomeKind::Adjust;
+            fixture.expected_adjust = AdjustReason::YawRateClampedToEnvelope;
+            fixture.expected_phase = ApproachPhase::Turning;
+            break;
+        case FixtureId::TurnAndWalkFinalYawSettle:
+            fixture.label = "turn_and_walk_final_yaw_settle";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            fixture.request.require_final_yaw = true;
+            fixture.request.pose = {0.50, 0.50, 0.0};
+            fixture.request.goal = {0.50, 0.50, kPi / 2.0};
+            fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::SettlingYaw;
+            break;
+        case FixtureId::TurnAndWalkGoalReachedStop:
+            fixture.label = "turn_and_walk_goal_reached_stop";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            fixture.request.require_final_yaw = true;
+            fixture.request.pose = {0.50, 0.50, kPi / 2.0};
+            fixture.request.goal = {0.52, 0.50, kPi / 2.0};  // within XY+yaw tol
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::GoalReached;
+            break;
+        case FixtureId::TurnAndWalkYawUnavailableStop:
+            fixture.label = "turn_and_walk_yaw_unavailable_stop";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.50, 0.50, 0.0};
+            fixture.envelope.max_yaw_radps = 0.0;
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::YawNotInEnvelope;
             break;
     }
     return fixture;

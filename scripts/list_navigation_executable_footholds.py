@@ -24,48 +24,97 @@ ENVELOPE_SEED = {
     "max_reverse_mps": 0.20,
     "max_strafe_mps": 0.05,
     "max_yaw_radps": 0.45,
+    "nominal_yaw_radps": 0.30,
     "goal_tolerance_m": 0.05,
     "cross_track_tolerance_m": 0.02,
+    "yaw_tolerance_rad": 0.05,
+    "long_goal_min_range_m": 0.25,
     "defaults_promoted": False,
     "release_ready": False,
     "source": "scripts/list_gait_operating_envelopes.py DEFAULT_PROFILE_STUB",
 }
 
-FIXTURES = [
+STRAIGHT_FIXTURES = [
     {
         "id": "StraightApproachProgress",
+        "mode": "straight",
         "expected": "progress",
         "notes": "Nominal +vx straight approach inside envelope",
     },
     {
         "id": "SpeedClampAdjust",
+        "mode": "straight",
         "expected": "adjust:speed_clamped_to_envelope",
         "notes": "Requested 0.50 m/s clamped to max_forward 0.20 m/s",
     },
     {
         "id": "GoalReachedStop",
+        "mode": "straight",
         "expected": "stop:goal_reached",
         "notes": "Planar error inside goal tolerance",
     },
     {
         "id": "CancelStop",
+        "mode": "straight",
         "expected": "stop:cancelled",
         "notes": "Cancel flag returns stop without motion",
     },
     {
         "id": "ReverseApproachProgress",
+        "mode": "straight",
         "expected": "progress",
         "notes": "Nominal −vx straight reverse approach",
     },
     {
         "id": "OffAxisRejectStop",
+        "mode": "straight",
         "expected": "stop:off_axis_goal",
         "notes": "Dominant cross-track rejected (no lateral correction yet)",
     },
     {
         "id": "OvershootStop",
+        "mode": "straight",
         "expected": "stop:overshoot",
         "notes": "Along-track settled; cross-track remains",
+    },
+]
+
+TURN_AND_WALK_FIXTURES = [
+    {
+        "id": "TurnAndWalkTurnPhaseProgress",
+        "mode": "turn_and_walk",
+        "expected": "progress:turning",
+        "notes": "Long diagonal goal; yaw-only toward path bearing",
+    },
+    {
+        "id": "TurnAndWalkWalkPhaseProgress",
+        "mode": "turn_and_walk",
+        "expected": "progress:walking",
+        "notes": "Heading pre-aligned; +vx along path",
+    },
+    {
+        "id": "TurnAndWalkYawClampAdjust",
+        "mode": "turn_and_walk",
+        "expected": "adjust:yaw_rate_clamped_to_envelope",
+        "notes": "Requested yaw 1.0 rad/s clamped to max 0.45",
+    },
+    {
+        "id": "TurnAndWalkFinalYawSettle",
+        "mode": "turn_and_walk",
+        "expected": "progress:settling_yaw",
+        "notes": "XY arrived; settle to goal.yaw",
+    },
+    {
+        "id": "TurnAndWalkGoalReachedStop",
+        "mode": "turn_and_walk",
+        "expected": "stop:goal_reached",
+        "notes": "XY and yaw within tolerance",
+    },
+    {
+        "id": "TurnAndWalkYawUnavailableStop",
+        "mode": "turn_and_walk",
+        "expected": "stop:yaw_not_in_envelope",
+        "notes": "max_yaw_radps=0 cannot turn to path",
     },
 ]
 
@@ -78,10 +127,10 @@ GAPS = [
         ),
     },
     {
-        "id": "turn_and_walk_and_lateral",
+        "id": "short_lateral_correction",
         "detail": (
-            "Roadmap §6.1 next modes: turn-and-walk for longer goals, short "
-            "lateral correction where the gait has verified control."
+            "Roadmap §6.1 short lateral correction where the gait has verified "
+            "control (TRIPOD strafe seed 0.05 m/s)."
         ),
     },
     {
@@ -99,6 +148,7 @@ GAPS = [
 
 
 def catalogue() -> dict[str, Any]:
+    fixtures = list(STRAIGHT_FIXTURES) + list(TURN_AND_WALK_FIXTURES)
     return {
         "schema_version": 1,
         "kind": "navigation_executable_footholds_catalogue",
@@ -108,7 +158,7 @@ def catalogue() -> dict[str, Any]:
         "defaults": "off",
         "physical": "deferred",
         "sensor_authority": "deferred",
-        "slice": "straight_approach_pure_interface",
+        "slice": "straight_and_turn_and_walk_pure_interface",
         "module": {
             "header": "hexapod-server/include/control/nav_executable_motion.hpp",
             "source": "hexapod-server/src/control/nav_executable_motion.cpp",
@@ -116,10 +166,14 @@ def catalogue() -> dict[str, Any]:
             "ctest_name": "nav_executable_motion",
         },
         "outcomes": ["progress", "adjust", "stop"],
+        "modes": ["straight", "turn_and_walk"],
+        "phases": ["none", "turning", "walking", "settling_yaw"],
         "envelope_seed": ENVELOPE_SEED,
-        "fixtures": FIXTURES,
+        "fixtures": fixtures,
+        "straight_fixtures": STRAIGHT_FIXTURES,
+        "turn_and_walk_fixtures": TURN_AND_WALK_FIXTURES,
         "gaps": GAPS,
-        "next_slice_recommendation": "opt-in-live-adapter-or-turn-and-walk-fixtures",
+        "next_slice_recommendation": "short-lateral-correction-fixtures-or-opt-in-live-adapter",
     }
 
 
@@ -136,9 +190,13 @@ def main() -> int:
     print(f"defaults: {payload['defaults']}; physical: {payload['physical']}")
     print(f"envelope: {payload['envelope_seed']['gait']} "
           f"nominal={payload['envelope_seed']['nominal_forward_mps']} "
-          f"max±X={payload['envelope_seed']['max_forward_mps']}")
-    print("\n## fixtures")
-    for row in payload["fixtures"]:
+          f"max±X={payload['envelope_seed']['max_forward_mps']} "
+          f"max_yaw={payload['envelope_seed']['max_yaw_radps']}")
+    print("\n## straight fixtures")
+    for row in payload["straight_fixtures"]:
+        print(f"- {row['id']}: {row['expected']}")
+    print("\n## turn-and-walk fixtures")
+    for row in payload["turn_and_walk_fixtures"]:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## gaps")
     for row in payload["gaps"]:

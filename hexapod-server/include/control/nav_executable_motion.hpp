@@ -15,14 +15,25 @@
  * the plant, or production defaults. Sensor / ToF authority stays deferred.
  * Live adapters remain opt-in later.
  *
- * First slice: straight approach only (hold heading; project onto body ±X).
+ * Modes: straight approach (hold heading; body ±X) and turn-and-walk for
+ * longer goals (spot-turn to path bearing, then walk forward; optional final
+ * yaw settle). Short lateral correction is a later slice.
  */
 namespace nav_executable {
 
 constexpr double kDefaultGoalToleranceM = 0.05;
 constexpr double kDefaultCrossTrackToleranceM = 0.02;
+constexpr double kDefaultYawToleranceRad = 0.05;
 constexpr double kDefaultNominalForwardMps = 0.08;
+constexpr double kDefaultNominalYawRadps = 0.30;
+constexpr double kDefaultLongGoalMinRangeM = 0.25;
 constexpr double kEpsM = 1e-9;
+constexpr double kEpsRad = 1e-9;
+constexpr double kPi = 3.14159265358979323846;
+
+enum class ApproachMode { Straight, TurnAndWalk };
+
+enum class ApproachPhase { None, Turning, Walking, SettlingYaw };
 
 enum class FixtureId {
     StraightApproachProgress,
@@ -32,6 +43,12 @@ enum class FixtureId {
     ReverseApproachProgress,
     OffAxisRejectStop,
     OvershootStop,
+    TurnAndWalkTurnPhaseProgress,
+    TurnAndWalkWalkPhaseProgress,
+    TurnAndWalkYawClampAdjust,
+    TurnAndWalkFinalYawSettle,
+    TurnAndWalkGoalReachedStop,
+    TurnAndWalkYawUnavailableStop,
 };
 
 enum class OutcomeKind { Progress, Adjust, Stop };
@@ -45,12 +62,14 @@ enum class StopReason {
     Overshoot,
     ZeroDisplacementGoal,
     EnvelopeUnavailable,
+    YawNotInEnvelope,
 };
 
 enum class AdjustReason {
     None,
     SpeedClampedToEnvelope,
     ProjectedOntoApproachAxis,
+    YawRateClampedToEnvelope,
 };
 
 struct Pose2d {
@@ -67,8 +86,12 @@ struct QualifiedEnvelope {
     double max_strafe_mps{0.05};
     double max_yaw_radps{0.45};
     double nominal_forward_mps{kDefaultNominalForwardMps};
+    double nominal_yaw_radps{kDefaultNominalYawRadps};
     double goal_tolerance_m{kDefaultGoalToleranceM};
     double cross_track_tolerance_m{kDefaultCrossTrackToleranceM};
+    double yaw_tolerance_rad{kDefaultYawToleranceRad};
+    /** Turn-and-walk is intended at/above this planar range (documentation hint). */
+    double long_goal_min_range_m{kDefaultLongGoalMinRangeM};
     bool available{true};
 };
 
@@ -76,11 +99,16 @@ struct Request {
     Pose2d pose{};
     Pose2d goal{};
     GaitType requested_gait{GaitType::TRIPOD};
+    ApproachMode mode{ApproachMode::Straight};
     /** 0 → use envelope nominal forward/reverse speed. */
     double requested_speed_mps{0.0};
+    /** 0 → use envelope nominal yaw rate (turn-and-walk turn / settle phases). */
+    double requested_yaw_rate_radps{0.0};
     bool cancel{false};
-    /** Straight-approach policy: hold heading; do not command yaw. */
+    /** Straight-approach policy: hold heading; do not command yaw. Ignored for TurnAndWalk. */
     bool hold_heading{true};
+    /** After XY arrival, settle to goal.yaw (turn-and-walk only). */
+    bool require_final_yaw{false};
     std::uint64_t request_id{0};
 };
 
@@ -95,11 +123,16 @@ struct Decision {
     OutcomeKind kind{OutcomeKind::Stop};
     StopReason stop{StopReason::None};
     AdjustReason adjust{AdjustReason::None};
+    ApproachPhase phase{ApproachPhase::None};
+    ApproachMode mode{ApproachMode::Straight};
     std::optional<BodyMotionCommand> command{};
     double progress_along_approach_m{0.0};
     double remaining_along_approach_m{0.0};
     double cross_track_m{0.0};
+    double path_bearing_rad{0.0};
+    double heading_error_rad{0.0};
     double commanded_speed_mps{0.0};
+    double commanded_yaw_rate_radps{0.0};
     std::uint64_t request_id{0};
     const char* detail{""};
 };
@@ -112,14 +145,20 @@ struct Fixture {
     OutcomeKind expected_kind{OutcomeKind::Stop};
     StopReason expected_stop{StopReason::None};
     AdjustReason expected_adjust{AdjustReason::None};
+    ApproachPhase expected_phase{ApproachPhase::None};
 };
 
 [[nodiscard]] QualifiedEnvelope tripodLevelFloorSeedEnvelope();
+[[nodiscard]] Decision evaluate(const QualifiedEnvelope& envelope, const Request& request);
 [[nodiscard]] Decision evaluateStraightApproach(const QualifiedEnvelope& envelope,
                                                 const Request& request);
+[[nodiscard]] Decision evaluateTurnAndWalk(const QualifiedEnvelope& envelope,
+                                           const Request& request);
 [[nodiscard]] Fixture makeFixture(FixtureId id);
 [[nodiscard]] const char* outcomeKindName(OutcomeKind kind);
 [[nodiscard]] const char* stopReasonName(StopReason reason);
 [[nodiscard]] const char* adjustReasonName(AdjustReason reason);
+[[nodiscard]] const char* approachModeName(ApproachMode mode);
+[[nodiscard]] const char* approachPhaseName(ApproachPhase phase);
 
 }  // namespace nav_executable
