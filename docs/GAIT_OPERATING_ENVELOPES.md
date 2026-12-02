@@ -16,6 +16,7 @@ python3 scripts/list_gait_operating_envelopes.py --screen wave-height
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-joint-rate
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-strafe
 python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
+python3 scripts/list_gait_operating_envelopes.py --screen governor-refusal
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -201,6 +202,38 @@ cmake --build --preset tests -j2 --target test_motion_performance_suite
   --profile full --case gait_compare_ripple --emit-metrics-json
 ```
 
+## Governor refusal boundaries
+
+Intentional commands outside the supported envelope, scored for soft
+attenuation vs hard freshness refusal (regression suite).
+
+Soft attenuation retains (`GOVERNOR_REFUSAL_ATTENUATION_RETAINS`):
+`min_command_scale` (< 0.95), `min_cadence_scale` (< 0.97),
+`max_governed_speed_mps` (> 0.01), `stride_count` (≥ 2), `fault_free`.
+
+Hard timeout retains (`GOVERNOR_REFUSAL_TIMEOUT_RETAINS`):
+`COMMAND_TIMEOUT`, `SAFE_IDLE`, `first_fault_step`, post-fault path/disp caps.
+
+| Gait | Role | Demand | Case | Limiting mechanism | Status |
+| --- | --- | --- | --- | --- | --- |
+| TRIPOD | Outside-envelope attenuation | 0.28 m/s, heading 0.24 | `aggressive_governor` | `command_and_cadence_scale` | **Mapped** |
+| TRIPOD | Freshness refusal | stale intent | `command_timeout_fallback` | `intent_freshness_timeout` | **Mapped** |
+
+Evidence (2026-12-02 Europe/London): `aggressive_governor` PASS (min_scale ≈
+0.65, min_cadence ≈ 0.85, fault-free); `command_timeout_fallback` PASS
+(`COMMAND_TIMEOUT` @ step 332 → SAFE_IDLE). Broader hard speed-cap / explicit
+reject telemetry rows remain thin. Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen governor-refusal
+cd hexapod-server
+cmake --build --preset tests -j2 --target test_locomotion_regression_suite
+./build-tests/test_locomotion_regression_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim --case aggressive_governor
+./build-tests/test_locomotion_regression_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim --case command_timeout_fallback
+```
+
 ## Coverage vs §3 axes
 
 | Axis | WAVE | TRIPOD | RIPPLE |
@@ -208,8 +241,9 @@ cmake --build --preset tests -j2 --target test_motion_performance_suite
 | Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Slow 0.06 m/s fixed-gait seed; mixed transition inventory remains |
 | Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe mapped | Forward seed only; oblique mixed snippet inventory |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
-| Cadence | Not an independent axis (scheduler default) | Same | Same |
+| Cadence | Not an independent axis (scheduler default) | Same; aggressive case scales cadence | Same |
 | Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | 0.14 m on slow seed |
+| Boundary | — | Soft attenuation + freshness hard-stop mapped | — |
 
 ## Explicit gaps (next axes)
 
@@ -218,10 +252,10 @@ cmake --build --preset tests -j2 --target test_motion_performance_suite
 3. **RIPPLE expansion** — slow forward seed only; steady/strafe/yaw and
    automatic-transition claims remain open.
 4. **Limiting leg** — mechanism labels exist; per-leg retain fields still absent.
-5. **Governor refusal outside envelope** — intentional command refusals are
-   not catalogued as envelope boundary rows.
+5. **Broader refusal catalogue** — hard speed caps and explicit reject
+   telemetry beyond soft scale / timeout remain thin.
 
-Recommended next axis: **governor refusal boundaries**.
+Recommended next axis: **limiting-leg retain fields**.
 
 ## Relation to §2 catalogue
 

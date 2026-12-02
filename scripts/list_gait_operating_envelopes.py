@@ -100,6 +100,39 @@ RIPPLE_SLOW_ENVELOPE_RETAINS = (
     "fault_free",
 )
 
+# Focused §3 screen: intentional refusals / attenuation outside the supported
+# envelope (regression suite). Soft governor attenuation vs freshness hard stop.
+GOVERNOR_REFUSAL_ENVELOPE_MATRIX = {
+    "aggressive_governor": {
+        "speed_mps": 0.28,
+        "direction": "oblique",
+        "heading_rad": 0.24,
+        "role": "outside_envelope_attenuation",
+        "refusal_kind": "soft_scale",
+    },
+    "command_timeout_fallback": {
+        "speed_mps": None,
+        "direction": "stale_intent",
+        "heading_rad": None,
+        "role": "freshness_refusal",
+        "refusal_kind": "hard_timeout",
+    },
+}
+GOVERNOR_REFUSAL_ATTENUATION_RETAINS = (
+    "min_command_scale",
+    "min_cadence_scale",
+    "max_governed_speed_mps",
+    "stride_count",
+    "fault_free",
+)
+GOVERNOR_REFUSAL_TIMEOUT_RETAINS = (
+    "COMMAND_TIMEOUT",
+    "SAFE_IDLE",
+    "first_fault_step",
+    "path_length_m_max_after_fault",
+    "net_displacement_m_max_after_fault",
+)
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -441,6 +474,58 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         ),
     },
     {
+        "id": "governor-refusal-aggressive-attenuation",
+        "gait": "TRIPOD",
+        "role": "outside_envelope_attenuation",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": GOVERNOR_REFUSAL_ENVELOPE_MATRIX["aggressive_governor"][
+                "speed_mps"
+            ],
+            "direction": GOVERNOR_REFUSAL_ENVELOPE_MATRIX["aggressive_governor"][
+                "direction"
+            ],
+            "yaw_radps": 0.0,
+            "cadence": "governor_scaled",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_locomotion_regression_suite.cpp",
+        "case": "aggressive_governor",
+        "margins": list(GOVERNOR_REFUSAL_ATTENUATION_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "command_and_cadence_scale",
+        "notes": (
+            "Intentional over-demand (0.28 m/s, heading 0.24). Governor soft-refuses "
+            "via continuous scale/cadence attenuation; must still step fault-free."
+        ),
+    },
+    {
+        "id": "governor-refusal-command-timeout",
+        "gait": "TRIPOD",
+        "role": "freshness_refusal",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": GOVERNOR_REFUSAL_ENVELOPE_MATRIX["command_timeout_fallback"][
+                "speed_mps"
+            ],
+            "direction": GOVERNOR_REFUSAL_ENVELOPE_MATRIX["command_timeout_fallback"][
+                "direction"
+            ],
+            "yaw_radps": 0.0,
+            "cadence": "stale_intent",
+            "body_height_m": None,
+        },
+        "harness": "hexapod-server/tests/test_locomotion_regression_suite.cpp",
+        "case": "command_timeout_fallback",
+        "margins": list(GOVERNOR_REFUSAL_TIMEOUT_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "intent_freshness_timeout",
+        "notes": (
+            "Stale command stream hard-refuses continued walk: COMMAND_TIMEOUT → "
+            "SAFE_IDLE with bounded post-fault motion."
+        ),
+    },
+    {
         "id": "ripple-mixed-transition-only",
         "gait": "RIPPLE",
         "role": "mixed_transition_snippet",
@@ -494,7 +579,11 @@ def catalogue() -> dict[str, Any]:
         },
         {
             "axis": "boundary",
-            "detail": "Intentional governor refusals outside the envelope are not catalogued.",
+            "detail": (
+                "Soft attenuation (aggressive_governor) and freshness hard-stop "
+                "(command_timeout_fallback) are mapped; broader refusal catalogue "
+                "(hard speed caps, explicit reject telemetry) remains thin."
+            ),
         },
         {
             "axis": "height",
@@ -529,8 +618,13 @@ def catalogue() -> dict[str, Any]:
         "tripod_strafe_envelope_retains": list(TRIPOD_STRAFE_ENVELOPE_RETAINS),
         "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
         "ripple_slow_envelope_retains": list(RIPPLE_SLOW_ENVELOPE_RETAINS),
+        "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
+        "governor_refusal_attenuation_retains": list(
+            GOVERNOR_REFUSAL_ATTENUATION_RETAINS
+        ),
+        "governor_refusal_timeout_retains": list(GOVERNOR_REFUSAL_TIMEOUT_RETAINS),
         "gaps": gaps,
-        "next_axis_recommendation": "governor-refusal-boundaries",
+        "next_axis_recommendation": "limiting-leg-retain-fields",
     }
 
 
@@ -550,7 +644,13 @@ def main() -> int:
     )
     parser.add_argument(
         "--screen",
-        choices=("wave-height", "tripod-joint-rate", "tripod-strafe", "ripple-slow"),
+        choices=(
+            "wave-height",
+            "tripod-joint-rate",
+            "tripod-strafe",
+            "ripple-slow",
+            "governor-refusal",
+        ),
         help="Print one focused envelope screen (cases + retain field names).",
     )
     args = parser.parse_args()
@@ -685,6 +785,41 @@ def main() -> int:
                 print(
                     f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
                     f"h={meta['body_height_m']} role={meta['role']}"
+                )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "governor-refusal":
+        screen = {
+            "screen": "governor-refusal",
+            "matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
+            "attenuation_retains": list(GOVERNOR_REFUSAL_ATTENUATION_RETAINS),
+            "timeout_retains": list(GOVERNOR_REFUSAL_TIMEOUT_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"].startswith("governor-refusal-")
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_locomotion_regression_suite && "
+                "./build-tests/test_locomotion_regression_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--case aggressive_governor && "
+                "./build-tests/test_locomotion_regression_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--case command_timeout_fallback"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen governor-refusal")
+            print("attenuation_retains:", ", ".join(screen["attenuation_retains"]))
+            print("timeout_retains:", ", ".join(screen["timeout_retains"]))
+            for name, meta in GOVERNOR_REFUSAL_ENVELOPE_MATRIX.items():
+                print(
+                    f"- {name}: kind={meta['refusal_kind']} role={meta['role']} "
+                    f"speed={meta['speed_mps']} dir={meta['direction']}"
                 )
             print("command:", screen["command"])
         return 0

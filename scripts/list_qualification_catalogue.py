@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from list_gait_operating_envelopes import (  # noqa: E402
+    GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
     RIPPLE_SLOW_ENVELOPE_MATRIX,
     TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
     TRIPOD_STRAFE_ENVELOPE_MATRIX,
@@ -115,7 +116,8 @@ STAGES = (
             "solver status, command_progress ≥70%."
         ),
         "gaps": [
-            "Dedicated very-slow, both-strafes, both-yaw and intentional refusal rows are thin.",
+            "Dedicated very-slow / idle-only rows remain thin; both-strafes, "
+            "both-yaw and intentional refusal boundaries are catalogued under §3.",
             "Lateral drift and yaw error are not first-class qualify failures.",
         ],
     },
@@ -170,6 +172,7 @@ def catalogue():
         "tripod_joint_rate_envelope_matrix": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
         "tripod_strafe_envelope_matrix": TRIPOD_STRAFE_ENVELOPE_MATRIX,
         "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
+        "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
     }
 
 

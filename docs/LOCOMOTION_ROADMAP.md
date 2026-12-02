@@ -254,5 +254,6 @@ fixture and publish the supported profile only after its stated gate.
   steady seeds mapped; TRIPOD reverse (direction), spot ±yaw, WAVE height
   ladder retains, TRIPOD 0.20 m/s joint-rate margins, and TRIPOD ±Y strafe
   (compass left/right @ 0.05 m/s), and RIPPLE fixed-gait slow seed
-  (`gait_compare_ripple` @ 0.06 m/s) catalogued. Next: governor refusal
-  boundaries.
+  (`gait_compare_ripple` @ 0.06 m/s), and governor refusal boundaries
+  (aggressive attenuation + command-timeout hard-stop) catalogued. Next:
+  limiting-leg retain fields.

@@ -260,6 +260,8 @@ def test_gait_operating_envelope_seeds():
         "wave-height-rise-qualify",
         "wave-height-fall-qualify",
         "ripple-slow-forward-compare",
+        "governor-refusal-aggressive-attenuation",
+        "governor-refusal-command-timeout",
         "ripple-mixed-transition-only",
     ):
         check(required_id in by_id, f"missing envelope point {required_id}")
@@ -510,6 +512,63 @@ def test_ripple_slow_envelope_retains():
           "§2 catalogue exposes RIPPLE slow envelope matrix")
 
 
+def test_governor_refusal_envelope_retains():
+    """§3 governor refusal boundaries name retain fields and cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.GOVERNOR_REFUSAL_ENVELOPE_MATRIX
+    check(set(matrix) == {"aggressive_governor", "command_timeout_fallback"},
+          "refusal matrix cases")
+    check(matrix["aggressive_governor"]["refusal_kind"] == "soft_scale",
+          "aggressive soft scale")
+    check(matrix["command_timeout_fallback"]["refusal_kind"] == "hard_timeout",
+          "timeout hard stop")
+    check(matrix["aggressive_governor"]["speed_mps"] == 0.28, "aggressive speed")
+    for field in (
+        "min_command_scale",
+        "min_cadence_scale",
+        "max_governed_speed_mps",
+        "stride_count",
+        "fault_free",
+    ):
+        check(field in envelopes.GOVERNOR_REFUSAL_ATTENUATION_RETAINS,
+              f"missing attenuation retain {field}")
+    for field in (
+        "COMMAND_TIMEOUT",
+        "SAFE_IDLE",
+        "first_fault_step",
+        "path_length_m_max_after_fault",
+        "net_displacement_m_max_after_fault",
+    ):
+        check(field in envelopes.GOVERNOR_REFUSAL_TIMEOUT_RETAINS,
+              f"missing timeout retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["governor_refusal_envelope_matrix"] == matrix,
+          "envelope catalogue embeds refusal matrix")
+    by_id = {row["id"]: row for row in payload["points"]}
+    agg = by_id["governor-refusal-aggressive-attenuation"]
+    check(agg["status"] == "mapped", "aggressive mapped")
+    check(agg["case"] == "aggressive_governor", "aggressive case")
+    check(agg["limiting_mechanism"] == "command_and_cadence_scale",
+          "aggressive mechanism")
+    for field in envelopes.GOVERNOR_REFUSAL_ATTENUATION_RETAINS:
+        check(field in agg["margins"], f"aggressive margins include {field}")
+    timeout = by_id["governor-refusal-command-timeout"]
+    check(timeout["status"] == "mapped", "timeout mapped")
+    check(timeout["case"] == "command_timeout_fallback", "timeout case")
+    check(timeout["limiting_mechanism"] == "intent_freshness_timeout",
+          "timeout mechanism")
+    for field in envelopes.GOVERNOR_REFUSAL_TIMEOUT_RETAINS:
+        check(field in timeout["margins"], f"timeout margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["governor_refusal_envelope_matrix"] == matrix,
+          "§2 catalogue exposes governor refusal envelope matrix")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -524,6 +583,7 @@ def main():
     test_tripod_joint_rate_envelope_retains()
     test_tripod_strafe_envelope_retains()
     test_ripple_slow_envelope_retains()
+    test_governor_refusal_envelope_retains()
     print("ok")
 
 
