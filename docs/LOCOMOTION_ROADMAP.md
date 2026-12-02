@@ -304,6 +304,8 @@ fixture and publish the supported profile only after its stated gate.
   — pure `nav_gait_obstacle_recovery`: WAVE↔TRIPOD hysteresis as data,
   endpoint replanning within bounds, bounded lateral recovery with
   clear/exhausted entry–exit; RIPPLE never automatic
-  (`scripts/list_navigation_executable_footholds.py`). Defaults off; no live
-  adapter; sensor/ToF deferred. **§6 pure fixture track complete** — next is
-  opt-in live adapter (or merges of stacked PRs), not more pure fixtures.
+- §4.1: [hardware software-only prep](HARDWARE_SOFTWARE_PREP.md)
+  — pure `hardware_software_prep` host fixtures for firmware compatibility,
+  link leases, telemetry time alignment, watchdog terminal state, and
+  software recovery (server/bridge/actuation lease loss). Physical deferred;
+  defaults off (`scripts/list_hardware_software_prep.py`).
