@@ -2299,23 +2299,27 @@ LegTargets BodyController::update(const RobotState& est,
                     if (!group || (!window && !fitted_swing)) {
                         return std::nullopt;
                     }
+                    // Planner contract is Z-up with body XY horizontal (same as host
+                    // fixtures). Physics world is Y-up — evaluate in a body-horizontal
+                    // working frame so annulus/touchdown screens see coherent points.
+                    const double height = commanded_body_height_m;
                     BodyFootholdIo io{};
                     io.snapshot.command_time_us = exchange_now;
                     io.snapshot.acquisition_time_us = exchange_now;
                     io.snapshot.sample_id = est.sample_id;
                     io.snapshot.frame_epoch = 1;
                     io.snapshot.pose_valid = measured_pose_valid || est.has_body_twist_state;
-                    io.snapshot.body_position_world = exchange_pose.origin_world;
-                    io.snapshot.body_rpy_rad = {exchange_pose.orientation.x,
-                                                exchange_pose.orientation.y,
-                                                exchange_pose.orientation.z};
-                    io.snapshot.body_twist_world_mps = exchange_pose.velocity_world;
+                    io.snapshot.body_position_world = {0.0, 0.0, height};
+                    io.snapshot.body_rpy_rad = {};
+                    const Vec3 body_twist = measured_rotation.transpose() * exchange_pose.velocity_world;
+                    io.snapshot.body_twist_world_mps = {body_twist.x, body_twist.y, 0.0};
                     io.snapshot.body_yaw_rate_radps = exchange_pose.angular_rate_body.z;
                     io.snapshot.intent_generation = 1;
                     io.snapshot.command_identity = 1;
                     io.snapshot.floor_height_m = 0.0;
                     io.snapshot.landing_patch_known = true;
                     for (int foot : group->legs) io.receiving_mask |= 1u << foot;
+                    LegFK fk;
                     for (int foot = 0; foot < kNumLegs; ++foot) {
                         auto& evidence = io.snapshot.legs[static_cast<std::size_t>(foot)];
                         evidence.joints_valid = std::isfinite(
@@ -2328,19 +2332,16 @@ LegTargets BodyController::update(const RobotState& est,
                             est.leg_states[foot].joint_state[0].pos_rad.value,
                             est.leg_states[foot].joint_state[1].pos_rad.value,
                             est.leg_states[foot].joint_state[2].pos_rad.value};
-                        if (issued_targets) {
-                            const auto& geo = geometry_.legGeometry[foot];
-                            evidence.issued_joints_rad = {
-                                issued_targets->leg_states[foot].joint_state[0].pos_rad.value,
-                                issued_targets->leg_states[foot].joint_state[1].pos_rad.value,
-                                issued_targets->leg_states[foot].joint_state[2].pos_rad.value};
-                            evidence.stance_anchor_world = exchange_pose.toWorld(
-                                LegFK{}.footInBodyFrame(issued_targets->leg_states[foot], geo)
-                                    .pos_body_m,
-                                0.0);
-                        } else {
-                            evidence.issued_joints_rad = evidence.measured_joints_rad;
-                        }
+                        const LegState& joints = issued_targets ? issued_targets->leg_states[foot]
+                                                               : est.leg_states[foot];
+                        evidence.issued_joints_rad = {
+                            joints.joint_state[0].pos_rad.value,
+                            joints.joint_state[1].pos_rad.value,
+                            joints.joint_state[2].pos_rad.value};
+                        const Vec3 toe_body =
+                            fk.footInBodyFrame(joints, geometry_.legGeometry[foot]).pos_body_m;
+                        // Working-frame "world": body toe expressed with chassis at z=height.
+                        evidence.stance_anchor_world = {toe_body.x, toe_body.y, toe_body.z + height};
                     }
                     io.request.intent_generation = 1;
                     io.request.proposal_identity = est.sample_id;
@@ -2349,17 +2350,24 @@ LegTargets BodyController::update(const RobotState& est,
                     io.request.next_donor = next_donor;
                     io.request.receiving_mask = io.receiving_mask;
                     io.request.nominal_lift_s = preparation_s;
-                    io.request.landing_proof_reserve_s =
-                        window ? window->landing_grace_s : kGraceS;
-                    io.request.stance_height_m = commanded_body_height_m;
+                    // Window endpoints already net preparation and landing grace;
+                    // leave Request reserves at 0 so motionBudgetS / need do not
+                    // double-count them (fixtures that pass absolute times still
+                    // set reserves explicitly).
+                    io.request.preparation_reserve_s = 0.0;
+                    io.request.landing_proof_reserve_s = 0.0;
+                    io.request.stance_height_m = height;
                     io.request.margin_m = margin_required;
                     io.request.inset_m = policy.support_inset_m;
                     io.request.measured_support_horizon_s = fitted_horizon.duration_s > 0.0
                         ? fitted_horizon.duration_s
                         : proposed_horizon.duration_s;
+                    // Only require following when a forecast exists; inventing support
+                    // would hide DeadEndNextStep without evidence.
                     io.request.following_support_horizon_s =
                         fitted_following_support_s.value_or(0.0);
-                    io.request.following_step_required = next_donor >= 0;
+                    io.request.following_step_required =
+                        next_donor >= 0 && fitted_following_support_s.has_value();
                     io.request.command_dt_s = command_dt_s;
                     io.request.rate_scale = walkSlewNoLoadFraction();
                     if (window) {
@@ -2376,9 +2384,29 @@ LegTargets BodyController::update(const RobotState& est,
                         fitted_swing ? fitted_swing->arrival_s : io.request.confirm_by_s;
                     io.request.required_swing_s =
                         fitted_swing ? fitted_swing->duration_s : io.request.confirm_by_s;
-                    if (io.snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world) {
-                        io.request.nominal_touchdown_world =
+                    // Prefer the already-fitted exchange start as donor issued
+                    // evidence so planner finalist rate-fit sees the same slot
+                    // the controller closed, not a mid-prep plant.
+                    if (fitted_swing) {
+                        auto& donor_ev =
+                            io.snapshot.legs[static_cast<std::size_t>(leg)];
+                        donor_ev.issued_joints_rad = {
+                            fitted_swing->start.joint_state[0].pos_rad.value,
+                            fitted_swing->start.joint_state[1].pos_rad.value,
+                            fitted_swing->start.joint_state[2].pos_rad.value};
+                        donor_ev.joints_valid = true;
+                    }
+                    // Seed touchdown from the fitted landing (body XY at floor), not the
+                    // current plant — the plant is outside the reach budget mid-exchange.
+                    if (fitted_swing) {
+                        const Vec3 land_body =
+                            fk.footInBodyFrame(fitted_swing->landing, geometry_.legGeometry[leg])
+                                .pos_body_m;
+                        io.request.nominal_touchdown_world = {land_body.x, land_body.y, 0.0};
+                    } else if (io.snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world) {
+                        const Vec3& plant =
                             *io.snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
+                        io.request.nominal_touchdown_world = {plant.x, plant.y, 0.0};
                     }
                     return io;
                 };
@@ -2499,24 +2527,31 @@ LegTargets BodyController::update(const RobotState& est,
                             booked_path.valid = anchored == 3;
                         }
                         publish_body_foothold_live(booked_path);
-                        handoff_booked = measured_handoff_.book(
-                            {leg, support_mask, *proposed_window, 10'000,
-                             {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true},
-                             booked_path});
                         bool touchdown_applied = false;
                         bool body_shift_applied = false;
-                        // Tightly gated motion apply: only Feasible publishes, only within
-                        // the live touchdown budget / Hold|Slowdown body-path nudge.
-                        if (handoff_booked && decision == Transfer::Started && live_planner_decision &&
+                        // Proposal touchdowns are body-horizontal; map into the physics
+                        // world before booking so the owner never stores fake Z-up coords.
+                        std::optional<Vec3> proposal_land_body;
+                        if (live_planner_decision && live_planner_decision->proposal) {
+                            const SupportExchangePose working_pose{
+                                {0.0, 0.0, commanded_body_height_m}, {}, {}, {}};
+                            proposal_land_body =
+                                working_pose.toBody(live_planner_decision->proposal->touchdown_world,
+                                                    0.0);
+                            booked_path.donor_touchdown_world =
+                                exchange_pose.toWorld(*proposal_land_body, 0.0);
+                        }
+                        // Apply Feasible motion before book so the owner path matches the
+                        // swing that will actually run.
+                        if (decision == Transfer::Started && live_planner_decision &&
                             live_planner_decision->kind == body_foothold::DecisionKind::Feasible &&
                             live_planner_decision->proposal) {
                             const auto& proposal = *live_planner_decision->proposal;
-                            if (fitted_swing) {
-                                const Vec3 land_body =
-                                    exchange_pose.toBody(proposal.touchdown_world, 0.0);
+                            if (fitted_swing && proposal_land_body) {
                                 if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
-                                        *fitted_swing, geometry_.legGeometry[leg], land_body,
-                                        command_dt_s, walkSlewNoLoadFraction())) {
+                                        *fitted_swing, geometry_.legGeometry[leg],
+                                        *proposal_land_body, command_dt_s,
+                                        walkSlewNoLoadFraction())) {
                                     fitted_swing = *retargeted;
                                     touchdown_applied = true;
                                 }
@@ -2553,6 +2588,10 @@ LegTargets BodyController::update(const RobotState& est,
                                 }
                             }
                         }
+                        handoff_booked = measured_handoff_.book(
+                            {leg, support_mask, *proposed_window, 10'000,
+                             {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true},
+                             booked_path});
                         if (live_planner_decision) {
                             body_foothold::traceLivePublish(
                                 *live_planner_decision, exchange_now, leg, live_planner_mask,

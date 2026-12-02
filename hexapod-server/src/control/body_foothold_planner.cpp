@@ -296,28 +296,35 @@ RateFitScreen fitFinalistSwing(const MeasuredSnapshot& snap, const Request& req,
     LegFK fk;
     const Vec3 start_body = fk.footInBodyFrame(issued, geo).pos_body_m;
     const Vec3 land_body = pose.toBody(touchdown_world, 0.0);
-    if (!std::isfinite(start_body.x) || !std::isfinite(land_body.x)) {
+    if (!std::isfinite(start_body.x) || !std::isfinite(land_body.x) ||
+        !std::isfinite(land_body.y) || !std::isfinite(land_body.z)) {
         out.binding = BindingConstraint::Reach;
         return out;
     }
-    const Vec3 apex{0.5 * (start_body.x + land_body.x), 0.5 * (start_body.y + land_body.y),
-                    0.5 * (start_body.z + land_body.z) + req.lift_clearance_m};
-    const auto lift = LegIK::solveReachableFoot(FootTarget{apex}, geo);
-    const auto landing = LegIK::solveReachableFoot(FootTarget{land_body}, geo);
-    if (!lift || !landing) {
-        out.binding = BindingConstraint::Reach;
-        return out;
+    // Match the controller exchange fitter: search lift clearances / profiles
+    // instead of a single midpoint apex (which rate-fails live slots).
+    LegState measured = issued;
+    for (auto& joint : measured.joint_state) {
+        joint.vel_radps.value = 0.0;
     }
-    const auto fit = fitRateFeasibleSwing(issued, *lift, *landing, geo, available_s,
-                                          req.command_dt_s, req.rate_scale);
-    if (!fit) {
+    const Vec3 world_up{0.0, 0.0, 1.0};
+    const double ground_projection_m =
+        std::isfinite(req.stance_height_m) ? -req.stance_height_m : land_body.z;
+    const Vec3 nominal_lift{std::lerp(start_body.x, land_body.x, 0.2),
+                            std::lerp(start_body.y, land_body.y, 0.2),
+                            start_body.z + req.lift_clearance_m};
+    const RateFeasibleSwingRequest swing_request{
+        issued, measured, nominal_lift, land_body, world_up, ground_projection_m,
+        available_s, req.command_dt_s, req.rate_scale, false, 0.0};
+    const auto selected = selectRateFeasibleSwing(swing_request, geo, true);
+    if (!selected.plan) {
         out.binding = BindingConstraint::Rate;
         return out;
     }
     out.ok = true;
     out.binding = BindingConstraint::None;
-    out.arrival_s = fit->arrival_s;
-    out.duration_s = fit->duration_s;
+    out.arrival_s = selected.plan->arrival_s;
+    out.duration_s = selected.plan->duration_s;
     return out;
 }
 

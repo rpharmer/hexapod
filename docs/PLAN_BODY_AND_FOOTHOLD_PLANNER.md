@@ -241,7 +241,18 @@ flags unset — all eight digests match the prior green matrix; (2)
 `--body-foothold-shadow` + `--body-foothold-live` — same digests, with
 live/shadow telemetry on each route (Prepare at book; motion apply
 no-ops). Artifacts under `/var/tmp/hexapod-batch5-foothold-{off,live-shadow}-20261202a`.
-Next: plan batch 6 broader admission, or denser Feasible live evidence.
+
+### Feasible live apply evidence (2026-12-02)
+
+Live book IO uses a body-horizontal working frame, seeds touchdown from the
+fitted landing, skips inventing a following step without forecast, and does
+not double-count window prep/grace in `motionBudgetS`. Finalist rate-fit
+calls `selectRateFeasibleSwing` (same search as the exchange fitter). Full
+`BATCH5_ROUTE_MATRIX` with `--body-foothold-live`: each route books
+`decision=feasible`, `rate_fit=true`, `touchdown_applied=true`; unset and
+live digests match batch-5 refs. Artifacts
+`/var/tmp/hexapod-batch6-foothold-{off,live}-20261202a`. Defaults remain
+off. Next: plan batch 6 broader admission.
 
 ## Acceptance and experiment decisions
 
