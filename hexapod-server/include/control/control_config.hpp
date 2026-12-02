@@ -309,6 +309,8 @@ struct NavBridgeConfig {
     double body_frame_integral_ki_fwd_per_s{kDefaultNavBodyFrameIntegralKiFwdPerS};
     double body_frame_integral_ki_lat_per_s{kDefaultNavBodyFrameIntegralKiLatPerS};
     double body_frame_integral_abs_cap_m_s{kDefaultNavBodyFrameIntegralAbsCapMetersSeconds};
+    /** Opt-in §6 live executable footholds adapter for nav.goto. Default off. */
+    bool executable_footholds_live{false};
 };
 
 struct CommandGovernorConfig {

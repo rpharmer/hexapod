@@ -11,9 +11,9 @@
  *
  * Navigation requests body motion inside the current qualified envelope and
  * receives executable progress, a feasible adjustment, or a stop reason.
- * This module is fixture / host-test only: it does not mutate NavigationManager,
- * the plant, or production defaults. Sensor / ToF authority stays deferred.
- * Live adapters remain opt-in later.
+ * Pure evaluator used by host fixtures and by the opt-in live adapter
+ * (`nav_executable_live`, default off). Does not change production defaults.
+ * Sensor / ToF authority stays deferred.
  *
  * Modes: straight approach (hold heading; body ±X), turn-and-walk for longer
  * goals (spot-turn to path bearing, then walk forward; optional final yaw
@@ -21,8 +21,8 @@
  * TRIPOD strafe seed).
  *
  * Lifecycle (pure): cancel, goal replacement, blocked plan, overshoot, and
- * final settling are exercised via evaluateLifecycle / fixtures — still no
- * live NavigationManager wiring.
+ * final settling via evaluateLifecycle. Live NavigationManager wiring is
+ * opt-in only (see NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md).
  */
 namespace nav_executable {
 

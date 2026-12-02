@@ -102,6 +102,8 @@ struct ParsedToml
   double navBodyFrameIntegralKiLatPerS{0.0};
   /** Integral clamp per axis (m*s); 0 = no clamp in bridge. */
   double navBodyFrameIntegralAbsCapMetersSeconds{0.0};
+  /** Opt-in live nav_executable adapter for nav.goto; default false. */
+  bool navExecutableFootholdsLive{false};
   double governorLowSpeedPlanarCutoffMps{control_config::kDefaultGovernorLowSpeedPlanarCutoffMps};
   double governorLowSpeedYawCutoffRadps{control_config::kDefaultGovernorLowSpeedYawCutoffRadps};
   double governorStartupSupportMarginM{control_config::kDefaultGovernorStartupSupportMarginM};

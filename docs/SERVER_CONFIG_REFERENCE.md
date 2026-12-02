@@ -462,6 +462,9 @@ Primary parser: `tuning_section_parser.cpp`.
 - `Tuning.NavBodyFrameIntegralKiFwdPerS` (`0.0..5.0`)
 - `Tuning.NavBodyFrameIntegralKiLatPerS` (`0.0..5.0`)
 - `Tuning.NavBodyFrameIntegralAbsCapMetersSeconds` (`0.0..50.0`)
+- `Tuning.NavExecutableFootholdsLive` (bool, default `false`) — opt-in §6 live
+  `nav_executable` adapter for `nav.goto`; also `HEXAPOD_NAV_EXECUTABLE_LIVE=1`.
+  See [NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md](NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md).
 
 ### Command governor
 

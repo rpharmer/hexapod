@@ -304,6 +304,9 @@ fixture and publish the supported profile only after its stated gate.
   — pure `nav_gait_obstacle_recovery`: WAVE↔TRIPOD hysteresis as data,
   endpoint replanning within bounds, bounded lateral recovery with
   clear/exhausted entry–exit; RIPPLE never automatic
-  (`scripts/list_navigation_executable_footholds.py`). Defaults off; no live
-  adapter; sensor/ToF deferred. **§6 pure fixture track complete** — next is
-  opt-in live adapter (or merges of stacked PRs), not more pure fixtures.
+  (`scripts/list_navigation_executable_footholds.py`). Defaults off; sensor/ToF
+  deferred. **§6 pure fixture track complete.**
+- Live adapter: [opt-in nav.goto executable footholds](NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md)
+  — `nav_executable_live` for `nav.goto` + `nav.waypoints` behind
+  `HEXAPOD_NAV_EXECUTABLE_LIVE` / `Tuning.NavExecutableFootholdsLive`
+  (default off); measured owner retains release; no sensor authority.
