@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from qualify_gait_handoffs import (  # noqa: E402
     BATCH5_ROUTE_MATRIX,
+    WAVE_HEIGHT_ENVELOPE_MATRIX,
+    WAVE_HEIGHT_ENVELOPE_RETAINS,
     FIRST_CONTROL_US,
     PERIOD_US,
     TRIPOD_INTERRUPTION_CASES,
@@ -233,6 +235,518 @@ def test_qualification_catalogue_stages():
         check(name in controlled["cases"], f"{name} missing from controlled-replays catalogue")
 
 
+def test_gait_operating_envelope_seeds():
+    """Roadmap §3 envelope catalogue keeps WAVE/TRIPOD seeds and reverse expansion."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+
+    payload = envelopes.catalogue()
+    check(payload["defaults"] == "off", "envelope catalogue must remain defaults-off")
+    check(set(payload["axes"]) == {"speed", "direction", "yaw", "cadence", "height"},
+          "envelope axes must match roadmap §3")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for required_id in (
+        "wave-slow-forward-clearance",
+        "wave-batch5-recovery-interruptions",
+        "tripod-steady-forward-regression",
+        "tripod-slow-forward-clearance",
+        "tripod-forward-walk-distance",
+        "tripod-reverse-walk-distance",
+        "tripod-strafe-left-compass",
+        "tripod-strafe-right-compass",
+        "tripod-yaw-positive-regression",
+        "tripod-yaw-negative-regression",
+        "wave-height-level-qualify",
+        "wave-height-rise-qualify",
+        "wave-height-fall-qualify",
+        "ripple-slow-forward-compare",
+        "governor-refusal-aggressive-attenuation",
+        "governor-refusal-command-timeout",
+        "ripple-mixed-transition-only",
+    ):
+        check(required_id in by_id, f"missing envelope point {required_id}")
+    check(by_id["wave-slow-forward-clearance"]["gait"] == "WAVE", "WAVE slow seed gait")
+    check(by_id["wave-slow-forward-clearance"]["axes"]["speed_mps"] == 0.05, "WAVE slow speed")
+    check(by_id["tripod-steady-forward-regression"]["axes"]["speed_mps"] == 0.08,
+          "TRIPOD steady speed")
+    check(by_id["tripod-reverse-walk-distance"]["status"] == "mapped",
+          "TRIPOD reverse must be the catalogued direction-axis expansion")
+    check(by_id["tripod-reverse-walk-distance"]["axes"]["direction"] == "-X",
+          "TRIPOD reverse direction")
+    check(by_id["tripod-yaw-positive-regression"]["axes"]["yaw_radps"] == 0.45,
+          "TRIPOD +yaw rate")
+    check(by_id["tripod-yaw-negative-regression"]["axes"]["yaw_radps"] == -0.45,
+          "TRIPOD -yaw rate")
+    check(by_id["tripod-yaw-positive-regression"]["status"] == "mapped", "+yaw mapped")
+    check(by_id["tripod-yaw-negative-regression"]["status"] == "mapped", "-yaw mapped")
+    check(by_id["tripod-yaw-positive-regression"]["limiting_mechanism"] ==
+          "translation_and_path_bounds", "+yaw limiting mechanism")
+    check(by_id["tripod-yaw-negative-regression"]["limiting_mechanism"] ==
+          "translation_and_path_bounds", "-yaw limiting mechanism")
+    check(by_id["tripod-yaw-negative-regression"]["case"] == "turn_in_place_negative",
+          "-yaw harness case")
+    ripple = {row["id"]: row for row in payload["points"] if row["gait"] == "RIPPLE"}
+    check("ripple-slow-forward-compare" in ripple, "RIPPLE fixed-gait slow seed present")
+    check(ripple["ripple-slow-forward-compare"]["status"] == "seed",
+          "RIPPLE slow forward must be seed status")
+    check(ripple["ripple-mixed-transition-only"]["status"] == "inventory",
+          "mixed RIPPLE transition stays inventory")
+    check(payload["next_axis_recommendation"], "next axis recommendation required")
+
+
+def test_qualification_catalogue_includes_negative_yaw():
+    """§2 level-floor catalogue lists both TRIPOD spot-yaw regression cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    level = next(row for row in catalogue.catalogue()["stages"]
+                 if row["stage"] == "level-floor-matrix")
+    check("turn_in_place" in level["cases"], "+yaw regression in level-floor")
+    check("turn_in_place_negative" in level["cases"], "-yaw regression in level-floor")
+
+
+def test_wave_height_envelope_retains():
+    """§3 WAVE height ladder names retain fields and matches qualify matrix."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    check(set(WAVE_HEIGHT_ENVELOPE_MATRIX) == {
+        "wave-tripod-height-level",
+        "wave-tripod-height-rise",
+        "wave-tripod-height-fall",
+    }, "default-supported WAVE height envelope matrix")
+    check(WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-level"]["body_height_m"] == 0.120,
+          "level height 0.120")
+    check(WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-rise"]["body_height_m"] == 0.155,
+          "rise height 0.155")
+    check(WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-fall"]["body_height_m"] == 0.110,
+          "fall height 0.110")
+    for field in (
+        "swing_clearance",
+        "peak_penetration_m",
+        "command_progress",
+        "loaded_owned_wave_landings_verified",
+        "solver_status",
+    ):
+        check(field in WAVE_HEIGHT_ENVELOPE_RETAINS, f"missing retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["wave_height_envelope_matrix"] == WAVE_HEIGHT_ENVELOPE_MATRIX,
+          "envelope catalogue embeds height matrix")
+    check(set(payload["wave_height_envelope_retains"]) == set(WAVE_HEIGHT_ENVELOPE_RETAINS),
+          "envelope catalogue embeds height retains")
+    for field in (
+        "commanded_body_height_m",
+        "max_body_undershoot_m",
+        "min_foot_tip_world_z_m",
+        "swing_contact_loss",
+    ):
+        check(field in payload["wave_slow_height_retains"], f"slow retain {field}")
+        check(field in next(p for p in payload["points"]
+                            if p["id"] == "wave-slow-forward-clearance")["margins"],
+              f"slow seed margins include {field}")
+
+    by_id = {row["id"]: row for row in payload["points"]}
+    check(by_id["wave-height-level-qualify"]["axes"]["body_height_m"] == 0.120,
+          "level point height")
+    check(by_id["wave-height-rise-qualify"]["axes"]["body_height_m"] == 0.155,
+          "rise point height")
+    check(by_id["wave-height-fall-qualify"]["axes"]["body_height_m"] == 0.110,
+          "fall point height")
+    check(by_id["wave-height-level-qualify"]["status"] == "mapped", "level mapped")
+    check("measured_tripod_return" in by_id["wave-height-level-qualify"]["margins"],
+          "level requires measured tripod retain")
+    check(by_id["wave-slow-forward-clearance"]["limiting_mechanism"] ==
+          "body_undershoot_and_foot_clearance", "slow limiting mechanism")
+    for row_id in ("wave-height-level-qualify", "wave-height-rise-qualify",
+                   "wave-height-fall-qualify"):
+        check(by_id[row_id]["limiting_mechanism"] == "swing_clearance_and_penetration",
+              f"{row_id} limiting mechanism")
+        for field in WAVE_HEIGHT_ENVELOPE_RETAINS:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["wave_height_envelope_matrix"] == WAVE_HEIGHT_ENVELOPE_MATRIX,
+          "§2 catalogue exposes WAVE height envelope matrix")
+
+
+def test_tripod_joint_rate_envelope_retains():
+    """§3 TRIPOD 0.20 m/s joint-rate margins name retain fields and cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.TRIPOD_JOINT_RATE_ENVELOPE_MATRIX
+    retains = envelopes.TRIPOD_JOINT_RATE_ENVELOPE_RETAINS
+    check(set(matrix) == {"forward_walk", "reverse_walk"},
+          "joint-rate matrix cases")
+    check(matrix["forward_walk"]["speed_mps"] == 0.20, "forward speed 0.20")
+    check(matrix["reverse_walk"]["speed_mps"] == 0.20, "reverse speed 0.20")
+    check(matrix["forward_walk"]["direction"] == "+X", "forward direction")
+    check(matrix["reverse_walk"]["direction"] == "-X", "reverse direction")
+    for field in (
+        "maximum_servo_target_rate_radps",
+        "maximum_servo_target_rate_by_joint_radps",
+        "servo_target_rate_above_no_load_samples",
+        "servo_target_rate_samples",
+    ):
+        check(field in retains, f"missing joint-rate retain {field}")
+    check(abs(envelopes.TRIPOD_JOINT_RATE_NO_LOAD_RADPS - 7.479982508547127) < 1e-12,
+          "no-load constant matches dynamics header")
+
+    payload = envelopes.catalogue()
+    check(payload["tripod_joint_rate_envelope_matrix"] == matrix,
+          "envelope catalogue embeds joint-rate matrix")
+    check(set(payload["tripod_joint_rate_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds joint-rate retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case in (
+        ("tripod-forward-walk-distance", "forward_walk"),
+        ("tripod-reverse-walk-distance", "reverse_walk"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["speed_mps"] == 0.20, f"{row_id} speed")
+        check(by_id[row_id]["limiting_mechanism"] == "workspace_reach",
+              f"{row_id} limiting mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+        for field in envelopes.TRIPOD_JOINT_RATE_ROUTE_RETAINS:
+            check(field in by_id[row_id]["margins"], f"{row_id} route retain {field}")
+        for field in envelopes.LIMITING_LEG_ENVELOPE_RETAINS:
+            check(field in by_id[row_id]["margins"], f"{row_id} limiting-leg retain {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["tripod_joint_rate_envelope_matrix"] == matrix,
+          "§2 catalogue exposes TRIPOD joint-rate envelope matrix")
+
+
+def test_tripod_strafe_envelope_retains():
+    """§3 TRIPOD ±Y strafe names retain fields and compass cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.TRIPOD_STRAFE_ENVELOPE_MATRIX
+    retains = envelopes.TRIPOD_STRAFE_ENVELOPE_RETAINS
+    check(set(matrix) == {"compass_strafe_left", "compass_strafe_right"},
+          "strafe matrix cases")
+    check(matrix["compass_strafe_left"]["direction"] == "+Y", "+Y left")
+    check(matrix["compass_strafe_right"]["direction"] == "-Y", "-Y right")
+    check(matrix["compass_strafe_left"]["speed_mps"] == 0.05, "left speed")
+    check(matrix["compass_strafe_right"]["speed_mps"] == 0.05, "right speed")
+    check(abs(matrix["compass_strafe_left"]["heading_rad"] - 1.5707963267948966) < 1e-12,
+          "+Y heading π/2")
+    check(abs(matrix["compass_strafe_right"]["heading_rad"] + 1.5707963267948966) < 1e-12,
+          "−Y heading −π/2")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing strafe retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["tripod_strafe_envelope_matrix"] == matrix,
+          "envelope catalogue embeds strafe matrix")
+    check(set(payload["tripod_strafe_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds strafe retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction in (
+        ("tripod-strafe-left-compass", "compass_strafe_left", "+Y"),
+        ("tripod-strafe-right-compass", "compass_strafe_right", "-Y"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} direction")
+        check(by_id[row_id]["axes"]["speed_mps"] == 0.05, f"{row_id} speed")
+        check(by_id[row_id]["limiting_mechanism"] == "lateral_tracking_and_clearance",
+              f"{row_id} limiting mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["tripod_strafe_envelope_matrix"] == matrix,
+          "§2 catalogue exposes TRIPOD strafe envelope matrix")
+
+
+def test_ripple_slow_envelope_retains():
+    """§3 RIPPLE fixed-gait slow seed names retain fields and case."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.RIPPLE_SLOW_ENVELOPE_MATRIX
+    retains = envelopes.RIPPLE_SLOW_ENVELOPE_RETAINS
+    check(set(matrix) == {"gait_compare_ripple"}, "ripple slow matrix case")
+    check(matrix["gait_compare_ripple"]["speed_mps"] == 0.06, "ripple speed 0.06")
+    check(matrix["gait_compare_ripple"]["direction"] == "+X", "ripple +X")
+    check(matrix["gait_compare_ripple"]["body_height_m"] == 0.14, "ripple height")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing ripple retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["ripple_slow_envelope_matrix"] == matrix,
+          "envelope catalogue embeds ripple slow matrix")
+    check(set(payload["ripple_slow_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds ripple slow retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    row = by_id["ripple-slow-forward-compare"]
+    check(row["status"] == "seed", "ripple slow is seed")
+    check(row["case"] == "gait_compare_ripple", "ripple harness case")
+    check(row["axes"]["speed_mps"] == 0.06, "ripple point speed")
+    check(row["limiting_mechanism"] == "forward_tracking_and_clearance",
+          "ripple limiting mechanism")
+    for field in retains:
+        check(field in row["margins"], f"ripple margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["ripple_slow_envelope_matrix"] == matrix,
+          "§2 catalogue exposes RIPPLE slow envelope matrix")
+
+
+def test_governor_refusal_envelope_retains():
+    """§3 governor refusal boundaries name retain fields and cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.GOVERNOR_REFUSAL_ENVELOPE_MATRIX
+    check(set(matrix) == {"aggressive_governor", "command_timeout_fallback"},
+          "refusal matrix cases")
+    check(matrix["aggressive_governor"]["refusal_kind"] == "soft_scale",
+          "aggressive soft scale")
+    check(matrix["command_timeout_fallback"]["refusal_kind"] == "hard_timeout",
+          "timeout hard stop")
+    check(matrix["aggressive_governor"]["speed_mps"] == 0.28, "aggressive speed")
+    for field in (
+        "min_command_scale",
+        "min_cadence_scale",
+        "max_governed_speed_mps",
+        "stride_count",
+        "fault_free",
+    ):
+        check(field in envelopes.GOVERNOR_REFUSAL_ATTENUATION_RETAINS,
+              f"missing attenuation retain {field}")
+    for field in (
+        "COMMAND_TIMEOUT",
+        "SAFE_IDLE",
+        "first_fault_step",
+        "path_length_m_max_after_fault",
+        "net_displacement_m_max_after_fault",
+    ):
+        check(field in envelopes.GOVERNOR_REFUSAL_TIMEOUT_RETAINS,
+              f"missing timeout retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["governor_refusal_envelope_matrix"] == matrix,
+          "envelope catalogue embeds refusal matrix")
+    by_id = {row["id"]: row for row in payload["points"]}
+    agg = by_id["governor-refusal-aggressive-attenuation"]
+    check(agg["status"] == "mapped", "aggressive mapped")
+    check(agg["case"] == "aggressive_governor", "aggressive case")
+    check(agg["limiting_mechanism"] == "command_and_cadence_scale",
+          "aggressive mechanism")
+    for field in envelopes.GOVERNOR_REFUSAL_ATTENUATION_RETAINS:
+        check(field in agg["margins"], f"aggressive margins include {field}")
+    timeout = by_id["governor-refusal-command-timeout"]
+    check(timeout["status"] == "mapped", "timeout mapped")
+    check(timeout["case"] == "command_timeout_fallback", "timeout case")
+    check(timeout["limiting_mechanism"] == "intent_freshness_timeout",
+          "timeout mechanism")
+    for field in envelopes.GOVERNOR_REFUSAL_TIMEOUT_RETAINS:
+        check(field in timeout["margins"], f"timeout margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["governor_refusal_envelope_matrix"] == matrix,
+          "§2 catalogue exposes governor refusal envelope matrix")
+
+
+def test_limiting_leg_envelope_retains():
+    """§3 limiting-leg retains are set where walk_distance evidence exists."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+
+    check(envelopes.LIMITING_LEG_NAMES == ("R3", "L3", "R2", "L2", "R1", "L1"),
+          "LegID name order")
+    evidence = envelopes.LIMITING_LEG_EVIDENCE
+    check(evidence["forward_walk"]["limiting_leg"] == 5, "forward L1 index")
+    check(evidence["forward_walk"]["limiting_leg_name"] == "L1", "forward L1 name")
+    check(evidence["reverse_walk"]["limiting_leg"] == 1, "reverse L3 index")
+    check(evidence["reverse_walk"]["limiting_leg_name"] == "L3", "reverse L3 name")
+    for field in (
+        "limiting_leg_by_workspace_hits",
+        "limiting_leg_name_by_workspace_hits",
+        "loaded_stance_workspace_limited_samples",
+        "loaded_stance_slew_limited_samples",
+        "loaded_stance_stroke_limited_samples",
+        "workspace_hit_reach_samples",
+    ):
+        check(field in envelopes.LIMITING_LEG_ENVELOPE_RETAINS, f"missing {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["limiting_leg_evidence"] == evidence, "catalogue embeds evidence")
+    check(payload["section3_readiness"]["default_profile_table_ready"] is False,
+          "§3 not yet default-profile ready")
+    by_id = {row["id"]: row for row in payload["points"]}
+    fwd = by_id["tripod-forward-walk-distance"]
+    rev = by_id["tripod-reverse-walk-distance"]
+    check(fwd["limiting_leg"] == 5 and fwd["limiting_leg_name"] == "L1", "fwd leg")
+    check(rev["limiting_leg"] == 1 and rev["limiting_leg_name"] == "L3", "rev leg")
+    check(fwd["limiting_mechanism"] == "workspace_reach", "fwd mechanism")
+    check(rev["limiting_mechanism"] == "workspace_reach", "rev mechanism")
+    with_leg = [row for row in payload["points"] if row.get("limiting_leg") is not None]
+    check(len(with_leg) == 2, "only evidence-backed points set limiting_leg")
+    for row in with_leg:
+        for field in envelopes.LIMITING_LEG_ENVELOPE_RETAINS:
+            check(field in row["margins"], f"{row['id']} margins include {field}")
+
+
+def test_cadence_envelope_retains():
+    """§3 cadence axis maps speed-coupled default Hz plus governor-scaled boundary."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.CADENCE_ENVELOPE_MATRIX
+    check(set(matrix) == {"forward_walk", "reverse_walk", "aggressive_governor"},
+          "cadence matrix cases")
+    check(matrix["forward_walk"]["cadence_kind"] == "scheduler_default", "fwd kind")
+    check(matrix["reverse_walk"]["cadence_kind"] == "scheduler_default", "rev kind")
+    check(matrix["aggressive_governor"]["cadence_kind"] == "governor_scaled",
+          "aggressive kind")
+    check(abs(matrix["forward_walk"]["mean_gait_frequency_hz"] - 0.789904) < 1e-9,
+          "fwd mean gait hz")
+    check(abs(matrix["reverse_walk"]["mean_gait_frequency_hz"] - 0.789943) < 1e-9,
+          "rev mean gait hz")
+    check(abs(matrix["aggressive_governor"]["min_cadence_scale"] - 0.84996) < 1e-9,
+          "aggressive min cadence")
+    for field in ("mean_gait_frequency_hz", "mean_governor_cadence_scale"):
+        check(field in envelopes.CADENCE_DEFAULT_ENVELOPE_RETAINS, f"default {field}")
+    check("min_cadence_scale" in envelopes.CADENCE_GOVERNOR_ENVELOPE_RETAINS,
+          "governor retain")
+
+    payload = envelopes.catalogue()
+    check(payload["cadence_envelope_matrix"] == matrix, "catalogue embeds cadence")
+    check(payload["section3_readiness"]["default_profile_table_ready"] is False,
+          "§3 still not default-profile ready")
+    by_id = {row["id"]: row for row in payload["points"]}
+    fwd = by_id["tripod-forward-walk-distance"]
+    rev = by_id["tripod-reverse-walk-distance"]
+    agg = by_id["governor-refusal-aggressive-attenuation"]
+    check(fwd["axes"]["cadence"] == "scheduler_default", "fwd cadence label")
+    check(rev["axes"]["cadence"] == "scheduler_default", "rev cadence label")
+    check(abs(fwd["axes"]["cadence_hz"] - 0.789904) < 1e-9, "fwd cadence_hz")
+    check(abs(rev["axes"]["cadence_hz"] - 0.789943) < 1e-9, "rev cadence_hz")
+    for field in envelopes.CADENCE_DEFAULT_ENVELOPE_RETAINS:
+        check(field in fwd["margins"], f"fwd margins include {field}")
+        check(field in rev["margins"], f"rev margins include {field}")
+    check(agg["axes"]["cadence"] == "governor_scaled", "aggressive cadence label")
+    for field in envelopes.CADENCE_GOVERNOR_ENVELOPE_RETAINS:
+        check(field in agg["margins"], f"aggressive margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["cadence_envelope_matrix"] == matrix,
+          "§2 catalogue exposes cadence envelope matrix")
+
+
+def test_independent_cadence_sweep_blocker_and_host_substitute():
+    """§3 independent Hz plant sweep is blocked; host substitute is catalogued."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    blocker = envelopes.INDEPENDENT_CADENCE_SWEEP_BLOCKER
+    check(blocker["plant_sweep_possible"] is False, "plant sweep blocked")
+    check(blocker["substitute"] == "host_forced_cadence_scale_at_fixed_requested_speed",
+          "substitute name")
+    sweep = envelopes.INDEPENDENT_CADENCE_HOST_SWEEP
+    check(sweep["fixed_requested_speed_mps"] == 0.20, "fixed requested speed")
+    check(len(sweep["points"]) == 3, "three host sweep points")
+    scales = [row["cadence_scale"] for row in sweep["points"]]
+    hz = [row["stride_phase_rate_hz"] for row in sweep["points"]]
+    check(scales == [1.0, 0.85, 0.60], "cadence_scale ladder")
+    check(hz[0] > hz[1] > hz[2], "Hz falls with cadence_scale")
+    check(abs(hz[0] - 0.965685) < 1e-6, "scale=1 Hz")
+    check(abs(hz[1] - 0.820833) < 1e-6, "scale=0.85 Hz")
+    check(abs(hz[2] - 0.579411) < 1e-6, "scale=0.60 Hz")
+    for field in (
+        "fixed_requested_speed_mps",
+        "cadence_scale",
+        "stride_phase_rate_hz",
+        "requested_vx_mps",
+    ):
+        check(field in envelopes.INDEPENDENT_CADENCE_HOST_RETAINS, f"retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["independent_cadence_sweep_blocker"] == blocker, "embeds blocker")
+    check(payload["independent_cadence_host_sweep"] == sweep, "embeds host sweep")
+    by_id = {row["id"]: row for row in payload["points"]}
+    row = by_id["tripod-independent-cadence-host-sweep"]
+    check(row["status"] == "inventory", "substitute is inventory not admit")
+    check(row["case"] == "independent_cadence_host_sweep", "case id")
+    check(row["limiting_mechanism"] == "no_independent_hz_knob", "mechanism")
+    for field in envelopes.INDEPENDENT_CADENCE_HOST_RETAINS:
+        check(field in row["margins"], f"margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["independent_cadence_sweep_blocker"] == blocker,
+          "§2 catalogue exposes independent-cadence blocker")
+    check(cat["independent_cadence_host_sweep"] == sweep,
+          "§2 catalogue exposes independent-cadence host sweep")
+
+
+def test_default_profile_and_rollback_stubs():
+    """§3 observation-only default + rollback stubs name config without promoting."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    default = envelopes.DEFAULT_PROFILE_STUB
+    rollback = envelopes.ROLLBACK_PROFILE_STUB
+    check(default["name"] == "level_floor_sim_candidate_v0", "default name")
+    check(rollback["name"] == "level_floor_sim_rollback_v0", "rollback name")
+    check(default["rollback_profile"] == rollback["name"], "rollback pointer")
+    check(default["defaults_promoted"] is False, "default not promoted")
+    check(default["release_ready"] is False, "default not release-ready")
+    check(rollback["defaults_promoted"] is False, "rollback not promoted")
+    check(rollback["release_ready"] is False, "rollback not release-ready")
+    check(default["primary_gait"] == "TRIPOD", "default primary TRIPOD")
+    check(rollback["primary_gait"] == "WAVE", "rollback primary WAVE")
+    check(default["supported"]["tripod_forward_speed_mps_nominal"] == 0.08,
+          "nominal forward")
+    check(default["supported"]["tripod_forward_speed_mps_upper_mapped"] == 0.20,
+          "upper mapped forward")
+    check(rollback["supported"]["tripod_forward_speed_mps_max"] == 0.06,
+          "rollback caps TRIPOD")
+
+    payload = envelopes.catalogue()
+    check(payload["default_profile_stub"] == default, "catalogue embeds default")
+    check(payload["rollback_profile_stub"] == rollback, "catalogue embeds rollback")
+    ready = payload["section3_readiness"]
+    check(ready["default_profile_table_ready"] is False, "table not release-ready")
+    check(ready["default_profile_stub_published"] is True, "stub published")
+    check(ready["section3_pause_for_section5_ok"] is True, "may pause for §5")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for pid in default["envelope_point_ids"]:
+        check(pid in by_id, f"default cites existing point {pid}")
+    for pid in rollback["envelope_point_ids"]:
+        check(pid in by_id, f"rollback cites existing point {pid}")
+
+    cat = catalogue.catalogue()
+    check(cat["default_profile_stub"] == default, "§2 exposes default stub")
+    check(cat["rollback_profile_stub"] == rollback, "§2 exposes rollback stub")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -241,6 +755,17 @@ def main():
     test_negative_premature_departure_before_load()
     test_batch5_route_matrix_contract()
     test_qualification_catalogue_stages()
+    test_gait_operating_envelope_seeds()
+    test_qualification_catalogue_includes_negative_yaw()
+    test_wave_height_envelope_retains()
+    test_tripod_joint_rate_envelope_retains()
+    test_tripod_strafe_envelope_retains()
+    test_ripple_slow_envelope_retains()
+    test_governor_refusal_envelope_retains()
+    test_limiting_leg_envelope_retains()
+    test_cadence_envelope_retains()
+    test_independent_cadence_sweep_blocker_and_host_substitute()
+    test_default_profile_and_rollback_stubs()
     print("ok")
 
 

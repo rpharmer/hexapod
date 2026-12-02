@@ -1506,6 +1506,12 @@ std::string motionRunResultMetricsJson(const MotionRunResult& result,
       << ",\"servo_target_rate_samples\":" << result.servo_target_rate_samples
       << ",\"mean_body_forward_speed_mps\":"
       << formatDouble(result.mean_body_forward_speed_mps)
+      << ",\"mean_governor_command_scale\":"
+      << formatDouble(result.mean_governor_command_scale)
+      << ",\"mean_governor_cadence_scale\":"
+      << formatDouble(result.mean_governor_cadence_scale)
+      << ",\"mean_gait_frequency_hz\":"
+      << formatDouble(result.mean_gait_frequency_hz)
       << ",\"mean_loaded_stance_commanded_sweep_mps\":[";
     for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
         o << (leg == 0 ? "" : ",")
@@ -1535,6 +1541,27 @@ std::string motionRunResultMetricsJson(const MotionRunResult& result,
         o << (leg == 0 ? "" : ",") << result.loaded_stance_samples[leg];
     }
     o << ']';
+    appendUintArray(o, ",\"loaded_stance_slew_limited_samples\":",
+                    result.loaded_stance_slew_limited_samples);
+    appendUintArray(o, ",\"loaded_stance_workspace_limited_samples\":",
+                    result.loaded_stance_workspace_limited_samples);
+    appendUintArray(o, ",\"loaded_stance_stroke_limited_samples\":",
+                    result.loaded_stance_stroke_limited_samples);
+    {
+        std::size_t limiting_leg = 0;
+        for (std::size_t leg = 1; leg < kNumLegs; ++leg) {
+            if (result.loaded_stance_workspace_limited_samples[leg] >
+                result.loaded_stance_workspace_limited_samples[limiting_leg]) {
+                limiting_leg = leg;
+            }
+        }
+        o << ",\"limiting_leg_by_workspace_hits\":" << limiting_leg;
+        // Protocol LegID order: R3, L3, R2, L2, R1, L1.
+        static constexpr const char* kLegNames[kNumLegs] = {
+            "R3", "L3", "R2", "L2", "R1", "L1"};
+        o << ",\"limiting_leg_name_by_workspace_hits\":\"" << kLegNames[limiting_leg]
+          << '"';
+    }
     appendUintArray(o, ",\"planned_swing_samples\":", result.planned_swing_samples);
     appendUintArray(o, ",\"planned_swing_contact_samples\":", result.planned_swing_contact_samples);
     appendUintArray(o, ",\"planned_stance_samples\":", result.planned_stance_samples);

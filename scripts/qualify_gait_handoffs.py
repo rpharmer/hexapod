@@ -132,6 +132,31 @@ WAVE_HEIGHT_CASES = {
     WAVE_RAISED_SUPPORT_CASE: 0.155,
     **dict.fromkeys(TRIPOD_RAISED_SUPPORTS, .110),
 }
+# Focused §3 envelope screen: default-supported WAVE body-height ladder
+# (level / rise / fall). Raised-platform and neighbor-fall variants stay in
+# WAVE_HEIGHT_CASES for disturbance coverage, not this envelope set.
+WAVE_HEIGHT_ENVELOPE_MATRIX = {
+    "wave-tripod-height-level": {
+        "body_height_m": WAVE_HEIGHT_CASES["wave-tripod-height-level"],
+        "role": "height_level",
+    },
+    "wave-tripod-height-rise": {
+        "body_height_m": WAVE_HEIGHT_CASES["wave-tripod-height-rise"],
+        "role": "height_rise",
+    },
+    TRIPOD_FALL_CASE: {
+        "body_height_m": WAVE_HEIGHT_CASES[TRIPOD_FALL_CASE],
+        "role": "height_fall",
+    },
+}
+# Named retain fields scored by assess() / height extras for the envelope matrix.
+WAVE_HEIGHT_ENVELOPE_RETAINS = (
+    "swing_clearance",  # middle clearance > CLEARANCE_M
+    "peak_penetration_m",  # < MAX_PENETRATION_M
+    "command_progress",  # >= MIN_PROGRESS
+    "loaded_owned_wave_landings_verified",
+    "solver_status",
+)
 WAVE_PREPARATION_CASE = "double-exchange-wave-preparation"
 WAVE_YAW_RAMP_CASE = "double-exchange-yaw-ramp"
 CONFIG = SERVER / "config.physics-sim-wsl.txt"

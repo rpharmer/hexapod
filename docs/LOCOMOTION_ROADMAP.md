@@ -97,6 +97,11 @@ gates across commanded speed, direction, yaw, cadence and body height.
 Begin with the supported default conditions and expand one axis at a time.
 Record both the limiting leg and the limiting mechanism.
 
+The live table of tested conditions and margins is
+[GAIT_OPERATING_ENVELOPES.md](GAIT_OPERATING_ENVELOPES.md)
+(`scripts/list_gait_operating_envelopes.py`). Observation-only; defaults
+stay off.
+
 - Use WAVE as a candidate for measured slow movement and recovery on
   conditions where its support and clearance evidence passes.
 - Verify TRIPOD for useful steady-travel speed at the joint-rate and
@@ -243,3 +248,20 @@ fixture and publish the supported profile only after its stated gate.
   `scripts/list_qualification_catalogue.py` (observation-only; no default
   promotion). Next complementary depth: fill level-floor and disturbance
   gaps called out there, still without promoting flags.
+- Complementary §3 inventory:
+  [gait operating envelopes](GAIT_OPERATING_ENVELOPES.md) and
+  `scripts/list_gait_operating_envelopes.py`. WAVE slow/recovery and TRIPOD
+  steady seeds mapped; TRIPOD reverse (direction), spot ±yaw, WAVE height
+  ladder retains, TRIPOD 0.20 m/s joint-rate margins, and TRIPOD ±Y strafe
+  (compass left/right @ 0.05 m/s), and RIPPLE fixed-gait slow seed
+  (`gait_compare_ripple` @ 0.06 m/s), and governor refusal boundaries
+  (aggressive attenuation + command-timeout hard-stop), and limiting-leg
+  retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits), and
+  cadence operating points (speed-coupled ~0.79 Hz default at 0.20 m/s plus
+  governor-scaled attenuation) catalogued; independent plant fixed-speed/Hz
+  sweep documented as blocked with host-forced cadence_scale substitute;
+  observation-only stubs `level_floor_sim_candidate_v0` /
+  `level_floor_sim_rollback_v0` name a candidate config, known limits, and
+  rollback pointer (defaults still off; not release-ready). §3 may pause
+  for §5 capacity work while plant independent cadence / RIPPLE breadth
+  remain deferred.

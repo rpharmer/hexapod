@@ -612,11 +612,12 @@ std::string locomotionRegressionLimitsAppliedJson(const std::string& case_name, 
           << ",\"min_measured_foot_world_z_m\":" << formatDouble(min_foot_z)
           << ",\"max_contact_tracking_error_m\":" << formatDouble(max_track_err)
           << ",\"expect_fault\":false";
-    } else if (case_name == "turn_in_place") {
+    } else if (case_name == "turn_in_place" || case_name == "turn_in_place_negative") {
         o << ",\"yaw_delta_abs_min_rad\":0.25"
           << ",\"net_displacement_m_max\":0.20"
           << ",\"path_length_m_max\":2.5"
           << ",\"stride_count_min\":4"
+          << ",\"require_commanded_yaw_direction\":true"
           << ",\"expect_fault\":false";
     } else if (case_name == "gait_transition_stability") {
         const std::size_t walk_sample_min =
@@ -982,10 +983,15 @@ bool caseSteadyForwardWalk(const CaseResult& result, std::string& reason) {
     return true;
 }
 
-bool caseTurnInPlace(const CaseResult& result, std::string& reason) {
+bool caseTurnInPlace(const CaseResult& result, std::string& reason,
+                     const double expected_yaw_sign = 1.0) {
     const auto& m = result.metrics;
     if (!(std::abs(m.yaw_delta_rad) >= 0.25)) {
         reason = "turn-in-place should accumulate yaw";
+        return false;
+    }
+    if (!(m.yaw_delta_rad * expected_yaw_sign > 0.0)) {
+        reason = "turn-in-place yaw should match commanded sign";
         return false;
     }
     if (!(m.net_displacement_m <= 0.20)) {
@@ -1005,6 +1011,14 @@ bool caseTurnInPlace(const CaseResult& result, std::string& reason) {
         return false;
     }
     return true;
+}
+
+bool caseTurnInPlacePositive(const CaseResult& result, std::string& reason) {
+    return caseTurnInPlace(result, reason, 1.0);
+}
+
+bool caseTurnInPlaceNegative(const CaseResult& result, std::string& reason) {
+    return caseTurnInPlace(result, reason, -1.0);
 }
 
 bool caseGaitTransitionStability(const CaseResult& result, std::string& reason) {
@@ -1598,7 +1612,7 @@ std::vector<CaseSpec> buildCaseCatalog() {
 
     cases.push_back(CaseSpec{
         "turn_in_place",
-        "A turn-in-place command should rotate the body while keeping translation bounded.",
+        "A +yaw turn-in-place command should rotate the body while keeping translation bounded.",
         {
             makePhase("stand_settle", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 100),
             makePhase("turn", ScenarioMotionIntent{true, RobotMode::WALK, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0, 0.45}, 700),
@@ -1606,7 +1620,20 @@ std::vector<CaseSpec> buildCaseCatalog() {
         },
         false,
         false,
-        caseTurnInPlace,
+        caseTurnInPlacePositive,
+    });
+
+    cases.push_back(CaseSpec{
+        "turn_in_place_negative",
+        "A -yaw turn-in-place command should rotate the opposite way with the same translation bounds.",
+        {
+            makePhase("stand_settle", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 100),
+            makePhase("turn", ScenarioMotionIntent{true, RobotMode::WALK, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0, -0.45}, 700),
+            makePhase("stand_exit", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 60),
+        },
+        false,
+        false,
+        caseTurnInPlaceNegative,
     });
 
     cases.push_back(CaseSpec{

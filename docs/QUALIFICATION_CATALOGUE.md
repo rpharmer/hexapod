@@ -19,7 +19,7 @@ python3 scripts/list_qualification_catalogue.py --stage level-floor-matrix
 | --- | --- | --- | --- |
 | Fast invariants | Partial. Compact fixtures and CTests cover ownership clock, retain gates, booked path, interruption verdicts, feasibility and some contact/clearance probes. Deterministic stale/failed-commit/competing-release/fault-priority paths are not one catalogue. | `hexapod-server/tests/test_measured_handoff_coordinator.cpp`, `test_qualify_handoff_verdicts.py`, `test_tripod_support_exchange`, locomotion / native observation CTests | Unit fixtures; not the lockstep UDP telemetry path |
 | Controlled replays | Strong for WAVE↔TRIPOD handoff routes. `summary.json` records binaries SHA-256, settings, digests, limits. Paired passing comparisons exist for several retain/handoff gates. Short restored-suffix cutpoints are still rare. | `scripts/qualify_gait_handoffs.py` | Foot-physics / exchange traces; command travel audit vs telemetry projection when motion shadow is on |
-| Level-floor matrix | Partial. Regression suite covers stand→walk, steady forward, turn-in-place, mixed gait, sparse/low support, timeout fallback, tilt safety. Qualify covers diagonal, stop/restart, reverse, height and contention variants. Dedicated very-slow, both-strafes, both-yaw, intentional refusal and idle-only cases are thin or absent as a single matrix. | `test_locomotion_regression_suite` + qualify cases | Regression metrics (fault, holds, strides, tilt). Qualify: clearance, penetration, solver status, progress ≥70%, interruption verdicts |
+| Level-floor matrix | Partial. Regression suite covers stand→walk, steady forward, turn-in-place, mixed gait, sparse/low support, timeout fallback, tilt safety, aggressive governor attenuation. Qualify covers diagonal, stop/restart, reverse, height and contention variants. §3 catalogues both-strafes, both-yaw and intentional refusal boundaries; dedicated very-slow/idle-only rows remain thin. | `test_locomotion_regression_suite` + qualify cases | Regression metrics (fault, holds, strides, tilt, command/cadence scale). Qualify: clearance, penetration, solver status, progress ≥70%, interruption verdicts |
 | Disturbance matrix | Thin. Timing neighbors (±5 ms) and raised-support / height fall exist. Friction, contact-order, missing samples, delayed observations, link/clock interruption and withheld development cases are not catalogued as attributable disturbance rows. | Qualify neighbors; a few physics-sim contact tests | Same as parent route; disturbance attribution is mostly narrative in plan notes |
 | Release checks | Partial. Long-walk observability / contact-health and qualify double-exchange / repeated-diagonal act as longer routes. Repeated host results, isolated qualification tracing, declared software matrix + rollback profile are not packaged as a release gate. | Regression long-walk + qualify focused matrix | Digests and swing scores; no named release profile artifact yet |
 
@@ -30,6 +30,15 @@ python3 scripts/list_qualification_catalogue.py --stage level-floor-matrix
 | `BATCH5_ROUTE_MATRIX` | Diagonal ±0/±5 ms, stop-in-flight ±0/±5 ms, stop-in-handback, reverse-in-handback | Does measured-handoff + exchange retain clearance and interruption ownership on the focused WAVE↔TRIPOD routes? |
 | Timing suite (`CASES` / `--extended`) | Nominal and RIPPLE/WAVE/TRIPOD timing offsets | Do ordinary handoff timing neighbors keep clearance and progress? |
 | Height / raised support | Height rise/level/fall, raised R2/L1 | Does exchange survive height and uneven support? |
+| `WAVE_HEIGHT_ENVELOPE_MATRIX` | level 0.120 / rise 0.155 / fall 0.110 | Default-supported WAVE height envelope retain screen (§3); named retains in `WAVE_HEIGHT_ENVELOPE_RETAINS` |
+| `TRIPOD_JOINT_RATE_ENVELOPE_MATRIX` | `forward_walk` / `reverse_walk` @ 0.20 m/s | TRIPOD joint-rate margin screen (§3); named retains in `TRIPOD_JOINT_RATE_ENVELOPE_RETAINS` vs no-load slew |
+| `TRIPOD_STRAFE_ENVELOPE_MATRIX` | `compass_strafe_left` / `compass_strafe_right` @ 0.05 m/s | TRIPOD ±Y strafe screen (§3); lateral tracking/clearance retains in `TRIPOD_STRAFE_ENVELOPE_RETAINS` |
+| `RIPPLE_SLOW_ENVELOPE_MATRIX` | `gait_compare_ripple` @ 0.06 m/s +X | Fixed-gait RIPPLE slow seed (§3); forward-like retains in `RIPPLE_SLOW_ENVELOPE_RETAINS` |
+| `GOVERNOR_REFUSAL_ENVELOPE_MATRIX` | `aggressive_governor` / `command_timeout_fallback` | Intentional outside-envelope refusals (§3); soft scale vs freshness hard-stop |
+| `LIMITING_LEG_EVIDENCE` | `forward_walk`→L1 / `reverse_walk`→L3 | §3 limiting-leg retains from walk_distance workspace hits; JSON emit includes per-leg limited samples |
+| `CADENCE_ENVELOPE_MATRIX` | `forward_walk` / `reverse_walk` @ ~0.79 Hz; `aggressive_governor` min_cadence | §3 cadence axis: speed-coupled default + governor-scaled boundary; walk_distance emits mean gait Hz / cadence_scale |
+| `INDEPENDENT_CADENCE_SWEEP_BLOCKER` / `INDEPENDENT_CADENCE_HOST_SWEEP` | plant sweep blocked; host forced cadence_scale @ 0.20 m/s → 0.966/0.821/0.579 Hz | §3 independent Hz: no plant knob; host substitute only |
+| `DEFAULT_PROFILE_STUB` / `ROLLBACK_PROFILE_STUB` | `level_floor_sim_candidate_v0` → `level_floor_sim_rollback_v0` | §3 observation-only named config + rollback pointer; defaults remain off |
 | Opening interruption | Stop during drain / height-hold, reverse during height-hold | Does WAVE opening stop/reverse still hand back cleanly? |
 | Contention | Height-rise and yaw contention variants | Does receiver contention remain attributable? |
 
@@ -76,3 +85,6 @@ drift and yaw error.
 
 Campaign receipts stay in the roadmap campaign record and linked store
 reports. No default promotion from this inventory.
+
+Gait **operating points** (speed / direction / yaw / cadence / height) live
+in [GAIT_OPERATING_ENVELOPES.md](GAIT_OPERATING_ENVELOPES.md) for roadmap §3.

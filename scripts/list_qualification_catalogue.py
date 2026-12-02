@@ -15,6 +15,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from list_gait_operating_envelopes import (  # noqa: E402
+    CADENCE_ENVELOPE_MATRIX,
+    DEFAULT_PROFILE_STUB,
+    GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
+    INDEPENDENT_CADENCE_HOST_SWEEP,
+    INDEPENDENT_CADENCE_SWEEP_BLOCKER,
+    LIMITING_LEG_EVIDENCE,
+    RIPPLE_SLOW_ENVELOPE_MATRIX,
+    ROLLBACK_PROFILE_STUB,
+    TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
+    TRIPOD_STRAFE_ENVELOPE_MATRIX,
+)
 from qualify_gait_handoffs import (  # noqa: E402
     BATCH5_ROUTE_MATRIX,
     CASES,
@@ -24,6 +36,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     TRIPOD_INTERRUPTION_CASES,
     TRIPOD_MIXED_CASES,
     WAVE_HEIGHT_CASES,
+    WAVE_HEIGHT_ENVELOPE_MATRIX,
     WAVE_OPENING_INTERRUPTION_CASES,
 )
 
@@ -33,6 +46,7 @@ from qualify_gait_handoffs import (  # noqa: E402
 REGRESSION_LEVEL_FLOOR = (
     "steady_forward_walk",
     "turn_in_place",
+    "turn_in_place_negative",
     "gait_transition_stability",
     "aggressive_governor",
     "command_timeout_fallback",
@@ -108,7 +122,8 @@ STAGES = (
             "solver status, command_progress ≥70%."
         ),
         "gaps": [
-            "Dedicated very-slow, both-strafes, both-yaw and intentional refusal rows are thin.",
+            "Dedicated very-slow / idle-only rows remain thin; both-strafes, "
+            "both-yaw and intentional refusal boundaries are catalogued under §3.",
             "Lateral drift and yaw error are not first-class qualify failures.",
         ],
     },
@@ -159,6 +174,17 @@ def catalogue():
         "physical": "deferred",
         "stages": STAGES,
         "batch5_route_matrix": BATCH5_ROUTE_MATRIX,
+        "wave_height_envelope_matrix": WAVE_HEIGHT_ENVELOPE_MATRIX,
+        "tripod_joint_rate_envelope_matrix": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
+        "tripod_strafe_envelope_matrix": TRIPOD_STRAFE_ENVELOPE_MATRIX,
+        "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
+        "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
+        "limiting_leg_evidence": LIMITING_LEG_EVIDENCE,
+        "cadence_envelope_matrix": CADENCE_ENVELOPE_MATRIX,
+        "independent_cadence_sweep_blocker": INDEPENDENT_CADENCE_SWEEP_BLOCKER,
+        "independent_cadence_host_sweep": INDEPENDENT_CADENCE_HOST_SWEEP,
+        "default_profile_stub": DEFAULT_PROFILE_STUB,
+        "rollback_profile_stub": ROLLBACK_PROFILE_STUB,
     }
 
 
