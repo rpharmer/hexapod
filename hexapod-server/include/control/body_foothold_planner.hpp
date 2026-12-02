@@ -1,0 +1,156 @@
+#pragma once
+
+#include "kinematics/math_types.hpp"
+
+#include <array>
+#include <cstdint>
+#include <optional>
+#include <string_view>
+
+/** Pure body + foothold planner for one WAVE exchange (simulation-only).
+ * Evaluates a measured snapshot and gait proposal without mutating gait
+ * phase, owner state or issued targets. Live adapters stay opt-in later.
+ */
+namespace body_foothold {
+
+constexpr int kNumLegs = 6;
+constexpr int kMaxBodyPaths = 3;
+constexpr int kMaxTouchdownsPerPath = 5;
+constexpr int kMaxSupportTriangles = 10;
+constexpr int kMaxFitFinalists = 6;
+
+enum class FixtureId {
+    R1ShortHorizonInsufficientSupport,
+    PositiveSupportedReturn,
+    DiagonalPassingReference,
+};
+
+enum class DecisionKind { Feasible, Prepare, Refuse };
+
+enum class BindingConstraint {
+    None,
+    InvalidEvidence,
+    UnknownGround,
+    MissingSupportedGeometry,
+    Reach,
+    Rate,
+    Clearance,
+    InsufficientTime,
+    ExhaustedBudget,
+    DeadEndNextStep,
+};
+
+enum class BodyPathKind { Continue, Slowdown, Hold };
+
+struct LegEvidence {
+    bool joints_valid{false};
+    bool contact_raw{false};
+    bool contact_fused{false};
+    double load_n{0.0};
+    Vec3 issued_joints_rad{};
+    Vec3 measured_joints_rad{};
+    std::uint64_t joint_age_us{};
+    /** Fixed world stance anchor; unset until a measured touchdown owned it. */
+    std::optional<Vec3> stance_anchor_world{};
+};
+
+struct MeasuredSnapshot {
+    std::uint64_t command_time_us{};
+    std::uint64_t acquisition_time_us{};
+    std::uint64_t sample_id{};
+    std::uint64_t frame_epoch{};
+    bool pose_valid{false};
+    Vec3 body_position_world{};
+    /** Roll, pitch, yaw (rad). */
+    Vec3 body_rpy_rad{};
+    Vec3 body_twist_world_mps{};
+    double body_yaw_rate_radps{};
+    std::uint64_t intent_generation{};
+    std::uint64_t command_identity{};
+    std::array<LegEvidence, kNumLegs> legs{};
+    /** Known level-floor height (m). NaN / missing → unknown ground. */
+    std::optional<double> floor_height_m{};
+    bool landing_patch_known{false};
+};
+
+struct Request {
+    std::uint64_t intent_generation{};
+    std::uint64_t proposal_identity{};
+    std::uint64_t command_identity{};
+    int donor{-1};
+    int next_donor{-1};
+    unsigned receiving_mask{};
+    double earliest_release_s{};
+    double confirm_by_s{};
+    double nominal_lift_s{};
+    double nominal_touchdown_s{};
+    double required_swing_s{};
+    double preparation_reserve_s{0.020};
+    double landing_proof_reserve_s{0.020};
+    double governed_vx_mps{};
+    double governed_vy_mps{};
+    double governed_yaw_rate_radps{};
+    double stance_height_m{0.120};
+    double margin_m{0.008};
+    double inset_m{0.002};
+    /** Nominal touchdown in world XY at the arrival pose; Z = floor. */
+    Vec3 nominal_touchdown_world{};
+    /** Measured support horizon from achieved motion (s). Forecast only. */
+    double measured_support_horizon_s{};
+    /** Conditional following-step support after the first landing (s). */
+    double following_support_horizon_s{};
+    double min_following_support_s{0.080};
+    bool following_step_required{true};
+};
+
+struct BodyPathSample {
+    BodyPathKind kind{BodyPathKind::Hold};
+    double lead_s{};
+    Vec3 body_position_world{};
+    double planar_speed_mps{};
+};
+
+struct Proposal {
+    std::uint64_t source_sample_id{};
+    std::uint64_t command_identity{};
+    std::uint64_t frame_epoch{};
+    int donor{-1};
+    unsigned receiving_mask{};
+    BodyPathKind body_path{BodyPathKind::Hold};
+    Vec3 touchdown_world{};
+    double earliest_release_s{};
+    double arrival_s{};
+    double confirm_by_s{};
+    double support_reserve_s{};
+    double reach_reserve_m{};
+    double following_support_s{};
+    bool following_feasible{false};
+    int limiting_leg{-1};
+};
+
+struct Decision {
+    DecisionKind kind{DecisionKind::Refuse};
+    BindingConstraint binding{BindingConstraint::InvalidEvidence};
+    std::optional<Proposal> proposal{};
+    int candidates_screened{};
+    int candidates_fitted{};
+};
+
+struct FixtureCase {
+    FixtureId id{};
+    const char* label{};
+    MeasuredSnapshot snapshot{};
+    Request request{};
+    DecisionKind expected_kind{};
+    BindingConstraint expected_binding{};
+};
+
+[[nodiscard]] std::string_view fixtureLabel(FixtureId id);
+[[nodiscard]] FixtureCase makeFixture(FixtureId id);
+[[nodiscard]] Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request);
+
+/** Restore fixture identities after a round-trip copy (replay adapter stub). */
+[[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);
+[[nodiscard]] bool identitiesMatch(const Request& a, const Request& b);
+
+}  // namespace body_foothold

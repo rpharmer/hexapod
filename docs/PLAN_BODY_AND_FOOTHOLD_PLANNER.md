@@ -1,0 +1,281 @@
+# Body and foothold planner implementation plan
+
+Planning baseline 2026-12-02. Status **specified for simulation**. See the
+[locomotion roadmap](LOCOMOTION_ROADMAP.md) for the programme and the
+[handoff review](PLAN_WAVE_SWING_EXECUTION.md#locomotion-review-and-implementation-plan-2026-12-02)
+for the current ownership defects. **Physical work is deferred.**
+
+## Objective and first scope
+
+Plan one body path, one reachable swing and the support needed to execute
+both. The plan starts with measured world anchors and the last issued joint
+targets. It carries through measured touchdown and reserves enough reach for
+the next exchange. The gait scheduler retains step order and nominates the
+next donor. The measured handoff owner determines whether a proposal may
+become a committed exchange.
+
+Start with one WAVE donor on a known level plane. Look ahead one additional
+departure conditionally. Reuse the existing gait, safety limits, motion
+governor, joint-rate fitter, estimator and simulator. The single-donor
+version does not schedule a simultaneous TRIPOD group. Validate it at a
+WAVE-to-TRIPOD boundary where it can hand a measured stance to the existing
+group owner. Group planning and terrain are follow-on implementations.
+
+The motivating failure is a coupled one. The earlier R1 approach needed
+286–292 ms including landing grace. The measured-motion forecast gave
+80–100 ms while the braking counterfactual gave 340–355 ms. A later trial
+achieved 300 ms of measured horizon and verified the shorter R1 return
+when ownership survived to touchdown. These replays give the planner two
+different cases to distinguish. One has a feasible geometry proposal without
+achieved support. The other has measured support but needs execution and
+handback to preserve it.
+
+## Interfaces and authority
+
+| Component | Inputs and outputs |
+| --- | --- |
+| `GaitScheduler` and governor | Supply a proposal identity, donor and possible successor, governed twist and stance height, earliest release, latest confirm-by time, and nominal lift and touchdown. Changes to requested direction, gait or stop generate a new intent identity before slew. |
+| `ControlPipeline` | Builds one immutable snapshot from the current measured pose and twist, raw contact/load, enabled-leg and joint-state quality, last issued joints, geometry and existing ownership. Carry control time and sensor acquisition time explicitly. Pair raw and fused evidence by sample identity. Resolve observation, owner decision, executor acknowledgement and output in one tick. |
+| Proposed `BodyFootholdPlanner` | Evaluates the snapshot and proposal without changing gait phase, controller memory or targets. Returns a feasible proposal, a constrained preparation option, or a refusal with the binding constraint. Assigns no release authority. |
+| `MeasuredHandoffCoordinator` and `WaveStepExecutor` | Reserve the proposal, supervise preparation, validate live release proof, commit the joint trajectory and deliver a single terminal outcome. The owner invalidates uncommitted work on a changed intent and still owns a bounded return for a foot already released. |
+| `BodyController` and final output path | Apply the admitted body reference and fixed stance anchors with the existing IK/rate guards. For continuity checks, return the final issued joints and any workspace or rate clipping to the next control snapshot. On loaded landing, carry the achieved world anchor into stance; blend from the last issued target using the existing handback. |
+| Replay and telemetry | Report the proposal plus actual booking, actuator output, terminal result and subsequent handback under one request identity. Count proposals, committed releases, refused fits, measured touchdowns and next departures independently. |
+
+Initial files are `hexapod-server/include/control/body_foothold_planner.hpp`,
+`hexapod-server/src/control/body_foothold_planner.cpp`, and
+`hexapod-server/tests/test_body_foothold_planner.cpp`. Use the existing
+server core and CTest targets. The runtime adapters come after the pure
+planner. Expose the plan through existing opt-in traces before adding any
+user-facing configuration.
+
+### Data contract
+
+- **Measured snapshot.** Include monotonic command time, acquisition time,
+  sample ID, pose source and validity, estimator or frame epoch, measured
+  body pose and twist, measured and last issued joints with source and age,
+  and raw and fused contact evidence kept distinct. A valid stance anchor
+  points to the measured touchdown that established it. Keep that world
+  position until a deliberate re-anchor with fresh proof. Record toe slip
+  against it instead of moving the anchor with measured FK.
+- **Request.** Include an intent generation and gait proposal identity,
+  scheduling window, donor, next nominated donor if known, nominal body
+  and foot references, and the existing geometry and control limits.
+  Capture the world frame once. Store returns and footholds in world
+  coordinates. Project to body only at the corresponding pose sample.
+- **Proposal.** Include the source sample, command and frame identities,
+  donor and receiving set, fixed world anchors, body pose and twist
+  samples, ground reference and touchdown target, fitted joint trajectory,
+  earliest release, arrival estimate, and absolute confirmation deadline.
+  Carry minimum reach, support and rate reserves and the limiting
+  leg/time. Carry expected following support as conditional evidence.
+- **Decision.** Return feasible, prepare/wait or refuse. Explain invalid
+  evidence, unknown ground, missing supported geometry, reach, rate,
+  clearance, insufficient time or exhausted evaluation budget as
+  distinguishable outcomes. A failed fit cannot produce an executable
+  target or silently extend the booked time.
+
+Use the current monotonic control clock for interval arithmetic. Convert
+measurement times using the existing clock mapping. A duplicate, stale
+or out-of-order sample supplies no new proof. An epoch change invalidates
+uncommitted proposals even when the leg and command bits still match.
+
+### Geometry, evidence and time
+
+Reuse `SupportExchangePose` for transforms, `assessSupportState` and
+`supportPolygonClearanceExcludingLeg` for support geometry, and the existing
+reach annulus, leg IK and joint dynamics limits. Reuse the twist-integrated
+foothold helpers from `foothold_planner.hpp`, the rate-fit API in
+`rate_feasible_swing.hpp` and the one-following-step feasibility work in
+`support_exchange_preview`. Audit the equivalents before extracting common
+helpers. Keep projected COM and foot points in the same gravity-horizontal
+frame for a polygon test.
+
+A forecast is conditional on the tested anchors and path. A planned
+receiver, contact switch assertion or nonzero interval impulse supplies
+only its own kind of evidence. Use the existing live support admission
+rules for the simulated receiving set. Track endpoint contact, interval
+load and substep continuity separately. A potential future receiver
+enters the next-step forecast conditionally. Only observed support enters
+present release proof.
+
+Use one absolute confirmation deadline. The effective end is the minimum
+of the request deadline, the support horizon and any already-active
+executor deadline. Reserve preparation/settlement and landing proof time
+before passing a remaining motion budget to the fitter. Convert durations
+to control ticks conservatively. Include release, expected arrival and
+the deadline in path samples. Use the existing bounded landing policy.
+A replan consumes remaining motion time and reserved proof time within
+the same deadline. The scorer checks actual loaded touchdown against that
+deadline.
+
+## Deterministic bounded search
+
+1. **Validate once.** Check that measured pose, all required joint states,
+   observations and the issued command identity are usable. Build the
+   current release-excluded support mask from measured evidence. Reuse
+   fixed observed anchors from the stance owner and the known floor
+   height. Require a known landing patch at the candidate XY. An empty
+   or stale patch has a refusal outcome.
+2. **Generate body paths in a fixed order.** Use continuation from the
+   measured twist toward the governed command, a rate-bounded slowdown,
+   and a settled hold. The slow-down and hold paths begin from the
+   measured pose and twist and fit within the current response bounds.
+   Use the same body path to transform each candidate touchdown and
+   every fixed receiver. Include yaw, height and tilt effects from the
+   current controller policy. Use achieved deceleration to re-evaluate
+   release. The planned deceleration supplies a preparation request.
+3. **Enumerate supporting triangles.** Exclude the donor and any
+   disabled or unqualified foot. Prefer a booked set while its proof
+   remains valid. If no set is booked, enumerate feasible measured
+   triangles in stable mask order. Preserve the higher-level support
+   guard if it needs more evidence than the minimum triangle.
+4. **Generate a small foothold set.** Start with the existing nominal
+   endpoint expressed at the candidate arrival pose. Consider shortening
+   projected travel and shifting the endpoint inside the existing
+   reach budget. Include a fore-aft and a lateral alternative and
+   deduplicate equivalent points. Use existing bounds and geometry.
+   Screen the descent and candidate footprint using the same world
+   reference. The first version has three body paths, at most five
+   touchdown candidates per path, and at most ten support triangles
+   from the five non-donor feet.
+5. **Screen cheaply, then fit.** Sample stance anchors against the
+   body path through the loaded landing window. Check support inset,
+   reach, available time and ground feasibility. Carry signed reserves
+   and the first violation. Start offline with the existing 20 ms
+   support forecast grid plus event boundaries. Recheck finalists at
+   the 5 ms control cadence. Run full `fitRateFeasibleSwing` and joint
+   trajectory/clearance checks for at most six finalists, with one
+   per feasible moving path before filling remaining slots in score
+   order. Verify that the fitted arrival still matches the checked
+   body path. Recheck the endpoint and remaining horizon if the
+   fitter changes arrival. Check actual command continuity from the
+   last issued joints. Predicted clearance remains a forecast.
+6. **Rank only feasible candidates.** Prefer useful command-aligned
+   motion among candidates with enough reserve to complete the first
+   exchange and a viable conditional next exchange. Compare the
+   weakest support/reach/time reserves and minimize unnecessary
+   foothold or body displacement as tie-breaks. Give a prepared hold
+   or brake its own outcome when the moving candidates cannot fit.
+   Use stable candidate ordering for exact ties. A second-step
+   lookahead carries the first landing anchor and body state forward,
+   calls the existing following-step check, and reports continuation
+   feasibility without scheduling the second donor.
+7. **Admit and monitor.** Book a proposal only through the owner and
+   recheck the measured triangle, donor unloading, achieved pose/twist
+   and remaining fit before committing. Keep the anchors and deadline
+   through flight. If the planned path loses reach or support, retain
+   the current owner and inhibit other departures. Use the existing
+   bounded measured-ground descent if feasible and its ground reference
+   is valid. Carry a terminal recovery result if the return cannot be
+   certified. Hard fault handling has priority. Confirm actual clearance,
+   contact and load before transferring the stance and enabling the
+   following departure.
+
+The stated candidate counts are initial implementation bounds for shadow
+measurement. Generate on proposal or material pre-release evidence change.
+Revalidate the committed plan each control tick. Measure work per candidate,
+worst-case invocations and wall-time separately from the simulation clock.
+If the measured budget is excessive, reduce the search or move proposal
+generation off the critical tick with age and identity checks. Reuse the
+last still-valid plan only under its original bounds. The per-tick safety
+and evidence checks remain on the control thread.
+
+## Implementation batches
+
+| Batch | Deliverable | Exit evidence |
+| --- | --- | --- |
+| 1. Snapshot and reference cases | Build the pure planner data contract and a replay adapter. Convert the existing R1 short-horizon target, a positive supported return, and the passing diagonal reference to ID-labelled input fixtures. Preserve their contact and timestamp semantics. | Known failed and feasible cases check the expected binding constraint. Restoring from a fixture reproduces its relevant input evidence. Frame and command identities survive replay. |
+| 2. Body paths and foothold search | Implement the bounded generation, reach/support screens, ranking and fit. Add conditional following-step feasibility and return trace. Connect the fitter and basic ground/stance references through existing helpers. | A stationary or slowed path correctly keeps release waiting when achieved motion gives insufficient horizon. A feasible positive candidate carries an admissible next stance. Synthetic cases cover a short deadline, limited joint motion, unknown terrain and a dead-end next step. |
+| 3. Simulation shadow | Feed snapshots at proposal events on the reviewed branch. Compare nominal, braked and measured outcomes. Score deterministic evaluation caps, observed false confidence, stalls, candidate choice and timing. | Full-route physics digests match with the shadow on and off. The failure and positive cases both exercise the planner. Measured support gaps and limiting legs are visible. End-to-end timing fits the existing integration budget or has a documented remedy. |
+| 4. One live WAVE exchange | After the WAVE ownership/replan fixes pass, publish the selected body and foothold references through the measured owner. Add atomic commit acknowledgement and one shared deadline. Keep the mode simulation-only and off by default. | One measured exchange completes release, clearance, loaded landing and following stance. The target recovery commits within its deadline, with no second release during recovery. The exact unaffected comparison remains intact. |
+| 5. Repeated and interrupted exchanges | Apply the same contract to consecutive WAVE releases and an explicit WAVE-to-TRIPOD handback. Begin with the existing receiving group and normal stance policy. Treat stop, reversal, missing evidence and hard fault as distinct events. | Both consecutive exchanges pass observed support and reach checks. Exposed stop and reversal recover within their respective bounds or reach a documented terminal hold. Fresh restart proof and independent fault priority pass. |
+| 6. Broader admission | Use the existing qualification recipes for nearby timings, mixed routes and directions. Once single-donor behaviour is repeatable, propose a group request with donor masks, joint plans per donor and a shared receiving set/budget. Qualify RIPPLE and TRIPOD adapters separately. Add terrain candidates after simulated patch confidence and obstacle clearance tests. | Existing clearance, progress, penetration, joint limit, timing and held-state gates pass for each enabled scope. Demonstrate a repeatable improvement in the named support-limited failures over the current owner alone. Retain disabled/reference configurations for reproduction and rollback. |
+
+Start batches 1 and 2 independently of active control changes. Batch 3
+can run while the same-tick ownership, stale feedback, terminal outcome
+and restart fixes are being completed. Batch 4 depends on those fixes and
+the shadow results. Use short deterministic fixtures for development and a
+small named live matrix for each admission decision.
+
+### Batch 1–2 host slice (2026-12-02)
+
+Pure planner files `body_foothold_planner.hpp` / `.cpp` and
+`test_body_foothold_planner` land the data contract, three ID-labelled
+fixtures (R1 short-horizon, positive supported return, diagonal reference)
+and a deterministic bounded search with conditional next-foothold screening.
+No live owner wiring and no default-on flags. Next: connect existing
+`fitRateFeasibleSwing` / gravity-plane helpers for richer reach screens,
+then simulation shadow (batch 3).
+
+## Acceptance and experiment decisions
+
+- Unit and replay cases cover yaw/tilt frame transforms, stale and
+  repeated evidence, moved anchors, a dynamically lost receiver, landed
+  versus provisional support, clearance at intermediate samples, rate
+  clipping, deadline rounding, deterministic ties and search caps.
+- Test an actual positive release and return in the full control pipeline.
+  Reject a pass where the new path never executes. Score the unaffected
+  comparison separately. Preserve the stop case that interrupted three
+  returns at 57.802 s, or a deterministic case reproducing its mechanism.
+- Record the original request and the governed motion, issued and observed
+  body and toe paths, support continuity, confirmation provenance, step
+  delay, progress, slip and controller cost. Check the existing route
+  progress threshold in its existing scope. Do not count a denied
+  departure as successful travel.
+- Retain the planner in shadow if it predicts good support while measured
+  reserves fail, if it buys coverage by freezing useful travel, or if the
+  same improvement is available from the current owner with a simpler
+  change. Prioritize physics or observation work if measured actuation or
+  ground evidence remains the limiting input. Consider a larger solver
+  only after the bounded search has a reproducible failure with useful
+  observations and physical headroom.
+
+## Later-stage handoff
+
+Start with the current branch, worktree and replay configuration. Read the
+[WAVE ownership review](PLAN_WAVE_SWING_EXECUTION.md#locomotion-review-and-implementation-plan-2026-12-02)
+and confirm which fixes have landed. Reproduce one case that exercises the
+remaining failure and one passing reference on the same build. Use the
+[handoff qualification runner](../scripts/qualify_gait_handoffs.py) for live
+comparisons. Planner fixtures, shadow measurements and the scenario catalogue
+can progress while live ownership fixes are in flight.
+
+1. **Prove one live WAVE return, then chain exchanges.** Require the measured
+   owner to commit the return and prove loaded support within the original
+   deadline. Then show two consecutive loaded handbacks and exercise stop and
+   reversal with a leg actually airborne. During recovery, block competing
+   departures and check that a restart needs fresh support evidence. Score
+   unchanged reference routes separately from routes that exercise the fix.
+2. **Extend the contract to RIPPLE and TRIPOD.** Start with RIPPLE and qualify
+   its overlapping swings and gait transitions. Develop TRIPOD group planning
+   separately, using the existing receiving-group executor. Check every donor
+   against the same support plan and deadline before committing the group.
+   After release, track each landing independently and preserve hard-fault
+   priority through partial landing, stop and restart.
+3. **Establish a level-floor simulation envelope.** Test forward, reverse,
+   strafe, turns, mixed commands and neighboring transition timings on the
+   same plant and estimator. Start with short reproductions and run the
+   broader suite for admission. Record the supported command ranges and
+   reference configuration. Require existing support, clearance, progress,
+   timing and safety gates before broadening the enabled scope.
+4. **Increase useful travel within that envelope.** Compare requested,
+   governed, issued and achieved motion to locate lost progress. Use joint
+   rate and torque headroom, slip, clearance and support wait time to choose
+   between stride length, cadence and gait selection. Compare each change
+   with the admitted profile on identical scenarios. Revisit the bounded
+   search only if a reproducible failure remains with reliable observations
+   and mechanical headroom.
+5. **Add terrain and navigation in simulation.** Start with observation-only
+   terrain estimates on known ground, then exercise slopes, edges, obstacles
+   and stale or unknown patches. Have navigation request feasible motion and
+   receive achieved progress or a hold reason. Preserve the floor envelope
+   and keep measured release authority with the gait executor.
+
+For each batch, leave the next agent the revision, flags, scenario or fixture,
+evidence that the path ran, score against the reference, and the first
+remaining blocker. Keep live changes opt-in until the enclosing scope passes.
+The [broader roadmap](LOCOMOTION_ROADMAP.md) covers follow-on qualification.
+
+**Physical work is deferred.** Keep rail-off checks, on-robot sensor work,
+bench trials and powered floor trials parked until separately authorized.
+Simulation and host-side mocked preparation can proceed.
