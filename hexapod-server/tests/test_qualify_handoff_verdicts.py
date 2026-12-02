@@ -408,12 +408,14 @@ def test_tripod_joint_rate_envelope_retains():
         check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
         check(by_id[row_id]["case"] == case, f"{row_id} case")
         check(by_id[row_id]["axes"]["speed_mps"] == 0.20, f"{row_id} speed")
-        check(by_id[row_id]["limiting_mechanism"] == "servo_target_rate_vs_no_load",
+        check(by_id[row_id]["limiting_mechanism"] == "workspace_reach",
               f"{row_id} limiting mechanism")
         for field in retains:
             check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
         for field in envelopes.TRIPOD_JOINT_RATE_ROUTE_RETAINS:
             check(field in by_id[row_id]["margins"], f"{row_id} route retain {field}")
+        for field in envelopes.LIMITING_LEG_ENVELOPE_RETAINS:
+            check(field in by_id[row_id]["margins"], f"{row_id} limiting-leg retain {field}")
 
     cat = catalogue.catalogue()
     check(cat["tripod_joint_rate_envelope_matrix"] == matrix,
@@ -569,6 +571,46 @@ def test_governor_refusal_envelope_retains():
           "§2 catalogue exposes governor refusal envelope matrix")
 
 
+def test_limiting_leg_envelope_retains():
+    """§3 limiting-leg retains are set where walk_distance evidence exists."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+
+    check(envelopes.LIMITING_LEG_NAMES == ("R3", "L3", "R2", "L2", "R1", "L1"),
+          "LegID name order")
+    evidence = envelopes.LIMITING_LEG_EVIDENCE
+    check(evidence["forward_walk"]["limiting_leg"] == 5, "forward L1 index")
+    check(evidence["forward_walk"]["limiting_leg_name"] == "L1", "forward L1 name")
+    check(evidence["reverse_walk"]["limiting_leg"] == 1, "reverse L3 index")
+    check(evidence["reverse_walk"]["limiting_leg_name"] == "L3", "reverse L3 name")
+    for field in (
+        "limiting_leg_by_workspace_hits",
+        "limiting_leg_name_by_workspace_hits",
+        "loaded_stance_workspace_limited_samples",
+        "loaded_stance_slew_limited_samples",
+        "loaded_stance_stroke_limited_samples",
+        "workspace_hit_reach_samples",
+    ):
+        check(field in envelopes.LIMITING_LEG_ENVELOPE_RETAINS, f"missing {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["limiting_leg_evidence"] == evidence, "catalogue embeds evidence")
+    check(payload["section3_readiness"]["default_profile_table_ready"] is False,
+          "§3 not yet default-profile ready")
+    by_id = {row["id"]: row for row in payload["points"]}
+    fwd = by_id["tripod-forward-walk-distance"]
+    rev = by_id["tripod-reverse-walk-distance"]
+    check(fwd["limiting_leg"] == 5 and fwd["limiting_leg_name"] == "L1", "fwd leg")
+    check(rev["limiting_leg"] == 1 and rev["limiting_leg_name"] == "L3", "rev leg")
+    check(fwd["limiting_mechanism"] == "workspace_reach", "fwd mechanism")
+    check(rev["limiting_mechanism"] == "workspace_reach", "rev mechanism")
+    with_leg = [row for row in payload["points"] if row.get("limiting_leg") is not None]
+    check(len(with_leg) == 2, "only evidence-backed points set limiting_leg")
+    for row in with_leg:
+        for field in envelopes.LIMITING_LEG_ENVELOPE_RETAINS:
+            check(field in row["margins"], f"{row['id']} margins include {field}")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -584,6 +626,7 @@ def main():
     test_tripod_strafe_envelope_retains()
     test_ripple_slow_envelope_retains()
     test_governor_refusal_envelope_retains()
+    test_limiting_leg_envelope_retains()
     print("ok")
 
 

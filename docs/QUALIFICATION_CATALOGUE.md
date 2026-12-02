@@ -35,6 +35,7 @@ python3 scripts/list_qualification_catalogue.py --stage level-floor-matrix
 | `TRIPOD_STRAFE_ENVELOPE_MATRIX` | `compass_strafe_left` / `compass_strafe_right` @ 0.05 m/s | TRIPOD ±Y strafe screen (§3); lateral tracking/clearance retains in `TRIPOD_STRAFE_ENVELOPE_RETAINS` |
 | `RIPPLE_SLOW_ENVELOPE_MATRIX` | `gait_compare_ripple` @ 0.06 m/s +X | Fixed-gait RIPPLE slow seed (§3); forward-like retains in `RIPPLE_SLOW_ENVELOPE_RETAINS` |
 | `GOVERNOR_REFUSAL_ENVELOPE_MATRIX` | `aggressive_governor` / `command_timeout_fallback` | Intentional outside-envelope refusals (§3); soft scale vs freshness hard-stop |
+| `LIMITING_LEG_EVIDENCE` | `forward_walk`→L1 / `reverse_walk`→L3 | §3 limiting-leg retains from walk_distance workspace hits; JSON emit includes per-leg limited samples |
 | Opening interruption | Stop during drain / height-hold, reverse during height-hold | Does WAVE opening stop/reverse still hand back cleanly? |
 | Contention | Height-rise and yaw contention variants | Does receiver contention remain attributable? |
 

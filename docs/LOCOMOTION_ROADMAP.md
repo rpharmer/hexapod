@@ -255,5 +255,7 @@ fixture and publish the supported profile only after its stated gate.
   ladder retains, TRIPOD 0.20 m/s joint-rate margins, and TRIPOD ±Y strafe
   (compass left/right @ 0.05 m/s), and RIPPLE fixed-gait slow seed
   (`gait_compare_ripple` @ 0.06 m/s), and governor refusal boundaries
-  (aggressive attenuation + command-timeout hard-stop) catalogued. Next:
-  limiting-leg retain fields.
+  (aggressive attenuation + command-timeout hard-stop), and limiting-leg
+  retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits)
+  catalogued. §3 is **not** yet default-profile-table ready (cadence,
+  RIPPLE breadth, and named rollback profile still open).

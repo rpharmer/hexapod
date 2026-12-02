@@ -17,6 +17,7 @@ python3 scripts/list_gait_operating_envelopes.py --screen tripod-joint-rate
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-strafe
 python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
 python3 scripts/list_gait_operating_envelopes.py --screen governor-refusal
+python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -120,13 +121,13 @@ Plus route retains: `distance`, `horizontal_speed`, `body_height`.
 
 | Gait | Role | Speed | Direction | Case | Limiting mechanism | Status |
 | --- | --- | --- | --- | --- | --- | --- |
-| TRIPOD | Steady joint-rate | 0.20 m/s | +X | `forward_walk` | `servo_target_rate_vs_no_load` | **Mapped** |
-| TRIPOD | Steady joint-rate | 0.20 m/s | −X | `reverse_walk` | same | **Mapped** |
+| TRIPOD | Steady joint-rate | 0.20 m/s | +X | `forward_walk` | `workspace_reach` (L1) | **Mapped** |
+| TRIPOD | Steady joint-rate | 0.20 m/s | −X | `reverse_walk` | `workspace_reach` (L3) | **Mapped** |
 
 Evidence (2026-12-02 Europe/London, rebuilt `test_physics_sim_walk_distance`):
 both cases PASS; peak target rate 7.479983 rad/s on all three joint types;
-`above_no_load_samples` = 0 / 43200. Limiting **leg** unset (joint-type peaks
-only). Focused screen:
+`above_no_load_samples` = 0 / 43200. Limiting **leg** from workspace-hit
+argmax: forward L1 (5), reverse L3 (1). Focused screen:
 
 ```bash
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-joint-rate
@@ -245,17 +246,58 @@ cmake --build --preset tests -j2 --target test_locomotion_regression_suite
 | Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | 0.14 m on slow seed |
 | Boundary | — | Soft attenuation + freshness hard-stop mapped | — |
 
+## Limiting-leg retains
+
+Roadmap §3 asks for both limiting leg and mechanism. Evidence-backed rows
+today are the TRIPOD 0.20 m/s walk_distance cases. Named retains
+(`LIMITING_LEG_ENVELOPE_RETAINS`):
+
+- `limiting_leg_by_workspace_hits` / `limiting_leg_name_by_workspace_hits`
+- `loaded_stance_workspace_limited_samples`
+- `loaded_stance_slew_limited_samples`
+- `loaded_stance_stroke_limited_samples`
+- `workspace_hit_reach_samples`
+
+Leg index order (protocol `LegID`): R3, L3, R2, L2, R1, L1.
+
+| Case | Limiting leg | Mechanism | Workspace-limited peak |
+| --- | --- | --- | --- |
+| `forward_walk` | L1 (5) | `workspace_reach` | 1152 hits |
+| `reverse_walk` | L3 (1) | `workspace_reach` | 1163 hits |
+
+walk_distance JSON now emits the per-leg limited-sample arrays and the
+workspace-hit limiting leg. Other envelope points still leave
+`limiting_leg` unset. Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
+```
+
 ## Explicit gaps (next axes)
 
 1. **Cadence** — no harness varies stride rate independently of speed.
 2. **Higher-speed / WAVE strafe** — TRIPOD ±Y mapped only at 0.05 m/s compass cases.
 3. **RIPPLE expansion** — slow forward seed only; steady/strafe/yaw and
    automatic-transition claims remain open.
-4. **Limiting leg** — mechanism labels exist; per-leg retain fields still absent.
+4. **Limiting-leg coverage** — only TRIPOD 0.20 m/s forward/reverse set a leg;
+   yaw/strafe/height/WAVE/RIPPLE still route-level only.
 5. **Broader refusal catalogue** — hard speed caps and explicit reject
    telemetry beyond soft scale / timeout remain thin.
+6. **Default profile + rollback** — no single supported default profile is
+   published yet (see readiness note below).
 
-Recommended next axis: **limiting-leg retain fields**.
+## §3 readiness vs default profile table
+
+Not yet ready to publish a **default profile table**. Mapped coverage spans
+speed/direction/yaw/height/boundary plus a RIPPLE slow seed and two
+limiting-leg rows, but cadence is missing, RIPPLE is incomplete, limiting-leg
+coverage is narrow, and roadmap §3 still requires a named supported
+configuration with documented limits and a rollback profile. Treat the
+current catalogue as an observation inventory, not a release profile.
+
+Recommended next work: close limiting-leg gaps on yaw/strafe seeds **or**
+draft the default-profile + rollback package once cadence/RIPPLE risk is
+accepted as deferred.
 
 ## Relation to §2 catalogue
 

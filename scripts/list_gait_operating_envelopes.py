@@ -133,6 +133,33 @@ GOVERNOR_REFUSAL_TIMEOUT_RETAINS = (
     "net_displacement_m_max_after_fault",
 )
 
+# Protocol LegID order used by walk_distance / server arrays.
+LIMITING_LEG_NAMES = ("R3", "L3", "R2", "L2", "R1", "L1")
+# Evidence-backed limiting legs from walk_distance loaded-stance workspace hits
+# (2026-12-02 Europe/London). Rate saturation remains plant-wide (all joints).
+LIMITING_LEG_EVIDENCE = {
+    "forward_walk": {
+        "limiting_leg": 5,  # L1
+        "limiting_leg_name": "L1",
+        "mechanism": "workspace_reach",
+        "workspace_limited_samples": [0, 0, 972, 934, 1072, 1152],
+    },
+    "reverse_walk": {
+        "limiting_leg": 1,  # L3
+        "limiting_leg_name": "L3",
+        "mechanism": "workspace_reach",
+        "workspace_limited_samples": [1072, 1163, 999, 914, 0, 0],
+    },
+}
+LIMITING_LEG_ENVELOPE_RETAINS = (
+    "limiting_leg_by_workspace_hits",
+    "limiting_leg_name_by_workspace_hits",
+    "loaded_stance_workspace_limited_samples",
+    "loaded_stance_slew_limited_samples",
+    "loaded_stance_stroke_limited_samples",
+    "workspace_hit_reach_samples",
+)
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -312,13 +339,15 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         "margins": [
             *TRIPOD_JOINT_RATE_ROUTE_RETAINS,
             *TRIPOD_JOINT_RATE_ENVELOPE_RETAINS,
+            *LIMITING_LEG_ENVELOPE_RETAINS,
         ],
-        "limiting_leg": None,
-        "limiting_mechanism": "servo_target_rate_vs_no_load",
+        "limiting_leg": LIMITING_LEG_EVIDENCE["forward_walk"]["limiting_leg"],
+        "limiting_leg_name": LIMITING_LEG_EVIDENCE["forward_walk"]["limiting_leg_name"],
+        "limiting_mechanism": "workspace_reach",
         "notes": (
-            "TRIPOD 0.20 m/s forward joint-rate screen. Target slew saturates at "
-            f"kServoNoLoadSpeedRadPerSec ({TRIPOD_JOINT_RATE_NO_LOAD_RADPS:.6f} rad/s); "
-            "retain above_no_load_samples == 0 with route distance/speed/height gates. "
+            "TRIPOD 0.20 m/s forward. Limiting leg L1 from workspace-hit argmax; "
+            "servo target rate also saturates the no-load cap plant-wide "
+            f"({TRIPOD_JOINT_RATE_NO_LOAD_RADPS:.6f} rad/s) with above_no_load==0. "
             "Height from test config."
         ),
     },
@@ -339,12 +368,14 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         "margins": [
             *TRIPOD_JOINT_RATE_ROUTE_RETAINS,
             *TRIPOD_JOINT_RATE_ENVELOPE_RETAINS,
+            *LIMITING_LEG_ENVELOPE_RETAINS,
         ],
-        "limiting_leg": None,
-        "limiting_mechanism": "servo_target_rate_vs_no_load",
+        "limiting_leg": LIMITING_LEG_EVIDENCE["reverse_walk"]["limiting_leg"],
+        "limiting_leg_name": LIMITING_LEG_EVIDENCE["reverse_walk"]["limiting_leg_name"],
+        "limiting_mechanism": "workspace_reach",
         "notes": (
-            "TRIPOD 0.20 m/s reverse joint-rate screen (also direction-axis mapped). "
-            "Same no-load target-rate retains as forward."
+            "TRIPOD 0.20 m/s reverse. Limiting leg L3 from workspace-hit argmax; "
+            "same plant-wide no-load target-rate retains as forward."
         ),
     },
     {
@@ -575,7 +606,10 @@ def catalogue() -> dict[str, Any]:
         },
         {
             "axis": "margins",
-            "detail": "Limiting leg unset on most envelope points; only mechanism labels so far.",
+            "detail": (
+                "TRIPOD 0.20 m/s forward/reverse record limiting_leg from workspace "
+                "hits (L1 / L3); most other envelope points still lack per-leg retains."
+            ),
         },
         {
             "axis": "boundary",
@@ -623,8 +657,20 @@ def catalogue() -> dict[str, Any]:
             GOVERNOR_REFUSAL_ATTENUATION_RETAINS
         ),
         "governor_refusal_timeout_retains": list(GOVERNOR_REFUSAL_TIMEOUT_RETAINS),
+        "limiting_leg_names": list(LIMITING_LEG_NAMES),
+        "limiting_leg_evidence": LIMITING_LEG_EVIDENCE,
+        "limiting_leg_envelope_retains": list(LIMITING_LEG_ENVELOPE_RETAINS),
         "gaps": gaps,
-        "next_axis_recommendation": "limiting-leg-retain-fields",
+        "next_axis_recommendation": "default-profile-table-review",
+        "section3_readiness": {
+            "default_profile_table_ready": False,
+            "reason": (
+                "Axes speed/direction/yaw/height/boundary have mapped seeds, but "
+                "cadence is absent, RIPPLE is slow-only, limiting-leg coverage is "
+                "narrow (0.20 m/s TRIPOD only), and no single supported default "
+                "profile with rollback is published yet."
+            ),
+        },
     }
 
 
@@ -650,6 +696,7 @@ def main() -> int:
             "tripod-strafe",
             "ripple-slow",
             "governor-refusal",
+            "limiting-leg",
         ),
         help="Print one focused envelope screen (cases + retain field names).",
     )
@@ -820,6 +867,43 @@ def main() -> int:
                 print(
                     f"- {name}: kind={meta['refusal_kind']} role={meta['role']} "
                     f"speed={meta['speed_mps']} dir={meta['direction']}"
+                )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "limiting-leg":
+        screen = {
+            "screen": "limiting-leg",
+            "leg_names": list(LIMITING_LEG_NAMES),
+            "evidence": LIMITING_LEG_EVIDENCE,
+            "retains": list(LIMITING_LEG_ENVELOPE_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row.get("limiting_leg") is not None
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_physics_sim_walk_distance && "
+                "HEXAPOD_WALK_TEST_CASE=forward_walk "
+                "./build-tests/test_physics_sim_walk_distance "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--emit-metrics-json && "
+                "HEXAPOD_WALK_TEST_CASE=reverse_walk "
+                "./build-tests/test_physics_sim_walk_distance "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--emit-metrics-json"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen limiting-leg")
+            print("leg_names:", ", ".join(LIMITING_LEG_NAMES))
+            print("retains:", ", ".join(screen["retains"]))
+            for case, meta in LIMITING_LEG_EVIDENCE.items():
+                print(
+                    f"- {case}: limiting_leg={meta['limiting_leg']} "
+                    f"({meta['limiting_leg_name']}) mechanism={meta['mechanism']}"
                 )
             print("command:", screen["command"])
         return 0

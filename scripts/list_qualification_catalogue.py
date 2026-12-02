@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from list_gait_operating_envelopes import (  # noqa: E402
     GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
+    LIMITING_LEG_EVIDENCE,
     RIPPLE_SLOW_ENVELOPE_MATRIX,
     TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
     TRIPOD_STRAFE_ENVELOPE_MATRIX,
@@ -173,6 +174,7 @@ def catalogue():
         "tripod_strafe_envelope_matrix": TRIPOD_STRAFE_ENVELOPE_MATRIX,
         "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
         "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
+        "limiting_leg_evidence": LIMITING_LEG_EVIDENCE,
     }
 
 
