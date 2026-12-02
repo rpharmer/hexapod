@@ -14,6 +14,7 @@ python3 scripts/list_gait_operating_envelopes.py --gait WAVE
 python3 scripts/list_gait_operating_envelopes.py --axis speed
 python3 scripts/list_gait_operating_envelopes.py --screen wave-height
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-joint-rate
+python3 scripts/list_gait_operating_envelopes.py --screen tripod-strafe
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -134,12 +135,46 @@ HEXAPOD_WALK_TEST_CASE=reverse_walk ./build-tests/test_physics_sim_walk_distance
   --sim ../hexapod-physics-sim/build/hexapod-physics-sim --emit-metrics-json
 ```
 
+## Strafe-axis expansion (TRIPOD ±Y)
+
+Default-supported TRIPOD lateral travel at 0.05 m/s via motion_performance
+compass cases (body-frame heading ±π/2). Named retains
+(`TRIPOD_STRAFE_ENVELOPE_RETAINS`):
+
+- `max_commanded_tracking_error_m`
+- `max_contact_anchor_max_drift_m`
+- `max_contact_tracking_error_m`
+- `min_fk_foot_tip_world_z_m`
+- `fault_free`
+
+| Gait | Role | Speed | Direction | Heading | Case | Limiting mechanism | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| TRIPOD | Strafe +Y | 0.05 m/s | +Y | +π/2 | `compass_strafe_left` | `lateral_tracking_and_clearance` | **Mapped** |
+| TRIPOD | Strafe −Y | 0.05 m/s | −Y | −π/2 | `compass_strafe_right` | same | **Mapped** |
+
+Evidence (2026-12-02 Europe/London, `--profile full`): both PASS under lateral
+gate profile; progress along command ≈ 0.24–0.25 m; FK tip Z ≥ 0.017 m.
+Limiting **leg** unset. Higher-speed strafe and WAVE/RIPPLE strafe remain open.
+Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen tripod-strafe
+cd hexapod-server
+cmake --build --preset tests -j2 --target test_motion_performance_suite
+./build-tests/test_motion_performance_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --profile full --case compass_strafe_left --emit-metrics-json
+./build-tests/test_motion_performance_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --profile full --case compass_strafe_right --emit-metrics-json
+```
+
 ## Coverage vs §3 axes
 
 | Axis | WAVE | TRIPOD | RIPPLE |
 | --- | --- | --- | --- |
 | Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Only mixed in `gait_transition_stability` (~0.05 m/s) |
-| Direction | Diagonal / reverse as handoff interruptions | Forward + reverse mapped; strafes absent | Oblique snippet in transition case only |
+| Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe mapped | Oblique snippet in transition case only |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
 | Cadence | Not an independent axis (scheduler default) | Same | Same |
 | Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | Same plant as transition case |
@@ -147,14 +182,14 @@ HEXAPOD_WALK_TEST_CASE=reverse_walk ./build-tests/test_physics_sim_walk_distance
 ## Explicit gaps (next axes)
 
 1. **Cadence** — no harness varies stride rate independently of speed.
-2. **Strafe (±Y)** — not a first-class envelope row for any gait.
+2. **Higher-speed / WAVE strafe** — TRIPOD ±Y mapped only at 0.05 m/s compass cases.
 3. **RIPPLE fixed-gait envelope** — only appears inside mixed transitions;
    needs its own slow/steady points before degraded-mode claims.
 4. **Limiting leg** — mechanism labels exist; per-leg retain fields still absent.
 5. **Governor refusal outside envelope** — intentional command refusals are
    not catalogued as envelope boundary rows.
 
-Recommended next axis: **TRIPOD strafe (±Y)** under default-supported conditions.
+Recommended next axis: **RIPPLE fixed-gait slow seed**.
 
 ## Relation to §2 catalogue
 

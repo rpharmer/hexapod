@@ -252,5 +252,5 @@ fixture and publish the supported profile only after its stated gate.
   [gait operating envelopes](GAIT_OPERATING_ENVELOPES.md) and
   `scripts/list_gait_operating_envelopes.py`. WAVE slow/recovery and TRIPOD
   steady seeds mapped; TRIPOD reverse (direction), spot ±yaw, WAVE height
-  ladder retains, and TRIPOD 0.20 m/s joint-rate margins (forward/reverse
-  no-load target-rate retains) catalogued. Next: TRIPOD strafe (±Y).
+  ladder retains, TRIPOD 0.20 m/s joint-rate margins, and TRIPOD ±Y strafe
+  (compass left/right @ 0.05 m/s) catalogued. Next: RIPPLE fixed-gait seed.

@@ -58,6 +58,30 @@ TRIPOD_JOINT_RATE_ROUTE_RETAINS = (
     "body_height",
 )
 
+# Focused §3 screen: TRIPOD ±Y strafe via motion_performance compass cases
+# (body-frame heading ±π/2 at 0.05 m/s). Lateral walk gates + FK clearance.
+TRIPOD_STRAFE_ENVELOPE_MATRIX = {
+    "compass_strafe_left": {
+        "speed_mps": 0.05,
+        "direction": "+Y",
+        "heading_rad": 1.5707963267948966,
+        "role": "strafe",
+    },
+    "compass_strafe_right": {
+        "speed_mps": 0.05,
+        "direction": "-Y",
+        "heading_rad": -1.5707963267948966,
+        "role": "strafe",
+    },
+}
+TRIPOD_STRAFE_ENVELOPE_RETAINS = (
+    "max_commanded_tracking_error_m",
+    "max_contact_anchor_max_drift_m",
+    "max_contact_tracking_error_m",
+    "min_fk_foot_tip_world_z_m",
+    "fault_free",
+)
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -273,6 +297,49 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         ),
     },
     {
+        "id": "tripod-strafe-left-compass",
+        "gait": "TRIPOD",
+        "role": "strafe",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": TRIPOD_STRAFE_ENVELOPE_MATRIX["compass_strafe_left"]["speed_mps"],
+            "direction": TRIPOD_STRAFE_ENVELOPE_MATRIX["compass_strafe_left"]["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_strafe_left",
+        "margins": list(TRIPOD_STRAFE_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "TRIPOD +Y strafe (heading +π/2) at 0.05 m/s. Lateral gate profile in "
+            "motion_performance; directional_progress is diagnostic-only."
+        ),
+    },
+    {
+        "id": "tripod-strafe-right-compass",
+        "gait": "TRIPOD",
+        "role": "strafe",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": TRIPOD_STRAFE_ENVELOPE_MATRIX["compass_strafe_right"]["speed_mps"],
+            "direction": TRIPOD_STRAFE_ENVELOPE_MATRIX["compass_strafe_right"]["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_strafe_right",
+        "margins": list(TRIPOD_STRAFE_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "TRIPOD −Y strafe (heading −π/2) at 0.05 m/s. Same lateral retains as +Y."
+        ),
+    },
+    {
         "id": "tripod-yaw-positive-regression",
         "gait": "TRIPOD",
         "role": "yaw",
@@ -364,7 +431,10 @@ def catalogue() -> dict[str, Any]:
         },
         {
             "axis": "direction",
-            "detail": "Strafe ±Y has no first-class envelope row for any gait.",
+            "detail": (
+                "TRIPOD ±Y strafe mapped at 0.05 m/s compass cases; higher-speed "
+                "strafe and WAVE/RIPPLE strafe rows remain open."
+            ),
         },
         {
             "axis": "gait",
@@ -407,8 +477,10 @@ def catalogue() -> dict[str, Any]:
         "tripod_joint_rate_envelope_matrix": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
         "tripod_joint_rate_envelope_retains": list(TRIPOD_JOINT_RATE_ENVELOPE_RETAINS),
         "tripod_joint_rate_no_load_radps": TRIPOD_JOINT_RATE_NO_LOAD_RADPS,
+        "tripod_strafe_envelope_matrix": TRIPOD_STRAFE_ENVELOPE_MATRIX,
+        "tripod_strafe_envelope_retains": list(TRIPOD_STRAFE_ENVELOPE_RETAINS),
         "gaps": gaps,
-        "next_axis_recommendation": "tripod-strafe-envelope",
+        "next_axis_recommendation": "ripple-fixed-gait-seed",
     }
 
 
@@ -428,7 +500,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--screen",
-        choices=("wave-height", "tripod-joint-rate"),
+        choices=("wave-height", "tripod-joint-rate", "tripod-strafe"),
         help="Print one focused envelope screen (cases + retain field names).",
     )
     args = parser.parse_args()
@@ -499,6 +571,40 @@ def main() -> int:
                 print(
                     f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
                     f"role={meta['role']}"
+                )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "tripod-strafe":
+        screen = {
+            "screen": "tripod-strafe",
+            "matrix": TRIPOD_STRAFE_ENVELOPE_MATRIX,
+            "retains": list(TRIPOD_STRAFE_ENVELOPE_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"]
+                in ("tripod-strafe-left-compass", "tripod-strafe-right-compass")
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_motion_performance_suite && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_strafe_left --emit-metrics-json && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_strafe_right --emit-metrics-json"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen tripod-strafe")
+            print("retains:", ", ".join(screen["retains"]))
+            for name, meta in TRIPOD_STRAFE_ENVELOPE_MATRIX.items():
+                print(
+                    f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
+                    f"heading={meta['heading_rad']} role={meta['role']}"
                 )
             print("command:", screen["command"])
         return 0

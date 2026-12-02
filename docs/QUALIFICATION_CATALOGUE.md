@@ -32,6 +32,7 @@ python3 scripts/list_qualification_catalogue.py --stage level-floor-matrix
 | Height / raised support | Height rise/level/fall, raised R2/L1 | Does exchange survive height and uneven support? |
 | `WAVE_HEIGHT_ENVELOPE_MATRIX` | level 0.120 / rise 0.155 / fall 0.110 | Default-supported WAVE height envelope retain screen (§3); named retains in `WAVE_HEIGHT_ENVELOPE_RETAINS` |
 | `TRIPOD_JOINT_RATE_ENVELOPE_MATRIX` | `forward_walk` / `reverse_walk` @ 0.20 m/s | TRIPOD joint-rate margin screen (§3); named retains in `TRIPOD_JOINT_RATE_ENVELOPE_RETAINS` vs no-load slew |
+| `TRIPOD_STRAFE_ENVELOPE_MATRIX` | `compass_strafe_left` / `compass_strafe_right` @ 0.05 m/s | TRIPOD ±Y strafe screen (§3); lateral tracking/clearance retains in `TRIPOD_STRAFE_ENVELOPE_RETAINS` |
 | Opening interruption | Stop during drain / height-hold, reverse during height-hold | Does WAVE opening stop/reverse still hand back cleanly? |
 | Contention | Height-rise and yaw contention variants | Does receiver contention remain attributable? |
 
