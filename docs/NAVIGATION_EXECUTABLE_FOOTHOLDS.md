@@ -121,10 +121,17 @@ returns) with uncertainty and time live in
 [NAVIGATION_TERRAIN_OBSERVATIONS.md](NAVIGATION_TERRAIN_OBSERVATIONS.md)
 (`nav_terrain_observation`). Sensor authority stays false.
 
+## §6.3 terrain foothold admission
+
+Modest-height foothold admit/refuse with reach, descent clearance, backup or
+stop, and fresh contact — perception proposes, measured owner retains release:
+[NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
+(`nav_terrain_foothold_admission`).
+
 ## Non-goals (this PR)
 
 - Live `NavigationManager` / UDP `nav.goto` adapter
 - Sensor or matrix-ToF authority
 - Promoting envelope defaults or WAVE enablement
 - Obstacle replanning / gait selection / higher-speed strafe
-- Terrain foothold admission (§6.3)
+- Autonomous gait choice / obstacle recovery (§6.4)

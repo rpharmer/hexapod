@@ -13,6 +13,7 @@ from typing import Any
 
 DOC = "docs/NAVIGATION_EXECUTABLE_FOOTHOLDS.md"
 TERRAIN_DOC = "docs/NAVIGATION_TERRAIN_OBSERVATIONS.md"
+FOOTHOLD_ADMIT_DOC = "docs/NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md"
 ROADMAP = "docs/LOCOMOTION_ROADMAP.md#6-coordinate-navigation-with-executable-footholds"
 NAV_CAMPAIGN = "docs/NAVIGATION_INTERACTION_CAMPAIGN.md"
 TOF_PLAN = "docs/MATRIX_TOF_TERRAIN_FUSION_PLAN.md"
@@ -262,6 +263,59 @@ TERRAIN_FIXTURES = [
     },
 ]
 
+FOOTHOLD_ADMISSION_FIXTURES = [
+    {
+        "id": "ModestHeightAdmit",
+        "expected": "admit",
+        "notes": "Modest Δz; reach/clearance/backup/contact ok; owner retains release",
+    },
+    {
+        "id": "StopFallbackAdmit",
+        "expected": "stop_fallback",
+        "notes": "No backup but stop available",
+    },
+    {
+        "id": "HeightTooLargeRefuse",
+        "expected": "refuse:height_change_too_large",
+        "notes": "Δz > 0.030 m modest limit",
+    },
+    {
+        "id": "OutOfReachRefuse",
+        "expected": "refuse:out_of_reach",
+        "notes": "Negative reach margin",
+    },
+    {
+        "id": "DescentClearanceRefuse",
+        "expected": "refuse:descent_clearance_insufficient",
+        "notes": "Clearance below minimum",
+    },
+    {
+        "id": "NoBackupOrStopRefuse",
+        "expected": "refuse:no_backup_or_stop",
+        "notes": "Neither backup nor stop",
+    },
+    {
+        "id": "ContactNotFreshRefuse",
+        "expected": "refuse:contact_not_fresh",
+        "notes": "Fresh contact confirmation required",
+    },
+    {
+        "id": "MappedTouchdownDisagreeRefuse",
+        "expected": "refuse:mapped_touchdown_disagree",
+        "notes": "Map vs measured touchdown before sensor authority",
+    },
+    {
+        "id": "TerrainUnknownRefuse",
+        "expected": "refuse:terrain_unknown",
+        "notes": "Missing/unknown terrain",
+    },
+    {
+        "id": "SensorAuthorityRequestRefuse",
+        "expected": "refuse:sensor_authority_forbidden",
+        "notes": "sensor_authority stays false",
+    },
+]
+
 GAPS = [
     {
         "id": "live_navigation_manager_adapter",
@@ -271,10 +325,10 @@ GAPS = [
         ),
     },
     {
-        "id": "terrain_foothold_admission",
+        "id": "section6_4_gait_choice_obstacle_recovery",
         "detail": (
-            "§6.3 admit terrain footholds with reach, clearance, backup/stop, and "
-            "contact confirmation before any sensor authority."
+            "§6.4 autonomous gait choice, endpoint replanning, and bounded "
+            "obstacle recovery after separate capabilities pass."
         ),
     },
     {
@@ -303,12 +357,13 @@ def catalogue() -> dict[str, Any]:
         "kind": "navigation_executable_footholds_catalogue",
         "doc": DOC,
         "terrain_doc": TERRAIN_DOC,
+        "foothold_admit_doc": FOOTHOLD_ADMIT_DOC,
         "roadmap": ROADMAP,
         "pointers_only": [NAV_CAMPAIGN, TOF_PLAN],
         "defaults": "off",
         "physical": "deferred",
         "sensor_authority": "deferred",
-        "slice": "section6_1_complete_and_section6_2_terrain_pure_fixtures",
+        "slice": "section6_1_through_6_3_pure_fixtures",
         "module": {
             "header": "hexapod-server/include/control/nav_executable_motion.hpp",
             "source": "hexapod-server/src/control/nav_executable_motion.cpp",
@@ -320,6 +375,12 @@ def catalogue() -> dict[str, Any]:
             "source": "hexapod-server/src/control/nav_terrain_observation.cpp",
             "host_test": "hexapod-server/tests/test_nav_terrain_observation.cpp",
             "ctest_name": "nav_terrain_observation",
+        },
+        "foothold_admit_module": {
+            "header": "hexapod-server/include/control/nav_terrain_foothold_admission.hpp",
+            "source": "hexapod-server/src/control/nav_terrain_foothold_admission.cpp",
+            "host_test": "hexapod-server/tests/test_nav_terrain_foothold_admission.cpp",
+            "ctest_name": "nav_terrain_foothold_admission",
         },
         "outcomes": ["progress", "adjust", "stop"],
         "modes": ["straight", "turn_and_walk", "lateral_correction"],
@@ -340,9 +401,10 @@ def catalogue() -> dict[str, Any]:
         "lateral_fixtures": LATERAL_FIXTURES,
         "lifecycle_fixtures": LIFECYCLE_FIXTURES,
         "terrain_fixtures": TERRAIN_FIXTURES,
+        "foothold_admission_fixtures": FOOTHOLD_ADMISSION_FIXTURES,
         "gaps": GAPS,
         "next_slice_recommendation": (
-            "section6-3-terrain-foothold-admission-fixtures-or-opt-in-live-adapter"
+            "section6-4-gait-choice-obstacle-recovery-or-opt-in-live-adapter"
         ),
     }
 
@@ -379,6 +441,9 @@ def main() -> int:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## terrain fixtures (§6.2)")
     for row in payload["terrain_fixtures"]:
+        print(f"- {row['id']}: {row['expected']}")
+    print("\n## foothold admission fixtures (§6.3)")
+    for row in payload["foothold_admission_fixtures"]:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## gaps")
     for row in payload["gaps"]:

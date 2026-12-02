@@ -202,9 +202,10 @@ Use the [navigation campaign](NAVIGATION_INTERACTION_CAMPAIGN.md) for goal
 handling and the [matrix ToF plan](MATRIX_TOF_TERRAIN_FUSION_PLAN.md) for
 the sensor investigation. Start with planners and simulated observations.
 Pure-interface slices:
-[navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md) (§6.1)
-and [simulated terrain observations](NAVIGATION_TERRAIN_OBSERVATIONS.md)
-(§6.2). Defaults off; no live adapter or sensor authority yet.
+[navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md) (§6.1),
+[simulated terrain observations](NAVIGATION_TERRAIN_OBSERVATIONS.md) (§6.2),
+and [terrain foothold admission](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
+(§6.3). Defaults off; no live adapter or sensor authority yet.
 
 1. Have navigation request body motion within the current qualified
    envelope. Return executable progress, a feasible adjustment, or a
@@ -294,7 +295,11 @@ fixture and publish the supported profile only after its stated gate.
 - §6.2: [simulated terrain observations](NAVIGATION_TERRAIN_OBSERVATIONS.md)
   — pure `nav_terrain_observation` fixtures for plane / slope / edge / low
   obstacle / missing returns with uncertainty, time, and unknown space;
-  `sensor_authority` always false
+  `sensor_authority` always false.
+- §6.3: [terrain foothold admission](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
+  — pure `nav_terrain_foothold_admission`: modest height, reach, descent
+  clearance, backup/stop, fresh contact; map/touchdown disagreement refuses;
+  perception proposes, measured owner retains release
   (`scripts/list_navigation_executable_footholds.py`). Defaults off; no live
-  NavigationManager adapter; sensor/ToF deferred. Next: §6.3 terrain foothold
-  admission fixtures or opt-in live adapter.
+  adapter; sensor/ToF deferred. Next: §6.4 gait-choice / obstacle recovery
+  fixtures or opt-in live adapter.

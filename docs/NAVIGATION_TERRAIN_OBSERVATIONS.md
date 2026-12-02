@@ -19,7 +19,9 @@ Represent local terrain with:
 | Unknown space | `unknown_fraction` from missing / invalid returns |
 
 `sensor_authority` is **always false** in this slice. No live `LocalMap` /
-`NavigationManager` wiring. Foothold admission is §6.3.
+`NavigationManager` wiring. Foothold admission continues in
+[NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
+(§6.3).
 
 ## Module
 
