@@ -313,6 +313,8 @@ struct NavBridgeConfig {
     bool executable_footholds_live{false};
     /** Opt-in §6.2–§6.3 live terrain observation + foothold-admission proposals. Default off. */
     bool terrain_foothold_live{false};
+    /** Opt-in §6.4 live gait-choice / obstacle-recovery proposals. Default off. */
+    bool obstacle_recovery_live{false};
 };
 
 struct CommandGovernorConfig {

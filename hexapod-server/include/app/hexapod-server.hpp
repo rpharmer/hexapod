@@ -106,6 +106,8 @@ struct ParsedToml
   bool navExecutableFootholdsLive{false};
   /** Opt-in live terrain observation + foothold admission proposals; default false. */
   bool navTerrainFootholdLive{false};
+  /** Opt-in live §6.4 gait/obstacle recovery proposals; default false. */
+  bool navObstacleRecoveryLive{false};
   double governorLowSpeedPlanarCutoffMps{control_config::kDefaultGovernorLowSpeedPlanarCutoffMps};
   double governorLowSpeedYawCutoffRadps{control_config::kDefaultGovernorLowSpeedYawCutoffRadps};
   double governorStartupSupportMarginM{control_config::kDefaultGovernorStartupSupportMarginM};

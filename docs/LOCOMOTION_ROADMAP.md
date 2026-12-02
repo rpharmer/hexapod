@@ -319,3 +319,8 @@ fixture and publish the supported profile only after its stated gate.
   — `nav_terrain_live` behind `HEXAPOD_NAV_TERRAIN_LIVE` /
   `Tuning.NavTerrainFootholdLive` (default off); perception proposes,
   measured owner retains release; `sensor_authority` false.
+- Live obstacle proposals: [opt-in §6.4](NAVIGATION_OBSTACLE_LIVE_ADAPTER.md)
+  — `nav_obstacle_live` behind `HEXAPOD_NAV_OBSTACLE_LIVE` /
+  `Tuning.NavObstacleRecoveryLive` (default off); gait/replan/recovery
+  proposals only; `sensor_authority` / `live_authority` false; measured owner
+  retains release.

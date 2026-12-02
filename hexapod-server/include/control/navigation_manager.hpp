@@ -6,6 +6,7 @@
 #include "nav_locomotion_bridge.hpp"
 #include "nav_executable_live_adapter.hpp"
 #include "nav_terrain_live_adapter.hpp"
+#include "nav_obstacle_live_adapter.hpp"
 
 #include <cstdint>
 #include <memory>
@@ -55,6 +56,19 @@ struct NavigationMonitorSnapshot {
     std::uint64_t terrain_proposal_id{0};
     bool terrain_sensor_authority{false};
     bool terrain_release_authority_measured_owner{true};
+    /** Opt-in §6.4 live gait / replan / recovery proposal monitor (default off). */
+    bool obstacle_recovery_live{false};
+    bool obstacle_proposal_emitted{false};
+    const char* obstacle_gait_verdict{""};
+    const char* obstacle_gait_reason{""};
+    const char* obstacle_gait_selected{""};
+    const char* obstacle_replan_verdict{""};
+    const char* obstacle_replan_reason{""};
+    const char* obstacle_recovery_verdict{""};
+    const char* obstacle_recovery_reason{""};
+    bool obstacle_sensor_authority{false};
+    bool obstacle_release_authority_measured_owner{true};
+    bool obstacle_live_authority{false};
 };
 
 class NavigationManager {
@@ -106,6 +120,9 @@ private:
     void maybeEvaluateTerrainProposalLocked(const NavPose2d& pose,
                                             const LocalMapSnapshot& snapshot,
                                             TimePointUs now);
+    void maybeEvaluateObstacleProposalLocked(const NavPose2d& pose,
+                                             const LocalMapSnapshot& snapshot,
+                                             TimePointUs now);
     [[nodiscard]] std::optional<nav_terrain::ObservationSet> observationFromSnapshotLocked(
         const NavPose2d& pose, const LocalMapSnapshot& snapshot, TimePointUs now) const;
 
@@ -138,4 +155,7 @@ private:
     double terrain_candidate_x_m_{0.12};
     double terrain_candidate_y_m_{0.0};
     double terrain_nominal_stance_z_m_{0.0};
+    std::uint32_t obstacle_recovery_steps_used_{0};
+    std::uint32_t obstacle_gait_stable_ticks_{0};
+    double obstacle_last_speed_mps_{0.0};
 };
