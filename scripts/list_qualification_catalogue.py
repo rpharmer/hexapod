@@ -69,6 +69,34 @@ FAST_INVARIANT_FIXTURES = (
     "test_native_bounded_lag_observation",
 )
 
+# Roadmap §2 disturbance-matrix depth — host fixture labels (development vs
+# withheld stay distinct). Align with disturbance_matrix::FixtureId.
+DISTURBANCE_DEVELOPMENT_CASES = (
+    "FrictionLowDevelopment",
+    "FrictionHighDevelopment",
+    "ContactOrderSwapDevelopment",
+    "MissingContactSamplesDevelopment",
+    "DelayedObservationDevelopment",
+    "ClockInterruptionDevelopment",
+    "LinkInterruptionDevelopment",
+    "SolverHoldDevelopment",
+    "TouchdownTimingEarlyDevelopment",
+    "HeightPerturbDevelopment",
+)
+DISTURBANCE_WITHHELD_CASES = (
+    "FrictionExtremeWithheld",
+    "ContactOrderChaosWithheld",
+    "MissingSamplesBurstWithheld",
+    "DelayedObservationLongWithheld",
+    "ClockSkewCompoundWithheld",
+    "LinkInterruptDuringExchangeWithheld",
+)
+DISTURBANCE_EXISTING_NEIGHBORS = sorted({
+    name for name, meta in BATCH5_ROUTE_MATRIX.items() if meta.get("neighbor_ms")
+} | {
+    name for name in WAVE_HEIGHT_CASES if "fall" in name or "raised" in name
+})
+
 STAGES = (
     {
         "stage": "fast-invariants",
@@ -130,18 +158,29 @@ STAGES = (
     {
         "stage": "disturbance-matrix",
         "roadmap": "Disturbance matrix",
-        "coverage": "thin",
+        "coverage": "partial",
         "question": "Can timing, support and observation disturbances be attributed separately?",
-        "harness": "qualify timing neighbors + raised-support / height-fall",
+        "harness": (
+            "test_disturbance_matrix (host) + qualify timing neighbors / "
+            "raised-support / height-fall"
+        ),
         "cases": sorted({
-            name for name, meta in BATCH5_ROUTE_MATRIX.items() if meta.get("neighbor_ms")
-        } | {
-            name for name in WAVE_HEIGHT_CASES if "fall" in name or "raised" in name
+            *DISTURBANCE_DEVELOPMENT_CASES,
+            *DISTURBANCE_WITHHELD_CASES,
+            *DISTURBANCE_EXISTING_NEIGHBORS,
         }),
-        "telemetry_notes": "Same scoring as parent route; attribution is mostly case naming.",
+        "development_cases": list(DISTURBANCE_DEVELOPMENT_CASES),
+        "withheld_cases": list(DISTURBANCE_WITHHELD_CASES),
+        "telemetry_notes": (
+            "Host fixtures attribute friction / contact-order / missing samples / "
+            "delayed observations / clock+link interrupts / solver holds. Qualify "
+            "neighbors keep parent-route scoring. Development vs withheld stay "
+            "distinct; withheld rows are not development gates."
+        ),
         "gaps": [
-            "Friction, contact-order, missing samples, delayed observations, link/clock interrupts not catalogued.",
-            "Development vs withheld disturbance sets are not separated.",
+            "Host fixtures are observation-only; lockstep UDP friction / contact-order "
+            "plants are not yet wired as qualify --case rows.",
+            "Compound multi-axis physical campaigns remain withheld.",
         ],
     },
     {
@@ -185,6 +224,8 @@ def catalogue():
         "independent_cadence_host_sweep": INDEPENDENT_CADENCE_HOST_SWEEP,
         "default_profile_stub": DEFAULT_PROFILE_STUB,
         "rollback_profile_stub": ROLLBACK_PROFILE_STUB,
+        "disturbance_development_cases": list(DISTURBANCE_DEVELOPMENT_CASES),
+        "disturbance_withheld_cases": list(DISTURBANCE_WITHHELD_CASES),
     }
 
 

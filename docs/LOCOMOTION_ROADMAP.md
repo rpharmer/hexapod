@@ -72,7 +72,9 @@ Build a staged test catalogue and make each run answer a specific question.
 | Release checks | Full mixed and long routes, repeated results on a supported host, healthy and fault-positive safety cases, progress accounting and measured timing with qualification tracing isolated. Record the declared software test matrix and known limits with the selected release. |
 
 The live inventory of what each screen covers today, and the telemetry gaps,
-is in [QUALIFICATION_CATALOGUE.md](QUALIFICATION_CATALOGUE.md).
+is in [QUALIFICATION_CATALOGUE.md](QUALIFICATION_CATALOGUE.md). Disturbance-matrix
+development vs withheld host screens are listed in
+[DISTURBANCE_MATRIX.md](DISTURBANCE_MATRIX.md).
 
 Use the current suite's thresholds in its existing scope. Report useful
 body progress along the commanded direction separately from lateral drift
