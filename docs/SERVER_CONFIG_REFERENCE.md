@@ -465,6 +465,10 @@ Primary parser: `tuning_section_parser.cpp`.
 - `Tuning.NavExecutableFootholdsLive` (bool, default `false`) — opt-in §6 live
   `nav_executable` adapter for `nav.goto`; also `HEXAPOD_NAV_EXECUTABLE_LIVE=1`.
   See [NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md](NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md).
+- `Tuning.NavTerrainFootholdLive` (bool, default `false`) — opt-in §6.2–§6.3 live
+  terrain observation + foothold-admission proposals; also
+  `HEXAPOD_NAV_TERRAIN_LIVE=1`. See
+  [NAVIGATION_TERRAIN_LIVE_ADAPTER.md](NAVIGATION_TERRAIN_LIVE_ADAPTER.md).
 
 ### Command governor
 

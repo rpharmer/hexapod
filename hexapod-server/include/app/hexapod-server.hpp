@@ -104,6 +104,8 @@ struct ParsedToml
   double navBodyFrameIntegralAbsCapMetersSeconds{0.0};
   /** Opt-in live nav_executable adapter for nav.goto; default false. */
   bool navExecutableFootholdsLive{false};
+  /** Opt-in live terrain observation + foothold admission proposals; default false. */
+  bool navTerrainFootholdLive{false};
   double governorLowSpeedPlanarCutoffMps{control_config::kDefaultGovernorLowSpeedPlanarCutoffMps};
   double governorLowSpeedYawCutoffRadps{control_config::kDefaultGovernorLowSpeedYawCutoffRadps};
   double governorStartupSupportMarginM{control_config::kDefaultGovernorStartupSupportMarginM};
