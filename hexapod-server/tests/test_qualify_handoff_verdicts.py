@@ -659,6 +659,52 @@ def test_cadence_envelope_retains():
           "§2 catalogue exposes cadence envelope matrix")
 
 
+def test_independent_cadence_sweep_blocker_and_host_substitute():
+    """§3 independent Hz plant sweep is blocked; host substitute is catalogued."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    blocker = envelopes.INDEPENDENT_CADENCE_SWEEP_BLOCKER
+    check(blocker["plant_sweep_possible"] is False, "plant sweep blocked")
+    check(blocker["substitute"] == "host_forced_cadence_scale_at_fixed_requested_speed",
+          "substitute name")
+    sweep = envelopes.INDEPENDENT_CADENCE_HOST_SWEEP
+    check(sweep["fixed_requested_speed_mps"] == 0.20, "fixed requested speed")
+    check(len(sweep["points"]) == 3, "three host sweep points")
+    scales = [row["cadence_scale"] for row in sweep["points"]]
+    hz = [row["stride_phase_rate_hz"] for row in sweep["points"]]
+    check(scales == [1.0, 0.85, 0.60], "cadence_scale ladder")
+    check(hz[0] > hz[1] > hz[2], "Hz falls with cadence_scale")
+    check(abs(hz[0] - 0.965685) < 1e-6, "scale=1 Hz")
+    check(abs(hz[1] - 0.820833) < 1e-6, "scale=0.85 Hz")
+    check(abs(hz[2] - 0.579411) < 1e-6, "scale=0.60 Hz")
+    for field in (
+        "fixed_requested_speed_mps",
+        "cadence_scale",
+        "stride_phase_rate_hz",
+        "requested_vx_mps",
+    ):
+        check(field in envelopes.INDEPENDENT_CADENCE_HOST_RETAINS, f"retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["independent_cadence_sweep_blocker"] == blocker, "embeds blocker")
+    check(payload["independent_cadence_host_sweep"] == sweep, "embeds host sweep")
+    by_id = {row["id"]: row for row in payload["points"]}
+    row = by_id["tripod-independent-cadence-host-sweep"]
+    check(row["status"] == "inventory", "substitute is inventory not admit")
+    check(row["case"] == "independent_cadence_host_sweep", "case id")
+    check(row["limiting_mechanism"] == "no_independent_hz_knob", "mechanism")
+    for field in envelopes.INDEPENDENT_CADENCE_HOST_RETAINS:
+        check(field in row["margins"], f"margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["independent_cadence_sweep_blocker"] == blocker,
+          "§2 catalogue exposes independent-cadence blocker")
+    check(cat["independent_cadence_host_sweep"] == sweep,
+          "§2 catalogue exposes independent-cadence host sweep")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -676,6 +722,7 @@ def main():
     test_governor_refusal_envelope_retains()
     test_limiting_leg_envelope_retains()
     test_cadence_envelope_retains()
+    test_independent_cadence_sweep_blocker_and_host_substitute()
     print("ok")
 
 

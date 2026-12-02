@@ -200,6 +200,55 @@ CADENCE_GOVERNOR_ENVELOPE_RETAINS = (
     "fault_free",
 )
 
+# Independent fixed-speed / varied-Hz plant sweep is blocked: production derives
+# stride frequency from commanded speed_mag (buildTargetUnifiedGait) and has no
+# independent Hz config/env knob. Live governor cadence_scale is severity-tied and
+# also scales command, so achieved body speed is not held. Smallest safe
+# substitute: host GaitScheduler probe forcing cadence_scale at fixed requested
+# vx=0.20 m/s (test_gait_params::testIndependentCadenceScaleAtFixedSpeed).
+# Evidence 2026-12-02 Europe/London.
+INDEPENDENT_CADENCE_SWEEP_BLOCKER = {
+    "plant_sweep_possible": False,
+    "reason": (
+        "No independent stride-frequency control knob: open-loop Hz comes from "
+        "speed-coupled gait law; live governor cadence_scale co-moves with "
+        "command_scale under severity, so fixed achieved speed across Hz is not "
+        "holdable without new controls."
+    ),
+    "required_before_plant_sweep": (
+        "Explicit cadence override (or decoupled cadence_scale) that leaves "
+        "commanded/achieved planar speed unchanged under test."
+    ),
+    "substitute": "host_forced_cadence_scale_at_fixed_requested_speed",
+}
+INDEPENDENT_CADENCE_HOST_SWEEP = {
+    "fixed_requested_speed_mps": 0.20,
+    "direction": "+X",
+    "gait": "TRIPOD",
+    "harness": "hexapod-server/tests/test_gait_params.cpp",
+    "case": "independent_cadence_host_sweep",
+    "points": [
+        {
+            "cadence_scale": 1.0,
+            "stride_phase_rate_hz": 0.965685,
+        },
+        {
+            "cadence_scale": 0.85,
+            "stride_phase_rate_hz": 0.820833,
+        },
+        {
+            "cadence_scale": 0.60,
+            "stride_phase_rate_hz": 0.579411,
+        },
+    ],
+}
+INDEPENDENT_CADENCE_HOST_RETAINS = (
+    "fixed_requested_speed_mps",
+    "cadence_scale",
+    "stride_phase_rate_hz",
+    "requested_vx_mps",
+)
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -620,6 +669,39 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         ),
     },
     {
+        "id": "tripod-independent-cadence-host-sweep",
+        "gait": "TRIPOD",
+        "role": "independent_cadence_substitute",
+        "status": "inventory",
+        "axes": {
+            "speed_mps": INDEPENDENT_CADENCE_HOST_SWEEP["fixed_requested_speed_mps"],
+            "direction": INDEPENDENT_CADENCE_HOST_SWEEP["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "forced_cadence_scale_sweep",
+            "cadence_hz": [
+                row["stride_phase_rate_hz"]
+                for row in INDEPENDENT_CADENCE_HOST_SWEEP["points"]
+            ],
+            "body_height_m": None,
+        },
+        "harness": INDEPENDENT_CADENCE_HOST_SWEEP["harness"],
+        "case": INDEPENDENT_CADENCE_HOST_SWEEP["case"],
+        "margins": list(INDEPENDENT_CADENCE_HOST_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "no_independent_hz_knob",
+        "notes": (
+            "Plant fixed-speed/varied-Hz sweep blocked "
+            f"({INDEPENDENT_CADENCE_SWEEP_BLOCKER['reason']}). "
+            "Substitute: host-forced cadence_scale at fixed requested 0.20 m/s "
+            "yields stride Hz "
+            + ", ".join(
+                f"{row['cadence_scale']:.2f}→{row['stride_phase_rate_hz']:.3f} Hz"
+                for row in INDEPENDENT_CADENCE_HOST_SWEEP["points"]
+            )
+            + ". Not a live plant envelope admit."
+        ),
+    },
+    {
         "id": "ripple-mixed-transition-only",
         "gait": "RIPPLE",
         "role": "mixed_transition_snippet",
@@ -653,8 +735,10 @@ def catalogue() -> dict[str, Any]:
             "axis": "cadence",
             "detail": (
                 "Default-supported cadence mapped as speed-coupled scheduler Hz at "
-                "TRIPOD 0.20 m/s (±X) plus governor-scaled attenuation; no harness "
-                "yet varies stride rate independently of commanded speed."
+                "TRIPOD 0.20 m/s (±X) plus governor-scaled attenuation. Independent "
+                "plant fixed-speed/varied-Hz sweep is blocked (no Hz knob; live "
+                "cadence_scale co-moves with command_scale). Host-forced "
+                "cadence_scale substitute exists at fixed requested 0.20 m/s."
             ),
         },
         {
@@ -730,13 +814,17 @@ def catalogue() -> dict[str, Any]:
         "cadence_envelope_matrix": CADENCE_ENVELOPE_MATRIX,
         "cadence_default_envelope_retains": list(CADENCE_DEFAULT_ENVELOPE_RETAINS),
         "cadence_governor_envelope_retains": list(CADENCE_GOVERNOR_ENVELOPE_RETAINS),
+        "independent_cadence_sweep_blocker": INDEPENDENT_CADENCE_SWEEP_BLOCKER,
+        "independent_cadence_host_sweep": INDEPENDENT_CADENCE_HOST_SWEEP,
+        "independent_cadence_host_retains": list(INDEPENDENT_CADENCE_HOST_RETAINS),
         "gaps": gaps,
         "next_axis_recommendation": "ripple-breadth-or-default-profile",
         "section3_readiness": {
             "default_profile_table_ready": False,
             "reason": (
                 "Axes speed/direction/yaw/height/boundary/cadence have mapped seeds "
-                "(cadence is speed-coupled default + governor-scaled boundary only), "
+                "(cadence is speed-coupled default + governor-scaled boundary; "
+                "independent plant Hz sweep blocked — host substitute only), "
                 "but RIPPLE is slow-only, limiting-leg coverage is narrow "
                 "(0.20 m/s TRIPOD only), and no single supported default profile "
                 "with rollback is published yet."
@@ -769,6 +857,7 @@ def main() -> int:
             "governor-refusal",
             "limiting-leg",
             "cadence",
+            "independent-cadence",
         ),
         help="Print one focused envelope screen (cases + retain field names).",
     )
@@ -1028,6 +1117,42 @@ def main() -> int:
                         f"speed={meta['speed_mps']} "
                         f"min_cadence_scale={meta['min_cadence_scale']}"
                     )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "independent-cadence":
+        screen = {
+            "screen": "independent-cadence",
+            "blocker": INDEPENDENT_CADENCE_SWEEP_BLOCKER,
+            "host_sweep": INDEPENDENT_CADENCE_HOST_SWEEP,
+            "retains": list(INDEPENDENT_CADENCE_HOST_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"] == "tripod-independent-cadence-host-sweep"
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_gait_params && ./build-tests/test_gait_params"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen independent-cadence")
+            print("plant_sweep_possible:", screen["blocker"]["plant_sweep_possible"])
+            print("blocker:", screen["blocker"]["reason"])
+            print("substitute:", screen["blocker"]["substitute"])
+            print("retains:", ", ".join(screen["retains"]))
+            sweep = INDEPENDENT_CADENCE_HOST_SWEEP
+            print(
+                f"host_sweep: fixed_requested_speed_mps={sweep['fixed_requested_speed_mps']} "
+                f"dir={sweep['direction']} gait={sweep['gait']}"
+            )
+            for row in sweep["points"]:
+                print(
+                    f"- cadence_scale={row['cadence_scale']} "
+                    f"stride_phase_rate_hz={row['stride_phase_rate_hz']}"
+                )
             print("command:", screen["command"])
         return 0
 

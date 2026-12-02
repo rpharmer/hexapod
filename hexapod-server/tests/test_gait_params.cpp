@@ -296,6 +296,58 @@ bool testGovernedCadenceUpdatesDurations() {
     return true;
 }
 
+// §3 substitute for an independent plant cadence sweep: force cadence_scale at a
+// fixed requested body speed. This is not a live plant envelope admit — production
+// has no independent Hz knob, and live governor severity also scales command.
+bool testIndependentCadenceScaleAtFixedSpeed() {
+    constexpr double kFixedSpeedMps = 0.20;
+    constexpr double kScales[] = {1.0, 0.85, 0.60};
+    double previous_hz = -1.0;
+    std::cout << "independent_cadence_host_sweep fixed_requested_speed_mps=" << kFixedSpeedMps;
+    for (const double scale : kScales) {
+        control_config::GaitConfig cfg{};
+        cfg.transition_blend_s = 0.01;
+        GaitScheduler scheduler(cfg);
+        RobotState estimated{};
+        SafetyState safety{};
+        safety.inhibit_motion = false;
+
+        MotionIntent walk{};
+        walk.requested_mode = RobotMode::WALK;
+        walk.gait = GaitType::TRIPOD;
+        walk.timestamp_us = TimePointUs{1'000'000};
+        BodyTwist forward{};
+        forward.linear_mps.x = kFixedSpeedMps;
+        CommandGovernorState governor{};
+        governor.cadence_scale = scale;
+        governor.command_scale = 1.0;
+
+        (void)scheduler.update(estimated, walk, safety, forward, governor);
+        walk.timestamp_us = TimePointUs{1'020'000};
+        const GaitState gait = scheduler.update(estimated, walk, safety, forward, governor);
+        const double hz = gait.stride_phase_rate_hz.value;
+        if (!(hz > 0.0) || !std::isfinite(hz)) {
+            std::cerr << "FAIL: cadence_scale=" << scale << " produced non-positive Hz\n";
+            return false;
+        }
+        if (previous_hz > 0.0 && !(hz < previous_hz - 1e-9)) {
+            std::cerr << "FAIL: cadence_scale decrease should reduce stride Hz "
+                      << "(prev=" << previous_hz << " now=" << hz << ")\n";
+            return false;
+        }
+        if (!nearlyEq(gait.stance_duration_s, gait.duty_factor / hz) ||
+            !nearlyEq(gait.swing_duration_s, (1.0 - gait.duty_factor) / hz)) {
+            std::cerr << "FAIL: durations must track forced cadence_scale\n";
+            return false;
+        }
+        std::cout << " scale=" << scale << " stride_phase_rate_hz=" << hz
+                  << " requested_vx_mps=" << forward.linear_mps.x;
+        previous_hz = hz;
+    }
+    std::cout << '\n';
+    return true;
+}
+
 bool testNativeOpeningSwing() {
     GaitScheduler scheduler;
     RobotState estimated{};
@@ -374,7 +426,8 @@ int main() {
         !testYawWalkEntryKeepsZeroPhaseSeed() ||
         !testTripodPhaseGroupsSpanBothSides() ||
         !testTripodTouchdownResumesFromStance() ||
-        !testGovernedCadenceUpdatesDurations()) {
+        !testGovernedCadenceUpdatesDurations() ||
+        !testIndependentCadenceScaleAtFixedSpeed()) {
         return EXIT_FAILURE;
     }
 

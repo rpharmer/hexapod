@@ -37,6 +37,7 @@ python3 scripts/list_qualification_catalogue.py --stage level-floor-matrix
 | `GOVERNOR_REFUSAL_ENVELOPE_MATRIX` | `aggressive_governor` / `command_timeout_fallback` | Intentional outside-envelope refusals (§3); soft scale vs freshness hard-stop |
 | `LIMITING_LEG_EVIDENCE` | `forward_walk`→L1 / `reverse_walk`→L3 | §3 limiting-leg retains from walk_distance workspace hits; JSON emit includes per-leg limited samples |
 | `CADENCE_ENVELOPE_MATRIX` | `forward_walk` / `reverse_walk` @ ~0.79 Hz; `aggressive_governor` min_cadence | §3 cadence axis: speed-coupled default + governor-scaled boundary; walk_distance emits mean gait Hz / cadence_scale |
+| `INDEPENDENT_CADENCE_SWEEP_BLOCKER` / `INDEPENDENT_CADENCE_HOST_SWEEP` | plant sweep blocked; host forced cadence_scale @ 0.20 m/s → 0.966/0.821/0.579 Hz | §3 independent Hz: no plant knob; host substitute only |
 | Opening interruption | Stop during drain / height-hold, reverse during height-hold | Does WAVE opening stop/reverse still hand back cleanly? |
 | Contention | Height-rise and yaw contention variants | Does receiver contention remain attributable? |
 

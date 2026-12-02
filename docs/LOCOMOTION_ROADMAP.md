@@ -258,6 +258,8 @@ fixture and publish the supported profile only after its stated gate.
   (aggressive attenuation + command-timeout hard-stop), and limiting-leg
   retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits), and
   cadence operating points (speed-coupled ~0.79 Hz default at 0.20 m/s plus
-  governor-scaled attenuation) catalogued. §3 is **not** yet
-  default-profile-table ready (independent cadence sweep, RIPPLE breadth,
-  and named rollback profile still open).
+  governor-scaled attenuation) catalogued; independent plant fixed-speed/Hz
+  sweep documented as blocked with host-forced cadence_scale substitute.
+  §3 is **not** yet default-profile-table ready (plant independent cadence
+  still needs a new knob, RIPPLE breadth, and named rollback profile still
+  open).

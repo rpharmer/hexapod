@@ -18,6 +18,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from list_gait_operating_envelopes import (  # noqa: E402
     CADENCE_ENVELOPE_MATRIX,
     GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
+    INDEPENDENT_CADENCE_HOST_SWEEP,
+    INDEPENDENT_CADENCE_SWEEP_BLOCKER,
     LIMITING_LEG_EVIDENCE,
     RIPPLE_SLOW_ENVELOPE_MATRIX,
     TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
@@ -177,6 +179,8 @@ def catalogue():
         "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
         "limiting_leg_evidence": LIMITING_LEG_EVIDENCE,
         "cadence_envelope_matrix": CADENCE_ENVELOPE_MATRIX,
+        "independent_cadence_sweep_blocker": INDEPENDENT_CADENCE_SWEEP_BLOCKER,
+        "independent_cadence_host_sweep": INDEPENDENT_CADENCE_HOST_SWEEP,
     }
 
 

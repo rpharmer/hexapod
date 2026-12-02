@@ -19,6 +19,7 @@ python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
 python3 scripts/list_gait_operating_envelopes.py --screen governor-refusal
 python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
 python3 scripts/list_gait_operating_envelopes.py --screen cadence
+python3 scripts/list_gait_operating_envelopes.py --screen independent-cadence
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -243,7 +244,7 @@ cmake --build --preset tests -j2 --target test_locomotion_regression_suite
 | Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Slow 0.06 m/s fixed-gait seed; mixed transition inventory remains |
 | Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe mapped | Forward seed only; oblique mixed snippet inventory |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
-| Cadence | Scheduler default (not independent) | Default ~0.79 Hz at 0.20 m/s ±X mapped; governor-scaled boundary | Scheduler default on slow seed |
+| Cadence | Scheduler default (not independent) | Default ~0.79 Hz at 0.20 m/s ±X mapped; governor-scaled boundary; plant independent Hz sweep blocked (host substitute) | Scheduler default on slow seed |
 | Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | 0.14 m on slow seed |
 | Boundary | — | Soft attenuation + freshness hard-stop mapped | — |
 
@@ -301,12 +302,41 @@ outputs. Focused screen:
 python3 scripts/list_gait_operating_envelopes.py --screen cadence
 ```
 
-Independent stride-rate sweeps (fixed speed, varied Hz) remain open.
+### Independent cadence sweep (blocked + host substitute)
+
+A true plant sweep at **fixed achieved speed / varied Hz** needs a new control
+knob. Today:
+
+- Open-loop stride frequency comes from the speed-coupled gait law
+  (`buildTargetUnifiedGait`); there is no Hz config/env override.
+- Live `governor.cadence_scale` is severity-tied and co-moves with
+  `command_scale`, so holding achieved body speed while changing Hz is not
+  possible without new controls.
+
+`INDEPENDENT_CADENCE_SWEEP_BLOCKER` records that. Smallest safe substitute:
+host `GaitScheduler` probe forcing `cadence_scale` at fixed **requested**
+0.20 m/s +X (`test_gait_params` / `independent_cadence_host_sweep`):
+
+| Forced `cadence_scale` | `stride_phase_rate_hz` | Status |
+| --- | --- | --- |
+| 1.00 | 0.966 | Inventory substitute |
+| 0.85 | 0.821 | Inventory substitute |
+| 0.60 | 0.579 | Inventory substitute |
+
+This is **not** a live plant envelope admit. Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen independent-cadence
+cd hexapod-server
+cmake --build --preset tests -j2 --target test_gait_params
+./build-tests/test_gait_params
+```
 
 ## Explicit gaps (next axes)
 
-1. **Independent cadence sweep** — default cadence is mapped as speed-coupled
-   only; no harness varies stride rate at fixed speed.
+1. **Plant independent cadence** — blocked pending an explicit Hz override
+   (or decoupled cadence_scale) that leaves planar speed unchanged; host
+   substitute only today.
 2. **Higher-speed / WAVE strafe** — TRIPOD ±Y mapped only at 0.05 m/s compass cases.
 3. **RIPPLE expansion** — slow forward seed only; steady/strafe/yaw and
    automatic-transition claims remain open.
@@ -321,13 +351,13 @@ Independent stride-rate sweeps (fixed speed, varied Hz) remain open.
 
 Not yet ready to publish a **default profile table**. Mapped coverage spans
 speed/direction/yaw/height/boundary/cadence (speed-coupled) plus a RIPPLE
-slow seed and two limiting-leg rows, but independent cadence sweeps, RIPPLE
-breadth, limiting-leg coverage, and a named supported configuration with
-rollback remain open. Treat the current catalogue as an observation
-inventory, not a release profile.
+slow seed and two limiting-leg rows. Independent plant cadence is blocked
+(host substitute only); RIPPLE breadth, limiting-leg coverage, and a named
+supported configuration with rollback remain open. Treat the current
+catalogue as an observation inventory, not a release profile.
 
 Recommended next work: RIPPLE breadth **or** draft the default-profile +
-rollback package with independent cadence deferred.
+rollback package with plant independent cadence deferred until a knob exists.
 
 ## Relation to §2 catalogue
 
