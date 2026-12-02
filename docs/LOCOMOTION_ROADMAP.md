@@ -310,3 +310,8 @@ fixture and publish the supported profile only after its stated gate.
   — `nav_executable_live` for `nav.goto` + `nav.waypoints` behind
   `HEXAPOD_NAV_EXECUTABLE_LIVE` / `Tuning.NavExecutableFootholdsLive`
   (default off); measured owner retains release; no sensor authority.
+- §4.1: [hardware software-only prep](HARDWARE_SOFTWARE_PREP.md)
+  — pure `hardware_software_prep` host fixtures for firmware compatibility,
+  link leases, telemetry time alignment, watchdog terminal state, and
+  software recovery (server/bridge/actuation lease loss). Physical deferred;
+  defaults off (`scripts/list_hardware_software_prep.py`).
