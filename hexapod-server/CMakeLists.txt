@@ -126,6 +126,7 @@ set(HEXAPOD_SERVER_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_gait_obstacle_recovery.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_executable_live_adapter.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/hardware_software_prep.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/control/disturbance_matrix.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_terrain_live_adapter.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_obstacle_live_adapter.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/tripod_support_exchange.cpp"
@@ -529,6 +530,9 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     add_executable(test_hardware_software_prep tests/test_hardware_software_prep.cpp)
     target_link_libraries(test_hardware_software_prep PRIVATE hexapod_server_core)
     add_test(NAME hardware_software_prep COMMAND test_hardware_software_prep)
+    add_executable(test_disturbance_matrix tests/test_disturbance_matrix.cpp)
+    target_link_libraries(test_disturbance_matrix PRIVATE hexapod_server_core)
+    add_test(NAME disturbance_matrix COMMAND test_disturbance_matrix)
 
     add_executable(test_nav_terrain_live_adapter tests/test_nav_terrain_live_adapter.cpp)
     target_link_libraries(test_nav_terrain_live_adapter PRIVATE hexapod_server_core)
