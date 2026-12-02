@@ -647,30 +647,56 @@ bool shadowEnabled() {
     return enabled;
 }
 
+namespace {
+
+// Emit JSON numbers without nan/inf so shadow lines stay machine-parseable.
+void appendJsonNumber(char* buffer, std::size_t capacity, double value) {
+    if (!std::isfinite(value)) {
+        std::snprintf(buffer, capacity, "null");
+        return;
+    }
+    std::snprintf(buffer, capacity, "%.6f", value);
+}
+
+}  // namespace
+
 Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
                         const HexapodGeometry* geometry, std::uint64_t time_us) {
     const Decision decision = evaluate(snapshot, request, geometry);
     const char* kind = decision.kind == DecisionKind::Feasible ? "feasible"
         : decision.kind == DecisionKind::Prepare ? "prepare" : "refuse";
+    char measured_s[32];
+    char following_s[32];
+    char required_s[32];
+    appendJsonNumber(measured_s, sizeof(measured_s), request.measured_support_horizon_s);
+    appendJsonNumber(following_s, sizeof(following_s), request.following_support_horizon_s);
+    appendJsonNumber(required_s, sizeof(required_s), request.required_swing_s);
     std::fprintf(stderr,
         "{\"kind\":\"body_foothold_shadow\",\"schema_version\":1,"
         "\"time_us\":%llu,\"sample_id\":%llu,\"donor\":%d,\"receiving_mask\":%u,"
         "\"decision\":\"%s\",\"binding\":%d,\"screened\":%d,\"fitted\":%d,"
-        "\"measured_support_s\":%.6f,\"following_support_s\":%.6f,"
-        "\"required_swing_s\":%.6f,\"helpers\":%s",
+        "\"measured_support_s\":%s,\"following_support_s\":%s,"
+        "\"required_swing_s\":%s,\"helpers\":%s",
         static_cast<unsigned long long>(time_us),
         static_cast<unsigned long long>(snapshot.sample_id), request.donor,
         request.receiving_mask, kind, static_cast<int>(decision.binding),
         decision.candidates_screened, decision.candidates_fitted,
-        request.measured_support_horizon_s, request.following_support_horizon_s,
-        request.required_swing_s,
+        measured_s, following_s, required_s,
         (decision.proposal && decision.proposal->used_geometry_helpers) ? "true" : "false");
     if (decision.proposal) {
+        char support_reserve[32];
+        char reach_reserve[32];
+        char forecast_support[32];
+        appendJsonNumber(support_reserve, sizeof(support_reserve),
+                         decision.proposal->support_reserve_s);
+        appendJsonNumber(reach_reserve, sizeof(reach_reserve),
+                         decision.proposal->reach_reserve_m);
+        appendJsonNumber(forecast_support, sizeof(forecast_support),
+                         decision.proposal->forecast_support_s);
         std::fprintf(stderr,
-            ",\"support_reserve_s\":%.6f,\"reach_reserve_m\":%.6f,"
-            "\"forecast_support_s\":%.6f,\"following_feasible\":%s",
-            decision.proposal->support_reserve_s, decision.proposal->reach_reserve_m,
-            decision.proposal->forecast_support_s,
+            ",\"support_reserve_s\":%s,\"reach_reserve_m\":%s,"
+            "\"forecast_support_s\":%s,\"following_feasible\":%s",
+            support_reserve, reach_reserve, forecast_support,
             decision.proposal->following_feasible ? "true" : "false");
     }
     std::fprintf(stderr, "}\n");
