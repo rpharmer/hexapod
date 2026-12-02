@@ -15,9 +15,10 @@
  * the plant, or production defaults. Sensor / ToF authority stays deferred.
  * Live adapters remain opt-in later.
  *
- * Modes: straight approach (hold heading; body ±X) and turn-and-walk for
- * longer goals (spot-turn to path bearing, then walk forward; optional final
- * yaw settle). Short lateral correction is a later slice.
+ * Modes: straight approach (hold heading; body ±X), turn-and-walk for longer
+ * goals (spot-turn to path bearing, then walk forward; optional final yaw
+ * settle), and short lateral correction (hold heading; body ±Y within the
+ * TRIPOD strafe seed).
  */
 namespace nav_executable {
 
@@ -26,14 +27,16 @@ constexpr double kDefaultCrossTrackToleranceM = 0.02;
 constexpr double kDefaultYawToleranceRad = 0.05;
 constexpr double kDefaultNominalForwardMps = 0.08;
 constexpr double kDefaultNominalYawRadps = 0.30;
+constexpr double kDefaultNominalStrafeMps = 0.05;
 constexpr double kDefaultLongGoalMinRangeM = 0.25;
+constexpr double kDefaultMaxLateralCorrectionM = 0.15;
 constexpr double kEpsM = 1e-9;
 constexpr double kEpsRad = 1e-9;
 constexpr double kPi = 3.14159265358979323846;
 
-enum class ApproachMode { Straight, TurnAndWalk };
+enum class ApproachMode { Straight, TurnAndWalk, LateralCorrection };
 
-enum class ApproachPhase { None, Turning, Walking, SettlingYaw };
+enum class ApproachPhase { None, Turning, Walking, SettlingYaw, Strafing };
 
 enum class FixtureId {
     StraightApproachProgress,
@@ -49,6 +52,13 @@ enum class FixtureId {
     TurnAndWalkFinalYawSettle,
     TurnAndWalkGoalReachedStop,
     TurnAndWalkYawUnavailableStop,
+    LateralLeftProgress,
+    LateralRightProgress,
+    LateralSpeedClampAdjust,
+    LateralGoalReachedStop,
+    LateralRangeTooLongStop,
+    LateralAlongTrackRejectStop,
+    LateralStrafeUnavailableStop,
 };
 
 enum class OutcomeKind { Progress, Adjust, Stop };
@@ -63,6 +73,8 @@ enum class StopReason {
     ZeroDisplacementGoal,
     EnvelopeUnavailable,
     YawNotInEnvelope,
+    LateralOutOfScope,
+    StrafeNotInEnvelope,
 };
 
 enum class AdjustReason {
@@ -87,11 +99,14 @@ struct QualifiedEnvelope {
     double max_yaw_radps{0.45};
     double nominal_forward_mps{kDefaultNominalForwardMps};
     double nominal_yaw_radps{kDefaultNominalYawRadps};
+    double nominal_strafe_mps{kDefaultNominalStrafeMps};
     double goal_tolerance_m{kDefaultGoalToleranceM};
     double cross_track_tolerance_m{kDefaultCrossTrackToleranceM};
     double yaw_tolerance_rad{kDefaultYawToleranceRad};
     /** Turn-and-walk is intended at/above this planar range (documentation hint). */
     double long_goal_min_range_m{kDefaultLongGoalMinRangeM};
+    /** Short lateral correction must stay within this body-|Y| range. */
+    double max_lateral_correction_m{kDefaultMaxLateralCorrectionM};
     bool available{true};
 };
 
@@ -100,12 +115,12 @@ struct Request {
     Pose2d goal{};
     GaitType requested_gait{GaitType::TRIPOD};
     ApproachMode mode{ApproachMode::Straight};
-    /** 0 → use envelope nominal forward/reverse speed. */
+    /** 0 → use envelope nominal forward/reverse/strafe speed for the active mode. */
     double requested_speed_mps{0.0};
     /** 0 → use envelope nominal yaw rate (turn-and-walk turn / settle phases). */
     double requested_yaw_rate_radps{0.0};
     bool cancel{false};
-    /** Straight-approach policy: hold heading; do not command yaw. Ignored for TurnAndWalk. */
+    /** Straight / lateral policy: hold heading; do not command yaw. Ignored for TurnAndWalk. */
     bool hold_heading{true};
     /** After XY arrival, settle to goal.yaw (turn-and-walk only). */
     bool require_final_yaw{false};
@@ -154,6 +169,8 @@ struct Fixture {
                                                 const Request& request);
 [[nodiscard]] Decision evaluateTurnAndWalk(const QualifiedEnvelope& envelope,
                                            const Request& request);
+[[nodiscard]] Decision evaluateLateralCorrection(const QualifiedEnvelope& envelope,
+                                                 const Request& request);
 [[nodiscard]] Fixture makeFixture(FixtureId id);
 [[nodiscard]] const char* outcomeKindName(OutcomeKind kind);
 [[nodiscard]] const char* stopReasonName(StopReason reason);

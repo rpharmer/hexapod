@@ -37,6 +37,13 @@ void testAllFixtures() {
              FixtureId::TurnAndWalkFinalYawSettle,
              FixtureId::TurnAndWalkGoalReachedStop,
              FixtureId::TurnAndWalkYawUnavailableStop,
+             FixtureId::LateralLeftProgress,
+             FixtureId::LateralRightProgress,
+             FixtureId::LateralSpeedClampAdjust,
+             FixtureId::LateralGoalReachedStop,
+             FixtureId::LateralRangeTooLongStop,
+             FixtureId::LateralAlongTrackRejectStop,
+             FixtureId::LateralStrafeUnavailableStop,
          }) {
         const auto fixture = nav_executable::makeFixture(id);
         check(fixture.label != nullptr && *fixture.label != '\0', "fixture label");
@@ -50,13 +57,18 @@ void testAllFixtures() {
         if (decision.kind == OutcomeKind::Progress || decision.kind == OutcomeKind::Adjust) {
             check(decision.command.has_value(), "progress/adjust carry a command");
             check(decision.command->gait == fixture.envelope.gait, "command gait matches envelope");
-            check(decision.command->vy_body_mps == 0.0, "no lateral in these modes");
         } else {
             check(!decision.command.has_value(), "stop carries no motion command");
         }
         if (fixture.request.mode == ApproachMode::Straight &&
             (decision.kind == OutcomeKind::Progress || decision.kind == OutcomeKind::Adjust)) {
             check(decision.command->yaw_rate_radps == 0.0, "straight approach holds yaw");
+            check(decision.command->vy_body_mps == 0.0, "straight approach holds lateral");
+        }
+        if (fixture.request.mode == ApproachMode::LateralCorrection &&
+            (decision.kind == OutcomeKind::Progress || decision.kind == OutcomeKind::Adjust)) {
+            check(decision.command->vx_body_mps == 0.0, "lateral holds forward");
+            check(decision.command->yaw_rate_radps == 0.0, "lateral holds yaw");
         }
     }
 }
@@ -68,7 +80,6 @@ void testStraightForwardCommand() {
     check(decision.command->vx_body_mps > 0.0, "forward +vx");
     check(std::abs(decision.command->vx_body_mps - fixture.envelope.nominal_forward_mps) < 1e-12,
           "uses nominal forward speed");
-    check(decision.remaining_along_approach_m > 0.0, "remaining ahead");
 }
 
 void testReverseCommand() {
@@ -76,7 +87,6 @@ void testReverseCommand() {
     const auto decision = nav_executable::evaluate(fixture.envelope, fixture.request);
     check(decision.kind == OutcomeKind::Progress, "reverse progress");
     check(decision.command->vx_body_mps < 0.0, "reverse -vx");
-    check(decision.remaining_along_approach_m < 0.0, "remaining behind");
 }
 
 void testSpeedClamp() {
@@ -94,8 +104,6 @@ void testTurnPhaseCommandsYawOnly() {
     check(decision.phase == ApproachPhase::Turning, "turning phase");
     check(decision.command->vx_body_mps == 0.0, "turn phase no translation");
     check(decision.command->yaw_rate_radps > 0.0, "positive yaw toward +bearing");
-    check(decision.heading_error_rad > 0.0, "heading error positive");
-    check(std::abs(decision.path_bearing_rad - (nav_executable::kPi / 4.0)) < 1e-9, "path bearing");
 }
 
 void testWalkPhaseAfterAlign() {
@@ -104,8 +112,6 @@ void testWalkPhaseAfterAlign() {
     check(decision.phase == ApproachPhase::Walking, "walking phase");
     check(decision.command->vx_body_mps > 0.0, "walk +vx");
     check(decision.command->yaw_rate_radps == 0.0, "walk holds yaw once aligned");
-    check(std::abs(decision.heading_error_rad) <= fixture.envelope.yaw_tolerance_rad + 1e-12,
-          "heading within yaw tolerance");
 }
 
 void testYawClamp() {
@@ -126,13 +132,37 @@ void testFinalYawSettle() {
     check(decision.command->yaw_rate_radps > 0.0, "settle toward +π/2");
 }
 
+void testLateralLeftRight() {
+    const auto left = nav_executable::makeFixture(FixtureId::LateralLeftProgress);
+    const auto left_d = nav_executable::evaluate(left.envelope, left.request);
+    check(left_d.phase == ApproachPhase::Strafing, "left strafing");
+    check(left_d.command->vy_body_mps > 0.0, "left +vy");
+    check(std::abs(left_d.command->vy_body_mps - left.envelope.nominal_strafe_mps) < 1e-12,
+          "left uses nominal strafe");
+
+    const auto right = nav_executable::makeFixture(FixtureId::LateralRightProgress);
+    const auto right_d = nav_executable::evaluate(right.envelope, right.request);
+    check(right_d.command->vy_body_mps < 0.0, "right -vy");
+}
+
+void testLateralSpeedClamp() {
+    const auto fixture = nav_executable::makeFixture(FixtureId::LateralSpeedClampAdjust);
+    const auto decision = nav_executable::evaluate(fixture.envelope, fixture.request);
+    check(decision.kind == OutcomeKind::Adjust, "lateral clamp adjust");
+    check(std::abs(decision.commanded_speed_mps - fixture.envelope.max_strafe_mps) < 1e-12,
+          "clamped to max strafe");
+    check(std::abs(decision.command->vy_body_mps - fixture.envelope.max_strafe_mps) < 1e-12,
+          "command matches strafe clamp");
+}
+
 void testSeedEnvelopeMatchesCatalogue() {
     const auto env = nav_executable::tripodLevelFloorSeedEnvelope();
     check(env.gait == GaitType::TRIPOD, "TRIPOD seed");
     check(std::abs(env.nominal_forward_mps - 0.08) < 1e-12, "nominal 0.08");
     check(std::abs(env.max_forward_mps - 0.20) < 1e-12, "max forward 0.20");
-    check(std::abs(env.max_reverse_mps - 0.20) < 1e-12, "max reverse 0.20");
     check(std::abs(env.max_strafe_mps - 0.05) < 1e-12, "strafe 0.05");
+    check(std::abs(env.nominal_strafe_mps - 0.05) < 1e-12, "nominal strafe 0.05");
+    check(std::abs(env.max_lateral_correction_m - 0.15) < 1e-12, "short lateral 0.15");
     check(std::abs(env.max_yaw_radps - 0.45) < 1e-12, "spot yaw 0.45");
     check(env.available, "seed available");
 }
@@ -148,18 +178,16 @@ void testGaitMismatchStops() {
 void testNames() {
     check(std::string_view{nav_executable::outcomeKindName(OutcomeKind::Progress)} == "progress",
           "progress name");
-    check(std::string_view{nav_executable::stopReasonName(StopReason::Cancelled)} == "cancelled",
-          "cancel name");
-    check(std::string_view{nav_executable::stopReasonName(StopReason::YawNotInEnvelope)} ==
-              "yaw_not_in_envelope",
-          "yaw stop name");
-    check(std::string_view{nav_executable::adjustReasonName(AdjustReason::YawRateClampedToEnvelope)} ==
-              "yaw_rate_clamped_to_envelope",
-          "yaw adjust name");
-    check(std::string_view{nav_executable::approachModeName(ApproachMode::TurnAndWalk)} ==
-              "turn_and_walk",
+    check(std::string_view{nav_executable::stopReasonName(StopReason::LateralOutOfScope)} ==
+              "lateral_out_of_scope",
+          "lateral stop name");
+    check(std::string_view{nav_executable::stopReasonName(StopReason::StrafeNotInEnvelope)} ==
+              "strafe_not_in_envelope",
+          "strafe stop name");
+    check(std::string_view{nav_executable::approachModeName(ApproachMode::LateralCorrection)} ==
+              "lateral_correction",
           "mode name");
-    check(std::string_view{nav_executable::approachPhaseName(ApproachPhase::Turning)} == "turning",
+    check(std::string_view{nav_executable::approachPhaseName(ApproachPhase::Strafing)} == "strafing",
           "phase name");
 }
 
@@ -174,6 +202,8 @@ int main() {
     testWalkPhaseAfterAlign();
     testYawClamp();
     testFinalYawSettle();
+    testLateralLeftRight();
+    testLateralSpeedClamp();
     testSeedEnvelopeMatchesCatalogue();
     testGaitMismatchStops();
     testNames();

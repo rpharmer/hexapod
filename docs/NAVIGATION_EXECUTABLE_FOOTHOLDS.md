@@ -23,13 +23,13 @@ Navigation requests body motion inside the current **qualified envelope**
 | Mode | Policy |
 | --- | --- |
 | `Straight` | Hold heading; body ±X only. Dominant cross-track → `off_axis_goal`. |
-| `TurnAndWalk` | For longer goals: spot-turn to path bearing (`Turning`), then walk forward (`Walking`); optional `SettlingYaw` to `goal.yaw` after XY arrival. |
+| `TurnAndWalk` | Longer goals: spot-turn to path bearing (`Turning`), then walk forward (`Walking`); optional `SettlingYaw` to `goal.yaw` after XY arrival. |
+| `LateralCorrection` | Short body-±Y strafe (hold heading); range ≤ 0.15 m; speed ≤ TRIPOD strafe seed 0.05 m/s. Dominant along-track or longer range → `lateral_out_of_scope`. |
 
-Short lateral correction, cancel/replace on the live `NavigationManager`, and
-terrain footholds remain later slices. No live adapter in this PR.
+Cancel/replace on the live `NavigationManager` and terrain footholds remain
+later slices. No live adapter in this PR.
 
-Dispatch: `nav_executable::evaluate` → straight or turn-and-walk by
-`Request.mode`.
+Dispatch: `nav_executable::evaluate` → mode by `Request.mode`.
 
 ## Module
 
@@ -40,8 +40,7 @@ Dispatch: `nav_executable::evaluate` → straight or turn-and-walk by
 
 Envelope seed mirrors `level_floor_sim_candidate_v0` supported speeds
 (TRIPOD nominal 0.08 m/s, max ±X 0.20 m/s, strafe 0.05 m/s, spot yaw
-0.45 rad/s). Not a release profile. Turn-and-walk uses nominal yaw
-0.30 rad/s (clamped to max).
+0.45 rad/s). Not a release profile.
 
 ## Fixtures
 
@@ -68,6 +67,18 @@ Envelope seed mirrors `level_floor_sim_candidate_v0` supported speeds
 | `TurnAndWalkGoalReachedStop` | Stop `goal_reached` (XY+yaw) |
 | `TurnAndWalkYawUnavailableStop` | Stop `yaw_not_in_envelope` |
 
+### Short lateral correction
+
+| Id | Expected |
+| --- | --- |
+| `LateralLeftProgress` | Progress `strafing` (+vy at 0.05 m/s) |
+| `LateralRightProgress` | Progress `strafing` (−vy) |
+| `LateralSpeedClampAdjust` | Adjust `speed_clamped_to_envelope` (strafe max) |
+| `LateralGoalReachedStop` | Stop `goal_reached` |
+| `LateralRangeTooLongStop` | Stop `lateral_out_of_scope` (>0.15 m) |
+| `LateralAlongTrackRejectStop` | Stop `lateral_out_of_scope` |
+| `LateralStrafeUnavailableStop` | Stop `strafe_not_in_envelope` |
+
 ## Build / test (from `hexapod-server/`)
 
 ```bash
@@ -82,4 +93,4 @@ python3 ../scripts/list_navigation_executable_footholds.py
 - Live `NavigationManager` / UDP `nav.goto` adapter
 - Sensor or matrix-ToF authority
 - Promoting envelope defaults or WAVE enablement
-- Short lateral correction / obstacle replanning / gait selection
+- Obstacle replanning / gait selection / higher-speed strafe

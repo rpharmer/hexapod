@@ -23,12 +23,14 @@ ENVELOPE_SEED = {
     "max_forward_mps": 0.20,
     "max_reverse_mps": 0.20,
     "max_strafe_mps": 0.05,
+    "nominal_strafe_mps": 0.05,
     "max_yaw_radps": 0.45,
     "nominal_yaw_radps": 0.30,
     "goal_tolerance_m": 0.05,
     "cross_track_tolerance_m": 0.02,
     "yaw_tolerance_rad": 0.05,
     "long_goal_min_range_m": 0.25,
+    "max_lateral_correction_m": 0.15,
     "defaults_promoted": False,
     "release_ready": False,
     "source": "scripts/list_gait_operating_envelopes.py DEFAULT_PROFILE_STUB",
@@ -118,19 +120,57 @@ TURN_AND_WALK_FIXTURES = [
     },
 ]
 
+LATERAL_FIXTURES = [
+    {
+        "id": "LateralLeftProgress",
+        "mode": "lateral_correction",
+        "expected": "progress:strafing",
+        "notes": "Short +Y at nominal strafe 0.05 m/s",
+    },
+    {
+        "id": "LateralRightProgress",
+        "mode": "lateral_correction",
+        "expected": "progress:strafing",
+        "notes": "Short −Y at nominal strafe",
+    },
+    {
+        "id": "LateralSpeedClampAdjust",
+        "mode": "lateral_correction",
+        "expected": "adjust:speed_clamped_to_envelope",
+        "notes": "Requested 0.20 m/s clamped to max_strafe 0.05",
+    },
+    {
+        "id": "LateralGoalReachedStop",
+        "mode": "lateral_correction",
+        "expected": "stop:goal_reached",
+        "notes": "Planar error inside goal tolerance",
+    },
+    {
+        "id": "LateralRangeTooLongStop",
+        "mode": "lateral_correction",
+        "expected": "stop:lateral_out_of_scope",
+        "notes": "0.30 m exceeds short-correction 0.15 m",
+    },
+    {
+        "id": "LateralAlongTrackRejectStop",
+        "mode": "lateral_correction",
+        "expected": "stop:lateral_out_of_scope",
+        "notes": "Dominant along-track rejected in lateral mode",
+    },
+    {
+        "id": "LateralStrafeUnavailableStop",
+        "mode": "lateral_correction",
+        "expected": "stop:strafe_not_in_envelope",
+        "notes": "max_strafe_mps=0",
+    },
+]
+
 GAPS = [
     {
         "id": "live_navigation_manager_adapter",
         "detail": (
             "Wire Progress/Adjust/Stop into NavigationManager / nav.goto without "
             "changing production defaults (opt-in later)."
-        ),
-    },
-    {
-        "id": "short_lateral_correction",
-        "detail": (
-            "Roadmap §6.1 short lateral correction where the gait has verified "
-            "control (TRIPOD strafe seed 0.05 m/s)."
         ),
     },
     {
@@ -148,7 +188,9 @@ GAPS = [
 
 
 def catalogue() -> dict[str, Any]:
-    fixtures = list(STRAIGHT_FIXTURES) + list(TURN_AND_WALK_FIXTURES)
+    fixtures = (
+        list(STRAIGHT_FIXTURES) + list(TURN_AND_WALK_FIXTURES) + list(LATERAL_FIXTURES)
+    )
     return {
         "schema_version": 1,
         "kind": "navigation_executable_footholds_catalogue",
@@ -158,7 +200,7 @@ def catalogue() -> dict[str, Any]:
         "defaults": "off",
         "physical": "deferred",
         "sensor_authority": "deferred",
-        "slice": "straight_and_turn_and_walk_pure_interface",
+        "slice": "straight_turn_and_walk_and_lateral_pure_interface",
         "module": {
             "header": "hexapod-server/include/control/nav_executable_motion.hpp",
             "source": "hexapod-server/src/control/nav_executable_motion.cpp",
@@ -166,14 +208,17 @@ def catalogue() -> dict[str, Any]:
             "ctest_name": "nav_executable_motion",
         },
         "outcomes": ["progress", "adjust", "stop"],
-        "modes": ["straight", "turn_and_walk"],
-        "phases": ["none", "turning", "walking", "settling_yaw"],
+        "modes": ["straight", "turn_and_walk", "lateral_correction"],
+        "phases": ["none", "turning", "walking", "settling_yaw", "strafing"],
         "envelope_seed": ENVELOPE_SEED,
         "fixtures": fixtures,
         "straight_fixtures": STRAIGHT_FIXTURES,
         "turn_and_walk_fixtures": TURN_AND_WALK_FIXTURES,
+        "lateral_fixtures": LATERAL_FIXTURES,
         "gaps": GAPS,
-        "next_slice_recommendation": "short-lateral-correction-fixtures-or-opt-in-live-adapter",
+        "next_slice_recommendation": (
+            "opt-in-live-adapter-or-section6-2-terrain-fixtures"
+        ),
     }
 
 
@@ -188,15 +233,21 @@ def main() -> int:
     print(f"doc: {payload['doc']}")
     print(f"slice: {payload['slice']}")
     print(f"defaults: {payload['defaults']}; physical: {payload['physical']}")
-    print(f"envelope: {payload['envelope_seed']['gait']} "
-          f"nominal={payload['envelope_seed']['nominal_forward_mps']} "
-          f"max±X={payload['envelope_seed']['max_forward_mps']} "
-          f"max_yaw={payload['envelope_seed']['max_yaw_radps']}")
+    print(
+        f"envelope: {payload['envelope_seed']['gait']} "
+        f"nominal={payload['envelope_seed']['nominal_forward_mps']} "
+        f"max±X={payload['envelope_seed']['max_forward_mps']} "
+        f"strafe={payload['envelope_seed']['max_strafe_mps']} "
+        f"max_yaw={payload['envelope_seed']['max_yaw_radps']}"
+    )
     print("\n## straight fixtures")
     for row in payload["straight_fixtures"]:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## turn-and-walk fixtures")
     for row in payload["turn_and_walk_fixtures"]:
+        print(f"- {row['id']}: {row['expected']}")
+    print("\n## lateral fixtures")
+    for row in payload["lateral_fixtures"]:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## gaps")
     for row in payload["gaps"]:

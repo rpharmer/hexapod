@@ -93,10 +93,12 @@ QualifiedEnvelope tripodLevelFloorSeedEnvelope() {
     env.max_yaw_radps = 0.45;
     env.nominal_forward_mps = 0.08;
     env.nominal_yaw_radps = kDefaultNominalYawRadps;
+    env.nominal_strafe_mps = kDefaultNominalStrafeMps;
     env.goal_tolerance_m = kDefaultGoalToleranceM;
     env.cross_track_tolerance_m = kDefaultCrossTrackToleranceM;
     env.yaw_tolerance_rad = kDefaultYawToleranceRad;
     env.long_goal_min_range_m = kDefaultLongGoalMinRangeM;
+    env.max_lateral_correction_m = kDefaultMaxLateralCorrectionM;
     env.available = true;
     return env;
 }
@@ -133,6 +135,10 @@ const char* stopReasonName(StopReason reason) {
             return "envelope_unavailable";
         case StopReason::YawNotInEnvelope:
             return "yaw_not_in_envelope";
+        case StopReason::LateralOutOfScope:
+            return "lateral_out_of_scope";
+        case StopReason::StrafeNotInEnvelope:
+            return "strafe_not_in_envelope";
     }
     return "unknown";
 }
@@ -157,6 +163,8 @@ const char* approachModeName(ApproachMode mode) {
             return "straight";
         case ApproachMode::TurnAndWalk:
             return "turn_and_walk";
+        case ApproachMode::LateralCorrection:
+            return "lateral_correction";
     }
     return "unknown";
 }
@@ -171,6 +179,8 @@ const char* approachPhaseName(ApproachPhase phase) {
             return "walking";
         case ApproachPhase::SettlingYaw:
             return "settling_yaw";
+        case ApproachPhase::Strafing:
+            return "strafing";
     }
     return "unknown";
 }
@@ -416,9 +426,91 @@ Decision evaluateTurnAndWalk(const QualifiedEnvelope& envelope, const Request& r
     return out;
 }
 
+Decision evaluateLateralCorrection(const QualifiedEnvelope& envelope, const Request& request) {
+    Decision out;
+    if (commonStops(envelope, request, out)) {
+        return out;
+    }
+
+    const Pose2d body_goal = goalInBody(request.pose, request.goal);
+    // Lateral remaining is signed body +Y; along-track leak reported as cross_track.
+    out.remaining_along_approach_m = body_goal.y_m;
+    out.progress_along_approach_m = body_goal.y_m;
+    out.cross_track_m = body_goal.x_m;
+    out.path_bearing_rad = request.pose.yaw_rad;
+    out.heading_error_rad = 0.0;
+
+    const double planar = std::hypot(body_goal.x_m, body_goal.y_m);
+    if (planar <= envelope.goal_tolerance_m) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::GoalReached;
+        out.detail = "within goal tolerance";
+        return out;
+    }
+    if (planar <= kEpsM) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::ZeroDisplacementGoal;
+        out.detail = "zero displacement goal";
+        return out;
+    }
+
+    // Short lateral only: reject dominant along-track or long range.
+    if (std::abs(body_goal.x_m) > envelope.cross_track_tolerance_m &&
+        std::abs(body_goal.x_m) >= std::abs(body_goal.y_m)) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::LateralOutOfScope;
+        out.detail = "lateral correction rejects dominant along-track goal";
+        return out;
+    }
+    if (std::abs(body_goal.y_m) > envelope.max_lateral_correction_m + kEpsM) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::LateralOutOfScope;
+        out.detail = "lateral correction range exceeds short-correction limit";
+        return out;
+    }
+    if (envelope.max_strafe_mps <= kEpsM) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::StrafeNotInEnvelope;
+        out.detail = "strafe speed not in qualified envelope";
+        return out;
+    }
+
+    bool speed_clamped = false;
+    const double desired =
+        chooseSpeed(request, envelope.max_strafe_mps, envelope.nominal_strafe_mps, &speed_clamped);
+    if (desired <= kEpsM) {
+        out.kind = OutcomeKind::Stop;
+        out.stop = StopReason::StrafeNotInEnvelope;
+        out.detail = "strafe speed limit is zero";
+        return out;
+    }
+
+    BodyMotionCommand cmd;
+    cmd.gait = envelope.gait;
+    cmd.vx_body_mps = 0.0;
+    cmd.vy_body_mps = (body_goal.y_m >= 0.0) ? desired : -desired;
+    cmd.yaw_rate_radps = 0.0;
+    out.command = cmd;
+    out.phase = ApproachPhase::Strafing;
+    out.commanded_speed_mps = desired;
+    out.commanded_yaw_rate_radps = 0.0;
+    if (speed_clamped) {
+        out.kind = OutcomeKind::Adjust;
+        out.adjust = AdjustReason::SpeedClampedToEnvelope;
+        out.detail = "strafe speed clamped to qualified envelope";
+    } else {
+        out.kind = OutcomeKind::Progress;
+        out.detail = body_goal.y_m >= 0.0 ? "short lateral left (+vy)" : "short lateral right (-vy)";
+    }
+    return out;
+}
+
 Decision evaluate(const QualifiedEnvelope& envelope, const Request& request) {
     if (request.mode == ApproachMode::TurnAndWalk) {
         return evaluateTurnAndWalk(envelope, request);
+    }
+    if (request.mode == ApproachMode::LateralCorrection) {
+        return evaluateLateralCorrection(envelope, request);
     }
     return evaluateStraightApproach(envelope, request);
 }
@@ -547,6 +639,72 @@ Fixture makeFixture(FixtureId id) {
             fixture.envelope.max_yaw_radps = 0.0;
             fixture.expected_kind = OutcomeKind::Stop;
             fixture.expected_stop = StopReason::YawNotInEnvelope;
+            break;
+        case FixtureId::LateralLeftProgress:
+            fixture.label = "lateral_left_progress";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.0, 0.10, 0.0};
+            fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::Strafing;
+            break;
+        case FixtureId::LateralRightProgress:
+            fixture.label = "lateral_right_progress";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.0, -0.10, 0.0};
+            fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::Strafing;
+            break;
+        case FixtureId::LateralSpeedClampAdjust:
+            fixture.label = "lateral_speed_clamp_adjust";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.0, 0.10, 0.0};
+            fixture.request.requested_speed_mps = 0.20;  // above strafe 0.05
+            fixture.expected_kind = OutcomeKind::Adjust;
+            fixture.expected_adjust = AdjustReason::SpeedClampedToEnvelope;
+            fixture.expected_phase = ApproachPhase::Strafing;
+            break;
+        case FixtureId::LateralGoalReachedStop:
+            fixture.label = "lateral_goal_reached_stop";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.0, 0.02, 0.0};
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::GoalReached;
+            break;
+        case FixtureId::LateralRangeTooLongStop:
+            fixture.label = "lateral_range_too_long_stop";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.0, 0.30, 0.0};  // > 0.15 short limit
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::LateralOutOfScope;
+            break;
+        case FixtureId::LateralAlongTrackRejectStop:
+            fixture.label = "lateral_along_track_reject_stop";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.20, 0.05, 0.0};  // along-track dominates
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::LateralOutOfScope;
+            break;
+        case FixtureId::LateralStrafeUnavailableStop:
+            fixture.label = "lateral_strafe_unavailable_stop";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.0, 0.10, 0.0};
+            fixture.envelope.max_strafe_mps = 0.0;
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::StrafeNotInEnvelope;
             break;
     }
     return fixture;
