@@ -299,7 +299,11 @@ fixture and publish the supported profile only after its stated gate.
 - §6.3: [terrain foothold admission](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
   — pure `nav_terrain_foothold_admission`: modest height, reach, descent
   clearance, backup/stop, fresh contact; map/touchdown disagreement refuses;
-  perception proposes, measured owner retains release
+  perception proposes, measured owner retains release.
+- §6.4: [gait choice / obstacle recovery](NAVIGATION_GAIT_OBSTACLE_RECOVERY.md)
+  — pure `nav_gait_obstacle_recovery`: WAVE↔TRIPOD hysteresis as data,
+  endpoint replanning within bounds, bounded lateral recovery with
+  clear/exhausted entry–exit; RIPPLE never automatic
   (`scripts/list_navigation_executable_footholds.py`). Defaults off; no live
-  adapter; sensor/ToF deferred. Next: §6.4 gait-choice / obstacle recovery
-  fixtures or opt-in live adapter.
+  adapter; sensor/ToF deferred. **§6 pure fixture track complete** — next is
+  opt-in live adapter (or merges of stacked PRs), not more pure fixtures.

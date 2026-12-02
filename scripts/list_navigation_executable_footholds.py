@@ -14,6 +14,7 @@ from typing import Any
 DOC = "docs/NAVIGATION_EXECUTABLE_FOOTHOLDS.md"
 TERRAIN_DOC = "docs/NAVIGATION_TERRAIN_OBSERVATIONS.md"
 FOOTHOLD_ADMIT_DOC = "docs/NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md"
+RECOVERY_DOC = "docs/NAVIGATION_GAIT_OBSTACLE_RECOVERY.md"
 ROADMAP = "docs/LOCOMOTION_ROADMAP.md#6-coordinate-navigation-with-executable-footholds"
 NAV_CAMPAIGN = "docs/NAVIGATION_INTERACTION_CAMPAIGN.md"
 TOF_PLAN = "docs/MATRIX_TOF_TERRAIN_FUSION_PLAN.md"
@@ -316,19 +317,118 @@ FOOTHOLD_ADMISSION_FIXTURES = [
     },
 ]
 
+GAIT_OBSTACLE_RECOVERY_FIXTURES = [
+    {
+        "id": "HoldTripodInHysteresisBand",
+        "capability": "gait_choice",
+        "expected": "hold:in_hysteresis_band",
+        "notes": "Speed in (exit, enter) band holds current gait",
+    },
+    {
+        "id": "EnterTripodFromWave",
+        "capability": "gait_choice",
+        "expected": "transition:speed_above_enter→TRIPOD",
+        "notes": "Entry condition + stable ticks + safe support boundary",
+    },
+    {
+        "id": "ExitTripodToWave",
+        "capability": "gait_choice",
+        "expected": "transition:speed_below_exit→WAVE",
+        "notes": "Exit condition with hysteresis gap vs enter",
+    },
+    {
+        "id": "RefuseRippleAutomatic",
+        "capability": "gait_choice",
+        "expected": "refuse:ripple_not_automatic",
+        "notes": "RIPPLE is slow_seed_only; never automatic",
+    },
+    {
+        "id": "ChatterBlockedHold",
+        "capability": "gait_choice",
+        "expected": "hold:chatter_avoidance",
+        "notes": "Unstable speed dwell blocks transition",
+    },
+    {
+        "id": "UnsafeSupportBoundaryHold",
+        "capability": "gait_choice",
+        "expected": "hold:support_boundary_unsafe",
+        "notes": "Handback only at safe support boundary",
+    },
+    {
+        "id": "DirectTravelNoObstacleHold",
+        "capability": "endpoint_replan",
+        "expected": "hold:path_clear",
+        "notes": "Direct travel when no obstacle",
+    },
+    {
+        "id": "ReplanLateralOffsetProgress",
+        "capability": "endpoint_replan",
+        "expected": "replan:lateral_alternate_available",
+        "notes": "Alternate endpoint within max_endpoint_shift_m",
+    },
+    {
+        "id": "ReplanBeyondBoundStop",
+        "capability": "endpoint_replan",
+        "expected": "stop_fallback:replan_exceeds_bound",
+        "notes": "Shift beyond bound → stop",
+    },
+    {
+        "id": "OccupancyBlockedNoAlternateStop",
+        "capability": "endpoint_replan",
+        "expected": "stop_fallback:no_alternate_endpoint",
+        "notes": "No clear alternate; stop available",
+    },
+    {
+        "id": "RecoveryLateralProgress",
+        "capability": "obstacle_recovery",
+        "expected": "recover:recovery_offset_available",
+        "notes": "Sideways correction inside offset/step bounds",
+    },
+    {
+        "id": "RecoveryClearExitProgress",
+        "capability": "obstacle_recovery",
+        "expected": "hold:recovery_clear",
+        "notes": "Exit condition: path clear → resume direct",
+    },
+    {
+        "id": "RecoveryBoundExhaustedStop",
+        "capability": "obstacle_recovery",
+        "expected": "stop_fallback:recovery_bound_exhausted",
+        "notes": "max_recovery_steps exhausted → stop",
+    },
+    {
+        "id": "ObstacleNegotiateThenStopFallback",
+        "capability": "obstacle_recovery",
+        "expected": "stop_fallback:stop_available_fallback",
+        "notes": "Offset beyond bound with stop available",
+    },
+]
+
+HYSTERESIS_TABLE = {
+    "enter_tripod_mps": 0.08,
+    "exit_tripod_mps": 0.05,
+    "min_stable_ticks": 3,
+    "ripple_auto_allowed": False,
+    "defaults_promoted": False,
+    "source": "§3 DEFAULT_PROFILE_STUB observation speeds",
+}
+
+RECOVERY_LIMITS = {
+    "max_endpoint_shift_m": 0.20,
+    "max_recovery_offset_m": 0.15,
+    "max_recovery_steps": 4,
+    "goal_tolerance_m": 0.05,
+    "defaults_promoted": False,
+}
+
 GAPS = [
     {
         "id": "live_navigation_manager_adapter",
         "detail": (
-            "Wire Progress/Adjust/Stop into NavigationManager / nav.goto without "
-            "changing production defaults (opt-in later)."
-        ),
-    },
-    {
-        "id": "section6_4_gait_choice_obstacle_recovery",
-        "detail": (
-            "§6.4 autonomous gait choice, endpoint replanning, and bounded "
-            "obstacle recovery after separate capabilities pass."
+            "Wire Progress/Adjust/Stop (+ §6.2–§6.4 proposals) into "
+            "NavigationManager / nav.goto without changing production defaults "
+            "(opt-in). §6 pure fixture track can pause pending this adapter "
+            "and stacked PR merges."
         ),
     },
     {
@@ -358,12 +458,14 @@ def catalogue() -> dict[str, Any]:
         "doc": DOC,
         "terrain_doc": TERRAIN_DOC,
         "foothold_admit_doc": FOOTHOLD_ADMIT_DOC,
+        "recovery_doc": RECOVERY_DOC,
         "roadmap": ROADMAP,
         "pointers_only": [NAV_CAMPAIGN, TOF_PLAN],
         "defaults": "off",
         "physical": "deferred",
         "sensor_authority": "deferred",
-        "slice": "section6_1_through_6_3_pure_fixtures",
+        "slice": "section6_1_through_6_4_pure_fixtures",
+        "pure_fixture_track": "complete_pause_pending_live_adapter_or_merges",
         "module": {
             "header": "hexapod-server/include/control/nav_executable_motion.hpp",
             "source": "hexapod-server/src/control/nav_executable_motion.cpp",
@@ -382,6 +484,12 @@ def catalogue() -> dict[str, Any]:
             "host_test": "hexapod-server/tests/test_nav_terrain_foothold_admission.cpp",
             "ctest_name": "nav_terrain_foothold_admission",
         },
+        "recovery_module": {
+            "header": "hexapod-server/include/control/nav_gait_obstacle_recovery.hpp",
+            "source": "hexapod-server/src/control/nav_gait_obstacle_recovery.cpp",
+            "host_test": "hexapod-server/tests/test_nav_gait_obstacle_recovery.cpp",
+            "ctest_name": "nav_gait_obstacle_recovery",
+        },
         "outcomes": ["progress", "adjust", "stop"],
         "modes": ["straight", "turn_and_walk", "lateral_correction"],
         "phases": ["none", "turning", "walking", "settling_yaw", "strafing"],
@@ -394,6 +502,8 @@ def catalogue() -> dict[str, Any]:
             "missing_returns",
             "unknown",
         ],
+        "gait_hysteresis_table": HYSTERESIS_TABLE,
+        "recovery_limits": RECOVERY_LIMITS,
         "envelope_seed": ENVELOPE_SEED,
         "fixtures": fixtures,
         "straight_fixtures": STRAIGHT_FIXTURES,
@@ -402,9 +512,10 @@ def catalogue() -> dict[str, Any]:
         "lifecycle_fixtures": LIFECYCLE_FIXTURES,
         "terrain_fixtures": TERRAIN_FIXTURES,
         "foothold_admission_fixtures": FOOTHOLD_ADMISSION_FIXTURES,
+        "gait_obstacle_recovery_fixtures": GAIT_OBSTACLE_RECOVERY_FIXTURES,
         "gaps": GAPS,
         "next_slice_recommendation": (
-            "section6-4-gait-choice-obstacle-recovery-or-opt-in-live-adapter"
+            "opt-in-live-navigation-adapter-or-stacked-pr-merges"
         ),
     }
 
@@ -445,6 +556,16 @@ def main() -> int:
     print("\n## foothold admission fixtures (§6.3)")
     for row in payload["foothold_admission_fixtures"]:
         print(f"- {row['id']}: {row['expected']}")
+    print("\n## gait / obstacle recovery fixtures (§6.4)")
+    for row in payload["gait_obstacle_recovery_fixtures"]:
+        print(f"- {row['id']}: {row['expected']}")
+    print(
+        "\nhysteresis: "
+        f"enter={payload['gait_hysteresis_table']['enter_tripod_mps']} "
+        f"exit={payload['gait_hysteresis_table']['exit_tripod_mps']} "
+        f"dwell={payload['gait_hysteresis_table']['min_stable_ticks']}"
+    )
+    print(f"pure_fixture_track: {payload['pure_fixture_track']}")
     print("\n## gaps")
     for row in payload["gaps"]:
         print(f"- {row['id']}")

@@ -128,10 +128,16 @@ stop, and fresh contact — perception proposes, measured owner retains release:
 [NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
 (`nav_terrain_foothold_admission`).
 
+## §6.4 gait choice / obstacle recovery
+
+Autonomous gait hysteresis, endpoint replanning, and bounded obstacle recovery
+(pure fixtures; entry/exit as data):
+[NAVIGATION_GAIT_OBSTACLE_RECOVERY.md](NAVIGATION_GAIT_OBSTACLE_RECOVERY.md)
+(`nav_gait_obstacle_recovery`).
+
 ## Non-goals (this PR)
 
 - Live `NavigationManager` / UDP `nav.goto` adapter
 - Sensor or matrix-ToF authority
 - Promoting envelope defaults or WAVE enablement
-- Obstacle replanning / gait selection / higher-speed strafe
-- Autonomous gait choice / obstacle recovery (§6.4)
+- Higher-speed strafe beyond the §3 seed

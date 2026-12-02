@@ -61,4 +61,5 @@ python3 ../scripts/list_navigation_executable_footholds.py
 
 - Live MeasuredHandoff / NavigationManager booking
 - Granting sensor or matrix-ToF authority
-- Autonomous gait choice / obstacle recovery (§6.4)
+- Promoting gait selection in production (see
+  [§6.4 fixtures](NAVIGATION_GAIT_OBSTACLE_RECOVERY.md))
