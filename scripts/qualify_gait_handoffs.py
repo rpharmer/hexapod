@@ -44,6 +44,55 @@ TRIPOD_INTERRUPTION_CASES = {
     "wave-tripod-stop-in-handback": ("handback", 49_700, 50_730),
     "wave-tripod-reverse-in-handback": ("reverse", 49_700, 49_700),
 }
+# Batch 4: each interruption case declares how many qualifying events it must
+# exercise. Stop/restart cases need independent interruption and restart gates.
+TRIPOD_INTERRUPTION_EXPECTATIONS = {
+    "wave-tripod-stop-in-flight": {
+        "require_activation": True,
+        "require_interruption": True,
+        "require_restart": True,
+        "require_fresh_load": True,
+        "require_no_competing_departure": True,
+        "min_ownership_retains": 1,
+        "min_landed_under_owner": 0,
+    },
+    "wave-tripod-stop-in-flight-5-early": {
+        "require_activation": True,
+        "require_interruption": True,
+        "require_restart": True,
+        "require_fresh_load": True,
+        "require_no_competing_departure": True,
+        "min_ownership_retains": 1,
+        "min_landed_under_owner": 0,
+    },
+    "wave-tripod-stop-in-flight-5-late": {
+        "require_activation": True,
+        "require_interruption": True,
+        "require_restart": True,
+        "require_fresh_load": True,
+        "require_no_competing_departure": True,
+        "min_ownership_retains": 1,
+        "min_landed_under_owner": 0,
+    },
+    "wave-tripod-stop-in-handback": {
+        "require_activation": True,
+        "require_interruption": True,
+        "require_restart": True,
+        "require_fresh_load": True,
+        "require_no_competing_departure": True,
+        "min_ownership_retains": 0,
+        "min_landed_under_owner": 0,
+    },
+    "wave-tripod-reverse-in-handback": {
+        "require_activation": True,
+        "require_interruption": True,
+        "require_restart": True,
+        "require_fresh_load": False,
+        "require_no_competing_departure": True,
+        "min_ownership_retains": 0,
+        "min_landed_under_owner": 0,
+    },
+}
 TRIPOD_MIXED_CASES = {
     "wave-tripod-repeated-diagonal": 53_500,
     "wave-tripod-repeated-diagonal-5-early": 53_495,
@@ -1455,7 +1504,7 @@ def assess(server_log, sim_log, exit_code, duration_ms, events, motion, timings,
            wave_slot_audit=False, wave_step_executor=False, wave_load_transfer=False,
            audit_measured_tripod=False, require_measured_tripod=False, require_tripod_group=False,
            interruption=None, require_wave_release_authorization=False, wave_opening_interruption=None,
-           support_exchange_shadow=False):
+           support_exchange_shadow=False, interruption_expectations=None):
     frames, statuses, penetration, digest = read_physics(sim_log)
     failures = []
     step_evidence = {}
@@ -1617,15 +1666,23 @@ def assess(server_log, sim_log, exit_code, duration_ms, events, motion, timings,
         interrupted = []
         if interruption:
             evidence = audit_tripod_interruption(server_log, frames, swings, measured, interruption)
+            if interruption_expectations:
+                evidence = apply_interruption_expectations(evidence, interruption_expectations)
             return_evidence["tripod_interruption"] = evidence
-            if evidence["verified"]:
+            # Independent gates: completed stop remains positive interruption
+            # evidence even when restart fails; stop/restart needs both.
+            if not evidence.get("interruption_verified"):
+                failures.append("tripod_interruption_unverified")
+            if evidence.get("restart_required") and not evidence.get("restart_verified"):
+                failures.append("tripod_restart_unverified")
+            if evidence.get("expectation_failures"):
+                failures.extend(evidence["expectation_failures"])
+            if evidence.get("interruption_verified"):
                 interrupted = list(evidence["interrupted_bookings"])
                 # Stop-owned landings finish with outcome=1 rather than
                 # "interrupted". Exempt those bookings once ownership_complete.
                 if evidence.get("ownership_complete"):
                     interrupted.extend(evidence.get("landed_under_owner") or [])
-            else:
-                failures.append("tripod_interruption_unverified")
         if (require_measured_tripod and not measured) or any(
                 not entry["verified"] and i not in interrupted for i, entry in enumerate(measured)):
             failures.append("tripod_measured_return_unverified")
@@ -1880,6 +1937,49 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
     # feet counts even when a later freshness abort prevents a resumed swing.
     ownership_complete = (stage == "flight" and bool(owned_retain) and
                           len(landed_under_owner) == 3 and regained_ms is not None)
+    # Competing departures while ownership is still settling (before six-loaded
+    # recovery, else before the scheduled restart). Restart swings at/after the
+    # window end are allowed.
+    window_end_ms = (change_ms + regained_ms) if regained_ms is not None else restart_ms
+    competing_departures = [
+        {"leg": swing["leg"], "start_ms": swing["start_ms"]}
+        for swing in swings
+        if change_ms < swing["start_ms"] < window_end_ms
+    ]
+    no_competing_departure = not competing_departures
+    fresh_load_at_handback = regained_ms is not None
+    activation = bool(group) and (
+        stage != "flight" or bool(airborne) or bool(owned_retain) or bool(interrupted))
+    interruption_verified = bool(expected_event or ownership_complete)
+    # Reverse keeps restart_ms == change_ms but still requires a resumed swing.
+    restart_required = stage == "reverse" or restart_ms > change_ms
+    if stage == "reverse":
+        restart_verified = bool(resumed)
+    else:
+        restart_verified = bool(resumed and regained_ms is not None)
+    # Combined pass: stop/restart needs both independent gates plus the
+    # explicit competing-departure and fresh-load checks where required.
+    if stage == "reverse":
+        verified = interruption_verified and restart_verified and no_competing_departure
+    elif restart_required:
+        verified = (interruption_verified and restart_verified and
+                    no_competing_departure and fresh_load_at_handback)
+    else:
+        verified = interruption_verified
+    verdicts = {
+        "activation": activation,
+        "admissible_release": bool(expected_event),
+        # WAVE replan accept/refuse markers are not yet on the TRIPOD retain path.
+        "replan_accepted": None,
+        "replan_refused": None,
+        "terminal_result": bool(ownership_complete or interrupted),
+        "loaded_handback": fresh_load_at_handback,
+        "support_continuity": fresh_load_at_handback,
+        "resumed_gait": resumed,
+        "no_competing_departure": no_competing_departure,
+        # Case-level command progress stays in assess(); leave the slot explicit.
+        "command_progress": None,
+    }
     return {"stage": stage, "change_ms": change_ms, "restart_ms": restart_ms,
             "interrupted_bookings": interrupted, "airborne_legs": airborne,
             "ownership_retains": [
@@ -1888,8 +1988,43 @@ def audit_tripod_interruption(log, frames, swings, reservations, interruption):
             "six_loaded_feet_ms": regained_ms, "resumed_swing": resumed,
             "handback_completed_sample": completed_sample, "scheduler_adopted": adopted,
             "ownership_complete": ownership_complete,
-            "verified": ((expected_event and resumed and
-                          (stage == "reverse" or regained_ms is not None)) or ownership_complete)}
+            "activation": activation,
+            "interruption_verified": interruption_verified,
+            "restart_required": restart_required,
+            "restart_verified": restart_verified,
+            "fresh_load_at_handback": fresh_load_at_handback,
+            "no_competing_departure": no_competing_departure,
+            "competing_departures": competing_departures,
+            "verdicts": verdicts,
+            "verified": verified}
+
+
+def apply_interruption_expectations(evidence, expectations):
+    """Fail a case that never enters its expected path or under-exercises it."""
+    failures = []
+    if expectations.get("require_activation") and not evidence.get("activation"):
+        failures.append("tripod_interruption_path_not_entered")
+    if expectations.get("require_interruption") and not evidence.get("interruption_verified"):
+        failures.append("tripod_interruption_expectation_unmet")
+    if expectations.get("require_restart") and not evidence.get("restart_verified"):
+        failures.append("tripod_restart_expectation_unmet")
+    if expectations.get("require_fresh_load") and not evidence.get("fresh_load_at_handback"):
+        failures.append("tripod_fresh_load_expectation_unmet")
+    if (expectations.get("require_no_competing_departure") and
+            not evidence.get("no_competing_departure")):
+        failures.append("tripod_competing_departure")
+    retains = len(evidence.get("ownership_retains") or [])
+    landed = len(evidence.get("landed_under_owner") or [])
+    if retains < expectations.get("min_ownership_retains", 0):
+        failures.append("tripod_ownership_retain_expectation_unmet")
+    if landed < expectations.get("min_landed_under_owner", 0):
+        failures.append("tripod_owned_landing_expectation_unmet")
+    evidence = dict(evidence)
+    evidence["expectations"] = expectations
+    evidence["expectation_failures"] = failures
+    if failures:
+        evidence["verified"] = False
+    return evidence
 
 
 def raised_group_samples(sim_log, reservations, platform):
@@ -2017,6 +2152,7 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                                 require_tripod_group=(name in TRIPOD_GROUP_CASES and
                                     settings.get("HEXAPOD_NATIVE_TRIPOD_GROUP_RETURN") == "1"),
                                 interruption=TRIPOD_INTERRUPTION_CASES.get(name),
+                                interruption_expectations=TRIPOD_INTERRUPTION_EXPECTATIONS.get(name),
                                 require_wave_release_authorization=name in TRIPOD_MIXED_CASES or name in WAVE_OPENING_INTERRUPTION_CASES,
                                 wave_opening_interruption=WAVE_OPENING_INTERRUPTION_CASES.get(name),
                                 support_exchange_shadow=settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1")

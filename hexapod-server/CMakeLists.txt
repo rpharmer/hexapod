@@ -493,6 +493,8 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     add_executable(test_measured_handoff_coordinator tests/test_measured_handoff_coordinator.cpp)
     target_link_libraries(test_measured_handoff_coordinator PRIVATE hexapod_server_core)
     add_test(NAME measured_handoff_coordinator COMMAND test_measured_handoff_coordinator)
+    add_test(NAME qualify_handoff_verdicts COMMAND ${Python3_EXECUTABLE}
+        ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qualify_handoff_verdicts.py)
 
     add_executable(test_tripod_support_exchange tests/test_tripod_support_exchange.cpp)
     target_link_libraries(test_tripod_support_exchange PRIVATE hexapod_server_core)

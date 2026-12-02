@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Batch 4 synthetic verdicts for the TRIPOD interruption scorer.
+
+Positive ownership-complete stop/restart and seeded negatives that must not
+pass when the expected path is never entered, evidence is stale, landing is
+premature, a competing departure appears, or restart fails.
+"""
+
+from __future__ import annotations
+
+import io
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from qualify_gait_handoffs import (  # noqa: E402
+    FIRST_CONTROL_US,
+    PERIOD_US,
+    TRIPOD_INTERRUPTION_EXPECTATIONS,
+    apply_interruption_expectations,
+    audit_tripod_interruption,
+)
+
+CHANGE_MS = 49_430
+RESTART_MS = 50_460
+CHANGE = CHANGE_MS * 1000 // PERIOD_US + 1
+RESTART = RESTART_MS * 1000 // PERIOD_US + 1
+LAUNCH = CHANGE - 40
+BOOK = LAUNCH - 20
+DONORS = (0, 1, 2)
+RECEIVERS = (3, 4, 5)
+IMPULSE = PERIOD_US / 1e6 * 2
+
+
+def time_us(sample: int) -> int:
+    return FIRST_CONTROL_US + (sample - 1) * PERIOD_US
+
+
+def foot(height=0.0, impulse=IMPULSE, contact=True):
+    return (height, impulse, contact)
+
+
+def loaded_feet(airborne=()):
+    feet = [foot() for _ in range(6)]
+    for leg in airborne:
+        feet[leg] = foot(height=0.004, impulse=0.0, contact=False)
+    return feet
+
+
+def make_frames(airborne_until=CHANGE, six_loaded_from=None):
+    frames = {}
+    end = RESTART + 40
+    six_loaded_from = CHANGE + 20 if six_loaded_from is None else six_loaded_from
+    for seq in range(BOOK - 5, end + 1):
+        airborne = DONORS if LAUNCH < seq < airborne_until else ()
+        if seq >= six_loaded_from:
+            airborne = ()
+        frames[seq] = (0.05, loaded_feet(airborne))
+    return frames
+
+
+def make_reservations(outcome=1, end_sample=None):
+    end_sample = CHANGE + 30 if end_sample is None else end_sample
+    rows = []
+    for leg in DONORS:
+        rows.append({
+            "leg": leg,
+            "book_sample": BOOK,
+            "launch_sample": LAUNCH,
+            "receivers": list(RECEIVERS),
+            "end_sample": end_sample,
+            "outcome": outcome,
+            "verified": outcome == 1,
+        })
+    return rows
+
+
+def make_swings(*, resumed=True, competing=False, premature=False):
+    swings = []
+    for leg in DONORS:
+        start = (LAUNCH - 1) * PERIOD_US / 1000
+        swings.append({
+            "leg": leg,
+            "start_ms": start,
+            "peak_middle_m": 0.01,
+            "first_swing_command": {"elapsed_ms": 0.0, "safe_to_lift": True},
+        })
+    if competing:
+        # Inside the settle window before six-loaded recovery (~30 ms).
+        swings.append({
+            "leg": 3,
+            "start_ms": CHANGE_MS + 10,
+            "peak_middle_m": 0.01,
+            "first_swing_command": {"elapsed_ms": 0.0, "safe_to_lift": True},
+        })
+    if premature:
+        # A "restart" swing before six-loaded recovery (~30 ms settle).
+        swings.append({
+            "leg": 4,
+            "start_ms": CHANGE_MS + 15,
+            "peak_middle_m": 0.01,
+            "first_swing_command": {"elapsed_ms": 0.0, "safe_to_lift": True},
+        })
+    if resumed:
+        swings.append({
+            "leg": 5,
+            "start_ms": RESTART_MS,
+            "peak_middle_m": 0.01,
+            "first_swing_command": {"elapsed_ms": 0.0, "safe_to_lift": True},
+        })
+    return swings
+
+
+def make_log(*, retain=True, missing_exposure=False):
+    lines = []
+    if not missing_exposure and retain:
+        for donor in DONORS:
+            lines.append(
+                f"[tripod-measured-stop-retain] time_us={time_us(CHANGE)} donor={donor}\n".encode())
+    return io.BytesIO(b"".join(lines))
+
+
+def score(*, missing_exposure=False, competing=False, premature=False, resumed=True,
+          six_loaded=True, retain=True, outcome=1):
+    six_from = CHANGE + 20 if six_loaded else RESTART + 100
+    frames = make_frames(airborne_until=CHANGE + 5, six_loaded_from=six_from)
+    reservations = make_reservations(outcome=outcome, end_sample=CHANGE + 30)
+    swings = make_swings(resumed=resumed, competing=competing, premature=premature)
+    log = make_log(retain=retain, missing_exposure=missing_exposure)
+    evidence = audit_tripod_interruption(
+        log, frames, swings, reservations, ("flight", CHANGE_MS, RESTART_MS))
+    return apply_interruption_expectations(
+        evidence, TRIPOD_INTERRUPTION_EXPECTATIONS["wave-tripod-stop-in-flight"])
+
+
+def check(condition, message):
+    if not condition:
+        raise AssertionError(message)
+
+
+def test_positive_ownership_stop_restart():
+    evidence = score()
+    check(evidence["activation"], "positive fixture must enter the ownership path")
+    check(evidence["interruption_verified"], "ownership-complete stop must verify interruption")
+    check(evidence["ownership_complete"], "three owned landings + six feet")
+    check(evidence["restart_verified"], "resumed swing after fresh load")
+    check(evidence["fresh_load_at_handback"], "fresh load before handback")
+    check(evidence["no_competing_departure"], "no competing departure while settling")
+    check(evidence["verified"], "stop/restart needs both independent gates")
+    check(not evidence["expectation_failures"], evidence["expectation_failures"])
+    verdicts = evidence["verdicts"]
+    check(verdicts["activation"] and verdicts["resumed_gait"] and verdicts["loaded_handback"],
+          "verdict fields must expose activation, resume and loaded handback")
+
+
+def test_negative_missing_exposure():
+    evidence = score(missing_exposure=True, retain=False, resumed=False)
+    check(not evidence["activation"] or not evidence["interruption_verified"],
+          "missing retain exposure cannot verify the stop ownership path")
+    check("tripod_interruption_path_not_entered" in evidence["expectation_failures"] or
+          "tripod_interruption_expectation_unmet" in evidence["expectation_failures"],
+          evidence["expectation_failures"])
+    check(not evidence["verified"], "path never entered must not pass")
+
+
+def test_negative_competing_departure():
+    evidence = score(competing=True)
+    check(evidence["interruption_verified"], "stop landings still count as interruption evidence")
+    check(not evidence["no_competing_departure"], "competing departure must be visible")
+    check("tripod_competing_departure" in evidence["expectation_failures"],
+          evidence["expectation_failures"])
+    check(not evidence["verified"], "competing departure must fail the case")
+
+
+def test_negative_failed_restart():
+    evidence = score(resumed=False)
+    check(evidence["interruption_verified"], "completed stop stays positive without restart")
+    check(evidence["ownership_complete"], "ownership-complete remains independent")
+    check(not evidence["restart_verified"], "missing resumed gait fails restart gate")
+    check("tripod_restart_unverified" not in evidence["expectation_failures"],
+          "assess()-only failure code must not appear in expectation_failures")
+    check("tripod_restart_expectation_unmet" in evidence["expectation_failures"],
+          evidence["expectation_failures"])
+    check(not evidence["verified"], "stop/restart case needs both verdicts")
+
+
+def test_negative_premature_departure_before_load():
+    evidence = score(premature=True, competing=False)
+    # Premature swing is a competing departure inside the settle window.
+    check(not evidence["no_competing_departure"] or not evidence["verified"],
+          "premature departure before fresh load must not pass")
+
+
+def main():
+    test_positive_ownership_stop_restart()
+    test_negative_missing_exposure()
+    test_negative_competing_departure()
+    test_negative_failed_restart()
+    test_negative_premature_departure_before_load()
+    print("ok")
+
+
+if __name__ == "__main__":
+    main()

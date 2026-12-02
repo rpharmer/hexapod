@@ -1,4 +1,5 @@
 #include "measured_handoff_coordinator.hpp"
+#include "wave_step_executor.hpp"
 
 #include <cstdlib>
 #include <iostream>
@@ -322,6 +323,54 @@ void testOwnershipClockAndTerminalHandback() {
     check(!pending.acknowledgeCommit(kStart + 17'000), "duplicate acknowledge is refused");
 }
 
+// Batches 2–3 compact positive fixture: one committed return lands with fresh
+// load inside the absolute deadline, competing books stay inhibited while the
+// owner is live, and a second book is allowed only after terminal handback.
+void testCompactPositiveHandoffFixture() {
+    using Terminal = Handoff::Terminal;
+    using StepOutcome = WaveStepExecutor::Outcome;
+    const RateFeasibleSwing outbound{.lift_s = .05, .arrival_s = .12, .duration_s = .15};
+    const RateFeasibleSwing recovery{.lift_s = .04, .arrival_s = .08, .duration_s = .10};
+
+    Handoff handoff;
+    WaveStepExecutor step;
+    check(handoff.book(request()), "compact fixture books the exchange");
+    check(observe(handoff, sample(10, 10'000)).state == State::Preparing, "first proof");
+    check(observe(handoff, sample(11, 15'000)).action == Action::Release, "release");
+    check(handoff.awaitingCommit() && handoff.acknowledgeCommit(kStart + 15'000),
+        "commit acknowledgement opens the owned flight");
+    check(handoff.inhibitsNewDeparture() && handoff.ownsBoundedReturn(),
+        "live ownership blocks competing departures");
+    auto competing = request();
+    competing.window = {kStart + 20'000, kStart + 30'000, kStart + 320'000, .080};
+    check(!handoff.book(competing), "competing book refused while owning the return");
+
+    check(step.commit(2, kStart + 15'000, 11, true, outbound, 0.0, true, 0.0, .05),
+        "executor commits the outbound swing");
+    check(step.observe(kStart + 20'000, 12, true, false, .004) == StepOutcome::Running &&
+          step.observe(kStart + 25'000, 13, true, false, .004) == StepOutcome::Running,
+        "outbound clears before the bounded return");
+    const double budget = handoff.boundedReturnBudgetS(kStart + 25'000);
+    check(budget > recovery.duration_s + .05,
+        "absolute return budget still covers motion plus confirmation");
+    check(step.replanBoundedReturn(kStart + 25'000, 13, recovery, 0.0, .05, budget),
+        "same-tick return replan fits the absolute deadline");
+    // Recovery: lift 40 ms, arrival 80 ms, confirm with two loaded samples.
+    check(step.observe(kStart + 30'000, 14, true, false, .004) == StepOutcome::Running &&
+          step.observe(kStart + 35'000, 15, true, false, .004) == StepOutcome::Running &&
+          step.observe(kStart + 105'000, 29, true, true, 0.0, true) == StepOutcome::Running &&
+          step.observe(kStart + 110'000, 30, true, true, 0.0, true) == StepOutcome::Landed,
+        "committed return proves two fresh loaded samples inside the deadline");
+    const auto ended = step.takeLastOutcome();
+    check(ended && *ended == StepOutcome::Landed && !step.active(),
+        "executor exposes the landed terminal once");
+    check(handoff.finish(Terminal::Landed).state == State::Landed && !handoff.activeRequest() &&
+          !handoff.inhibitsNewDeparture(),
+        "terminal handback clears ownership and the departure inhibit");
+    competing.window = {kStart + 140'000, kStart + 150'000, kStart + 440'000, .080};
+    check(handoff.book(competing), "restart book proceeds after loaded terminal handback");
+}
+
 } // namespace
 
 int main() {
@@ -331,4 +380,5 @@ int main() {
     testRecordedApproachHorizon();
     testPairedRetainGateNoninterferenceComparison();
     testOwnershipClockAndTerminalHandback();
+    testCompactPositiveHandoffFixture();
 }

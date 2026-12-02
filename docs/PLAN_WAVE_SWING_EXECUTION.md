@@ -7514,6 +7514,23 @@ Focused CTests: `measured_handoff_coordinator` (commit ack +
 terminal handback) and `swing_trajectory` (same-tick replan /
 absolute budget). Batches 2–5 and full qualify re-matrix remain.
 
+##### Batch 4 scorer assertions + batches 2–3 compact fixture (2026-12-02)
+
+- Interruption scorer exposes independent `interruption_verified` /
+  `restart_verified`, `fresh_load_at_handback`, `no_competing_departure`,
+  and a `verdicts` map (activation, admissible release, terminal result,
+  loaded handback, support continuity, resumed gait). Stop/restart cases
+  need both gates; a completed stop remains positive interruption evidence
+  if restart fails. Case expectations live in
+  `TRIPOD_INTERRUPTION_EXPECTATIONS`.
+- Synthetic unit test `qualify_handoff_verdicts`: positive ownership
+  stop/restart plus negatives for missing exposure, competing departure,
+  failed restart and premature departure.
+- Compact positive C++ fixture on `measured_handoff_coordinator`: commit →
+  inhibit competing book → same-tick absolute-budget return → two fresh
+  loaded samples → terminal clear → restart book. Seeds batches 2–3 exit
+  checks without reopening plant-hold or expanding the route matrix.
+
 Review replays and focused test logs were written to
 /var/tmp/hexapod-locomotion-review.PxLfvo on the WSL
 workstation.
