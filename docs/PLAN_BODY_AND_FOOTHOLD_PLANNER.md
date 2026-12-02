@@ -203,9 +203,15 @@ Pure planner files `body_foothold_planner.hpp` / `.cpp` and
 `test_body_foothold_planner` land the data contract, three ID-labelled
 fixtures (R1 short-horizon, positive supported return, diagonal reference)
 and a deterministic bounded search with conditional next-foothold screening.
-No live owner wiring and no default-on flags. Next: connect existing
-`fitRateFeasibleSwing` / gravity-plane helpers for richer reach screens,
-then simulation shadow (batch 3).
+No live owner wiring and no default-on flags.
+
+Reach/support helpers are wired into the optional geometry cheap screen:
+`footInReachAnnulus` / annulus margin, `supportPolygonClearanceExcludingLeg`,
+`forecastWaveSupport`, and `forecastFollowingWaveSupport`, with
+`alignFixtureToGeometry` placing anchors on `computeNominalStance`. A host
+shadow unit compares numeric vs geometry decisions on the three fixtures.
+Full batch-3 qualify shadow remains later. Next: `fitRateFeasibleSwing` for
+finalists, then simulation shadow on reviewed tip.
 
 ## Acceptance and experiment decisions
 

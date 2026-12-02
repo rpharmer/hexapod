@@ -1,5 +1,10 @@
 #include "body_foothold_planner.hpp"
 
+#include "foot_reachability.hpp"
+#include "geometry_config.hpp"
+#include "support_exchange_preview.hpp"
+
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 
@@ -8,7 +13,6 @@ namespace {
 using body_foothold::BindingConstraint;
 using body_foothold::DecisionKind;
 using body_foothold::FixtureId;
-using body_foothold::Request;
 
 void check(bool condition, const char* message) {
     if (condition) {
@@ -114,6 +118,54 @@ void testInvalidEvidenceRefuses() {
           "invalid joints refuse");
 }
 
+void testAlignedNominalTouchdownInAnnulus() {
+    const HexapodGeometry geometry = defaultHexapodGeometry();
+    auto fixture = body_foothold::makeFixture(FixtureId::PositiveSupportedReturn);
+    body_foothold::alignFixtureToGeometry(fixture, geometry);
+    const SupportExchangePose pose{
+        fixture.snapshot.body_position_world,
+        EulerAnglesRad3{fixture.snapshot.body_rpy_rad.x, fixture.snapshot.body_rpy_rad.y,
+                        fixture.snapshot.body_rpy_rad.z},
+        fixture.snapshot.body_twist_world_mps,
+        AngularVelocityRadPerSec3{0.0, 0.0, fixture.snapshot.body_yaw_rate_radps},
+    };
+    const int donor = fixture.request.donor;
+    const Vec3 body = pose.toBody(fixture.request.nominal_touchdown_world, 0.0);
+    check(foot_reachability::footInReachAnnulus(geometry.legGeometry[donor], body),
+          "aligned nominal touchdown must lie in the donor annulus");
+}
+
+void testGeometryHelperShadowOnAlignedFixtures() {
+    const HexapodGeometry geometry = defaultHexapodGeometry();
+    for (const auto id : {
+             FixtureId::R1ShortHorizonInsufficientSupport,
+             FixtureId::PositiveSupportedReturn,
+             FixtureId::DiagonalPassingReference,
+         }) {
+        auto fixture = body_foothold::makeFixture(id);
+        const auto numeric = body_foothold::evaluate(fixture.snapshot, fixture.request, nullptr);
+        body_foothold::alignFixtureToGeometry(fixture, geometry);
+        const auto shadowed =
+            body_foothold::evaluate(fixture.snapshot, fixture.request, &geometry);
+        check(shadowed.kind == fixture.expected_kind, fixture.label);
+        check(shadowed.binding == fixture.expected_binding, fixture.label);
+        check(shadowed.kind == numeric.kind,
+              "geometry helpers preserve decision kind vs numeric screen");
+        check(shadowed.proposal.has_value() && shadowed.proposal->used_geometry_helpers,
+              "geometry path records helper use");
+        check(std::isfinite(shadowed.proposal->annulus_reach_margin_m),
+              "annulus margin is populated");
+        if (shadowed.kind == DecisionKind::Feasible) {
+            check(std::isfinite(shadowed.proposal->polygon_clearance_m) &&
+                      shadowed.proposal->polygon_clearance_m >= 0.0,
+                  "feasible geometry path keeps non-negative polygon clearance");
+            check(std::isfinite(shadowed.proposal->forecast_support_s) &&
+                      shadowed.proposal->forecast_support_s > 0.0,
+                  "feasible geometry path records a positive support forecast");
+        }
+    }
+}
+
 }  // namespace
 
 int main() {
@@ -123,6 +175,8 @@ int main() {
     testShortDeadlineRefusesOrPrepares();
     testDeadEndNextStepPrepares();
     testInvalidEvidenceRefuses();
+    testAlignedNominalTouchdownInAnnulus();
+    testGeometryHelperShadowOnAlignedFixtures();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }

@@ -1,5 +1,10 @@
 #include "body_foothold_planner.hpp"
 
+#include "body_controller.hpp"
+#include "foot_reachability.hpp"
+#include "support_assessment.hpp"
+#include "support_exchange_preview.hpp"
+
 #include <cmath>
 
 namespace body_foothold {
@@ -9,13 +14,14 @@ constexpr double kReachBudgetM = 0.045;
 constexpr double kTouchdownShiftM = 0.015;
 constexpr double kSlowdownFactor = 0.45;
 constexpr double kMinMotionReserveS = 0.010;
+constexpr double kForecastMaxS = 0.40;
 
-Vec3 xz(double x, double z) { return {x, 0.0, z}; }
+Vec3 xy(double x, double y, double z = 0.0) { return {x, y, z}; }
 
-double hypot_xz(const Vec3& a, const Vec3& b) {
+double hypot_xy(const Vec3& a, const Vec3& b) {
     const double dx = a.x - b.x;
-    const double dz = a.z - b.z;
-    return std::sqrt(dx * dx + dz * dz);
+    const double dy = a.y - b.y;
+    return std::sqrt(dx * dx + dy * dy);
 }
 
 unsigned popcount(unsigned mask) {
@@ -29,6 +35,17 @@ unsigned popcount(unsigned mask) {
 
 bool bit(unsigned mask, int leg) {
     return leg >= 0 && leg < kNumLegs && ((mask >> leg) & 1u) != 0u;
+}
+
+std::array<int, 3> triangleFromMask(unsigned mask) {
+    std::array<int, 3> legs{-1, -1, -1};
+    int filled = 0;
+    for (int leg = 0; leg < kNumLegs && filled < 3; ++leg) {
+        if (bit(mask, leg)) {
+            legs[static_cast<std::size_t>(filled++)] = leg;
+        }
+    }
+    return legs;
 }
 
 Decision refuse(BindingConstraint binding, int screened = 0, int fitted = 0) {
@@ -83,20 +100,29 @@ bool validateSnapshot(const MeasuredSnapshot& snap, const Request& req, BindingC
     return true;
 }
 
+SupportExchangePose makePose(const MeasuredSnapshot& snap) {
+    return SupportExchangePose{
+        snap.body_position_world,
+        EulerAnglesRad3{snap.body_rpy_rad.x, snap.body_rpy_rad.y, snap.body_rpy_rad.z},
+        snap.body_twist_world_mps,
+        AngularVelocityRadPerSec3{0.0, 0.0, snap.body_yaw_rate_radps},
+    };
+}
+
 std::array<BodyPathSample, kMaxBodyPaths> makeBodyPaths(const MeasuredSnapshot& snap,
                                                         const Request& req) {
-    const double speed = std::hypot(snap.body_twist_world_mps.x, snap.body_twist_world_mps.z);
+    const double speed = std::hypot(snap.body_twist_world_mps.x, snap.body_twist_world_mps.y);
     const double lead = std::max(req.nominal_touchdown_s, req.required_swing_s);
     std::array<BodyPathSample, kMaxBodyPaths> paths{};
     paths[0] = {BodyPathKind::Continue, lead,
                 {snap.body_position_world.x + snap.body_twist_world_mps.x * lead,
-                 snap.body_position_world.y,
-                 snap.body_position_world.z + snap.body_twist_world_mps.z * lead},
+                 snap.body_position_world.y + snap.body_twist_world_mps.y * lead,
+                 snap.body_position_world.z},
                 speed};
     paths[1] = {BodyPathKind::Slowdown, lead,
                 {snap.body_position_world.x + snap.body_twist_world_mps.x * lead * kSlowdownFactor,
-                 snap.body_position_world.y,
-                 snap.body_position_world.z + snap.body_twist_world_mps.z * lead * kSlowdownFactor},
+                 snap.body_position_world.y + snap.body_twist_world_mps.y * lead * kSlowdownFactor,
+                 snap.body_position_world.z},
                 speed * kSlowdownFactor};
     paths[2] = {BodyPathKind::Hold, lead, snap.body_position_world, 0.0};
     (void)req;
@@ -104,20 +130,116 @@ std::array<BodyPathSample, kMaxBodyPaths> makeBodyPaths(const MeasuredSnapshot& 
 }
 
 std::array<Vec3, kMaxTouchdownsPerPath> makeTouchdowns(const Request& req, double floor_z) {
-    const Vec3 nominal{req.nominal_touchdown_world.x, floor_z, req.nominal_touchdown_world.z};
+    const Vec3 nominal{req.nominal_touchdown_world.x, req.nominal_touchdown_world.y, floor_z};
     return {
         nominal,
-        {nominal.x - kTouchdownShiftM, floor_z, nominal.z},
-        {nominal.x + kTouchdownShiftM, floor_z, nominal.z},
-        {nominal.x, floor_z, nominal.z - kTouchdownShiftM},
-        {nominal.x, floor_z, nominal.z + kTouchdownShiftM},
+        {nominal.x - kTouchdownShiftM, nominal.y, floor_z},
+        {nominal.x + kTouchdownShiftM, nominal.y, floor_z},
+        {nominal.x, nominal.y - kTouchdownShiftM, floor_z},
+        {nominal.x, nominal.y + kTouchdownShiftM, floor_z},
     };
 }
 
-double reachReserve(const Request& req, const Vec3& touchdown) {
-    // First slice: candidates must stay inside the existing shift budget
-    // around the nominal endpoint (full hip/annulus screens come later).
-    return kReachBudgetM - hypot_xz(req.nominal_touchdown_world, touchdown);
+double shiftReachReserve(const Request& req, const Vec3& touchdown) {
+    return kReachBudgetM - hypot_xy(req.nominal_touchdown_world, touchdown);
+}
+
+double annulusReachMargin(const SupportExchangePose& pose, const HexapodGeometry& geometry,
+                          int donor, const Vec3& touchdown_world) {
+    const LegGeometry& leg = geometry.legGeometry[static_cast<std::size_t>(donor)];
+    const Vec3 body = pose.toBody(touchdown_world, 0.0);
+    const double distance = foot_reachability::femurPlaneDistanceM(leg, body);
+    const double inner = std::abs(leg.femurLength.value - leg.tibiaLength.value);
+    const double outer = leg.femurLength.value + leg.tibiaLength.value;
+    return std::min(distance - inner, outer - distance) - foot_reachability::kPlanningInsetM;
+}
+
+struct GeometryScreen {
+    bool ok{false};
+    BindingConstraint binding{BindingConstraint::None};
+    double annulus_margin_m{std::numeric_limits<double>::quiet_NaN()};
+    double polygon_clearance_m{std::numeric_limits<double>::quiet_NaN()};
+    double forecast_support_s{std::numeric_limits<double>::quiet_NaN()};
+    double following_support_s{std::numeric_limits<double>::quiet_NaN()};
+};
+
+GeometryScreen screenWithHelpers(const MeasuredSnapshot& snap, const Request& req,
+                                 const HexapodGeometry& geometry, const Vec3& touchdown_world,
+                                 double path_lead_s) {
+    GeometryScreen out{};
+    auto pose = makePose(snap);
+    // Cheap fixed-anchor screens hold the body for the support forecast; travel
+    // is already represented by the body-path candidates outside this helper.
+    pose.velocity_world = {};
+    pose.angular_rate_body = {};
+    out.annulus_margin_m = annulusReachMargin(pose, geometry, req.donor, touchdown_world);
+    if (!(out.annulus_margin_m >= 0.0) ||
+        !foot_reachability::footInReachAnnulus(geometry.legGeometry[static_cast<std::size_t>(req.donor)],
+                                               pose.toBody(touchdown_world, 0.0))) {
+        out.binding = BindingConstraint::Reach;
+        return out;
+    }
+
+    const auto receivers = triangleFromMask(req.receiving_mask);
+    if (receivers[0] < 0 || receivers[1] < 0 || receivers[2] < 0) {
+        out.binding = BindingConstraint::MissingSupportedGeometry;
+        return out;
+    }
+
+    SupportAssessment support{};
+    support.observations_available = true;
+    std::array<Vec3, 3> anchors_world{};
+    std::array<std::optional<Vec3>, kNumLegs> all_anchors{};
+    double com_x = 0.0;
+    double com_y = 0.0;
+    for (std::size_t i = 0; i < receivers.size(); ++i) {
+        const int leg = receivers[i];
+        const auto& world = snap.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
+        if (!world) {
+            out.binding = BindingConstraint::MissingSupportedGeometry;
+            return out;
+        }
+        anchors_world[i] = *world;
+        all_anchors[static_cast<std::size_t>(leg)] = *world;
+        const Vec3 body = pose.toBody(*world, 0.0);
+        support.effective_support[static_cast<std::size_t>(leg)] = true;
+        support.foot_xy_body_m[static_cast<std::size_t>(leg)] = {body.x, body.y};
+        support.support_point_source[static_cast<std::size_t>(leg)] = SupportPointSource::JointFk;
+        support.support_count += 1;
+        com_x += body.x;
+        com_y += body.y;
+    }
+    support.projected_com_xy_m = {com_x / 3.0, com_y / 3.0};
+    const Vec3 projected_com_body{support.projected_com_xy_m.x, support.projected_com_xy_m.y, 0.0};
+
+    out.polygon_clearance_m =
+        supportPolygonClearanceExcludingLeg(support, req.donor, req.margin_m, req.inset_m);
+    if (!(out.polygon_clearance_m >= 0.0)) {
+        out.binding = BindingConstraint::Clearance;
+        return out;
+    }
+
+    const auto forecast = forecastWaveSupport(
+        pose, geometry.legGeometry, receivers, anchors_world, projected_com_body,
+        std::min(kForecastMaxS, std::max(req.confirm_by_s, path_lead_s)), req.margin_m, req.inset_m);
+    out.forecast_support_s = forecast.duration_s;
+    if (forecast.limit == WaveSupportForecast::Limit::ReachInset ||
+        forecast.limit == WaveSupportForecast::Limit::JointReach) {
+        out.binding = BindingConstraint::Reach;
+        return out;
+    }
+    if (forecast.limit == WaveSupportForecast::Limit::Margin ||
+        forecast.limit == WaveSupportForecast::Limit::MissingGeometry) {
+        out.binding = BindingConstraint::Clearance;
+        return out;
+    }
+
+    all_anchors[static_cast<std::size_t>(req.donor)] = touchdown_world;
+    out.following_support_s = forecastFollowingWaveSupport(
+        pose, geometry, all_anchors, req.donor, req.next_donor, projected_com_body,
+        req.required_swing_s, kForecastMaxS, req.margin_m, req.inset_m);
+    out.ok = true;
+    return out;
 }
 
 double motionBudgetS(const Request& req) {
@@ -162,21 +284,21 @@ FixtureCase makeFixture(FixtureId id) {
     snap.sample_id = 11'430;
     snap.frame_epoch = 7;
     snap.pose_valid = true;
-    snap.body_position_world = {0.90, 0.12, 0.05};
+    // Z-up world; body XY is the support plane (matches SupportExchangePose helpers).
+    snap.body_position_world = {0.0, 0.0, 0.12};
     snap.body_rpy_rad = {};
-    snap.body_twist_world_mps = {0.12, 0.0, 0.02};
+    snap.body_twist_world_mps = {0.12, 0.02, 0.0};
     snap.body_yaw_rate_radps = 0.0;
     snap.intent_generation = 42;
     snap.command_identity = 9001;
     snap.floor_height_m = 0.0;
     snap.landing_patch_known = true;
 
-    // Nominal WAVE receivers L3/R2/L1 while donor R1 (leg 1) returns.
     constexpr int kDonor = 1;
     constexpr unsigned kReceivers = (1u << 0) | (1u << 3) | (1u << 4);
     const std::array<Vec3, kNumLegs> anchors{
-        xz(0.75, 0.12), xz(0.95, -0.05), xz(1.05, 0.10),
-        xz(0.70, -0.12), xz(0.88, 0.18), xz(1.10, -0.08),
+        xy(0.12, 0.10), xy(0.12, -0.10), xy(0.00, 0.14),
+        xy(0.00, -0.14), xy(-0.12, 0.10), xy(-0.12, -0.10),
     };
     for (int leg = 0; leg < kNumLegs; ++leg) {
         auto& evidence = snap.legs[static_cast<std::size_t>(leg)];
@@ -215,7 +337,7 @@ FixtureCase makeFixture(FixtureId id) {
     req.governed_vx_mps = 0.10;
     req.governed_vy_mps = 0.0;
     req.stance_height_m = 0.120;
-    req.nominal_touchdown_world = xz(1.02, -0.04);
+    req.nominal_touchdown_world = xy(0.13, -0.11);
     req.following_step_required = true;
     req.min_following_support_s = 0.080;
 
@@ -224,7 +346,6 @@ FixtureCase makeFixture(FixtureId id) {
 
     switch (id) {
     case FixtureId::R1ShortHorizonInsufficientSupport:
-        // Motivating failure: measured horizon 80–100 ms vs ~290 ms swing need.
         fixture.request.measured_support_horizon_s = 0.090;
         fixture.request.following_support_horizon_s = 0.040;
         fixture.request.required_swing_s = 0.290;
@@ -246,7 +367,7 @@ FixtureCase makeFixture(FixtureId id) {
     case FixtureId::DiagonalPassingReference:
         fixture.snapshot.sample_id = 10'700;
         fixture.snapshot.command_time_us = 53'500'000;
-        fixture.snapshot.body_twist_world_mps = {0.08, 0.0, 0.08};
+        fixture.snapshot.body_twist_world_mps = {0.08, 0.08, 0.0};
         fixture.request.proposal_identity = 503;
         fixture.request.donor = 0;
         fixture.request.next_donor = 3;
@@ -255,8 +376,7 @@ FixtureCase makeFixture(FixtureId id) {
         fixture.request.following_support_horizon_s = 0.200;
         fixture.request.required_swing_s = 0.200;
         fixture.request.confirm_by_s = 0.280;
-        fixture.request.nominal_touchdown_world = xz(0.82, 0.14);
-        // Refresh contacts for the diagonal receiving set.
+        fixture.request.nominal_touchdown_world = xy(0.14, 0.11);
         for (int leg = 0; leg < kNumLegs; ++leg) {
             auto& evidence = fixture.snapshot.legs[static_cast<std::size_t>(leg)];
             if (leg == fixture.request.donor) {
@@ -280,7 +400,26 @@ FixtureCase makeFixture(FixtureId id) {
     return fixture;
 }
 
-Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request) {
+void alignFixtureToGeometry(FixtureCase& fixture, const HexapodGeometry& geometry) {
+    const double height = fixture.request.stance_height_m;
+    fixture.snapshot.body_position_world = {0.0, 0.0, height};
+    fixture.snapshot.floor_height_m = 0.0;
+    const auto pose = makePose(fixture.snapshot);
+    const auto nominal = computeNominalStance(geometry, height);
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        auto& evidence = fixture.snapshot.legs[static_cast<std::size_t>(leg)];
+        evidence.stance_anchor_world = pose.toWorld(nominal[static_cast<std::size_t>(leg)], 0.0);
+    }
+    const int donor = fixture.request.donor;
+    // Keep the nominal donor stance as the touchdown seed so annulus screens
+    // see an in-reach point; search shifts stay inside the shift budget.
+    fixture.request.nominal_touchdown_world =
+        pose.toWorld(nominal[static_cast<std::size_t>(donor)], 0.0);
+    fixture.request.nominal_touchdown_world.z = *fixture.snapshot.floor_height_m;
+}
+
+Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
+                  const HexapodGeometry* geometry) {
     BindingConstraint binding = BindingConstraint::None;
     if (!validateSnapshot(snapshot, request, binding)) {
         return refuse(binding);
@@ -307,15 +446,16 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request) {
             }
             ++screened;
 
-            const double reach = reachReserve(request, touchdown);
-            if (reach < 0.0) {
+            const double shift_reach = shiftReachReserve(request, touchdown);
+            if (shift_reach < 0.0) {
                 continue;
             }
 
-            // Achieved-motion horizon gates release; planned slowdown only prepares.
-            const double horizon = request.measured_support_horizon_s;
+            // Measured support horizon gates release before geometry helpers. A
+            // short achieved horizon must remain InsufficientTime (R1 case).
             const double need = request.required_swing_s + request.landing_proof_reserve_s;
-            if (horizon + 1e-9 < need) {
+            const double measured_horizon = request.measured_support_horizon_s;
+            if (measured_horizon + 1e-9 < need) {
                 if (path.kind == BodyPathKind::Hold || path.kind == BodyPathKind::Slowdown) {
                     Proposal prep{};
                     prep.source_sample_id = snapshot.sample_id;
@@ -328,18 +468,96 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request) {
                     prep.earliest_release_s = request.earliest_release_s;
                     prep.arrival_s = request.nominal_touchdown_s;
                     prep.confirm_by_s = request.confirm_by_s;
-                    prep.support_reserve_s = horizon - need;
-                    prep.reach_reserve_m = reach;
+                    prep.support_reserve_s = measured_horizon - need;
+                    prep.reach_reserve_m = shift_reach;
                     prep.following_support_s = request.following_support_horizon_s;
                     prep.following_feasible =
                         request.following_support_horizon_s >= request.min_following_support_s;
                     prep.limiting_leg = request.donor;
+                    if (geometry != nullptr) {
+                        const auto preview =
+                            screenWithHelpers(snapshot, request, *geometry, touchdown, path.lead_s);
+                        prep.used_geometry_helpers = true;
+                        prep.annulus_reach_margin_m = preview.annulus_margin_m;
+                        prep.polygon_clearance_m = preview.polygon_clearance_m;
+                        prep.forecast_support_s = preview.forecast_support_s;
+                    }
                     if (best_prepare.kind != DecisionKind::Prepare) {
                         best_prepare = prepare(BindingConstraint::InsufficientTime, prep,
                                                screened, fitted);
                     }
                 }
                 continue;
+            }
+
+            GeometryScreen geometry_screen{};
+            double reach = shift_reach;
+            double horizon = measured_horizon;
+            if (geometry != nullptr) {
+                geometry_screen =
+                    screenWithHelpers(snapshot, request, *geometry, touchdown, path.lead_s);
+                if (!geometry_screen.ok) {
+                    if ((geometry_screen.binding == BindingConstraint::Reach ||
+                         geometry_screen.binding == BindingConstraint::Clearance ||
+                         geometry_screen.binding ==
+                             BindingConstraint::MissingSupportedGeometry) &&
+                        (path.kind == BodyPathKind::Hold || path.kind == BodyPathKind::Slowdown) &&
+                        best_prepare.kind != DecisionKind::Prepare) {
+                        Proposal prep{};
+                        prep.source_sample_id = snapshot.sample_id;
+                        prep.command_identity = request.command_identity;
+                        prep.frame_epoch = snapshot.frame_epoch;
+                        prep.donor = request.donor;
+                        prep.receiving_mask = request.receiving_mask;
+                        prep.body_path = path.kind;
+                        prep.touchdown_world = touchdown;
+                        prep.earliest_release_s = request.earliest_release_s;
+                        prep.arrival_s = request.nominal_touchdown_s;
+                        prep.confirm_by_s = request.confirm_by_s;
+                        prep.reach_reserve_m = geometry_screen.annulus_margin_m;
+                        prep.used_geometry_helpers = true;
+                        prep.annulus_reach_margin_m = geometry_screen.annulus_margin_m;
+                        prep.polygon_clearance_m = geometry_screen.polygon_clearance_m;
+                        prep.forecast_support_s = geometry_screen.forecast_support_s;
+                        prep.limiting_leg = request.donor;
+                        best_prepare =
+                            prepare(geometry_screen.binding, prep, screened, fitted);
+                    }
+                    continue;
+                }
+                reach = std::min(shift_reach, geometry_screen.annulus_margin_m);
+                if (std::isfinite(geometry_screen.forecast_support_s)) {
+                    horizon = std::min(horizon, geometry_screen.forecast_support_s);
+                }
+                if (horizon + 1e-9 < need) {
+                    if ((path.kind == BodyPathKind::Hold || path.kind == BodyPathKind::Slowdown) &&
+                        best_prepare.kind != DecisionKind::Prepare) {
+                        Proposal prep{};
+                        prep.source_sample_id = snapshot.sample_id;
+                        prep.command_identity = request.command_identity;
+                        prep.frame_epoch = snapshot.frame_epoch;
+                        prep.donor = request.donor;
+                        prep.receiving_mask = request.receiving_mask;
+                        prep.body_path = path.kind;
+                        prep.touchdown_world = touchdown;
+                        prep.earliest_release_s = request.earliest_release_s;
+                        prep.arrival_s = request.nominal_touchdown_s;
+                        prep.confirm_by_s = request.confirm_by_s;
+                        prep.support_reserve_s = horizon - need;
+                        prep.reach_reserve_m = reach;
+                        prep.following_support_s = request.following_support_horizon_s;
+                        prep.following_feasible = request.following_support_horizon_s >=
+                                                   request.min_following_support_s;
+                        prep.limiting_leg = request.donor;
+                        prep.used_geometry_helpers = true;
+                        prep.annulus_reach_margin_m = geometry_screen.annulus_margin_m;
+                        prep.polygon_clearance_m = geometry_screen.polygon_clearance_m;
+                        prep.forecast_support_s = geometry_screen.forecast_support_s;
+                        best_prepare = prepare(BindingConstraint::InsufficientTime, prep,
+                                               screened, fitted);
+                    }
+                    continue;
+                }
             }
 
             if (need > budget + 1e-9) {
@@ -365,10 +583,21 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request) {
             proposal.support_reserve_s = horizon - need;
             proposal.reach_reserve_m = reach;
             proposal.following_support_s = request.following_support_horizon_s;
+            // A positive geometric following forecast may tighten the request
+            // value; zero/failed lookups keep the request's conditional evidence.
+            if (geometry != nullptr && std::isfinite(geometry_screen.following_support_s) &&
+                geometry_screen.following_support_s > 0.0) {
+                proposal.following_support_s =
+                    std::min(proposal.following_support_s, geometry_screen.following_support_s);
+            }
             proposal.following_feasible =
                 !request.following_step_required ||
-                request.following_support_horizon_s >= request.min_following_support_s;
+                proposal.following_support_s >= request.min_following_support_s;
             proposal.limiting_leg = request.donor;
+            proposal.used_geometry_helpers = geometry != nullptr;
+            proposal.annulus_reach_margin_m = geometry_screen.annulus_margin_m;
+            proposal.polygon_clearance_m = geometry_screen.polygon_clearance_m;
+            proposal.forecast_support_s = geometry_screen.forecast_support_s;
 
             if (request.following_step_required && !proposal.following_feasible) {
                 if (best_prepare.kind != DecisionKind::Prepare) {
@@ -378,7 +607,6 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request) {
                 continue;
             }
 
-            // Prefer useful Continue motion among feasible candidates.
             const bool better =
                 best_feasible.kind != DecisionKind::Feasible ||
                 (path.kind == BodyPathKind::Continue &&

@@ -1,9 +1,11 @@
 #pragma once
 
 #include "kinematics/math_types.hpp"
+#include "types.hpp"
 
 #include <array>
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string_view>
 
@@ -126,6 +128,11 @@ struct Proposal {
     double following_support_s{};
     bool following_feasible{false};
     int limiting_leg{-1};
+    /** True when annulus / support-forecast helpers contributed to the screen. */
+    bool used_geometry_helpers{false};
+    double annulus_reach_margin_m{std::numeric_limits<double>::quiet_NaN()};
+    double polygon_clearance_m{std::numeric_limits<double>::quiet_NaN()};
+    double forecast_support_s{std::numeric_limits<double>::quiet_NaN()};
 };
 
 struct Decision {
@@ -147,7 +154,10 @@ struct FixtureCase {
 
 [[nodiscard]] std::string_view fixtureLabel(FixtureId id);
 [[nodiscard]] FixtureCase makeFixture(FixtureId id);
-[[nodiscard]] Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request);
+/** Place anchors and the nominal touchdown on `computeNominalStance` for helper screens. */
+void alignFixtureToGeometry(FixtureCase& fixture, const HexapodGeometry& geometry);
+[[nodiscard]] Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
+                                const HexapodGeometry* geometry = nullptr);
 
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);
