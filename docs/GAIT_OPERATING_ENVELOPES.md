@@ -18,6 +18,7 @@ python3 scripts/list_gait_operating_envelopes.py --screen tripod-strafe
 python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
 python3 scripts/list_gait_operating_envelopes.py --screen governor-refusal
 python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
+python3 scripts/list_gait_operating_envelopes.py --screen cadence
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -242,7 +243,7 @@ cmake --build --preset tests -j2 --target test_locomotion_regression_suite
 | Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Slow 0.06 m/s fixed-gait seed; mixed transition inventory remains |
 | Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe mapped | Forward seed only; oblique mixed snippet inventory |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
-| Cadence | Not an independent axis (scheduler default) | Same; aggressive case scales cadence | Same |
+| Cadence | Scheduler default (not independent) | Default ~0.79 Hz at 0.20 m/s ±X mapped; governor-scaled boundary | Scheduler default on slow seed |
 | Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | 0.14 m on slow seed |
 | Boundary | — | Soft attenuation + freshness hard-stop mapped | — |
 
@@ -273,9 +274,39 @@ workspace-hit limiting leg. Other envelope points still leave
 python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
 ```
 
+## Cadence operating points
+
+Roadmap §3 lists cadence as an axis. Default-supported cadence is
+**speed-coupled** through the scheduler law (no independent stride-rate
+knob in the harnesses yet). This slice records observed operating points
+at already-mapped default conditions and the governor-scaled boundary.
+
+Named retains:
+
+- Default (`CADENCE_DEFAULT_ENVELOPE_RETAINS`): `mean_gait_frequency_hz`,
+  `mean_governor_cadence_scale` (walk_distance JSON emit)
+- Governor (`CADENCE_GOVERNOR_ENVELOPE_RETAINS`): `min_cadence_scale`,
+  `min_command_scale`, `stride_count`, `fault_free`
+
+| Case | Kind | Speed | Observed cadence retain | Status |
+| --- | --- | --- | --- | --- |
+| `forward_walk` | scheduler_default | 0.20 m/s +X | mean gait ≈ 0.790 Hz; mean cadence_scale ≈ 0.911 | **Mapped** |
+| `reverse_walk` | scheduler_default | 0.20 m/s −X | mean gait ≈ 0.790 Hz; mean cadence_scale ≈ 0.911 | **Mapped** |
+| `aggressive_governor` | governor_scaled | 0.28 m/s oblique | min_cadence_scale ≈ 0.850 | **Mapped** |
+
+Evidence (2026-12-02 Europe/London): prior PASS walk_distance / regression
+outputs. Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen cadence
+```
+
+Independent stride-rate sweeps (fixed speed, varied Hz) remain open.
+
 ## Explicit gaps (next axes)
 
-1. **Cadence** — no harness varies stride rate independently of speed.
+1. **Independent cadence sweep** — default cadence is mapped as speed-coupled
+   only; no harness varies stride rate at fixed speed.
 2. **Higher-speed / WAVE strafe** — TRIPOD ±Y mapped only at 0.05 m/s compass cases.
 3. **RIPPLE expansion** — slow forward seed only; steady/strafe/yaw and
    automatic-transition claims remain open.
@@ -289,15 +320,14 @@ python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
 ## §3 readiness vs default profile table
 
 Not yet ready to publish a **default profile table**. Mapped coverage spans
-speed/direction/yaw/height/boundary plus a RIPPLE slow seed and two
-limiting-leg rows, but cadence is missing, RIPPLE is incomplete, limiting-leg
-coverage is narrow, and roadmap §3 still requires a named supported
-configuration with documented limits and a rollback profile. Treat the
-current catalogue as an observation inventory, not a release profile.
+speed/direction/yaw/height/boundary/cadence (speed-coupled) plus a RIPPLE
+slow seed and two limiting-leg rows, but independent cadence sweeps, RIPPLE
+breadth, limiting-leg coverage, and a named supported configuration with
+rollback remain open. Treat the current catalogue as an observation
+inventory, not a release profile.
 
-Recommended next work: close limiting-leg gaps on yaw/strafe seeds **or**
-draft the default-profile + rollback package once cadence/RIPPLE risk is
-accepted as deferred.
+Recommended next work: RIPPLE breadth **or** draft the default-profile +
+rollback package with independent cadence deferred.
 
 ## Relation to §2 catalogue
 

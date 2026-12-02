@@ -611,6 +611,54 @@ def test_limiting_leg_envelope_retains():
             check(field in row["margins"], f"{row['id']} margins include {field}")
 
 
+def test_cadence_envelope_retains():
+    """§3 cadence axis maps speed-coupled default Hz plus governor-scaled boundary."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.CADENCE_ENVELOPE_MATRIX
+    check(set(matrix) == {"forward_walk", "reverse_walk", "aggressive_governor"},
+          "cadence matrix cases")
+    check(matrix["forward_walk"]["cadence_kind"] == "scheduler_default", "fwd kind")
+    check(matrix["reverse_walk"]["cadence_kind"] == "scheduler_default", "rev kind")
+    check(matrix["aggressive_governor"]["cadence_kind"] == "governor_scaled",
+          "aggressive kind")
+    check(abs(matrix["forward_walk"]["mean_gait_frequency_hz"] - 0.789904) < 1e-9,
+          "fwd mean gait hz")
+    check(abs(matrix["reverse_walk"]["mean_gait_frequency_hz"] - 0.789943) < 1e-9,
+          "rev mean gait hz")
+    check(abs(matrix["aggressive_governor"]["min_cadence_scale"] - 0.84996) < 1e-9,
+          "aggressive min cadence")
+    for field in ("mean_gait_frequency_hz", "mean_governor_cadence_scale"):
+        check(field in envelopes.CADENCE_DEFAULT_ENVELOPE_RETAINS, f"default {field}")
+    check("min_cadence_scale" in envelopes.CADENCE_GOVERNOR_ENVELOPE_RETAINS,
+          "governor retain")
+
+    payload = envelopes.catalogue()
+    check(payload["cadence_envelope_matrix"] == matrix, "catalogue embeds cadence")
+    check(payload["section3_readiness"]["default_profile_table_ready"] is False,
+          "§3 still not default-profile ready")
+    by_id = {row["id"]: row for row in payload["points"]}
+    fwd = by_id["tripod-forward-walk-distance"]
+    rev = by_id["tripod-reverse-walk-distance"]
+    agg = by_id["governor-refusal-aggressive-attenuation"]
+    check(fwd["axes"]["cadence"] == "scheduler_default", "fwd cadence label")
+    check(rev["axes"]["cadence"] == "scheduler_default", "rev cadence label")
+    check(abs(fwd["axes"]["cadence_hz"] - 0.789904) < 1e-9, "fwd cadence_hz")
+    check(abs(rev["axes"]["cadence_hz"] - 0.789943) < 1e-9, "rev cadence_hz")
+    for field in envelopes.CADENCE_DEFAULT_ENVELOPE_RETAINS:
+        check(field in fwd["margins"], f"fwd margins include {field}")
+        check(field in rev["margins"], f"rev margins include {field}")
+    check(agg["axes"]["cadence"] == "governor_scaled", "aggressive cadence label")
+    for field in envelopes.CADENCE_GOVERNOR_ENVELOPE_RETAINS:
+        check(field in agg["margins"], f"aggressive margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["cadence_envelope_matrix"] == matrix,
+          "§2 catalogue exposes cadence envelope matrix")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -627,6 +675,7 @@ def main():
     test_ripple_slow_envelope_retains()
     test_governor_refusal_envelope_retains()
     test_limiting_leg_envelope_retains()
+    test_cadence_envelope_retains()
     print("ok")
 
 

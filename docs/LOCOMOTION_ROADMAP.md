@@ -256,6 +256,8 @@ fixture and publish the supported profile only after its stated gate.
   (compass left/right @ 0.05 m/s), and RIPPLE fixed-gait slow seed
   (`gait_compare_ripple` @ 0.06 m/s), and governor refusal boundaries
   (aggressive attenuation + command-timeout hard-stop), and limiting-leg
-  retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits)
-  catalogued. §3 is **not** yet default-profile-table ready (cadence,
-  RIPPLE breadth, and named rollback profile still open).
+  retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits), and
+  cadence operating points (speed-coupled ~0.79 Hz default at 0.20 m/s plus
+  governor-scaled attenuation) catalogued. §3 is **not** yet
+  default-profile-table ready (independent cadence sweep, RIPPLE breadth,
+  and named rollback profile still open).

@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from list_gait_operating_envelopes import (  # noqa: E402
+    CADENCE_ENVELOPE_MATRIX,
     GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
     LIMITING_LEG_EVIDENCE,
     RIPPLE_SLOW_ENVELOPE_MATRIX,
@@ -175,6 +176,7 @@ def catalogue():
         "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
         "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
         "limiting_leg_evidence": LIMITING_LEG_EVIDENCE,
+        "cadence_envelope_matrix": CADENCE_ENVELOPE_MATRIX,
     }
 
 

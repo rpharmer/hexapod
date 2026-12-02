@@ -160,6 +160,46 @@ LIMITING_LEG_ENVELOPE_RETAINS = (
     "workspace_hit_reach_samples",
 )
 
+# Focused §3 cadence axis: default-supported cadence is speed-coupled via the
+# scheduler law (not an independent stride-rate knob). Record observed Hz /
+# cadence_scale at already-mapped default TRIPOD 0.20 m/s points, plus the
+# outside-envelope governor-scaled boundary. Evidence 2026-12-02 Europe/London.
+CADENCE_ENVELOPE_MATRIX = {
+    "forward_walk": {
+        "speed_mps": 0.20,
+        "direction": "+X",
+        "cadence_kind": "scheduler_default",
+        "mean_gait_frequency_hz": 0.789904,
+        "mean_governor_cadence_scale": 0.910845,
+        "role": "default_supported_cadence",
+    },
+    "reverse_walk": {
+        "speed_mps": 0.20,
+        "direction": "-X",
+        "cadence_kind": "scheduler_default",
+        "mean_gait_frequency_hz": 0.789943,
+        "mean_governor_cadence_scale": 0.910719,
+        "role": "default_supported_cadence",
+    },
+    "aggressive_governor": {
+        "speed_mps": 0.28,
+        "direction": "oblique",
+        "cadence_kind": "governor_scaled",
+        "min_cadence_scale": 0.84996,
+        "role": "outside_envelope_cadence_attenuation",
+    },
+}
+CADENCE_DEFAULT_ENVELOPE_RETAINS = (
+    "mean_gait_frequency_hz",
+    "mean_governor_cadence_scale",
+)
+CADENCE_GOVERNOR_ENVELOPE_RETAINS = (
+    "min_cadence_scale",
+    "min_command_scale",
+    "stride_count",
+    "fault_free",
+)
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -332,6 +372,9 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
             "direction": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX["forward_walk"]["direction"],
             "yaw_radps": 0.0,
             "cadence": "scheduler_default",
+            "cadence_hz": CADENCE_ENVELOPE_MATRIX["forward_walk"][
+                "mean_gait_frequency_hz"
+            ],
             "body_height_m": None,
         },
         "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
@@ -340,6 +383,7 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
             *TRIPOD_JOINT_RATE_ROUTE_RETAINS,
             *TRIPOD_JOINT_RATE_ENVELOPE_RETAINS,
             *LIMITING_LEG_ENVELOPE_RETAINS,
+            *CADENCE_DEFAULT_ENVELOPE_RETAINS,
         ],
         "limiting_leg": LIMITING_LEG_EVIDENCE["forward_walk"]["limiting_leg"],
         "limiting_leg_name": LIMITING_LEG_EVIDENCE["forward_walk"]["limiting_leg_name"],
@@ -348,6 +392,10 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
             "TRIPOD 0.20 m/s forward. Limiting leg L1 from workspace-hit argmax; "
             "servo target rate also saturates the no-load cap plant-wide "
             f"({TRIPOD_JOINT_RATE_NO_LOAD_RADPS:.6f} rad/s) with above_no_load==0. "
+            "Default cadence ≈ "
+            f"{CADENCE_ENVELOPE_MATRIX['forward_walk']['mean_gait_frequency_hz']:.3f} Hz "
+            "(speed-coupled scheduler; mean cadence_scale ≈ "
+            f"{CADENCE_ENVELOPE_MATRIX['forward_walk']['mean_governor_cadence_scale']:.3f}). "
             "Height from test config."
         ),
     },
@@ -361,6 +409,9 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
             "direction": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX["reverse_walk"]["direction"],
             "yaw_radps": 0.0,
             "cadence": "scheduler_default",
+            "cadence_hz": CADENCE_ENVELOPE_MATRIX["reverse_walk"][
+                "mean_gait_frequency_hz"
+            ],
             "body_height_m": None,
         },
         "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
@@ -369,13 +420,16 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
             *TRIPOD_JOINT_RATE_ROUTE_RETAINS,
             *TRIPOD_JOINT_RATE_ENVELOPE_RETAINS,
             *LIMITING_LEG_ENVELOPE_RETAINS,
+            *CADENCE_DEFAULT_ENVELOPE_RETAINS,
         ],
         "limiting_leg": LIMITING_LEG_EVIDENCE["reverse_walk"]["limiting_leg"],
         "limiting_leg_name": LIMITING_LEG_EVIDENCE["reverse_walk"]["limiting_leg_name"],
         "limiting_mechanism": "workspace_reach",
         "notes": (
             "TRIPOD 0.20 m/s reverse. Limiting leg L3 from workspace-hit argmax; "
-            "same plant-wide no-load target-rate retains as forward."
+            "same plant-wide no-load target-rate retains as forward. Default "
+            "cadence ≈ "
+            f"{CADENCE_ENVELOPE_MATRIX['reverse_walk']['mean_gait_frequency_hz']:.3f} Hz."
         ),
     },
     {
@@ -522,12 +576,21 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         },
         "harness": "hexapod-server/tests/test_locomotion_regression_suite.cpp",
         "case": "aggressive_governor",
-        "margins": list(GOVERNOR_REFUSAL_ATTENUATION_RETAINS),
+        "margins": list(
+            dict.fromkeys(
+                (
+                    *GOVERNOR_REFUSAL_ATTENUATION_RETAINS,
+                    *CADENCE_GOVERNOR_ENVELOPE_RETAINS,
+                )
+            )
+        ),
         "limiting_leg": None,
         "limiting_mechanism": "command_and_cadence_scale",
         "notes": (
             "Intentional over-demand (0.28 m/s, heading 0.24). Governor soft-refuses "
-            "via continuous scale/cadence attenuation; must still step fault-free."
+            "via continuous scale/cadence attenuation "
+            f"(min_cadence_scale ≈ {CADENCE_ENVELOPE_MATRIX['aggressive_governor']['min_cadence_scale']:.3f}); "
+            "must still step fault-free. Cadence-axis boundary for §3."
         ),
     },
     {
@@ -588,7 +651,11 @@ def catalogue() -> dict[str, Any]:
     gaps = [
         {
             "axis": "cadence",
-            "detail": "No harness varies stride rate independently of commanded speed.",
+            "detail": (
+                "Default-supported cadence mapped as speed-coupled scheduler Hz at "
+                "TRIPOD 0.20 m/s (±X) plus governor-scaled attenuation; no harness "
+                "yet varies stride rate independently of commanded speed."
+            ),
         },
         {
             "axis": "direction",
@@ -660,15 +727,19 @@ def catalogue() -> dict[str, Any]:
         "limiting_leg_names": list(LIMITING_LEG_NAMES),
         "limiting_leg_evidence": LIMITING_LEG_EVIDENCE,
         "limiting_leg_envelope_retains": list(LIMITING_LEG_ENVELOPE_RETAINS),
+        "cadence_envelope_matrix": CADENCE_ENVELOPE_MATRIX,
+        "cadence_default_envelope_retains": list(CADENCE_DEFAULT_ENVELOPE_RETAINS),
+        "cadence_governor_envelope_retains": list(CADENCE_GOVERNOR_ENVELOPE_RETAINS),
         "gaps": gaps,
-        "next_axis_recommendation": "default-profile-table-review",
+        "next_axis_recommendation": "ripple-breadth-or-default-profile",
         "section3_readiness": {
             "default_profile_table_ready": False,
             "reason": (
-                "Axes speed/direction/yaw/height/boundary have mapped seeds, but "
-                "cadence is absent, RIPPLE is slow-only, limiting-leg coverage is "
-                "narrow (0.20 m/s TRIPOD only), and no single supported default "
-                "profile with rollback is published yet."
+                "Axes speed/direction/yaw/height/boundary/cadence have mapped seeds "
+                "(cadence is speed-coupled default + governor-scaled boundary only), "
+                "but RIPPLE is slow-only, limiting-leg coverage is narrow "
+                "(0.20 m/s TRIPOD only), and no single supported default profile "
+                "with rollback is published yet."
             ),
         },
     }
@@ -697,6 +768,7 @@ def main() -> int:
             "ripple-slow",
             "governor-refusal",
             "limiting-leg",
+            "cadence",
         ),
         help="Print one focused envelope screen (cases + retain field names).",
     )
@@ -905,6 +977,57 @@ def main() -> int:
                     f"- {case}: limiting_leg={meta['limiting_leg']} "
                     f"({meta['limiting_leg_name']}) mechanism={meta['mechanism']}"
                 )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "cadence":
+        screen = {
+            "screen": "cadence",
+            "matrix": CADENCE_ENVELOPE_MATRIX,
+            "default_retains": list(CADENCE_DEFAULT_ENVELOPE_RETAINS),
+            "governor_retains": list(CADENCE_GOVERNOR_ENVELOPE_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["case"] in CADENCE_ENVELOPE_MATRIX
+            ],
+            "note": (
+                "Default-supported cadence is speed-coupled (scheduler law); "
+                "independent stride-rate sweeps remain open."
+            ),
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_physics_sim_walk_distance "
+                "--target test_locomotion_regression_suite && "
+                "HEXAPOD_WALK_TEST_CASE=forward_walk "
+                "./build-tests/test_physics_sim_walk_distance "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--emit-metrics-json && "
+                "./build-tests/test_locomotion_regression_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--case aggressive_governor"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen cadence")
+            print("note:", screen["note"])
+            print("default_retains:", ", ".join(screen["default_retains"]))
+            print("governor_retains:", ", ".join(screen["governor_retains"]))
+            for case, meta in CADENCE_ENVELOPE_MATRIX.items():
+                if meta["cadence_kind"] == "scheduler_default":
+                    print(
+                        f"- {case}: kind={meta['cadence_kind']} "
+                        f"speed={meta['speed_mps']} "
+                        f"mean_gait_hz={meta['mean_gait_frequency_hz']} "
+                        f"mean_cadence_scale={meta['mean_governor_cadence_scale']}"
+                    )
+                else:
+                    print(
+                        f"- {case}: kind={meta['cadence_kind']} "
+                        f"speed={meta['speed_mps']} "
+                        f"min_cadence_scale={meta['min_cadence_scale']}"
+                    )
             print("command:", screen["command"])
         return 0
 

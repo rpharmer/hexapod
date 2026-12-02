@@ -1506,6 +1506,12 @@ std::string motionRunResultMetricsJson(const MotionRunResult& result,
       << ",\"servo_target_rate_samples\":" << result.servo_target_rate_samples
       << ",\"mean_body_forward_speed_mps\":"
       << formatDouble(result.mean_body_forward_speed_mps)
+      << ",\"mean_governor_command_scale\":"
+      << formatDouble(result.mean_governor_command_scale)
+      << ",\"mean_governor_cadence_scale\":"
+      << formatDouble(result.mean_governor_cadence_scale)
+      << ",\"mean_gait_frequency_hz\":"
+      << formatDouble(result.mean_gait_frequency_hz)
       << ",\"mean_loaded_stance_commanded_sweep_mps\":[";
     for (std::size_t leg = 0; leg < kNumLegs; ++leg) {
         o << (leg == 0 ? "" : ",")
