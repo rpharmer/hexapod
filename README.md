@@ -417,6 +417,12 @@ scripts/run_physics_stack.sh \
   --controller-optional
 ```
 
+The staged simulation qualification inventory for
+[roadmap §2](docs/LOCOMOTION_ROADMAP.md#2-make-simulation-qualification-routine)
+is listed by ``python3 scripts/list_qualification_catalogue.py`` and documented
+in [docs/QUALIFICATION_CATALOGUE.md](docs/QUALIFICATION_CATALOGUE.md)
+(observation-only; defaults stay off).
+
 The [gait handoff experiment](hexapod-server/README.md#opt-in-gait-handoffs)
 is available as an opt-in for native lockstep simulation. Run its timing
 replays with ``python3 scripts/qualify_gait_handoffs.py --output /tmp/hexapod-handoff-check``

@@ -213,6 +213,26 @@ def test_batch5_route_matrix_contract():
           "diagonal late neighbor must be +5 ms")
 
 
+def test_qualification_catalogue_stages():
+    """Roadmap §2 staged catalogue stays wired to qualify case names."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    payload = catalogue.catalogue()
+    stages = {row["stage"] for row in payload["stages"]}
+    required = {
+        "fast-invariants",
+        "controlled-replays",
+        "level-floor-matrix",
+        "disturbance-matrix",
+        "release-checks",
+    }
+    check(required <= stages, f"missing stages: {required - stages}")
+    controlled = next(row for row in payload["stages"] if row["stage"] == "controlled-replays")
+    for name in BATCH5_ROUTE_MATRIX:
+        check(name in controlled["cases"], f"{name} missing from controlled-replays catalogue")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -220,6 +240,7 @@ def main():
     test_negative_failed_restart()
     test_negative_premature_departure_before_load()
     test_batch5_route_matrix_contract()
+    test_qualification_catalogue_stages()
     print("ok")
 
 
