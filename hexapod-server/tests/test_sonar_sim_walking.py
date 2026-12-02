@@ -106,7 +106,11 @@ def trial(sim_exe, server_exe, config_file, profile, aided, kind="height"):
                             if aided:
                                 assert sonar and sonar["walking_enabled"]
                                 assert abs(sonar["correction_m"])<=.02000001
-                                if sonar["accepted"]:
+                                # As with the height-only screen, the active mode
+                                # can lead the sonar estimate at WALK entry.
+                                if not sonar["walking"]:
+                                    assert packet["timestamp_ms"]-walk_packets[0]["timestamp_ms"] <= 100, sonar
+                                elif sonar["accepted"]:
                                     assert sonar["support_count"]>=3 and sonar["consistent_samples"]==3
                                     assert sonar["temporal_uncertainty_m"]<=.01000001
                                     assert packet["sonar_observation"]["age_upper_us"]<=150000
