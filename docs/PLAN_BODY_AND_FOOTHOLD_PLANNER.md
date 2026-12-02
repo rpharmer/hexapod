@@ -232,8 +232,16 @@ deadline already booked; commit acknowledgement unchanged). Emits
 `body_foothold_live` JSON. When the decision is Feasible, a tightly gated
 apply may retarget the fitted swing landing (`tryRetargetSwingTouchdown`,
 ≤20 mm XY) and nudge `wave_support_shift_goal_world_` for Hold/Slowdown
-body paths. Unset-flag digests stay intact. Next: batch 5
-repeated/interrupted exchanges.
+body paths. Unset-flag digests stay intact.
+
+### Batch 5 repeated/interrupted screens (2026-12-02)
+
+Full `BATCH5_ROUTE_MATRIX` on the measured-handoff stack: (1) foothold
+flags unset — all eight digests match the prior green matrix; (2)
+`--body-foothold-shadow` + `--body-foothold-live` — same digests, with
+live/shadow telemetry on each route (Prepare at book; motion apply
+no-ops). Artifacts under `/var/tmp/hexapod-batch5-foothold-{off,live-shadow}-20261202a`.
+Next: plan batch 6 broader admission, or denser Feasible live evidence.
 
 ## Acceptance and experiment decisions
 
