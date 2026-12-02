@@ -5,6 +5,7 @@
 #include "support_assessment.hpp"
 #include "wave_swing_execution.hpp"
 #include "support_exchange_preview.hpp"
+#include "ground_recovery_descent.hpp"
 #include "foot_terrain.hpp"
 #include "contact_foot_response.hpp"
 #include "foot_planners.hpp"
@@ -1323,11 +1324,15 @@ LegTargets BodyController::update(const RobotState& est,
     if (coordinate_wave_transfer && wave_exchange_donor_ >= 0) {
         const bool pending = wave_load_transfers_[wave_exchange_donor_].pending();
         const bool owns_swing = wave_step->active() && wave_step->leg() == wave_exchange_donor_;
+        // Keep the booked triangle planted while the opt-in coordinator still
+        // owns approach, flight, or a bounded return — even if the WAVE step
+        // briefly has no active plan between release and recovery replan.
+        const bool handoff_holds = measured_handoff_.activeRequest() != nullptr;
         if (!pending && !owns_swing) wave_support_shift_goal_world_ = {};
         const bool hold_expired_donor = wave_exchange_window_ &&
             exchange_now >= wave_exchange_window_->deadline_us && !gait.in_stance[wave_exchange_donor_];
         if (!pending && !hold_expired_donor &&
-            !owns_swing) {
+            !owns_swing && !handoff_holds) {
             wave_exchange_donor_ = -1;
             wave_receiving_group_.reset();
             wave_exchange_window_.reset();
@@ -2167,6 +2172,35 @@ LegTargets BodyController::update(const RobotState& est,
                         ready = false;
                         handoff_release =
                             handoff_decision.action == MeasuredHandoffCoordinator::Action::Release;
+                        // H3: path/support departure requests a bounded return or
+                        // one recovery replan while the booked receivers stay planted.
+                        if (handoff_decision.action == MeasuredHandoffCoordinator::Action::Return &&
+                            wave_step && wave_step->active() && wave_step->leg() == leg &&
+                            issued_targets && have_support_foot_world_z_[leg] &&
+                            command_dt_s > 0.0) {
+                            const double motion_budget_s = std::min(
+                                measured_handoff_.boundedReturnBudgetS(exchange_now),
+                                WaveStepExecutor::kMaximumSwingS);
+                            bool replanned = false;
+                            if (motion_budget_s > command_dt_s) {
+                                if (const auto recovery = fitGroundRecoveryDescent(
+                                        exchange_pose, geometry_.legGeometry[leg],
+                                        issued_targets->leg_states[leg], est.leg_states[leg],
+                                        support_foot_world_z_[leg], motion_budget_s, command_dt_s,
+                                        walkSlewNoLoadFraction())) {
+                                    replanned = wave_step->replanBoundedReturn(
+                                        exchange_now, est.sample_id, *recovery,
+                                        support_foot_world_z_[leg],
+                                        std::optional{WaveStepExecutor::kLandingGraceS});
+                                }
+                            }
+                            std::fprintf(stderr,
+                                "[measured-handoff-return] time_us=%llu leg=%d reason=%d "
+                                "budget_ms=%.3f replanned=%d\n",
+                                static_cast<unsigned long long>(exchange_now), leg,
+                                static_cast<int>(handoff_decision.reason),
+                                motion_budget_s * 1000.0, static_cast<int>(replanned));
+                        }
                     }
                 }
                 auto decision = transfer.update(preparation_window, start, est.sample_id, ready);
@@ -2194,6 +2228,21 @@ LegTargets BodyController::update(const RobotState& est,
                         measured_rotation.transpose() * Vec3{0.0, 0.0, 1.0});
                 };
                 using Transfer = WaveLoadTransfer::Decision;
+                if (handoff_live && measured_handoff_.inhibitsNewDeparture() &&
+                    decision == Transfer::Started &&
+                    !(measured_handoff_.activeRequest() &&
+                      measured_handoff_.activeRequest()->donor == leg)) {
+                    // Keep remaining feet planted: refuse a competing WAVE book
+                    // while the coordinator still owns the active boundary.
+                    wave_load_transfers_[leg] = {};
+                    decision = Transfer::Inactive;
+                    if (traceFootholdReach || handoff_live) {
+                        std::fprintf(stderr,
+                            "[measured-handoff-inhibit] time_us=%llu leg=%d state=%d\n",
+                            static_cast<unsigned long long>(exchange_now), leg,
+                            static_cast<int>(measured_handoff_.state()));
+                    }
+                }
                 if (coordinate_wave_transfer && decision == Transfer::Started) {
                     wave_exchange_donor_ = leg;
                     wave_receiving_group_ = proposed_group;

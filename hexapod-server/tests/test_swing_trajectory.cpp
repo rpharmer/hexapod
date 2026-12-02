@@ -502,6 +502,20 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    // One bounded recovery replan replaces the active plan, keeps the donor,
+    // and refuses a same-sample second replan or a competing commit.
+    if (!step.commit(5, 13'000'000, 1300, true, fitted, 0.02) ||
+        step.observe(13'005'000, 1301, true, false, .004) != StepOutcome::Running ||
+        step.observe(13'010'000, 1302, true, false, .004) != StepOutcome::Running ||
+        !step.replanBoundedReturn(13'015'000, 1303, fitted, 0.02, .05) ||
+        step.leg() != 5 || !step.active() || !step.followsGround() ||
+        step.replanBoundedReturn(13'015'000, 1303, fitted, 0.02, .05) ||
+        step.commit(2, 13'020'000, 1304, true, fitted, 0.02) ||
+        step.observe(13'020'000, 1304, true, false, .004) != StepOutcome::Running) {
+        std::cerr << "FAIL: WAVE executor must accept one bounded return replan and keep the donor\n";
+        return EXIT_FAILURE;
+    }
+
     const HexapodGeometry geometry = defaultHexapodGeometry();
     WaveOpeningTouchdowns opening;
     std::array<bool, kNumLegs> outgoing{};

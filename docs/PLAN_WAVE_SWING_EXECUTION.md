@@ -6936,10 +6936,13 @@ when the horizon cannot be established. Score clearance,
 loaded return and continuous support on the same run.
 
 Both observer replays used the archived experimental server
-source. The regular locomotion pipeline still has no
-coordinator caller. Seven focused CTests pass. The replay
-builder, scorer, raw evidence slice and run summaries are
-in measured-handoff-shadow under the campaign's
+source. At the time of that H2 observer work the regular
+locomotion pipeline had no coordinator caller; an opt-in live
+caller now exists behind `HEXAPOD_NATIVE_MEASURED_HANDOFF`
+(see Live MeasuredHandoffCoordinator caller below). Defaults
+stay off. Seven focused CTests pass. The replay builder,
+scorer, raw evidence slice and run summaries are in
+measured-handoff-shadow under the campaign's
 response-reservation/owned-body-continuation archive.
 
 #### H3 deceleration, anchored support and touchdown ownership
@@ -7336,3 +7339,26 @@ return). Defaults stay off.
 
 Focused helper coverage is in `test_swing_trajectory`. Not
 promoted to defaults.
+
+##### Bounded return / replan on Action::Return (2026-12-02)
+
+H3 asks that when the body path leaves its admissible range the
+coordinator keep the remaining feet planted and use a bounded
+return or replan. The lifecycle already emitted `Action::Return`;
+the live caller now owns the first recovery depth under the same
+opt-in flags (defaults stay off):
+
+- While `Preparing` / `InFlight` / `Returning`, refuse a competing
+  WAVE exchange book (`inhibitsNewDeparture`) and keep the booked
+  receiving triangle planted for the active request.
+- On the one-shot `Action::Return`, attempt one
+  `fitGroundRecoveryDescent` replan into
+  `WaveStepExecutor::replanBoundedReturn` using the coordinator's
+  remaining return budget. If the fit is refused, the existing
+  committed swing continues under ownership.
+- Expose `ownsBoundedReturn` / `boundedReturnBudgetS` on
+  `MeasuredHandoffCoordinator` for that plant-and-return contract.
+
+Focused CTests: `test_measured_handoff_coordinator` (ownership /
+budget / inhibit after Return) and `test_swing_trajectory`
+(bounded replan keeps the donor). Not promoted to defaults.

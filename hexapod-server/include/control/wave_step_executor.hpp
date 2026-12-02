@@ -84,6 +84,34 @@ public:
         return true;
     }
 
+    /** Replace the active swing with one bounded recovery plan. Keeps the donor
+     * leg and any prior airborne proof so landing confirmation can finish. */
+    bool replanBoundedReturn(std::uint64_t now, std::uint64_t sample,
+                             const RateFeasibleSwing& plan, double ground_z_m,
+                             std::optional<double> loaded_landing_window_s = std::nullopt) {
+        if (!plan_ || !now || !sample || now < last_us_ || sample <= last_sample_ ||
+            !std::isfinite(ground_z_m) ||
+            !(plan.duration_s > 0 && plan.duration_s <= kMaximumSwingS) ||
+            !(plan.lift_s > 0 && plan.arrival_s >= plan.lift_s &&
+              plan.arrival_s <= plan.duration_s) ||
+            (loaded_landing_window_s &&
+             !(*loaded_landing_window_s > 0.0 &&
+               *loaded_landing_window_s <= kLandingGraceS))) {
+            return false;
+        }
+        plan_ = plan;
+        start_us_ = last_us_ = now;
+        last_sample_ = sample;
+        ground_z_m_ = ground_z_m;
+        follow_ground_ = true;
+        ascent_wait_s_ = 0.0;
+        loaded_landing_window_s_ = loaded_landing_window_s;
+        confirmed_delay_s_ = 0.0;
+        contact_ticks_ = loaded_landing_ticks_ = clear_ticks_ = 0;
+        descent_extension_m_ = apex_extension_m_ = 0.0;
+        return true;
+    }
+
     Outcome observe(std::uint64_t now, std::uint64_t sample, bool usable,
                     bool contact, double clearance_m, bool loaded = false, bool seek_landing_load = false,
                     std::optional<SupportSample> support = std::nullopt) {

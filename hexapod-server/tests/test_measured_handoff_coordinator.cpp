@@ -124,11 +124,20 @@ void testFeedbackAndExpiry() {
 void testRecovery() {
     Handoff handoff;
     release(handoff);
+    check(handoff.ownsBoundedReturn() && handoff.inhibitsNewDeparture() &&
+          handoff.state() == State::InFlight,
+        "release starts owned flight that inhibits competing departures");
+    check(handoff.boundedReturnBudgetS(kStart + 15'000) > 0.0,
+        "in-flight ownership exposes a bounded return budget");
     auto feedback = sample(12, 20'000);
     feedback.body_within_path = false;
     const auto decision = observe(handoff, feedback);
     check(decision.state == State::Returning && decision.action == Action::Return &&
           decision.reason == Reason::BodyPath, "body excursion calls for a return");
+    check(handoff.ownsBoundedReturn() && handoff.inhibitsNewDeparture() &&
+          handoff.returnDeadlineUs() > kStart + 20'000 &&
+          handoff.boundedReturnBudgetS(kStart + 20'000) > 0.0,
+        "Action::Return keeps planted-support ownership and a finite replan budget");
     check(handoff.activeRequest() && !handoff.book(request()), "recovering foot keeps ownership");
     check(handoff.update(kSlotEnd + 1, false, std::nullopt).reason == Reason::BodyPath,
         "recovery retains the cause through a stop or timeout");
@@ -144,6 +153,9 @@ void testRecovery() {
     feedback = sample(71, 320'000);
     feedback.donor_return_loaded = true;
     check(observe(handoff, feedback).state == State::Landed, "measured return finishes recovery");
+    check(!handoff.ownsBoundedReturn() && !handoff.inhibitsNewDeparture() &&
+          handoff.boundedReturnBudgetS(kStart + 320'000) == 0.0,
+        "landing clears bounded-return ownership and departure inhibit");
 
     Handoff lost_support;
     release(lost_support);

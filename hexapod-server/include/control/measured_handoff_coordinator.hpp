@@ -56,6 +56,26 @@ public:
     [[nodiscard]] Decision update(std::uint64_t now_us, bool same_command,
                                   const std::optional<Feedback>& feedback);
 
+    [[nodiscard]] State state() const { return state_; }
+    [[nodiscard]] Reason reason() const { return reason_; }
+    [[nodiscard]] std::uint64_t returnDeadlineUs() const { return return_deadline_us_; }
+    /** Preparing / in-flight / returning: do not open a competing WAVE departure. */
+    [[nodiscard]] bool inhibitsNewDeparture() const {
+        return state_ == State::Preparing || state_ == State::InFlight ||
+            state_ == State::Returning;
+    }
+    /** Released donor still owned through loaded return (including recovery). */
+    [[nodiscard]] bool ownsBoundedReturn() const {
+        return state_ == State::InFlight || state_ == State::Returning;
+    }
+    /** Remaining time for a bounded return or one recovery replan. */
+    [[nodiscard]] double boundedReturnBudgetS(std::uint64_t now_us) const {
+        if (!ownsBoundedReturn() || !return_deadline_us_ || now_us >= return_deadline_us_) {
+            return 0.0;
+        }
+        return (return_deadline_us_ - now_us) * 1e-6;
+    }
+
 private:
     Decision block(Reason reason);
     void clearProof();
