@@ -37,22 +37,27 @@ INTERVENTION_CANDIDATE_V0 = {
     ),
     "opt_in_flag": "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1",
     "opt_in_scope": [
-        "TRIPOD forward_walk only for first A/B",
+        "TRIPOD forward_walk / reverse_walk short and sustained (step_limit 1800)",
+        "TRIPOD slow_fwd_walk_foot_clearance retain",
         "Score with rank_stride_limiters.py + analyze_completed_strides.py",
     ],
     "known_risks": [
         "Prior WAVE A19 placement on this screen aborted mid-route; do not enable on WAVE screens.",
         "Still default-off; not a production lever.",
+        "Clearance tip soft −0.62 mm under opt-in on slow_fwd (gate still passed).",
     ],
     "rollback": "unset HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN",
     "success_metrics": [
         "lower mean_workspace_hit_fraction / workspace_limited sample share",
         "higher mean_useful_over_commanded or mean_propulsion_stroke_m",
         "hold / fault counts not worse on the short forward_walk gate",
+        "sustained ±X and slow-forward clearance retain under opt-in",
     ],
     "retain_gates": [
         "solver_held_steps == 0 on short forward_walk",
         "walk_distance forward_walk passed",
+        "sustained step_limit 1800 ±X passed with 0 held",
+        "slow_fwd_walk_foot_clearance passed under opt-in",
     ],
 }
 
@@ -138,6 +143,24 @@ WORKSPACE_CANDIDATE_BROADER_SCORE = {
     "verdict_reason": (
         "Reverse_walk mirrors forward workspace-share reduction (~0.55→0.48) with "
         "propulsion gain and zero held. WAVE risk unchanged; defaults stay off."
+    ),
+}
+
+# Sustained-route + clearance retain for the workspace candidate (still opt-in only).
+WORKSPACE_CANDIDATE_SUSTAINED_CLEARANCE_SCORE = {
+    "candidate": "tripod_forward_workspace_stance_shift_v0",
+    "opt_in_flag": "HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1",
+    "clearance_case": "slow_fwd_walk_foot_clearance",
+    "sustained_cases": ["forward_walk", "reverse_walk"],
+    "sustained_step_limit": 1800,
+    "fixture": (
+        "docs/contact-snapshots/stride-sustained-clearance-ab-stance-shift-20261202.json"
+    ),
+    "verdict": "keep_opt_in_only_after_sustained_clearance",
+    "verdict_reason": (
+        "Clearance gates pass (tip soft −0.62 mm). Sustained ±X step_limit 1800: "
+        "ws_share ~0.59→0.52, workspace-hit fraction cut, 0 held, propulsion flat/"
+        "up. WAVE risk unchanged; defaults stay off."
     ),
 }
 
@@ -495,6 +518,9 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
         "intervention_candidate": candidate,
         "next_limiter_candidates": list(NEXT_LIMITER_CANDIDATES),
         "workspace_candidate_broader_score": dict(WORKSPACE_CANDIDATE_BROADER_SCORE),
+        "workspace_candidate_sustained_clearance_score": dict(
+            WORKSPACE_CANDIDATE_SUSTAINED_CLEARANCE_SCORE
+        ),
         "notes": [
             "Primary ranking is limit-time (§5.1 'time spent at the limit').",
             "Lost-stroke is a secondary board (along-track / lateral waste).",
@@ -502,6 +528,7 @@ def analyze(payload: dict[str, Any]) -> dict[str, Any]:
             "Torque rows are simulated headroom only.",
             "Workspace-hit time is a stance-sample proxy, not a stopwatch of saturated IK.",
             "Next-limiter A/B verdicts are observation-only; defaults stay off.",
+            "Sustained/clearance retains scored; workspace candidate stays opt-in only.",
         ],
     }
 

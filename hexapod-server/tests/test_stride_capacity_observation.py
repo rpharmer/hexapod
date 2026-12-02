@@ -72,6 +72,7 @@ def test_catalogue() -> None:
     check("opt_in_servo_capacity" in screens, "servo capacity screen")
     check("opt_in_stride_limiter_ranking" in screens, "limiter ranking screen")
     check("opt_in_next_limiter_ab" in screens, "next-limiter A/B screen")
+    check("opt_in_sustained_clearance_ab" in screens, "sustained/clearance A/B screen")
     useful = next(
         row for row in payload["accounting_categories"] if row["id"] == "useful_stroke"
     )
@@ -114,7 +115,7 @@ def test_catalogue() -> None:
     )
     check(
         payload["next_slice_recommendation"]
-        == "sustained-clearance-score-workspace-stance-shift-opt-in",
+        == "physical-supply-deferred-keep-workspace-stance-shift-opt-in-frozen",
         "next slice",
     )
     next_limiters = {row["limiter"] for row in payload["next_limiter_candidates"]}
@@ -134,14 +135,19 @@ def test_catalogue() -> None:
         == "keep_opt_in_only_tripod_pm_x",
         "workspace broader verdict",
     )
+    check(
+        payload["workspace_candidate_sustained_clearance_score"]["verdict"]
+        == "keep_opt_in_only_after_sustained_clearance",
+        "sustained/clearance verdict",
+    )
     gap_ids = {row["id"] for row in payload["gaps"]}
     check("actual_contact_boundary_strides" not in gap_ids, "contact-boundary gap closed")
+    check(
+        "stance_shift_sustained_clearance" not in gap_ids,
+        "sustained clearance gap closed",
+    )
     check("physical_supply" in gap_ids, "physical supply remains")
     check("stance_shift_wave_risk" in gap_ids, "WAVE risk gap remains")
-    check(
-        "stance_shift_sustained_clearance" in gap_ids,
-        "sustained clearance gap remains",
-    )
 
 
 def test_completed_stride_fixture() -> None:
@@ -202,6 +208,11 @@ def test_limiter_ranking_snapshot() -> None:
         == "keep_opt_in_only_tripod_pm_x",
         "broader workspace score",
     )
+    check(
+        payload["workspace_candidate_sustained_clearance_score"]["verdict"]
+        == "keep_opt_in_only_after_sustained_clearance",
+        "sustained/clearance score",
+    )
     ab = (
         ROOT
         / "docs/contact-snapshots/stride-next-limiter-ab-forward-reverse-20261202.json"
@@ -211,6 +222,30 @@ def test_limiter_ranking_snapshot() -> None:
     check(ab_payload["kind"] == "stride_next_limiter_ab_snapshot", "ab kind")
     check(ab_payload["defaults"] == "off", "ab defaults off")
     check(len(ab_payload["experiments"]) >= 3, "ab experiments")
+    sust = (
+        ROOT
+        / "docs/contact-snapshots/stride-sustained-clearance-ab-stance-shift-20261202.json"
+    )
+    check(sust.is_file(), "sustained/clearance A/B snapshot exists")
+    sust_payload = json.loads(sust.read_text(encoding="utf-8"))
+    check(
+        sust_payload["kind"] == "stride_sustained_clearance_ab_snapshot",
+        "sustained kind",
+    )
+    check(sust_payload["defaults"] == "off", "sustained defaults off")
+    check(sust_payload["clearance"]["retain_ok"] is True, "clearance retain")
+    check(
+        sust_payload["sustained"]["forward_walk"]["retain_ok"] is True,
+        "sustained forward retain",
+    )
+    check(
+        sust_payload["sustained"]["reverse_walk"]["retain_ok"] is True,
+        "sustained reverse retain",
+    )
+    check(
+        sust_payload["verdict"] == "keep_opt_in_only_after_sustained_clearance",
+        "sustained verdict",
+    )
 
 
 def test_actual_contact_boundary_fixture() -> None:

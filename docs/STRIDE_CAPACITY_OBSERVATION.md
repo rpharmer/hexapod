@@ -230,11 +230,26 @@ Snapshot:
 [stride-next-limiter-ab-forward-reverse-20261202.json](contact-snapshots/stride-next-limiter-ab-forward-reverse-20261202.json).
 Catalogue: `scripts/rank_stride_limiters.py` → `next_limiter_candidates`.
 
+### Sustained / clearance scoring — workspace stance-shift (opt-in only)
+
+TRIPOD slow-forward clearance + sustained ±X (`HEXAPOD_WALK_TEST_STEP_LIMIT=1800`)
+A/B under `HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1` (2026-12-02 Europe/London):
+
+| Gate | Baseline → opt-in | Retain |
+| --- | --- | --- |
+| `slow_fwd_walk_foot_clearance` | both **passed**; tip 17.3→16.7 mm (−0.62 mm soft) | keep |
+| sustained `forward_walk` @1800 | ws_share 0.59→0.52; hit frac 0.54→0.47; 0 held; prop +0.9 mm | keep |
+| sustained `reverse_walk` @1800 | ws_share 0.59→0.51; 0 held; path length up | keep |
+
+**Verdict:** keep opt-in only after sustained/clearance. Do **not** promote
+defaults; do not enable on WAVE screens (A19 risk). Rollback: unset the flag.
+Snapshot:
+[stride-sustained-clearance-ab-stance-shift-20261202.json](contact-snapshots/stride-sustained-clearance-ab-stance-shift-20261202.json).
+
 ## Gaps (next §5 slices)
 
 1. **Physical supply** — deferred with physical work.
-2. **Sustained / clearance retains** — longer routes and clearance gates for the
-   kept workspace stance-shift candidate (still defaults off).
+2. **WAVE risk** — stance-shift stays forbidden on WAVE screens / promotion.
 
-Recommended next slice: sustained / clearance scoring of
-`tripod_forward_workspace_stance_shift_v0` under opt-in only.
+Recommended next slice: freeze the workspace stance-shift candidate as
+opt-in-only and resume physical-supply accounting when the pilot resumes.

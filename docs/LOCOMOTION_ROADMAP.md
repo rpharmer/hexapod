@@ -280,5 +280,6 @@ fixture and publish the supported profile only after its stated gate.
   `HEXAPOD_NOMINAL_STANCE_SHIFT_SCREEN=1` (defaults still off; WAVE risk).
   Next-limiter ±X A/Bs: hold-off diagnostic-only; unload-hold rejected for
   unload; stroke_clamp has no dedicated lever; stance-shift keep-opt-in on
-  TRIPOD ±X. Next: sustained / clearance scoring of the workspace candidate
-  (physical supply deferred).
+  TRIPOD ±X. Sustained (step_limit 1800) + slow-forward clearance retain under
+  the same opt-in; defaults still off; WAVE screens forbidden. Next: freeze
+  workspace stance-shift opt-in; physical supply deferred with the pilot.
