@@ -30,6 +30,34 @@ WAVE_SLOW_HEIGHT_RETAINS = (
     "swing_contact_loss",
 )
 
+# Focused §3 screen: TRIPOD steady travel at 0.20 m/s scored for joint-rate
+# margins against the MG996R no-load cap (kServoNoLoadSpeedRadPerSec ≈ 7.48).
+# Metrics come from test_physics_sim_walk_distance JSON emits.
+TRIPOD_JOINT_RATE_NO_LOAD_RADPS = 7.479982508547127
+TRIPOD_JOINT_RATE_ENVELOPE_MATRIX = {
+    "forward_walk": {
+        "speed_mps": 0.20,
+        "direction": "+X",
+        "role": "steady_travel_joint_rate",
+    },
+    "reverse_walk": {
+        "speed_mps": 0.20,
+        "direction": "-X",
+        "role": "steady_travel_joint_rate",
+    },
+}
+TRIPOD_JOINT_RATE_ENVELOPE_RETAINS = (
+    "maximum_servo_target_rate_radps",
+    "maximum_servo_target_rate_by_joint_radps",
+    "servo_target_rate_above_no_load_samples",
+    "servo_target_rate_samples",
+)
+TRIPOD_JOINT_RATE_ROUTE_RETAINS = (
+    "distance",
+    "horizontal_speed",
+    "body_height",
+)
+
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
@@ -195,40 +223,54 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
     {
         "id": "tripod-forward-walk-distance",
         "gait": "TRIPOD",
-        "role": "steady_travel_probe",
-        "status": "seed",
+        "role": "steady_travel_joint_rate",
+        "status": "mapped",
         "axes": {
-            "speed_mps": 0.20,
-            "direction": "+X",
+            "speed_mps": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX["forward_walk"]["speed_mps"],
+            "direction": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX["forward_walk"]["direction"],
             "yaw_radps": 0.0,
             "cadence": "scheduler_default",
             "body_height_m": None,
         },
         "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
         "case": "forward_walk",
-        "margins": ["distance", "horizontal_speed", "body_height"],
+        "margins": [
+            *TRIPOD_JOINT_RATE_ROUTE_RETAINS,
+            *TRIPOD_JOINT_RATE_ENVELOPE_RETAINS,
+        ],
         "limiting_leg": None,
-        "limiting_mechanism": None,
-        "notes": "Higher-speed TRIPOD probe; height from test config.",
+        "limiting_mechanism": "servo_target_rate_vs_no_load",
+        "notes": (
+            "TRIPOD 0.20 m/s forward joint-rate screen. Target slew saturates at "
+            f"kServoNoLoadSpeedRadPerSec ({TRIPOD_JOINT_RATE_NO_LOAD_RADPS:.6f} rad/s); "
+            "retain above_no_load_samples == 0 with route distance/speed/height gates. "
+            "Height from test config."
+        ),
     },
     {
         "id": "tripod-reverse-walk-distance",
         "gait": "TRIPOD",
-        "role": "steady_travel",
+        "role": "steady_travel_joint_rate",
         "status": "mapped",
         "axes": {
-            "speed_mps": 0.20,
-            "direction": "-X",
+            "speed_mps": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX["reverse_walk"]["speed_mps"],
+            "direction": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX["reverse_walk"]["direction"],
             "yaw_radps": 0.0,
             "cadence": "scheduler_default",
             "body_height_m": None,
         },
         "harness": "hexapod-server/tests/test_physics_sim_walk_distance.cpp",
         "case": "reverse_walk",
-        "margins": ["distance", "horizontal_speed", "body_height"],
+        "margins": [
+            *TRIPOD_JOINT_RATE_ROUTE_RETAINS,
+            *TRIPOD_JOINT_RATE_ENVELOPE_RETAINS,
+        ],
         "limiting_leg": None,
-        "limiting_mechanism": None,
-        "notes": "Direction-axis expansion: TRIPOD reverse catalogued from existing walk_distance.",
+        "limiting_mechanism": "servo_target_rate_vs_no_load",
+        "notes": (
+            "TRIPOD 0.20 m/s reverse joint-rate screen (also direction-axis mapped). "
+            "Same no-load target-rate retains as forward."
+        ),
     },
     {
         "id": "tripod-yaw-positive-regression",
@@ -343,6 +385,13 @@ def catalogue() -> dict[str, Any]:
                 "inventory, not default-supported envelope admits."
             ),
         },
+        {
+            "axis": "speed",
+            "detail": (
+                "TRIPOD 0.20 m/s joint-rate margins are mapped against the no-load slew "
+                "cap; stepped speed ladders and per-leg limiting-joint ids remain open."
+            ),
+        },
     ]
     return {
         "schema_version": 1,
@@ -355,8 +404,11 @@ def catalogue() -> dict[str, Any]:
         "wave_height_envelope_matrix": WAVE_HEIGHT_ENVELOPE_MATRIX,
         "wave_height_envelope_retains": list(WAVE_HEIGHT_ENVELOPE_RETAINS),
         "wave_slow_height_retains": list(WAVE_SLOW_HEIGHT_RETAINS),
+        "tripod_joint_rate_envelope_matrix": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
+        "tripod_joint_rate_envelope_retains": list(TRIPOD_JOINT_RATE_ENVELOPE_RETAINS),
+        "tripod_joint_rate_no_load_radps": TRIPOD_JOINT_RATE_NO_LOAD_RADPS,
         "gaps": gaps,
-        "next_axis_recommendation": "tripod-joint-rate-margins",
+        "next_axis_recommendation": "tripod-strafe-envelope",
     }
 
 
@@ -376,7 +428,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--screen",
-        choices=("wave-height",),
+        choices=("wave-height", "tripod-joint-rate"),
         help="Print one focused envelope screen (cases + retain field names).",
     )
     args = parser.parse_args()
@@ -409,6 +461,46 @@ def main() -> int:
             for name, meta in WAVE_HEIGHT_ENVELOPE_MATRIX.items():
                 print(f"- {name}: h={meta['body_height_m']} role={meta['role']}")
             print("command:", screen["qualify_command"])
+        return 0
+    if args.screen == "tripod-joint-rate":
+        screen = {
+            "screen": "tripod-joint-rate",
+            "matrix": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
+            "retains": list(TRIPOD_JOINT_RATE_ENVELOPE_RETAINS),
+            "route_retains": list(TRIPOD_JOINT_RATE_ROUTE_RETAINS),
+            "no_load_radps": TRIPOD_JOINT_RATE_NO_LOAD_RADPS,
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"]
+                in ("tripod-forward-walk-distance", "tripod-reverse-walk-distance")
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_physics_sim_walk_distance && "
+                "HEXAPOD_WALK_TEST_CASE=forward_walk "
+                "./build-tests/test_physics_sim_walk_distance "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--emit-metrics-json && "
+                "HEXAPOD_WALK_TEST_CASE=reverse_walk "
+                "./build-tests/test_physics_sim_walk_distance "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--emit-metrics-json"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen tripod-joint-rate")
+            print(f"no_load_radps: {TRIPOD_JOINT_RATE_NO_LOAD_RADPS}")
+            print("retains:", ", ".join(screen["retains"]))
+            print("route_retains:", ", ".join(screen["route_retains"]))
+            for name, meta in TRIPOD_JOINT_RATE_ENVELOPE_MATRIX.items():
+                print(
+                    f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
+                    f"role={meta['role']}"
+                )
+            print("command:", screen["command"])
         return 0
 
     points = payload["points"]

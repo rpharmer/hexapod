@@ -15,6 +15,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from list_gait_operating_envelopes import (  # noqa: E402
+    TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
+)
 from qualify_gait_handoffs import (  # noqa: E402
     BATCH5_ROUTE_MATRIX,
     CASES,
@@ -162,6 +165,7 @@ def catalogue():
         "stages": STAGES,
         "batch5_route_matrix": BATCH5_ROUTE_MATRIX,
         "wave_height_envelope_matrix": WAVE_HEIGHT_ENVELOPE_MATRIX,
+        "tripod_joint_rate_envelope_matrix": TRIPOD_JOINT_RATE_ENVELOPE_MATRIX,
     }
 
 

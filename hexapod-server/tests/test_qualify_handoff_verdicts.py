@@ -362,6 +362,55 @@ def test_wave_height_envelope_retains():
           "§2 catalogue exposes WAVE height envelope matrix")
 
 
+def test_tripod_joint_rate_envelope_retains():
+    """§3 TRIPOD 0.20 m/s joint-rate margins name retain fields and cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.TRIPOD_JOINT_RATE_ENVELOPE_MATRIX
+    retains = envelopes.TRIPOD_JOINT_RATE_ENVELOPE_RETAINS
+    check(set(matrix) == {"forward_walk", "reverse_walk"},
+          "joint-rate matrix cases")
+    check(matrix["forward_walk"]["speed_mps"] == 0.20, "forward speed 0.20")
+    check(matrix["reverse_walk"]["speed_mps"] == 0.20, "reverse speed 0.20")
+    check(matrix["forward_walk"]["direction"] == "+X", "forward direction")
+    check(matrix["reverse_walk"]["direction"] == "-X", "reverse direction")
+    for field in (
+        "maximum_servo_target_rate_radps",
+        "maximum_servo_target_rate_by_joint_radps",
+        "servo_target_rate_above_no_load_samples",
+        "servo_target_rate_samples",
+    ):
+        check(field in retains, f"missing joint-rate retain {field}")
+    check(abs(envelopes.TRIPOD_JOINT_RATE_NO_LOAD_RADPS - 7.479982508547127) < 1e-12,
+          "no-load constant matches dynamics header")
+
+    payload = envelopes.catalogue()
+    check(payload["tripod_joint_rate_envelope_matrix"] == matrix,
+          "envelope catalogue embeds joint-rate matrix")
+    check(set(payload["tripod_joint_rate_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds joint-rate retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case in (
+        ("tripod-forward-walk-distance", "forward_walk"),
+        ("tripod-reverse-walk-distance", "reverse_walk"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["speed_mps"] == 0.20, f"{row_id} speed")
+        check(by_id[row_id]["limiting_mechanism"] == "servo_target_rate_vs_no_load",
+              f"{row_id} limiting mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+        for field in envelopes.TRIPOD_JOINT_RATE_ROUTE_RETAINS:
+            check(field in by_id[row_id]["margins"], f"{row_id} route retain {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["tripod_joint_rate_envelope_matrix"] == matrix,
+          "§2 catalogue exposes TRIPOD joint-rate envelope matrix")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -373,6 +422,7 @@ def main():
     test_gait_operating_envelope_seeds()
     test_qualification_catalogue_includes_negative_yaw()
     test_wave_height_envelope_retains()
+    test_tripod_joint_rate_envelope_retains()
     print("ok")
 
 

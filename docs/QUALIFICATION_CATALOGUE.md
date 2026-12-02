@@ -31,6 +31,7 @@ python3 scripts/list_qualification_catalogue.py --stage level-floor-matrix
 | Timing suite (`CASES` / `--extended`) | Nominal and RIPPLE/WAVE/TRIPOD timing offsets | Do ordinary handoff timing neighbors keep clearance and progress? |
 | Height / raised support | Height rise/level/fall, raised R2/L1 | Does exchange survive height and uneven support? |
 | `WAVE_HEIGHT_ENVELOPE_MATRIX` | level 0.120 / rise 0.155 / fall 0.110 | Default-supported WAVE height envelope retain screen (§3); named retains in `WAVE_HEIGHT_ENVELOPE_RETAINS` |
+| `TRIPOD_JOINT_RATE_ENVELOPE_MATRIX` | `forward_walk` / `reverse_walk` @ 0.20 m/s | TRIPOD joint-rate margin screen (§3); named retains in `TRIPOD_JOINT_RATE_ENVELOPE_RETAINS` vs no-load slew |
 | Opening interruption | Stop during drain / height-hold, reverse during height-hold | Does WAVE opening stop/reverse still hand back cleanly? |
 | Contention | Height-rise and yaw contention variants | Does receiver contention remain attributable? |
 

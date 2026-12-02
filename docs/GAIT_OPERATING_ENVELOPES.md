@@ -13,6 +13,7 @@ python3 scripts/list_gait_operating_envelopes.py --json
 python3 scripts/list_gait_operating_envelopes.py --gait WAVE
 python3 scripts/list_gait_operating_envelopes.py --axis speed
 python3 scripts/list_gait_operating_envelopes.py --screen wave-height
+python3 scripts/list_gait_operating_envelopes.py --screen tripod-joint-rate
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -31,7 +32,7 @@ promotion of new flags.
 | WAVE | Recovery / interruption | scenario | diagonal / stop / reverse | 0 | scenario | ~0.12 m | qualify `BATCH5_ROUTE_MATRIX` stop/reverse (+ measured-handoff stack, opt-in) | Clearance, penetration, progress ≥70%, interruption ownership | **Seed** (handoff) |
 | TRIPOD | Steady forward | 0.08 m/s | +X | 0 | scheduler default | 0.14 m | regression `steady_forward_walk` | Fault/holds/strides/tilt retain | **Seed** |
 | TRIPOD | Slow forward clearance | 0.06 m/s | +X | 0 | scheduler default | 0.14 m | `test_physics_sim_slow_fwd_walk_foot_clearance` | Clearance, contact loss, body undershoot | **Seed** |
-| TRIPOD | Steady-travel speed probe | 0.20 m/s | +X | 0 | scheduler default | config height | `test_physics_sim_walk_distance` forward | Distance / speed / height metrics | **Seed** (probe) |
+| TRIPOD | Steady travel + joint rate | 0.20 m/s | +X | 0 | scheduler default | config height | `test_physics_sim_walk_distance` forward | Distance / speed / height + servo target-rate retains | **Mapped** (see joint-rate section) |
 
 ## Direction-axis expansion
 
@@ -99,11 +100,45 @@ python3 scripts/qualify_gait_handoffs.py --unpaced --jobs 1 \
   --output /var/tmp/hexapod-wave-height-envelope
 ```
 
+## Joint-rate margins (TRIPOD 0.20 m/s)
+
+Default-supported TRIPOD steady travel at commanded 0.20 m/s, scored for
+servo target-rate headroom against
+`kServoNoLoadSpeedRadPerSec` (≈ 7.48 rad/s). Named retains
+(`TRIPOD_JOINT_RATE_ENVELOPE_RETAINS`):
+
+- `maximum_servo_target_rate_radps`
+- `maximum_servo_target_rate_by_joint_radps` (coxa / femur / tibia)
+- `servo_target_rate_above_no_load_samples` (retain == 0)
+- `servo_target_rate_samples`
+
+Plus route retains: `distance`, `horizontal_speed`, `body_height`.
+
+| Gait | Role | Speed | Direction | Case | Limiting mechanism | Status |
+| --- | --- | --- | --- | --- | --- | --- |
+| TRIPOD | Steady joint-rate | 0.20 m/s | +X | `forward_walk` | `servo_target_rate_vs_no_load` | **Mapped** |
+| TRIPOD | Steady joint-rate | 0.20 m/s | −X | `reverse_walk` | same | **Mapped** |
+
+Evidence (2026-12-02 Europe/London, rebuilt `test_physics_sim_walk_distance`):
+both cases PASS; peak target rate 7.479983 rad/s on all three joint types;
+`above_no_load_samples` = 0 / 43200. Limiting **leg** unset (joint-type peaks
+only). Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen tripod-joint-rate
+cd hexapod-server
+cmake --build --preset tests -j2 --target test_physics_sim_walk_distance
+HEXAPOD_WALK_TEST_CASE=forward_walk ./build-tests/test_physics_sim_walk_distance \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim --emit-metrics-json
+HEXAPOD_WALK_TEST_CASE=reverse_walk ./build-tests/test_physics_sim_walk_distance \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim --emit-metrics-json
+```
+
 ## Coverage vs §3 axes
 
 | Axis | WAVE | TRIPOD | RIPPLE |
 | --- | --- | --- | --- |
-| Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, probe 0.20; no joint-rate margin table yet | Only mixed in `gait_transition_stability` (~0.05 m/s) |
+| Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Only mixed in `gait_transition_stability` (~0.05 m/s) |
 | Direction | Diagonal / reverse as handoff interruptions | Forward + reverse mapped; strafes absent | Oblique snippet in transition case only |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
 | Cadence | Not an independent axis (scheduler default) | Same | Same |
@@ -119,7 +154,7 @@ python3 scripts/qualify_gait_handoffs.py --unpaced --jobs 1 \
 5. **Governor refusal outside envelope** — intentional command refusals are
    not catalogued as envelope boundary rows.
 
-Recommended next axis: **TRIPOD joint-rate margins** at the 0.20 m/s probe.
+Recommended next axis: **TRIPOD strafe (±Y)** under default-supported conditions.
 
 ## Relation to §2 catalogue
 
