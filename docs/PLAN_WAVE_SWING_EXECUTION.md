@@ -7349,15 +7349,17 @@ the live caller now owns the first recovery depth under the same
 opt-in flags (defaults stay off):
 
 - While `Preparing` / `InFlight` / `Returning`, refuse a competing
-  WAVE exchange book (`inhibitsNewDeparture`) and keep the booked
-  receiving triangle planted for the active request.
+  WAVE exchange book (`inhibitsNewDeparture`, live only).
+- Exchange clear rules stay as before (pending / owns_swing /
+  deadline). Holding the booked triangle across Returning planted
+  receivers long enough to break the 294/294 diagonal retain.
 - On the one-shot `Action::Return`, attempt one
   `fitGroundRecoveryDescent` replan into
   `WaveStepExecutor::replanBoundedReturn` using the coordinator's
-  remaining return budget. If the fit is refused, the existing
-  committed swing continues under ownership.
+  remaining return budget while the WAVE step is still active. If
+  the fit is refused, the existing committed swing continues.
 - Expose `ownsBoundedReturn` / `boundedReturnBudgetS` on
-  `MeasuredHandoffCoordinator` for that plant-and-return contract.
+  `MeasuredHandoffCoordinator` for that return-budget contract.
 
 Focused CTests: `test_measured_handoff_coordinator` (ownership /
 budget / inhibit after Return) and `test_swing_trajectory`

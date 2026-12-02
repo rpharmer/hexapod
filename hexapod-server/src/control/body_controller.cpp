@@ -1324,15 +1324,16 @@ LegTargets BodyController::update(const RobotState& est,
     if (coordinate_wave_transfer && wave_exchange_donor_ >= 0) {
         const bool pending = wave_load_transfers_[wave_exchange_donor_].pending();
         const bool owns_swing = wave_step->active() && wave_step->leg() == wave_exchange_donor_;
-        // Keep the booked triangle planted while the opt-in coordinator still
-        // owns approach, flight, or a bounded return — even if the WAVE step
-        // briefly has no active plan between release and recovery replan.
-        const bool handoff_holds = measured_handoff_.activeRequest() != nullptr;
+        // Keep the prior clear rules for exchange context. Holding the booked
+        // triangle for Returning/activeRequest planted receivers long enough to
+        // break the 294/294 diagonal retain (live and, previously, shadow).
+        // Action::Return replan runs while owns_swing is still true; competing
+        // books are refused separately via inhibitsNewDeparture (live only).
         if (!pending && !owns_swing) wave_support_shift_goal_world_ = {};
         const bool hold_expired_donor = wave_exchange_window_ &&
             exchange_now >= wave_exchange_window_->deadline_us && !gait.in_stance[wave_exchange_donor_];
         if (!pending && !hold_expired_donor &&
-            !owns_swing && !handoff_holds) {
+            !owns_swing) {
             wave_exchange_donor_ = -1;
             wave_receiving_group_.reset();
             wave_exchange_window_.reset();
