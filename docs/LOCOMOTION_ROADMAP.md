@@ -201,6 +201,11 @@ to invest in actuators, sensing, contact planning or estimation.
 Use the [navigation campaign](NAVIGATION_INTERACTION_CAMPAIGN.md) for goal
 handling and the [matrix ToF plan](MATRIX_TOF_TERRAIN_FUSION_PLAN.md) for
 the sensor investigation. Start with planners and simulated observations.
+Pure-interface slices:
+[navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md) (§6.1),
+[simulated terrain observations](NAVIGATION_TERRAIN_OBSERVATIONS.md) (§6.2),
+and [terrain foothold admission](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
+(§6.3). Defaults off; no live adapter or sensor authority yet.
 
 1. Have navigation request body motion within the current qualified
    envelope. Return executable progress, a feasible adjustment, or a
@@ -281,5 +286,24 @@ fixture and publish the supported profile only after its stated gate.
   Next-limiter ±X A/Bs: hold-off diagnostic-only; unload-hold rejected for
   unload; stroke_clamp has no dedicated lever; stance-shift keep-opt-in on
   TRIPOD ±X. Sustained (step_limit 1800) + slow-forward clearance retain under
-  the same opt-in; defaults still off; WAVE screens forbidden. Next: freeze
-  workspace stance-shift opt-in; physical supply deferred with the pilot.
+  the same opt-in; defaults still off; WAVE screens forbidden. Workspace
+  stance-shift frozen opt-in; physical supply deferred with the pilot.
+- §6.1: [navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md)
+  — pure `nav_executable_motion` Progress/Adjust/Stop against the §3 TRIPOD
+  envelope seed: straight, turn-and-walk, short lateral, plus lifecycle
+  fixtures via `evaluateLifecycle`.
+- §6.2: [simulated terrain observations](NAVIGATION_TERRAIN_OBSERVATIONS.md)
+  — pure `nav_terrain_observation` fixtures for plane / slope / edge / low
+  obstacle / missing returns with uncertainty, time, and unknown space;
+  `sensor_authority` always false.
+- §6.3: [terrain foothold admission](NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md)
+  — pure `nav_terrain_foothold_admission`: modest height, reach, descent
+  clearance, backup/stop, fresh contact; map/touchdown disagreement refuses;
+  perception proposes, measured owner retains release.
+- §6.4: [gait choice / obstacle recovery](NAVIGATION_GAIT_OBSTACLE_RECOVERY.md)
+  — pure `nav_gait_obstacle_recovery`: WAVE↔TRIPOD hysteresis as data,
+  endpoint replanning within bounds, bounded lateral recovery with
+  clear/exhausted entry–exit; RIPPLE never automatic
+  (`scripts/list_navigation_executable_footholds.py`). Defaults off; no live
+  adapter; sensor/ToF deferred. **§6 pure fixture track complete** — next is
+  opt-in live adapter (or merges of stacked PRs), not more pure fixtures.

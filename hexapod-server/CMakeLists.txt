@@ -120,6 +120,10 @@ set(HEXAPOD_SERVER_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/support_exchange_preview.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/measured_handoff_coordinator.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/body_foothold_planner.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_executable_motion.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_terrain_observation.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_terrain_foothold_admission.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/control/nav_gait_obstacle_recovery.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/tripod_support_exchange.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/mode_runners.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/control/motion_intent_utils.cpp"
@@ -497,6 +501,22 @@ if(HEXAPOD_SERVER_BUILD_TESTS)
     add_executable(test_body_foothold_planner tests/test_body_foothold_planner.cpp)
     target_link_libraries(test_body_foothold_planner PRIVATE hexapod_server_core)
     add_test(NAME body_foothold_planner COMMAND test_body_foothold_planner)
+
+    add_executable(test_nav_executable_motion tests/test_nav_executable_motion.cpp)
+    target_link_libraries(test_nav_executable_motion PRIVATE hexapod_server_core)
+    add_test(NAME nav_executable_motion COMMAND test_nav_executable_motion)
+
+    add_executable(test_nav_terrain_observation tests/test_nav_terrain_observation.cpp)
+    target_link_libraries(test_nav_terrain_observation PRIVATE hexapod_server_core)
+    add_test(NAME nav_terrain_observation COMMAND test_nav_terrain_observation)
+
+    add_executable(test_nav_terrain_foothold_admission tests/test_nav_terrain_foothold_admission.cpp)
+    target_link_libraries(test_nav_terrain_foothold_admission PRIVATE hexapod_server_core)
+    add_test(NAME nav_terrain_foothold_admission COMMAND test_nav_terrain_foothold_admission)
+
+    add_executable(test_nav_gait_obstacle_recovery tests/test_nav_gait_obstacle_recovery.cpp)
+    target_link_libraries(test_nav_gait_obstacle_recovery PRIVATE hexapod_server_core)
+    add_test(NAME nav_gait_obstacle_recovery COMMAND test_nav_gait_obstacle_recovery)
     add_test(NAME qualify_handoff_verdicts COMMAND ${Python3_EXECUTABLE}
         ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_qualify_handoff_verdicts.py)
 
