@@ -139,6 +139,10 @@ const char* stopReasonName(StopReason reason) {
             return "lateral_out_of_scope";
         case StopReason::StrafeNotInEnvelope:
             return "strafe_not_in_envelope";
+        case StopReason::GoalReplaced:
+            return "goal_replaced";
+        case StopReason::PlanBlocked:
+            return "plan_blocked";
     }
     return "unknown";
 }
@@ -515,6 +519,36 @@ Decision evaluate(const QualifiedEnvelope& envelope, const Request& request) {
     return evaluateStraightApproach(envelope, request);
 }
 
+LifecycleDecision evaluateLifecycle(const QualifiedEnvelope& envelope, const LifecycleInput& input) {
+    LifecycleDecision out;
+
+    if (input.plan_blocked) {
+        Decision blocked;
+        blocked.kind = OutcomeKind::Stop;
+        blocked.stop = StopReason::PlanBlocked;
+        blocked.mode = input.request.mode;
+        blocked.request_id = input.request.request_id;
+        blocked.detail = "local plan blocked; no executable body motion";
+        out.current = blocked;
+        return out;
+    }
+
+    if (input.active_request.has_value() &&
+        input.active_request->request_id != input.request.request_id &&
+        !input.request.cancel) {
+        Decision replaced;
+        replaced.kind = OutcomeKind::Stop;
+        replaced.stop = StopReason::GoalReplaced;
+        replaced.mode = input.active_request->mode;
+        replaced.request_id = input.active_request->request_id;
+        replaced.detail = "active goal superseded by replacement request";
+        out.superseded = replaced;
+    }
+
+    out.current = evaluate(envelope, input.request);
+    return out;
+}
+
 Fixture makeFixture(FixtureId id) {
     Fixture fixture;
     fixture.id = id;
@@ -705,6 +739,78 @@ Fixture makeFixture(FixtureId id) {
             fixture.envelope.max_strafe_mps = 0.0;
             fixture.expected_kind = OutcomeKind::Stop;
             fixture.expected_stop = StopReason::StrafeNotInEnvelope;
+            break;
+        case FixtureId::LifecycleCancelTurnAndWalk:
+            fixture.label = "lifecycle_cancel_turn_and_walk";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.50, 0.50, 0.0};
+            fixture.request.cancel = true;
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::Cancelled;
+            break;
+        case FixtureId::LifecycleCancelLateral:
+            fixture.label = "lifecycle_cancel_lateral";
+            fixture.request.mode = ApproachMode::LateralCorrection;
+            fixture.request.hold_heading = true;
+            fixture.request.pose = {0.0, 0.0, 0.0};
+            fixture.request.goal = {0.0, 0.10, 0.0};
+            fixture.request.cancel = true;
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::Cancelled;
+            break;
+        case FixtureId::LifecycleGoalReplacement: {
+            fixture.label = "lifecycle_goal_replacement";
+            fixture.use_lifecycle = true;
+            Request prior{};
+            prior.mode = ApproachMode::Straight;
+            prior.hold_heading = true;
+            prior.pose = {0.0, 0.0, 0.0};
+            prior.goal = {0.40, 0.0, 0.0};
+            prior.request_id = 100;
+            fixture.lifecycle.active_request = prior;
+            fixture.lifecycle.request.mode = ApproachMode::LateralCorrection;
+            fixture.lifecycle.request.hold_heading = true;
+            fixture.lifecycle.request.pose = {0.0, 0.0, 0.0};
+            fixture.lifecycle.request.goal = {0.0, 0.10, 0.0};
+            fixture.lifecycle.request.request_id = 200;
+            fixture.request = fixture.lifecycle.request;
+            fixture.expect_superseded = true;
+            fixture.expected_superseded_stop = StopReason::GoalReplaced;
+            fixture.expected_kind = OutcomeKind::Progress;
+            fixture.expected_phase = ApproachPhase::Strafing;
+            break;
+        }
+        case FixtureId::LifecycleBlockedPlan:
+            fixture.label = "lifecycle_blocked_plan";
+            fixture.use_lifecycle = true;
+            fixture.lifecycle.plan_blocked = true;
+            fixture.lifecycle.request.mode = ApproachMode::Straight;
+            fixture.lifecycle.request.pose = {0.0, 0.0, 0.0};
+            fixture.lifecycle.request.goal = {0.20, 0.0, 0.0};
+            fixture.lifecycle.request.request_id = 50;
+            fixture.request = fixture.lifecycle.request;
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::PlanBlocked;
+            break;
+        case FixtureId::LifecycleOvershootStraight:
+            // Same geometry as OvershootStop — named lifecycle exercise alias.
+            fixture.label = "lifecycle_overshoot_straight";
+            fixture.request.pose = {0.20, 0.0, 0.0};
+            fixture.request.goal = {0.20, 0.10, 0.0};
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::Overshoot;
+            break;
+        case FixtureId::LifecycleFinalSettlingComplete:
+            fixture.label = "lifecycle_final_settling_complete";
+            fixture.request.mode = ApproachMode::TurnAndWalk;
+            fixture.request.hold_heading = false;
+            fixture.request.require_final_yaw = true;
+            fixture.request.pose = {0.50, 0.50, kPi / 2.0};
+            fixture.request.goal = {0.50, 0.50, kPi / 2.0};
+            fixture.expected_kind = OutcomeKind::Stop;
+            fixture.expected_stop = StopReason::GoalReached;
             break;
     }
     return fixture;

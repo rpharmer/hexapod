@@ -44,10 +44,31 @@ void testAllFixtures() {
              FixtureId::LateralRangeTooLongStop,
              FixtureId::LateralAlongTrackRejectStop,
              FixtureId::LateralStrafeUnavailableStop,
+             FixtureId::LifecycleCancelTurnAndWalk,
+             FixtureId::LifecycleCancelLateral,
+             FixtureId::LifecycleGoalReplacement,
+             FixtureId::LifecycleBlockedPlan,
+             FixtureId::LifecycleOvershootStraight,
+             FixtureId::LifecycleFinalSettlingComplete,
          }) {
         const auto fixture = nav_executable::makeFixture(id);
         check(fixture.label != nullptr && *fixture.label != '\0', "fixture label");
-        const auto decision = nav_executable::evaluate(fixture.envelope, fixture.request);
+        nav_executable::Decision decision;
+        if (fixture.use_lifecycle) {
+            const auto life =
+                nav_executable::evaluateLifecycle(fixture.envelope, fixture.lifecycle);
+            if (fixture.expect_superseded) {
+                check(life.superseded.has_value(), fixture.label);
+                check(life.superseded->stop == fixture.expected_superseded_stop, fixture.label);
+                check(life.superseded->kind == OutcomeKind::Stop, fixture.label);
+                check(!life.superseded->command.has_value(), "superseded has no command");
+            } else {
+                check(!life.superseded.has_value(), fixture.label);
+            }
+            decision = life.current;
+        } else {
+            decision = nav_executable::evaluate(fixture.envelope, fixture.request);
+        }
         check(decision.kind == fixture.expected_kind, fixture.label);
         check(decision.stop == fixture.expected_stop, fixture.label);
         check(decision.adjust == fixture.expected_adjust, fixture.label);
@@ -175,6 +196,25 @@ void testGaitMismatchStops() {
     check(decision.stop == StopReason::GaitNotInEnvelope, "gait not in envelope");
 }
 
+void testLifecycleGoalReplacement() {
+    const auto fixture = nav_executable::makeFixture(FixtureId::LifecycleGoalReplacement);
+    const auto life = nav_executable::evaluateLifecycle(fixture.envelope, fixture.lifecycle);
+    check(life.superseded.has_value(), "superseded present");
+    check(life.superseded->stop == StopReason::GoalReplaced, "goal replaced");
+    check(life.superseded->request_id == 100, "old request id");
+    check(life.current.kind == OutcomeKind::Progress, "new goal progresses");
+    check(life.current.request_id == 200, "new request id");
+    check(life.current.phase == ApproachPhase::Strafing, "replacement strafes");
+}
+
+void testLifecycleBlockedPlan() {
+    const auto fixture = nav_executable::makeFixture(FixtureId::LifecycleBlockedPlan);
+    const auto life = nav_executable::evaluateLifecycle(fixture.envelope, fixture.lifecycle);
+    check(!life.superseded.has_value(), "blocked has no supersede");
+    check(life.current.stop == StopReason::PlanBlocked, "plan blocked");
+    check(!life.current.command.has_value(), "blocked issues no command");
+}
+
 void testNames() {
     check(std::string_view{nav_executable::outcomeKindName(OutcomeKind::Progress)} == "progress",
           "progress name");
@@ -184,6 +224,11 @@ void testNames() {
     check(std::string_view{nav_executable::stopReasonName(StopReason::StrafeNotInEnvelope)} ==
               "strafe_not_in_envelope",
           "strafe stop name");
+    check(std::string_view{nav_executable::stopReasonName(StopReason::GoalReplaced)} ==
+              "goal_replaced",
+          "replaced name");
+    check(std::string_view{nav_executable::stopReasonName(StopReason::PlanBlocked)} == "plan_blocked",
+          "blocked name");
     check(std::string_view{nav_executable::approachModeName(ApproachMode::LateralCorrection)} ==
               "lateral_correction",
           "mode name");
@@ -204,6 +249,8 @@ int main() {
     testFinalYawSettle();
     testLateralLeftRight();
     testLateralSpeedClamp();
+    testLifecycleGoalReplacement();
+    testLifecycleBlockedPlan();
     testSeedEnvelopeMatchesCatalogue();
     testGaitMismatchStops();
     testNames();

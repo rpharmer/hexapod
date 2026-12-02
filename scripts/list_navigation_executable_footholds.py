@@ -165,6 +165,57 @@ LATERAL_FIXTURES = [
     },
 ]
 
+LIFECYCLE_FIXTURES = [
+    {
+        "id": "CancelStop",
+        "mode": "straight",
+        "expected": "stop:cancelled",
+        "notes": "Straight cancel",
+    },
+    {
+        "id": "LifecycleCancelTurnAndWalk",
+        "mode": "turn_and_walk",
+        "expected": "stop:cancelled",
+        "notes": "Cancel mid turn-and-walk",
+    },
+    {
+        "id": "LifecycleCancelLateral",
+        "mode": "lateral_correction",
+        "expected": "stop:cancelled",
+        "notes": "Cancel mid lateral",
+    },
+    {
+        "id": "LifecycleGoalReplacement",
+        "mode": "lifecycle",
+        "expected": "supersede:goal_replaced+progress:strafing",
+        "notes": "evaluateLifecycle replaces active straight goal with lateral",
+    },
+    {
+        "id": "LifecycleBlockedPlan",
+        "mode": "lifecycle",
+        "expected": "stop:plan_blocked",
+        "notes": "plan_blocked refuses motion",
+    },
+    {
+        "id": "LifecycleOvershootStraight",
+        "mode": "straight",
+        "expected": "stop:overshoot",
+        "notes": "Along-track settled; cross-track remains",
+    },
+    {
+        "id": "TurnAndWalkFinalYawSettle",
+        "mode": "turn_and_walk",
+        "expected": "progress:settling_yaw",
+        "notes": "Final yaw settle after XY",
+    },
+    {
+        "id": "LifecycleFinalSettlingComplete",
+        "mode": "turn_and_walk",
+        "expected": "stop:goal_reached",
+        "notes": "XY+yaw inside tolerance after settle",
+    },
+]
+
 GAPS = [
     {
         "id": "live_navigation_manager_adapter",
@@ -189,7 +240,10 @@ GAPS = [
 
 def catalogue() -> dict[str, Any]:
     fixtures = (
-        list(STRAIGHT_FIXTURES) + list(TURN_AND_WALK_FIXTURES) + list(LATERAL_FIXTURES)
+        list(STRAIGHT_FIXTURES)
+        + list(TURN_AND_WALK_FIXTURES)
+        + list(LATERAL_FIXTURES)
+        + list(LIFECYCLE_FIXTURES)
     )
     return {
         "schema_version": 1,
@@ -200,7 +254,7 @@ def catalogue() -> dict[str, Any]:
         "defaults": "off",
         "physical": "deferred",
         "sensor_authority": "deferred",
-        "slice": "straight_turn_and_walk_and_lateral_pure_interface",
+        "slice": "section6_1_modes_and_lifecycle_pure_interface",
         "module": {
             "header": "hexapod-server/include/control/nav_executable_motion.hpp",
             "source": "hexapod-server/src/control/nav_executable_motion.cpp",
@@ -210,11 +264,13 @@ def catalogue() -> dict[str, Any]:
         "outcomes": ["progress", "adjust", "stop"],
         "modes": ["straight", "turn_and_walk", "lateral_correction"],
         "phases": ["none", "turning", "walking", "settling_yaw", "strafing"],
+        "lifecycle_stops": ["cancelled", "goal_replaced", "plan_blocked", "overshoot", "goal_reached"],
         "envelope_seed": ENVELOPE_SEED,
         "fixtures": fixtures,
         "straight_fixtures": STRAIGHT_FIXTURES,
         "turn_and_walk_fixtures": TURN_AND_WALK_FIXTURES,
         "lateral_fixtures": LATERAL_FIXTURES,
+        "lifecycle_fixtures": LIFECYCLE_FIXTURES,
         "gaps": GAPS,
         "next_slice_recommendation": (
             "opt-in-live-adapter-or-section6-2-terrain-fixtures"
@@ -248,6 +304,9 @@ def main() -> int:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## lateral fixtures")
     for row in payload["lateral_fixtures"]:
+        print(f"- {row['id']}: {row['expected']}")
+    print("\n## lifecycle fixtures")
+    for row in payload["lifecycle_fixtures"]:
         print(f"- {row['id']}: {row['expected']}")
     print("\n## gaps")
     for row in payload["gaps"]:

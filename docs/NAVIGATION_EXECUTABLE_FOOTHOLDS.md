@@ -26,10 +26,23 @@ Navigation requests body motion inside the current **qualified envelope**
 | `TurnAndWalk` | Longer goals: spot-turn to path bearing (`Turning`), then walk forward (`Walking`); optional `SettlingYaw` to `goal.yaw` after XY arrival. |
 | `LateralCorrection` | Short body-±Y strafe (hold heading); range ≤ 0.15 m; speed ≤ TRIPOD strafe seed 0.05 m/s. Dominant along-track or longer range → `lateral_out_of_scope`. |
 
-Cancel/replace on the live `NavigationManager` and terrain footholds remain
-later slices. No live adapter in this PR.
+### Lifecycle (pure)
 
-Dispatch: `nav_executable::evaluate` → mode by `Request.mode`.
+`evaluateLifecycle` exercises roadmap cancel / goal replacement / blocked plan
+on top of the motion evaluator (still no live `NavigationManager` adapter):
+
+| Event | Stop / behavior |
+| --- | --- |
+| Cancel | `cancelled` (straight, turn-and-walk, lateral) |
+| Goal replacement | prior → `goal_replaced`; new request re-evaluated |
+| Blocked plan | `plan_blocked` (no motion command) |
+| Overshoot | `overshoot` (along-track settled, cross-track remains) |
+| Final settling | `SettlingYaw` then `goal_reached` when XY+yaw inside tolerance |
+
+Terrain footholds remain a later §6.2 slice. No live adapter in this PR.
+
+Dispatch: `nav_executable::evaluate` → mode by `Request.mode`; lifecycle via
+`evaluateLifecycle`.
 
 ## Module
 
@@ -78,6 +91,19 @@ Envelope seed mirrors `level_floor_sim_candidate_v0` supported speeds
 | `LateralRangeTooLongStop` | Stop `lateral_out_of_scope` (>0.15 m) |
 | `LateralAlongTrackRejectStop` | Stop `lateral_out_of_scope` |
 | `LateralStrafeUnavailableStop` | Stop `strafe_not_in_envelope` |
+
+### Lifecycle
+
+| Id | Expected |
+| --- | --- |
+| `CancelStop` | Stop `cancelled` (straight) |
+| `LifecycleCancelTurnAndWalk` | Stop `cancelled` mid turn-and-walk |
+| `LifecycleCancelLateral` | Stop `cancelled` mid lateral |
+| `LifecycleGoalReplacement` | Supersede `goal_replaced` + Progress on new goal |
+| `LifecycleBlockedPlan` | Stop `plan_blocked` |
+| `LifecycleOvershootStraight` / `OvershootStop` | Stop `overshoot` |
+| `TurnAndWalkFinalYawSettle` | Progress `settling_yaw` |
+| `LifecycleFinalSettlingComplete` | Stop `goal_reached` after settle |
 
 ## Build / test (from `hexapod-server/`)
 

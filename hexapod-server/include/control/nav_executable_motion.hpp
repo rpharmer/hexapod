@@ -19,6 +19,10 @@
  * goals (spot-turn to path bearing, then walk forward; optional final yaw
  * settle), and short lateral correction (hold heading; body ±Y within the
  * TRIPOD strafe seed).
+ *
+ * Lifecycle (pure): cancel, goal replacement, blocked plan, overshoot, and
+ * final settling are exercised via evaluateLifecycle / fixtures — still no
+ * live NavigationManager wiring.
  */
 namespace nav_executable {
 
@@ -59,6 +63,13 @@ enum class FixtureId {
     LateralRangeTooLongStop,
     LateralAlongTrackRejectStop,
     LateralStrafeUnavailableStop,
+    // §6.1 lifecycle exercises
+    LifecycleCancelTurnAndWalk,
+    LifecycleCancelLateral,
+    LifecycleGoalReplacement,
+    LifecycleBlockedPlan,
+    LifecycleOvershootStraight,
+    LifecycleFinalSettlingComplete,
 };
 
 enum class OutcomeKind { Progress, Adjust, Stop };
@@ -75,6 +86,8 @@ enum class StopReason {
     YawNotInEnvelope,
     LateralOutOfScope,
     StrafeNotInEnvelope,
+    GoalReplaced,
+    PlanBlocked,
 };
 
 enum class AdjustReason {
@@ -152,15 +165,34 @@ struct Decision {
     const char* detail{""};
 };
 
+/** Optional previous active request + blocked-plan flag for lifecycle fixtures. */
+struct LifecycleInput {
+    Request request{};
+    /** When true, refuse motion with PlanBlocked (planner/map block). */
+    bool plan_blocked{false};
+    /** Prior in-flight request; differing request_id → GoalReplaced then re-evaluate. */
+    std::optional<Request> active_request{};
+};
+
+struct LifecycleDecision {
+    /** Present when active_request was superseded by a new request_id. */
+    std::optional<Decision> superseded{};
+    Decision current{};
+};
+
 struct Fixture {
     FixtureId id{};
     const char* label{""};
     QualifiedEnvelope envelope{};
     Request request{};
+    LifecycleInput lifecycle{};
+    bool use_lifecycle{false};
     OutcomeKind expected_kind{OutcomeKind::Stop};
     StopReason expected_stop{StopReason::None};
     AdjustReason expected_adjust{AdjustReason::None};
     ApproachPhase expected_phase{ApproachPhase::None};
+    bool expect_superseded{false};
+    StopReason expected_superseded_stop{StopReason::None};
 };
 
 [[nodiscard]] QualifiedEnvelope tripodLevelFloorSeedEnvelope();
@@ -171,6 +203,8 @@ struct Fixture {
                                            const Request& request);
 [[nodiscard]] Decision evaluateLateralCorrection(const QualifiedEnvelope& envelope,
                                                  const Request& request);
+[[nodiscard]] LifecycleDecision evaluateLifecycle(const QualifiedEnvelope& envelope,
+                                                  const LifecycleInput& input);
 [[nodiscard]] Fixture makeFixture(FixtureId id);
 [[nodiscard]] const char* outcomeKindName(OutcomeKind kind);
 [[nodiscard]] const char* stopReasonName(StopReason reason);

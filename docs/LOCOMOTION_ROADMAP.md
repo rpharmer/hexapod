@@ -289,8 +289,9 @@ fixture and publish the supported profile only after its stated gate.
   stance-shift frozen opt-in; physical supply deferred with the pilot.
 - §6.1: [navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md)
   — pure `nav_executable_motion` Progress/Adjust/Stop against the §3 TRIPOD
-  envelope seed: straight approach, turn-and-walk (Turning / Walking /
-  SettlingYaw), and short lateral correction (Strafing ≤0.15 m at 0.05 m/s)
+  envelope seed: straight, turn-and-walk, short lateral, plus lifecycle
+  fixtures (cancel / goal replacement / blocked plan / overshoot / final
+  settling) via `evaluateLifecycle`
   (`scripts/list_navigation_executable_footholds.py`). Defaults off; no live
   NavigationManager adapter; sensor/ToF deferred. Next: opt-in live adapter
   or §6.2 terrain fixtures.
