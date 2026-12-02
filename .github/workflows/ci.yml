@@ -80,7 +80,24 @@ jobs:
           set -euo pipefail
           # shellcheck disable=SC1091
           source scripts/lib/pinocchio_env.sh
-          ./scripts/verify.sh
+          log_file="$RUNNER_TEMP/hexapod-verify.log"
+          if ./scripts/verify.sh 2>&1 | tee "$log_file"; then
+            exit 0
+          else
+            verify_status=$?
+          fi
+
+          # Surface the cause in the check annotations as well as the full log.
+          awk '
+            /fatal error:|error:|CMake Error|undefined reference|Killed signal|[0-9]+ - .+[(](Failed|Timeout|Not Run)[)]/ {
+              message = $0
+              gsub(/%/, "%25", message)
+              gsub(/\r/, "%0D", message)
+              print "::error::" message
+              if (++count == 20) exit
+            }
+          ' "$log_file"
+          exit "$verify_status"
 
       - name: Show compiler cache stats
         if: always()
