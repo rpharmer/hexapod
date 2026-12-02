@@ -215,11 +215,13 @@ shadow unit compares numeric vs geometry decisions on the three fixtures.
 
 `HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW=1` / qualify `--body-foothold-shadow`
 (requires `--wave-support-exchange`) runs observation-only
-`evaluateShadow` at WAVE exchange book `Transfer::Started`. It emits a
-`body_foothold_shadow` JSON line and must not gate release or change
-physics digests. Short-route digest screen: one diagonal + one stop before
-full BATCH5. Next after green shadow digests: `fitRateFeasibleSwing`
-finalists, then batch 4 live WAVE exchange.
+`evaluateShadow` at WAVE exchange proposal events and book
+`Transfer::Started` (`event=proposal|book`). It emits
+`body_foothold_shadow` JSON and must not gate release or change physics
+digests. Geometry finalists run `fitRateFeasibleSwing` (at most six) and
+record `used_rate_fit` / fitted arrival/duration. Short-route digest
+screen: one diagonal + one stop before full BATCH5. Next: batch 4 live
+WAVE exchange publish (still default off).
 
 ## Acceptance and experiment decisions
 

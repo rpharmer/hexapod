@@ -2,12 +2,16 @@
 
 #include "body_controller.hpp"
 #include "foot_reachability.hpp"
+#include "leg_fk.hpp"
+#include "leg_ik.hpp"
+#include "rate_feasible_swing.hpp"
 #include "support_assessment.hpp"
 #include "support_exchange_preview.hpp"
 
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <string_view>
 
 namespace body_foothold {
@@ -250,6 +254,73 @@ double motionBudgetS(const Request& req) {
            req.landing_proof_reserve_s;
 }
 
+LegState legStateFromJoints(const Vec3& joints_rad) {
+    LegState state{};
+    state.joint_state[0].pos_rad = AngleRad{joints_rad.x};
+    state.joint_state[1].pos_rad = AngleRad{joints_rad.y};
+    state.joint_state[2].pos_rad = AngleRad{joints_rad.z};
+    return state;
+}
+
+Vec3 jointsFromLegState(const LegState& state) {
+    return {state.joint_state[0].pos_rad.value, state.joint_state[1].pos_rad.value,
+            state.joint_state[2].pos_rad.value};
+}
+
+struct RateFitScreen {
+    bool ok{false};
+    BindingConstraint binding{BindingConstraint::Rate};
+    double arrival_s{std::numeric_limits<double>::quiet_NaN()};
+    double duration_s{std::numeric_limits<double>::quiet_NaN()};
+};
+
+RateFitScreen fitFinalistSwing(const MeasuredSnapshot& snap, const Request& req,
+                               const HexapodGeometry& geometry, const Vec3& touchdown_world,
+                               double available_s) {
+    RateFitScreen out{};
+    if (!(req.command_dt_s >= 0.001) || !(available_s > 3.0 * req.command_dt_s) ||
+        !(req.rate_scale > 0.0) || !(req.lift_clearance_m > 0.0)) {
+        out.binding = BindingConstraint::Rate;
+        return out;
+    }
+    const auto& geo = geometry.legGeometry[static_cast<std::size_t>(req.donor)];
+    const auto& evidence = snap.legs[static_cast<std::size_t>(req.donor)];
+    const LegState issued = legStateFromJoints(evidence.issued_joints_rad);
+    for (const auto& joint : issued.joint_state) {
+        if (!std::isfinite(joint.pos_rad.value)) {
+            out.binding = BindingConstraint::InvalidEvidence;
+            return out;
+        }
+    }
+    const auto pose = makePose(snap);
+    LegFK fk;
+    const Vec3 start_body = fk.footInBodyFrame(issued, geo).pos_body_m;
+    const Vec3 land_body = pose.toBody(touchdown_world, 0.0);
+    if (!std::isfinite(start_body.x) || !std::isfinite(land_body.x)) {
+        out.binding = BindingConstraint::Reach;
+        return out;
+    }
+    const Vec3 apex{0.5 * (start_body.x + land_body.x), 0.5 * (start_body.y + land_body.y),
+                    0.5 * (start_body.z + land_body.z) + req.lift_clearance_m};
+    const auto lift = LegIK::solveReachableFoot(FootTarget{apex}, geo);
+    const auto landing = LegIK::solveReachableFoot(FootTarget{land_body}, geo);
+    if (!lift || !landing) {
+        out.binding = BindingConstraint::Reach;
+        return out;
+    }
+    const auto fit = fitRateFeasibleSwing(issued, *lift, *landing, geo, available_s,
+                                          req.command_dt_s, req.rate_scale);
+    if (!fit) {
+        out.binding = BindingConstraint::Rate;
+        return out;
+    }
+    out.ok = true;
+    out.binding = BindingConstraint::None;
+    out.arrival_s = fit->arrival_s;
+    out.duration_s = fit->duration_s;
+    return out;
+}
+
 }  // namespace
 
 std::string_view fixtureLabel(FixtureId id) {
@@ -412,6 +483,13 @@ void alignFixtureToGeometry(FixtureCase& fixture, const HexapodGeometry& geometr
     for (int leg = 0; leg < kNumLegs; ++leg) {
         auto& evidence = fixture.snapshot.legs[static_cast<std::size_t>(leg)];
         evidence.stance_anchor_world = pose.toWorld(nominal[static_cast<std::size_t>(leg)], 0.0);
+        if (const auto joints = LegIK::solveReachableFoot(
+                FootTarget{nominal[static_cast<std::size_t>(leg)]},
+                geometry.legGeometry[static_cast<std::size_t>(leg)])) {
+            evidence.issued_joints_rad = jointsFromLegState(*joints);
+            evidence.measured_joints_rad = evidence.issued_joints_rad;
+            evidence.joints_valid = true;
+        }
     }
     const int donor = fixture.request.donor;
     // Keep the nominal donor stance as the touchdown seed so annulus screens
@@ -572,6 +650,77 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
             }
             ++fitted;
 
+            RateFitScreen rate_fit{};
+            double arrival_s = std::min(request.nominal_touchdown_s, budget);
+            double support_need = need;
+            if (geometry != nullptr) {
+                // Finalists get a full rate-limited swing fit; failure is Rate/Reach.
+                rate_fit = fitFinalistSwing(snapshot, request, *geometry, touchdown, budget);
+                if (!rate_fit.ok) {
+                    if ((path.kind == BodyPathKind::Hold || path.kind == BodyPathKind::Slowdown) &&
+                        best_prepare.kind != DecisionKind::Prepare) {
+                        Proposal prep{};
+                        prep.source_sample_id = snapshot.sample_id;
+                        prep.command_identity = request.command_identity;
+                        prep.frame_epoch = snapshot.frame_epoch;
+                        prep.donor = request.donor;
+                        prep.receiving_mask = request.receiving_mask;
+                        prep.body_path = path.kind;
+                        prep.touchdown_world = touchdown;
+                        prep.earliest_release_s = request.earliest_release_s;
+                        prep.arrival_s = arrival_s;
+                        prep.confirm_by_s = request.confirm_by_s;
+                        prep.support_reserve_s = horizon - need;
+                        prep.reach_reserve_m = reach;
+                        prep.following_support_s = request.following_support_horizon_s;
+                        prep.following_feasible = request.following_support_horizon_s >=
+                                                   request.min_following_support_s;
+                        prep.limiting_leg = request.donor;
+                        prep.used_geometry_helpers = true;
+                        prep.annulus_reach_margin_m = geometry_screen.annulus_margin_m;
+                        prep.polygon_clearance_m = geometry_screen.polygon_clearance_m;
+                        prep.forecast_support_s = geometry_screen.forecast_support_s;
+                        best_prepare =
+                            prepare(rate_fit.binding, prep, screened, fitted);
+                    }
+                    continue;
+                }
+                arrival_s = rate_fit.arrival_s;
+                support_need = rate_fit.duration_s + request.landing_proof_reserve_s;
+                if (horizon + 1e-9 < support_need) {
+                    if ((path.kind == BodyPathKind::Hold || path.kind == BodyPathKind::Slowdown) &&
+                        best_prepare.kind != DecisionKind::Prepare) {
+                        Proposal prep{};
+                        prep.source_sample_id = snapshot.sample_id;
+                        prep.command_identity = request.command_identity;
+                        prep.frame_epoch = snapshot.frame_epoch;
+                        prep.donor = request.donor;
+                        prep.receiving_mask = request.receiving_mask;
+                        prep.body_path = path.kind;
+                        prep.touchdown_world = touchdown;
+                        prep.earliest_release_s = request.earliest_release_s;
+                        prep.arrival_s = arrival_s;
+                        prep.confirm_by_s = request.confirm_by_s;
+                        prep.support_reserve_s = horizon - support_need;
+                        prep.reach_reserve_m = reach;
+                        prep.following_support_s = request.following_support_horizon_s;
+                        prep.following_feasible = request.following_support_horizon_s >=
+                                                   request.min_following_support_s;
+                        prep.limiting_leg = request.donor;
+                        prep.used_geometry_helpers = true;
+                        prep.used_rate_fit = true;
+                        prep.fitted_arrival_s = rate_fit.arrival_s;
+                        prep.fitted_duration_s = rate_fit.duration_s;
+                        prep.annulus_reach_margin_m = geometry_screen.annulus_margin_m;
+                        prep.polygon_clearance_m = geometry_screen.polygon_clearance_m;
+                        prep.forecast_support_s = geometry_screen.forecast_support_s;
+                        best_prepare = prepare(BindingConstraint::InsufficientTime, prep,
+                                               screened, fitted);
+                    }
+                    continue;
+                }
+            }
+
             Proposal proposal{};
             proposal.source_sample_id = snapshot.sample_id;
             proposal.command_identity = request.command_identity;
@@ -581,9 +730,9 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
             proposal.body_path = path.kind;
             proposal.touchdown_world = touchdown;
             proposal.earliest_release_s = request.earliest_release_s;
-            proposal.arrival_s = std::min(request.nominal_touchdown_s, budget);
+            proposal.arrival_s = arrival_s;
             proposal.confirm_by_s = request.confirm_by_s;
-            proposal.support_reserve_s = horizon - need;
+            proposal.support_reserve_s = horizon - support_need;
             proposal.reach_reserve_m = reach;
             proposal.following_support_s = request.following_support_horizon_s;
             // A positive geometric following forecast may tighten the request
@@ -601,6 +750,11 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
             proposal.annulus_reach_margin_m = geometry_screen.annulus_margin_m;
             proposal.polygon_clearance_m = geometry_screen.polygon_clearance_m;
             proposal.forecast_support_s = geometry_screen.forecast_support_s;
+            if (rate_fit.ok) {
+                proposal.used_rate_fit = true;
+                proposal.fitted_arrival_s = rate_fit.arrival_s;
+                proposal.fitted_duration_s = rate_fit.duration_s;
+            }
 
             if (request.following_step_required && !proposal.following_feasible) {
                 if (best_prepare.kind != DecisionKind::Prepare) {
@@ -661,10 +815,12 @@ void appendJsonNumber(char* buffer, std::size_t capacity, double value) {
 }  // namespace
 
 Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
-                        const HexapodGeometry* geometry, std::uint64_t time_us) {
+                        const HexapodGeometry* geometry, std::uint64_t time_us,
+                        const char* event) {
     const Decision decision = evaluate(snapshot, request, geometry);
     const char* kind = decision.kind == DecisionKind::Feasible ? "feasible"
         : decision.kind == DecisionKind::Prepare ? "prepare" : "refuse";
+    const char* event_label = (event && event[0] != '\0') ? event : "book";
     char measured_s[32];
     char following_s[32];
     char required_s[32];
@@ -673,11 +829,11 @@ Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request
     appendJsonNumber(required_s, sizeof(required_s), request.required_swing_s);
     std::fprintf(stderr,
         "{\"kind\":\"body_foothold_shadow\",\"schema_version\":1,"
-        "\"time_us\":%llu,\"sample_id\":%llu,\"donor\":%d,\"receiving_mask\":%u,"
-        "\"decision\":\"%s\",\"binding\":%d,\"screened\":%d,\"fitted\":%d,"
-        "\"measured_support_s\":%s,\"following_support_s\":%s,"
-        "\"required_swing_s\":%s,\"helpers\":%s",
-        static_cast<unsigned long long>(time_us),
+        "\"event\":\"%s\",\"time_us\":%llu,\"sample_id\":%llu,\"donor\":%d,"
+        "\"receiving_mask\":%u,\"decision\":\"%s\",\"binding\":%d,"
+        "\"screened\":%d,\"fitted\":%d,\"measured_support_s\":%s,"
+        "\"following_support_s\":%s,\"required_swing_s\":%s,\"helpers\":%s",
+        event_label, static_cast<unsigned long long>(time_us),
         static_cast<unsigned long long>(snapshot.sample_id), request.donor,
         request.receiving_mask, kind, static_cast<int>(decision.binding),
         decision.candidates_screened, decision.candidates_fitted,
@@ -687,17 +843,26 @@ Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request
         char support_reserve[32];
         char reach_reserve[32];
         char forecast_support[32];
+        char fitted_arrival[32];
+        char fitted_duration[32];
         appendJsonNumber(support_reserve, sizeof(support_reserve),
                          decision.proposal->support_reserve_s);
         appendJsonNumber(reach_reserve, sizeof(reach_reserve),
                          decision.proposal->reach_reserve_m);
         appendJsonNumber(forecast_support, sizeof(forecast_support),
                          decision.proposal->forecast_support_s);
+        appendJsonNumber(fitted_arrival, sizeof(fitted_arrival),
+                         decision.proposal->fitted_arrival_s);
+        appendJsonNumber(fitted_duration, sizeof(fitted_duration),
+                         decision.proposal->fitted_duration_s);
         std::fprintf(stderr,
             ",\"support_reserve_s\":%s,\"reach_reserve_m\":%s,"
-            "\"forecast_support_s\":%s,\"following_feasible\":%s",
+            "\"forecast_support_s\":%s,\"following_feasible\":%s,"
+            "\"rate_fit\":%s,\"fitted_arrival_s\":%s,\"fitted_duration_s\":%s",
             support_reserve, reach_reserve, forecast_support,
-            decision.proposal->following_feasible ? "true" : "false");
+            decision.proposal->following_feasible ? "true" : "false",
+            decision.proposal->used_rate_fit ? "true" : "false", fitted_arrival,
+            fitted_duration);
     }
     std::fprintf(stderr, "}\n");
     return decision;

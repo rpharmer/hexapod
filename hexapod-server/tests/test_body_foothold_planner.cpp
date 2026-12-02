@@ -172,8 +172,33 @@ void testGeometryHelperShadowOnAlignedFixtures() {
             check(std::isfinite(shadowed.proposal->forecast_support_s) &&
                       shadowed.proposal->forecast_support_s > 0.0,
                   "feasible geometry path records a positive support forecast");
+            check(shadowed.proposal->used_rate_fit, "feasible geometry path runs rate fit");
+            check(std::isfinite(shadowed.proposal->fitted_duration_s) &&
+                      shadowed.proposal->fitted_duration_s > 0.0,
+                  "rate fit records a positive fitted duration");
+            check(std::isfinite(shadowed.proposal->fitted_arrival_s) &&
+                      shadowed.proposal->fitted_arrival_s > 0.0,
+                  "rate fit records a positive fitted arrival");
         }
     }
+}
+
+void testRateFitRejectsImpossibleBudget() {
+    const HexapodGeometry geometry = defaultHexapodGeometry();
+    auto fixture = body_foothold::makeFixture(FixtureId::PositiveSupportedReturn);
+    body_foothold::alignFixtureToGeometry(fixture, geometry);
+    // Keep support evidence, but starve the rate fitter with an impossible tick.
+    fixture.request.command_dt_s = 0.20;
+    fixture.request.confirm_by_s = 0.30;
+    fixture.request.required_swing_s = 0.22;
+    const auto decision =
+        body_foothold::evaluate(fixture.snapshot, fixture.request, &geometry);
+    check(decision.kind != DecisionKind::Feasible,
+          "impossible rate-fit budget cannot release");
+    check(decision.binding == BindingConstraint::Rate ||
+              decision.binding == BindingConstraint::InsufficientTime ||
+              decision.binding == BindingConstraint::ExhaustedBudget,
+          "impossible rate-fit budget surfaces Rate/time binding");
 }
 
 }  // namespace
@@ -188,6 +213,7 @@ int main() {
     testAlignedNominalTouchdownInAnnulus();
     testEvaluateShadowMatchesEvaluate();
     testGeometryHelperShadowOnAlignedFixtures();
+    testRateFitRejectsImpossibleBudget();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }

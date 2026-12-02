@@ -103,6 +103,12 @@ struct Request {
     double following_support_horizon_s{};
     double min_following_support_s{0.080};
     bool following_step_required{true};
+    /** Control tick used by finalist `fitRateFeasibleSwing` (default 5 ms). */
+    double command_dt_s{0.005};
+    /** Joint rate scale passed to the fitter (1.0 = full walk slew). */
+    double rate_scale{1.0};
+    /** Body-frame toe rise used to seed the apex waypoint for the fitter. */
+    double lift_clearance_m{0.025};
 };
 
 struct BodyPathSample {
@@ -133,6 +139,10 @@ struct Proposal {
     double annulus_reach_margin_m{std::numeric_limits<double>::quiet_NaN()};
     double polygon_clearance_m{std::numeric_limits<double>::quiet_NaN()};
     double forecast_support_s{std::numeric_limits<double>::quiet_NaN()};
+    /** True when finalist `fitRateFeasibleSwing` contributed arrival/duration. */
+    bool used_rate_fit{false};
+    double fitted_arrival_s{std::numeric_limits<double>::quiet_NaN()};
+    double fitted_duration_s{std::numeric_limits<double>::quiet_NaN()};
 };
 
 struct Decision {
@@ -161,9 +171,11 @@ void alignFixtureToGeometry(FixtureCase& fixture, const HexapodGeometry& geometr
 
 /** Opt-in simulation shadow (`HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW=1`). Default off. */
 [[nodiscard]] bool shadowEnabled();
-/** Evaluate without mutating control and emit one JSON observation line. */
+/** Evaluate without mutating control and emit one JSON observation line.
+ * `event` labels the live hook (`"proposal"` or `"book"`). */
 [[nodiscard]] Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
-                                      const HexapodGeometry* geometry, std::uint64_t time_us);
+                                      const HexapodGeometry* geometry, std::uint64_t time_us,
+                                      const char* event = "book");
 
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);

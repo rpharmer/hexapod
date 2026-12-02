@@ -2284,12 +2284,115 @@ LegTargets BodyController::update(const RobotState& est,
                     }
                 }
                 auto decision = transfer.update(preparation_window, start, est.sample_id, ready);
-                if (coordinate_wave_transfer && traceFootholdReach && preparation_window &&
+                const auto emit_body_foothold_shadow = [&](const char* event) {
+                    if (!body_foothold::shadowEnabled()) {
+                        return;
+                    }
+                    const WaveReceivingGroup* shadow_group =
+                        proposed_group ? &*proposed_group
+                                       : (wave_receiving_group_ ? &*wave_receiving_group_ : nullptr);
+                    const WaveExchangeWindow* shadow_window =
+                        proposed_window ? &*proposed_window
+                                        : (wave_exchange_window_ ? &*wave_exchange_window_ : nullptr);
+                    if (!shadow_group || (!shadow_window && !fitted_swing)) {
+                        return;
+                    }
+                    body_foothold::MeasuredSnapshot shadow_snap{};
+                    shadow_snap.command_time_us = exchange_now;
+                    shadow_snap.acquisition_time_us = exchange_now;
+                    shadow_snap.sample_id = est.sample_id;
+                    shadow_snap.frame_epoch = 1;
+                    shadow_snap.pose_valid = measured_pose_valid || est.has_body_twist_state;
+                    shadow_snap.body_position_world = exchange_pose.origin_world;
+                    shadow_snap.body_rpy_rad = {exchange_pose.orientation.x,
+                                                exchange_pose.orientation.y,
+                                                exchange_pose.orientation.z};
+                    shadow_snap.body_twist_world_mps = exchange_pose.velocity_world;
+                    shadow_snap.body_yaw_rate_radps = exchange_pose.angular_rate_body.z;
+                    shadow_snap.intent_generation = 1;
+                    shadow_snap.command_identity = 1;
+                    shadow_snap.floor_height_m = 0.0;
+                    shadow_snap.landing_patch_known = true;
+                    unsigned shadow_mask = 0;
+                    for (int foot : shadow_group->legs) shadow_mask |= 1u << foot;
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        auto& evidence = shadow_snap.legs[static_cast<std::size_t>(foot)];
+                        evidence.joints_valid = std::isfinite(
+                            est.leg_states[foot].joint_state[0].pos_rad.value);
+                        evidence.contact_raw = est.foot_contacts[foot];
+                        evidence.contact_fused = est.foot_contacts[foot];
+                        evidence.load_n = est.foot_normal_impulse_ns[foot] / std::max(dt_s, 1e-6);
+                        evidence.joint_age_us = 0;
+                        evidence.measured_joints_rad = {
+                            est.leg_states[foot].joint_state[0].pos_rad.value,
+                            est.leg_states[foot].joint_state[1].pos_rad.value,
+                            est.leg_states[foot].joint_state[2].pos_rad.value};
+                        if (issued_targets) {
+                            const auto& geo = geometry_.legGeometry[foot];
+                            evidence.issued_joints_rad = {
+                                issued_targets->leg_states[foot].joint_state[0].pos_rad.value,
+                                issued_targets->leg_states[foot].joint_state[1].pos_rad.value,
+                                issued_targets->leg_states[foot].joint_state[2].pos_rad.value};
+                            evidence.stance_anchor_world = exchange_pose.toWorld(
+                                LegFK{}.footInBodyFrame(issued_targets->leg_states[foot], geo)
+                                    .pos_body_m,
+                                0.0);
+                        } else {
+                            evidence.issued_joints_rad = evidence.measured_joints_rad;
+                        }
+                    }
+                    body_foothold::Request shadow_req{};
+                    shadow_req.intent_generation = 1;
+                    shadow_req.proposal_identity = est.sample_id;
+                    shadow_req.command_identity = 1;
+                    shadow_req.donor = leg;
+                    shadow_req.next_donor = next_donor;
+                    shadow_req.receiving_mask = shadow_mask;
+                    shadow_req.nominal_lift_s = preparation_s;
+                    shadow_req.landing_proof_reserve_s =
+                        shadow_window ? shadow_window->landing_grace_s : kGraceS;
+                    shadow_req.stance_height_m = commanded_body_height_m;
+                    shadow_req.margin_m = margin_required;
+                    shadow_req.inset_m = policy.support_inset_m;
+                    shadow_req.measured_support_horizon_s = fitted_horizon.duration_s > 0.0
+                        ? fitted_horizon.duration_s
+                        : proposed_horizon.duration_s;
+                    shadow_req.following_support_horizon_s =
+                        fitted_following_support_s.value_or(0.0);
+                    shadow_req.following_step_required = next_donor >= 0;
+                    shadow_req.command_dt_s = command_dt_s;
+                    shadow_req.rate_scale = walkSlewNoLoadFraction();
+                    if (shadow_window) {
+                        shadow_req.earliest_release_s =
+                            std::max(0.0, (shadow_window->release_us - exchange_now) * 1e-6);
+                        shadow_req.confirm_by_s =
+                            std::max(0.0, (shadow_window->deadline_us - exchange_now) * 1e-6);
+                    } else {
+                        shadow_req.earliest_release_s = preparation_s;
+                        shadow_req.confirm_by_s =
+                            preparation_s + fitted_swing->duration_s + kGraceS;
+                    }
+                    shadow_req.nominal_touchdown_s =
+                        fitted_swing ? fitted_swing->arrival_s : shadow_req.confirm_by_s;
+                    shadow_req.required_swing_s =
+                        fitted_swing ? fitted_swing->duration_s : shadow_req.confirm_by_s;
+                    if (shadow_snap.legs[static_cast<std::size_t>(leg)].stance_anchor_world) {
+                        shadow_req.nominal_touchdown_world =
+                            *shadow_snap.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
+                    }
+                    // Observation only: never gates release or mutates ownership.
+                    (void)body_foothold::evaluateShadow(shadow_snap, shadow_req, &geometry_,
+                                                        exchange_now, event);
+                };
+                if (coordinate_wave_transfer && preparation_window &&
                     (propose_transfer || prepare_fitted_release || retry_deferred)) {
-                    std::fprintf(stderr, "[wave-exchange-proposal] time_us=%llu leg=%d loaded_margin_m=%.6f "
-                        "receiver_fills=%d fitted_departure=%d deferred=%d group=%d busy=%d\n",
-                        static_cast<unsigned long long>(exchange_now), leg, loaded_margin, receiver_fills_gap,
-                        prepare_fitted_release, retry_deferred, proposed_group.has_value(), wave_exchange_donor_ >= 0);
+                    if (traceFootholdReach) {
+                        std::fprintf(stderr, "[wave-exchange-proposal] time_us=%llu leg=%d loaded_margin_m=%.6f "
+                            "receiver_fills=%d fitted_departure=%d deferred=%d group=%d busy=%d\n",
+                            static_cast<unsigned long long>(exchange_now), leg, loaded_margin, receiver_fills_gap,
+                            prepare_fitted_release, retry_deferred, proposed_group.has_value(), wave_exchange_donor_ >= 0);
+                    }
+                    emit_body_foothold_shadow("proposal");
                 }
                 const auto trace_exchange_timing = [&](double prepare_s, double ascent_wait_s,
                                                        double window_s, double horizon_limit_s) {
@@ -2396,73 +2499,8 @@ LegTargets BodyController::update(const RobotState& est,
                                 margin_required, policy.support_inset_m, kWaveSupportShiftM);
                         }
                     }
-                    if (decision == Transfer::Started && body_foothold::shadowEnabled() &&
-                        proposed_group && proposed_window) {
-                        body_foothold::MeasuredSnapshot shadow_snap{};
-                        shadow_snap.command_time_us = exchange_now;
-                        shadow_snap.acquisition_time_us = exchange_now;
-                        shadow_snap.sample_id = est.sample_id;
-                        shadow_snap.frame_epoch = 1;
-                        shadow_snap.pose_valid = measured_pose_valid || est.has_body_twist_state;
-                        shadow_snap.body_position_world = exchange_pose.origin_world;
-                        shadow_snap.body_rpy_rad = {exchange_pose.orientation.x,
-                                                    exchange_pose.orientation.y,
-                                                    exchange_pose.orientation.z};
-                        shadow_snap.body_twist_world_mps = exchange_pose.velocity_world;
-                        shadow_snap.body_yaw_rate_radps = exchange_pose.angular_rate_body.z;
-                        shadow_snap.intent_generation = 1;
-                        shadow_snap.command_identity = 1;
-                        shadow_snap.floor_height_m = 0.0;
-                        shadow_snap.landing_patch_known = true;
-                        unsigned shadow_mask = 0;
-                        for (int foot : proposed_group->legs) shadow_mask |= 1u << foot;
-                        for (int foot = 0; foot < kNumLegs; ++foot) {
-                            auto& evidence = shadow_snap.legs[static_cast<std::size_t>(foot)];
-                            evidence.joints_valid = std::isfinite(
-                                est.leg_states[foot].joint_state[0].pos_rad.value);
-                            evidence.contact_raw = est.foot_contacts[foot];
-                            evidence.contact_fused = est.foot_contacts[foot];
-                            evidence.load_n = est.foot_normal_impulse_ns[foot] / std::max(dt_s, 1e-6);
-                            evidence.joint_age_us = 0;
-                            if (issued_targets) {
-                                const auto& geo = geometry_.legGeometry[foot];
-                                evidence.stance_anchor_world = exchange_pose.toWorld(
-                                    LegFK{}.footInBodyFrame(issued_targets->leg_states[foot], geo)
-                                        .pos_body_m,
-                                    0.0);
-                            }
-                        }
-                        body_foothold::Request shadow_req{};
-                        shadow_req.intent_generation = 1;
-                        shadow_req.proposal_identity = est.sample_id;
-                        shadow_req.command_identity = 1;
-                        shadow_req.donor = leg;
-                        shadow_req.next_donor = next_donor;
-                        shadow_req.receiving_mask = shadow_mask;
-                        shadow_req.earliest_release_s =
-                            std::max(0.0, (proposed_window->release_us - exchange_now) * 1e-6);
-                        shadow_req.confirm_by_s =
-                            std::max(0.0, (proposed_window->deadline_us - exchange_now) * 1e-6);
-                        shadow_req.nominal_lift_s = preparation_s;
-                        shadow_req.nominal_touchdown_s =
-                            fitted_swing ? fitted_swing->arrival_s : shadow_req.confirm_by_s;
-                        shadow_req.required_swing_s =
-                            fitted_swing ? fitted_swing->duration_s : shadow_req.confirm_by_s;
-                        shadow_req.landing_proof_reserve_s = proposed_window->landing_grace_s;
-                        shadow_req.stance_height_m = commanded_body_height_m;
-                        shadow_req.margin_m = margin_required;
-                        shadow_req.inset_m = policy.support_inset_m;
-                        shadow_req.measured_support_horizon_s = fitted_horizon.duration_s;
-                        shadow_req.following_support_horizon_s =
-                            fitted_following_support_s.value_or(0.0);
-                        shadow_req.following_step_required = next_donor >= 0;
-                        if (shadow_snap.legs[static_cast<std::size_t>(leg)].stance_anchor_world) {
-                            shadow_req.nominal_touchdown_world =
-                                *shadow_snap.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
-                        }
-                        // Observation only: never gates release or mutates ownership.
-                        (void)body_foothold::evaluateShadow(shadow_snap, shadow_req, &geometry_,
-                                                            exchange_now);
+                    if (decision == Transfer::Started && proposed_group && proposed_window) {
+                        emit_body_foothold_shadow("book");
                     }
                     if (decision == Transfer::Started && traceFootholdReach) {
                         std::fprintf(stderr, "[wave-exchange-book] time_us=%llu leg=%d release_us=%llu deadline_us=%llu\n",
