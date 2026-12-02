@@ -307,6 +307,6 @@ fixture and publish the supported profile only after its stated gate.
   (`scripts/list_navigation_executable_footholds.py`). Defaults off; sensor/ToF
   deferred. **§6 pure fixture track complete.**
 - Live adapter: [opt-in nav.goto executable footholds](NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md)
-  — `nav_executable_live` behind `HEXAPOD_NAV_EXECUTABLE_LIVE` /
-  `Tuning.NavExecutableFootholdsLive` (default off); measured owner retains
-  release; no sensor authority.
+  — `nav_executable_live` for `nav.goto` + `nav.waypoints` behind
+  `HEXAPOD_NAV_EXECUTABLE_LIVE` / `Tuning.NavExecutableFootholdsLive`
+  (default off); measured owner retains release; no sensor authority.

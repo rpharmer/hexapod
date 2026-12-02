@@ -426,8 +426,8 @@ GAPS = [
     {
         "id": "live_navigation_manager_adapter_followups",
         "detail": (
-            "Opt-in nav.goto executable adapter landed (default off). Follow-ups: "
-            "nav.waypoints path, §6.2–§6.4 live proposals, stacked PR merges."
+            "Opt-in nav.goto + nav.waypoints executable adapter landed (default off). "
+            "Follow-ups: §6.2–§6.4 live proposals, stacked PR merges."
         ),
     },
     {
@@ -525,7 +525,7 @@ def catalogue() -> dict[str, Any]:
         "gait_obstacle_recovery_fixtures": GAIT_OBSTACLE_RECOVERY_FIXTURES,
         "gaps": GAPS,
         "next_slice_recommendation": (
-            "stacked-pr-merges-or-live-waypoints-terrain-proposals"
+            "stacked-pr-merges-or-live-terrain-proposals"
         ),
     }
 

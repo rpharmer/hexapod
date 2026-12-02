@@ -134,4 +134,74 @@ const char* stopReasonName(nav_executable::StopReason reason) {
     return nav_executable::stopReasonName(reason);
 }
 
+bool isGoalArrivalStop(nav_executable::StopReason reason) {
+    return reason == nav_executable::StopReason::GoalReached ||
+           reason == nav_executable::StopReason::ZeroDisplacementGoal;
+}
+
+WaypointTickResult evaluateWaypointRouteTick(const WaypointTickInput& input) {
+    WaypointTickResult out{};
+    out.request_id = input.request_id;
+    out.waypoint_index = input.index;
+
+    if (input.waypoints == nullptr || input.waypoints->empty()) {
+        out.empty_route = true;
+        out.route_complete = true;
+        out.tick.sensor_authority = false;
+        out.tick.release_authority_measured_owner = true;
+        out.tick.defaults_promoted = false;
+        out.tick.live_applied = true;
+        out.tick.stop_navigation = true;
+        out.tick.intent = input.walk_base;
+        applyNavCommandToMotionIntent(NavCommand{}, out.tick.intent);
+        out.tick.detail = "empty_waypoint_route";
+        return out;
+    }
+
+    std::size_t index = input.index;
+    if (index >= input.waypoints->size()) {
+        index = input.waypoints->size() - 1;
+    }
+
+    std::optional<nav_executable::Request> active = input.active_request;
+    std::uint64_t request_id = input.request_id == 0 ? 1 : input.request_id;
+    // At most one advance per tick (arrival → next), then evaluate the active goal.
+    for (int pass = 0; pass < 2; ++pass) {
+        TickInput tick_in{};
+        tick_in.walk_base = input.walk_base;
+        tick_in.pose = input.pose;
+        tick_in.goal = (*input.waypoints)[index];
+        tick_in.requested_gait = input.requested_gait;
+        tick_in.cancel = input.cancel;
+        tick_in.plan_blocked = input.plan_blocked;
+        tick_in.require_final_yaw = (index + 1 == input.waypoints->size());
+        tick_in.request_id = request_id;
+        tick_in.active_request = active;
+        tick_in.envelope = input.envelope;
+
+        TickResult tick = evaluateTick(tick_in);
+        out.tick = tick;
+        out.waypoint_index = index;
+        out.request_id = request_id;
+
+        const bool arrival =
+            tick.lifecycle.current.kind == nav_executable::OutcomeKind::Stop &&
+            isGoalArrivalStop(tick.lifecycle.current.stop);
+        if (arrival && index + 1 < input.waypoints->size()) {
+            ++index;
+            ++request_id;
+            active.reset();
+            out.advanced = true;
+            continue;
+        }
+
+        if (arrival && index + 1 >= input.waypoints->size()) {
+            out.route_complete = true;
+            out.tick.stop_navigation = true;
+        }
+        break;
+    }
+    return out;
+}
+
 }  // namespace nav_executable_live

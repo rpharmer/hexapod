@@ -7,9 +7,10 @@
 #include <cstdint>
 #include <optional>
 #include <string_view>
+#include <vector>
 
 /** Opt-in live adapter: wire `nav_executable::evaluate` / `evaluateLifecycle`
- * into NavigationManager / `nav.goto` (roadmap §6 live path).
+ * into NavigationManager for `nav.goto` and `nav.waypoints` (roadmap §6 live path).
  *
  * Default off. Enable with `HEXAPOD_NAV_EXECUTABLE_LIVE=1` and/or
  * `nav_bridge.executable_footholds_live` / Tuning.NavExecutableFootholdsLive.
@@ -66,5 +67,35 @@ struct TickResult {
 
 [[nodiscard]] const char* stopReasonName(nav_executable::StopReason reason);
 [[nodiscard]] NavCommand bodyMotionToNavCommand(const nav_executable::BodyMotionCommand& cmd);
+
+/** Waypoint-route tick: drive toward `waypoints[index]`, advancing on GoalReached.
+ * Intermediate waypoints skip final-yaw settle; the last waypoint settles yaw.
+ * Same authority invariants as `evaluateTick`.
+ */
+struct WaypointTickInput {
+    MotionIntent walk_base{};
+    NavPose2d pose{};
+    const std::vector<NavPose2d>* waypoints{nullptr};
+    std::size_t index{0};
+    GaitType requested_gait{GaitType::TRIPOD};
+    bool cancel{false};
+    bool plan_blocked{false};
+    std::uint64_t request_id{1};
+    std::optional<nav_executable::Request> active_request{};
+    nav_executable::QualifiedEnvelope envelope{nav_executable::tripodLevelFloorSeedEnvelope()};
+};
+
+struct WaypointTickResult {
+    TickResult tick{};
+    std::size_t waypoint_index{0};
+    std::uint64_t request_id{1};
+    bool advanced{false};
+    bool route_complete{false};
+    bool empty_route{false};
+};
+
+[[nodiscard]] WaypointTickResult evaluateWaypointRouteTick(const WaypointTickInput& input);
+
+[[nodiscard]] bool isGoalArrivalStop(nav_executable::StopReason reason);
 
 }  // namespace nav_executable_live

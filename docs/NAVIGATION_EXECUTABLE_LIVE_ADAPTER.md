@@ -1,7 +1,11 @@
-# Opt-in live NavigationManager / nav.goto adapter
+# Opt-in live NavigationManager / nav.goto + nav.waypoints adapter
 
 Wires pure §6.1 `nav_executable::evaluate` / `evaluateLifecycle` into
-`NavigationManager::mergeIntent` for `nav.goto` (map-aware single goal).
+`NavigationManager::mergeIntent` for:
+
+- `nav.goto` (map-aware single goal)
+- `nav.waypoints` (raw waypoint route; advances on arrival)
+
 Defaults stay **off**. Measured owner retains release. Sensor / ToF authority
 stays deferred (`sensor_authority` always false).
 
@@ -10,7 +14,7 @@ Builds on the §6 pure fixture track
 
 ## Enable (opt-in)
 
-Either:
+Same flag family for both paths:
 
 ```bash
 export HEXAPOD_NAV_EXECUTABLE_LIVE=1
@@ -29,6 +33,8 @@ When both are off (default), the existing `NavLocomotionBridge` path is unchange
 
 ## Behaviour (when enabled)
 
+### `nav.goto`
+
 On each `mergeIntent` tick for an active map-aware goal:
 
 1. Build a §6.1 request from pose + goal (straight vs turn-and-walk by range).
@@ -36,8 +42,16 @@ On each `mergeIntent` tick for an active map-aware goal:
 3. Map Progress/Adjust → planar `MotionIntent`; Stop → zero planar command.
 4. Terminal stops complete / fail / cancel the navigation lifecycle.
 
-Map-unavailable (stale primary observations) still stops. Raw
-`nav.waypoints` keeps the legacy bridge (this slice is `nav.goto` only).
+Map-unavailable (stale primary observations) still stops.
+
+### `nav.waypoints`
+
+1. Drive toward `waypoints[index]` via the same evaluator.
+2. Intermediate waypoints skip final-yaw settle; the last waypoint settles yaw.
+3. On GoalReached / ZeroDisplacement, advance one waypoint (same tick) and
+   continue; completing the last waypoint completes navigation.
+4. Legacy `NavLocomotionBridge` stays idle while the live path owns planar
+   commands. Monitor exposes `executable_waypoint_index`.
 
 ## Authority
 
@@ -55,7 +69,7 @@ grant perception release authority.
 - Header: `hexapod-server/include/control/nav_executable_live_adapter.hpp`
 - Source: `hexapod-server/src/control/nav_executable_live_adapter.cpp`
 - Host test: `hexapod-server/tests/test_nav_executable_live_adapter.cpp`
-- Hook: `NavigationManager::mergeIntent` when live enabled + map-aware goal
+- Hook: `NavigationManager::mergeIntent` when live enabled for goto or waypoints
 
 ## Build / test (from `hexapod-server/`)
 
@@ -70,4 +84,3 @@ cmake --build build-tests -j2 --target test_nav_executable_live_adapter
 - Promoting the flag to a production default
 - Sensor / matrix-ToF authority
 - Live gait-choice / obstacle-recovery (§6.4) inside the manager
-- Changing raw waypoint (`nav.waypoints`) behaviour

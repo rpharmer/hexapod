@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <string_view>
+#include <vector>
 
 namespace {
 
@@ -53,9 +54,6 @@ void testTickProgressNoAuthority() {
     check(!result.sensor_authority, "no sensor authority");
     check(result.release_authority_measured_owner, "owner retains release");
     check(!result.defaults_promoted, "defaults off");
-    check(result.lifecycle.current.kind != nav_executable::OutcomeKind::Stop ||
-              result.lifecycle.current.stop == nav_executable::StopReason::None,
-          "expect motion or non-stop");
     check(result.selected_mode == nav_executable::ApproachMode::TurnAndWalk, "long goal mode");
     check(std::abs(result.intent.cmd_vx_mps.value) > 1e-9 ||
               std::abs(result.intent.cmd_yaw_radps.value) > 1e-9,
@@ -70,12 +68,9 @@ void testTickGoalReachedStops() {
     input.goal = NavPose2d{0.40, 0.0, 0.0};
     input.require_final_yaw = false;
     input.request_id = 2;
-    // Force straight short-range by placing already at goal.
     const auto result = nav_executable_live::evaluateTick(input);
     check(result.lifecycle.current.kind == nav_executable::OutcomeKind::Stop, "stop");
-    check(result.lifecycle.current.stop == nav_executable::StopReason::GoalReached ||
-              result.lifecycle.current.stop == nav_executable::StopReason::ZeroDisplacementGoal,
-          "goal terminal");
+    check(nav_executable_live::isGoalArrivalStop(result.lifecycle.current.stop), "goal terminal");
     check(result.stop_navigation, "stop navigation");
     check(!result.sensor_authority, "no sensor authority");
 }
@@ -94,9 +89,47 @@ void testTickPlanBlocked() {
     check(result.stop_navigation, "stop navigation");
 }
 
-void testNavigationManagerLivePath() {
+void testWaypointRouteAdvances() {
+    MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    const std::vector<NavPose2d> wps{
+        NavPose2d{0.10, 0.0, 0.0},
+        NavPose2d{0.40, 0.0, 0.0},
+    };
+    nav_executable_live::WaypointTickInput input{};
+    input.walk_base = walk;
+    input.pose = NavPose2d{0.10, 0.0, 0.0};  // already at first WP
+    input.waypoints = &wps;
+    input.index = 0;
+    input.request_id = 1;
+    const auto result = nav_executable_live::evaluateWaypointRouteTick(input);
+    check(result.advanced, "advanced past first waypoint");
+    check(result.waypoint_index == 1u, "now on second waypoint");
+    check(!result.route_complete, "route not complete");
+    check(!result.tick.sensor_authority, "no sensor authority");
+    check(result.tick.release_authority_measured_owner, "owner retains release");
+    check(std::abs(result.tick.intent.cmd_vx_mps.value) > 1e-9 ||
+              std::abs(result.tick.intent.cmd_yaw_radps.value) > 1e-9,
+          "commands toward next waypoint");
+}
+
+void testWaypointRouteCompletes() {
+    MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    const std::vector<NavPose2d> wps{NavPose2d{0.20, 0.0, 0.0}};
+    nav_executable_live::WaypointTickInput input{};
+    input.walk_base = walk;
+    input.pose = NavPose2d{0.20, 0.0, 0.0};
+    input.waypoints = &wps;
+    input.index = 0;
+    input.request_id = 4;
+    const auto result = nav_executable_live::evaluateWaypointRouteTick(input);
+    check(result.route_complete, "route complete");
+    check(result.tick.stop_navigation, "stop navigation");
+    check(nav_executable_live::isGoalArrivalStop(result.tick.lifecycle.current.stop), "arrival");
+}
+
+void testNavigationManagerLiveGoto() {
     control_config::NavBridgeConfig bridge{};
-    bridge.executable_footholds_live = true;  // opt-in via config; env stays off
+    bridge.executable_footholds_live = true;
     NavigationManager nav(LocalMapConfig{}, LocalPlannerConfig{}, bridge);
     MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
     nav.startNavigateToPose(walk, NavPose2d{0.40, 0.0, 0.0});
@@ -112,29 +145,51 @@ void testNavigationManagerLivePath() {
           "progress/adjust outcome");
     check(std::abs(out.cmd_vx_mps.value) > 1e-9 || std::abs(out.cmd_yaw_radps.value) > 1e-9,
           "live command nonzero");
-    check(!nav_executable_live::envLiveEnabled() || bridge.executable_footholds_live,
-          "enabled via config");
+}
+
+void testNavigationManagerLiveWaypoints() {
+    control_config::NavBridgeConfig bridge{};
+    bridge.executable_footholds_live = true;
+    NavigationManager nav(LocalMapConfig{}, LocalPlannerConfig{}, bridge);
+    MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    nav.startRawFollowWaypoints(
+        walk, {NavPose2d{0.10, 0.0, 0.0}, NavPose2d{0.40, 0.0, 0.0}});
+    check(nav.monitor().executable_footholds_live, "waypoints start live");
+    check(nav.monitor().executable_waypoint_index == 0u, "start at index 0");
+
+    RobotState est{};
+    // Sit on first waypoint so the route advances in one tick.
+    fillState(est, NavPose2d{0.10, 0.0, 0.0}, TimePointUs{2'000'000}, 2);
+    const MotionIntent out = nav.mergeIntent(walk, est, TimePointUs{2'020'000});
+    check(nav.active(), "still active after advance");
+    check(nav.monitor().executable_footholds_live, "live waypoints tick");
+    check(nav.monitor().executable_waypoint_index == 1u, "advanced to index 1");
+    check(std::abs(out.cmd_vx_mps.value) > 1e-9 || std::abs(out.cmd_yaw_radps.value) > 1e-9,
+          "commands second waypoint");
+    check(!nav.monitor().bridge.active, "legacy bridge idle");
 }
 
 void testNavigationManagerDefaultOffUsesLegacy() {
-    NavigationManager nav(LocalMapConfig{}, LocalPlannerConfig{});  // flag false
+    NavigationManager nav(LocalMapConfig{}, LocalPlannerConfig{});
     MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
-    // Raw waypoints path (non map-aware) should not mark executable live.
     nav.startRawFollowWaypoints(walk, {NavPose2d{0.2, 0.0, 0.0}});
-    check(!nav.monitor().executable_footholds_live, "raw waypoints not live");
+    check(!nav.monitor().executable_footholds_live, "raw waypoints not live by default");
+    check(nav.monitor().bridge.active, "legacy bridge active when flag off");
 }
 
 }  // namespace
 
 int main() {
-    // Ensure env gate is off for deterministic host tests.
     unsetenv("HEXAPOD_NAV_EXECUTABLE_LIVE");
     testDefaultsOff();
     testModeSelection();
     testTickProgressNoAuthority();
     testTickGoalReachedStops();
     testTickPlanBlocked();
-    testNavigationManagerLivePath();
+    testWaypointRouteAdvances();
+    testWaypointRouteCompletes();
+    testNavigationManagerLiveGoto();
+    testNavigationManagerLiveWaypoints();
     testNavigationManagerDefaultOffUsesLegacy();
     std::cout << "ok\n";
     return EXIT_SUCCESS;

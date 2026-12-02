@@ -44,6 +44,8 @@ struct NavigationMonitorSnapshot {
     bool executable_footholds_live{false};
     const char* executable_outcome{""};
     const char* executable_stop_reason{""};
+    /** Active waypoint index when live `nav.waypoints` path is engaged. */
+    std::size_t executable_waypoint_index{0};
 };
 
 class NavigationManager {
@@ -116,5 +118,6 @@ private:
     LocalMapSnapshot cached_map_snapshot_{};
 
     std::uint64_t executable_request_id_{0};
+    std::size_t executable_waypoint_index_{0};
     std::optional<nav_executable::Request> executable_active_request_{};
 };
