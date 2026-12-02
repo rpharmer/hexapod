@@ -346,7 +346,7 @@ double ks(std::vector<double> sample){if(sample.empty())return NAN;std::sort(sam
 void familyScreen(bool anchored){mixed=false;maneuver=true;cadence_us=20000;const auto prior=nodes();std::vector<double> weights;for(const auto& n:prior)weights.push_back(n.weight);
     // Fixed seeds/counts declared before execution. Unavailable runs remain in
     // every all-run calibration denominator with unknown PIT interval [0,1].
-    for(const auto [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}}){
+    for(const auto& [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}}){
         unsigned available=0,withheld=0,covered=0,min_steps=steps,max_steps=0;double peak_error=0,peak_rejected_error=0;uint64_t pruned=0;
         std::array<std::vector<cl::Pair>,4> pit;const auto started=std::chrono::steady_clock::now();
         struct Refusal {unsigned seed,steps;double total,global,anchored,new_drop;};std::vector<Refusal> refusals;
@@ -486,10 +486,10 @@ void historyCensus(){mixed=false;maneuver=true;cadence_us=20000;
     maneuver=false;cadence_us=10000;
 }
 void historyFeasibility(bool full_screen=false){mixed=false;maneuver=true;cadence_us=20000;std::vector<std::pair<unsigned,unsigned>> cases;
-    if(full_screen){for(const auto [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}})for(unsigned seed=0;seed<runs;++seed)cases.push_back({steps,751000+1000*steps+seed});}
+    if(full_screen){for(const auto& [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}})for(unsigned seed=0;seed<runs;++seed)cases.push_back({steps,751000+1000*steps+seed});}
     else cases={{12,763027},{12,763041},{12,763046},{24,775000},{24,775005},{48,799000},{48,799001}};
     struct Totals {unsigned steps{},trial{},runs{},available{},reduced_available{},reduced_runs{};};std::vector<Totals> totals;
-    for(const auto [steps,seed]:cases){const auto records=historyRecords(steps,seed);const auto models=historyModels(steps,records);
+    for(const auto& [steps,seed]:cases){const auto records=historyRecords(steps,seed);const auto models=historyModels(steps,records);
         for(unsigned trial=0;trial<3;++trial){const double target=trial==2?.0025:.005;hs::Settings search_settings;search_settings.error_allowance=target;search_settings.incumbent_partition=trial>0;
         auto found=std::find_if(totals.begin(),totals.end(),[&](const auto& t){return t.steps==steps&&t.trial==trial;});if(found==totals.end()){totals.push_back({steps,trial});found=totals.end()-1;}auto& total=*found;++total.runs;
         const auto started=std::chrono::steady_clock::now();const auto result=hs::search(models,search_settings);const double seconds=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();
@@ -592,7 +592,7 @@ void certificateAudit(){mixed=false;maneuver=true;cadence_us=20000;
     mixed=false;maneuver=false;cadence_us=10000;
 }
 void certificateScreen(bool full){mixed=false;maneuver=true;cadence_us=20000;
-    for(const auto [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}}){
+    for(const auto& [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}}){
         if(!full&&steps!=12)continue;
         unsigned old_available=0,search_available=0,combined=0,both=0,old_only=0,search_only=0,neither=0,old_selected=0;
         double peak_seconds=0,all_seconds=0,peak_error=0;
@@ -716,7 +716,7 @@ void approximateAudit(){mixed=false;maneuver=true;cadence_us=20000;
     mixed=false;maneuver=false;cadence_us=10000;
 }
 void approximateScreen(){mixed=false;maneuver=true;cadence_us=20000;
-    for(const auto [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}}){unsigned available=0,covered=0;double position_squared=0,velocity_squared=0,seconds=0;uint64_t merges=0;std::array<std::vector<double>,4> pit;
+    for(const auto& [steps,runs]:{std::pair{12u,64u},std::pair{24u,8u},std::pair{48u,4u}}){unsigned available=0,covered=0;double position_squared=0,velocity_squared=0,seconds=0;uint64_t merges=0;std::array<std::vector<double>,4> pit;
         for(unsigned offset=0;offset<runs;++offset){const unsigned seed=751000+1000*steps+offset;hs::Six truth{};const auto records=historyRecords(steps,seed,false,&truth);cl::ConditionalTrajectory f(approximateSettings());
             const auto started=std::chrono::steady_clock::now();check(f.start(knot(0),nodes()),"approximate screen initialization");const unsigned accepted=feedHistory(f,records);const auto p=f.posterior(timeAt(steps));
             const double elapsed=std::chrono::duration<double>(std::chrono::steady_clock::now()-started).count();seconds+=elapsed;merges+=f.diagnostics().moment_merges;
@@ -1250,7 +1250,7 @@ void deadlineProfile(bool enforce_isolation=false){namespace dp=cl::deadline_pro
     constexpr unsigned steps=256;const auto fixture=streamingFixture(steps,991001);const int cpu=dp::allowedCpu();check(cpu>=0,"deadline profiling requires an allowed Linux CPU, no global priority or affinity changes");
     struct Case {bool optimized;unsigned competitors;bool isolated;};
     const int other_cpu=dp::allowedCpu(cpu);check(other_cpu>=0,"controlled isolation requires two allowed CPUs");
-    for(const auto [optimized,competitors,isolated]:std::array<Case,7>{{{false,0,false},{true,0,false},{false,1,false},{true,1,false},{true,2,false},{true,1,true},{true,2,true}}}){
+    for(const auto& [optimized,competitors,isolated]:std::array<Case,7>{{{false,0,false},{true,0,false},{false,1,false},{true,1,false},{true,2,false},{true,1,true},{true,2,true}}}){
         std::atomic<unsigned> started{},pin_errors{};std::atomic<double> checksum{};std::vector<std::jthread> burners;
         for(unsigned i=0;i<competitors;++i)burners.emplace_back([&](std::stop_token stop){if(!dp::pinCurrentThread(cpu))++pin_errors;++started;double x=1;
             while(!stop.stop_requested()){for(unsigned n=0;n<4096;++n)x=std::sin(x)+1.000001;}

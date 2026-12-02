@@ -7,7 +7,7 @@ int main(int argc,char** argv){
         std::cerr<<"Explicit software functional run required; no hardware/native admission or coverage scoring.\n";return 2;}
     try{
         if(std::string_view(argv[1])=="--phase-screen"){
-            for(auto [period,phase]:std::array<std::pair<unsigned,unsigned>,3>{{{10,3},{10,9},{20,3}}}){
+            for(const auto& [period,phase]:std::array<std::pair<unsigned,unsigned>,3>{{{10,3},{10,9},{20,3}}}){
                 const auto r=c::run(0,10,false,0,nullptr,period,phase);const double availability=double(r.available)/r.queries;
                 const bool supported=availability>=.99;c::require(c::accurate(r),"phase screen point accuracy failed");
                 c::require(period==20?!supported:supported,"phase characterization changed; inspect without loosening bounds");

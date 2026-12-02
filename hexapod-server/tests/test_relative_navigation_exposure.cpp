@@ -60,7 +60,7 @@ void overlapOracle(){
     const Noise inverse{{{innovation[1][1]/determinant,-innovation[0][1]/determinant},
                          {-innovation[1][0]/determinant,innovation[0][0]/determinant}}};
     const auto result=ordered.state(),backward=reverse.state();
-    for(const auto [i,si]:{std::pair<size_t,size_t>{3,0},{4,2}})for(const auto [j,sj]:{std::pair<size_t,size_t>{3,0},{4,2}}){
+    for(const auto& [i,si]:{std::pair<size_t,size_t>{3,0},{4,2}})for(const auto& [j,sj]:{std::pair<size_t,size_t>{3,0},{4,2}}){
         double expected=prior[i][j];for(size_t u=0;u<2;++u)for(size_t v=0;v<2;++v)expected-=ph[i][u]*inverse[u][v]*ph[j][v];
         near(result.covariance[si][sj],expected,1e-10,"closed-form overlapping correlated-gyro oracle");
     }
