@@ -233,6 +233,39 @@ def test_qualification_catalogue_stages():
         check(name in controlled["cases"], f"{name} missing from controlled-replays catalogue")
 
 
+def test_gait_operating_envelope_seeds():
+    """Roadmap §3 envelope catalogue keeps WAVE/TRIPOD seeds and reverse expansion."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+
+    payload = envelopes.catalogue()
+    check(payload["defaults"] == "off", "envelope catalogue must remain defaults-off")
+    check(set(payload["axes"]) == {"speed", "direction", "yaw", "cadence", "height"},
+          "envelope axes must match roadmap §3")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for required_id in (
+        "wave-slow-forward-clearance",
+        "wave-batch5-recovery-interruptions",
+        "tripod-steady-forward-regression",
+        "tripod-slow-forward-clearance",
+        "tripod-forward-walk-distance",
+        "tripod-reverse-walk-distance",
+    ):
+        check(required_id in by_id, f"missing envelope point {required_id}")
+    check(by_id["wave-slow-forward-clearance"]["gait"] == "WAVE", "WAVE slow seed gait")
+    check(by_id["wave-slow-forward-clearance"]["axes"]["speed_mps"] == 0.05, "WAVE slow speed")
+    check(by_id["tripod-steady-forward-regression"]["axes"]["speed_mps"] == 0.08,
+          "TRIPOD steady speed")
+    check(by_id["tripod-reverse-walk-distance"]["status"] == "mapped",
+          "TRIPOD reverse must be the catalogued direction-axis expansion")
+    check(by_id["tripod-reverse-walk-distance"]["axes"]["direction"] == "-X",
+          "TRIPOD reverse direction")
+    ripple = [row for row in payload["points"] if row["gait"] == "RIPPLE"]
+    check(ripple and all(row["status"] == "inventory" for row in ripple),
+          "RIPPLE must stay inventory-only until a fixed-gait envelope exists")
+    check(payload["next_axis_recommendation"], "next axis recommendation required")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -241,6 +274,7 @@ def main():
     test_negative_premature_departure_before_load()
     test_batch5_route_matrix_contract()
     test_qualification_catalogue_stages()
+    test_gait_operating_envelope_seeds()
     print("ok")
 
 

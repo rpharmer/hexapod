@@ -76,3 +76,6 @@ drift and yaw error.
 
 Campaign receipts stay in the roadmap campaign record and linked store
 reports. No default promotion from this inventory.
+
+Gait **operating points** (speed / direction / yaw / cadence / height) live
+in [GAIT_OPERATING_ENVELOPES.md](GAIT_OPERATING_ENVELOPES.md) for roadmap §3.

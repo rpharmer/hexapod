@@ -97,6 +97,11 @@ gates across commanded speed, direction, yaw, cadence and body height.
 Begin with the supported default conditions and expand one axis at a time.
 Record both the limiting leg and the limiting mechanism.
 
+The live table of tested conditions and margins is
+[GAIT_OPERATING_ENVELOPES.md](GAIT_OPERATING_ENVELOPES.md)
+(`scripts/list_gait_operating_envelopes.py`). Observation-only; defaults
+stay off.
+
 - Use WAVE as a candidate for measured slow movement and recovery on
   conditions where its support and clearance evidence passes.
 - Verify TRIPOD for useful steady-travel speed at the joint-rate and
@@ -243,3 +248,9 @@ fixture and publish the supported profile only after its stated gate.
   `scripts/list_qualification_catalogue.py` (observation-only; no default
   promotion). Next complementary depth: fill level-floor and disturbance
   gaps called out there, still without promoting flags.
+- Complementary §3 inventory:
+  [gait operating envelopes](GAIT_OPERATING_ENVELOPES.md) and
+  `scripts/list_gait_operating_envelopes.py`. WAVE slow/recovery and TRIPOD
+  steady seeds mapped; TRIPOD reverse catalogued as the first direction-axis
+  expansion. Next axis recommendation: TRIPOD yaw margins (or WAVE height
+  ladder retain fields).
