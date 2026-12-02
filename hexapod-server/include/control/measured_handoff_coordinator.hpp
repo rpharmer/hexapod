@@ -35,6 +35,17 @@ public:
             /** Max horizontal (XZ) drift of a booked receiver before path fails. */
             double anchor_drift_m{0.020};
             bool valid{false};
+            /** Opt-in body/foothold planner publish (batch 4). Defaults inactive. */
+            bool planner_published{false};
+            bool planner_feasible{false};
+            int planner_binding{};
+            int planner_body_path{};
+            std::uint64_t planner_sample_id{};
+            std::optional<Vec3> donor_touchdown_world{};
+            double planner_fitted_arrival_s{};
+            double planner_fitted_duration_s{};
+            double planner_support_reserve_s{};
+            double planner_reach_reserve_m{};
         } booked_path{};
     };
 

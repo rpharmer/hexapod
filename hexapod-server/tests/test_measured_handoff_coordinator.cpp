@@ -503,6 +503,36 @@ void testBookedSupportPathEnvelope() {
         "unloaded booked receiver counts a support gap and recovers");
 }
 
+// Batch 4: planner-published foothold references ride on the booked path and
+// do not disturb the envelope assessment when unset/default fields stay empty.
+void testPlannerPublishFieldsRoundTrip() {
+    Handoff owner;
+    auto req = request();
+    req.booked_path = trianglePath();
+    req.booked_path.planner_published = true;
+    req.booked_path.planner_feasible = true;
+    req.booked_path.planner_binding = 0;
+    req.booked_path.planner_body_path = 2;  // Hold
+    req.booked_path.planner_sample_id = 42;
+    req.booked_path.donor_touchdown_world = Vec3{0.12, 0.0, -0.10};
+    req.booked_path.planner_fitted_arrival_s = 0.18;
+    req.booked_path.planner_fitted_duration_s = 0.22;
+    req.booked_path.planner_support_reserve_s = 0.05;
+    req.booked_path.planner_reach_reserve_m = 0.01;
+    check(owner.book(req), "planner-published path books");
+    const auto* active = owner.activeRequest();
+    check(active && active->booked_path.planner_published && active->booked_path.planner_feasible,
+          "active request carries planner publish flags");
+    check(active->booked_path.planner_sample_id == 42 && active->booked_path.planner_body_path == 2,
+          "active request carries planner identity and body path");
+    check(active->booked_path.donor_touchdown_world &&
+              active->booked_path.donor_touchdown_world->x == 0.12,
+          "active request carries donor touchdown");
+    const auto assessment = assessBookedSupportPath(
+        active->booked_path, kSupport, kSupport, pathSample(1, 0).measured_receiver_world, true);
+    check(assessment.ok(), "planner publish fields do not break envelope assessment");
+}
+
 } // namespace
 
 int main() {
@@ -516,4 +546,5 @@ int main() {
     testCompactPositiveHandoffFixture();
     testCommandChangeRetainAgainstBookedDemand();
     testBookedSupportPathEnvelope();
+    testPlannerPublishFieldsRoundTrip();
 }

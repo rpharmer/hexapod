@@ -171,11 +171,17 @@ void alignFixtureToGeometry(FixtureCase& fixture, const HexapodGeometry& geometr
 
 /** Opt-in simulation shadow (`HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW=1`). Default off. */
 [[nodiscard]] bool shadowEnabled();
+/** Opt-in live publish into the measured owner (`HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE=1`).
+ * Default off. Does not enable itself; the caller must still book through MeasuredHandoff. */
+[[nodiscard]] bool liveEnabled();
 /** Evaluate without mutating control and emit one JSON observation line.
  * `event` labels the live hook (`"proposal"` or `"book"`). */
 [[nodiscard]] Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
                                       const HexapodGeometry* geometry, std::uint64_t time_us,
                                       const char* event = "book");
+/** Emit one `body_foothold_live` JSON observation for a decision published into the owner. */
+void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor,
+                      unsigned receiving_mask, bool booked);
 
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);

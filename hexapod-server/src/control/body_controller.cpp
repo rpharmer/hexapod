@@ -2284,39 +2284,40 @@ LegTargets BodyController::update(const RobotState& est,
                     }
                 }
                 auto decision = transfer.update(preparation_window, start, est.sample_id, ready);
-                const auto emit_body_foothold_shadow = [&](const char* event) {
-                    if (!body_foothold::shadowEnabled()) {
-                        return;
-                    }
-                    const WaveReceivingGroup* shadow_group =
+                struct BodyFootholdIo {
+                    body_foothold::MeasuredSnapshot snapshot;
+                    body_foothold::Request request;
+                    unsigned receiving_mask{};
+                };
+                const auto build_body_foothold_io = [&]() -> std::optional<BodyFootholdIo> {
+                    const WaveReceivingGroup* group =
                         proposed_group ? &*proposed_group
                                        : (wave_receiving_group_ ? &*wave_receiving_group_ : nullptr);
-                    const WaveExchangeWindow* shadow_window =
+                    const WaveExchangeWindow* window =
                         proposed_window ? &*proposed_window
                                         : (wave_exchange_window_ ? &*wave_exchange_window_ : nullptr);
-                    if (!shadow_group || (!shadow_window && !fitted_swing)) {
-                        return;
+                    if (!group || (!window && !fitted_swing)) {
+                        return std::nullopt;
                     }
-                    body_foothold::MeasuredSnapshot shadow_snap{};
-                    shadow_snap.command_time_us = exchange_now;
-                    shadow_snap.acquisition_time_us = exchange_now;
-                    shadow_snap.sample_id = est.sample_id;
-                    shadow_snap.frame_epoch = 1;
-                    shadow_snap.pose_valid = measured_pose_valid || est.has_body_twist_state;
-                    shadow_snap.body_position_world = exchange_pose.origin_world;
-                    shadow_snap.body_rpy_rad = {exchange_pose.orientation.x,
+                    BodyFootholdIo io{};
+                    io.snapshot.command_time_us = exchange_now;
+                    io.snapshot.acquisition_time_us = exchange_now;
+                    io.snapshot.sample_id = est.sample_id;
+                    io.snapshot.frame_epoch = 1;
+                    io.snapshot.pose_valid = measured_pose_valid || est.has_body_twist_state;
+                    io.snapshot.body_position_world = exchange_pose.origin_world;
+                    io.snapshot.body_rpy_rad = {exchange_pose.orientation.x,
                                                 exchange_pose.orientation.y,
                                                 exchange_pose.orientation.z};
-                    shadow_snap.body_twist_world_mps = exchange_pose.velocity_world;
-                    shadow_snap.body_yaw_rate_radps = exchange_pose.angular_rate_body.z;
-                    shadow_snap.intent_generation = 1;
-                    shadow_snap.command_identity = 1;
-                    shadow_snap.floor_height_m = 0.0;
-                    shadow_snap.landing_patch_known = true;
-                    unsigned shadow_mask = 0;
-                    for (int foot : shadow_group->legs) shadow_mask |= 1u << foot;
+                    io.snapshot.body_twist_world_mps = exchange_pose.velocity_world;
+                    io.snapshot.body_yaw_rate_radps = exchange_pose.angular_rate_body.z;
+                    io.snapshot.intent_generation = 1;
+                    io.snapshot.command_identity = 1;
+                    io.snapshot.floor_height_m = 0.0;
+                    io.snapshot.landing_patch_known = true;
+                    for (int foot : group->legs) io.receiving_mask |= 1u << foot;
                     for (int foot = 0; foot < kNumLegs; ++foot) {
-                        auto& evidence = shadow_snap.legs[static_cast<std::size_t>(foot)];
+                        auto& evidence = io.snapshot.legs[static_cast<std::size_t>(foot)];
                         evidence.joints_valid = std::isfinite(
                             est.leg_states[foot].joint_state[0].pos_rad.value);
                         evidence.contact_raw = est.foot_contacts[foot];
@@ -2341,49 +2342,90 @@ LegTargets BodyController::update(const RobotState& est,
                             evidence.issued_joints_rad = evidence.measured_joints_rad;
                         }
                     }
-                    body_foothold::Request shadow_req{};
-                    shadow_req.intent_generation = 1;
-                    shadow_req.proposal_identity = est.sample_id;
-                    shadow_req.command_identity = 1;
-                    shadow_req.donor = leg;
-                    shadow_req.next_donor = next_donor;
-                    shadow_req.receiving_mask = shadow_mask;
-                    shadow_req.nominal_lift_s = preparation_s;
-                    shadow_req.landing_proof_reserve_s =
-                        shadow_window ? shadow_window->landing_grace_s : kGraceS;
-                    shadow_req.stance_height_m = commanded_body_height_m;
-                    shadow_req.margin_m = margin_required;
-                    shadow_req.inset_m = policy.support_inset_m;
-                    shadow_req.measured_support_horizon_s = fitted_horizon.duration_s > 0.0
+                    io.request.intent_generation = 1;
+                    io.request.proposal_identity = est.sample_id;
+                    io.request.command_identity = 1;
+                    io.request.donor = leg;
+                    io.request.next_donor = next_donor;
+                    io.request.receiving_mask = io.receiving_mask;
+                    io.request.nominal_lift_s = preparation_s;
+                    io.request.landing_proof_reserve_s =
+                        window ? window->landing_grace_s : kGraceS;
+                    io.request.stance_height_m = commanded_body_height_m;
+                    io.request.margin_m = margin_required;
+                    io.request.inset_m = policy.support_inset_m;
+                    io.request.measured_support_horizon_s = fitted_horizon.duration_s > 0.0
                         ? fitted_horizon.duration_s
                         : proposed_horizon.duration_s;
-                    shadow_req.following_support_horizon_s =
+                    io.request.following_support_horizon_s =
                         fitted_following_support_s.value_or(0.0);
-                    shadow_req.following_step_required = next_donor >= 0;
-                    shadow_req.command_dt_s = command_dt_s;
-                    shadow_req.rate_scale = walkSlewNoLoadFraction();
-                    if (shadow_window) {
-                        shadow_req.earliest_release_s =
-                            std::max(0.0, (shadow_window->release_us - exchange_now) * 1e-6);
-                        shadow_req.confirm_by_s =
-                            std::max(0.0, (shadow_window->deadline_us - exchange_now) * 1e-6);
+                    io.request.following_step_required = next_donor >= 0;
+                    io.request.command_dt_s = command_dt_s;
+                    io.request.rate_scale = walkSlewNoLoadFraction();
+                    if (window) {
+                        io.request.earliest_release_s =
+                            std::max(0.0, (window->release_us - exchange_now) * 1e-6);
+                        io.request.confirm_by_s =
+                            std::max(0.0, (window->deadline_us - exchange_now) * 1e-6);
                     } else {
-                        shadow_req.earliest_release_s = preparation_s;
-                        shadow_req.confirm_by_s =
+                        io.request.earliest_release_s = preparation_s;
+                        io.request.confirm_by_s =
                             preparation_s + fitted_swing->duration_s + kGraceS;
                     }
-                    shadow_req.nominal_touchdown_s =
-                        fitted_swing ? fitted_swing->arrival_s : shadow_req.confirm_by_s;
-                    shadow_req.required_swing_s =
-                        fitted_swing ? fitted_swing->duration_s : shadow_req.confirm_by_s;
-                    if (shadow_snap.legs[static_cast<std::size_t>(leg)].stance_anchor_world) {
-                        shadow_req.nominal_touchdown_world =
-                            *shadow_snap.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
+                    io.request.nominal_touchdown_s =
+                        fitted_swing ? fitted_swing->arrival_s : io.request.confirm_by_s;
+                    io.request.required_swing_s =
+                        fitted_swing ? fitted_swing->duration_s : io.request.confirm_by_s;
+                    if (io.snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world) {
+                        io.request.nominal_touchdown_world =
+                            *io.snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
                     }
-                    // Observation only: never gates release or mutates ownership.
-                    (void)body_foothold::evaluateShadow(shadow_snap, shadow_req, &geometry_,
-                                                        exchange_now, event);
+                    return io;
                 };
+                const auto emit_body_foothold_shadow = [&](const char* event) {
+                    if (!body_foothold::shadowEnabled()) {
+                        return;
+                    }
+                    if (const auto io = build_body_foothold_io()) {
+                        // Observation only: never gates release or mutates ownership.
+                        (void)body_foothold::evaluateShadow(io->snapshot, io->request, &geometry_,
+                                                            exchange_now, event);
+                    }
+                };
+                std::optional<body_foothold::Decision> live_planner_decision;
+                unsigned live_planner_mask = 0;
+                const auto publish_body_foothold_live =
+                    [&](MeasuredHandoffCoordinator::Request::BookedSupportPath& booked_path) {
+                        if (!body_foothold::liveEnabled()) {
+                            return;
+                        }
+                        const auto io = build_body_foothold_io();
+                        if (!io) {
+                            return;
+                        }
+                        const auto planner =
+                            body_foothold::evaluate(io->snapshot, io->request, &geometry_);
+                        booked_path.planner_published = true;
+                        booked_path.planner_feasible =
+                            planner.kind == body_foothold::DecisionKind::Feasible;
+                        booked_path.planner_binding = static_cast<int>(planner.binding);
+                        booked_path.planner_sample_id = io->snapshot.sample_id;
+                        if (planner.proposal) {
+                            booked_path.planner_body_path =
+                                static_cast<int>(planner.proposal->body_path);
+                            booked_path.donor_touchdown_world = planner.proposal->touchdown_world;
+                            booked_path.planner_fitted_arrival_s = planner.proposal->fitted_arrival_s;
+                            booked_path.planner_fitted_duration_s =
+                                planner.proposal->fitted_duration_s;
+                            booked_path.planner_support_reserve_s =
+                                planner.proposal->support_reserve_s;
+                            booked_path.planner_reach_reserve_m = planner.proposal->reach_reserve_m;
+                        }
+                        // Publish references into the owner only; swing/body commands stay
+                        // on the existing exchange path so unset-flag digests are intact.
+                        live_planner_decision = planner;
+                        live_planner_mask = io->receiving_mask;
+                    };
                 if (coordinate_wave_transfer && preparation_window &&
                     (propose_transfer || prepare_fitted_release || retry_deferred)) {
                     if (traceFootholdReach) {
@@ -2456,10 +2498,15 @@ LegTargets BodyController::update(const RobotState& est,
                             }
                             booked_path.valid = anchored == 3;
                         }
+                        publish_body_foothold_live(booked_path);
                         handoff_booked = measured_handoff_.book(
                             {leg, support_mask, *proposed_window, 10'000,
                              {booked.vx_mps, booked.vy_mps, booked.yaw_rate_radps, true},
                              booked_path});
+                        if (live_planner_decision) {
+                            body_foothold::traceLivePublish(*live_planner_decision, exchange_now,
+                                                           leg, live_planner_mask, handoff_booked);
+                        }
                         if (traceFootholdReach || handoff_caller) {
                             std::fprintf(stderr,
                                 "[measured-handoff-book] time_us=%llu leg=%d support_mask=%u booked=%d\n",

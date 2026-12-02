@@ -137,12 +137,16 @@ void testAlignedNominalTouchdownInAnnulus() {
 
 void testEvaluateShadowMatchesEvaluate() {
     unsetenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW");
+    unsetenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE");
+    check(!body_foothold::liveEnabled(), "live publish defaults off");
     const auto fixture = body_foothold::makeFixture(FixtureId::PositiveSupportedReturn);
     const auto plain = body_foothold::evaluate(fixture.snapshot, fixture.request, nullptr);
     const auto shadowed =
         body_foothold::evaluateShadow(fixture.snapshot, fixture.request, nullptr, 1);
     check(plain.kind == shadowed.kind && plain.binding == shadowed.binding,
           "shadow evaluation must match plain evaluate");
+    body_foothold::traceLivePublish(plain, 1, fixture.request.donor, fixture.request.receiving_mask,
+                                    true);
 }
 
 void testGeometryHelperShadowOnAlignedFixtures() {

@@ -220,8 +220,18 @@ shadow unit compares numeric vs geometry decisions on the three fixtures.
 `body_foothold_shadow` JSON and must not gate release or change physics
 digests. Geometry finalists run `fitRateFeasibleSwing` (at most six) and
 record `used_rate_fit` / fitted arrival/duration. Short-route digest
-screen: one diagonal + one stop before full BATCH5. Next: batch 4 live
-WAVE exchange publish (still default off).
+screen: one diagonal + one stop before full BATCH5.
+
+### Batch 4 live WAVE publish (opt-in, default off)
+
+`HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE=1` / qualify `--body-foothold-live`
+(requires `--measured-handoff`) evaluates the planner at WAVE book and
+publishes selected body/foothold references onto
+`MeasuredHandoffCoordinator::Request::BookedSupportPath` (shared window
+deadline already booked; commit acknowledgement unchanged). Emits
+`body_foothold_live` JSON. Does not rewrite swing/body commands in this
+slice, so unset-flag digests stay intact. Next: apply published
+touchdown/body path to the exchange, then batch 5 repeated/interrupted.
 
 ## Acceptance and experiment decisions
 

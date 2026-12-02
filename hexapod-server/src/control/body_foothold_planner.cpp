@@ -801,9 +801,17 @@ bool shadowEnabled() {
     return enabled;
 }
 
+bool liveEnabled() {
+    static const bool enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE");
+        return value && std::string_view(value) == "1";
+    }();
+    return enabled;
+}
+
 namespace {
 
-// Emit JSON numbers without nan/inf so shadow lines stay machine-parseable.
+// Emit JSON numbers without nan/inf so shadow/live lines stay machine-parseable.
 void appendJsonNumber(char* buffer, std::size_t capacity, double value) {
     if (!std::isfinite(value)) {
         std::snprintf(buffer, capacity, "null");
@@ -813,6 +821,46 @@ void appendJsonNumber(char* buffer, std::size_t capacity, double value) {
 }
 
 }  // namespace
+
+void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor,
+                      unsigned receiving_mask, bool booked) {
+    const char* kind = decision.kind == DecisionKind::Feasible ? "feasible"
+        : decision.kind == DecisionKind::Prepare ? "prepare" : "refuse";
+    char fitted_arrival[32];
+    char fitted_duration[32];
+    char support_reserve[32];
+    char reach_reserve[32];
+    appendJsonNumber(fitted_arrival, sizeof(fitted_arrival),
+                     decision.proposal ? decision.proposal->fitted_arrival_s
+                                       : std::numeric_limits<double>::quiet_NaN());
+    appendJsonNumber(fitted_duration, sizeof(fitted_duration),
+                     decision.proposal ? decision.proposal->fitted_duration_s
+                                       : std::numeric_limits<double>::quiet_NaN());
+    appendJsonNumber(support_reserve, sizeof(support_reserve),
+                     decision.proposal ? decision.proposal->support_reserve_s
+                                       : std::numeric_limits<double>::quiet_NaN());
+    appendJsonNumber(reach_reserve, sizeof(reach_reserve),
+                     decision.proposal ? decision.proposal->reach_reserve_m
+                                       : std::numeric_limits<double>::quiet_NaN());
+    std::fprintf(stderr,
+        "{\"kind\":\"body_foothold_live\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"donor\":%d,\"receiving_mask\":%u,\"booked\":%s,"
+        "\"decision\":\"%s\",\"binding\":%d,\"screened\":%d,\"fitted\":%d,"
+        "\"rate_fit\":%s,\"body_path\":%d,\"fitted_arrival_s\":%s,"
+        "\"fitted_duration_s\":%s,\"support_reserve_s\":%s,\"reach_reserve_m\":%s",
+        static_cast<unsigned long long>(time_us), donor, receiving_mask,
+        booked ? "true" : "false", kind, static_cast<int>(decision.binding),
+        decision.candidates_screened, decision.candidates_fitted,
+        (decision.proposal && decision.proposal->used_rate_fit) ? "true" : "false",
+        decision.proposal ? static_cast<int>(decision.proposal->body_path) : -1,
+        fitted_arrival, fitted_duration, support_reserve, reach_reserve);
+    if (decision.proposal) {
+        std::fprintf(stderr, ",\"touchdown_world\":[%.6f,%.6f,%.6f]",
+                     decision.proposal->touchdown_world.x, decision.proposal->touchdown_world.y,
+                     decision.proposal->touchdown_world.z);
+    }
+    std::fprintf(stderr, "}\n");
+}
 
 Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
                         const HexapodGeometry* geometry, std::uint64_t time_us,
