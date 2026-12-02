@@ -201,6 +201,10 @@ to invest in actuators, sensing, contact planning or estimation.
 Use the [navigation campaign](NAVIGATION_INTERACTION_CAMPAIGN.md) for goal
 handling and the [matrix ToF plan](MATRIX_TOF_TERRAIN_FUSION_PLAN.md) for
 the sensor investigation. Start with planners and simulated observations.
+First pure-interface slice:
+[navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md)
+(`nav_executable_motion` straight-approach fixtures; defaults off; no live
+adapter or sensor authority yet).
 
 1. Have navigation request body motion within the current qualified
    envelope. Return executable progress, a feasible adjustment, or a
@@ -281,5 +285,10 @@ fixture and publish the supported profile only after its stated gate.
   Next-limiter ±X A/Bs: hold-off diagnostic-only; unload-hold rejected for
   unload; stroke_clamp has no dedicated lever; stance-shift keep-opt-in on
   TRIPOD ±X. Sustained (step_limit 1800) + slow-forward clearance retain under
-  the same opt-in; defaults still off; WAVE screens forbidden. Next: freeze
-  workspace stance-shift opt-in; physical supply deferred with the pilot.
+  the same opt-in; defaults still off; WAVE screens forbidden. Workspace
+  stance-shift frozen opt-in; physical supply deferred with the pilot.
+- §6.1 first slice: [navigation executable footholds](NAVIGATION_EXECUTABLE_FOOTHOLDS.md)
+  — pure `nav_executable_motion` straight-approach Progress/Adjust/Stop
+  fixtures against the §3 TRIPOD envelope seed (`scripts/list_navigation_executable_footholds.py`).
+  Defaults off; no live NavigationManager adapter; sensor/ToF deferred.
+  Next: opt-in live adapter or turn-and-walk / lateral fixtures.
