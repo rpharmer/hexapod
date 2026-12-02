@@ -12,6 +12,7 @@ python3 scripts/list_gait_operating_envelopes.py
 python3 scripts/list_gait_operating_envelopes.py --json
 python3 scripts/list_gait_operating_envelopes.py --gait WAVE
 python3 scripts/list_gait_operating_envelopes.py --axis speed
+python3 scripts/list_gait_operating_envelopes.py --screen wave-height
 ```
 
 Axes under test (roadmap §3): **speed**, **direction**, **yaw**, **cadence**,
@@ -26,7 +27,7 @@ promotion of new flags.
 
 | Gait | Role | Speed | Direction | Yaw | Cadence | Height | Harness / case | Margins scored today | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| WAVE | Slow travel + clearance | 0.05 m/s | +X | 0 | scheduler default | 0.14 m | `test_physics_sim_wave_slow_walk_foot_clearance` | Foot tip ≥ ground; contact loss in swing; body undershoot ≤ limit | **Seed** |
+| WAVE | Slow travel + clearance | 0.05 m/s | +X | 0 | scheduler default | 0.14 m | `test_physics_sim_wave_slow_walk_foot_clearance` | `commanded_body_height_m`, `max_body_undershoot_m`, `min_foot_tip_world_z_m`, `swing_contact_loss` | **Seed** |
 | WAVE | Recovery / interruption | scenario | diagonal / stop / reverse | 0 | scenario | ~0.12 m | qualify `BATCH5_ROUTE_MATRIX` stop/reverse (+ measured-handoff stack, opt-in) | Clearance, penetration, progress ≥70%, interruption ownership | **Seed** (handoff) |
 | TRIPOD | Steady forward | 0.08 m/s | +X | 0 | scheduler default | 0.14 m | regression `steady_forward_walk` | Fault/holds/strides/tilt retain | **Seed** |
 | TRIPOD | Slow forward clearance | 0.06 m/s | +X | 0 | scheduler default | 0.14 m | `test_physics_sim_slow_fwd_walk_foot_clearance` | Clearance, contact loss, body undershoot | **Seed** |
@@ -63,6 +64,41 @@ cmake --build --preset tests -j2 --target test_locomotion_regression_suite
 ./build-tests/test_locomotion_regression_suite --case turn_in_place_negative
 ```
 
+## Height-axis expansion (WAVE)
+
+Default-supported WAVE body-height ladder under the qualify handoff plant.
+Named retain fields (shared `WAVE_HEIGHT_ENVELOPE_RETAINS`):
+
+- `swing_clearance` (middle clearance > 1 mm)
+- `peak_penetration_m` (< 3 mm)
+- `command_progress` (≥ 70%)
+- `loaded_owned_wave_landings_verified`
+- `solver_status`
+
+Plus physics-sim slow seed retains at 0.14 m: `commanded_body_height_m`,
+`max_body_undershoot_m`, `min_foot_tip_world_z_m`, `swing_contact_loss`.
+
+| Gait | Role | Height | Case | Limiting mechanism | Status |
+| --- | --- | --- | --- | --- | --- |
+| WAVE | Slow clearance seed | 0.14 m | `wave_slow_walk_foot_clearance` | body_undershoot_and_foot_clearance | **Seed** |
+| WAVE | Height level | 0.120 m | `wave-tripod-height-level` | swing_clearance_and_penetration | **Mapped** |
+| WAVE | Height rise | 0.155 m | `wave-tripod-height-rise` | swing_clearance_and_penetration | **Mapped** |
+| WAVE | Height fall | 0.110 m | `wave-tripod-height-fall` | swing_clearance_and_penetration | **Mapped** |
+
+Raised-platform / neighbor-fall variants stay disturbance inventory. Focused
+screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen wave-height
+# Optional live qualify (opt-in exchange flags as needed; defaults remain off):
+python3 scripts/qualify_gait_handoffs.py --unpaced --jobs 1 \
+  --wave-support-exchange \
+  --case wave-tripod-height-level \
+  --case wave-tripod-height-rise \
+  --case wave-tripod-height-fall \
+  --output /var/tmp/hexapod-wave-height-envelope
+```
+
 ## Coverage vs §3 axes
 
 | Axis | WAVE | TRIPOD | RIPPLE |
@@ -71,7 +107,7 @@ cmake --build --preset tests -j2 --target test_locomotion_regression_suite
 | Direction | Diagonal / reverse as handoff interruptions | Forward + reverse mapped; strafes absent | Oblique snippet in transition case only |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
 | Cadence | Not an independent axis (scheduler default) | Same | Same |
-| Body height | Qualify height rise/level/fall / raised supports | Mostly 0.14 m plant; walk_distance uses config height | Same plant as transition case |
+| Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | Same plant as transition case |
 
 ## Explicit gaps (next axes)
 
@@ -79,13 +115,11 @@ cmake --build --preset tests -j2 --target test_locomotion_regression_suite
 2. **Strafe (±Y)** — not a first-class envelope row for any gait.
 3. **RIPPLE fixed-gait envelope** — only appears inside mixed transitions;
    needs its own slow/steady points before degraded-mode claims.
-4. **Limiting leg / mechanism** — not retained per envelope point in
-   `summary.json` / physics metrics as a catalogue field.
+4. **Limiting leg** — mechanism labels exist; per-leg retain fields still absent.
 5. **Governor refusal outside envelope** — intentional command refusals are
    not catalogued as envelope boundary rows.
 
-Recommended next axis: **WAVE height** retain fields on existing qualify
-height cases, or a TRIPOD joint-rate margin table at the 0.20 m/s probe.
+Recommended next axis: **TRIPOD joint-rate margins** at the 0.20 m/s probe.
 
 ## Relation to §2 catalogue
 

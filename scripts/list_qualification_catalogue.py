@@ -24,6 +24,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     TRIPOD_INTERRUPTION_CASES,
     TRIPOD_MIXED_CASES,
     WAVE_HEIGHT_CASES,
+    WAVE_HEIGHT_ENVELOPE_MATRIX,
     WAVE_OPENING_INTERRUPTION_CASES,
 )
 
@@ -160,6 +161,7 @@ def catalogue():
         "physical": "deferred",
         "stages": STAGES,
         "batch5_route_matrix": BATCH5_ROUTE_MATRIX,
+        "wave_height_envelope_matrix": WAVE_HEIGHT_ENVELOPE_MATRIX,
     }
 
 

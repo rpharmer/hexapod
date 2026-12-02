@@ -17,6 +17,8 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from qualify_gait_handoffs import (  # noqa: E402
     BATCH5_ROUTE_MATRIX,
+    WAVE_HEIGHT_ENVELOPE_MATRIX,
+    WAVE_HEIGHT_ENVELOPE_RETAINS,
     FIRST_CONTROL_US,
     PERIOD_US,
     TRIPOD_INTERRUPTION_CASES,
@@ -252,6 +254,9 @@ def test_gait_operating_envelope_seeds():
         "tripod-reverse-walk-distance",
         "tripod-yaw-positive-regression",
         "tripod-yaw-negative-regression",
+        "wave-height-level-qualify",
+        "wave-height-rise-qualify",
+        "wave-height-fall-qualify",
     ):
         check(required_id in by_id, f"missing envelope point {required_id}")
     check(by_id["wave-slow-forward-clearance"]["gait"] == "WAVE", "WAVE slow seed gait")
@@ -291,6 +296,72 @@ def test_qualification_catalogue_includes_negative_yaw():
     check("turn_in_place_negative" in level["cases"], "-yaw regression in level-floor")
 
 
+def test_wave_height_envelope_retains():
+    """§3 WAVE height ladder names retain fields and matches qualify matrix."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    check(set(WAVE_HEIGHT_ENVELOPE_MATRIX) == {
+        "wave-tripod-height-level",
+        "wave-tripod-height-rise",
+        "wave-tripod-height-fall",
+    }, "default-supported WAVE height envelope matrix")
+    check(WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-level"]["body_height_m"] == 0.120,
+          "level height 0.120")
+    check(WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-rise"]["body_height_m"] == 0.155,
+          "rise height 0.155")
+    check(WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-fall"]["body_height_m"] == 0.110,
+          "fall height 0.110")
+    for field in (
+        "swing_clearance",
+        "peak_penetration_m",
+        "command_progress",
+        "loaded_owned_wave_landings_verified",
+        "solver_status",
+    ):
+        check(field in WAVE_HEIGHT_ENVELOPE_RETAINS, f"missing retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["wave_height_envelope_matrix"] == WAVE_HEIGHT_ENVELOPE_MATRIX,
+          "envelope catalogue embeds height matrix")
+    check(set(payload["wave_height_envelope_retains"]) == set(WAVE_HEIGHT_ENVELOPE_RETAINS),
+          "envelope catalogue embeds height retains")
+    for field in (
+        "commanded_body_height_m",
+        "max_body_undershoot_m",
+        "min_foot_tip_world_z_m",
+        "swing_contact_loss",
+    ):
+        check(field in payload["wave_slow_height_retains"], f"slow retain {field}")
+        check(field in next(p for p in payload["points"]
+                            if p["id"] == "wave-slow-forward-clearance")["margins"],
+              f"slow seed margins include {field}")
+
+    by_id = {row["id"]: row for row in payload["points"]}
+    check(by_id["wave-height-level-qualify"]["axes"]["body_height_m"] == 0.120,
+          "level point height")
+    check(by_id["wave-height-rise-qualify"]["axes"]["body_height_m"] == 0.155,
+          "rise point height")
+    check(by_id["wave-height-fall-qualify"]["axes"]["body_height_m"] == 0.110,
+          "fall point height")
+    check(by_id["wave-height-level-qualify"]["status"] == "mapped", "level mapped")
+    check("measured_tripod_return" in by_id["wave-height-level-qualify"]["margins"],
+          "level requires measured tripod retain")
+    check(by_id["wave-slow-forward-clearance"]["limiting_mechanism"] ==
+          "body_undershoot_and_foot_clearance", "slow limiting mechanism")
+    for row_id in ("wave-height-level-qualify", "wave-height-rise-qualify",
+                   "wave-height-fall-qualify"):
+        check(by_id[row_id]["limiting_mechanism"] == "swing_clearance_and_penetration",
+              f"{row_id} limiting mechanism")
+        for field in WAVE_HEIGHT_ENVELOPE_RETAINS:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["wave_height_envelope_matrix"] == WAVE_HEIGHT_ENVELOPE_MATRIX,
+          "§2 catalogue exposes WAVE height envelope matrix")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -301,6 +372,7 @@ def main():
     test_qualification_catalogue_stages()
     test_gait_operating_envelope_seeds()
     test_qualification_catalogue_includes_negative_yaw()
+    test_wave_height_envelope_retains()
     print("ok")
 
 

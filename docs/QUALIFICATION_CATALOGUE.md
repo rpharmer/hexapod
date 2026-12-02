@@ -30,6 +30,7 @@ python3 scripts/list_qualification_catalogue.py --stage level-floor-matrix
 | `BATCH5_ROUTE_MATRIX` | Diagonal ±0/±5 ms, stop-in-flight ±0/±5 ms, stop-in-handback, reverse-in-handback | Does measured-handoff + exchange retain clearance and interruption ownership on the focused WAVE↔TRIPOD routes? |
 | Timing suite (`CASES` / `--extended`) | Nominal and RIPPLE/WAVE/TRIPOD timing offsets | Do ordinary handoff timing neighbors keep clearance and progress? |
 | Height / raised support | Height rise/level/fall, raised R2/L1 | Does exchange survive height and uneven support? |
+| `WAVE_HEIGHT_ENVELOPE_MATRIX` | level 0.120 / rise 0.155 / fall 0.110 | Default-supported WAVE height envelope retain screen (§3); named retains in `WAVE_HEIGHT_ENVELOPE_RETAINS` |
 | Opening interruption | Stop during drain / height-hold, reverse during height-hold | Does WAVE opening stop/reverse still hand back cleanly? |
 | Contention | Height-rise and yaw contention variants | Does receiver contention remain attributable? |
 

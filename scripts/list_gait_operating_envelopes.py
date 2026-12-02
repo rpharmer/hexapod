@@ -10,7 +10,25 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
+from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from qualify_gait_handoffs import (  # noqa: E402
+    WAVE_HEIGHT_ENVELOPE_MATRIX,
+    WAVE_HEIGHT_ENVELOPE_RETAINS,
+)
+
+# Physics-sim WAVE slow height retain keys (test_limits / metrics JSON).
+WAVE_SLOW_HEIGHT_RETAINS = (
+    "commanded_body_height_m",
+    "max_body_undershoot_m",
+    "min_foot_tip_world_z_m",
+    "swing_contact_loss",
+)
 
 # Keep ids stable: host tests assert on them.
 ENVELOPE_POINTS: list[dict[str, Any]] = [
@@ -28,14 +46,13 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         },
         "harness": "hexapod-server/tests/test_physics_sim_wave_slow_walk_foot_clearance.cpp",
         "case": "wave_slow_walk_foot_clearance",
-        "margins": [
-            "foot_tip_above_ground",
-            "swing_contact_loss",
-            "body_undershoot_limit",
-        ],
+        "margins": list(WAVE_SLOW_HEIGHT_RETAINS),
         "limiting_leg": None,
-        "limiting_mechanism": None,
-        "notes": "Roadmap §3 WAVE slow/recovery seed (clearance).",
+        "limiting_mechanism": "body_undershoot_and_foot_clearance",
+        "notes": (
+            "Default-supported WAVE height seed at 0.14 m. Retain keys match "
+            "physics-sim test_limits / emitted metrics."
+        ),
     },
     {
         "id": "wave-batch5-recovery-interruptions",
@@ -60,6 +77,78 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         "limiting_leg": None,
         "limiting_mechanism": None,
         "notes": "Opt-in measured-handoff stack; defaults remain off.",
+    },
+    {
+        "id": "wave-height-level-qualify",
+        "gait": "WAVE",
+        "role": "height_level",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": None,
+            "direction": "handoff_route",
+            "yaw_radps": 0.0,
+            "cadence": "scenario",
+            "body_height_m": WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-level"][
+                "body_height_m"
+            ],
+        },
+        "harness": "scripts/qualify_gait_handoffs.py",
+        "case": "wave-tripod-height-level",
+        "margins": [
+            *WAVE_HEIGHT_ENVELOPE_RETAINS,
+            "measured_tripod_return",
+        ],
+        "limiting_leg": None,
+        "limiting_mechanism": "swing_clearance_and_penetration",
+        "notes": (
+            "WAVE height ladder level (0.120 m). Also requires measured TRIPOD "
+            "return evidence on this route."
+        ),
+    },
+    {
+        "id": "wave-height-rise-qualify",
+        "gait": "WAVE",
+        "role": "height_rise",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": None,
+            "direction": "handoff_route",
+            "yaw_radps": 0.0,
+            "cadence": "scenario",
+            "body_height_m": WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-rise"][
+                "body_height_m"
+            ],
+        },
+        "harness": "scripts/qualify_gait_handoffs.py",
+        "case": "wave-tripod-height-rise",
+        "margins": list(WAVE_HEIGHT_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "swing_clearance_and_penetration",
+        "notes": "WAVE height ladder rise (0.155 m) under default-supported plant.",
+    },
+    {
+        "id": "wave-height-fall-qualify",
+        "gait": "WAVE",
+        "role": "height_fall",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": None,
+            "direction": "handoff_route",
+            "yaw_radps": 0.0,
+            "cadence": "scenario",
+            "body_height_m": WAVE_HEIGHT_ENVELOPE_MATRIX["wave-tripod-height-fall"][
+                "body_height_m"
+            ],
+        },
+        "harness": "scripts/qualify_gait_handoffs.py",
+        "case": "wave-tripod-height-fall",
+        "margins": list(WAVE_HEIGHT_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "swing_clearance_and_penetration",
+        "notes": (
+            "WAVE height ladder fall (0.110 m). Neighbor/raised-platform falls "
+            "remain disturbance inventory, not this envelope row."
+        ),
     },
     {
         "id": "tripod-steady-forward-regression",
@@ -241,11 +330,18 @@ def catalogue() -> dict[str, Any]:
         },
         {
             "axis": "margins",
-            "detail": "Limiting leg / mechanism are not retained per envelope point.",
+            "detail": "Limiting leg unset on most envelope points; only mechanism labels so far.",
         },
         {
             "axis": "boundary",
             "detail": "Intentional governor refusals outside the envelope are not catalogued.",
+        },
+        {
+            "axis": "height",
+            "detail": (
+                "Raised-platform / neighbor-fall WAVE height variants remain disturbance "
+                "inventory, not default-supported envelope admits."
+            ),
         },
     ]
     return {
@@ -256,8 +352,11 @@ def catalogue() -> dict[str, Any]:
         "physical": "deferred",
         "axes": list(AXES),
         "points": ENVELOPE_POINTS,
+        "wave_height_envelope_matrix": WAVE_HEIGHT_ENVELOPE_MATRIX,
+        "wave_height_envelope_retains": list(WAVE_HEIGHT_ENVELOPE_RETAINS),
+        "wave_slow_height_retains": list(WAVE_SLOW_HEIGHT_RETAINS),
         "gaps": gaps,
-        "next_axis_recommendation": "wave-height-retain-fields",
+        "next_axis_recommendation": "tripod-joint-rate-margins",
     }
 
 
@@ -275,8 +374,43 @@ def main() -> int:
         choices=("seed", "mapped", "inventory"),
         help="Filter points by catalogue status.",
     )
+    parser.add_argument(
+        "--screen",
+        choices=("wave-height",),
+        help="Print one focused envelope screen (cases + retain field names).",
+    )
     args = parser.parse_args()
     payload = catalogue()
+    if args.screen == "wave-height":
+        screen = {
+            "screen": "wave-height",
+            "matrix": WAVE_HEIGHT_ENVELOPE_MATRIX,
+            "qualify_retains": list(WAVE_HEIGHT_ENVELOPE_RETAINS),
+            "physics_slow_retains": list(WAVE_SLOW_HEIGHT_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"].startswith("wave-height-")
+                or row["id"] == "wave-slow-forward-clearance"
+            ],
+            "qualify_command": (
+                "python3 scripts/qualify_gait_handoffs.py --unpaced --jobs 1 "
+                "--wave-support-exchange --case wave-tripod-height-level "
+                "--case wave-tripod-height-rise --case wave-tripod-height-fall "
+                "--output /var/tmp/hexapod-wave-height-envelope"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen wave-height")
+            print("qualify_retains:", ", ".join(screen["qualify_retains"]))
+            print("physics_slow_retains:", ", ".join(screen["physics_slow_retains"]))
+            for name, meta in WAVE_HEIGHT_ENVELOPE_MATRIX.items():
+                print(f"- {name}: h={meta['body_height_m']} role={meta['role']}")
+            print("command:", screen["qualify_command"])
+        return 0
+
     points = payload["points"]
     if args.gait:
         points = [row for row in points if row["gait"] == args.gait]
@@ -295,7 +429,12 @@ def main() -> int:
     elif args.axis == "cadence":
         points = [row for row in points if row["axes"].get("cadence") is not None]
     elif args.axis == "height":
-        points = [row for row in points if row["axes"].get("body_height_m") is not None]
+        points = [
+            row
+            for row in points
+            if row["axes"].get("body_height_m") is not None
+            or row["role"].startswith("height_")
+        ]
 
     payload = {**payload, "points": points}
     if args.json:
