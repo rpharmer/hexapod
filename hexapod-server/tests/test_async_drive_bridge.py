@@ -20,12 +20,13 @@ def main():
             listener.bind(("127.0.0.1", 0))
             listener.listen(1)
             port = listener.getsockname()[1]
-            child = subprocess.Popen([executable, str(port), str(cert), str(cert), str(key)],
-                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            # Finish setting up TLS before the client starts its connection timer.
             context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             context.load_cert_chain(str(cert), str(key))
             context.load_verify_locations(cafile=str(cert))
             context.verify_mode = ssl.CERT_REQUIRED
+            child = subprocess.Popen([executable, str(port), str(cert), str(cert), str(key)],
+                                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             try:
                 listener.settimeout(2)
                 raw, _ = listener.accept()
