@@ -1109,7 +1109,8 @@ bool runCase(const std::string& sim_exe,
 void printUsage() {
     std::cerr << "Usage: test_motion_performance_suite [--sim PATH] [--profile smoke|full] [--case NAME] [--list] [--emit-metrics-json]\n";
     std::cerr << "Compass cases (body-frame velocity via heading): compass_forward, compass_backward, compass_strafe_left,\n";
-    std::cerr << "  compass_strafe_right, compass_diag_fwd_left, compass_diag_fwd_right\n";
+    std::cerr << "  compass_strafe_right, compass_diag_fwd_left, compass_diag_fwd_right,\n";
+    std::cerr << "  compass_diag_rev_left, compass_diag_rev_right\n";
 }
 
 std::filesystem::path resolveScenario07() {
@@ -1165,7 +1166,8 @@ int main(int argc, char** argv) {
     if (list_only) {
         std::cout << "stand_settle\nslow_tripod_forward\ngait_compare_wave\ngait_compare_ripple\n"
                      "compass_forward\ncompass_backward\ncompass_strafe_left\ncompass_strafe_right\n"
-                     "compass_diag_fwd_left\ncompass_diag_fwd_right\nsingle_leg_masked_stand\n";
+                     "compass_diag_fwd_left\ncompass_diag_fwd_right\n"
+                     "compass_diag_rev_left\ncompass_diag_rev_right\nsingle_leg_masked_stand\n";
         return 0;
     }
 
@@ -1209,6 +1211,10 @@ int main(int argc, char** argv) {
         caseCompassWalk("compass_diag_fwd_left", M_PI / 4.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full));
     full_catalog.push_back(caseCompassWalk(
         "compass_diag_fwd_right", -M_PI / 4.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full));
+    full_catalog.push_back(caseCompassWalk(
+        "compass_diag_rev_left", 3.0 * M_PI / 4.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full));
+    full_catalog.push_back(caseCompassWalk(
+        "compass_diag_rev_right", -3.0 * M_PI / 4.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full));
     const auto scenario07 = resolveScenario07();
     if (!scenario07.empty()) {
         full_catalog.push_back(caseSingleLegMasked(scenario07));
@@ -1262,6 +1268,14 @@ int main(int argc, char** argv) {
         } else if (single_case == "compass_diag_fwd_right") {
             chosen = caseCompassWalk(
                 "compass_diag_fwd_right", -M_PI / 4.0, smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s);
+            found = true;
+        } else if (single_case == "compass_diag_rev_left") {
+            chosen = caseCompassWalk(
+                "compass_diag_rev_left", 3.0 * M_PI / 4.0, smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s);
+            found = true;
+        } else if (single_case == "compass_diag_rev_right") {
+            chosen = caseCompassWalk(
+                "compass_diag_rev_right", -3.0 * M_PI / 4.0, smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s);
             found = true;
         } else if (single_case == "single_leg_masked_stand") {
             if (!scenario07.empty()) {
