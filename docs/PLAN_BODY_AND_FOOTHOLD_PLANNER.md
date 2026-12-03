@@ -267,15 +267,16 @@ across book → release pose → requested/accepted XY shift → slot/owner/exch
 deadlines → precise status, distinct from the fresh planner diagnostic.
 
 Opt-in qualify flags (HEXAPOD_* stripped unless listed in settings):
-`--body-foothold-clamp-apply` walks a booked alternate back to ≤20 mm on the
-baseline swing duration; `--body-foothold-force-refuse` overshoots the cap.
+`--body-foothold-clamp-apply` walks a booked alternate back to ≤20 mm with
+`settle_before_end` retarget timing; `--body-foothold-force-refuse` overshoots
+the cap.
 
-Measured on `wave-tripod-repeated-diagonal` (same build):
-- **Clamp-apply:** one alternate applied (raw 22.6 mm → accepted 15 mm,
-  `touchdown_applied=1`, loaded verified for that step). Full route later
-  fails (tilt / incomplete) — live placement gate **remains open**.
-- **Force-refuse:** `shift_cap` at release, zero alternate commits, 294/294,
-  reference digest.
+Measured on `wave-tripod-repeated-diagonal` (gate still open):
+- **Clamp-apply:** travel-biased planar 10.5 mm apply verifies loaded
+  touchdown (`settle_before_end` restores ascent budget) but full route is
+  **294/300** with later clearance misses — live placement gate **open**.
+  Pure lateral clamps toward the booked point land then tilt.
+- **Force-refuse:** `shift_cap`, 294/294, reference digest.
 - **Reference off + live (no clamp):** both 294/294, digest
   `9d30c3aebc1ba6a810706a04c1dd8a642d99901f3951790f61bc06ede0b7078b`.
 

@@ -875,7 +875,7 @@ void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor
 RetargetResult tryRetargetSwingTouchdownDetailed(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
     double command_dt_s, double rate_scale, double max_xy_shift_m,
-    std::optional<double> slot_s) {
+    std::optional<double> slot_s, bool settle_before_end) {
     RetargetResult out{};
     const double duration_s = slot_s && std::isfinite(*slot_s) && *slot_s > 0.0 ? *slot_s
                                                                                 : swing.duration_s;
@@ -909,7 +909,7 @@ RetargetResult tryRetargetSwingTouchdownDetailed(
         return out;
     }
     auto fitted = fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, duration_s,
-                                       command_dt_s, rate_scale, swing.profile);
+                                       command_dt_s, rate_scale, swing.profile, settle_before_end);
     if (!fitted) {
         out.status = RetargetStatus::RateFail;
         return out;

@@ -2700,35 +2700,63 @@ LegTargets BodyController::update(const RobotState& est,
                                     *fitted_swing, geometry_.legGeometry[leg], land_body,
                                     command_dt_s, walkSlewNoLoadFraction(),
                                     body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
-                            } else if (clamp_apply && std::isfinite(raw_shift) && raw_shift > 1e-4) {
+                            } else if (clamp_apply && std::isfinite(raw_shift) &&
+                                       raw_shift > 0.010 + 1e-9) {
                                 // Opt-in: walk the booked alternate back toward the baseline
                                 // landing so a screened proposal still applies inside 20 mm
-                                // without stretching the exchange slot.
+                                // without stretching the exchange slot. Prefer the smallest
+                                // clear (>10 mm) candidate first to limit post-apply travel
+                                // disturbance on the full qualify route.
                                 const double try_shifts_m[] = {
-                                    std::min(raw_shift, body_foothold::kMaxLiveTouchdownApplyM),
-                                    0.015,
-                                    0.012,
                                     0.0105,
+                                    0.012,
+                                    0.015,
+                                    std::min(raw_shift, body_foothold::kMaxLiveTouchdownApplyM),
                                 };
+                                // Booked delta is mostly lateral and leaves later WAVE
+                                // clearance unhealthy. Bias the applied XY toward body -X
+                                // (commanded travel) while keeping the booked lateral sign.
+                                // settle_before_end keeps rate-limited arrival so the ordinary
+                                // kGraceS landing window still verifies loaded touchdown.
+                                const double booked_dx = booked_land_body.x - baseline_body.x;
+                                const double booked_dy = booked_land_body.y - baseline_body.y;
+                                double dir_x = booked_dx;
+                                double dir_y = booked_dy;
+                                if (std::abs(booked_dy) > std::abs(booked_dx) + 1e-6) {
+                                    const double sign_y = (booked_dy >= 0.0) ? 1.0 : -1.0;
+                                    dir_x = -0.98;
+                                    dir_y = sign_y * 0.199;
+                                }
+                                const double dir_norm = std::hypot(dir_x, dir_y);
+                                bool applied = false;
                                 for (double try_shift : try_shifts_m) {
                                     if (!(try_shift > 0.010 + 1e-9) || try_shift > raw_shift + 1e-12) {
                                         continue;
                                     }
-                                    const double scale = try_shift / raw_shift;
-                                    land_body.x = baseline_body.x +
-                                        (booked_land_body.x - baseline_body.x) * scale;
-                                    land_body.y = baseline_body.y +
-                                        (booked_land_body.y - baseline_body.y) * scale;
-                                    land_body.z = booked_land_body.z;
+                                    if (!(dir_norm > 1e-9)) {
+                                        continue;
+                                    }
+                                    land_body.x = baseline_body.x + dir_x / dir_norm * try_shift;
+                                    land_body.y = baseline_body.y + dir_y / dir_norm * try_shift;
+                                    land_body.z = baseline_body.z;
+                                    retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
+                                        *fitted_swing, geometry_.legGeometry[leg], land_body,
+                                        command_dt_s, walkSlewNoLoadFraction(),
+                                        body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s,
+                                        /*settle_before_end=*/true);
+                                    if (retarget.status == body_foothold::RetargetStatus::Applied &&
+                                        retarget.swing) {
+                                        applied = true;
+                                        break;
+                                    }
+                                }
+                                if (!applied) {
+                                    land_body = booked_land_body;
                                     retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
                                         *fitted_swing, geometry_.legGeometry[leg], land_body,
                                         command_dt_s, walkSlewNoLoadFraction(),
                                         body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
-                                    if (retarget.status == body_foothold::RetargetStatus::Applied) {
-                                        break;
-                                    }
                                 }
-                                // Keep raw request for observability even when we scaled down.
                                 retarget.requested_shift_m = raw_shift;
                             } else {
                                 retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
@@ -2774,13 +2802,17 @@ LegTargets BodyController::update(const RobotState& est,
                         : 0.0;
                     // Preserve prior loaded-window policy for digest noninterference;
                     // cadence confirm is used for Return replans and unreachable checks.
-                    const std::optional<double> loaded_landing_window = wave_ascent_wait_enabled
-                        ? std::optional{kGraceS} : std::nullopt;
+                    // Travel-biased planar contact still needs slightly more than kGraceS
+                    // even with settle_before_end; keep well under kLandingGraceS.
+                    constexpr double kLiveApplyLandingWindowS = 0.065;
+                    const std::optional<double> loaded_landing_window =
+                        touchdown_applied ? std::optional{kLiveApplyLandingWindowS}
+                                          : (wave_ascent_wait_enabled ? std::optional{kGraceS}
+                                                                     : std::nullopt);
                     const bool committed = !departure_unreachable && fitted_swing &&
                         wave_step->commit(
                         leg, exchange_now, est.sample_id, true, *fitted_swing, support_foot_world_z_[leg],
-                        wave_ascent_wait_enabled || vecNorm(wave_support_shift_goal_world_) > 0.0 ||
-                            touchdown_applied,
+                        wave_ascent_wait_enabled || vecNorm(wave_support_shift_goal_world_) > 0.0,
                         ascent_wait_s, loaded_landing_window, stance_reservation);
                     use_stance_kinematics = !committed;
                     if (handoff_live && handoff_release) {

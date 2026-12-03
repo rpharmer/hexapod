@@ -212,7 +212,7 @@ struct RetargetResult {
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
     double command_dt_s, double rate_scale,
     double max_xy_shift_m = kMaxLiveTouchdownApplyM,
-    std::optional<double> slot_s = std::nullopt);
+    std::optional<double> slot_s = std::nullopt, bool settle_before_end = false);
 
 [[nodiscard]] std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
