@@ -67,11 +67,15 @@ void NavigationManager::startNavigateToPose(MotionIntent walk_base,
     last_merge_timestamp_ = TimePointUs{};
     local_map_builder_.reset();
     bridge_.deactivate();
+    ++executable_request_id_;
+    executable_active_request_.reset();
     monitor_ = NavigationMonitorSnapshot{};
     monitor_.active = true;
     monitor_.lifecycle = NavigationLifecycleState::Running;
     monitor_.has_goal = true;
     monitor_.goal = goal_pose_;
+    monitor_.executable_footholds_live =
+        nav_executable_live::liveEnabled(nav_bridge_config_.executable_footholds_live);
 }
 
 void NavigationManager::startRawFollowWaypoints(MotionIntent walk_base,
@@ -85,14 +89,33 @@ void NavigationManager::startRawFollowWaypoints(MotionIntent walk_base,
     active_segment_ = raw_waypoints_;
     blocked_since_ = TimePointUs{};
     last_merge_timestamp_ = TimePointUs{};
-    bridge_.startFollowWaypoints(walk_base_, raw_waypoints_, follow_params_);
+    ++executable_request_id_;
+    executable_waypoint_index_ = 0;
+    executable_active_request_.reset();
     monitor_ = NavigationMonitorSnapshot{};
     monitor_.active = true;
     monitor_.lifecycle = NavigationLifecycleState::Running;
     monitor_.planner_status = LocalPlanStatus::Ready;
     monitor_.active_segment_waypoint_count = active_segment_.size();
     monitor_.active_segment_length_m = pathLength(active_segment_);
-    refreshMonitorFromBridge();
+    monitor_.active_segment = active_segment_;
+    const bool live =
+        nav_executable_live::liveEnabled(nav_bridge_config_.executable_footholds_live);
+    monitor_.executable_footholds_live = live;
+    monitor_.executable_waypoint_index = 0;
+    if (!raw_waypoints_.empty()) {
+        monitor_.has_goal = true;
+        monitor_.goal = raw_waypoints_.front();
+        goal_pose_ = raw_waypoints_.front();
+    }
+    if (live) {
+        // Opt-in executable path owns planar commands; leave legacy bridge idle.
+        bridge_.deactivate();
+        monitor_.bridge = bridge_.monitor();
+    } else {
+        bridge_.startFollowWaypoints(walk_base_, raw_waypoints_, follow_params_);
+        refreshMonitorFromBridge();
+    }
 }
 
 void NavigationManager::pause() {
@@ -121,6 +144,8 @@ void NavigationManager::cancel() {
     monitor_.paused = false;
     monitor_.lifecycle = NavigationLifecycleState::Cancelled;
     active_segment_.clear();
+    executable_active_request_.reset();
+    executable_waypoint_index_ = 0;
     bridge_.cancel();
 }
 
@@ -129,11 +154,16 @@ void NavigationManager::deactivate() {
     monitor_ = NavigationMonitorSnapshot{};
     bridge_.deactivate();
     active_segment_.clear();
+    executable_active_request_.reset();
+    executable_waypoint_index_ = 0;
     blocked_since_ = TimePointUs{};
 }
 
 void NavigationManager::reset() {
     const std::lock_guard<std::mutex> lock(mutex_);
+    executable_active_request_.reset();
+    executable_request_id_ = 0;
+    executable_waypoint_index_ = 0;
     local_map_builder_.reset();
     cached_map_snapshot_ = LocalMapSnapshot{};
     blocked_since_ = TimePointUs{};
@@ -146,7 +176,10 @@ void NavigationManager::reset() {
     monitor_.map_fresh = false;
     monitor_.nearest_obstacle_distance_m = -1.0;
 
-    const bool should_resume_raw_bridge = !map_aware_mode_ && !raw_waypoints_.empty() && monitor_.active;
+    const bool live =
+        nav_executable_live::liveEnabled(nav_bridge_config_.executable_footholds_live);
+    const bool should_resume_raw_bridge =
+        !live && !map_aware_mode_ && !raw_waypoints_.empty() && monitor_.active;
     if (should_resume_raw_bridge) {
         bridge_.deactivate();
         active_segment_ = raw_waypoints_;
@@ -194,6 +227,222 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
     const NavPose2d pose = navPose2dFromRobotState(est);
     const double dt_s = secondsBetween(now, last_merge_timestamp_);
     last_merge_timestamp_ = now;
+
+    const bool live_flag =
+        nav_executable_live::liveEnabled(nav_bridge_config_.executable_footholds_live);
+    const bool executable_live_goto = live_flag && map_aware_mode_ && monitor_.has_goal;
+    const bool executable_live_waypoints =
+        live_flag && !map_aware_mode_ && !raw_waypoints_.empty();
+    if (executable_live_goto || executable_live_waypoints) {
+        bool plan_blocked = monitor_.lifecycle == NavigationLifecycleState::Blocked;
+        LocalMapSnapshot snapshot{};
+        NavPose2d executable_goal = goal_pose_;
+        if (executable_live_goto) {
+            snapshot = refreshTerrainSnapshotLocked(pose, est, now);
+            if (snapshot.has_primary_observations && !snapshot.fresh) {
+                monitor_.lifecycle = NavigationLifecycleState::MapUnavailable;
+                monitor_.planner_status = LocalPlanStatus::MapUnavailable;
+                monitor_.executable_footholds_live = true;
+                monitor_.executable_outcome = "stop";
+                monitor_.executable_stop_reason = "map_unavailable";
+                bridge_.deactivate();
+                executable_active_request_.reset();
+                MotionIntent out = makeStopIntent();
+                stampIntentStreamMotionFields(out);
+                return out;
+            }
+            monitor_.map_fresh = snapshot.fresh;
+            monitor_.nearest_obstacle_distance_m = snapshot.nearest_obstacle_distance_m;
+
+            // Preserve local map routing for the whole request: plan/replan
+            // through NavigationManager before the executable body-motion tick.
+            // The prior live path skipped planOrBlock, so occupied goals drove
+            // at nominal speed with replan_count==0.
+            const bool need_plan =
+                active_segment_.empty() ||
+                activeSegmentBlocked(snapshot, pose) ||
+                monitor_.lifecycle == NavigationLifecycleState::Blocked ||
+                monitor_.lifecycle == NavigationLifecycleState::Failed;
+            if (need_plan) {
+                planOrBlock(pose, snapshot, now);
+                // Live path owns planar commands; keep the planned segment and
+                // leave the legacy bridge idle.
+                bridge_.deactivate();
+                monitor_.bridge = bridge_.monitor();
+                monitor_.active_segment = active_segment_;
+                monitor_.active_segment_waypoint_count = active_segment_.size();
+                monitor_.active_segment_length_m = pathLength(active_segment_);
+            }
+            if (monitor_.lifecycle == NavigationLifecycleState::Completed) {
+                monitor_.executable_footholds_live = true;
+                monitor_.executable_outcome = "stop";
+                monitor_.executable_stop_reason = "goal_reached";
+                executable_active_request_.reset();
+                MotionIntent out = makeStopIntent();
+                stampIntentStreamMotionFields(out);
+                return out;
+            }
+            plan_blocked = monitor_.lifecycle == NavigationLifecycleState::Blocked;
+
+            if (!plan_blocked && !active_segment_.empty()) {
+                // Match live §6.1 goal tolerance so waypoint consume agrees with
+                // evaluateTick GoalReached (25 mm grid / 40 mm near-goal loop).
+                const double position_tol_m = liveArrivalPositionTolM();
+                while (active_segment_.size() > 1) {
+                    const NavPose2d& wp = active_segment_.front();
+                    if (std::hypot(wp.x_m - pose.x_m, wp.y_m - pose.y_m) <= position_tol_m) {
+                        active_segment_.erase(active_segment_.begin());
+                        continue;
+                    }
+                    break;
+                }
+                monitor_.active_segment = active_segment_;
+                monitor_.active_segment_waypoint_count = active_segment_.size();
+                monitor_.active_segment_length_m = pathLength(active_segment_);
+                executable_goal = active_segment_.front();
+                // Only the true terminal goal keeps the requested yaw. A horizon-
+                // truncated segment ending short of goal_pose_ is not arrival.
+                if (segmentReachesTerminalGoal()) {
+                    executable_goal.yaw_rad = goal_pose_.yaw_rad;
+                }
+            }
+        }
+
+        nav_executable_live::TickResult result{};
+        if (executable_live_waypoints) {
+            nav_executable_live::WaypointTickInput route{};
+            route.walk_base = walk_base_;
+            route.pose = pose;
+            route.waypoints = &raw_waypoints_;
+            route.index = executable_waypoint_index_;
+            route.requested_gait = walk_base_.gait;
+            route.cancel = false;
+            route.plan_blocked = plan_blocked;
+            route.request_id = executable_request_id_ == 0 ? 1 : executable_request_id_;
+            route.active_request = executable_active_request_;
+            const nav_executable_live::WaypointTickResult wp =
+                nav_executable_live::evaluateWaypointRouteTick(route);
+            result = wp.tick;
+            executable_waypoint_index_ = wp.waypoint_index;
+            executable_request_id_ = wp.request_id;
+            executable_active_request_ = result.request_used;
+            monitor_.executable_waypoint_index = executable_waypoint_index_;
+            monitor_.has_goal = true;
+            monitor_.goal = raw_waypoints_[executable_waypoint_index_];
+            goal_pose_ = monitor_.goal;
+            if (wp.empty_route) {
+                monitor_.active = false;
+                monitor_.lifecycle = NavigationLifecycleState::Failed;
+                monitor_.executable_footholds_live = true;
+                monitor_.executable_outcome = "stop";
+                monitor_.executable_stop_reason = "empty_waypoint_route";
+                MotionIntent out = result.intent;
+                stampIntentStreamMotionFields(out);
+                return out;
+            }
+            if (wp.route_complete) {
+                result.stop_navigation = true;
+            }
+        } else {
+            nav_executable_live::TickInput tick{};
+            tick.walk_base = walk_base_;
+            tick.pose = pose;
+            tick.goal = executable_goal;
+            tick.requested_gait = walk_base_.gait;
+            tick.cancel = false;
+            tick.plan_blocked = plan_blocked;
+            // Final yaw only when this segment actually reaches the terminal goal.
+            tick.require_final_yaw = segmentReachesTerminalGoal();
+            tick.request_id = executable_request_id_ == 0 ? 1 : executable_request_id_;
+            tick.active_request = executable_active_request_;
+            result = nav_executable_live::evaluateTick(tick);
+            executable_active_request_ = result.request_used;
+        }
+
+        monitor_.executable_footholds_live = true;
+        monitor_.executable_outcome = nav_executable::outcomeKindName(result.lifecycle.current.kind);
+        monitor_.executable_stop_reason =
+            result.lifecycle.current.kind == nav_executable::OutcomeKind::Stop
+                ? nav_executable::stopReasonName(result.lifecycle.current.stop)
+                : "";
+
+        if (plan_blocked && result.stop_navigation) {
+            if (blocked_since_.isZero()) {
+                blocked_since_ = now;
+            }
+            monitor_.lifecycle = NavigationLifecycleState::Blocked;
+            monitor_.planner_status = LocalPlanStatus::Blocked;
+            monitor_.blocked_elapsed_s = secondsBetween(now, blocked_since_);
+            if (monitor_.blocked_elapsed_s >= planner_config_.blocked_timeout_s) {
+                monitor_.lifecycle = NavigationLifecycleState::Failed;
+                monitor_.active = false;
+                executable_active_request_.reset();
+            }
+            MotionIntent out = result.intent;
+            stampIntentStreamMotionFields(out);
+            return out;
+        }
+
+        blocked_since_ = TimePointUs{};
+        monitor_.blocked_elapsed_s = 0.0;
+
+        if (result.stop_navigation) {
+            if (executable_live_goto &&
+                nav_executable_live::isGoalArrivalStop(result.lifecycle.current.stop) &&
+                !terminalGoalReached(pose)) {
+                // Segment arrival ≠ goal arrival: horizon-truncated A* ends short
+                // of goal_pose_. Clear the spent segment and replan the remainder.
+                active_segment_.clear();
+                executable_active_request_.reset();
+                snapshot = refreshTerrainSnapshotLocked(pose, est, now);
+                planOrBlock(pose, snapshot, now);
+                bridge_.deactivate();
+                monitor_.bridge = bridge_.monitor();
+                monitor_.active_segment = active_segment_;
+                monitor_.active_segment_waypoint_count = active_segment_.size();
+                monitor_.active_segment_length_m = pathLength(active_segment_);
+                if (monitor_.lifecycle == NavigationLifecycleState::Completed) {
+                    // Replan confirmed the true goal (pose already there).
+                    executable_active_request_.reset();
+                    MotionIntent out = makeStopIntent();
+                    stampIntentStreamMotionFields(out);
+                    return out;
+                }
+                if (monitor_.lifecycle == NavigationLifecycleState::Blocked) {
+                    MotionIntent out = makeStopIntent();
+                    stampIntentStreamMotionFields(out);
+                    return out;
+                }
+                monitor_.lifecycle = NavigationLifecycleState::Running;
+                monitor_.planner_status = LocalPlanStatus::Ready;
+                monitor_.executable_outcome = "progress";
+                monitor_.executable_stop_reason = "segment_replan";
+                MotionIntent out = makeStopIntent();
+                stampIntentStreamMotionFields(out);
+                return out;
+            }
+            monitor_.active = false;
+            executable_active_request_.reset();
+            if (nav_executable_live::isGoalArrivalStop(result.lifecycle.current.stop)) {
+                monitor_.lifecycle = NavigationLifecycleState::Completed;
+            } else if (result.lifecycle.current.stop == nav_executable::StopReason::Cancelled) {
+                monitor_.lifecycle = NavigationLifecycleState::Cancelled;
+            } else {
+                monitor_.lifecycle = NavigationLifecycleState::Failed;
+            }
+        } else {
+            monitor_.lifecycle = NavigationLifecycleState::Running;
+            monitor_.planner_status = LocalPlanStatus::Ready;
+        }
+
+        MotionIntent out = result.intent;
+        stampIntentStreamMotionFields(out);
+        return out;
+    }
+
+    monitor_.executable_footholds_live = false;
+    monitor_.executable_outcome = "";
+    monitor_.executable_stop_reason = "";
 
     if (!map_aware_mode_) {
         MotionIntent out = bridge_.mergeIntent(fallback, est, dt_s);
@@ -329,11 +578,28 @@ bool NavigationManager::activeSegmentBlocked(const LocalMapSnapshot& snapshot,
     return false;
 }
 
+double NavigationManager::liveArrivalPositionTolM() const {
+    // Manager used max(3 cm, map resolution) while evaluateTick used 5 cm
+    // envelope goal_tolerance — a 40 mm miss on a 25 mm grid GoalReached in the
+    // evaluator then failed terminalGoalReached and replan-looped.
+    return std::max({0.03, local_map_builder_.config().resolution_m,
+                     nav_executable::kDefaultGoalToleranceM});
+}
+
 bool NavigationManager::terminalGoalReached(const NavPose2d& pose) const {
-    const double position_tol_m = std::max(0.03, local_map_builder_.config().resolution_m);
+    const double position_tol_m = liveArrivalPositionTolM();
     const double yaw_tol_rad = std::max(0.06, follow_params_.go_to.rotate.error_threshold_rad);
     return std::hypot(goal_pose_.x_m - pose.x_m, goal_pose_.y_m - pose.y_m) <= position_tol_m &&
            std::abs(navWrapAngleRad(goal_pose_.yaw_rad - pose.yaw_rad)) <= yaw_tol_rad;
+}
+
+bool NavigationManager::segmentReachesTerminalGoal() const {
+    if (active_segment_.empty()) {
+        return false;
+    }
+    const double goal_cell_radius_m = 0.75 * local_map_builder_.config().resolution_m;
+    const NavPose2d& last = active_segment_.back();
+    return std::hypot(last.x_m - goal_pose_.x_m, last.y_m - goal_pose_.y_m) <= goal_cell_radius_m;
 }
 
 void NavigationManager::planOrBlock(const NavPose2d& pose,

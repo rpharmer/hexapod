@@ -332,13 +332,14 @@ physics digests and a booked planner observation. The test logs are in
 `/var/tmp/hexapod-integration-replay.rQJAbO`. Full repository verification
 and GitHub CI remain unscored on this integrated tree.
 
-- **Navigation command adapter held for correction.** An occupied
-  0.25 m goal yielded 0.08 m/s and zero replans with the agent's opt-in.
-  A coincident goal with a 0.8 rad yaw error completed at once.
-  Preserve local map routing and final yaw for the whole request, then
-  test occupied goals, obstacles inserted mid-route, and a yaw-only goal
-  through NavigationManager. The terrain and obstacle runtime adapters
-  also remain on the experiment branch. Their host fixtures are included.
+- **Navigation command adapter repaired through NavigationManager (opt-in).**
+  Live `nav.goto` now calls `planOrBlock` before the executable tick, keeps
+  the planned segment with the legacy bridge idle, and always settles final
+  yaw (including Straight / coincident goals). Host cases cover occupied
+  0.25 m goals, mid-route obstacle insertion, and yaw-only settle. Defaults
+  stay off (`HEXAPOD_NAV_EXECUTABLE_LIVE` /
+  `Tuning.NavExecutableFootholdsLive`). Terrain / obstacle runtime adapters
+  remain deferred on the experiment branch.
 - **Measured WAVE return (Phase 2 in progress).** Live Return now reserves
   landing confirmation from two fresh samples at the command cadence
   (`WaveStepExecutor::landingConfirmationReserveS`) inside the original

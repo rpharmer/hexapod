@@ -4,8 +4,11 @@
 #include "local_planner.hpp"
 #include "control_config.hpp"
 #include "nav_locomotion_bridge.hpp"
+#include "nav_executable_live_adapter.hpp"
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <vector>
 
@@ -37,6 +40,12 @@ struct NavigationMonitorSnapshot {
     bool has_goal{false};
     NavPose2d goal{};
     std::vector<NavPose2d> active_segment{};
+    /** True when this tick used the opt-in §6 executable footholds adapter. */
+    bool executable_footholds_live{false};
+    const char* executable_outcome{""};
+    const char* executable_stop_reason{""};
+    /** Active waypoint index when live `nav.waypoints` path is engaged. */
+    std::size_t executable_waypoint_index{0};
 };
 
 class NavigationManager {
@@ -80,6 +89,11 @@ private:
     [[nodiscard]] bool activeSegmentBlocked(const LocalMapSnapshot& snapshot,
                                             const NavPose2d& current_pose) const;
     [[nodiscard]] bool terminalGoalReached(const NavPose2d& pose) const;
+    /** Position tolerance shared by live evaluateTick GoalReached and manager
+     * terminal / waypoint consume (max of map cell, 3 cm, §6.1 goal tol). */
+    [[nodiscard]] double liveArrivalPositionTolM() const;
+    /** True when the active segment's last cell is the requested goal cell. */
+    [[nodiscard]] bool segmentReachesTerminalGoal() const;
     void planOrBlock(const NavPose2d& pose, const LocalMapSnapshot& snapshot, TimePointUs now);
     void startBridgeFromPlan(const LocalPlanResult& plan, const NavPose2d& current_pose);
     void refreshMonitorFromBridge();
@@ -107,4 +121,8 @@ private:
     TimePointUs last_terrain_refresh_timestamp_{};
     uint64_t last_terrain_refresh_sample_id_{0};
     LocalMapSnapshot cached_map_snapshot_{};
+
+    std::uint64_t executable_request_id_{0};
+    std::size_t executable_waypoint_index_{0};
+    std::optional<nav_executable::Request> executable_active_request_{};
 };

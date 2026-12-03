@@ -251,6 +251,34 @@ void testRetargetSwingTouchdownRespectsBudget() {
     check(!refused, "touchdown beyond live apply budget must refuse");
 }
 
+// HLC-40: booking stores world touchdown; release must not treat the planner's
+// body-horizontal working-frame point as world (translated chassis → ~492 mm).
+void testReleasePreservesBookedTouchdownFrame() {
+    constexpr double kHeight = 0.14;
+    const SupportExchangePose working{{0.0, 0.0, kHeight}, {}, {}, {}};
+    const SupportExchangePose chassis{{0.45, 0.20, kHeight}, {}, {}, {}};  // translated
+    const Vec3 working_touchdown{0.12, -0.08, 0.0};  // planner working-frame proposal
+
+    // Booking conversion used by the live path.
+    const Vec3 touchdown_body = working.toBody(working_touchdown, 0.0);
+    const Vec3 booked_world = chassis.toWorld(touchdown_body, 0.0);
+
+    // Correct release: stored world → body under the live chassis pose.
+    const Vec3 land_body_correct = chassis.toBody(booked_world, 0.0);
+    check(std::hypot(land_body_correct.x - touchdown_body.x,
+                     land_body_correct.y - touchdown_body.y) < 1e-9,
+          "stored world touchdown must round-trip to the booked body landing");
+
+    // Broken release (pre-fix): treat working-frame proposal as world.
+    const Vec3 land_body_broken = chassis.toBody(working_touchdown, 0.0);
+    const double broken_error_mm =
+        1000.0 * std::hypot(land_body_broken.x - touchdown_body.x,
+                            land_body_broken.y - touchdown_body.y);
+    check(broken_error_mm > 400.0,
+          "treating working-frame as world must reproduce the large translated error");
+    check(broken_error_mm < 600.0, "translated-chassis probe stays near the recorded ~492 mm");
+}
+
 }  // namespace
 
 int main() {
@@ -265,6 +293,7 @@ int main() {
     testGeometryHelperShadowOnAlignedFixtures();
     testRateFitRejectsImpossibleBudget();
     testRetargetSwingTouchdownRespectsBudget();
+    testReleasePreservesBookedTouchdownFrame();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }

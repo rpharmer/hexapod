@@ -203,16 +203,53 @@ Decision evaluateStraightApproach(const QualifiedEnvelope& envelope, const Reque
     out.heading_error_rad = 0.0;
 
     const double planar = std::hypot(body_goal.x_m, body_goal.y_m);
-    if (planar <= envelope.goal_tolerance_m) {
+    const double yaw_error_to_goal = wrapPi(request.goal.yaw_rad - request.pose.yaw_rad);
+    if (planar <= envelope.goal_tolerance_m || planar <= kEpsM) {
+        // Coincident / XY-reached straight goals still settle yaw when asked —
+        // the live NavigationManager path requires this for yaw-only requests.
+        if (request.require_final_yaw &&
+            std::abs(yaw_error_to_goal) > envelope.yaw_tolerance_rad) {
+            if (envelope.max_yaw_radps <= kEpsRad) {
+                out.kind = OutcomeKind::Stop;
+                out.stop = StopReason::YawNotInEnvelope;
+                out.detail = "final yaw settle needs yaw in envelope";
+                return out;
+            }
+            bool yaw_clamped = false;
+            const double rate = chooseYawRate(
+                request, envelope.max_yaw_radps, envelope.nominal_yaw_radps, &yaw_clamped);
+            if (rate <= kEpsRad) {
+                out.kind = OutcomeKind::Stop;
+                out.stop = StopReason::YawNotInEnvelope;
+                out.detail = "yaw rate limit is zero";
+                return out;
+            }
+            BodyMotionCommand cmd;
+            cmd.gait = envelope.gait;
+            cmd.vx_body_mps = 0.0;
+            cmd.vy_body_mps = 0.0;
+            cmd.yaw_rate_radps = (yaw_error_to_goal >= 0.0) ? rate : -rate;
+            out.command = cmd;
+            out.phase = ApproachPhase::SettlingYaw;
+            out.heading_error_rad = yaw_error_to_goal;
+            out.path_bearing_rad = request.goal.yaw_rad;
+            out.commanded_yaw_rate_radps = cmd.yaw_rate_radps;
+            out.commanded_speed_mps = 0.0;
+            if (yaw_clamped) {
+                out.kind = OutcomeKind::Adjust;
+                out.adjust = AdjustReason::YawRateClampedToEnvelope;
+                out.detail = "straight final yaw settle; yaw rate clamped to envelope";
+            } else {
+                out.kind = OutcomeKind::Progress;
+                out.detail = "straight final yaw settle after XY arrival";
+            }
+            return out;
+        }
         out.kind = OutcomeKind::Stop;
-        out.stop = StopReason::GoalReached;
-        out.detail = "within goal tolerance";
-        return out;
-    }
-    if (planar <= kEpsM) {
-        out.kind = OutcomeKind::Stop;
-        out.stop = StopReason::ZeroDisplacementGoal;
-        out.detail = "zero displacement goal";
+        out.stop = planar <= kEpsM ? StopReason::ZeroDisplacementGoal : StopReason::GoalReached;
+        out.detail = request.require_final_yaw ? "XY and yaw within tolerance"
+                                              : (planar <= kEpsM ? "zero displacement goal"
+                                                                : "within goal tolerance");
         return out;
     }
 

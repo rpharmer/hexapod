@@ -2636,41 +2636,40 @@ LegTargets BodyController::update(const RobotState& est,
                     if (!departure_unreachable && handoff_live && fitted_swing &&
                         body_foothold::liveEnabled() && measured_handoff_.activeRequest() &&
                         issued_targets) {
-                        // Carry the booked planner foothold into the executor: revalidate
-                        // from the issued state at release and retarget when the XY shift
-                        // is meaningful and still rate-feasible in the same slot.
+                        // Carry the booked planner foothold into the executor. Preserve the
+                        // stored world touchdown from booking — refreshed proposals live in
+                        // the body-horizontal working frame and must not be treated as world
+                        // (translated-chassis probe saw ~492 mm error before the apply limit).
                         const auto* active = measured_handoff_.activeRequest();
                         const auto& path = active->booked_path;
                         if (path.planner_feasible && path.donor_touchdown_world &&
                             path.planner_sample_id != 0) {
+                            const Vec3 land_body =
+                                exchange_pose.toBody(*path.donor_touchdown_world, 0.0);
+                            if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
+                                    *fitted_swing, geometry_.legGeometry[leg], land_body,
+                                    command_dt_s, walkSlewNoLoadFraction())) {
+                                LegFK fk;
+                                const Vec3 old_xy = fk.footInBodyFrame(
+                                    fitted_swing->landing, geometry_.legGeometry[leg])
+                                                       .pos_body_m;
+                                const Vec3 new_xy = fk.footInBodyFrame(
+                                    retargeted->landing, geometry_.legGeometry[leg])
+                                                       .pos_body_m;
+                                const double shift_xy =
+                                    std::hypot(new_xy.x - old_xy.x, new_xy.y - old_xy.y);
+                                if (shift_xy > 1e-4) {
+                                    fitted_swing = *retargeted;
+                                    touchdown_applied = true;
+                                }
+                            }
                             if (const auto io = build_body_foothold_io()) {
+                                // Observation only: do not replace the booked landing.
                                 const auto refreshed =
                                     body_foothold::evaluate(io->snapshot, io->request, &geometry_);
-                                if (refreshed.kind == body_foothold::DecisionKind::Feasible &&
-                                    refreshed.proposal) {
-                                    const Vec3 land_body =
-                                        exchange_pose.toBody(refreshed.proposal->touchdown_world, 0.0);
-                                    if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
-                                            *fitted_swing, geometry_.legGeometry[leg], land_body,
-                                            command_dt_s, walkSlewNoLoadFraction())) {
-                                        LegFK fk;
-                                        const Vec3 old_xy = fk.footInBodyFrame(
-                                            fitted_swing->landing, geometry_.legGeometry[leg])
-                                                               .pos_body_m;
-                                        const Vec3 new_xy = fk.footInBodyFrame(
-                                            retargeted->landing, geometry_.legGeometry[leg])
-                                                               .pos_body_m;
-                                        const double shift_xy =
-                                            std::hypot(new_xy.x - old_xy.x, new_xy.y - old_xy.y);
-                                        if (shift_xy > 1e-4) {
-                                            fitted_swing = *retargeted;
-                                            touchdown_applied = true;
-                                        }
-                                    }
-                                    body_foothold::traceLivePublish(
-                                        refreshed, exchange_now, leg, io->receiving_mask, true,
-                                        touchdown_applied, false);
-                                }
+                                body_foothold::traceLivePublish(
+                                    refreshed, exchange_now, leg, io->receiving_mask, true,
+                                    touchdown_applied, false);
                             }
                         }
                     }
