@@ -185,6 +185,32 @@ RIPPLE_BREADTH_ENVELOPE_RETAINS = (
     "fault_free",
 )
 
+# Focused §3 screen: fixed-gait WAVE ±Y strafe at 0.05 m/s (lateral gates).
+# Complements WAVE slow/height seeds; not a default-profile promotion.
+WAVE_STRAFE_ENVELOPE_MATRIX = {
+    "compass_wave_strafe_left": {
+        "speed_mps": 0.05,
+        "direction": "+Y",
+        "heading_rad": 1.5707963267948966,
+        "role": "strafe",
+        "body_height_m": 0.14,
+    },
+    "compass_wave_strafe_right": {
+        "speed_mps": 0.05,
+        "direction": "-Y",
+        "heading_rad": -1.5707963267948966,
+        "role": "strafe",
+        "body_height_m": 0.14,
+    },
+}
+WAVE_STRAFE_ENVELOPE_RETAINS = (
+    "max_commanded_tracking_error_m",
+    "max_contact_anchor_max_drift_m",
+    "max_contact_tracking_error_m",
+    "min_fk_foot_tip_world_z_m",
+    "fault_free",
+)
+
 # Focused §3 screen: intentional refusals / attenuation outside the supported
 # envelope (regression suite). Soft governor attenuation vs freshness hard stop.
 GOVERNOR_REFUSAL_ENVELOPE_MATRIX = {
@@ -357,6 +383,7 @@ DEFAULT_PROFILE_STUB = {
         "tripod_reverse_diagonal_speed_mps": 0.05,
         "tripod_spot_yaw_radps": 0.45,
         "wave_slow_speed_mps": 0.05,
+        "wave_strafe_speed_mps": 0.05,
         "wave_height_m_min": 0.110,
         "wave_height_m_nominal": 0.14,
         "wave_height_m_max": 0.155,
@@ -368,7 +395,7 @@ DEFAULT_PROFILE_STUB = {
         "Independent plant cadence (fixed speed / varied Hz) blocked — no Hz knob.",
         "RIPPLE fixed-gait forward/reverse/strafe mapped; still not default or auto-transition.",
         "Limiting-leg retains exist only on TRIPOD 0.20 m/s ±X (L1 / L3).",
-        "TRIPOD strafe/diagonal (fwd+rev) mapped only at 0.05 m/s; higher-speed / WAVE strafe open.",
+        "Strafe/diagonal mapped only at 0.05 m/s (TRIPOD/WAVE/RIPPLE); higher-speed open.",
         "Outside-envelope response is soft attenuation + freshness hard-stop only.",
         "0.20 m/s TRIPOD is an upper mapped joint-rate point, not the nominal default.",
     ],
@@ -390,6 +417,8 @@ DEFAULT_PROFILE_STUB = {
         "wave-height-rise-qualify",
         "wave-height-fall-qualify",
         "wave-batch5-recovery-interruptions",
+        "wave-strafe-left-compass",
+        "wave-strafe-right-compass",
         "ripple-slow-forward-compare",
         "ripple-slow-reverse-compass",
         "ripple-strafe-left-compass",
@@ -547,6 +576,62 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         "notes": (
             "WAVE height ladder fall (0.110 m). Neighbor/raised-platform falls "
             "remain disturbance inventory, not this envelope row."
+        ),
+    },
+    {
+        "id": "wave-strafe-left-compass",
+        "gait": "WAVE",
+        "role": "strafe",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": WAVE_STRAFE_ENVELOPE_MATRIX["compass_wave_strafe_left"][
+                "speed_mps"
+            ],
+            "direction": WAVE_STRAFE_ENVELOPE_MATRIX["compass_wave_strafe_left"][
+                "direction"
+            ],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": WAVE_STRAFE_ENVELOPE_MATRIX["compass_wave_strafe_left"][
+                "body_height_m"
+            ],
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_wave_strafe_left",
+        "margins": list(WAVE_STRAFE_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "Fixed-gait WAVE +Y strafe (heading +π/2) at 0.05 m/s. Lateral "
+            "gate profile; complements slow/height WAVE seeds."
+        ),
+    },
+    {
+        "id": "wave-strafe-right-compass",
+        "gait": "WAVE",
+        "role": "strafe",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": WAVE_STRAFE_ENVELOPE_MATRIX["compass_wave_strafe_right"][
+                "speed_mps"
+            ],
+            "direction": WAVE_STRAFE_ENVELOPE_MATRIX["compass_wave_strafe_right"][
+                "direction"
+            ],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": WAVE_STRAFE_ENVELOPE_MATRIX["compass_wave_strafe_right"][
+                "body_height_m"
+            ],
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_wave_strafe_right",
+        "margins": list(WAVE_STRAFE_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "Fixed-gait WAVE −Y strafe (heading −π/2) at 0.05 m/s. Same "
+            "lateral retains as +Y."
         ),
     },
     {
@@ -1112,9 +1197,9 @@ def catalogue() -> dict[str, Any]:
         {
             "axis": "direction",
             "detail": (
-                "TRIPOD ±Y strafe, forward-diagonal (±π/4), and reverse-diagonal "
-                "(±3π/4) mapped at 0.05 m/s compass cases; higher-speed strafe "
-                "and WAVE strafe / RIPPLE diagonal rows remain open."
+                "TRIPOD ±Y strafe, forward/reverse diagonals, WAVE ±Y strafe, "
+                "and RIPPLE ±Y strafe mapped at 0.05 m/s compass cases; "
+                "higher-speed strafe and RIPPLE diagonal rows remain open."
             ),
         },
         {
@@ -1189,6 +1274,8 @@ def catalogue() -> dict[str, Any]:
         "ripple_slow_envelope_retains": list(RIPPLE_SLOW_ENVELOPE_RETAINS),
         "ripple_breadth_envelope_matrix": RIPPLE_BREADTH_ENVELOPE_MATRIX,
         "ripple_breadth_envelope_retains": list(RIPPLE_BREADTH_ENVELOPE_RETAINS),
+        "wave_strafe_envelope_matrix": WAVE_STRAFE_ENVELOPE_MATRIX,
+        "wave_strafe_envelope_retains": list(WAVE_STRAFE_ENVELOPE_RETAINS),
         "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
         "governor_refusal_attenuation_retains": list(
             GOVERNOR_REFUSAL_ATTENUATION_RETAINS
@@ -1248,6 +1335,7 @@ def main() -> int:
             "tripod-reverse-diagonal",
             "ripple-slow",
             "ripple-breadth",
+            "wave-strafe",
             "governor-refusal",
             "limiting-leg",
             "cadence",
@@ -1504,6 +1592,40 @@ def main() -> int:
                     f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
                     f"heading={meta['heading_rad']} role={meta['role']} "
                     f"gate={meta['gate_profile']}"
+                )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "wave-strafe":
+        screen = {
+            "screen": "wave-strafe",
+            "matrix": WAVE_STRAFE_ENVELOPE_MATRIX,
+            "retains": list(WAVE_STRAFE_ENVELOPE_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"]
+                in ("wave-strafe-left-compass", "wave-strafe-right-compass")
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_motion_performance_suite && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_wave_strafe_left --emit-metrics-json && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_wave_strafe_right --emit-metrics-json"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen wave-strafe")
+            print("retains:", ", ".join(screen["retains"]))
+            for name, meta in WAVE_STRAFE_ENVELOPE_MATRIX.items():
+                print(
+                    f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
+                    f"heading={meta['heading_rad']} role={meta['role']}"
                 )
             print("command:", screen["command"])
         return 0
