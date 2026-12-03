@@ -616,6 +616,69 @@ def test_ripple_slow_envelope_retains():
           "§2 catalogue exposes RIPPLE slow envelope matrix")
 
 
+def test_ripple_breadth_envelope_retains():
+    """§3 RIPPLE reverse + ±Y strafe breadth beyond the slow +X seed."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.RIPPLE_BREADTH_ENVELOPE_MATRIX
+    retains = envelopes.RIPPLE_BREADTH_ENVELOPE_RETAINS
+    check(set(matrix) == {
+        "compass_ripple_backward",
+        "compass_ripple_strafe_left",
+        "compass_ripple_strafe_right",
+    }, "ripple breadth matrix cases")
+    check(matrix["compass_ripple_backward"]["direction"] == "-X", "reverse −X")
+    check(matrix["compass_ripple_backward"]["speed_mps"] == 0.06, "reverse speed")
+    check(matrix["compass_ripple_strafe_left"]["direction"] == "+Y", "+Y left")
+    check(matrix["compass_ripple_strafe_right"]["direction"] == "-Y", "−Y right")
+    check(matrix["compass_ripple_strafe_left"]["speed_mps"] == 0.05, "left speed")
+    check(matrix["compass_ripple_strafe_right"]["speed_mps"] == 0.05, "right speed")
+    check(abs(matrix["compass_ripple_backward"]["heading_rad"] - 3.141592653589793) < 1e-12,
+          "reverse heading π")
+    check(abs(matrix["compass_ripple_strafe_left"]["heading_rad"] - 1.5707963267948966) < 1e-12,
+          "+Y heading π/2")
+    check(abs(matrix["compass_ripple_strafe_right"]["heading_rad"] + 1.5707963267948966) < 1e-12,
+          "−Y heading −π/2")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing ripple-breadth retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["ripple_breadth_envelope_matrix"] == matrix,
+          "envelope catalogue embeds ripple breadth matrix")
+    check(set(payload["ripple_breadth_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds ripple breadth retains")
+    check(payload["default_profile_stub"]["ripple_role"] == "fixed_gait_breadth_not_default",
+          "stub still not default")
+    check(payload["default_profile_stub"]["defaults_promoted"] is False, "defaults off")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction, mechanism in (
+        ("ripple-slow-reverse-compass", "compass_ripple_backward", "-X",
+         "forward_tracking_and_clearance"),
+        ("ripple-strafe-left-compass", "compass_ripple_strafe_left", "+Y",
+         "lateral_tracking_and_clearance"),
+        ("ripple-strafe-right-compass", "compass_ripple_strafe_right", "-Y",
+         "lateral_tracking_and_clearance"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} direction")
+        check(by_id[row_id]["limiting_mechanism"] == mechanism, f"{row_id} mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["ripple_breadth_envelope_matrix"] == matrix,
+          "§2 catalogue exposes RIPPLE breadth envelope matrix")
+
+
 def test_governor_refusal_envelope_retains():
     """§3 governor refusal boundaries name retain fields and cases."""
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -865,6 +928,7 @@ def main():
     test_tripod_diagonal_envelope_retains()
     test_tripod_reverse_diagonal_envelope_retains()
     test_ripple_slow_envelope_retains()
+    test_ripple_breadth_envelope_retains()
     test_governor_refusal_envelope_retains()
     test_limiting_leg_envelope_retains()
     test_cadence_envelope_retains()
