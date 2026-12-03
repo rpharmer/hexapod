@@ -2251,7 +2251,9 @@ LegTargets BodyController::update(const RobotState& est,
                             handoff_decision.action == MeasuredHandoffCoordinator::Action::Release;
                         // H3: path/support departure requests a bounded return.
                         // Fit motion inside the absolute return deadline after
-                        // reserving landing confirmation; same-tick sample OK.
+                        // reserving landing confirmation from two fresh samples
+                        // at the actual command cadence (not the full 80 ms grace).
+                        // Same-tick sample OK.
                         if (handoff_decision.action == MeasuredHandoffCoordinator::Action::Return &&
                             wave_step && wave_step->active() && wave_step->leg() == leg &&
                             issued_targets && have_support_foot_world_z_[leg] &&
@@ -2259,10 +2261,11 @@ LegTargets BodyController::update(const RobotState& est,
                             const double absolute_budget_s = std::min(
                                 measured_handoff_.boundedReturnBudgetS(exchange_now),
                                 WaveStepExecutor::kMaximumSwingS);
-                            constexpr double kConfirmS = WaveStepExecutor::kLandingGraceS;
-                            const double motion_budget_s = absolute_budget_s - kConfirmS;
+                            const double confirm_s =
+                                WaveStepExecutor::landingConfirmationReserveS(command_dt_s);
+                            const double motion_budget_s = absolute_budget_s - confirm_s;
                             bool replanned = false;
-                            if (motion_budget_s > command_dt_s) {
+                            if (confirm_s < absolute_budget_s && motion_budget_s > command_dt_s) {
                                 if (const auto recovery = fitGroundRecoveryDescent(
                                         exchange_pose, geometry_.legGeometry[leg],
                                         issued_targets->leg_states[leg], est.leg_states[leg],
@@ -2271,15 +2274,16 @@ LegTargets BodyController::update(const RobotState& est,
                                     replanned = wave_step->replanBoundedReturn(
                                         exchange_now, est.sample_id, *recovery,
                                         support_foot_world_z_[leg],
-                                        std::optional{kConfirmS}, absolute_budget_s);
+                                        std::optional{confirm_s}, absolute_budget_s);
                                 }
                             }
                             std::fprintf(stderr,
                                 "[measured-handoff-return] time_us=%llu leg=%d reason=%d "
-                                "budget_ms=%.3f replanned=%d\n",
+                                "budget_ms=%.3f confirm_ms=%.3f replanned=%d\n",
                                 static_cast<unsigned long long>(exchange_now), leg,
                                 static_cast<int>(handoff_decision.reason),
-                                absolute_budget_s * 1000.0, static_cast<int>(replanned));
+                                absolute_budget_s * 1000.0, confirm_s * 1000.0,
+                                static_cast<int>(replanned));
                         }
                     }
                 }
@@ -2607,20 +2611,89 @@ LegTargets BodyController::update(const RobotState& est,
                     decision = Transfer::Released;
                 }
                 if (coordinate_wave_transfer && decision == Transfer::Released) {
+                    const double confirm_s =
+                        WaveStepExecutor::landingConfirmationReserveS(command_dt_s);
+                    // At departure: if issued motion plus cadence confirmation cannot
+                    // finish inside the remaining absolute deadline, refuse the commit
+                    // so the owner can clear and a later foothold can be chosen.
+                    bool departure_unreachable = false;
+                    if (handoff_live && fitted_swing && wave_exchange_window_ && command_dt_s > 0.0) {
+                        const double remain_s = std::max(
+                            0.0, (wave_exchange_window_->deadline_us - exchange_now) * 1e-6);
+                        if (fitted_swing->duration_s + confirm_s > remain_s + 1e-12) {
+                            departure_unreachable = true;
+                            if (traceFootholdReach || handoff_caller) {
+                                std::fprintf(stderr,
+                                    "[measured-handoff-departure] time_us=%llu leg=%d "
+                                    "unreachable motion_ms=%.3f confirm_ms=%.3f remain_ms=%.3f\n",
+                                    static_cast<unsigned long long>(exchange_now), leg,
+                                    fitted_swing->duration_s * 1000.0, confirm_s * 1000.0,
+                                    remain_s * 1000.0);
+                            }
+                        }
+                    }
+                    bool touchdown_applied = false;
+                    if (!departure_unreachable && handoff_live && fitted_swing &&
+                        body_foothold::liveEnabled() && measured_handoff_.activeRequest() &&
+                        issued_targets) {
+                        // Carry the booked planner foothold into the executor: revalidate
+                        // from the issued state at release and retarget when the XY shift
+                        // is meaningful and still rate-feasible in the same slot.
+                        const auto* active = measured_handoff_.activeRequest();
+                        const auto& path = active->booked_path;
+                        if (path.planner_feasible && path.donor_touchdown_world &&
+                            path.planner_sample_id != 0) {
+                            if (const auto io = build_body_foothold_io()) {
+                                const auto refreshed =
+                                    body_foothold::evaluate(io->snapshot, io->request, &geometry_);
+                                if (refreshed.kind == body_foothold::DecisionKind::Feasible &&
+                                    refreshed.proposal) {
+                                    const Vec3 land_body =
+                                        exchange_pose.toBody(refreshed.proposal->touchdown_world, 0.0);
+                                    if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
+                                            *fitted_swing, geometry_.legGeometry[leg], land_body,
+                                            command_dt_s, walkSlewNoLoadFraction())) {
+                                        LegFK fk;
+                                        const Vec3 old_xy = fk.footInBodyFrame(
+                                            fitted_swing->landing, geometry_.legGeometry[leg])
+                                                               .pos_body_m;
+                                        const Vec3 new_xy = fk.footInBodyFrame(
+                                            retargeted->landing, geometry_.legGeometry[leg])
+                                                               .pos_body_m;
+                                        const double shift_xy =
+                                            std::hypot(new_xy.x - old_xy.x, new_xy.y - old_xy.y);
+                                        if (shift_xy > 1e-4) {
+                                            fitted_swing = *retargeted;
+                                            touchdown_applied = true;
+                                        }
+                                    }
+                                    body_foothold::traceLivePublish(
+                                        refreshed, exchange_now, leg, io->receiving_mask, true,
+                                        touchdown_applied, false);
+                                }
+                            }
+                        }
+                    }
                     const double ascent_wait_s = wave_ascent_wait_enabled && fitted_swing
                         ? std::max(0.0, fitted_swing->duration_s - fitted_swing->arrival_s - command_dt_s)
                         : 0.0;
+                    // Preserve prior loaded-window policy for digest noninterference;
+                    // cadence confirm is used for Return replans and unreachable checks.
                     const std::optional<double> loaded_landing_window = wave_ascent_wait_enabled
                         ? std::optional{kGraceS} : std::nullopt;
-                    const bool committed = fitted_swing && wave_step->commit(
+                    const bool committed = !departure_unreachable && fitted_swing &&
+                        wave_step->commit(
                         leg, exchange_now, est.sample_id, true, *fitted_swing, support_foot_world_z_[leg],
-                        wave_ascent_wait_enabled || vecNorm(wave_support_shift_goal_world_) > 0.0,
+                        wave_ascent_wait_enabled || vecNorm(wave_support_shift_goal_world_) > 0.0 ||
+                            touchdown_applied,
                         ascent_wait_s, loaded_landing_window, stance_reservation);
                     use_stance_kinematics = !committed;
                     if (handoff_live && handoff_release) {
                         if (committed) {
                             measured_handoff_.acknowledgeCommit(exchange_now);
                         } else {
+                            // Unreachable or executor refusal: clear ownership so a
+                            // later book can choose a different foothold.
                             measured_handoff_.finish(
                                 MeasuredHandoffCoordinator::Terminal::CommitFailed);
                             clear_wave_exchange();
@@ -2630,10 +2703,12 @@ LegTargets BodyController::update(const RobotState& est,
                         trace_exchange_timing(0.0, ascent_wait_s,
                             loaded_landing_window.value_or(WaveStepExecutor::kLandingGraceS), time_left + kGraceS);
                     }
-                    if (committed && traceFootholdReach) {
-                        std::fprintf(stderr, "[wave-step-commit] time_us=%llu leg=%d slot_ms=%.3f loaded_window_ms=%.3f\n",
+                    if (committed && (traceFootholdReach || touchdown_applied)) {
+                        std::fprintf(stderr, "[wave-step-commit] time_us=%llu leg=%d slot_ms=%.3f "
+                            "loaded_window_ms=%.3f touchdown_applied=%d\n",
                             static_cast<unsigned long long>(exchange_now), leg, wave_step->duration() * 1000.0,
-                            1000.0 * loaded_landing_window.value_or(0.0));
+                            1000.0 * loaded_landing_window.value_or(0.0),
+                            static_cast<int>(touchdown_applied));
                         if (wave_ascent_wait_enabled) {
                             std::fprintf(stderr, "[wave-ascent-wait] time_us=%llu leg=%d lift_s=%.6f "
                                 "arrival_s=%.6f budget_s=%.6f\n",

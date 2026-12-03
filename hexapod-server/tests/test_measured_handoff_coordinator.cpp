@@ -3,6 +3,7 @@
 #include "requested_motion_change.hpp"
 #include "wave_step_executor.hpp"
 
+#include <cmath>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -503,6 +504,118 @@ void testBookedSupportPathEnvelope() {
         "unloaded booked receiver counts a support gap and recovers");
 }
 
+// Phase 2: cadence-derived confirmation fits a 40 ms absolute budget that the
+// full 80 ms landing grace cannot. Recovery commits descent, proves two fresh
+// loaded samples, blocks competing books, and restarts after handback.
+void testCadenceConfirmShortBudgetRecovery() {
+    using StepOutcome = WaveStepExecutor::Outcome;
+    constexpr double kDt = 0.005;
+    const double confirm = WaveStepExecutor::landingConfirmationReserveS(kDt);
+    check(std::abs(confirm - 0.010) < 1e-12,
+          "two fresh samples at 5 ms cadence reserve 10 ms");
+    check(confirm < WaveStepExecutor::kLandingGraceS,
+          "cadence confirm is shorter than the full landing grace");
+
+    const RateFeasibleSwing outbound{.lift_s = .05, .arrival_s = .12, .duration_s = .15};
+    // Motion 25 ms + confirm 10 ms = 35 ms inside a 40 ms absolute budget.
+    const RateFeasibleSwing recovery{.lift_s = .010, .arrival_s = .020, .duration_s = .025};
+
+    Handoff handoff;
+    WaveStepExecutor step;
+    check(handoff.book(request()), "short-budget fixture books");
+    check(observe(handoff, sample(10, 10'000)).state == State::Preparing, "short-budget proof");
+    check(observe(handoff, sample(11, 15'000)).action == Action::Release, "short-budget release");
+    check(handoff.acknowledgeCommit(kStart + 15'000), "short-budget commit");
+    check(step.commit(2, kStart + 15'000, 11, true, outbound, 0.0, true),
+          "outbound commits before the short return");
+    check(step.observe(kStart + 20'000, 12, true, false, .004) == StepOutcome::Running,
+          "outbound is airborne before the return request");
+
+    // Reproduce the recorded failure shape: 40 ms remaining. Full grace (80 ms)
+    // cannot reserve confirmation; cadence confirm can.
+    constexpr double kBudget = 0.040;
+    check(!(recovery.duration_s + WaveStepExecutor::kLandingGraceS <= kBudget + 1e-12),
+          "full 80 ms grace still overruns a 40 ms budget");
+    check(recovery.duration_s + confirm <= kBudget + 1e-12,
+          "cadence confirm leaves motion room inside 40 ms");
+    check(step.replanBoundedReturn(kStart + 25'000, 13, recovery, 0.0, confirm, kBudget),
+          "same-tick replan accepts cadence confirm inside the original deadline");
+    check(!step.replanBoundedReturn(kStart + 26'000, 14, recovery, 0.0,
+                                    WaveStepExecutor::kLandingGraceS, kBudget),
+          "full grace still refuses the same absolute budget");
+
+    // Competing departure stays inhibited through recovery.
+    auto competing = request();
+    competing.window = {kStart + 30'000, kStart + 40'000, kStart + 340'000, .080};
+    check(!handoff.book(competing), "competing book refused during short-budget recovery");
+
+    // Committed descent + two fresh loaded samples → Landed; clean restart.
+    check(step.observe(kStart + 30'000, 14, true, false, .004) == StepOutcome::Running &&
+              step.observe(kStart + 35'000, 15, true, false, .004) == StepOutcome::Running &&
+              step.observe(kStart + 50'000, 18, true, true, 0.0, true) == StepOutcome::Running &&
+              step.observe(kStart + 55'000, 19, true, true, 0.0, true) == StepOutcome::Landed,
+          "committed return proves two fresh loaded samples inside the deadline");
+    const auto ended = step.takeLastOutcome();
+    check(ended && *ended == StepOutcome::Landed && !step.active(),
+          "executor exposes landed once after cadence-confirm recovery");
+    check(handoff.finish(Handoff::Terminal::Landed).state == State::Landed &&
+              !handoff.inhibitsNewDeparture(),
+          "terminal handback clears ownership after recovery");
+    competing.window = {kStart + 60'000, kStart + 70'000, kStart + 360'000, .080};
+    check(handoff.book(competing), "restart book proceeds after clean handback");
+}
+
+// Phase 2: reverse while the donor executor is actually airborne — not only
+// after a coordinator Return with no active swing.
+void testAirborneDonorReversalRecovery() {
+    using StepOutcome = WaveStepExecutor::Outcome;
+    constexpr double kDt = 0.005;
+    const double confirm = WaveStepExecutor::landingConfirmationReserveS(kDt);
+    const RateFeasibleSwing outbound{.lift_s = .05, .arrival_s = .12, .duration_s = .20};
+    const RateFeasibleSwing recovery{.lift_s = .020, .arrival_s = .040, .duration_s = .050};
+
+    Handoff handoff;
+    WaveStepExecutor step;
+    check(handoff.book(request()), "airborne reverse books");
+    check(observe(handoff, sample(10, 10'000)).state == State::Preparing, "airborne reverse proof");
+    check(observe(handoff, sample(11, 15'000)).action == Action::Release, "airborne reverse release");
+    check(handoff.acknowledgeCommit(kStart + 15'000), "airborne reverse commit ack");
+    check(step.commit(2, kStart + 15'000, 11, true, outbound, 0.0, true),
+          "airborne reverse commits outbound");
+    check(step.observe(kStart + 20'000, 12, true, false, .004) == StepOutcome::Running &&
+              step.observe(kStart + 25'000, 13, true, false, .004) == StepOutcome::Running,
+          "donor is airborne before the reverse");
+    check(step.active() && handoff.ownsBoundedReturn(),
+          "executor and owner are both live for the reverse");
+
+    auto feedback = sample(14, 30'000);
+    feedback.body_within_path = true;
+    const auto reversed = handoff.update(kStart + 30'000, false, feedback);
+    check(reversed.state == State::Returning && reversed.action == Action::Return &&
+              handoff.ownsBoundedReturn() && handoff.inhibitsNewDeparture(),
+          "pre-slew reverse while airborne requests Return and keeps ownership");
+    const double budget = handoff.boundedReturnBudgetS(kStart + 30'000);
+    check(budget > recovery.duration_s + confirm,
+          "absolute return budget still covers recovery plus cadence confirm");
+    check(step.replanBoundedReturn(kStart + 30'000, 14, recovery, 0.0, confirm, budget),
+          "airborne reverse replans from the current sample inside the deadline");
+
+    auto competing = request();
+    competing.window = {kStart + 35'000, kStart + 45'000, kStart + 345'000, .080};
+    check(!handoff.book(competing), "competing departure refused while airborne reverse settles");
+
+    check(step.observe(kStart + 35'000, 15, true, false, .004) == StepOutcome::Running &&
+              step.observe(kStart + 40'000, 16, true, false, .004) == StepOutcome::Running &&
+              step.observe(kStart + 85'000, 25, true, true, 0.0, true) == StepOutcome::Running &&
+              step.observe(kStart + 90'000, 26, true, true, 0.0, true) == StepOutcome::Landed,
+          "airborne reverse proves committed descent and fresh loaded touchdown");
+    check(handoff.finish(Handoff::Terminal::Landed).state == State::Landed &&
+              !handoff.inhibitsNewDeparture(),
+          "airborne reverse handback clears ownership for restart");
+    competing.window = {kStart + 100'000, kStart + 110'000, kStart + 400'000, .080};
+    check(handoff.book(competing), "restart after airborne reverse needs a fresh book");
+}
+
 // Batch 4: planner-published foothold references ride on the booked path and
 // do not disturb the envelope assessment when unset/default fields stay empty.
 void testPlannerPublishFieldsRoundTrip() {
@@ -546,5 +659,7 @@ int main() {
     testCompactPositiveHandoffFixture();
     testCommandChangeRetainAgainstBookedDemand();
     testBookedSupportPathEnvelope();
+    testCadenceConfirmShortBudgetRecovery();
+    testAirborneDonorReversalRecovery();
     testPlannerPublishFieldsRoundTrip();
 }
