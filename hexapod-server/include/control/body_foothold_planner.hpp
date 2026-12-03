@@ -194,6 +194,8 @@ enum class RetargetStatus {
     ShiftCap,
     IkFail,
     RateFail,
+    ScreenFail,
+    OwnerDeadline,
     BadArgs,
 };
 
@@ -204,6 +206,22 @@ struct RetargetResult {
     double accepted_shift_m{std::numeric_limits<double>::quiet_NaN()};
     double slot_s{std::numeric_limits<double>::quiet_NaN()};
 };
+
+/** Geometry + following-support screen for the exact release commit candidate. */
+struct ReleaseCommitScreen {
+    bool ok{false};
+    BindingConstraint binding{BindingConstraint::None};
+    double annulus_margin_m{std::numeric_limits<double>::quiet_NaN()};
+    double polygon_clearance_m{std::numeric_limits<double>::quiet_NaN()};
+    double forecast_support_s{std::numeric_limits<double>::quiet_NaN()};
+    double following_support_s{std::numeric_limits<double>::quiet_NaN()};
+};
+
+/** Screen a working-frame touchdown against release pose anchors, clearance,
+ * reach annulus and following-step support. Does not mutate ownership. */
+[[nodiscard]] ReleaseCommitScreen screenReleaseCommitTarget(
+    const MeasuredSnapshot& snapshot, const Request& request, const HexapodGeometry& geometry,
+    const Vec3& touchdown_world, double path_lead_s = 0.0);
 
 /** Retarget an already-fitted swing landing in body frame if the XY shift fits
  * the live apply budget and `fitRateFeasibleSwing` still closes in `slot_s`
@@ -218,6 +236,10 @@ struct RetargetResult {
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
     double command_dt_s, double rate_scale,
     double max_xy_shift_m = kMaxLiveTouchdownApplyM);
+
+/** True when `slot_s + landing_window_s` fits the original owner return budget. */
+[[nodiscard]] bool fitsOwnerDeadline(double slot_s, double landing_window_s,
+                                     double owner_remain_s);
 
 /** Release-path observation: booked proposal identity + retarget outcome.
  * Distinct from fresh planner `evaluate` diagnostics on the same tick. */

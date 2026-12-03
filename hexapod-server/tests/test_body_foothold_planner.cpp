@@ -473,6 +473,44 @@ void testHostWaveAlternateFootholdCoverage() {
           "refusal must preserve the planner-off landing joints");
 }
 
+void testOwnerDeadlineMatchesControllerAndScorer() {
+    // Tip regression: slot 165 ms + expanded 60 ms window exceeds the original
+    // 215 ms owner budget from release; 50 ms grace still fits.
+    check(body_foothold::fitsOwnerDeadline(0.165, 0.050, 0.215),
+          "original owner grace must fit the release budget");
+    check(!body_foothold::fitsOwnerDeadline(0.165, 0.060, 0.215),
+          "expanded landing window past owner must refuse");
+    check(!body_foothold::fitsOwnerDeadline(0.165, 0.050, 0.0),
+          "missing owner remain must refuse");
+}
+
+void testReleaseCommitScreenUsesClearanceAndFollowing() {
+    auto fixture = body_foothold::makeFixture(body_foothold::FixtureId::DiagonalPassingReference);
+    const HexapodGeometry geometry = defaultHexapodGeometry();
+    body_foothold::alignFixtureToGeometry(fixture, geometry);
+    const auto decision =
+        body_foothold::evaluate(fixture.snapshot, fixture.request, &geometry);
+    check(decision.kind == body_foothold::DecisionKind::Feasible && decision.proposal,
+          "aligned fixture must yield a feasible touchdown to screen");
+    const auto ok = body_foothold::screenReleaseCommitTarget(
+        fixture.snapshot, fixture.request, geometry, decision.proposal->touchdown_world,
+        fixture.request.confirm_by_s);
+    check(ok.ok && ok.binding == body_foothold::BindingConstraint::None,
+          "exact feasible commit target must pass release screen");
+    check(std::isfinite(ok.polygon_clearance_m) && ok.polygon_clearance_m >= 0.0,
+          "release screen must report polygon clearance");
+    check(std::isfinite(ok.following_support_s) &&
+              ok.following_support_s >= fixture.request.min_following_support_s - 1e-12,
+          "release screen must keep following support");
+
+    // Far outward point should fail reach or clearance rather than silently pass.
+    Vec3 far = decision.proposal->touchdown_world;
+    far.x += 0.120;
+    const auto bad = body_foothold::screenReleaseCommitTarget(
+        fixture.snapshot, fixture.request, geometry, far, fixture.request.confirm_by_s);
+    check(!bad.ok, "inadmissible commit target must fail the release screen");
+}
+
 }  // namespace
 
 int main() {
@@ -489,6 +527,8 @@ int main() {
     testRetargetSwingTouchdownRespectsBudget();
     testReleasePreservesBookedTouchdownFrame();
     testHostWaveAlternateFootholdCoverage();
+    testOwnerDeadlineMatchesControllerAndScorer();
+    testReleaseCommitScreenUsesClearanceAndFollowing();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }

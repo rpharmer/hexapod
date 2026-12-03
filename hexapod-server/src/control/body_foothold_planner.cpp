@@ -872,6 +872,44 @@ void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor
     std::fprintf(stderr, "}\n");
 }
 
+ReleaseCommitScreen screenReleaseCommitTarget(const MeasuredSnapshot& snapshot,
+                                              const Request& request,
+                                              const HexapodGeometry& geometry,
+                                              const Vec3& touchdown_world,
+                                              double path_lead_s) {
+    ReleaseCommitScreen out{};
+    const GeometryScreen geo =
+        screenWithHelpers(snapshot, request, geometry, touchdown_world, path_lead_s);
+    out.annulus_margin_m = geo.annulus_margin_m;
+    out.polygon_clearance_m = geo.polygon_clearance_m;
+    out.forecast_support_s = geo.forecast_support_s;
+    out.following_support_s = geo.following_support_s;
+    if (!geo.ok) {
+        out.binding = geo.binding;
+        return out;
+    }
+    if (request.following_step_required &&
+        !(std::isfinite(geo.following_support_s) &&
+          geo.following_support_s >= request.min_following_support_s - 1e-12)) {
+        out.binding = BindingConstraint::DeadEndNextStep;
+        return out;
+    }
+    out.ok = true;
+    out.binding = BindingConstraint::None;
+    return out;
+}
+
+bool fitsOwnerDeadline(double slot_s, double landing_window_s, double owner_remain_s) {
+    if (!(std::isfinite(slot_s) && slot_s > 0.0) ||
+        !(std::isfinite(landing_window_s) && landing_window_s >= 0.0)) {
+        return false;
+    }
+    if (!(std::isfinite(owner_remain_s) && owner_remain_s > 0.0)) {
+        return false;
+    }
+    return slot_s + landing_window_s <= owner_remain_s + 1e-12;
+}
+
 RetargetResult tryRetargetSwingTouchdownDetailed(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
     double command_dt_s, double rate_scale, double max_xy_shift_m,
@@ -954,6 +992,12 @@ void traceLiveRetarget(std::uint64_t time_us, int donor, std::uint64_t planner_s
         break;
     case RetargetStatus::RateFail:
         status = "rate_fail";
+        break;
+    case RetargetStatus::ScreenFail:
+        status = "screen_fail";
+        break;
+    case RetargetStatus::OwnerDeadline:
+        status = "owner_deadline";
         break;
     case RetargetStatus::BadArgs:
         status = "bad_args";

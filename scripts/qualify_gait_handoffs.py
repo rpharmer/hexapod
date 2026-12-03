@@ -1053,12 +1053,13 @@ def audit_wave_slots(log, frames, swings):
 def read_wave_step_events(log, frames):
     pattern = re.compile(
         rb"\[wave-step-(commit|end|defer|skip|ordinary|ordinary-end)\] time_us=(\d+) leg=(\d+)"
-        rb"(?: slot_ms=([\d.]+)(?: loaded_window_ms=([\d.]+))?| start_us=(\d+) outcome=(\w+))?")
+        rb"(?: slot_ms=([\d.]+)(?: loaded_window_ms=([\d.]+))?(?: owner_deadline_us=(\d+))?|"
+        rb" start_us=(\d+) outcome=(\w+))?")
     log.seek(0)
     events = []
     for line in log:
         if match := pattern.search(line):
-            kind, stamp, leg, duration, loaded_window, start, outcome = match.groups()
+            kind, stamp, leg, duration, loaded_window, owner_deadline, start, outcome = match.groups()
             us = int(stamp) - FIRST_CONTROL_US
             if int(leg) not in range(6) or us < 0 or us % PERIOD_US:
                 raise ValueError("WAVE step event outside the lockstep trace")
@@ -1077,6 +1078,8 @@ def read_wave_step_events(log, frames):
                 row["loaded_window_ms"] = float(loaded_window)
                 if not 0 < row["loaded_window_ms"] <= 80.0:
                     raise ValueError("WAVE loaded touchdown window exceeds its limit")
+            if owner_deadline:
+                row["owner_deadline_ms"] = (int(owner_deadline) - FIRST_CONTROL_US) / 1000
             if outcome:
                 row["commit_ms"] = (int(start) - FIRST_CONTROL_US) / 1000
                 row["outcome"] = outcome.decode()
@@ -1350,7 +1353,13 @@ def loaded_owned_wave_landings(events, frames):
     for commit in (e for e in events if e["event"] == "commit" and "loaded_window_ms" in e):
         leg, start_ms = commit["leg"], commit["at_ms"]
         end = ends.get((leg, start_ms))
-        deadline_ms = start_ms + commit["slot_ms"] + commit["loaded_window_ms"]
+        # Prefer the original owner return deadline when logged. The executor may
+        # publish a longer loaded_window_ms for confirmation, but landings must
+        # still close inside the same owner budget the controller committed to.
+        if "owner_deadline_ms" in commit:
+            deadline_ms = commit["owner_deadline_ms"]
+        else:
+            deadline_ms = start_ms + commit["slot_ms"] + commit["loaded_window_ms"]
         end_ms = end["at_ms"] if end else None
         evidence = wave_landing_evidence(leg, start_ms, end_ms if end else deadline_ms, frames)
         outcome = end["outcome"] if end else None
@@ -1615,7 +1624,9 @@ def assess(server_log, sim_log, exit_code, duration_ms, events, motion, timings,
             step_evidence["wave_exchange_bookings"] = bookings
             if any(not any(
                     b["leg"] == step["leg"] and b["release_ms"] <= step["at_ms"] and
-                    step["at_ms"] + step["slot_ms"] + step.get("loaded_window_ms", 80.0)
+                    step.get("owner_deadline_ms",
+                             step["at_ms"] + step["slot_ms"] +
+                             step.get("loaded_window_ms", 80.0))
                     <= b["deadline_ms"] + 0.001
                     for b in bookings) for step in step_evidence.get("wave_step_events", [])
                     if step["event"] == "commit"):

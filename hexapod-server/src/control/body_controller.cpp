@@ -2635,6 +2635,10 @@ LegTargets BodyController::update(const RobotState& est,
                         }
                     }
                     bool touchdown_applied = false;
+                    // Travel-biased planar contact may need slightly more than kGraceS;
+                    // keep under kLandingGraceS and never past the original owner deadline.
+                    constexpr double kLiveApplyLandingWindowS = 0.060;
+                    std::optional<double> applied_landing_window;
                     struct LiveRetargetTrace {
                         bool active{false};
                         std::uint64_t planner_sample_id{};
@@ -2659,13 +2663,11 @@ LegTargets BodyController::update(const RobotState& est,
                         if (path.planner_feasible && path.donor_touchdown_world &&
                             path.planner_sample_id != 0) {
                             LegFK fk;
-                            const Vec3 baseline_body = fk.footInBodyFrame(
-                                fitted_swing->landing, geometry_.legGeometry[leg]).pos_body_m;
+                            const auto& geo = geometry_.legGeometry[leg];
+                            const Vec3 baseline_body =
+                                fk.footInBodyFrame(fitted_swing->landing, geo).pos_body_m;
                             Vec3 land_body =
                                 exchange_pose.toBody(*path.donor_touchdown_world, 0.0);
-                            // Fit into the remaining absolute exchange deadline (minus cadence
-                            // confirm), not only the pre-release baseline slot — book-time
-                            // planner fits were longer than the shortened release swing.
                             const double exchange_remain_s = wave_exchange_window_
                                 ? std::max(0.0, (wave_exchange_window_->deadline_us - exchange_now) *
                                                      1e-6)
@@ -2674,11 +2676,9 @@ LegTargets BodyController::update(const RobotState& est,
                                 measured_handoff_.returnDeadlineUs() > exchange_now
                                     ? (measured_handoff_.returnDeadlineUs() - exchange_now) * 1e-6
                                     : 0.0;
-                            // Keep the release-baseline swing duration. Chassis motion can
-                            // push the booked world target past the live XY cap; walk the
-                            // alternate back toward the booked point (≤20 mm, still >10 mm
-                            // when possible) until the baseline slot rate-fits. Never stretch
-                            // the exchange slot to absorb the retarget.
+                            // Keep the release-baseline swing duration. Never stretch the
+                            // exchange slot to absorb the retarget, and never commit past
+                            // the original owner return deadline.
                             const double baseline_slot_s = fitted_swing->duration_s;
                             const double raw_shift = std::hypot(land_body.x - baseline_body.x,
                                                                 land_body.y - baseline_body.y);
@@ -2694,121 +2694,217 @@ LegTargets BodyController::update(const RobotState& est,
                             }();
                             const Vec3 booked_land_body = land_body;
                             body_foothold::RetargetResult retarget{};
+                            const auto screen_exact_commit =
+                                [&](const RateFeasibleSwing& swing,
+                                    body_foothold::RetargetResult& outcome) -> bool {
+                                // Applied commits keep the travel-biased confirmation window
+                                // only when the original owner return budget still covers it.
+                                // Do not shrink below that window and hope — tip plants that
+                                // needed 60 ms timed out inside the 50 ms owner grace.
+                                if (!body_foothold::fitsOwnerDeadline(
+                                        swing.duration_s, kLiveApplyLandingWindowS,
+                                        owner_remain_s)) {
+                                    outcome.status =
+                                        body_foothold::RetargetStatus::OwnerDeadline;
+                                    outcome.swing.reset();
+                                    return false;
+                                }
+                                const auto io = build_body_foothold_io();
+                                if (!io) {
+                                    outcome.status = body_foothold::RetargetStatus::ScreenFail;
+                                    outcome.swing.reset();
+                                    return false;
+                                }
+                                // Exact commit landing: issued-start retarget joints →
+                                // working-frame touchdown used by clearance / following screens.
+                                const Vec3 commit_body =
+                                    fk.footInBodyFrame(swing.landing, geo).pos_body_m;
+                                const Vec3 touchdown_world{
+                                    commit_body.x, commit_body.y,
+                                    commit_body.z + io->request.stance_height_m};
+                                const auto screen = body_foothold::screenReleaseCommitTarget(
+                                    io->snapshot, io->request, geometry_, touchdown_world,
+                                    io->request.confirm_by_s);
+                                live_retarget_trace.diagnostic_binding =
+                                    static_cast<int>(screen.binding);
+                                if (!screen.ok) {
+                                    outcome.status = body_foothold::RetargetStatus::ScreenFail;
+                                    outcome.swing.reset();
+                                    live_retarget_trace.diagnostic_kind = "screen_fail";
+                                    return false;
+                                }
+                                return true;
+                            };
+                            const auto try_screened_landing =
+                                [&](const Vec3& candidate_body, bool settle,
+                                    double requested_shift_override =
+                                        std::numeric_limits<double>::quiet_NaN()) -> bool {
+                                land_body = candidate_body;
+                                retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
+                                    *fitted_swing, geo, land_body, command_dt_s,
+                                    walkSlewNoLoadFraction(),
+                                    body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s,
+                                    settle);
+                                if (std::isfinite(requested_shift_override)) {
+                                    retarget.requested_shift_m = requested_shift_override;
+                                }
+                                if (retarget.status != body_foothold::RetargetStatus::Applied ||
+                                    !retarget.swing) {
+                                    return false;
+                                }
+                                if (!screen_exact_commit(*retarget.swing, retarget)) {
+                                    return false;
+                                }
+                                fitted_swing = *retarget.swing;
+                                touchdown_applied = true;
+                                applied_landing_window = kLiveApplyLandingWindowS;
+                                return true;
+                            };
+
                             if (force_refuse) {
                                 land_body.x += body_foothold::kMaxLiveTouchdownApplyM + 0.030;
                                 retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
-                                    *fitted_swing, geometry_.legGeometry[leg], land_body,
-                                    command_dt_s, walkSlewNoLoadFraction(),
+                                    *fitted_swing, geo, land_body, command_dt_s,
+                                    walkSlewNoLoadFraction(),
                                     body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
-                            } else if (clamp_apply && std::isfinite(raw_shift) &&
-                                       raw_shift > 0.010 + 1e-9) {
-                                // Opt-in: walk the booked alternate back toward the baseline
-                                // landing so a screened proposal still applies inside 20 mm
-                                // without stretching the exchange slot. Prefer the smallest
-                                // clear (>10 mm) candidate first to limit post-apply travel
-                                // disturbance on the full qualify route.
-                                // Opt-in sweep knobs for full-route clamp qualify (defaults keep
-                                // the travel-biased 10.5 mm planar path).
-                                const char* shift_env =
-                                    std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_SHIFT_M");
-                                const char* y_bias_env =
-                                    std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_Y_BIAS");
-                                const double first_shift_m =
-                                    (shift_env && shift_env[0] != '\0') ? std::atof(shift_env)
-                                                                       : 0.0105;
-                                // Opposite booked-lateral sign: best full-route health in
-                                // sweeps (295/297) when follow-on books are held off.
-                                const double y_bias =
-                                    (y_bias_env && y_bias_env[0] != '\0') ? std::atof(y_bias_env)
-                                                                         : -0.199;
-                                const double try_shifts_m[] = {
-                                    first_shift_m,
-                                    0.0105,
-                                    0.012,
-                                    0.015,
-                                    std::min(raw_shift, body_foothold::kMaxLiveTouchdownApplyM),
-                                };
-                                // Booked delta is mostly lateral and leaves later WAVE
-                                // clearance unhealthy. Bias the applied XY toward body -X
-                                // (commanded travel) while keeping the booked lateral sign.
-                                // settle_before_end keeps rate-limited arrival so the ordinary
-                                // kGraceS landing window still verifies loaded touchdown.
-                                const double booked_dx = booked_land_body.x - baseline_body.x;
-                                const double booked_dy = booked_land_body.y - baseline_body.y;
-                                double dir_x = booked_dx;
-                                double dir_y = booked_dy;
-                                if (std::abs(booked_dy) > std::abs(booked_dx) + 1e-6) {
-                                    const double sign_y = (booked_dy >= 0.0) ? 1.0 : -1.0;
-                                    dir_x = -0.98;
-                                    dir_y = sign_y * y_bias;
-                                }
-                                const double dir_norm = std::hypot(dir_x, dir_y);
-                                bool applied = false;
-                                for (double try_shift : try_shifts_m) {
-                                    if (!(try_shift > 0.010 + 1e-9) || try_shift > raw_shift + 1e-12) {
-                                        continue;
-                                    }
-                                    if (!(dir_norm > 1e-9)) {
-                                        continue;
-                                    }
-                                    land_body.x = baseline_body.x + dir_x / dir_norm * try_shift;
-                                    land_body.y = baseline_body.y + dir_y / dir_norm * try_shift;
-                                    land_body.z = baseline_body.z;
-                                    retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
-                                        *fitted_swing, geometry_.legGeometry[leg], land_body,
-                                        command_dt_s, walkSlewNoLoadFraction(),
-                                        body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s,
-                                        /*settle_before_end=*/true);
-                                    if (retarget.status == body_foothold::RetargetStatus::Applied &&
-                                        retarget.swing) {
-                                        applied = true;
-                                        break;
-                                    }
-                                }
-                                if (!applied) {
-                                    land_body = booked_land_body;
-                                    retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
-                                        *fitted_swing, geometry_.legGeometry[leg], land_body,
-                                        command_dt_s, walkSlewNoLoadFraction(),
-                                        body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
-                                }
-                                retarget.requested_shift_m = raw_shift;
                             } else {
-                                retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
-                                    *fitted_swing, geometry_.legGeometry[leg], land_body,
-                                    command_dt_s, walkSlewNoLoadFraction(),
-                                    body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
+                                bool applied = false;
+                                // 1) Booked target when it still fits the live apply budget.
+                                if (std::isfinite(raw_shift) &&
+                                    raw_shift <= body_foothold::kMaxLiveTouchdownApplyM + 1e-9) {
+                                    applied = try_screened_landing(booked_land_body,
+                                                                   /*settle=*/false, raw_shift);
+                                } else if (std::isfinite(raw_shift)) {
+                                    retarget.status = body_foothold::RetargetStatus::ShiftCap;
+                                    retarget.requested_shift_m = raw_shift;
+                                    retarget.slot_s = baseline_slot_s;
+                                }
+                                // 2) Hold prior clamp-and-apply, but only commit a candidate
+                                // that passes the exact release screen + owner deadline.
+                                if (!applied && clamp_apply && std::isfinite(raw_shift) &&
+                                    raw_shift > 0.010 + 1e-9) {
+                                    const char* shift_env = std::getenv(
+                                        "HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_SHIFT_M");
+                                    const char* y_bias_env =
+                                        std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_Y_BIAS");
+                                    const double first_shift_m =
+                                        (shift_env && shift_env[0] != '\0') ? std::atof(shift_env)
+                                                                           : 0.0105;
+                                    const double y_bias =
+                                        (y_bias_env && y_bias_env[0] != '\0')
+                                            ? std::atof(y_bias_env)
+                                            : -0.199;
+                                    const double try_shifts_m[] = {
+                                        first_shift_m,
+                                        0.0105,
+                                        0.012,
+                                        0.015,
+                                        std::min(raw_shift,
+                                                 body_foothold::kMaxLiveTouchdownApplyM),
+                                    };
+                                    const double booked_dx =
+                                        booked_land_body.x - baseline_body.x;
+                                    const double booked_dy =
+                                        booked_land_body.y - baseline_body.y;
+                                    double dir_x = booked_dx;
+                                    double dir_y = booked_dy;
+                                    if (std::abs(booked_dy) > std::abs(booked_dx) + 1e-6) {
+                                        const double sign_y = (booked_dy >= 0.0) ? 1.0 : -1.0;
+                                        dir_x = -0.98;
+                                        dir_y = sign_y * y_bias;
+                                    }
+                                    const double dir_norm = std::hypot(dir_x, dir_y);
+                                    for (double try_shift : try_shifts_m) {
+                                        if (!(try_shift > 0.010 + 1e-9) ||
+                                            try_shift > raw_shift + 1e-12 ||
+                                            !(dir_norm > 1e-9)) {
+                                            continue;
+                                        }
+                                        Vec3 candidate = baseline_body;
+                                        candidate.x =
+                                            baseline_body.x + dir_x / dir_norm * try_shift;
+                                        candidate.y =
+                                            baseline_body.y + dir_y / dir_norm * try_shift;
+                                        candidate.z = baseline_body.z;
+                                        if (try_screened_landing(candidate, /*settle=*/true,
+                                                                 raw_shift)) {
+                                            applied = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                // 3) When a within-budget candidate failed screen/deadline, or
+                                // clamp-apply is hunting for a plant, try a freshly screened
+                                // alternate under its own identity. Plain shift_cap without
+                                // clamp keeps the admissible baseline (refuse + digest).
+                                const bool seek_fresh_alternate =
+                                    clamp_apply ||
+                                    retarget.status ==
+                                        body_foothold::RetargetStatus::ScreenFail ||
+                                    retarget.status ==
+                                        body_foothold::RetargetStatus::OwnerDeadline;
+                                if (!applied && seek_fresh_alternate) {
+                                    if (const auto io = build_body_foothold_io()) {
+                                        const auto fresh = body_foothold::evaluate(
+                                            io->snapshot, io->request, &geometry_);
+                                        live_retarget_trace.diagnostic_kind =
+                                            fresh.kind == body_foothold::DecisionKind::Feasible
+                                                ? "feasible"
+                                                : fresh.kind ==
+                                                          body_foothold::DecisionKind::Prepare
+                                                      ? "prepare"
+                                                      : "refuse";
+                                        live_retarget_trace.diagnostic_binding =
+                                            static_cast<int>(fresh.binding);
+                                        body_foothold::traceLivePublish(
+                                            fresh, exchange_now, leg, io->receiving_mask, true,
+                                            false, false);
+                                        if (fresh.kind == body_foothold::DecisionKind::Feasible &&
+                                            fresh.proposal) {
+                                            const Vec3 fresh_body = exchange_pose.toBody(
+                                                fresh.proposal->touchdown_world, 0.0);
+                                            const double fresh_shift = std::hypot(
+                                                fresh_body.x - baseline_body.x,
+                                                fresh_body.y - baseline_body.y);
+                                            if (try_screened_landing(fresh_body, /*settle=*/true,
+                                                                     fresh_shift)) {
+                                                applied = true;
+                                                live_retarget_trace.planner_sample_id =
+                                                    io->snapshot.sample_id;
+                                                live_retarget_trace.booked_world =
+                                                    fresh.proposal->touchdown_world;
+                                            }
+                                        }
+                                    }
+                                }
                             }
-                            if (retarget.status == body_foothold::RetargetStatus::Applied &&
-                                retarget.swing) {
-                                fitted_swing = *retarget.swing;
-                                touchdown_applied = true;
+                            live_retarget_trace.active = true;
+                            if (live_retarget_trace.planner_sample_id == 0) {
+                                live_retarget_trace.planner_sample_id = path.planner_sample_id;
+                                live_retarget_trace.booked_world = *path.donor_touchdown_world;
                             }
-                            live_retarget_trace = {true,
-                                                   path.planner_sample_id,
-                                                   *path.donor_touchdown_world,
-                                                   land_body,
-                                                   baseline_body,
-                                                   retarget,
-                                                   exchange_remain_s,
-                                                   owner_remain_s,
-                                                   nullptr,
-                                                   -1};
-                            if (const auto io = build_body_foothold_io()) {
-                                // Observation only: do not replace the booked landing.
-                                const auto refreshed =
-                                    body_foothold::evaluate(io->snapshot, io->request, &geometry_);
-                                live_retarget_trace.diagnostic_kind =
-                                    refreshed.kind == body_foothold::DecisionKind::Feasible
-                                    ? "feasible"
-                                    : refreshed.kind == body_foothold::DecisionKind::Prepare
-                                          ? "prepare"
-                                          : "refuse";
-                                live_retarget_trace.diagnostic_binding =
-                                    static_cast<int>(refreshed.binding);
-                                body_foothold::traceLivePublish(
-                                    refreshed, exchange_now, leg, io->receiving_mask, true,
-                                    touchdown_applied, false);
+                            live_retarget_trace.land_body = land_body;
+                            live_retarget_trace.baseline_body = baseline_body;
+                            live_retarget_trace.result = retarget;
+                            live_retarget_trace.exchange_remain_s = exchange_remain_s;
+                            live_retarget_trace.owner_remain_s = owner_remain_s;
+                            if (live_retarget_trace.diagnostic_kind == nullptr) {
+                                if (const auto io = build_body_foothold_io()) {
+                                    const auto refreshed = body_foothold::evaluate(
+                                        io->snapshot, io->request, &geometry_);
+                                    live_retarget_trace.diagnostic_kind =
+                                        refreshed.kind == body_foothold::DecisionKind::Feasible
+                                            ? "feasible"
+                                            : refreshed.kind ==
+                                                      body_foothold::DecisionKind::Prepare
+                                                  ? "prepare"
+                                                  : "refuse";
+                                    live_retarget_trace.diagnostic_binding =
+                                        static_cast<int>(refreshed.binding);
+                                    body_foothold::traceLivePublish(
+                                        refreshed, exchange_now, leg, io->receiving_mask, true,
+                                        touchdown_applied, false);
+                                }
                             }
                         }
                     }
@@ -2817,13 +2913,31 @@ LegTargets BodyController::update(const RobotState& est,
                         : 0.0;
                     // Preserve prior loaded-window policy for digest noninterference;
                     // cadence confirm is used for Return replans and unreachable checks.
-                    // Travel-biased planar contact still needs slightly more than kGraceS
-                    // even with settle_before_end; keep well under kLandingGraceS.
-                    constexpr double kLiveApplyLandingWindowS = 0.060;
-                    const std::optional<double> loaded_landing_window =
-                        touchdown_applied ? std::optional{kLiveApplyLandingWindowS}
-                                          : (wave_ascent_wait_enabled ? std::optional{kGraceS}
-                                                                     : std::nullopt);
+                    // Applied windows must already fit the original owner deadline.
+                    std::optional<double> loaded_landing_window;
+                    if (touchdown_applied && applied_landing_window) {
+                        loaded_landing_window = applied_landing_window;
+                    } else if (wave_ascent_wait_enabled) {
+                        loaded_landing_window = kGraceS;
+                    }
+                    // Baseline commits still honor the same owner deadline when owned.
+                    if (loaded_landing_window && fitted_swing && handoff_live &&
+                        measured_handoff_.returnDeadlineUs() > exchange_now) {
+                        const double owner_remain_s =
+                            (measured_handoff_.returnDeadlineUs() - exchange_now) * 1e-6;
+                        if (!body_foothold::fitsOwnerDeadline(
+                                fitted_swing->duration_s, *loaded_landing_window,
+                                owner_remain_s)) {
+                            // Prefer shrinking only when confirmation reserve still fits;
+                            // otherwise keep baseline grace and let unreachable/commit fail.
+                            const double max_window =
+                                std::max(0.0, owner_remain_s - fitted_swing->duration_s);
+                            if (max_window + 1e-12 >=
+                                WaveStepExecutor::landingConfirmationReserveS(command_dt_s)) {
+                                loaded_landing_window = std::min(*loaded_landing_window, max_window);
+                            }
+                        }
+                    }
                     const bool committed = !departure_unreachable && fitted_swing &&
                         wave_step->commit(
                         leg, exchange_now, est.sample_id, true, *fitted_swing, support_foot_world_z_[leg],
@@ -2855,10 +2969,18 @@ LegTargets BodyController::update(const RobotState& est,
                             loaded_landing_window.value_or(WaveStepExecutor::kLandingGraceS), time_left + kGraceS);
                     }
                     if (committed && (traceFootholdReach || touchdown_applied || live_retarget_trace.active)) {
+                        const std::uint64_t owner_deadline_us =
+                            measured_handoff_.returnDeadlineUs() != 0
+                                ? measured_handoff_.returnDeadlineUs()
+                                : exchange_now + static_cast<std::uint64_t>(std::llround(
+                                      (wave_step->duration() +
+                                       loaded_landing_window.value_or(0.0)) *
+                                      1e6));
                         std::fprintf(stderr, "[wave-step-commit] time_us=%llu leg=%d slot_ms=%.3f "
-                            "loaded_window_ms=%.3f touchdown_applied=%d\n",
+                            "loaded_window_ms=%.3f owner_deadline_us=%llu touchdown_applied=%d\n",
                             static_cast<unsigned long long>(exchange_now), leg, wave_step->duration() * 1000.0,
                             1000.0 * loaded_landing_window.value_or(0.0),
+                            static_cast<unsigned long long>(owner_deadline_us),
                             static_cast<int>(touchdown_applied));
                         if (wave_ascent_wait_enabled) {
                             std::fprintf(stderr, "[wave-ascent-wait] time_us=%llu leg=%d lift_s=%.6f "
