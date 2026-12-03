@@ -343,7 +343,7 @@ GAIT_OBSTACLE_RECOVERY_FIXTURES = [
         "id": "RefuseRippleAutomatic",
         "capability": "gait_choice",
         "expected": "refuse:ripple_not_automatic",
-        "notes": "RIPPLE is slow_seed_only; never automatic",
+        "notes": "RIPPLE fixed-gait breadth exists; never automatic",
     },
     {
         "id": "ChatterBlockedHold",

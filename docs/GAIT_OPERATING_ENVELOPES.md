@@ -18,6 +18,7 @@ python3 scripts/list_gait_operating_envelopes.py --screen tripod-strafe
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-diagonal
 python3 scripts/list_gait_operating_envelopes.py --screen tripod-reverse-diagonal
 python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
+python3 scripts/list_gait_operating_envelopes.py --screen ripple-breadth
 python3 scripts/list_gait_operating_envelopes.py --screen governor-refusal
 python3 scripts/list_gait_operating_envelopes.py --screen limiting-leg
 python3 scripts/list_gait_operating_envelopes.py --screen cadence
@@ -266,8 +267,7 @@ Named retains (`RIPPLE_SLOW_ENVELOPE_RETAINS`):
 
 Evidence (2026-12-02 Europe/London, `--profile full`): PASS under forward_like
 gates; net ≈ 0.27 m; progress along command ≈ 0.27 m; FK tip Z ≥ 0.017 m.
-Limiting **leg** unset. Steady/strafe/yaw RIPPLE and automatic-transition
-claims remain open. Focused screen:
+Limiting **leg** unset. Focused screen:
 
 ```bash
 python3 scripts/list_gait_operating_envelopes.py --screen ripple-slow
@@ -276,6 +276,44 @@ cmake --build --preset tests -j2 --target test_motion_performance_suite
 ./build-tests/test_motion_performance_suite \
   --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
   --profile full --case gait_compare_ripple --emit-metrics-json
+```
+
+## RIPPLE fixed-gait breadth (reverse + ±Y)
+
+Direction expansion beyond the slow +X seed. Fixed-gait only — **not** a
+default profile or automatic-transition claim. Named retains
+(`RIPPLE_BREADTH_ENVELOPE_RETAINS`) match the slow seed / TRIPOD strafe set:
+
+- `max_commanded_tracking_error_m`
+- `max_contact_anchor_max_drift_m`
+- `max_contact_tracking_error_m`
+- `min_fk_foot_tip_world_z_m`
+- `fault_free`
+
+| Gait | Role | Speed | Direction | Heading | Case | Limiting mechanism | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| RIPPLE | Slow reverse | 0.06 m/s | −X | π | `compass_ripple_backward` | `forward_tracking_and_clearance` | **Mapped** |
+| RIPPLE | Strafe +Y | 0.05 m/s | +Y | +π/2 | `compass_ripple_strafe_left` | `lateral_tracking_and_clearance` | **Mapped** |
+| RIPPLE | Strafe −Y | 0.05 m/s | −Y | −π/2 | `compass_ripple_strafe_right` | same | **Mapped** |
+
+Evidence (2026-12-03 Europe/London, `--profile full`): all three PASS.
+Reverse progress along command ≈ 0.35 m (forward_like); strafe ≈ 0.22–0.25 m
+(lateral); FK tip Z ≥ 0.017 m. Limiting **leg** unset. RIPPLE yaw / diagonal /
+higher-speed and automatic transitions remain open. Focused screen:
+
+```bash
+python3 scripts/list_gait_operating_envelopes.py --screen ripple-breadth
+cd hexapod-server
+cmake --build --preset tests -j2 --target test_motion_performance_suite
+./build-tests/test_motion_performance_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --profile full --case compass_ripple_backward --emit-metrics-json
+./build-tests/test_motion_performance_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --profile full --case compass_ripple_strafe_left --emit-metrics-json
+./build-tests/test_motion_performance_suite \
+  --sim ../hexapod-physics-sim/build/hexapod-physics-sim \
+  --profile full --case compass_ripple_strafe_right --emit-metrics-json
 ```
 
 ## Governor refusal boundaries
@@ -314,8 +352,8 @@ cmake --build --preset tests -j2 --target test_locomotion_regression_suite
 
 | Axis | WAVE | TRIPOD | RIPPLE |
 | --- | --- | --- | --- |
-| Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Slow 0.06 m/s fixed-gait seed; mixed transition inventory remains |
-| Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe + forward-diagonal (±π/4) + reverse-diagonal (±3π/4) mapped | Forward seed only; oblique mixed snippet inventory |
+| Speed | Slow 0.05 m/s seed; no stepped speed ladder | Slow 0.06, steady 0.08, 0.20 mapped with joint-rate retains | Slow 0.06 m/s forward/reverse; strafe 0.05; not default |
+| Direction | Diagonal / reverse as handoff interruptions | Forward + reverse + ±Y strafe + forward-diagonal (±π/4) + reverse-diagonal (±3π/4) mapped | Forward seed + reverse (−X) + ±Y strafe mapped; mixed transition inventory |
 | Yaw | Contention / opening cases exist; not a fixed-gait yaw envelope | Spot ±0.45 rad/s mapped (`turn_in_place` / `_negative`) | Transition snippet only |
 | Cadence | Scheduler default (not independent) | Default ~0.79 Hz at 0.20 m/s ±X mapped; governor-scaled boundary; plant independent Hz sweep blocked (host substitute) | Scheduler default on slow seed |
 | Body height | Ladder 0.110 / 0.120 / 0.140 / 0.155 mapped with named retains | Mostly 0.14 m plant; walk_distance uses config height | 0.14 m on slow seed |
@@ -412,8 +450,8 @@ cmake --build --preset tests -j2 --target test_gait_params
    substitute only today.
 2. **Higher-speed / WAVE strafe** — TRIPOD ±Y and diagonals (fwd ±π/4, rev
    ±3π/4) mapped only at 0.05 m/s compass cases.
-3. **RIPPLE expansion** — slow forward seed only; steady/strafe/yaw and
-   automatic-transition claims remain open.
+3. **RIPPLE remaining** — yaw / diagonal / higher-speed and automatic-
+   transition claims remain open; still not a default profile.
 4. **Limiting-leg coverage** — only TRIPOD 0.20 m/s forward/reverse set a leg;
    yaw/strafe/height/WAVE/RIPPLE still route-level only.
 5. **Broader refusal catalogue** — hard speed caps and explicit reject
@@ -433,7 +471,7 @@ flags, or claim release readiness.
 | --- | --- |
 | Primary gait | TRIPOD |
 | Secondary gait | WAVE |
-| RIPPLE | Slow seed only (not default) |
+| RIPPLE | Fixed-gait forward/reverse/strafe mapped (not default) |
 | Body height | 0.14 m nominal; WAVE ladder 0.110–0.155 m |
 | Cadence | Scheduler default (speed-coupled) |
 | TRIPOD forward | Nominal 0.08 m/s seed; upper mapped 0.20 m/s |
@@ -444,10 +482,10 @@ flags, or claim release readiness.
 | WAVE slow | 0.05 m/s |
 | Rollback pointer | `level_floor_sim_rollback_v0` |
 
-Known limits (summary): independent plant Hz blocked; RIPPLE slow-only;
-limiting-leg only on TRIPOD 0.20 m/s ±X; strafe/diagonal (fwd+rev) only at
-0.05 m/s; outside envelope = soft attenuation + freshness hard-stop;
-0.20 m/s is upper mapped not nominal.
+Known limits (summary): independent plant Hz blocked; RIPPLE fixed-gait
+breadth mapped but not default/auto; limiting-leg only on TRIPOD 0.20 m/s
+±X; strafe/diagonal (fwd+rev) only at 0.05 m/s; outside envelope = soft
+attenuation + freshness hard-stop; 0.20 m/s is upper mapped not nominal.
 
 ### Rollback — `level_floor_sim_rollback_v0`
 
