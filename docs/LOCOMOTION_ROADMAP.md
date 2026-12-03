@@ -262,19 +262,22 @@ fixture and publish the supported profile only after its stated gate.
   [gait operating envelopes](GAIT_OPERATING_ENVELOPES.md) and
   `scripts/list_gait_operating_envelopes.py`. WAVE slow/recovery and TRIPOD
   steady seeds mapped; TRIPOD reverse (direction), spot ±yaw, WAVE height
-  ladder retains, TRIPOD 0.20 m/s joint-rate margins, and TRIPOD ±Y strafe
-  (compass left/right @ 0.05 m/s), and RIPPLE fixed-gait slow seed
-  (`gait_compare_ripple` @ 0.06 m/s), and governor refusal boundaries
-  (aggressive attenuation + command-timeout hard-stop), and limiting-leg
-  retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits), and
-  cadence operating points (speed-coupled ~0.79 Hz default at 0.20 m/s plus
-  governor-scaled attenuation) catalogued; independent plant fixed-speed/Hz
-  sweep documented as blocked with host-forced cadence_scale substitute;
+  ladder retains, TRIPOD 0.20 m/s joint-rate margins, TRIPOD ±Y strafe
+  (compass left/right @ 0.05 m/s), TRIPOD forward-diagonal (±π/4) and
+  reverse-diagonal (±3π/4) compass @ 0.05 m/s, WAVE ±Y strafe (@ 0.05),
+  RIPPLE fixed-gait slow seed (`gait_compare_ripple` @ 0.06 m/s) plus reverse
+  (−X @ 0.06), ±Y strafe (@ 0.05), diagonals (fwd ±π/4 / rev ±3π/4 @ 0.05),
+  and spot ±yaw (@ 0.45 rad/s), governor refusal boundaries (aggressive
+  attenuation + command-timeout hard-stop), limiting-leg retains on TRIPOD
+  0.20 m/s forward/reverse (L1 / L3 workspace hits), and cadence operating
+  points (speed-coupled ~0.79 Hz default at 0.20 m/s plus governor-scaled
+  attenuation) catalogued; independent plant fixed-speed/Hz sweep
+  documented as blocked with host-forced cadence_scale substitute;
   observation-only stubs `level_floor_sim_candidate_v0` /
   `level_floor_sim_rollback_v0` name a candidate config, known limits, and
-  rollback pointer (defaults still off; not release-ready). §3 may pause
-  for §5 capacity work while plant independent cadence / RIPPLE breadth
-  remain deferred.
+  rollback pointer (defaults still off; not release-ready; RIPPLE still not
+  default). §3 may pause for §5 capacity work while plant independent
+  cadence / higher-speed strafe / limiting-leg breadth remain deferred.
 - Complementary §5 observation inventory:
   [stride capacity observation](STRIDE_CAPACITY_OBSERVATION.md) and
   `scripts/list_stride_capacity_observation.py` (observation-only; walk_distance

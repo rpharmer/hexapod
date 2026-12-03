@@ -473,6 +473,108 @@ def test_tripod_strafe_envelope_retains():
           "§2 catalogue exposes TRIPOD strafe envelope matrix")
 
 
+def test_tripod_diagonal_envelope_retains():
+    """§3 TRIPOD forward-diagonal names retain fields and compass cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.TRIPOD_DIAGONAL_ENVELOPE_MATRIX
+    retains = envelopes.TRIPOD_DIAGONAL_ENVELOPE_RETAINS
+    check(set(matrix) == {"compass_diag_fwd_left", "compass_diag_fwd_right"},
+          "diagonal matrix cases")
+    check(matrix["compass_diag_fwd_left"]["direction"] == "+X+Y", "+X+Y left")
+    check(matrix["compass_diag_fwd_right"]["direction"] == "+X-Y", "+X−Y right")
+    check(matrix["compass_diag_fwd_left"]["speed_mps"] == 0.05, "left speed")
+    check(matrix["compass_diag_fwd_right"]["speed_mps"] == 0.05, "right speed")
+    check(abs(matrix["compass_diag_fwd_left"]["heading_rad"] - 0.7853981633974483) < 1e-12,
+          "+X+Y heading π/4")
+    check(abs(matrix["compass_diag_fwd_right"]["heading_rad"] + 0.7853981633974483) < 1e-12,
+          "+X−Y heading −π/4")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing diagonal retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["tripod_diagonal_envelope_matrix"] == matrix,
+          "envelope catalogue embeds diagonal matrix")
+    check(set(payload["tripod_diagonal_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds diagonal retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction in (
+        ("tripod-diagonal-fwd-left-compass", "compass_diag_fwd_left", "+X+Y"),
+        ("tripod-diagonal-fwd-right-compass", "compass_diag_fwd_right", "+X-Y"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} direction")
+        check(by_id[row_id]["axes"]["speed_mps"] == 0.05, f"{row_id} speed")
+        check(by_id[row_id]["limiting_mechanism"] == "lateral_tracking_and_clearance",
+              f"{row_id} limiting mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["tripod_diagonal_envelope_matrix"] == matrix,
+          "§2 catalogue exposes TRIPOD diagonal envelope matrix")
+
+
+def test_tripod_reverse_diagonal_envelope_retains():
+    """§3 TRIPOD reverse-diagonal names retain fields and compass cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX
+    retains = envelopes.TRIPOD_REVERSE_DIAGONAL_ENVELOPE_RETAINS
+    check(set(matrix) == {"compass_diag_rev_left", "compass_diag_rev_right"},
+          "reverse-diagonal matrix cases")
+    check(matrix["compass_diag_rev_left"]["direction"] == "-X+Y", "−X+Y left")
+    check(matrix["compass_diag_rev_right"]["direction"] == "-X-Y", "−X−Y right")
+    check(matrix["compass_diag_rev_left"]["speed_mps"] == 0.05, "left speed")
+    check(matrix["compass_diag_rev_right"]["speed_mps"] == 0.05, "right speed")
+    check(abs(matrix["compass_diag_rev_left"]["heading_rad"] - 2.356194490192345) < 1e-12,
+          "−X+Y heading 3π/4")
+    check(abs(matrix["compass_diag_rev_right"]["heading_rad"] + 2.356194490192345) < 1e-12,
+          "−X−Y heading −3π/4")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing reverse-diagonal retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["tripod_reverse_diagonal_envelope_matrix"] == matrix,
+          "envelope catalogue embeds reverse-diagonal matrix")
+    check(set(payload["tripod_reverse_diagonal_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds reverse-diagonal retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction in (
+        ("tripod-diagonal-rev-left-compass", "compass_diag_rev_left", "-X+Y"),
+        ("tripod-diagonal-rev-right-compass", "compass_diag_rev_right", "-X-Y"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} direction")
+        check(by_id[row_id]["axes"]["speed_mps"] == 0.05, f"{row_id} speed")
+        check(by_id[row_id]["limiting_mechanism"] == "lateral_tracking_and_clearance",
+              f"{row_id} limiting mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["tripod_reverse_diagonal_envelope_matrix"] == matrix,
+          "§2 catalogue exposes TRIPOD reverse-diagonal envelope matrix")
+
+
 def test_ripple_slow_envelope_retains():
     """§3 RIPPLE fixed-gait slow seed names retain fields and case."""
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -512,6 +614,186 @@ def test_ripple_slow_envelope_retains():
     cat = catalogue.catalogue()
     check(cat["ripple_slow_envelope_matrix"] == matrix,
           "§2 catalogue exposes RIPPLE slow envelope matrix")
+
+
+def test_ripple_yaw_diagonal_envelope_retains():
+    """§3 RIPPLE diagonals + spot ±yaw beyond reverse/strafe breadth."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    diag = envelopes.RIPPLE_DIAGONAL_ENVELOPE_MATRIX
+    yaw = envelopes.RIPPLE_YAW_ENVELOPE_MATRIX
+    check(set(diag) == {
+        "compass_ripple_diag_fwd_left",
+        "compass_ripple_diag_fwd_right",
+        "compass_ripple_diag_rev_left",
+        "compass_ripple_diag_rev_right",
+    }, "ripple diagonal cases")
+    check(set(yaw) == {"ripple_turn_in_place", "ripple_turn_in_place_negative"},
+          "ripple yaw cases")
+    check(diag["compass_ripple_diag_fwd_left"]["direction"] == "+X+Y", "fwd left")
+    check(diag["compass_ripple_diag_fwd_right"]["direction"] == "+X-Y", "fwd right")
+    check(diag["compass_ripple_diag_rev_left"]["direction"] == "-X+Y", "rev left")
+    check(diag["compass_ripple_diag_rev_right"]["direction"] == "-X-Y", "rev right")
+    check(yaw["ripple_turn_in_place"]["yaw_radps"] == 0.45, "+yaw")
+    check(yaw["ripple_turn_in_place_negative"]["yaw_radps"] == -0.45, "−yaw")
+    for field in envelopes.RIPPLE_DIAGONAL_ENVELOPE_RETAINS:
+        check(field in envelopes.RIPPLE_DIAGONAL_ENVELOPE_RETAINS, f"diag {field}")
+    for field in (
+        "yaw_delta_abs_min_rad",
+        "commanded_yaw_direction",
+        "net_displacement_m_max",
+        "path_length_m_max",
+        "stride_count_min",
+        "fault_free",
+    ):
+        check(field in envelopes.RIPPLE_YAW_ENVELOPE_RETAINS, f"yaw {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["ripple_diagonal_envelope_matrix"] == diag, "embeds diag matrix")
+    check(payload["ripple_yaw_envelope_matrix"] == yaw, "embeds yaw matrix")
+    check(payload["default_profile_stub"]["ripple_role"] == "fixed_gait_breadth_not_default",
+          "still not default")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction in (
+        ("ripple-diagonal-fwd-left-compass", "compass_ripple_diag_fwd_left", "+X+Y"),
+        ("ripple-diagonal-fwd-right-compass", "compass_ripple_diag_fwd_right", "+X-Y"),
+        ("ripple-diagonal-rev-left-compass", "compass_ripple_diag_rev_left", "-X+Y"),
+        ("ripple-diagonal-rev-right-compass", "compass_ripple_diag_rev_right", "-X-Y"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} dir")
+        check(by_id[row_id]["limiting_mechanism"] == "lateral_tracking_and_clearance",
+              f"{row_id} mech")
+    for row_id, case, yaw_rate in (
+        ("ripple-yaw-positive-regression", "ripple_turn_in_place", 0.45),
+        ("ripple-yaw-negative-regression", "ripple_turn_in_place_negative", -0.45),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["yaw_radps"] == yaw_rate, f"{row_id} yaw")
+        check(by_id[row_id]["limiting_mechanism"] == "translation_and_path_bounds",
+              f"{row_id} mech")
+
+    cat = catalogue.catalogue()
+    check(cat["ripple_diagonal_envelope_matrix"] == diag, "§2 exposes diag")
+    check(cat["ripple_yaw_envelope_matrix"] == yaw, "§2 exposes yaw")
+
+
+def test_wave_strafe_envelope_retains():
+    """§3 WAVE ±Y strafe names retain fields and compass cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.WAVE_STRAFE_ENVELOPE_MATRIX
+    retains = envelopes.WAVE_STRAFE_ENVELOPE_RETAINS
+    check(set(matrix) == {"compass_wave_strafe_left", "compass_wave_strafe_right"},
+          "wave strafe matrix cases")
+    check(matrix["compass_wave_strafe_left"]["direction"] == "+Y", "+Y left")
+    check(matrix["compass_wave_strafe_right"]["direction"] == "-Y", "−Y right")
+    check(matrix["compass_wave_strafe_left"]["speed_mps"] == 0.05, "left speed")
+    check(matrix["compass_wave_strafe_right"]["speed_mps"] == 0.05, "right speed")
+    check(abs(matrix["compass_wave_strafe_left"]["heading_rad"] - 1.5707963267948966) < 1e-12,
+          "+Y heading π/2")
+    check(abs(matrix["compass_wave_strafe_right"]["heading_rad"] + 1.5707963267948966) < 1e-12,
+          "−Y heading −π/2")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing wave-strafe retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["wave_strafe_envelope_matrix"] == matrix,
+          "envelope catalogue embeds wave strafe matrix")
+    check(set(payload["wave_strafe_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds wave strafe retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction in (
+        ("wave-strafe-left-compass", "compass_wave_strafe_left", "+Y"),
+        ("wave-strafe-right-compass", "compass_wave_strafe_right", "-Y"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} direction")
+        check(by_id[row_id]["axes"]["speed_mps"] == 0.05, f"{row_id} speed")
+        check(by_id[row_id]["limiting_mechanism"] == "lateral_tracking_and_clearance",
+              f"{row_id} limiting mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["wave_strafe_envelope_matrix"] == matrix,
+          "§2 catalogue exposes WAVE strafe envelope matrix")
+
+
+def test_ripple_breadth_envelope_retains():
+    """§3 RIPPLE reverse + ±Y strafe breadth beyond the slow +X seed."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.RIPPLE_BREADTH_ENVELOPE_MATRIX
+    retains = envelopes.RIPPLE_BREADTH_ENVELOPE_RETAINS
+    check(set(matrix) == {
+        "compass_ripple_backward",
+        "compass_ripple_strafe_left",
+        "compass_ripple_strafe_right",
+    }, "ripple breadth matrix cases")
+    check(matrix["compass_ripple_backward"]["direction"] == "-X", "reverse −X")
+    check(matrix["compass_ripple_backward"]["speed_mps"] == 0.06, "reverse speed")
+    check(matrix["compass_ripple_strafe_left"]["direction"] == "+Y", "+Y left")
+    check(matrix["compass_ripple_strafe_right"]["direction"] == "-Y", "−Y right")
+    check(matrix["compass_ripple_strafe_left"]["speed_mps"] == 0.05, "left speed")
+    check(matrix["compass_ripple_strafe_right"]["speed_mps"] == 0.05, "right speed")
+    check(abs(matrix["compass_ripple_backward"]["heading_rad"] - 3.141592653589793) < 1e-12,
+          "reverse heading π")
+    check(abs(matrix["compass_ripple_strafe_left"]["heading_rad"] - 1.5707963267948966) < 1e-12,
+          "+Y heading π/2")
+    check(abs(matrix["compass_ripple_strafe_right"]["heading_rad"] + 1.5707963267948966) < 1e-12,
+          "−Y heading −π/2")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing ripple-breadth retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["ripple_breadth_envelope_matrix"] == matrix,
+          "envelope catalogue embeds ripple breadth matrix")
+    check(set(payload["ripple_breadth_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds ripple breadth retains")
+    check(payload["default_profile_stub"]["ripple_role"] == "fixed_gait_breadth_not_default",
+          "stub still not default")
+    check(payload["default_profile_stub"]["defaults_promoted"] is False, "defaults off")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction, mechanism in (
+        ("ripple-slow-reverse-compass", "compass_ripple_backward", "-X",
+         "forward_tracking_and_clearance"),
+        ("ripple-strafe-left-compass", "compass_ripple_strafe_left", "+Y",
+         "lateral_tracking_and_clearance"),
+        ("ripple-strafe-right-compass", "compass_ripple_strafe_right", "-Y",
+         "lateral_tracking_and_clearance"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} direction")
+        check(by_id[row_id]["limiting_mechanism"] == mechanism, f"{row_id} mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["ripple_breadth_envelope_matrix"] == matrix,
+          "§2 catalogue exposes RIPPLE breadth envelope matrix")
 
 
 def test_governor_refusal_envelope_retains():
@@ -760,7 +1042,12 @@ def main():
     test_wave_height_envelope_retains()
     test_tripod_joint_rate_envelope_retains()
     test_tripod_strafe_envelope_retains()
+    test_tripod_diagonal_envelope_retains()
+    test_tripod_reverse_diagonal_envelope_retains()
     test_ripple_slow_envelope_retains()
+    test_ripple_breadth_envelope_retains()
+    test_ripple_yaw_diagonal_envelope_retains()
+    test_wave_strafe_envelope_retains()
     test_governor_refusal_envelope_retains()
     test_limiting_leg_envelope_retains()
     test_cadence_envelope_retains()
