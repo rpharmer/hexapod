@@ -106,6 +106,30 @@ TRIPOD_DIAGONAL_ENVELOPE_RETAINS = (
     "fault_free",
 )
 
+# Focused §3 screen: TRIPOD reverse-diagonal compass (±3π/4) at 0.05 m/s.
+# Sibling of forward-diagonal; same lateral/diagonal gate profile.
+TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX = {
+    "compass_diag_rev_left": {
+        "speed_mps": 0.05,
+        "direction": "-X+Y",
+        "heading_rad": 2.356194490192345,
+        "role": "reverse_diagonal",
+    },
+    "compass_diag_rev_right": {
+        "speed_mps": 0.05,
+        "direction": "-X-Y",
+        "heading_rad": -2.356194490192345,
+        "role": "reverse_diagonal",
+    },
+}
+TRIPOD_REVERSE_DIAGONAL_ENVELOPE_RETAINS = (
+    "max_commanded_tracking_error_m",
+    "max_contact_anchor_max_drift_m",
+    "max_contact_tracking_error_m",
+    "min_fk_foot_tip_world_z_m",
+    "fault_free",
+)
+
 # Focused §3 seed: fixed-gait RIPPLE slow forward via motion_performance
 # gait_compare_ripple (0.06 m/s, +X, height 0.14 m). Forward-like gates.
 RIPPLE_SLOW_ENVELOPE_MATRIX = {
@@ -293,6 +317,7 @@ DEFAULT_PROFILE_STUB = {
         "tripod_reverse_speed_mps_upper_mapped": 0.20,
         "tripod_strafe_speed_mps": 0.05,
         "tripod_diagonal_speed_mps": 0.05,
+        "tripod_reverse_diagonal_speed_mps": 0.05,
         "tripod_spot_yaw_radps": 0.45,
         "wave_slow_speed_mps": 0.05,
         "wave_height_m_min": 0.110,
@@ -304,7 +329,7 @@ DEFAULT_PROFILE_STUB = {
         "Independent plant cadence (fixed speed / varied Hz) blocked — no Hz knob.",
         "RIPPLE is slow-forward seed only; not a default or automatic transition.",
         "Limiting-leg retains exist only on TRIPOD 0.20 m/s ±X (L1 / L3).",
-        "TRIPOD strafe/diagonal mapped only at 0.05 m/s; higher-speed / WAVE strafe open.",
+        "TRIPOD strafe/diagonal (fwd+rev) mapped only at 0.05 m/s; higher-speed / WAVE strafe open.",
         "Outside-envelope response is soft attenuation + freshness hard-stop only.",
         "0.20 m/s TRIPOD is an upper mapped joint-rate point, not the nominal default.",
     ],
@@ -317,6 +342,8 @@ DEFAULT_PROFILE_STUB = {
         "tripod-strafe-right-compass",
         "tripod-diagonal-fwd-left-compass",
         "tripod-diagonal-fwd-right-compass",
+        "tripod-diagonal-rev-left-compass",
+        "tripod-diagonal-rev-right-compass",
         "tripod-yaw-positive-regression",
         "tripod-yaw-negative-regression",
         "wave-slow-forward-clearance",
@@ -688,6 +715,58 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         ),
     },
     {
+        "id": "tripod-diagonal-rev-left-compass",
+        "gait": "TRIPOD",
+        "role": "reverse_diagonal",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_diag_rev_left"
+            ]["speed_mps"],
+            "direction": TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_diag_rev_left"
+            ]["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_diag_rev_left",
+        "margins": list(TRIPOD_REVERSE_DIAGONAL_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "TRIPOD reverse-diagonal −X+Y (heading +3π/4) at 0.05 m/s. Sibling "
+            "of forward-diagonal; same lateral/diagonal gate profile."
+        ),
+    },
+    {
+        "id": "tripod-diagonal-rev-right-compass",
+        "gait": "TRIPOD",
+        "role": "reverse_diagonal",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_diag_rev_right"
+            ]["speed_mps"],
+            "direction": TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_diag_rev_right"
+            ]["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_diag_rev_right",
+        "margins": list(TRIPOD_REVERSE_DIAGONAL_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "TRIPOD reverse-diagonal −X−Y (heading −3π/4) at 0.05 m/s. Same "
+            "lateral/diagonal retains as −X+Y."
+        ),
+    },
+    {
         "id": "tripod-yaw-positive-regression",
         "gait": "TRIPOD",
         "role": "yaw",
@@ -907,9 +986,9 @@ def catalogue() -> dict[str, Any]:
         {
             "axis": "direction",
             "detail": (
-                "TRIPOD ±Y strafe and forward-diagonal (±π/4) mapped at 0.05 m/s "
-                "compass cases; higher-speed strafe and WAVE/RIPPLE strafe rows "
-                "remain open."
+                "TRIPOD ±Y strafe, forward-diagonal (±π/4), and reverse-diagonal "
+                "(±3π/4) mapped at 0.05 m/s compass cases; higher-speed strafe "
+                "and WAVE/RIPPLE strafe rows remain open."
             ),
         },
         {
@@ -975,6 +1054,10 @@ def catalogue() -> dict[str, Any]:
         "tripod_strafe_envelope_retains": list(TRIPOD_STRAFE_ENVELOPE_RETAINS),
         "tripod_diagonal_envelope_matrix": TRIPOD_DIAGONAL_ENVELOPE_MATRIX,
         "tripod_diagonal_envelope_retains": list(TRIPOD_DIAGONAL_ENVELOPE_RETAINS),
+        "tripod_reverse_diagonal_envelope_matrix": TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX,
+        "tripod_reverse_diagonal_envelope_retains": list(
+            TRIPOD_REVERSE_DIAGONAL_ENVELOPE_RETAINS
+        ),
         "ripple_slow_envelope_matrix": RIPPLE_SLOW_ENVELOPE_MATRIX,
         "ripple_slow_envelope_retains": list(RIPPLE_SLOW_ENVELOPE_RETAINS),
         "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
@@ -1032,6 +1115,7 @@ def main() -> int:
             "tripod-joint-rate",
             "tripod-strafe",
             "tripod-diagonal",
+            "tripod-reverse-diagonal",
             "ripple-slow",
             "governor-refusal",
             "limiting-leg",
@@ -1177,6 +1261,43 @@ def main() -> int:
             print("# screen tripod-diagonal")
             print("retains:", ", ".join(screen["retains"]))
             for name, meta in TRIPOD_DIAGONAL_ENVELOPE_MATRIX.items():
+                print(
+                    f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
+                    f"heading={meta['heading_rad']} role={meta['role']}"
+                )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "tripod-reverse-diagonal":
+        screen = {
+            "screen": "tripod-reverse-diagonal",
+            "matrix": TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX,
+            "retains": list(TRIPOD_REVERSE_DIAGONAL_ENVELOPE_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"]
+                in (
+                    "tripod-diagonal-rev-left-compass",
+                    "tripod-diagonal-rev-right-compass",
+                )
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_motion_performance_suite && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_diag_rev_left --emit-metrics-json && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_diag_rev_right --emit-metrics-json"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen tripod-reverse-diagonal")
+            print("retains:", ", ".join(screen["retains"]))
+            for name, meta in TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX.items():
                 print(
                     f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
                     f"heading={meta['heading_rad']} role={meta['role']}"
