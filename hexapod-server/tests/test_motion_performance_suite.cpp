@@ -840,12 +840,13 @@ CaseSpec caseSingleLegMasked(const std::filesystem::path& scenario_path) {
     return spec;
 }
 
-/** Tripod walk along `heading_rad` in body frame (+X forward, +Y left); speed in m/s. */
+/** Fixed-gait walk along `heading_rad` in body frame (+X forward, +Y left); speed in m/s. */
 CaseSpec caseCompassWalk(const std::string& name,
                          const double heading_rad,
                          const double speed_mps,
                          const std::size_t stand_steps,
-                         const std::size_t walk_steps) {
+                         const std::size_t walk_steps,
+                         const GaitType gait = GaitType::TRIPOD) {
     ScenarioMotionIntent stand{};
     stand.enabled = true;
     stand.mode = RobotMode::STAND;
@@ -855,7 +856,7 @@ CaseSpec caseCompassWalk(const std::string& name,
 
     ScenarioMotionIntent walk = stand;
     walk.mode = RobotMode::WALK;
-    walk.gait = GaitType::TRIPOD;
+    walk.gait = gait;
     walk.speed_mps = speed_mps;
     walk.heading_rad = heading_rad;
 
@@ -1110,7 +1111,8 @@ void printUsage() {
     std::cerr << "Usage: test_motion_performance_suite [--sim PATH] [--profile smoke|full] [--case NAME] [--list] [--emit-metrics-json]\n";
     std::cerr << "Compass cases (body-frame velocity via heading): compass_forward, compass_backward, compass_strafe_left,\n";
     std::cerr << "  compass_strafe_right, compass_diag_fwd_left, compass_diag_fwd_right,\n";
-    std::cerr << "  compass_diag_rev_left, compass_diag_rev_right\n";
+    std::cerr << "  compass_diag_rev_left, compass_diag_rev_right,\n";
+    std::cerr << "  compass_ripple_backward, compass_ripple_strafe_left, compass_ripple_strafe_right\n";
 }
 
 std::filesystem::path resolveScenario07() {
@@ -1167,7 +1169,9 @@ int main(int argc, char** argv) {
         std::cout << "stand_settle\nslow_tripod_forward\ngait_compare_wave\ngait_compare_ripple\n"
                      "compass_forward\ncompass_backward\ncompass_strafe_left\ncompass_strafe_right\n"
                      "compass_diag_fwd_left\ncompass_diag_fwd_right\n"
-                     "compass_diag_rev_left\ncompass_diag_rev_right\nsingle_leg_masked_stand\n";
+                     "compass_diag_rev_left\ncompass_diag_rev_right\n"
+                     "compass_ripple_backward\ncompass_ripple_strafe_left\n"
+                     "compass_ripple_strafe_right\nsingle_leg_masked_stand\n";
         return 0;
     }
 
@@ -1193,6 +1197,7 @@ int main(int argc, char** argv) {
     const std::size_t walk_steps_full = 400;
     constexpr double kCompassWalkSpeedSmoke = 0.05;
     constexpr double kCompassWalkSpeedFull = 0.05;
+    constexpr double kRippleCompassSpeedFull = 0.06;
 
     std::vector<CaseSpec> full_catalog;
     full_catalog.push_back(caseStandSettle(stand_steps_full));
@@ -1215,6 +1220,15 @@ int main(int argc, char** argv) {
         "compass_diag_rev_left", 3.0 * M_PI / 4.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full));
     full_catalog.push_back(caseCompassWalk(
         "compass_diag_rev_right", -3.0 * M_PI / 4.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full));
+    full_catalog.push_back(caseCompassWalk(
+        "compass_ripple_backward", M_PI, kRippleCompassSpeedFull, stand_steps_full, walk_steps_full,
+        GaitType::RIPPLE));
+    full_catalog.push_back(caseCompassWalk(
+        "compass_ripple_strafe_left", M_PI / 2.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full,
+        GaitType::RIPPLE));
+    full_catalog.push_back(caseCompassWalk(
+        "compass_ripple_strafe_right", -M_PI / 2.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full,
+        GaitType::RIPPLE));
     const auto scenario07 = resolveScenario07();
     if (!scenario07.empty()) {
         full_catalog.push_back(caseSingleLegMasked(scenario07));
@@ -1276,6 +1290,21 @@ int main(int argc, char** argv) {
         } else if (single_case == "compass_diag_rev_right") {
             chosen = caseCompassWalk(
                 "compass_diag_rev_right", -3.0 * M_PI / 4.0, smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s);
+            found = true;
+        } else if (single_case == "compass_ripple_backward") {
+            chosen = caseCompassWalk(
+                "compass_ripple_backward", M_PI,
+                smoke ? kCompassWalkSpeedSmoke : kRippleCompassSpeedFull, stand_s, walk_s, GaitType::RIPPLE);
+            found = true;
+        } else if (single_case == "compass_ripple_strafe_left") {
+            chosen = caseCompassWalk(
+                "compass_ripple_strafe_left", M_PI / 2.0,
+                smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s, GaitType::RIPPLE);
+            found = true;
+        } else if (single_case == "compass_ripple_strafe_right") {
+            chosen = caseCompassWalk(
+                "compass_ripple_strafe_right", -M_PI / 2.0,
+                smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s, GaitType::RIPPLE);
             found = true;
         } else if (single_case == "single_leg_masked_stand") {
             if (!scenario07.empty()) {

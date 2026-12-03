@@ -265,17 +265,18 @@ fixture and publish the supported profile only after its stated gate.
   ladder retains, TRIPOD 0.20 m/s joint-rate margins, TRIPOD ±Y strafe
   (compass left/right @ 0.05 m/s), TRIPOD forward-diagonal (±π/4) and
   reverse-diagonal (±3π/4) compass @ 0.05 m/s, RIPPLE fixed-gait slow seed
-  (`gait_compare_ripple` @ 0.06 m/s), governor refusal boundaries
-  (aggressive attenuation + command-timeout hard-stop), limiting-leg
-  retains on TRIPOD 0.20 m/s forward/reverse (L1 / L3 workspace hits), and
-  cadence operating points (speed-coupled ~0.79 Hz default at 0.20 m/s plus
-  governor-scaled attenuation) catalogued; independent plant fixed-speed/Hz
-  sweep documented as blocked with host-forced cadence_scale substitute;
+  (`gait_compare_ripple` @ 0.06 m/s) plus reverse (−X @ 0.06) and ±Y strafe
+  (@ 0.05), governor refusal boundaries (aggressive attenuation +
+  command-timeout hard-stop), limiting-leg retains on TRIPOD 0.20 m/s
+  forward/reverse (L1 / L3 workspace hits), and cadence operating points
+  (speed-coupled ~0.79 Hz default at 0.20 m/s plus governor-scaled
+  attenuation) catalogued; independent plant fixed-speed/Hz sweep
+  documented as blocked with host-forced cadence_scale substitute;
   observation-only stubs `level_floor_sim_candidate_v0` /
   `level_floor_sim_rollback_v0` name a candidate config, known limits, and
-  rollback pointer (defaults still off; not release-ready). §3 may pause
-  for §5 capacity work while plant independent cadence / RIPPLE breadth /
-  higher-speed strafe remain deferred.
+  rollback pointer (defaults still off; not release-ready; RIPPLE still not
+  default). §3 may pause for §5 capacity work while plant independent
+  cadence / RIPPLE yaw / higher-speed strafe remain deferred.
 - Complementary §5 observation inventory:
   [stride capacity observation](STRIDE_CAPACITY_OBSERVATION.md) and
   `scripts/list_stride_capacity_observation.py` (observation-only; walk_distance
