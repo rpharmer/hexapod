@@ -46,9 +46,10 @@ On each `mergeIntent` tick for an active map-aware goal:
    `require_final_yaw` only when the segment reaches the true terminal
    goal cell (horizon-truncated A* arrival is **not** goal completion —
    clear and replan the remainder).
-4. Mode selection: pure short body-Y legs use `LateralCorrection`; short
-   diagonals (significant body X and Y, e.g. 120×120 mm) use `TurnAndWalk`
-   so Straight never OffAxis-stops them.
+4. Pure body-Y legs inside the short strafe envelope use `LateralCorrection`.
+   Short diagonals and lateral goals beyond the strafe envelope use
+   `TurnAndWalk`. Keep that mode until the active waypoint changes so
+   turning and walking can complete the approach.
 5. Run `evaluateLifecycle` (cancel / replace / plan_blocked / settle).
 6. Map Progress/Adjust → planar `MotionIntent`; Stop → zero planar command.
 7. Terminal / waypoint arrival uses the same position tol as §6.1
@@ -56,7 +57,9 @@ On each `mergeIntent` tick for an active map-aware goal:
 
 Map-unavailable (stale primary observations) still stops. Host coverage:
 occupied-goal, mid-route obstacle, yaw-only, partial-segment 1.0 m / 0.55 m,
-short lateral, short diagonal, fine-grid near-goal arrival.
+short lateral, fine-grid near-goal arrival with both flag settings, and
+complete 120 × 120 mm diagonal and 200 mm lateral routes with terminal
+heading checks.
 
 ### `nav.waypoints`
 

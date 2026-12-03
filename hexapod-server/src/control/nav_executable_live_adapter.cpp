@@ -75,6 +75,9 @@ nav_executable::ApproachMode selectApproachMode(
     const double body_x = c * dx + s * dy;
     const double body_y = -s * dx + c * dy;
     const double range_m = std::hypot(body_x, body_y);
+    if (range_m <= envelope.goal_tolerance_m) {
+        return nav_executable::ApproachMode::Straight;
+    }
     const bool short_range =
         range_m + nav_executable::kEpsM < envelope.long_goal_min_range_m;
     // Pure short lateral: dominant body-Y with along-track inside cross-track
@@ -88,11 +91,10 @@ nav_executable::ApproachMode selectApproachMode(
     if (pure_short_lateral) {
         return nav_executable::ApproachMode::LateralCorrection;
     }
-    // Short diagonals / off-axis legs below the long-goal threshold still need
-    // turn-and-walk; Straight only holds heading along ±X.
-    if (!short_range ||
-        (std::abs(body_y) > envelope.cross_track_tolerance_m &&
-         std::abs(body_x) > envelope.cross_track_tolerance_m)) {
+    // Turn for off-axis legs that do not fit the short strafe envelope, or
+    // when the along-axis tolerance would stop short of planar arrival.
+    if (!short_range || std::abs(body_y) > envelope.cross_track_tolerance_m ||
+        std::abs(body_x) <= envelope.goal_tolerance_m) {
         return nav_executable::ApproachMode::TurnAndWalk;
     }
     return nav_executable::ApproachMode::Straight;
@@ -131,6 +133,14 @@ TickResult evaluateTick(const TickInput& input) {
     result.live_applied = true;
 
     result.selected_mode = selectApproachMode(input.pose, input.goal, input.envelope);
+    // Keep tracking the path bearing as the robot turns and approaches this
+    // waypoint. Reclassifying from the changing body frame can stop short.
+    const auto& previous = input.active_request;
+    if (previous && previous->request_id == input.request_id &&
+        previous->goal.x_m == input.goal.x_m && previous->goal.y_m == input.goal.y_m &&
+        previous->mode == nav_executable::ApproachMode::TurnAndWalk) {
+        result.selected_mode = previous->mode;
+    }
     result.request_used = makeRequest(input, result.selected_mode);
 
     nav_executable::LifecycleInput life{};

@@ -344,13 +344,18 @@ and GitHub CI remain unscored on this integrated tree.
   landing confirmation from two fresh samples at the command cadence
   (`WaveStepExecutor::landingConfirmationReserveS`) inside the original
   absolute deadline, instead of always subtracting the full 80 ms grace.
-  Host fixtures cover a 40 ms short-budget recovery and an airborne-donor
-  reverse with committed descent, loaded handback, inhibit, and restart.
-  Keep the 294/294 repeated-diagonal comparison as the noninterference
-  gate before any default promotion.
+  The fitter refuses a 6 mm descent in a 30 ms motion slot when Smoothstep
+  would exceed the configured rate. Once touchdown search has begun, keep it
+  if the original landing deadline fits inside the remaining Return budget.
+  The repeated-diagonal replay passes 294/294 with foothold planning off
+  and on, matches the passing reference physics digest, and confirms loaded
+  handback after continuing the original landing. Host fixtures also cover
+  a fitted short Return and an airborne-donor reversal.
 - **Foothold planner live apply (opt-in).** Under
   `HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE` + measured-handoff, release revalidates
   the booked proposal from the issued state and may retarget the committed
   swing via `tryRetargetSwingTouchdown` when the XY shift is meaningful and
-  still rate-feasible. Defaults stay off. See
+  still rate-feasible. The repeated-diagonal replay confirmed handback with
+  both flag settings and did not exercise a changed touchdown target.
+  Defaults stay off. See
   [planner replay review](PLAN_BODY_AND_FOOTHOLD_PLANNER.md#batch-5-repeated-and-interrupted-screens-2026-12-02).

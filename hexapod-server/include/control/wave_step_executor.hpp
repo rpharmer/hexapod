@@ -135,6 +135,18 @@ public:
         return true;
     }
 
+    /** Keep the existing landing search when it is already under way and its
+     * deadline fits inside the owner's remaining Return budget. */
+    [[nodiscard]] bool canContinueLanding(std::uint64_t now, double remaining_s) const {
+        if (!plan_ || !flew_ || now != last_us_ || !(remaining_s > 0.0)) {
+            return false;
+        }
+        const double elapsed = elapsedSeconds(now);
+        const double arrival = plan_->arrival_s + descentDelay(elapsed);
+        const double deadline = plan_->duration_s + loaded_landing_window_s_.value_or(kLandingGraceS);
+        return elapsed >= arrival && deadline <= elapsed + remaining_s + 1e-12;
+    }
+
     /** Last terminal observe result, if the step ended since the previous take. */
     [[nodiscard]] std::optional<Outcome> takeLastOutcome() {
         const auto outcome = last_outcome_;

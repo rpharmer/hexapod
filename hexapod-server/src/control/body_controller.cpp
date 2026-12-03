@@ -2264,8 +2264,10 @@ LegTargets BodyController::update(const RobotState& est,
                             const double confirm_s =
                                 WaveStepExecutor::landingConfirmationReserveS(command_dt_s);
                             const double motion_budget_s = absolute_budget_s - confirm_s;
+                            const bool continued_landing =
+                                wave_step->canContinueLanding(exchange_now, absolute_budget_s);
                             bool replanned = false;
-                            if (confirm_s < absolute_budget_s && motion_budget_s > command_dt_s) {
+                            if (!continued_landing && motion_budget_s > command_dt_s) {
                                 if (const auto recovery = fitGroundRecoveryDescent(
                                         exchange_pose, geometry_.legGeometry[leg],
                                         issued_targets->leg_states[leg], est.leg_states[leg],
@@ -2279,11 +2281,11 @@ LegTargets BodyController::update(const RobotState& est,
                             }
                             std::fprintf(stderr,
                                 "[measured-handoff-return] time_us=%llu leg=%d reason=%d "
-                                "budget_ms=%.3f confirm_ms=%.3f replanned=%d\n",
+                                "budget_ms=%.3f confirm_ms=%.3f replanned=%d continued_landing=%d\n",
                                 static_cast<unsigned long long>(exchange_now), leg,
                                 static_cast<int>(handoff_decision.reason),
                                 absolute_budget_s * 1000.0, confirm_s * 1000.0,
-                                static_cast<int>(replanned));
+                                static_cast<int>(replanned), static_cast<int>(continued_landing));
                         }
                     }
                 }

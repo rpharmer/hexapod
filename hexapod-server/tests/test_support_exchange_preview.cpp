@@ -12,7 +12,6 @@
 #include "wave_swing_execution.hpp"
 
 #include <cmath>
-#include <cstdio>
 #include <cstdlib>
 #include <iostream>
 #include <limits>
@@ -140,25 +139,17 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
         return fail("executor must expose Landed once after rate-feasible recovery");
     }
 
-    const char* artifact_paths[] = {
-        "/tmp/live-wave-fitter-30ms.json",
-        "/home/volly/.local/state/cursor/agent-stores/cursor_agent_stores/"
-        "bc-c50d5c6e-f3d5-4d39-afec-0525d4cf4c40/files/media/live-wave-fitter-30ms.json",
-    };
-    for (const char* path : artifact_paths) {
-        if (FILE* out = std::fopen(path, "w")) {
-            std::fprintf(out,
-                "{\"kind\":\"live_wave_fitter\",\"schema_version\":2,"
-                "\"budget_ms\":%.3f,\"confirm_ms\":%.3f,\"motion_budget_ms\":%.3f,"
-                "\"height_gap_mm\":%.3f,\"duration_ms\":%.3f,\"arrival_ms\":%.3f,"
-                "\"lift_ms\":%.3f,\"profile\":\"smoothstep\",\"replanned\":1,"
-                "\"peak_rate_ok\":true,\"handback\":\"landed\","
-                "\"refused_6mm_over_rate\":true,\"issued_coxa_rad\":%.6f}\n",
-                kBudget * 1000.0, confirm * 1000.0, motion_budget_s * 1000.0, 3.0,
-                recovery->duration_s * 1000.0, recovery->arrival_s * 1000.0,
-                recovery->lift_s * 1000.0, issued.joint_state[COXA].pos_rad.value);
-            std::fclose(out);
-        }
+    if (!step.commit(2, kStart, 21, true, outbound, ground_world.z, true, 0.0, .050) ||
+        step.observe(kStart + 5'000, 22, true, false, .004) != StepOutcome::Running ||
+        step.observe(kStart + 10'000, 23, true, false, .004) != StepOutcome::Running ||
+        step.canContinueLanding(kStart + 10'000, .200) ||
+        step.observe(kStart + 160'000, 24, true, false, .001) != StepOutcome::Running ||
+        step.canContinueLanding(kStart + 160'000, .035) ||
+        !step.canContinueLanding(kStart + 160'000, .040) ||
+        step.descentExtension() <= 0.0 ||
+        step.observe(kStart + 165'000, 25, true, true, 0.0, true) != StepOutcome::Running ||
+        step.observe(kStart + 170'000, 26, true, true, 0.0, true) != StepOutcome::Landed) {
+        return fail("an active touchdown search can continue within the existing Return deadline");
     }
     return EXIT_SUCCESS;
 }

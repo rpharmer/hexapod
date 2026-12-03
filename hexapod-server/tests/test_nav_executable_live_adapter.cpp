@@ -400,6 +400,35 @@ void testLiveShortDiagonalProgresses() {
           "short diagonal commands turn or walk");
 }
 
+void testLiveLocalRoutesReachPositionAndYaw() {
+    control_config::NavBridgeConfig bridge{};
+    bridge.executable_footholds_live = true;
+    const MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    const MotionIntent stand = makeMotionIntent(RobotMode::STAND, GaitType::TRIPOD, 0.14);
+    for (const auto& goal : {NavPose2d{.12, .12, 0.0},
+                             NavPose2d{0.0, .20, 0.0},
+                             NavPose2d{0.0, .10, .4}}) {
+        NavigationManager nav(LocalMapConfig{}, LocalPlannerConfig{}, bridge);
+        nav.startNavigateToPose(walk, goal);
+        RobotState est{};
+        NavPose2d pose{};
+        for (uint64_t tick = 1; tick <= 5000 && nav.active(); ++tick) {
+            const TimePointUs now{tick * 5000};
+            fillState(est, pose, now, tick);
+            const auto command = nav.mergeIntent(stand, est, now);
+            stepPose(pose, command, .005);
+        }
+        check(nav.monitor().lifecycle == NavigationLifecycleState::Completed,
+              "local diagonal and lateral routes must reach their terminal pose");
+        check(std::hypot(goal.x_m - pose.x_m, goal.y_m - pose.y_m) <=
+                  nav_executable::kDefaultGoalToleranceM,
+              "terminal position stays within the live envelope");
+        check(std::abs(navWrapAngleRad(goal.yaw_rad - pose.yaw_rad)) <=
+                  nav_executable::kDefaultYawToleranceRad,
+              "terminal yaw stays within the live envelope");
+    }
+}
+
 // HLC-43: 25 mm grid — evaluator GoalReached at ~40 mm must agree with manager
 // terminal arrival (no replan loop).
 void testLiveNearGoalArrivalAgreesOnFineGrid() {
@@ -433,6 +462,11 @@ void testLiveNearGoalArrivalAgreesOnFineGrid() {
     check(replan_loops == 0, "near-goal must not replan-loop when evaluator has arrived");
     check(last == NavigationLifecycleState::Completed,
           "40 mm from goal on 25 mm grid completes under aligned arrival tol");
+
+    NavigationManager legacy(map, LocalPlannerConfig{});
+    legacy.startNavigateToPose(walk, NavPose2d{0.20, 0.0, 0.0});
+    (void)legacy.mergeIntent(stand, est, est.timestamp_us);
+    check(legacy.active(), "legacy fine-grid arrival still requires the original 30 mm tolerance");
 }
 
 }  // namespace
@@ -455,6 +489,7 @@ int main() {
     testLivePartialSegmentDoesNotCompleteGoal();
     testLiveShortLateralLegProgresses();
     testLiveShortDiagonalProgresses();
+    testLiveLocalRoutesReachPositionAndYaw();
     testLiveNearGoalArrivalAgreesOnFineGrid();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
