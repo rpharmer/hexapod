@@ -285,8 +285,9 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
             plan_blocked = monitor_.lifecycle == NavigationLifecycleState::Blocked;
 
             if (!plan_blocked && !active_segment_.empty()) {
-                const double position_tol_m =
-                    std::max(0.03, local_map_builder_.config().resolution_m);
+                // Match live §6.1 goal tolerance so waypoint consume agrees with
+                // evaluateTick GoalReached (25 mm grid / 40 mm near-goal loop).
+                const double position_tol_m = liveArrivalPositionTolM();
                 while (active_segment_.size() > 1) {
                     const NavPose2d& wp = active_segment_.front();
                     if (std::hypot(wp.x_m - pose.x_m, wp.y_m - pose.y_m) <= position_tol_m) {
@@ -577,8 +578,16 @@ bool NavigationManager::activeSegmentBlocked(const LocalMapSnapshot& snapshot,
     return false;
 }
 
+double NavigationManager::liveArrivalPositionTolM() const {
+    // Manager used max(3 cm, map resolution) while evaluateTick used 5 cm
+    // envelope goal_tolerance — a 40 mm miss on a 25 mm grid GoalReached in the
+    // evaluator then failed terminalGoalReached and replan-looped.
+    return std::max({0.03, local_map_builder_.config().resolution_m,
+                     nav_executable::kDefaultGoalToleranceM});
+}
+
 bool NavigationManager::terminalGoalReached(const NavPose2d& pose) const {
-    const double position_tol_m = std::max(0.03, local_map_builder_.config().resolution_m);
+    const double position_tol_m = liveArrivalPositionTolM();
     const double yaw_tol_rad = std::max(0.06, follow_params_.go_to.rotate.error_threshold_rad);
     return std::hypot(goal_pose_.x_m - pose.x_m, goal_pose_.y_m - pose.y_m) <= position_tol_m &&
            std::abs(navWrapAngleRad(goal_pose_.yaw_rad - pose.yaw_rad)) <= yaw_tol_rad;

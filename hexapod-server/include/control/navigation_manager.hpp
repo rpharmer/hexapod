@@ -89,6 +89,9 @@ private:
     [[nodiscard]] bool activeSegmentBlocked(const LocalMapSnapshot& snapshot,
                                             const NavPose2d& current_pose) const;
     [[nodiscard]] bool terminalGoalReached(const NavPose2d& pose) const;
+    /** Position tolerance shared by live evaluateTick GoalReached and manager
+     * terminal / waypoint consume (max of map cell, 3 cm, §6.1 goal tol). */
+    [[nodiscard]] double liveArrivalPositionTolM() const;
     /** True when the active segment's last cell is the requested goal cell. */
     [[nodiscard]] bool segmentReachesTerminalGoal() const;
     void planOrBlock(const NavPose2d& pose, const LocalMapSnapshot& snapshot, TimePointUs now);

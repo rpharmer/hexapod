@@ -75,15 +75,24 @@ nav_executable::ApproachMode selectApproachMode(
     const double body_x = c * dx + s * dy;
     const double body_y = -s * dx + c * dy;
     const double range_m = std::hypot(body_x, body_y);
-    // Local-planner short lateral legs (≤ max_lateral_correction_m) must not
-    // fall through Straight and stop as overshoot / off-axis.
-    if (std::abs(body_y) > envelope.cross_track_tolerance_m &&
-        std::abs(body_y) >= std::abs(body_x) &&
-        std::abs(body_y) <= envelope.max_lateral_correction_m + nav_executable::kEpsM &&
-        range_m + nav_executable::kEpsM < envelope.long_goal_min_range_m) {
+    const bool short_range =
+        range_m + nav_executable::kEpsM < envelope.long_goal_min_range_m;
+    // Pure short lateral: dominant body-Y with along-track inside cross-track
+    // tol. A 120×120 mm diagonal has significant X and Y — Straight would stop
+    // OffAxis, so use TurnAndWalk instead of LateralCorrection.
+    const bool pure_short_lateral =
+        short_range &&
+        std::abs(body_y) > envelope.cross_track_tolerance_m &&
+        std::abs(body_x) <= envelope.cross_track_tolerance_m + nav_executable::kEpsM &&
+        std::abs(body_y) <= envelope.max_lateral_correction_m + nav_executable::kEpsM;
+    if (pure_short_lateral) {
         return nav_executable::ApproachMode::LateralCorrection;
     }
-    if (range_m + nav_executable::kEpsM >= envelope.long_goal_min_range_m) {
+    // Short diagonals / off-axis legs below the long-goal threshold still need
+    // turn-and-walk; Straight only holds heading along ±X.
+    if (!short_range ||
+        (std::abs(body_y) > envelope.cross_track_tolerance_m &&
+         std::abs(body_x) > envelope.cross_track_tolerance_m)) {
         return nav_executable::ApproachMode::TurnAndWalk;
     }
     return nav_executable::ApproachMode::Straight;

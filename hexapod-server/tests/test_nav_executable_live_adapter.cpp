@@ -55,6 +55,10 @@ void testModeSelection() {
         NavPose2d{0.0, 0.0, 0.0}, NavPose2d{0.0, 0.15, 0.0}, env);
     check(lateral_mode == nav_executable::ApproachMode::LateralCorrection,
           "150 mm sideways → short lateral");
+    const auto diagonal_mode = nav_executable_live::selectApproachMode(
+        NavPose2d{0.0, 0.0, 0.0}, NavPose2d{0.12, 0.12, 0.0}, env);
+    check(diagonal_mode == nav_executable::ApproachMode::TurnAndWalk,
+          "120×120 mm diagonal → turn-and-walk (not Straight OffAxis)");
 }
 
 void testTickProgressNoAuthority() {
@@ -377,6 +381,60 @@ void testLiveShortLateralLegProgresses() {
     check(result.intent.cmd_vy_mps.value > 1e-9, "short lateral commands +vy");
 }
 
+// HLC-43: 120×120 mm diagonal must progress (TurnAndWalk), not Straight OffAxis.
+void testLiveShortDiagonalProgresses() {
+    MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    nav_executable_live::TickInput input{};
+    input.walk_base = walk;
+    input.pose = NavPose2d{0.0, 0.0, 0.0};
+    input.goal = NavPose2d{0.12, 0.12, 0.0};
+    input.require_final_yaw = false;
+    input.request_id = 10;
+    const auto result = nav_executable_live::evaluateTick(input);
+    check(result.selected_mode == nav_executable::ApproachMode::TurnAndWalk,
+          "120×120 mm selects turn-and-walk");
+    check(result.lifecycle.current.kind != nav_executable::OutcomeKind::Stop,
+          "short diagonal must not reject as OffAxis/Overshoot");
+    check(std::abs(result.intent.cmd_vx_mps.value) > 1e-9 ||
+              std::abs(result.intent.cmd_yaw_radps.value) > 1e-9,
+          "short diagonal commands turn or walk");
+}
+
+// HLC-43: 25 mm grid — evaluator GoalReached at ~40 mm must agree with manager
+// terminal arrival (no replan loop).
+void testLiveNearGoalArrivalAgreesOnFineGrid() {
+    control_config::NavBridgeConfig bridge{};
+    bridge.executable_footholds_live = true;
+    LocalMapConfig map{};
+    map.resolution_m = 0.025;
+    NavigationManager nav(map, LocalPlannerConfig{}, bridge);
+    nav.addObservationSource(std::make_shared<SyntheticLocalMapObservationSource>());
+    MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    MotionIntent stand = makeMotionIntent(RobotMode::STAND, GaitType::TRIPOD, 0.07);
+    nav.startNavigateToPose(walk, NavPose2d{0.20, 0.0, 0.0});
+
+    RobotState est{};
+    // Sit 40 mm from goal — inside §6.1 50 mm tol, outside the old 30 mm manager tol.
+    const NavPose2d near{0.16, 0.0, 0.0};
+    std::size_t replan_loops = 0;
+    NavigationLifecycleState last = NavigationLifecycleState::Idle;
+    for (uint64_t i = 1; i < 40; ++i) {
+        const TimePointUs now{30'000'000 + i * 20'000};
+        fillState(est, near, now, 30001 + i);
+        (void)nav.mergeIntent(stand, est, now);
+        if (std::string_view{nav.monitor().executable_stop_reason} == "segment_replan") {
+            ++replan_loops;
+        }
+        last = nav.monitor().lifecycle;
+        if (last == NavigationLifecycleState::Completed) {
+            break;
+        }
+    }
+    check(replan_loops == 0, "near-goal must not replan-loop when evaluator has arrived");
+    check(last == NavigationLifecycleState::Completed,
+          "40 mm from goal on 25 mm grid completes under aligned arrival tol");
+}
+
 }  // namespace
 
 int main() {
@@ -396,6 +454,8 @@ int main() {
     testLiveYawOnlySettlesHeading();
     testLivePartialSegmentDoesNotCompleteGoal();
     testLiveShortLateralLegProgresses();
+    testLiveShortDiagonalProgresses();
+    testLiveNearGoalArrivalAgreesOnFineGrid();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }

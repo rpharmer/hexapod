@@ -60,8 +60,7 @@ int testGroundRecoveryDescent(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
-// HLC-41: real fitter (not a pre-fitted host stub) closes descent from captured
-// issued joints inside the remaining ~30 ms of a 40 ms Return budget.
+// HLC-41/42: real fitter closes rate-feasible descent and completes handback.
 int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
     using StepOutcome = WaveStepExecutor::Outcome;
     constexpr double kDt = 0.005;
@@ -72,14 +71,28 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
         return fail("cadence confirm must leave a 30 ms motion budget inside 40 ms");
     }
 
-    // Captured late-return issued joints: ~4 mm above the known foothold so the
-    // real joint-rate fitter can close inside 30 ms (12 mm still needs ~37 ms).
     const SupportExchangePose pose{{0.20, -0.10, 0.14}, {}, {}, {}};
     const auto& leg = geometry.legGeometry[2];
     const Vec3 ground_body{-0.05, 0.18, -0.11};
     const Vec3 ground_world = pose.toWorld(ground_body, 0.0);
+
+    // HLC-42: 6 mm above ground in 30 ms would need ~1.5× vmax if compressed —
+    // refuse rather than accept an over-rate plan.
+    {
+        const auto measured_hi = LegIK::solveReachableFoot(
+            FootTarget{pose.toBody(ground_world + Vec3{0, 0, 0.006}, 0.0)}, leg);
+        if (!measured_hi) return fail("6 mm measured toe must be reachable");
+        auto issued_hi = *measured_hi;
+        issued_hi.joint_state[COXA].pos_rad.value += 0.008;
+        if (fitGroundRecoveryDescent(pose, leg, issued_hi, *measured_hi, ground_world.z,
+                                     motion_budget_s, kDt, 1.0)) {
+            return fail("6 mm / 30 ms recovery must refuse rather than exceed joint rate");
+        }
+    }
+
+    // ~3 mm gap: peak-slope Smoothstep fits inside 30 ms at configured vmax.
     const auto measured = LegIK::solveReachableFoot(
-        FootTarget{pose.toBody(ground_world + Vec3{0, 0, 0.004}, 0.0)}, leg);
+        FootTarget{pose.toBody(ground_world + Vec3{0, 0, 0.003}, 0.0)}, leg);
     if (!measured) return fail("captured measured toe must be reachable");
     auto issued = *measured;
     issued.joint_state[COXA].pos_rad.value += 0.008;
@@ -87,8 +100,6 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
     const auto ground_landing =
         LegIK::solveReachableFoot(FootTarget{pose.toBody(ground_world, 0.0)}, leg);
     if (!ground_landing) return fail("ground landing must be reachable");
-    // Trapezoidal floors (40/45 ms) cannot close any short Return — that was the
-    // live replanned=0 shape even after cadence confirm freed 30 ms of motion.
     if (fitRateFeasibleSwing(issued, issued, *ground_landing, leg, motion_budget_s, kDt, 1.0,
                              SwingJointProfile::TrapezoidalVelocity, true)) {
         return fail("trapezoidal floors must still refuse a 30 ms recovery slot");
@@ -100,6 +111,9 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
         recovery->profile != SwingJointProfile::Smoothstep ||
         recovery->start.joint_state[COXA].pos_rad.value != issued.joint_state[COXA].pos_rad.value) {
         return fail("real fitter must produce Smoothstep descent from issued joints in 30 ms");
+    }
+    if (!recoveryPlanRespectsJointRateLimit(*recovery, leg, kDt, 1.0)) {
+        return fail("accepted recovery must stay within configured peak joint rate");
     }
 
     WaveStepExecutor step;
@@ -114,24 +128,36 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
         return fail("replanBoundedReturn must accept the real fitter plan inside 40 ms");
     }
 
-    // Live-replay evidence artifact for the review.
+    // Complete handback: committed descent + two fresh loaded samples → Landed.
+    if (step.observe(kStart + 30'000, 14, true, false, .004) != StepOutcome::Running ||
+        step.observe(kStart + 35'000, 15, true, false, .004) != StepOutcome::Running ||
+        step.observe(kStart + 50'000, 18, true, true, 0.0, true) != StepOutcome::Running ||
+        step.observe(kStart + 55'000, 19, true, true, 0.0, true) != StepOutcome::Landed) {
+        return fail("rate-feasible recovery must prove loaded touchdown and Landed");
+    }
+    const auto ended = step.takeLastOutcome();
+    if (!ended || *ended != StepOutcome::Landed || step.active()) {
+        return fail("executor must expose Landed once after rate-feasible recovery");
+    }
+
     const char* artifact_paths[] = {
-        "/opt/cursor/artifacts/live-wave-fitter-30ms.json",
         "/tmp/live-wave-fitter-30ms.json",
+        "/home/volly/.local/state/cursor/agent-stores/cursor_agent_stores/"
+        "bc-c50d5c6e-f3d5-4d39-afec-0525d4cf4c40/files/media/live-wave-fitter-30ms.json",
     };
     for (const char* path : artifact_paths) {
         if (FILE* out = std::fopen(path, "w")) {
             std::fprintf(out,
-                "{\"kind\":\"live_wave_fitter\",\"schema_version\":1,"
+                "{\"kind\":\"live_wave_fitter\",\"schema_version\":2,"
                 "\"budget_ms\":%.3f,\"confirm_ms\":%.3f,\"motion_budget_ms\":%.3f,"
                 "\"height_gap_mm\":%.3f,\"duration_ms\":%.3f,\"arrival_ms\":%.3f,"
                 "\"lift_ms\":%.3f,\"profile\":\"smoothstep\",\"replanned\":1,"
-                "\"issued_coxa_rad\":%.6f}\n",
-                kBudget * 1000.0, confirm * 1000.0, motion_budget_s * 1000.0, 4.0,
+                "\"peak_rate_ok\":true,\"handback\":\"landed\","
+                "\"refused_6mm_over_rate\":true,\"issued_coxa_rad\":%.6f}\n",
+                kBudget * 1000.0, confirm * 1000.0, motion_budget_s * 1000.0, 3.0,
                 recovery->duration_s * 1000.0, recovery->arrival_s * 1000.0,
                 recovery->lift_s * 1000.0, issued.joint_state[COXA].pos_rad.value);
             std::fclose(out);
-            break;
         }
     }
     return EXIT_SUCCESS;
