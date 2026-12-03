@@ -249,6 +249,17 @@ different target whose issued trajectory demonstrably changes.
 Original artifacts are under
 `/var/tmp/hexapod-batch6-foothold-{off,live}-20261202a`.
 
+### Live WAVE alternate foothold proof (2026-12-03)
+
+Host fixture `testLiveWaveAlternateFootholdApplied` (opt-in path, defaults
+off) places the exchange seed outside the planning annulus so
+`evaluate()` selects a reachable ±15 mm neighbor. It traces booking →
+release retarget → executor commit → issued joints → loaded touchdown
+inside the original deadline, compares the same initial state with the
+planner off (seed landing unchanged), and refuses an inadmissible
+alternate without silent apply. Keep `wave-tripod-repeated-diagonal`
+294/294 as the noninterference reference (zero changed footholds OK).
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and
