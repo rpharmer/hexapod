@@ -524,6 +524,57 @@ def test_tripod_diagonal_envelope_retains():
           "§2 catalogue exposes TRIPOD diagonal envelope matrix")
 
 
+def test_tripod_reverse_diagonal_envelope_retains():
+    """§3 TRIPOD reverse-diagonal names retain fields and compass cases."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    matrix = envelopes.TRIPOD_REVERSE_DIAGONAL_ENVELOPE_MATRIX
+    retains = envelopes.TRIPOD_REVERSE_DIAGONAL_ENVELOPE_RETAINS
+    check(set(matrix) == {"compass_diag_rev_left", "compass_diag_rev_right"},
+          "reverse-diagonal matrix cases")
+    check(matrix["compass_diag_rev_left"]["direction"] == "-X+Y", "−X+Y left")
+    check(matrix["compass_diag_rev_right"]["direction"] == "-X-Y", "−X−Y right")
+    check(matrix["compass_diag_rev_left"]["speed_mps"] == 0.05, "left speed")
+    check(matrix["compass_diag_rev_right"]["speed_mps"] == 0.05, "right speed")
+    check(abs(matrix["compass_diag_rev_left"]["heading_rad"] - 2.356194490192345) < 1e-12,
+          "−X+Y heading 3π/4")
+    check(abs(matrix["compass_diag_rev_right"]["heading_rad"] + 2.356194490192345) < 1e-12,
+          "−X−Y heading −3π/4")
+    for field in (
+        "max_commanded_tracking_error_m",
+        "max_contact_anchor_max_drift_m",
+        "max_contact_tracking_error_m",
+        "min_fk_foot_tip_world_z_m",
+        "fault_free",
+    ):
+        check(field in retains, f"missing reverse-diagonal retain {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["tripod_reverse_diagonal_envelope_matrix"] == matrix,
+          "envelope catalogue embeds reverse-diagonal matrix")
+    check(set(payload["tripod_reverse_diagonal_envelope_retains"]) == set(retains),
+          "envelope catalogue embeds reverse-diagonal retains")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction in (
+        ("tripod-diagonal-rev-left-compass", "compass_diag_rev_left", "-X+Y"),
+        ("tripod-diagonal-rev-right-compass", "compass_diag_rev_right", "-X-Y"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} direction")
+        check(by_id[row_id]["axes"]["speed_mps"] == 0.05, f"{row_id} speed")
+        check(by_id[row_id]["limiting_mechanism"] == "lateral_tracking_and_clearance",
+              f"{row_id} limiting mechanism")
+        for field in retains:
+            check(field in by_id[row_id]["margins"], f"{row_id} margins include {field}")
+
+    cat = catalogue.catalogue()
+    check(cat["tripod_reverse_diagonal_envelope_matrix"] == matrix,
+          "§2 catalogue exposes TRIPOD reverse-diagonal envelope matrix")
+
+
 def test_ripple_slow_envelope_retains():
     """§3 RIPPLE fixed-gait slow seed names retain fields and case."""
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -812,6 +863,7 @@ def main():
     test_tripod_joint_rate_envelope_retains()
     test_tripod_strafe_envelope_retains()
     test_tripod_diagonal_envelope_retains()
+    test_tripod_reverse_diagonal_envelope_retains()
     test_ripple_slow_envelope_retains()
     test_governor_refusal_envelope_retains()
     test_limiting_leg_envelope_retains()
