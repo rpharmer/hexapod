@@ -1112,7 +1112,8 @@ void printUsage() {
     std::cerr << "Compass cases (body-frame velocity via heading): compass_forward, compass_backward, compass_strafe_left,\n";
     std::cerr << "  compass_strafe_right, compass_diag_fwd_left, compass_diag_fwd_right,\n";
     std::cerr << "  compass_diag_rev_left, compass_diag_rev_right,\n";
-    std::cerr << "  compass_ripple_backward, compass_ripple_strafe_left, compass_ripple_strafe_right\n";
+    std::cerr << "  compass_ripple_backward, compass_ripple_strafe_left, compass_ripple_strafe_right,\n";
+    std::cerr << "  compass_wave_strafe_left, compass_wave_strafe_right\n";
 }
 
 std::filesystem::path resolveScenario07() {
@@ -1171,7 +1172,9 @@ int main(int argc, char** argv) {
                      "compass_diag_fwd_left\ncompass_diag_fwd_right\n"
                      "compass_diag_rev_left\ncompass_diag_rev_right\n"
                      "compass_ripple_backward\ncompass_ripple_strafe_left\n"
-                     "compass_ripple_strafe_right\nsingle_leg_masked_stand\n";
+                     "compass_ripple_strafe_right\n"
+                     "compass_wave_strafe_left\ncompass_wave_strafe_right\n"
+                     "single_leg_masked_stand\n";
         return 0;
     }
 
@@ -1229,6 +1232,12 @@ int main(int argc, char** argv) {
     full_catalog.push_back(caseCompassWalk(
         "compass_ripple_strafe_right", -M_PI / 2.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full,
         GaitType::RIPPLE));
+    full_catalog.push_back(caseCompassWalk(
+        "compass_wave_strafe_left", M_PI / 2.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full,
+        GaitType::WAVE));
+    full_catalog.push_back(caseCompassWalk(
+        "compass_wave_strafe_right", -M_PI / 2.0, kCompassWalkSpeedFull, stand_steps_full, walk_steps_full,
+        GaitType::WAVE));
     const auto scenario07 = resolveScenario07();
     if (!scenario07.empty()) {
         full_catalog.push_back(caseSingleLegMasked(scenario07));
@@ -1305,6 +1314,16 @@ int main(int argc, char** argv) {
             chosen = caseCompassWalk(
                 "compass_ripple_strafe_right", -M_PI / 2.0,
                 smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s, GaitType::RIPPLE);
+            found = true;
+        } else if (single_case == "compass_wave_strafe_left") {
+            chosen = caseCompassWalk(
+                "compass_wave_strafe_left", M_PI / 2.0,
+                smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s, GaitType::WAVE);
+            found = true;
+        } else if (single_case == "compass_wave_strafe_right") {
+            chosen = caseCompassWalk(
+                "compass_wave_strafe_right", -M_PI / 2.0,
+                smoke ? kCompassWalkSpeedSmoke : kCompassWalkSpeedFull, stand_s, walk_s, GaitType::WAVE);
             found = true;
         } else if (single_case == "single_leg_masked_stand") {
             if (!scenario07.empty()) {
