@@ -4,8 +4,11 @@
 #include "local_planner.hpp"
 #include "control_config.hpp"
 #include "nav_locomotion_bridge.hpp"
+#include "nav_executable_live_adapter.hpp"
 
+#include <cstdint>
 #include <memory>
+#include <optional>
 #include <mutex>
 #include <vector>
 
@@ -37,6 +40,12 @@ struct NavigationMonitorSnapshot {
     bool has_goal{false};
     NavPose2d goal{};
     std::vector<NavPose2d> active_segment{};
+    /** True when this tick used the opt-in §6 executable footholds adapter. */
+    bool executable_footholds_live{false};
+    const char* executable_outcome{""};
+    const char* executable_stop_reason{""};
+    /** Active waypoint index when live `nav.waypoints` path is engaged. */
+    std::size_t executable_waypoint_index{0};
 };
 
 class NavigationManager {
@@ -107,4 +116,8 @@ private:
     TimePointUs last_terrain_refresh_timestamp_{};
     uint64_t last_terrain_refresh_sample_id_{0};
     LocalMapSnapshot cached_map_snapshot_{};
+
+    std::uint64_t executable_request_id_{0};
+    std::size_t executable_waypoint_index_{0};
+    std::optional<nav_executable::Request> executable_active_request_{};
 };

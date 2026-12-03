@@ -15,6 +15,7 @@ DOC = "docs/NAVIGATION_EXECUTABLE_FOOTHOLDS.md"
 TERRAIN_DOC = "docs/NAVIGATION_TERRAIN_OBSERVATIONS.md"
 FOOTHOLD_ADMIT_DOC = "docs/NAVIGATION_TERRAIN_FOOTHOLD_ADMISSION.md"
 RECOVERY_DOC = "docs/NAVIGATION_GAIT_OBSTACLE_RECOVERY.md"
+LIVE_DOC = "docs/NAVIGATION_EXECUTABLE_LIVE_ADAPTER.md"
 ROADMAP = "docs/LOCOMOTION_ROADMAP.md#6-coordinate-navigation-with-executable-footholds"
 NAV_CAMPAIGN = "docs/NAVIGATION_INTERACTION_CAMPAIGN.md"
 TOF_PLAN = "docs/MATRIX_TOF_TERRAIN_FUSION_PLAN.md"
@@ -340,7 +341,7 @@ GAIT_OBSTACLE_RECOVERY_FIXTURES = [
         "id": "RefuseRippleAutomatic",
         "capability": "gait_choice",
         "expected": "refuse:ripple_not_automatic",
-        "notes": "RIPPLE fixed-gait breadth exists; never automatic",
+        "notes": "RIPPLE is slow_seed_only; never automatic",
     },
     {
         "id": "ChatterBlockedHold",
@@ -423,12 +424,10 @@ RECOVERY_LIMITS = {
 
 GAPS = [
     {
-        "id": "live_navigation_manager_adapter",
+        "id": "live_navigation_manager_adapter_followups",
         "detail": (
-            "Wire Progress/Adjust/Stop (+ §6.2–§6.4 proposals) into "
-            "NavigationManager / nav.goto without changing production defaults "
-            "(opt-in). §6 pure fixture track can pause pending this adapter "
-            "and stacked PR merges."
+            "Opt-in nav.goto + nav.waypoints executable adapter landed (default off). "
+            "Follow-ups: §6.2–§6.4 live proposals, stacked PR merges."
         ),
     },
     {
@@ -459,13 +458,15 @@ def catalogue() -> dict[str, Any]:
         "terrain_doc": TERRAIN_DOC,
         "foothold_admit_doc": FOOTHOLD_ADMIT_DOC,
         "recovery_doc": RECOVERY_DOC,
+        "live_doc": LIVE_DOC,
         "roadmap": ROADMAP,
         "pointers_only": [NAV_CAMPAIGN, TOF_PLAN],
         "defaults": "off",
         "physical": "deferred",
         "sensor_authority": "deferred",
         "slice": "section6_1_through_6_4_pure_fixtures",
-        "pure_fixture_track": "complete_pause_pending_live_adapter_or_merges",
+        "pure_fixture_track": "complete",
+        "live_adapter": "opt_in_default_off",
         "module": {
             "header": "hexapod-server/include/control/nav_executable_motion.hpp",
             "source": "hexapod-server/src/control/nav_executable_motion.cpp",
@@ -489,6 +490,15 @@ def catalogue() -> dict[str, Any]:
             "source": "hexapod-server/src/control/nav_gait_obstacle_recovery.cpp",
             "host_test": "hexapod-server/tests/test_nav_gait_obstacle_recovery.cpp",
             "ctest_name": "nav_gait_obstacle_recovery",
+        },
+        "live_module": {
+            "header": "hexapod-server/include/control/nav_executable_live_adapter.hpp",
+            "source": "hexapod-server/src/control/nav_executable_live_adapter.cpp",
+            "host_test": "hexapod-server/tests/test_nav_executable_live_adapter.cpp",
+            "ctest_name": "nav_executable_live_adapter",
+            "env_flag": "HEXAPOD_NAV_EXECUTABLE_LIVE",
+            "config_key": "Tuning.NavExecutableFootholdsLive",
+            "defaults": "off",
         },
         "outcomes": ["progress", "adjust", "stop"],
         "modes": ["straight", "turn_and_walk", "lateral_correction"],
@@ -515,7 +525,7 @@ def catalogue() -> dict[str, Any]:
         "gait_obstacle_recovery_fixtures": GAIT_OBSTACLE_RECOVERY_FIXTURES,
         "gaps": GAPS,
         "next_slice_recommendation": (
-            "opt-in-live-navigation-adapter-or-stacked-pr-merges"
+            "stacked-pr-merges-or-live-terrain-proposals"
         ),
     }
 
