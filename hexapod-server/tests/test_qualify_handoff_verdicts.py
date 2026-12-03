@@ -616,6 +616,72 @@ def test_ripple_slow_envelope_retains():
           "§2 catalogue exposes RIPPLE slow envelope matrix")
 
 
+def test_ripple_yaw_diagonal_envelope_retains():
+    """§3 RIPPLE diagonals + spot ±yaw beyond reverse/strafe breadth."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import list_gait_operating_envelopes as envelopes  # noqa: WPS433
+    import list_qualification_catalogue as catalogue  # noqa: WPS433
+
+    diag = envelopes.RIPPLE_DIAGONAL_ENVELOPE_MATRIX
+    yaw = envelopes.RIPPLE_YAW_ENVELOPE_MATRIX
+    check(set(diag) == {
+        "compass_ripple_diag_fwd_left",
+        "compass_ripple_diag_fwd_right",
+        "compass_ripple_diag_rev_left",
+        "compass_ripple_diag_rev_right",
+    }, "ripple diagonal cases")
+    check(set(yaw) == {"ripple_turn_in_place", "ripple_turn_in_place_negative"},
+          "ripple yaw cases")
+    check(diag["compass_ripple_diag_fwd_left"]["direction"] == "+X+Y", "fwd left")
+    check(diag["compass_ripple_diag_fwd_right"]["direction"] == "+X-Y", "fwd right")
+    check(diag["compass_ripple_diag_rev_left"]["direction"] == "-X+Y", "rev left")
+    check(diag["compass_ripple_diag_rev_right"]["direction"] == "-X-Y", "rev right")
+    check(yaw["ripple_turn_in_place"]["yaw_radps"] == 0.45, "+yaw")
+    check(yaw["ripple_turn_in_place_negative"]["yaw_radps"] == -0.45, "−yaw")
+    for field in envelopes.RIPPLE_DIAGONAL_ENVELOPE_RETAINS:
+        check(field in envelopes.RIPPLE_DIAGONAL_ENVELOPE_RETAINS, f"diag {field}")
+    for field in (
+        "yaw_delta_abs_min_rad",
+        "commanded_yaw_direction",
+        "net_displacement_m_max",
+        "path_length_m_max",
+        "stride_count_min",
+        "fault_free",
+    ):
+        check(field in envelopes.RIPPLE_YAW_ENVELOPE_RETAINS, f"yaw {field}")
+
+    payload = envelopes.catalogue()
+    check(payload["ripple_diagonal_envelope_matrix"] == diag, "embeds diag matrix")
+    check(payload["ripple_yaw_envelope_matrix"] == yaw, "embeds yaw matrix")
+    check(payload["default_profile_stub"]["ripple_role"] == "fixed_gait_breadth_not_default",
+          "still not default")
+    by_id = {row["id"]: row for row in payload["points"]}
+    for row_id, case, direction in (
+        ("ripple-diagonal-fwd-left-compass", "compass_ripple_diag_fwd_left", "+X+Y"),
+        ("ripple-diagonal-fwd-right-compass", "compass_ripple_diag_fwd_right", "+X-Y"),
+        ("ripple-diagonal-rev-left-compass", "compass_ripple_diag_rev_left", "-X+Y"),
+        ("ripple-diagonal-rev-right-compass", "compass_ripple_diag_rev_right", "-X-Y"),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["direction"] == direction, f"{row_id} dir")
+        check(by_id[row_id]["limiting_mechanism"] == "lateral_tracking_and_clearance",
+              f"{row_id} mech")
+    for row_id, case, yaw_rate in (
+        ("ripple-yaw-positive-regression", "ripple_turn_in_place", 0.45),
+        ("ripple-yaw-negative-regression", "ripple_turn_in_place_negative", -0.45),
+    ):
+        check(by_id[row_id]["status"] == "mapped", f"{row_id} mapped")
+        check(by_id[row_id]["case"] == case, f"{row_id} case")
+        check(by_id[row_id]["axes"]["yaw_radps"] == yaw_rate, f"{row_id} yaw")
+        check(by_id[row_id]["limiting_mechanism"] == "translation_and_path_bounds",
+              f"{row_id} mech")
+
+    cat = catalogue.catalogue()
+    check(cat["ripple_diagonal_envelope_matrix"] == diag, "§2 exposes diag")
+    check(cat["ripple_yaw_envelope_matrix"] == yaw, "§2 exposes yaw")
+
+
 def test_wave_strafe_envelope_retains():
     """§3 WAVE ±Y strafe names retain fields and compass cases."""
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -980,6 +1046,7 @@ def main():
     test_tripod_reverse_diagonal_envelope_retains()
     test_ripple_slow_envelope_retains()
     test_ripple_breadth_envelope_retains()
+    test_ripple_yaw_diagonal_envelope_retains()
     test_wave_strafe_envelope_retains()
     test_governor_refusal_envelope_retains()
     test_limiting_leg_envelope_retains()

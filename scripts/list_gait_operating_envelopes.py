@@ -185,6 +185,69 @@ RIPPLE_BREADTH_ENVELOPE_RETAINS = (
     "fault_free",
 )
 
+# Focused §3 screen: fixed-gait RIPPLE diagonals (±π/4, ±3π/4) at 0.05 m/s.
+# Not a default profile or automatic-transition claim.
+RIPPLE_DIAGONAL_ENVELOPE_MATRIX = {
+    "compass_ripple_diag_fwd_left": {
+        "speed_mps": 0.05,
+        "direction": "+X+Y",
+        "heading_rad": 0.7853981633974483,
+        "role": "diagonal",
+        "body_height_m": 0.14,
+    },
+    "compass_ripple_diag_fwd_right": {
+        "speed_mps": 0.05,
+        "direction": "+X-Y",
+        "heading_rad": -0.7853981633974483,
+        "role": "diagonal",
+        "body_height_m": 0.14,
+    },
+    "compass_ripple_diag_rev_left": {
+        "speed_mps": 0.05,
+        "direction": "-X+Y",
+        "heading_rad": 2.356194490192345,
+        "role": "reverse_diagonal",
+        "body_height_m": 0.14,
+    },
+    "compass_ripple_diag_rev_right": {
+        "speed_mps": 0.05,
+        "direction": "-X-Y",
+        "heading_rad": -2.356194490192345,
+        "role": "reverse_diagonal",
+        "body_height_m": 0.14,
+    },
+}
+RIPPLE_DIAGONAL_ENVELOPE_RETAINS = (
+    "max_commanded_tracking_error_m",
+    "max_contact_anchor_max_drift_m",
+    "max_contact_tracking_error_m",
+    "min_fk_foot_tip_world_z_m",
+    "fault_free",
+)
+
+# Focused §3 screen: fixed-gait RIPPLE spot ±yaw at 0.45 rad/s (regression).
+# Same retain bounds as TRIPOD turn_in_place; still not default/auto.
+RIPPLE_YAW_ENVELOPE_MATRIX = {
+    "ripple_turn_in_place": {
+        "yaw_radps": 0.45,
+        "role": "spot_yaw",
+        "body_height_m": 0.14,
+    },
+    "ripple_turn_in_place_negative": {
+        "yaw_radps": -0.45,
+        "role": "spot_yaw",
+        "body_height_m": 0.14,
+    },
+}
+RIPPLE_YAW_ENVELOPE_RETAINS = (
+    "yaw_delta_abs_min_rad",
+    "commanded_yaw_direction",
+    "net_displacement_m_max",
+    "path_length_m_max",
+    "stride_count_min",
+    "fault_free",
+)
+
 # Focused §3 screen: fixed-gait WAVE ±Y strafe at 0.05 m/s (lateral gates).
 # Complements WAVE slow/height seeds; not a default-profile promotion.
 WAVE_STRAFE_ENVELOPE_MATRIX = {
@@ -390,10 +453,12 @@ DEFAULT_PROFILE_STUB = {
         "ripple_slow_speed_mps": 0.06,
         "ripple_reverse_speed_mps": 0.06,
         "ripple_strafe_speed_mps": 0.05,
+        "ripple_diagonal_speed_mps": 0.05,
+        "ripple_spot_yaw_radps": 0.45,
     },
     "known_limits": [
         "Independent plant cadence (fixed speed / varied Hz) blocked — no Hz knob.",
-        "RIPPLE fixed-gait forward/reverse/strafe mapped; still not default or auto-transition.",
+        "RIPPLE fixed-gait forward/reverse/strafe/diagonal/spot-yaw mapped; still not default or auto-transition.",
         "Limiting-leg retains exist only on TRIPOD 0.20 m/s ±X (L1 / L3).",
         "Strafe/diagonal mapped only at 0.05 m/s (TRIPOD/WAVE/RIPPLE); higher-speed open.",
         "Outside-envelope response is soft attenuation + freshness hard-stop only.",
@@ -423,6 +488,12 @@ DEFAULT_PROFILE_STUB = {
         "ripple-slow-reverse-compass",
         "ripple-strafe-left-compass",
         "ripple-strafe-right-compass",
+        "ripple-diagonal-fwd-left-compass",
+        "ripple-diagonal-fwd-right-compass",
+        "ripple-diagonal-rev-left-compass",
+        "ripple-diagonal-rev-right-compass",
+        "ripple-yaw-positive-regression",
+        "ripple-yaw-negative-regression",
         "governor-refusal-aggressive-attenuation",
         "governor-refusal-command-timeout",
     ],
@@ -1061,6 +1132,162 @@ ENVELOPE_POINTS: list[dict[str, Any]] = [
         ),
     },
     {
+        "id": "ripple-diagonal-fwd-left-compass",
+        "gait": "RIPPLE",
+        "role": "diagonal",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": RIPPLE_DIAGONAL_ENVELOPE_MATRIX["compass_ripple_diag_fwd_left"][
+                "speed_mps"
+            ],
+            "direction": RIPPLE_DIAGONAL_ENVELOPE_MATRIX["compass_ripple_diag_fwd_left"][
+                "direction"
+            ],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": RIPPLE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_ripple_diag_fwd_left"
+            ]["body_height_m"],
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_ripple_diag_fwd_left",
+        "margins": list(RIPPLE_DIAGONAL_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "Fixed-gait RIPPLE forward-diagonal +X+Y (+π/4) at 0.05 m/s. Not "
+            "default or auto-transition."
+        ),
+    },
+    {
+        "id": "ripple-diagonal-fwd-right-compass",
+        "gait": "RIPPLE",
+        "role": "diagonal",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": RIPPLE_DIAGONAL_ENVELOPE_MATRIX["compass_ripple_diag_fwd_right"][
+                "speed_mps"
+            ],
+            "direction": RIPPLE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_ripple_diag_fwd_right"
+            ]["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": RIPPLE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_ripple_diag_fwd_right"
+            ]["body_height_m"],
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_ripple_diag_fwd_right",
+        "margins": list(RIPPLE_DIAGONAL_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "Fixed-gait RIPPLE forward-diagonal +X−Y (−π/4) at 0.05 m/s."
+        ),
+    },
+    {
+        "id": "ripple-diagonal-rev-left-compass",
+        "gait": "RIPPLE",
+        "role": "reverse_diagonal",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": RIPPLE_DIAGONAL_ENVELOPE_MATRIX["compass_ripple_diag_rev_left"][
+                "speed_mps"
+            ],
+            "direction": RIPPLE_DIAGONAL_ENVELOPE_MATRIX["compass_ripple_diag_rev_left"][
+                "direction"
+            ],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": RIPPLE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_ripple_diag_rev_left"
+            ]["body_height_m"],
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_ripple_diag_rev_left",
+        "margins": list(RIPPLE_DIAGONAL_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "Fixed-gait RIPPLE reverse-diagonal −X+Y (+3π/4) at 0.05 m/s."
+        ),
+    },
+    {
+        "id": "ripple-diagonal-rev-right-compass",
+        "gait": "RIPPLE",
+        "role": "reverse_diagonal",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": RIPPLE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_ripple_diag_rev_right"
+            ]["speed_mps"],
+            "direction": RIPPLE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_ripple_diag_rev_right"
+            ]["direction"],
+            "yaw_radps": 0.0,
+            "cadence": "scheduler_default",
+            "body_height_m": RIPPLE_DIAGONAL_ENVELOPE_MATRIX[
+                "compass_ripple_diag_rev_right"
+            ]["body_height_m"],
+        },
+        "harness": "hexapod-server/tests/test_motion_performance_suite.cpp",
+        "case": "compass_ripple_diag_rev_right",
+        "margins": list(RIPPLE_DIAGONAL_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "lateral_tracking_and_clearance",
+        "notes": (
+            "Fixed-gait RIPPLE reverse-diagonal −X−Y (−3π/4) at 0.05 m/s."
+        ),
+    },
+    {
+        "id": "ripple-yaw-positive-regression",
+        "gait": "RIPPLE",
+        "role": "yaw",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": 0.0,
+            "direction": "spot",
+            "yaw_radps": RIPPLE_YAW_ENVELOPE_MATRIX["ripple_turn_in_place"][
+                "yaw_radps"
+            ],
+            "cadence": "scheduler_default",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_locomotion_regression_suite.cpp",
+        "case": "ripple_turn_in_place",
+        "margins": list(RIPPLE_YAW_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "translation_and_path_bounds",
+        "notes": (
+            "Fixed-gait RIPPLE +yaw spot turn at 0.45 rad/s. Same retain bounds "
+            "as TRIPOD turn_in_place; not default or auto-transition."
+        ),
+    },
+    {
+        "id": "ripple-yaw-negative-regression",
+        "gait": "RIPPLE",
+        "role": "yaw",
+        "status": "mapped",
+        "axes": {
+            "speed_mps": 0.0,
+            "direction": "spot",
+            "yaw_radps": RIPPLE_YAW_ENVELOPE_MATRIX["ripple_turn_in_place_negative"][
+                "yaw_radps"
+            ],
+            "cadence": "scheduler_default",
+            "body_height_m": 0.14,
+        },
+        "harness": "hexapod-server/tests/test_locomotion_regression_suite.cpp",
+        "case": "ripple_turn_in_place_negative",
+        "margins": list(RIPPLE_YAW_ENVELOPE_RETAINS),
+        "limiting_leg": None,
+        "limiting_mechanism": "translation_and_path_bounds",
+        "notes": (
+            "Fixed-gait RIPPLE −yaw spot turn at −0.45 rad/s. Mirror of +yaw."
+        ),
+    },
+    {
         "id": "governor-refusal-aggressive-attenuation",
         "gait": "TRIPOD",
         "role": "outside_envelope_attenuation",
@@ -1197,17 +1424,17 @@ def catalogue() -> dict[str, Any]:
         {
             "axis": "direction",
             "detail": (
-                "TRIPOD ±Y strafe, forward/reverse diagonals, WAVE ±Y strafe, "
-                "and RIPPLE ±Y strafe mapped at 0.05 m/s compass cases; "
-                "higher-speed strafe and RIPPLE diagonal rows remain open."
+                "TRIPOD/WAVE/RIPPLE ±Y strafe and TRIPOD/RIPPLE diagonals "
+                "(fwd ±π/4, rev ±3π/4) mapped at 0.05 m/s; higher-speed "
+                "strafe remains open."
             ),
         },
         {
             "axis": "gait",
             "detail": (
-                "RIPPLE fixed-gait forward seed + reverse (−X @ 0.06) + ±Y "
-                "strafe (@ 0.05) mapped; yaw, diagonal, higher-speed, and "
-                "automatic-transition claims remain open. Still not default."
+                "RIPPLE fixed-gait forward/reverse/strafe/diagonal/spot-yaw "
+                "mapped; higher-speed and automatic-transition claims remain "
+                "open. Still not default."
             ),
         },
         {
@@ -1274,6 +1501,10 @@ def catalogue() -> dict[str, Any]:
         "ripple_slow_envelope_retains": list(RIPPLE_SLOW_ENVELOPE_RETAINS),
         "ripple_breadth_envelope_matrix": RIPPLE_BREADTH_ENVELOPE_MATRIX,
         "ripple_breadth_envelope_retains": list(RIPPLE_BREADTH_ENVELOPE_RETAINS),
+        "ripple_diagonal_envelope_matrix": RIPPLE_DIAGONAL_ENVELOPE_MATRIX,
+        "ripple_diagonal_envelope_retains": list(RIPPLE_DIAGONAL_ENVELOPE_RETAINS),
+        "ripple_yaw_envelope_matrix": RIPPLE_YAW_ENVELOPE_MATRIX,
+        "ripple_yaw_envelope_retains": list(RIPPLE_YAW_ENVELOPE_RETAINS),
         "wave_strafe_envelope_matrix": WAVE_STRAFE_ENVELOPE_MATRIX,
         "wave_strafe_envelope_retains": list(WAVE_STRAFE_ENVELOPE_RETAINS),
         "governor_refusal_envelope_matrix": GOVERNOR_REFUSAL_ENVELOPE_MATRIX,
@@ -1335,6 +1566,7 @@ def main() -> int:
             "tripod-reverse-diagonal",
             "ripple-slow",
             "ripple-breadth",
+            "ripple-yaw-diagonal",
             "wave-strafe",
             "governor-refusal",
             "limiting-leg",
@@ -1593,6 +1825,58 @@ def main() -> int:
                     f"heading={meta['heading_rad']} role={meta['role']} "
                     f"gate={meta['gate_profile']}"
                 )
+            print("command:", screen["command"])
+        return 0
+    if args.screen == "ripple-yaw-diagonal":
+        screen = {
+            "screen": "ripple-yaw-diagonal",
+            "diagonal_matrix": RIPPLE_DIAGONAL_ENVELOPE_MATRIX,
+            "diagonal_retains": list(RIPPLE_DIAGONAL_ENVELOPE_RETAINS),
+            "yaw_matrix": RIPPLE_YAW_ENVELOPE_MATRIX,
+            "yaw_retains": list(RIPPLE_YAW_ENVELOPE_RETAINS),
+            "points": [
+                row
+                for row in payload["points"]
+                if row["id"].startswith("ripple-diagonal-")
+                or row["id"].startswith("ripple-yaw-")
+            ],
+            "command": (
+                "cd hexapod-server && cmake --build --preset tests -j2 "
+                "--target test_motion_performance_suite "
+                "--target test_locomotion_regression_suite && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_ripple_diag_fwd_left --emit-metrics-json && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_ripple_diag_fwd_right --emit-metrics-json && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_ripple_diag_rev_left --emit-metrics-json && "
+                "./build-tests/test_motion_performance_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--profile full --case compass_ripple_diag_rev_right --emit-metrics-json && "
+                "./build-tests/test_locomotion_regression_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--case ripple_turn_in_place && "
+                "./build-tests/test_locomotion_regression_suite "
+                "--sim ../hexapod-physics-sim/build/hexapod-physics-sim "
+                "--case ripple_turn_in_place_negative"
+            ),
+        }
+        if args.json:
+            print(json.dumps(screen, indent=2, allow_nan=False))
+        else:
+            print("# screen ripple-yaw-diagonal")
+            print("diagonal_retains:", ", ".join(screen["diagonal_retains"]))
+            for name, meta in RIPPLE_DIAGONAL_ENVELOPE_MATRIX.items():
+                print(
+                    f"- {name}: speed={meta['speed_mps']} dir={meta['direction']} "
+                    f"heading={meta['heading_rad']} role={meta['role']}"
+                )
+            print("yaw_retains:", ", ".join(screen["yaw_retains"]))
+            for name, meta in RIPPLE_YAW_ENVELOPE_MATRIX.items():
+                print(f"- {name}: yaw={meta['yaw_radps']} role={meta['role']}")
             print("command:", screen["command"])
         return 0
     if args.screen == "wave-strafe":

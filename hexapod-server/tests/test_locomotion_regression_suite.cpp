@@ -612,7 +612,8 @@ std::string locomotionRegressionLimitsAppliedJson(const std::string& case_name, 
           << ",\"min_measured_foot_world_z_m\":" << formatDouble(min_foot_z)
           << ",\"max_contact_tracking_error_m\":" << formatDouble(max_track_err)
           << ",\"expect_fault\":false";
-    } else if (case_name == "turn_in_place" || case_name == "turn_in_place_negative") {
+    } else if (case_name == "turn_in_place" || case_name == "turn_in_place_negative" ||
+               case_name == "ripple_turn_in_place" || case_name == "ripple_turn_in_place_negative") {
         o << ",\"yaw_delta_abs_min_rad\":0.25"
           << ",\"net_displacement_m_max\":0.20"
           << ",\"path_length_m_max\":2.5"
@@ -1629,6 +1630,32 @@ std::vector<CaseSpec> buildCaseCatalog() {
         {
             makePhase("stand_settle", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 100),
             makePhase("turn", ScenarioMotionIntent{true, RobotMode::WALK, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0, -0.45}, 700),
+            makePhase("stand_exit", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 60),
+        },
+        false,
+        false,
+        caseTurnInPlaceNegative,
+    });
+
+    cases.push_back(CaseSpec{
+        "ripple_turn_in_place",
+        "Fixed-gait RIPPLE +yaw spot turn should rotate while keeping translation bounded (not a default).",
+        {
+            makePhase("stand_settle", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 100),
+            makePhase("turn", ScenarioMotionIntent{true, RobotMode::WALK, GaitType::RIPPLE, 0.14, 0.0, 0.0, 0.0, 0.45}, 700),
+            makePhase("stand_exit", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 60),
+        },
+        false,
+        false,
+        caseTurnInPlacePositive,
+    });
+
+    cases.push_back(CaseSpec{
+        "ripple_turn_in_place_negative",
+        "Fixed-gait RIPPLE -yaw spot turn mirror (not a default or automatic transition).",
+        {
+            makePhase("stand_settle", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 100),
+            makePhase("turn", ScenarioMotionIntent{true, RobotMode::WALK, GaitType::RIPPLE, 0.14, 0.0, 0.0, 0.0, -0.45}, 700),
             makePhase("stand_exit", ScenarioMotionIntent{true, RobotMode::STAND, GaitType::TRIPOD, 0.14, 0.0, 0.0, 0.0}, 60),
         },
         false,
