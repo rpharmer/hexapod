@@ -187,12 +187,45 @@ void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor
                       unsigned receiving_mask, bool booked, bool touchdown_applied = false,
                       bool body_shift_applied = false);
 
+/** Why a booked foothold was or was not applied at release. */
+enum class RetargetStatus {
+    Applied,
+    NotMeaningful,
+    ShiftCap,
+    IkFail,
+    RateFail,
+    BadArgs,
+};
+
+struct RetargetResult {
+    RetargetStatus status{RetargetStatus::BadArgs};
+    std::optional<RateFeasibleSwing> swing{};
+    double requested_shift_m{std::numeric_limits<double>::quiet_NaN()};
+    double accepted_shift_m{std::numeric_limits<double>::quiet_NaN()};
+    double slot_s{std::numeric_limits<double>::quiet_NaN()};
+};
+
 /** Retarget an already-fitted swing landing in body frame if the XY shift fits
- * the live apply budget and `fitRateFeasibleSwing` still closes in the same slot. */
+ * the live apply budget and `fitRateFeasibleSwing` still closes in `slot_s`
+ * (defaults to the baseline swing duration). */
+[[nodiscard]] RetargetResult tryRetargetSwingTouchdownDetailed(
+    const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
+    double command_dt_s, double rate_scale,
+    double max_xy_shift_m = kMaxLiveTouchdownApplyM,
+    std::optional<double> slot_s = std::nullopt);
+
 [[nodiscard]] std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
     double command_dt_s, double rate_scale,
     double max_xy_shift_m = kMaxLiveTouchdownApplyM);
+
+/** Release-path observation: booked proposal identity + retarget outcome.
+ * Distinct from fresh planner `evaluate` diagnostics on the same tick. */
+void traceLiveRetarget(std::uint64_t time_us, int donor, std::uint64_t planner_sample_id,
+                       const Vec3& booked_world, const Vec3& release_body,
+                       const Vec3& baseline_body, const RetargetResult& result, bool committed,
+                       double remain_s, double owner_deadline_remain_s, double exchange_deadline_remain_s,
+                       const char* diagnostic_kind = nullptr, int diagnostic_binding = -1);
 
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);

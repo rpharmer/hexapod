@@ -2635,6 +2635,18 @@ LegTargets BodyController::update(const RobotState& est,
                         }
                     }
                     bool touchdown_applied = false;
+                    struct LiveRetargetTrace {
+                        bool active{false};
+                        std::uint64_t planner_sample_id{};
+                        Vec3 booked_world{};
+                        Vec3 land_body{};
+                        Vec3 baseline_body{};
+                        body_foothold::RetargetResult result{};
+                        double exchange_remain_s{};
+                        double owner_remain_s{};
+                        const char* diagnostic_kind{nullptr};
+                        int diagnostic_binding{-1};
+                    } live_retarget_trace;
                     if (!departure_unreachable && handoff_live && fitted_swing &&
                         body_foothold::liveEnabled() && measured_handoff_.activeRequest() &&
                         issued_targets) {
@@ -2646,29 +2658,111 @@ LegTargets BodyController::update(const RobotState& est,
                         const auto& path = active->booked_path;
                         if (path.planner_feasible && path.donor_touchdown_world &&
                             path.planner_sample_id != 0) {
-                            const Vec3 land_body =
+                            LegFK fk;
+                            const Vec3 baseline_body = fk.footInBodyFrame(
+                                fitted_swing->landing, geometry_.legGeometry[leg]).pos_body_m;
+                            Vec3 land_body =
                                 exchange_pose.toBody(*path.donor_touchdown_world, 0.0);
-                            if (auto retargeted = body_foothold::tryRetargetSwingTouchdown(
+                            // Fit into the remaining absolute exchange deadline (minus cadence
+                            // confirm), not only the pre-release baseline slot — book-time
+                            // planner fits were longer than the shortened release swing.
+                            const double exchange_remain_s = wave_exchange_window_
+                                ? std::max(0.0, (wave_exchange_window_->deadline_us - exchange_now) *
+                                                     1e-6)
+                                : fitted_swing->duration_s;
+                            const double owner_remain_s =
+                                measured_handoff_.returnDeadlineUs() > exchange_now
+                                    ? (measured_handoff_.returnDeadlineUs() - exchange_now) * 1e-6
+                                    : 0.0;
+                            // Keep the release-baseline swing duration. Chassis motion can
+                            // push the booked world target past the live XY cap; walk the
+                            // alternate back toward the booked point (≤20 mm, still >10 mm
+                            // when possible) until the baseline slot rate-fits. Never stretch
+                            // the exchange slot to absorb the retarget.
+                            const double baseline_slot_s = fitted_swing->duration_s;
+                            const double raw_shift = std::hypot(land_body.x - baseline_body.x,
+                                                                land_body.y - baseline_body.y);
+                            static const bool force_refuse = [] {
+                                const char* value =
+                                    std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_FORCE_REFUSE");
+                                return value && value[0] != '\0' && value[0] != '0';
+                            }();
+                            static const bool clamp_apply = [] {
+                                const char* value =
+                                    std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_APPLY");
+                                return value && value[0] != '\0' && value[0] != '0';
+                            }();
+                            const Vec3 booked_land_body = land_body;
+                            body_foothold::RetargetResult retarget{};
+                            if (force_refuse) {
+                                land_body.x += body_foothold::kMaxLiveTouchdownApplyM + 0.030;
+                                retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
                                     *fitted_swing, geometry_.legGeometry[leg], land_body,
-                                    command_dt_s, walkSlewNoLoadFraction())) {
-                                LegFK fk;
-                                const Vec3 old_xy = fk.footInBodyFrame(
-                                    fitted_swing->landing, geometry_.legGeometry[leg])
-                                                       .pos_body_m;
-                                const Vec3 new_xy = fk.footInBodyFrame(
-                                    retargeted->landing, geometry_.legGeometry[leg])
-                                                       .pos_body_m;
-                                const double shift_xy =
-                                    std::hypot(new_xy.x - old_xy.x, new_xy.y - old_xy.y);
-                                if (shift_xy > 1e-4) {
-                                    fitted_swing = *retargeted;
-                                    touchdown_applied = true;
+                                    command_dt_s, walkSlewNoLoadFraction(),
+                                    body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
+                            } else if (clamp_apply && std::isfinite(raw_shift) && raw_shift > 1e-4) {
+                                // Opt-in: walk the booked alternate back toward the baseline
+                                // landing so a screened proposal still applies inside 20 mm
+                                // without stretching the exchange slot.
+                                const double try_shifts_m[] = {
+                                    std::min(raw_shift, body_foothold::kMaxLiveTouchdownApplyM),
+                                    0.015,
+                                    0.012,
+                                    0.0105,
+                                };
+                                for (double try_shift : try_shifts_m) {
+                                    if (!(try_shift > 0.010 + 1e-9) || try_shift > raw_shift + 1e-12) {
+                                        continue;
+                                    }
+                                    const double scale = try_shift / raw_shift;
+                                    land_body.x = baseline_body.x +
+                                        (booked_land_body.x - baseline_body.x) * scale;
+                                    land_body.y = baseline_body.y +
+                                        (booked_land_body.y - baseline_body.y) * scale;
+                                    land_body.z = booked_land_body.z;
+                                    retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
+                                        *fitted_swing, geometry_.legGeometry[leg], land_body,
+                                        command_dt_s, walkSlewNoLoadFraction(),
+                                        body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
+                                    if (retarget.status == body_foothold::RetargetStatus::Applied) {
+                                        break;
+                                    }
                                 }
+                                // Keep raw request for observability even when we scaled down.
+                                retarget.requested_shift_m = raw_shift;
+                            } else {
+                                retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
+                                    *fitted_swing, geometry_.legGeometry[leg], land_body,
+                                    command_dt_s, walkSlewNoLoadFraction(),
+                                    body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
                             }
+                            if (retarget.status == body_foothold::RetargetStatus::Applied &&
+                                retarget.swing) {
+                                fitted_swing = *retarget.swing;
+                                touchdown_applied = true;
+                            }
+                            live_retarget_trace = {true,
+                                                   path.planner_sample_id,
+                                                   *path.donor_touchdown_world,
+                                                   land_body,
+                                                   baseline_body,
+                                                   retarget,
+                                                   exchange_remain_s,
+                                                   owner_remain_s,
+                                                   nullptr,
+                                                   -1};
                             if (const auto io = build_body_foothold_io()) {
                                 // Observation only: do not replace the booked landing.
                                 const auto refreshed =
                                     body_foothold::evaluate(io->snapshot, io->request, &geometry_);
+                                live_retarget_trace.diagnostic_kind =
+                                    refreshed.kind == body_foothold::DecisionKind::Feasible
+                                    ? "feasible"
+                                    : refreshed.kind == body_foothold::DecisionKind::Prepare
+                                          ? "prepare"
+                                          : "refuse";
+                                live_retarget_trace.diagnostic_binding =
+                                    static_cast<int>(refreshed.binding);
                                 body_foothold::traceLivePublish(
                                     refreshed, exchange_now, leg, io->receiving_mask, true,
                                     touchdown_applied, false);
@@ -2700,11 +2794,20 @@ LegTargets BodyController::update(const RobotState& est,
                             clear_wave_exchange();
                         }
                     }
+                    if (live_retarget_trace.active) {
+                        body_foothold::traceLiveRetarget(
+                            exchange_now, leg, live_retarget_trace.planner_sample_id,
+                            live_retarget_trace.booked_world, live_retarget_trace.land_body,
+                            live_retarget_trace.baseline_body, live_retarget_trace.result, committed,
+                            live_retarget_trace.exchange_remain_s, live_retarget_trace.owner_remain_s,
+                            live_retarget_trace.exchange_remain_s, live_retarget_trace.diagnostic_kind,
+                            live_retarget_trace.diagnostic_binding);
+                    }
                     if (committed) {
                         trace_exchange_timing(0.0, ascent_wait_s,
                             loaded_landing_window.value_or(WaveStepExecutor::kLandingGraceS), time_left + kGraceS);
                     }
-                    if (committed && (traceFootholdReach || touchdown_applied)) {
+                    if (committed && (traceFootholdReach || touchdown_applied || live_retarget_trace.active)) {
                         std::fprintf(stderr, "[wave-step-commit] time_us=%llu leg=%d slot_ms=%.3f "
                             "loaded_window_ms=%.3f touchdown_applied=%d\n",
                             static_cast<unsigned long long>(exchange_now), leg, wave_step->duration() * 1000.0,

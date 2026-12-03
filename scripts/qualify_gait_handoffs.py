@@ -2284,6 +2284,10 @@ def main():
                         help="Log BodyFootholdPlanner shadow evaluations without changing release.")
     parser.add_argument("--body-foothold-live", action="store_true",
                         help="Publish BodyFootholdPlanner proposals into the measured-handoff book (default off).")
+    parser.add_argument("--body-foothold-clamp-apply", action="store_true",
+                        help="At release, walk booked XY back to ≤20 mm so a screened alternate can still apply.")
+    parser.add_argument("--body-foothold-force-refuse", action="store_true",
+                        help="Deliberately overshoot the live apply cap so release refuses the booked alternate.")
     parser.add_argument("--wave-stance-reservation", action="store_true",
                         help="Reserve world stance points and verify a measured receiving triangle through touchdown.")
     parser.add_argument("--wave-support-backup", action="store_true",
@@ -2354,6 +2358,12 @@ def main():
         parser.error("--body-foothold-shadow requires --wave-support-exchange")
     if args.body_foothold_live and not args.measured_handoff:
         parser.error("--body-foothold-live requires --measured-handoff")
+    if args.body_foothold_clamp_apply and not args.body_foothold_live:
+        parser.error("--body-foothold-clamp-apply requires --body-foothold-live")
+    if args.body_foothold_force_refuse and not args.body_foothold_live:
+        parser.error("--body-foothold-force-refuse requires --body-foothold-live")
+    if args.body_foothold_clamp_apply and args.body_foothold_force_refuse:
+        parser.error("Choose either --body-foothold-clamp-apply or --body-foothold-force-refuse")
     if args.wave_exchange_reach_shift and not args.wave_support_exchange:
         parser.error("--wave-exchange-reach-shift requires --wave-support-exchange")
     if args.wave_apex_search and not args.wave_support_backup:
@@ -2438,6 +2448,10 @@ def main():
         settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW"] = "1"
     if args.body_foothold_live:
         settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE"] = "1"
+    if args.body_foothold_clamp_apply:
+        settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_APPLY"] = "1"
+    if args.body_foothold_force_refuse:
+        settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_FORCE_REFUSE"] = "1"
     if args.wave_apex_search:
         settings["HEXAPOD_NATIVE_WAVE_APEX_SEARCH"] = "1"
     if args.wave_support_interval_continuation:

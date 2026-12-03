@@ -872,29 +872,124 @@ void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor
     std::fprintf(stderr, "}\n");
 }
 
-std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
+RetargetResult tryRetargetSwingTouchdownDetailed(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
-    double command_dt_s, double rate_scale, double max_xy_shift_m) {
+    double command_dt_s, double rate_scale, double max_xy_shift_m,
+    std::optional<double> slot_s) {
+    RetargetResult out{};
+    const double duration_s = slot_s && std::isfinite(*slot_s) && *slot_s > 0.0 ? *slot_s
+                                                                                : swing.duration_s;
+    out.slot_s = duration_s;
     if (!(max_xy_shift_m >= 0.0) || !(command_dt_s >= 0.001) || !(rate_scale > 0.0) ||
-        !(swing.duration_s > 3.0 * command_dt_s)) {
-        return std::nullopt;
+        !(duration_s > 3.0 * command_dt_s)) {
+        out.status = RetargetStatus::BadArgs;
+        return out;
     }
     if (!std::isfinite(landing_body_m.x) || !std::isfinite(landing_body_m.y) ||
         !std::isfinite(landing_body_m.z)) {
-        return std::nullopt;
+        out.status = RetargetStatus::BadArgs;
+        return out;
     }
     LegFK fk;
     const Vec3 current = fk.footInBodyFrame(swing.landing, leg).pos_body_m;
     const double shift_xy = std::hypot(landing_body_m.x - current.x, landing_body_m.y - current.y);
+    out.requested_shift_m = shift_xy;
     if (!(std::isfinite(shift_xy) && shift_xy <= max_xy_shift_m + 1e-9)) {
-        return std::nullopt;
+        out.status = RetargetStatus::ShiftCap;
+        return out;
+    }
+    if (!(shift_xy > 1e-4)) {
+        out.status = RetargetStatus::NotMeaningful;
+        out.accepted_shift_m = 0.0;
+        return out;
     }
     const auto landing = LegIK::solveReachableFoot(FootTarget{landing_body_m}, leg);
     if (!landing) {
+        out.status = RetargetStatus::IkFail;
+        return out;
+    }
+    auto fitted = fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, duration_s,
+                                       command_dt_s, rate_scale, swing.profile);
+    if (!fitted) {
+        out.status = RetargetStatus::RateFail;
+        return out;
+    }
+    const Vec3 new_xy = fk.footInBodyFrame(fitted->landing, leg).pos_body_m;
+    out.accepted_shift_m = std::hypot(new_xy.x - current.x, new_xy.y - current.y);
+    out.status = RetargetStatus::Applied;
+    out.swing = std::move(fitted);
+    return out;
+}
+
+std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
+    const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
+    double command_dt_s, double rate_scale, double max_xy_shift_m) {
+    auto result = tryRetargetSwingTouchdownDetailed(swing, leg, landing_body_m, command_dt_s,
+                                                    rate_scale, max_xy_shift_m);
+    if (result.status != RetargetStatus::Applied) {
         return std::nullopt;
     }
-    return fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, swing.duration_s,
-                                command_dt_s, rate_scale, swing.profile);
+    return result.swing;
+}
+
+void traceLiveRetarget(std::uint64_t time_us, int donor, std::uint64_t planner_sample_id,
+                       const Vec3& booked_world, const Vec3& release_body,
+                       const Vec3& baseline_body, const RetargetResult& result, bool committed,
+                       double remain_s, double owner_deadline_remain_s,
+                       double exchange_deadline_remain_s, const char* diagnostic_kind,
+                       int diagnostic_binding) {
+    const char* status = "bad_args";
+    switch (result.status) {
+    case RetargetStatus::Applied:
+        status = "applied";
+        break;
+    case RetargetStatus::NotMeaningful:
+        status = "not_meaningful";
+        break;
+    case RetargetStatus::ShiftCap:
+        status = "shift_cap";
+        break;
+    case RetargetStatus::IkFail:
+        status = "ik_fail";
+        break;
+    case RetargetStatus::RateFail:
+        status = "rate_fail";
+        break;
+    case RetargetStatus::BadArgs:
+        status = "bad_args";
+        break;
+    }
+    char requested[32];
+    char accepted[32];
+    char slot[32];
+    char remain[32];
+    char owner_remain[32];
+    char exchange_remain[32];
+    appendJsonNumber(requested, sizeof(requested), result.requested_shift_m);
+    appendJsonNumber(accepted, sizeof(accepted), result.accepted_shift_m);
+    appendJsonNumber(slot, sizeof(slot), result.slot_s);
+    appendJsonNumber(remain, sizeof(remain), remain_s);
+    appendJsonNumber(owner_remain, sizeof(owner_remain), owner_deadline_remain_s);
+    appendJsonNumber(exchange_remain, sizeof(exchange_remain), exchange_deadline_remain_s);
+    std::fprintf(stderr,
+        "{\"kind\":\"body_foothold_retarget\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"donor\":%d,\"planner_sample_id\":%llu,"
+        "\"status\":\"%s\",\"committed\":%s,\"requested_shift_m\":%s,"
+        "\"accepted_shift_m\":%s,\"slot_s\":%s,\"remain_s\":%s,"
+        "\"owner_deadline_remain_s\":%s,\"exchange_deadline_remain_s\":%s,"
+        "\"booked_world\":[%.6f,%.6f,%.6f],"
+        "\"release_body\":[%.6f,%.6f,%.6f],"
+        "\"baseline_body\":[%.6f,%.6f,%.6f]",
+        static_cast<unsigned long long>(time_us), donor,
+        static_cast<unsigned long long>(planner_sample_id), status,
+        committed ? "true" : "false", requested, accepted, slot, remain, owner_remain,
+        exchange_remain, booked_world.x, booked_world.y, booked_world.z, release_body.x,
+        release_body.y, release_body.z, baseline_body.x, baseline_body.y, baseline_body.z);
+    if (diagnostic_kind && diagnostic_kind[0] != '\0') {
+        std::fprintf(stderr, ",\"fresh_diagnostic\":\"%s\",\"fresh_binding\":%d", diagnostic_kind,
+                     diagnostic_binding);
+    }
+    std::fprintf(stderr, "}\n");
 }
 
 Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,

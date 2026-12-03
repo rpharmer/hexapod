@@ -249,16 +249,35 @@ different target whose issued trajectory demonstrably changes.
 Original artifacts are under
 `/var/tmp/hexapod-batch6-foothold-{off,live}-20261202a`.
 
-### Live WAVE alternate foothold proof (2026-12-03)
+### Host WAVE alternate foothold coverage (2026-12-03)
 
-Host fixture `testLiveWaveAlternateFootholdApplied` (opt-in path, defaults
-off) places the exchange seed outside the planning annulus so
-`evaluate()` selects a reachable ±15 mm neighbor. It traces booking →
-release retarget → executor commit → issued joints → loaded touchdown
-inside the original deadline, compares the same initial state with the
-planner off (seed landing unchanged), and refuses an inadmissible
-alternate without silent apply. Keep `wave-tripod-repeated-diagonal`
-294/294 as the noninterference reference (zero changed footholds OK).
+Host fixture `testHostWaveAlternateFootholdCoverage` (component/regression
+only; opt-in live path defaults off) places the exchange seed outside the
+planning annulus so `evaluate()` selects a reachable ±15 mm neighbor. It
+traces booking → retarget helpers → executor commit → issued joints with
+injected contact/load samples. It does **not** exercise the full server
+controller release path or physics-measured touchdown — that remains the
+live placement gate (see controller foothold handover). Keep
+`wave-tripod-repeated-diagonal` 294/294 as the noninterference reference.
+
+### Controller live WAVE foothold path (2026-12-03)
+
+Release observability: `body_foothold_retarget` follows one `planner_sample_id`
+across book → release pose → requested/accepted XY shift → slot/owner/exchange
+deadlines → precise status, distinct from the fresh planner diagnostic.
+
+Opt-in qualify flags (HEXAPOD_* stripped unless listed in settings):
+`--body-foothold-clamp-apply` walks a booked alternate back to ≤20 mm on the
+baseline swing duration; `--body-foothold-force-refuse` overshoots the cap.
+
+Measured on `wave-tripod-repeated-diagonal` (same build):
+- **Clamp-apply:** one alternate applied (raw 22.6 mm → accepted 15 mm,
+  `touchdown_applied=1`, loaded verified for that step). Full route later
+  fails (tilt / incomplete) — live placement gate **remains open**.
+- **Force-refuse:** `shift_cap` at release, zero alternate commits, 294/294,
+  reference digest.
+- **Reference off + live (no clamp):** both 294/294, digest
+  `9d30c3aebc1ba6a810706a04c1dd8a642d99901f3951790f61bc06ede0b7078b`.
 
 ## Acceptance and experiment decisions
 

@@ -311,11 +311,10 @@ std::optional<RateFeasibleSwing> fitSwingToBodyLanding(const LegState& start,
     return fitRateFeasibleSwing(start, *lift, *landing, geo, slot_s, command_dt_s, 1.0);
 }
 
-// Decision gate: planner picks a meaningfully different reachable WAVE foothold,
-// books it, retargets at release, commits issued motion, and proves loaded
-// contact inside the original deadline. Same initial state with planner off
-// keeps the seed landing. An inadmissible alternate refuses without silent apply.
-void testLiveWaveAlternateFootholdApplied() {
+// Host/component coverage only: planner picks a meaningfully different reachable
+// WAVE foothold, books it, retargets, commits, and proves loaded contact with
+// injected contact samples. Does not exercise the full controller release path.
+void testHostWaveAlternateFootholdCoverage() {
     using StepOutcome = WaveStepExecutor::Outcome;
     using Handoff = MeasuredHandoffCoordinator;
 
@@ -489,7 +488,7 @@ int main() {
     testRateFitRejectsImpossibleBudget();
     testRetargetSwingTouchdownRespectsBudget();
     testReleasePreservesBookedTouchdownFrame();
-    testLiveWaveAlternateFootholdApplied();
+    testHostWaveAlternateFootholdCoverage();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }
