@@ -53,7 +53,7 @@ struct TickResult {
     const char* detail{""};
 };
 
-/** Select straight vs turn-and-walk from planar range (lateral deferred). */
+/** Select straight / turn-and-walk / short lateral from body-frame range. */
 [[nodiscard]] nav_executable::ApproachMode selectApproachMode(
     const NavPose2d& pose, const NavPose2d& goal,
     const nav_executable::QualifiedEnvelope& envelope);

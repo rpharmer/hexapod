@@ -89,6 +89,8 @@ private:
     [[nodiscard]] bool activeSegmentBlocked(const LocalMapSnapshot& snapshot,
                                             const NavPose2d& current_pose) const;
     [[nodiscard]] bool terminalGoalReached(const NavPose2d& pose) const;
+    /** True when the active segment's last cell is the requested goal cell. */
+    [[nodiscard]] bool segmentReachesTerminalGoal() const;
     void planOrBlock(const NavPose2d& pose, const LocalMapSnapshot& snapshot, TimePointUs now);
     void startBridgeFromPlan(const LocalPlanResult& plan, const NavPose2d& current_pose);
     void refreshMonitorFromBridge();

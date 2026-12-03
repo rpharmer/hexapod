@@ -68,7 +68,21 @@ bool liveEnabled(bool config_flag) {
 nav_executable::ApproachMode selectApproachMode(
     const NavPose2d& pose, const NavPose2d& goal,
     const nav_executable::QualifiedEnvelope& envelope) {
-    const double range_m = std::hypot(goal.x_m - pose.x_m, goal.y_m - pose.y_m);
+    const double dx = goal.x_m - pose.x_m;
+    const double dy = goal.y_m - pose.y_m;
+    const double c = std::cos(pose.yaw_rad);
+    const double s = std::sin(pose.yaw_rad);
+    const double body_x = c * dx + s * dy;
+    const double body_y = -s * dx + c * dy;
+    const double range_m = std::hypot(body_x, body_y);
+    // Local-planner short lateral legs (≤ max_lateral_correction_m) must not
+    // fall through Straight and stop as overshoot / off-axis.
+    if (std::abs(body_y) > envelope.cross_track_tolerance_m &&
+        std::abs(body_y) >= std::abs(body_x) &&
+        std::abs(body_y) <= envelope.max_lateral_correction_m + nav_executable::kEpsM &&
+        range_m + nav_executable::kEpsM < envelope.long_goal_min_range_m) {
+        return nav_executable::ApproachMode::LateralCorrection;
+    }
     if (range_m + nav_executable::kEpsM >= envelope.long_goal_min_range_m) {
         return nav_executable::ApproachMode::TurnAndWalk;
     }
@@ -84,7 +98,7 @@ nav_executable::Request makeRequest(const TickInput& input,
     request.mode = mode;
     request.cancel = input.cancel;
     request.hold_heading = (mode != nav_executable::ApproachMode::TurnAndWalk);
-    // Honour final-yaw for coincident / short (Straight) goals as well as
+    // Honour final-yaw for Straight / Lateral coincident goals as well as
     // TurnAndWalk — otherwise a 0.8 rad yaw-only goal completes at once.
     request.require_final_yaw = input.require_final_yaw;
     request.request_id = input.request_id;

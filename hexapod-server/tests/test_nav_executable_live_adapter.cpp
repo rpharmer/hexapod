@@ -51,6 +51,10 @@ void testModeSelection() {
     const auto long_mode = nav_executable_live::selectApproachMode(
         NavPose2d{0.0, 0.0, 0.0}, NavPose2d{0.50, 0.10, 0.2}, env);
     check(long_mode == nav_executable::ApproachMode::TurnAndWalk, "long → turn-and-walk");
+    const auto lateral_mode = nav_executable_live::selectApproachMode(
+        NavPose2d{0.0, 0.0, 0.0}, NavPose2d{0.0, 0.15, 0.0}, env);
+    check(lateral_mode == nav_executable::ApproachMode::LateralCorrection,
+          "150 mm sideways → short lateral");
 }
 
 void testTickProgressNoAuthority() {
@@ -292,6 +296,87 @@ void testLiveYawOnlySettlesHeading() {
           "completed live yaw-only pose satisfies requested heading");
 }
 
+// HLC-39: horizon-truncated A* segment ending at 0.55 m must not complete a 1.0 m goal.
+class TruncatedHorizonPlanner final : public ILocalPlanner {
+public:
+    LocalPlanResult plan(const LocalPlanRequest& request) const override {
+        LocalPlanResult result{};
+        result.status = LocalPlanStatus::Ready;
+        const double goal_range =
+            std::hypot(request.goal_pose.x_m - request.current_pose.x_m,
+                       request.goal_pose.y_m - request.current_pose.y_m);
+        if (goal_range <= 0.08) {
+            result.status = LocalPlanStatus::GoalReached;
+            result.waypoints = {request.goal_pose};
+            return result;
+        }
+        // First call from origin → partial segment to 0.55 m (review reproduction).
+        // Later calls from near 0.55 m → remainder toward the true 1.0 m goal.
+        if (request.current_pose.x_m < 0.40) {
+            result.waypoints = {NavPose2d{0.55, 0.0, request.current_pose.yaw_rad}};
+            result.path_length_m = 0.55 - request.current_pose.x_m;
+            return result;
+        }
+        result.waypoints = {request.goal_pose};
+        result.path_length_m =
+            std::hypot(request.goal_pose.x_m - request.current_pose.x_m,
+                       request.goal_pose.y_m - request.current_pose.y_m);
+        return result;
+    }
+};
+
+void testLivePartialSegmentDoesNotCompleteGoal() {
+    control_config::NavBridgeConfig bridge{};
+    bridge.executable_footholds_live = true;
+    NavigationManager nav(LocalMapConfig{}, LocalPlannerConfig{}, bridge,
+                          std::make_unique<TruncatedHorizonPlanner>());
+    nav.addObservationSource(std::make_shared<SyntheticLocalMapObservationSource>());
+    MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    MotionIntent stand = makeMotionIntent(RobotMode::STAND, GaitType::TRIPOD, 0.07);
+    nav.startNavigateToPose(walk, NavPose2d{1.0, 0.0, 0.0});
+
+    RobotState est{};
+    NavPose2d sim{};
+    const double dt_s = 0.02;
+    bool saw_segment_replan = false;
+    for (uint64_t i = 1; i < 8000; ++i) {
+        const TimePointUs now{20'000'000 + static_cast<uint64_t>(i * 20'000)};
+        fillState(est, sim, now, 20000 + i);
+        const MotionIntent last = nav.mergeIntent(stand, est, now);
+        if (std::string_view{nav.monitor().executable_stop_reason} == "segment_replan") {
+            saw_segment_replan = true;
+            check(nav.active(), "segment replan keeps navigation active");
+            check(nav.monitor().lifecycle != NavigationLifecycleState::Completed,
+                  "0.55 m segment arrival must not complete a 1.0 m goal");
+            check(sim.x_m < 0.70, "segment replan happens near the truncated horizon");
+        }
+        if (!nav.active()) {
+            break;
+        }
+        stepPose(sim, last, dt_s);
+    }
+    check(saw_segment_replan, "live goto replans after partial-segment arrival");
+    check(nav.monitor().lifecycle == NavigationLifecycleState::Completed,
+          "1.0 m goal eventually completes after remainder replan");
+    check(sim.x_m > 0.90, "completed pose is near the true 1.0 m goal, not 0.55 m");
+}
+
+void testLiveShortLateralLegProgresses() {
+    MotionIntent walk = makeMotionIntent(RobotMode::WALK, GaitType::TRIPOD, 0.14);
+    nav_executable_live::TickInput input{};
+    input.walk_base = walk;
+    input.pose = NavPose2d{0.0, 0.0, 0.0};
+    input.goal = NavPose2d{0.0, 0.15, 0.0};  // 150 mm sideways planner waypoint
+    input.require_final_yaw = false;
+    input.request_id = 9;
+    const auto result = nav_executable_live::evaluateTick(input);
+    check(result.selected_mode == nav_executable::ApproachMode::LateralCorrection,
+          "150 mm sideways selects lateral");
+    check(result.lifecycle.current.kind != nav_executable::OutcomeKind::Stop,
+          "short lateral must not stop as overshoot");
+    check(result.intent.cmd_vy_mps.value > 1e-9, "short lateral commands +vy");
+}
+
 }  // namespace
 
 int main() {
@@ -309,6 +394,8 @@ int main() {
     testLiveOccupiedGoalBlocksAndReplans();
     testLiveMidRouteObstacleReplans();
     testLiveYawOnlySettlesHeading();
+    testLivePartialSegmentDoesNotCompleteGoal();
+    testLiveShortLateralLegProgresses();
     std::cout << "ok\n";
     return EXIT_SUCCESS;
 }

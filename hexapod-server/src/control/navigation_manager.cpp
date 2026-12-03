@@ -299,8 +299,9 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
                 monitor_.active_segment_waypoint_count = active_segment_.size();
                 monitor_.active_segment_length_m = pathLength(active_segment_);
                 executable_goal = active_segment_.front();
-                // Terminal cell keeps the original requested yaw.
-                if (active_segment_.size() == 1) {
+                // Only the true terminal goal keeps the requested yaw. A horizon-
+                // truncated segment ending short of goal_pose_ is not arrival.
+                if (segmentReachesTerminalGoal()) {
                     executable_goal.yaw_rad = goal_pose_.yaw_rad;
                 }
             }
@@ -349,7 +350,8 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
             tick.requested_gait = walk_base_.gait;
             tick.cancel = false;
             tick.plan_blocked = plan_blocked;
-            tick.require_final_yaw = true;
+            // Final yaw only when this segment actually reaches the terminal goal.
+            tick.require_final_yaw = segmentReachesTerminalGoal();
             tick.request_id = executable_request_id_ == 0 ? 1 : executable_request_id_;
             tick.active_request = executable_active_request_;
             result = nav_executable_live::evaluateTick(tick);
@@ -384,6 +386,40 @@ MotionIntent NavigationManager::mergeIntent(const MotionIntent& fallback,
         monitor_.blocked_elapsed_s = 0.0;
 
         if (result.stop_navigation) {
+            if (executable_live_goto &&
+                nav_executable_live::isGoalArrivalStop(result.lifecycle.current.stop) &&
+                !terminalGoalReached(pose)) {
+                // Segment arrival ≠ goal arrival: horizon-truncated A* ends short
+                // of goal_pose_. Clear the spent segment and replan the remainder.
+                active_segment_.clear();
+                executable_active_request_.reset();
+                snapshot = refreshTerrainSnapshotLocked(pose, est, now);
+                planOrBlock(pose, snapshot, now);
+                bridge_.deactivate();
+                monitor_.bridge = bridge_.monitor();
+                monitor_.active_segment = active_segment_;
+                monitor_.active_segment_waypoint_count = active_segment_.size();
+                monitor_.active_segment_length_m = pathLength(active_segment_);
+                if (monitor_.lifecycle == NavigationLifecycleState::Completed) {
+                    // Replan confirmed the true goal (pose already there).
+                    executable_active_request_.reset();
+                    MotionIntent out = makeStopIntent();
+                    stampIntentStreamMotionFields(out);
+                    return out;
+                }
+                if (monitor_.lifecycle == NavigationLifecycleState::Blocked) {
+                    MotionIntent out = makeStopIntent();
+                    stampIntentStreamMotionFields(out);
+                    return out;
+                }
+                monitor_.lifecycle = NavigationLifecycleState::Running;
+                monitor_.planner_status = LocalPlanStatus::Ready;
+                monitor_.executable_outcome = "progress";
+                monitor_.executable_stop_reason = "segment_replan";
+                MotionIntent out = makeStopIntent();
+                stampIntentStreamMotionFields(out);
+                return out;
+            }
             monitor_.active = false;
             executable_active_request_.reset();
             if (nav_executable_live::isGoalArrivalStop(result.lifecycle.current.stop)) {
@@ -546,6 +582,15 @@ bool NavigationManager::terminalGoalReached(const NavPose2d& pose) const {
     const double yaw_tol_rad = std::max(0.06, follow_params_.go_to.rotate.error_threshold_rad);
     return std::hypot(goal_pose_.x_m - pose.x_m, goal_pose_.y_m - pose.y_m) <= position_tol_m &&
            std::abs(navWrapAngleRad(goal_pose_.yaw_rad - pose.yaw_rad)) <= yaw_tol_rad;
+}
+
+bool NavigationManager::segmentReachesTerminalGoal() const {
+    if (active_segment_.empty()) {
+        return false;
+    }
+    const double goal_cell_radius_m = 0.75 * local_map_builder_.config().resolution_m;
+    const NavPose2d& last = active_segment_.back();
+    return std::hypot(last.x_m - goal_pose_.x_m, last.y_m - goal_pose_.y_m) <= goal_cell_radius_m;
 }
 
 void NavigationManager::planOrBlock(const NavPose2d& pose,

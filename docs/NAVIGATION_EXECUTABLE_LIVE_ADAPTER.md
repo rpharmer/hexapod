@@ -42,15 +42,19 @@ On each `mergeIntent` tick for an active map-aware goal:
    `NavigationManager` (the prior bypass drove occupied goals at nominal
    speed with `replan_count==0`).
 2. Keep the planned segment; leave the legacy bridge idle.
-3. Feed the first remaining planned waypoint (terminal cell keeps the
-   requested yaw) into a §6.1 request with `require_final_yaw=true`
-   (straight and turn-and-walk both settle final heading).
-4. Run `evaluateLifecycle` (cancel / replace / plan_blocked / settle).
-5. Map Progress/Adjust → planar `MotionIntent`; Stop → zero planar command.
-6. Terminal stops complete / fail / cancel the navigation lifecycle.
+3. Feed the first remaining planned waypoint into a §6.1 request.
+   `require_final_yaw` only when the segment reaches the true terminal
+   goal cell (horizon-truncated A* arrival is **not** goal completion —
+   clear and replan the remainder).
+4. Mode selection: short dominant body-Y legs ≤ `max_lateral_correction_m`
+   use `LateralCorrection` (avoids Straight overshoot on 150 mm planner legs).
+5. Run `evaluateLifecycle` (cancel / replace / plan_blocked / settle).
+6. Map Progress/Adjust → planar `MotionIntent`; Stop → zero planar command.
+7. Terminal stops complete / fail / cancel only when `terminalGoalReached`.
 
 Map-unavailable (stale primary observations) still stops. Host coverage:
-occupied-goal block + replan, mid-route obstacle replan, yaw-only settle.
+occupied-goal, mid-route obstacle, yaw-only, partial-segment 1.0 m / 0.55 m,
+short lateral.
 
 ### `nav.waypoints`
 
