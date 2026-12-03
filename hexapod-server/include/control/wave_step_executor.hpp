@@ -35,6 +35,16 @@ public:
     static constexpr double kMaximumSwingS = .500;
     static constexpr double kLandingGraceS = .080;
 
+    /** Landing confirmation reserve from two fresh samples at the command
+     * cadence, capped by `kLandingGraceS`. Use this instead of the full grace
+     * when fitting a bounded return inside a short absolute deadline. */
+    [[nodiscard]] static double landingConfirmationReserveS(double command_dt_s) {
+        if (!(command_dt_s > 0.0) || !std::isfinite(command_dt_s)) {
+            return kLandingGraceS;
+        }
+        return std::min(kLandingGraceS, 2.0 * command_dt_s);
+    }
+
     bool commit(int leg, std::uint64_t now, std::uint64_t sample, bool authorized,
                 const RateFeasibleSwing& plan, double ground_z_m, bool follow_ground = false,
                 double ascent_wait_s = 0.0, std::optional<double> loaded_landing_window_s = std::nullopt,

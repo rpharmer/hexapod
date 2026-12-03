@@ -339,14 +339,17 @@ and GitHub CI remain unscored on this integrated tree.
   test occupied goals, obstacles inserted mid-route, and a yaw-only goal
   through NavigationManager. The terrain and obstacle runtime adapters
   also remain on the experiment branch. Their host fixtures are included.
-- **Measured WAVE return still needs live recovery proof.** The agent's
-  40 ms return requests logged `replanned=0`. The live fitter subtracts
-  80 ms for landing proof before it attempts to fit descent. Allocate
-  proof from the actual confirmation cadence within the existing
-  deadline, and test a committed descent followed by loaded handback.
-  The reversal replay changed command during handback with no airborne
-  donor. Add an exposed reversal before admitting that path.
-- **Foothold planner stays observational.** Booking and swing fitting
-  evidence is available. Admission needs proof that the chosen target
-  survives through executor commit and changes the issued trajectory.
-  See the [planner replay review](PLAN_BODY_AND_FOOTHOLD_PLANNER.md#batch-5-repeated-and-interrupted-screens-2026-12-02).
+- **Measured WAVE return (Phase 2 in progress).** Live Return now reserves
+  landing confirmation from two fresh samples at the command cadence
+  (`WaveStepExecutor::landingConfirmationReserveS`) inside the original
+  absolute deadline, instead of always subtracting the full 80 ms grace.
+  Host fixtures cover a 40 ms short-budget recovery and an airborne-donor
+  reverse with committed descent, loaded handback, inhibit, and restart.
+  Keep the 294/294 repeated-diagonal comparison as the noninterference
+  gate before any default promotion.
+- **Foothold planner live apply (opt-in).** Under
+  `HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE` + measured-handoff, release revalidates
+  the booked proposal from the issued state and may retarget the committed
+  swing via `tryRetargetSwingTouchdown` when the XY shift is meaningful and
+  still rate-feasible. Defaults stay off. See
+  [planner replay review](PLAN_BODY_AND_FOOTHOLD_PLANNER.md#batch-5-repeated-and-interrupted-screens-2026-12-02).
