@@ -2707,7 +2707,22 @@ LegTargets BodyController::update(const RobotState& est,
                                 // without stretching the exchange slot. Prefer the smallest
                                 // clear (>10 mm) candidate first to limit post-apply travel
                                 // disturbance on the full qualify route.
+                                // Opt-in sweep knobs for full-route clamp qualify (defaults keep
+                                // the travel-biased 10.5 mm planar path).
+                                const char* shift_env =
+                                    std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_SHIFT_M");
+                                const char* y_bias_env =
+                                    std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_Y_BIAS");
+                                const double first_shift_m =
+                                    (shift_env && shift_env[0] != '\0') ? std::atof(shift_env)
+                                                                       : 0.0105;
+                                // Opposite booked-lateral sign: best full-route health in
+                                // sweeps (295/297) when follow-on books are held off.
+                                const double y_bias =
+                                    (y_bias_env && y_bias_env[0] != '\0') ? std::atof(y_bias_env)
+                                                                         : -0.199;
                                 const double try_shifts_m[] = {
+                                    first_shift_m,
                                     0.0105,
                                     0.012,
                                     0.015,
@@ -2725,7 +2740,7 @@ LegTargets BodyController::update(const RobotState& est,
                                 if (std::abs(booked_dy) > std::abs(booked_dx) + 1e-6) {
                                     const double sign_y = (booked_dy >= 0.0) ? 1.0 : -1.0;
                                     dir_x = -0.98;
-                                    dir_y = sign_y * 0.199;
+                                    dir_y = sign_y * y_bias;
                                 }
                                 const double dir_norm = std::hypot(dir_x, dir_y);
                                 bool applied = false;
@@ -2804,7 +2819,7 @@ LegTargets BodyController::update(const RobotState& est,
                     // cadence confirm is used for Return replans and unreachable checks.
                     // Travel-biased planar contact still needs slightly more than kGraceS
                     // even with settle_before_end; keep well under kLandingGraceS.
-                    constexpr double kLiveApplyLandingWindowS = 0.065;
+                    constexpr double kLiveApplyLandingWindowS = 0.060;
                     const std::optional<double> loaded_landing_window =
                         touchdown_applied ? std::optional{kLiveApplyLandingWindowS}
                                           : (wave_ascent_wait_enabled ? std::optional{kGraceS}

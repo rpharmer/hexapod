@@ -2450,6 +2450,11 @@ def main():
         settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE"] = "1"
     if args.body_foothold_clamp_apply:
         settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_APPLY"] = "1"
+        # Optional clamp alternate knobs (stripped by the HEXAPOD_* env filter below).
+        for key in ("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_SHIFT_M",
+                    "HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_Y_BIAS"):
+            if key in os.environ and os.environ[key]:
+                settings[key] = os.environ[key]
     if args.body_foothold_force_refuse:
         settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_FORCE_REFUSE"] = "1"
     if args.wave_apex_search:
