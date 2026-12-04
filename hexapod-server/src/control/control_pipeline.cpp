@@ -876,13 +876,17 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         bool contacting = estimated.foot_contacts[leg];
         bool loaded = usable && load_observed(leg);
         std::optional<WaveStepExecutor::SupportSample> reserved_sample;
-        if (const auto* reservation = wave_step_.supportReservation()) {
-            const bool fresh = usable && raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
-                raw_sim_sample->sample_id == estimated.sample_id &&
-                raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
+        const auto* reservation = wave_step_.supportReservation();
+        const bool fresh = usable && control_dt_s > 0.0 && raw_sim_sample &&
+            raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+            raw_sim_sample->sample_id == estimated.sample_id &&
+            raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
+        if (reservation || wave_step_.needsAlternateLandingSample(command_clock.value)) {
             contacting = fresh && raw_sim_sample->foot_contacts[leg];
             loaded = contacting &&
                 waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s, true);
+        }
+        if (reservation) {
             if (fresh) {
                 const auto& geometry = geometry_config::activeHexapodGeometry();
                 auto support = assessSupportState(estimated, governed_intent, gait_state, geometry, safety_state);

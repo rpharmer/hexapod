@@ -2646,10 +2646,6 @@ LegTargets BodyController::update(const RobotState& est,
                         }
                     }
                     bool touchdown_applied = false;
-                    // Travel-biased planar contact may need slightly more than kGraceS;
-                    // keep under kLandingGraceS and never past the original owner deadline.
-                    constexpr double kLiveApplyLandingWindowS = 0.060;
-                    std::optional<double> applied_landing_window;
                     struct LiveRetargetTrace {
                         bool active{false};
                         std::uint64_t planner_sample_id{};
@@ -2705,30 +2701,12 @@ LegTargets BodyController::update(const RobotState& est,
                             }();
                             const Vec3 booked_land_body = land_body;
                             body_foothold::RetargetResult retarget{};
-                            // Fit swing + confirmation together under the original owner
-                            // deadline. Prefer the longer confirm window with a shortened
-                            // slot so travel-biased plants still verify loaded contact
-                            // inside the owner budget; fall back to baseline slot + grace.
-                            const double fit_slots_and_windows[][2] = {
-                                {body_foothold::ownerFitSlotS(baseline_slot_s,
-                                                              kLiveApplyLandingWindowS,
-                                                              owner_remain_s, command_dt_s),
-                                 kLiveApplyLandingWindowS},
-                                {baseline_slot_s, kGraceS},
-                            };
                             // Same-tick following-forecast A/B: emit each role/plant once.
                             std::uint64_t following_forecast_tick_us = 0;
                             std::array<bool, 2> following_forecast_logged{{false, false}};
                             const auto screen_exact_commit =
-                                [&](const RateFeasibleSwing& swing, double window_s,
+                                [&](const RateFeasibleSwing& swing,
                                     body_foothold::RetargetResult& outcome) -> bool {
-                                if (!body_foothold::fitsOwnerDeadline(
-                                        swing.duration_s, window_s, owner_remain_s)) {
-                                    outcome.status =
-                                        body_foothold::RetargetStatus::OwnerDeadline;
-                                    outcome.swing.reset();
-                                    return false;
-                                }
                                 const auto io = build_body_foothold_io();
                                 if (!io) {
                                     outcome.status = body_foothold::RetargetStatus::ScreenFail;
@@ -2745,8 +2723,7 @@ LegTargets BodyController::update(const RobotState& est,
                                 // Forecast only through the owner return — not the longer
                                 // exchange remainder — so measured motion does not invent a
                                 // ReachInset miss beyond the commit budget.
-                                const double screen_lead_s =
-                                    std::max(owner_remain_s, swing.duration_s + window_s);
+                                const double screen_lead_s = owner_remain_s;
                                 auto screen_request = io->request;
                                 screen_request.required_swing_s = swing.duration_s;
                                 // Handback / following transition: the receiving-group
@@ -2873,92 +2850,63 @@ LegTargets BodyController::update(const RobotState& est,
                                 return true;
                             };
                             const auto try_screened_landing =
-                                [&](const Vec3& candidate_body, bool settle,
-                                    double requested_shift_override =
-                                        std::numeric_limits<double>::quiet_NaN()) -> bool {
+                                [&](const Vec3& candidate_body, double requested_shift) -> bool {
                                 land_body = candidate_body;
-                                bool saw_finite_slot = false;
-                                for (const auto& pair : fit_slots_and_windows) {
-                                    const double fit_slot_s = pair[0];
-                                    const double window_s = pair[1];
-                                    if (!std::isfinite(fit_slot_s) ||
-                                        !body_foothold::fitsOwnerDeadline(
-                                            fit_slot_s, window_s, owner_remain_s)) {
-                                        continue;
-                                    }
-                                    saw_finite_slot = true;
-                                    retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
-                                        *fitted_swing, geo, land_body, command_dt_s,
-                                        walkSlewNoLoadFraction(),
-                                        body_foothold::kMaxLiveTouchdownApplyM, fit_slot_s,
-                                        settle);
-                                    if (std::isfinite(requested_shift_override)) {
-                                        retarget.requested_shift_m = requested_shift_override;
-                                    }
-                                    if (retarget.status !=
-                                            body_foothold::RetargetStatus::Applied ||
-                                        !retarget.swing) {
-                                        continue;
-                                    }
-                                    // Issued swing must clear the ground and keep ascent
-                                    // wait — shallow / over-tight plants miss lift after
-                                    // travel-biased retargets (follow-on WAVE).
-                                    {
-                                        const Vec3 lift_b = fk.footInBodyFrame(
-                                            retarget.swing->lift, geo).pos_body_m;
-                                        const Vec3 land_b = fk.footInBodyFrame(
-                                            retarget.swing->landing, geo).pos_body_m;
-                                        constexpr double kMinIssuedLiftClearanceM = 0.008;
-                                        const double ascent_left_s =
-                                            retarget.swing->duration_s -
-                                            retarget.swing->arrival_s - command_dt_s;
-                                        constexpr double kMinAscentWaitS = 0.012;
-                                        if (!(lift_b.z - land_b.z >=
-                                              kMinIssuedLiftClearanceM - 1e-12) ||
-                                            !(ascent_left_s >= kMinAscentWaitS - 1e-12)) {
-                                            retarget.status =
-                                                body_foothold::RetargetStatus::ScreenFail;
-                                            retarget.swing.reset();
-                                            live_retarget_trace.diagnostic_kind =
-                                                "issued_clearance";
-                                            live_retarget_trace.diagnostic_binding =
-                                                static_cast<int>(
-                                                    body_foothold::BindingConstraint::Clearance);
-                                            continue;
-                                        }
-                                    }
-                                    if (!screen_exact_commit(*retarget.swing, window_s,
-                                                             retarget)) {
-                                        continue;
-                                    }
-                                    fitted_swing = *retarget.swing;
-                                    touchdown_applied = true;
-                                    applied_landing_window = window_s;
-                                    return true;
-                                }
-                                if (!saw_finite_slot) {
-                                    retarget.status =
-                                        body_foothold::RetargetStatus::OwnerDeadline;
-                                    retarget.requested_shift_m = requested_shift_override;
+                                if (!body_foothold::fitsOwnerDeadline(
+                                        baseline_slot_s, kGraceS, owner_remain_s)) {
+                                    retarget = {};
+                                    retarget.status = body_foothold::RetargetStatus::OwnerDeadline;
+                                    retarget.requested_shift_m = requested_shift;
                                     retarget.slot_s = baseline_slot_s;
-                                    retarget.swing.reset();
+                                    return false;
                                 }
-                                return false;
+
+                                retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
+                                    *fitted_swing, geo, land_body, command_dt_s,
+                                    walkSlewNoLoadFraction());
+                                retarget.requested_shift_m = requested_shift;
+                                if (!retarget.swing) {
+                                    return false;
+                                }
+
+                                // Keep the same clearance and ascent-wait screen as the
+                                // reference release. A reachable endpoint alone is insufficient.
+                                const Vec3 lift_b = fk.footInBodyFrame(
+                                    retarget.swing->lift, geo).pos_body_m;
+                                const Vec3 land_b = fk.footInBodyFrame(
+                                    retarget.swing->landing, geo).pos_body_m;
+                                constexpr double kMinIssuedLiftClearanceM = 0.008;
+                                constexpr double kMinAscentWaitS = 0.012;
+                                const double ascent_left_s =
+                                    retarget.swing->duration_s - retarget.swing->arrival_s - command_dt_s;
+                                if (!(lift_b.z - land_b.z >= kMinIssuedLiftClearanceM - 1e-12) ||
+                                    !(ascent_left_s >= kMinAscentWaitS - 1e-12)) {
+                                    retarget.status = body_foothold::RetargetStatus::ScreenFail;
+                                    retarget.swing.reset();
+                                    live_retarget_trace.diagnostic_kind = "issued_clearance";
+                                    live_retarget_trace.diagnostic_binding = static_cast<int>(
+                                        body_foothold::BindingConstraint::Clearance);
+                                    return false;
+                                }
+                                if (!screen_exact_commit(*retarget.swing, retarget)) {
+                                    return false;
+                                }
+                                fitted_swing = *retarget.swing;
+                                touchdown_applied = true;
+                                return true;
                             };
 
                             if (force_refuse) {
                                 land_body.x += body_foothold::kMaxLiveTouchdownApplyM + 0.030;
                                 retarget = body_foothold::tryRetargetSwingTouchdownDetailed(
                                     *fitted_swing, geo, land_body, command_dt_s,
-                                    walkSlewNoLoadFraction(),
-                                    body_foothold::kMaxLiveTouchdownApplyM, baseline_slot_s);
+                                    walkSlewNoLoadFraction());
                             } else {
                                 bool applied = false;
                                 // 1) Booked target when it still fits the live apply budget.
                                 if (std::isfinite(raw_shift) &&
                                     raw_shift <= body_foothold::kMaxLiveTouchdownApplyM + 1e-9) {
-                                    applied = try_screened_landing(booked_land_body,
-                                                                   /*settle=*/true, raw_shift);
+                                    applied = try_screened_landing(booked_land_body, raw_shift);
                                 } else if (std::isfinite(raw_shift)) {
                                     retarget.status = body_foothold::RetargetStatus::ShiftCap;
                                     retarget.requested_shift_m = raw_shift;
@@ -2974,19 +2922,18 @@ LegTargets BodyController::update(const RobotState& est,
                                     retarget.status ==
                                         body_foothold::RetargetStatus::OwnerDeadline;
                                 if (!applied && seek_fresh_alternate) {
-                                    const double search_slot_s = body_foothold::ownerFitSlotS(
-                                        baseline_slot_s, kGraceS, owner_remain_s, command_dt_s);
                                     if (auto io = build_body_foothold_io();
-                                        io && std::isfinite(search_slot_s)) {
+                                        io && body_foothold::fitsOwnerDeadline(
+                                            baseline_slot_s, kGraceS, owner_remain_s)) {
                                         // Fit the release search under the same owner
                                         // swing+confirmation budget the commit will use.
                                         io->request.earliest_release_s = 0.0;
-                                        io->request.confirm_by_s = owner_remain_s;
-                                        io->request.required_swing_s = search_slot_s;
+                                        io->request.confirm_by_s = baseline_slot_s + kGraceS;
+                                        io->request.required_swing_s = baseline_slot_s;
                                         io->request.nominal_touchdown_s = std::min(
-                                            io->request.nominal_touchdown_s, search_slot_s);
+                                            io->request.nominal_touchdown_s, baseline_slot_s);
                                         io->request.preparation_reserve_s = 0.0;
-                                        io->request.landing_proof_reserve_s = 0.0;
+                                        io->request.landing_proof_reserve_s = kGraceS;
                                         // Preserve the measured support horizon from the
                                         // exchange IO. Raising it to the search slot would
                                         // hide InsufficientTime and admit plants that cannot
@@ -3126,9 +3073,7 @@ LegTargets BodyController::update(const RobotState& est,
                                                     apply_body.y = baseline_body.y +
                                                         fresh_dy * use_scale;
                                                     apply_body.z = baseline_body.z;
-                                                    if (try_screened_landing(
-                                                            apply_body, /*settle=*/true,
-                                                            try_shift)) {
+                                                    if (try_screened_landing(apply_body, try_shift)) {
                                                         applied = true;
                                                         live_retarget_trace.planner_sample_id =
                                                             io->snapshot.sample_id;
@@ -3194,8 +3139,7 @@ LegTargets BodyController::update(const RobotState& est,
                                             candidate.y = baseline_body.y +
                                                 dir.y / dir_norm * try_shift;
                                             candidate.z = baseline_body.z;
-                                            if (try_screened_landing(candidate, /*settle=*/true,
-                                                                     raw_shift)) {
+                                            if (try_screened_landing(candidate, raw_shift)) {
                                                 applied = true;
                                                 break;
                                             }
@@ -3213,6 +3157,9 @@ LegTargets BodyController::update(const RobotState& est,
                             }
                             live_retarget_trace.land_body = land_body;
                             live_retarget_trace.baseline_body = baseline_body;
+                            if (!touchdown_applied && retarget.status == body_foothold::RetargetStatus::ScreenFail) {
+                                retarget.accepted_shift_m = std::numeric_limits<double>::quiet_NaN();
+                            }
                             live_retarget_trace.result = retarget;
                             live_retarget_trace.exchange_remain_s = exchange_remain_s;
                             live_retarget_trace.owner_remain_s = owner_remain_s;
@@ -3243,9 +3190,7 @@ LegTargets BodyController::update(const RobotState& est,
                     // cadence confirm is used for Return replans and unreachable checks.
                     // Applied windows must already fit the original owner deadline.
                     std::optional<double> loaded_landing_window;
-                    if (touchdown_applied && applied_landing_window) {
-                        loaded_landing_window = applied_landing_window;
-                    } else if (wave_ascent_wait_enabled) {
+                    if (touchdown_applied || wave_ascent_wait_enabled) {
                         loaded_landing_window = kGraceS;
                     }
                     // Baseline commits still honor the same owner deadline when owned.
@@ -3270,7 +3215,7 @@ LegTargets BodyController::update(const RobotState& est,
                         wave_step->commit(
                         leg, exchange_now, est.sample_id, true, *fitted_swing, support_foot_world_z_[leg],
                         wave_ascent_wait_enabled || vecNorm(wave_support_shift_goal_world_) > 0.0,
-                        ascent_wait_s, loaded_landing_window, stance_reservation);
+                        ascent_wait_s, loaded_landing_window, stance_reservation, touchdown_applied);
                     use_stance_kinematics = !committed;
                     if (handoff_live && handoff_release) {
                         if (committed) {

@@ -266,7 +266,7 @@ Release observability: `body_foothold_retarget` follows one `planner_sample_id`
 across book → release pose → requested/accepted XY shift → slot/owner/exchange
 deadlines → precise status, distinct from the fresh planner diagnostic.
 
-Opt-in qualify flags (HEXAPOD_* stripped unless listed in settings):
+The 2026-12-03 comparison used these opt-in qualify flags.
 `--body-foothold-clamp-apply` walks a booked alternate back to ≤20 mm with
 `settle_before_end` retarget timing; `--body-foothold-force-refuse` overshoots
 the cap.
@@ -279,6 +279,77 @@ Measured on `wave-tripod-repeated-diagonal` (gate still open):
 - **Force-refuse:** `shift_cap`, 294/294, reference digest.
 - **Reference off + live (no clamp):** both 294/294, digest
   `9d30c3aebc1ba6a810706a04c1dd8a642d99901f3951790f61bc06ede0b7078b`.
+
+### Separate placement from flight timing and support transfer (2026-12-04)
+
+The phase-only following diagnostic predicts leg 4 at 272 ms, with
+zero support for both the alternate and the passing reference. The
+actual repeated diagonal retarget run tried to book leg 2 later in WAVE,
+then entered TRIPOD with a different receiving group. A tentative phase
+ordering is diagnostic until the release controller can ground it in
+the selected receiving feet and their evidence.
+
+The archived off, timing-only and placement-only runs start from the
+same release tick, owner deadline and initial support. Keep the
+50 ms reference confirmation window and the two fresh loaded samples.
+
+| Replay | Manipulated input | Result |
+| --- | --- | --- |
+| Reference | Original landing, 165 ms swing and 50 ms confirmation | 294/294, verified loaded handback at the deadline |
+| Timing only | Original landing, 155 ms swing and 60 ms confirmation | Lands 10 ms earlier. The later exchange stalls and the estimator stops the route. |
+| Placement only | 10.5 mm alternate, original swing profile timing and confirmation | Two raw loaded samples by the deadline. The fused contact signal misses the first, and the executor times out. |
+| Matched contact and load | 10.5 mm alternate, original schedule and native contact/impulse evidence | The alternate verifies loaded at the same 46.025 s handback as the reference. The later leg 2 exchange misses lift. The route stops at 48.520 s, with 231/234 swings clear. |
+| Matched evidence plus stance transfer | Carry measured alternate XY into stance | Passes the first WAVE to TRIPOD transition. The next transition stops at 55.440 s, with 264/269 swings clear. |
+
+The timing-only result rejects shortening the flight to buy more
+confirmation time on this route. The retarget now changes the endpoint
+only when the new descent fits the original profile. Release search
+reserves the same 50 ms for contact confirmation. After clearance
+proof and arrival, an alternate may use contact and normal impulse from
+the same valid simulator sample, as existing reserved WAVE steps do.
+It still needs two consecutive loaded samples by the original deadline.
+
+The two matched-evidence experiments lowered the following-exchange
+screen for diagnosis. A separate run with raw evidence confined to
+landing reproduced the matched-contact physics digest and the same
+46.025 s loaded handback. Keep the guard on for qualification. Both
+experiments stopped with invalid height and velocity observations
+after a later TRIPOD entry. The stance transfer reduced the immediate
+disruption and remains an experiment. At the second transition, leg 0's
+travel preview required 675 ms at entry and 1.123 s just before release,
+against 218–224 ms of swing. The floor is a rate-feasibility estimate.
+It identifies where to check the available support and reach before the
+estimator stops. The route gate is still open.
+
+The guarded build passed all six focused CTests. The three runs below
+used the same server and simulator on the repeated-diagonal scenario.
+
+| Mode | Swings cleared | Alternate disposition |
+| --- | ---: | --- |
+| Planner off | 294/294 | Reference |
+| Forced refusal | 294/294 | `shift_cap`, original touchdown |
+| Clamp enabled | 294/294 | `following_unproven`, original touchdown and `live_alternate_commit_missing` |
+
+All three produced the reference physics digest
+`9d30c3aebc1ba6a810706a04c1dd8a642d99901f3951790f61bc06ede0b7078b`.
+The clamp run is a qualification failure because it exercised the
+fallback. Keep the live changes on the review branch.
+
+The next control change should bind a successor to the actual release
+decision. Use the received touchdown to refresh measured anchors and
+body motion. Once the gait offers a concrete donor or departing
+group, evaluate the common support and timing of the remaining feet.
+Record the planned and actually loaded support masks, issued-to-measured
+joint error, and support expiry at both the departure and the transition.
+Reuse the known-donor checks in `fitFollowingWaveStep` when the next
+owner is WAVE. Keep the existing group authority for TRIPOD. Score
+the next actual release and the remaining route from the same live
+alternate before considering promotion.
+
+Artifacts are under
+`/var/tmp/hexapod-foothold-continuation.bI28At`. The runner and traces include
+`replay.sh`, `final-{off,refuse,clamp}` and `final-landing-only`.
+The unchanged reference is in `/var/tmp/hexapod-release-review-59cd1fe.2NVncm/off`.
 
 ## Acceptance and experiment decisions
 

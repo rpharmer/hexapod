@@ -249,6 +249,27 @@ void testRetargetSwingTouchdownRespectsBudget() {
     const Vec3 nearby{land.x + 0.010, land.y, land.z};
     const auto ok = body_foothold::tryRetargetSwingTouchdown(*swing, geo, nearby, 0.005, 1.0);
     check(ok.has_value(), "small published touchdown shift must retarget");
+    if (ok) {
+        check(ok->duration_s == swing->duration_s && ok->lift_s == swing->lift_s &&
+                  ok->arrival_s == swing->arrival_s && ok->descent_start_s == swing->descent_start_s &&
+                  ok->profile == swing->profile,
+              "retarget must preserve the entire proved swing schedule");
+    }
+
+    const auto compact = fitRateFeasibleSwing(issued, *lift, *lift, geo, 0.25, 0.005, 1.0,
+                                               SwingJointProfile::Smoothstep, true);
+    check(compact.has_value(), "compact profile must fit the unchanged apex");
+    if (compact) {
+        const Vec3 shifted_apex{apex.x + 0.010, apex.y, apex.z};
+        const auto shifted_landing = LegIK::solveReachableFoot(FootTarget{shifted_apex}, geo);
+        check(shifted_landing &&
+                  fitRateFeasibleSwing(issued, *lift, *shifted_landing, geo, 0.25, 0.005, 1.0),
+              "shifted endpoint is reachable if the fitter can move arrival");
+        const auto refused = body_foothold::tryRetargetSwingTouchdownDetailed(
+            *compact, geo, shifted_apex, 0.005, 1.0);
+        check(refused.status == body_foothold::RetargetStatus::RateFail && !refused.swing,
+              "retarget requiring a longer descent must not spend the original confirmation reserve");
+    }
     const Vec3 far{land.x + 0.050, land.y, land.z};
     const auto refused = body_foothold::tryRetargetSwingTouchdown(*swing, geo, far, 0.005, 1.0);
     check(!refused, "touchdown beyond live apply budget must refuse");
@@ -492,14 +513,7 @@ void testOwnerDeadlineMatchesControllerAndScorer() {
           "expanded landing window past owner must refuse");
     check(!body_foothold::fitsOwnerDeadline(0.165, 0.050, 0.0),
           "missing owner remain must refuse");
-    // Fit swing + confirmation together: shorten the slot so 60 ms confirm fits.
-    const double fit_slot = body_foothold::ownerFitSlotS(0.165, 0.060, 0.215, 0.005);
-    check(std::isfinite(fit_slot) && fit_slot <= 0.155 + 1e-12,
-          "owner fit slot must leave room for the confirmation window");
-    check(body_foothold::fitsOwnerDeadline(fit_slot, 0.060, 0.215),
-          "fitted slot plus confirmation must fit the original owner deadline");
-    check(!std::isfinite(body_foothold::ownerFitSlotS(0.165, 0.060, 0.050, 0.005)),
-          "owner fit slot must refuse when confirmation cannot fit");
+
 }
 
 void testReleaseCommitScreenUsesClearanceAndFollowing() {

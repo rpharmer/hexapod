@@ -956,28 +956,11 @@ bool fitsOwnerDeadline(double slot_s, double landing_window_s, double owner_rema
     return slot_s + landing_window_s <= owner_remain_s + 1e-12;
 }
 
-double ownerFitSlotS(double baseline_slot_s, double landing_window_s, double owner_remain_s,
-                     double command_dt_s) {
-    if (!(std::isfinite(baseline_slot_s) && baseline_slot_s > 0.0) ||
-        !(std::isfinite(landing_window_s) && landing_window_s >= 0.0) ||
-        !(std::isfinite(owner_remain_s) && owner_remain_s > 0.0) ||
-        !(std::isfinite(command_dt_s) && command_dt_s >= 0.001)) {
-        return std::numeric_limits<double>::quiet_NaN();
-    }
-    const double max_slot = owner_remain_s - landing_window_s;
-    if (!(max_slot > 3.0 * command_dt_s)) {
-        return std::numeric_limits<double>::quiet_NaN();
-    }
-    return std::min(baseline_slot_s, max_slot);
-}
-
 RetargetResult tryRetargetSwingTouchdownDetailed(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
-    double command_dt_s, double rate_scale, double max_xy_shift_m,
-    std::optional<double> slot_s, bool settle_before_end) {
+    double command_dt_s, double rate_scale, double max_xy_shift_m) {
     RetargetResult out{};
-    const double duration_s = slot_s && std::isfinite(*slot_s) && *slot_s > 0.0 ? *slot_s
-                                                                                : swing.duration_s;
+    const double duration_s = swing.duration_s;
     out.slot_s = duration_s;
     if (!(max_xy_shift_m >= 0.0) || !(command_dt_s >= 0.001) || !(rate_scale > 0.0) ||
         !(duration_s > 3.0 * command_dt_s)) {
@@ -1007,16 +990,27 @@ RetargetResult tryRetargetSwingTouchdownDetailed(
         out.status = RetargetStatus::IkFail;
         return out;
     }
-    auto fitted = fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, duration_s,
-                                       command_dt_s, rate_scale, swing.profile, settle_before_end);
+    // The early-arrival fit gives the minimum duration for the new descent.
+    // Preserve the release's lift, apex wait, arrival and confirmation budget.
+    const auto fitted = fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, duration_s,
+                                             command_dt_s, rate_scale, swing.profile, true);
     if (!fitted) {
         out.status = RetargetStatus::RateFail;
         return out;
     }
-    const Vec3 new_xy = fk.footInBodyFrame(fitted->landing, leg).pos_body_m;
+    const auto descent_span_s = [](const RateFeasibleSwing& plan) {
+        return plan.arrival_s - (plan.profile == SwingJointProfile::Smoothstep
+            ? plan.lift_s : plan.descent_start_s);
+    };
+    if (!(descent_span_s(*fitted) <= descent_span_s(swing) + 1e-12)) {
+        out.status = RetargetStatus::RateFail;
+        return out;
+    }
+    const Vec3 new_xy = fk.footInBodyFrame(*landing, leg).pos_body_m;
     out.accepted_shift_m = std::hypot(new_xy.x - current.x, new_xy.y - current.y);
     out.status = RetargetStatus::Applied;
-    out.swing = std::move(fitted);
+    out.swing = swing;
+    out.swing->landing = *landing;
     return out;
 }
 
