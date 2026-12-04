@@ -47,6 +47,53 @@ enum class BindingConstraint {
 
 enum class BodyPathKind { Continue, Slowdown, Hold };
 
+enum class WaveBookingLimit {
+    InvalidEvidence,
+    ReceiversUnproven,
+    MissingMotionFit,
+    NoClearanceTime,
+    LoadedRiseUnknown,
+    LoadedRiseExceedsBudget,
+    FollowingSupportUnknown,
+    FollowingSupportTooShort,
+    WithinBudget,
+};
+
+// The caller matches the evidence to the same path and operating conditions.
+// A trial that ended without clearance gives only a lower bound for that trial.
+struct LoadedRiseEvidence {
+    enum class Kind { ConservativeClearBy, StillBelowClearance };
+    Kind kind;
+    double elapsed_s{};
+};
+
+struct WaveBookingBudget {
+    int donor{-1};
+    unsigned receiving_mask{};
+    unsigned freshly_loaded_mask{};
+    // Time horizon from this observation for the candidate body path.
+    double support_s{};
+    double prepare_s{};
+    std::optional<double> travel_and_descent_s;
+    double touchdown_proof_s{};
+    std::optional<LoadedRiseEvidence> loaded_rise;
+    std::optional<double> following_support_s;
+    std::optional<double> minimum_following_support_s;
+};
+
+struct WaveBookingAssessment {
+    WaveBookingLimit limit{WaveBookingLimit::InvalidEvidence};
+    std::optional<double> clearance_budget_s;
+    std::optional<double> clearance_slack_s;
+};
+
+// Time and evidence screen for a proposed path before booking. WithinBudget
+// is conditional on this candidate and confers no release or contact authority.
+[[nodiscard]] WaveBookingAssessment assessWaveBooking(const WaveBookingBudget& budget);
+void traceWaveBooking(const WaveBookingBudget& budget, std::uint64_t time_us,
+                      std::uint64_t sample_id, const char* stage, const char* timing_basis,
+                      std::optional<double> braked_support_s = std::nullopt);
+
 struct LegEvidence {
     bool joints_valid{false};
     bool contact_raw{false};

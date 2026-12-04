@@ -2005,6 +2005,13 @@ LegTargets BodyController::update(const RobotState& est,
                 WaveSupportForecast proposed_horizon{};
                 WaveSupportForecast fitted_horizon{};
                 std::optional<double> fitted_following_support_s;
+                std::optional<body_foothold::WaveBookingBudget> shadow_booking;
+                const auto post_clearance_motion_s = [](const RateFeasibleSwing& swing) {
+                    const double descent_start_s =
+                        !swing.world_departure && swing.profile == SwingJointProfile::Smoothstep
+                            ? swing.lift_s : swing.descent_start_s;
+                    return swing.duration_s - descent_start_s;
+                };
                 if (coordinate_wave_transfer && preparation_window && wave_exchange_donor_ == -1 &&
                     !wave_step->active() && planning_support) {
                     // A lightly loaded, measured stance foot may take load
@@ -2046,6 +2053,44 @@ LegTargets BodyController::update(const RobotState& est,
                     fitted_clearance_m = fit.predicted_clearance_m;
                     fitted_horizon = forecast;
                     fitted_following_support_s = fit.following_support_s;
+                    if (body_foothold::shadowEnabled()) {
+                        auto& booking = shadow_booking.emplace();
+                        booking.donor = leg;
+                        // Same clock as the existing fit. The final tick is
+                        // reserved for release confirmation and rounding.
+                        booking.support_s = horizon_s;
+                        booking.prepare_s = (start ? preparation_s : 0.0) + command_dt_s;
+                        booking.touchdown_proof_s = kGraceS;
+                        if (fitted_swing) {
+                            booking.travel_and_descent_s = post_clearance_motion_s(*fitted_swing);
+                        }
+                        if (next_donor >= 0) {
+                            booking.minimum_following_support_s =
+                                body_foothold::Request{}.min_following_support_s;
+                            booking.following_support_s = fitted_following_support_s;
+                        }
+                        const bool fresh = raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+                            raw_sim_sample->sample_id == est.sample_id && raw_sim_sample->has_foot_contact_observation &&
+                            raw_sim_sample->has_foot_normal_impulse && dt_s > 0.0;
+                        for (const int foot : group.legs) {
+                            booking.receiving_mask |= 1u << foot;
+                            const auto& quality = est.joint_state_quality[foot];
+                            if (fresh && safety.leg_enabled[foot] && quality.position_valid &&
+                                quality.source == JointStateSource::Simulated &&
+                                raw_sim_sample->foot_contacts[foot] && waveSwingFootLoaded(
+                                    true, raw_sim_sample->foot_normal_impulse_ns[foot] / dt_s, true)) {
+                                booking.freshly_loaded_mask |= 1u << foot;
+                            }
+                        }
+                        // A braked geometry horizon is a comparison only. It
+                        // does not carry the continuation path's motion fit.
+                        const auto braked_s = start ? std::optional{
+                            support_horizon(group, preparation_s + WaveStepExecutor::kMaximumSwingS + kGraceS,
+                                            true).duration_s} : std::nullopt;
+                        body_foothold::traceWaveBooking(booking, exchange_now, est.sample_id,
+                                                       start ? "proposal" : "release_screen",
+                                                       "staged_from_legacy_fit", braked_s);
+                    }
                     if (start && fitted_swing) {
                         proposed_window = WaveExchangeWindow::book(exchange_now, preparation_s,
                             fitted_swing->duration_s, kGraceS, horizon_s);
@@ -3337,6 +3382,31 @@ LegTargets BodyController::update(const RobotState& est,
                             live_retarget_trace.exchange_remain_s, live_retarget_trace.owner_remain_s,
                             live_retarget_trace.exchange_remain_s, live_retarget_trace.diagnostic_kind,
                             live_retarget_trace.diagnostic_binding);
+                    }
+                    if (committed && shadow_booking) {
+                        auto& booking = *shadow_booking;
+                        booking.prepare_s = 0.0;
+                        booking.touchdown_proof_s =
+                            loaded_landing_window.value_or(WaveStepExecutor::kLandingGraceS);
+                        // Legacy trajectories can travel while ascending and
+                        // can delay descent. Only staged trajectories have a
+                        // distinct interval reserved after measured clearance.
+                        const bool staged = fitted_swing->world_departure.has_value();
+                        booking.travel_and_descent_s = staged
+                            ? std::optional{post_clearance_motion_s(*fitted_swing)} : std::nullopt;
+                        const double reserved_s = fitted_swing->duration_s + booking.touchdown_proof_s;
+                        booking.support_s = std::min(booking.support_s, reserved_s);
+                        if (measured_handoff_.returnDeadlineUs() > exchange_now) {
+                            booking.support_s = std::min(booking.support_s,
+                                (measured_handoff_.returnDeadlineUs() - exchange_now) * 1e-6);
+                        }
+                        // A new endpoint invalidates the legacy continuation
+                        // forecast unless it has its own following-step check.
+                        if (touchdown_applied || fitted_swing->world_departure) {
+                            booking.following_support_s.reset();
+                        }
+                        body_foothold::traceWaveBooking(booking, exchange_now, est.sample_id, "commit",
+                                                       staged ? "world_departure" : "legacy_swing");
                     }
                     if (committed) {
                         trace_exchange_timing(0.0, ascent_wait_s,

@@ -802,6 +802,58 @@ Decision evaluate(const MeasuredSnapshot& snapshot, const Request& request,
     return refuse(BindingConstraint::Reach, screened, fitted);
 }
 
+WaveBookingAssessment assessWaveBooking(const WaveBookingBudget& budget) {
+    const auto validDuration = [](double seconds) { return std::isfinite(seconds) && seconds >= 0.0; };
+    constexpr unsigned all_legs = (1u << kNumLegs) - 1u;
+    if (budget.donor < 0 || budget.donor >= kNumLegs ||
+        ((budget.receiving_mask | budget.freshly_loaded_mask) & ~all_legs) ||
+        popcount(budget.receiving_mask) != 3 || bit(budget.receiving_mask, budget.donor) ||
+        !validDuration(budget.support_s) || !validDuration(budget.prepare_s) ||
+        !(validDuration(budget.touchdown_proof_s) && budget.touchdown_proof_s > 0.0) ||
+        (budget.travel_and_descent_s && !validDuration(*budget.travel_and_descent_s)) ||
+        (budget.loaded_rise && !validDuration(budget.loaded_rise->elapsed_s)) ||
+        (budget.minimum_following_support_s && !validDuration(*budget.minimum_following_support_s)) ||
+        (budget.following_support_s && !validDuration(*budget.following_support_s))) return {};
+
+    WaveBookingAssessment assessment;
+    const auto finish = [&](WaveBookingLimit limit) {
+        assessment.limit = limit;
+        return assessment;
+    };
+    if ((budget.freshly_loaded_mask & budget.receiving_mask) != budget.receiving_mask) {
+        return finish(WaveBookingLimit::ReceiversUnproven);
+    }
+    const double after_overhead = budget.support_s - budget.prepare_s - budget.touchdown_proof_s;
+    if (after_overhead <= 0.0) return finish(WaveBookingLimit::NoClearanceTime);
+    if (!budget.travel_and_descent_s) return finish(WaveBookingLimit::MissingMotionFit);
+
+    const double lift_budget = after_overhead - *budget.travel_and_descent_s;
+    assessment.clearance_budget_s = lift_budget;
+    if (lift_budget <= 0.0) return finish(WaveBookingLimit::NoClearanceTime);
+    // The same allowance is used by the legacy coordinator for deadline
+    // rounding. It does not extend the planner's reserved window.
+    constexpr double kTimeRoundoffS = 1e-9;
+    if (budget.loaded_rise) {
+        const auto& rise = *budget.loaded_rise;
+        if (rise.kind == LoadedRiseEvidence::Kind::ConservativeClearBy) {
+            assessment.clearance_slack_s = lift_budget - rise.elapsed_s;
+            if (*assessment.clearance_slack_s < -kTimeRoundoffS) {
+                return finish(WaveBookingLimit::LoadedRiseExceedsBudget);
+            }
+        } else if (rise.elapsed_s + kTimeRoundoffS >= lift_budget) {
+            return finish(WaveBookingLimit::LoadedRiseExceedsBudget);
+        }
+    }
+    if (budget.minimum_following_support_s) {
+        if (!budget.following_support_s) return finish(WaveBookingLimit::FollowingSupportUnknown);
+        if (*budget.following_support_s + kTimeRoundoffS < *budget.minimum_following_support_s) {
+            return finish(WaveBookingLimit::FollowingSupportTooShort);
+        }
+    }
+    if (!assessment.clearance_slack_s) return finish(WaveBookingLimit::LoadedRiseUnknown);
+    return finish(WaveBookingLimit::WithinBudget);
+}
+
 bool shadowEnabled() {
     static const bool enabled = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW");
@@ -830,6 +882,43 @@ void appendJsonNumber(char* buffer, std::size_t capacity, double value) {
 }
 
 }  // namespace
+
+void traceWaveBooking(const WaveBookingBudget& budget, std::uint64_t time_us,
+                      std::uint64_t sample_id, const char* stage, const char* timing_basis,
+                      std::optional<double> braked_support_s) {
+    const auto assessment = assessWaveBooking(budget);
+    const auto binding = [&] {
+        switch (assessment.limit) {
+            case WaveBookingLimit::InvalidEvidence: return "invalid_evidence";
+            case WaveBookingLimit::ReceiversUnproven: return "receivers_unproven";
+            case WaveBookingLimit::MissingMotionFit: return "missing_motion_fit";
+            case WaveBookingLimit::NoClearanceTime: return "no_clearance_time";
+            case WaveBookingLimit::LoadedRiseUnknown: return "loaded_rise_unknown";
+            case WaveBookingLimit::LoadedRiseExceedsBudget: return "loaded_rise_exceeds_budget";
+            case WaveBookingLimit::FollowingSupportUnknown: return "following_support_unknown";
+            case WaveBookingLimit::FollowingSupportTooShort: return "following_support_too_short";
+            case WaveBookingLimit::WithinBudget: return "within_budget";
+        }
+        return "invalid_evidence";
+    }();
+    const auto number = [](std::optional<double> value) {
+        std::array<char, 32> buffer{};
+        appendJsonNumber(buffer.data(), buffer.size(),
+                         value.value_or(std::numeric_limits<double>::quiet_NaN()));
+        return buffer;
+    };
+    std::fprintf(stderr, "{\"kind\":\"wave_booking_shadow\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"sample_id\":%llu,\"stage\":\"%s\",\"timing_basis\":\"%s\",\"donor\":%d,"
+        "\"receiving_mask\":%u,\"freshly_loaded_mask\":%u,\"binding\":\"%s\","
+        "\"support_s\":%s,\"preparation_s\":%s,\"travel_and_descent_s\":%s,\"touchdown_proof_s\":%s,"
+        "\"clearance_budget_s\":%s,\"following_support_s\":%s,\"braked_support_geometry_s\":%s}\n",
+        static_cast<unsigned long long>(time_us), static_cast<unsigned long long>(sample_id),
+        stage, timing_basis, budget.donor, budget.receiving_mask, budget.freshly_loaded_mask, binding,
+        number(budget.support_s).data(), number(budget.prepare_s).data(),
+        number(budget.travel_and_descent_s).data(), number(budget.touchdown_proof_s).data(),
+        number(assessment.clearance_budget_s).data(), number(budget.following_support_s).data(),
+        number(braked_support_s).data());
+}
 
 void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor,
                       unsigned receiving_mask, bool booked, bool touchdown_applied,

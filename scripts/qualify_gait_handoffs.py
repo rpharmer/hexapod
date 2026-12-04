@@ -1317,12 +1317,15 @@ def wave_landing_evidence(leg, start_ms, end_ms, frames):
     last = round(end_ms * 1000 / PERIOD_US) + 1
     evidence = {"peak_clearance_m": None, "clearance_confirmed_ms": None,
                 "first_contact_after_clearance_ms": None,
-                "loaded_contact_confirmed_ms": None, "loaded_at_end": False}
-    if first not in frames or last not in frames:
+                "loaded_contact_confirmed_ms": None, "loaded_at_end": False,
+                "complete_clearance_observation": False}
+    if first > last or first not in frames or last not in frames:
         return evidence
+    evidence["complete_clearance_observation"] = True
     clearance_ticks = loaded_ticks = 0
     for sequence in range(first, last + 1):
         if sequence not in frames:
+            evidence["complete_clearance_observation"] = False
             clearance_ticks = loaded_ticks = 0
             continue
         height, impulse, contact = frames[sequence][1][leg]
@@ -1367,8 +1370,15 @@ def loaded_owned_wave_landings(events, frames):
         end_ms = end["at_ms"] if end else None
         evidence = wave_landing_evidence(leg, start_ms, end_ms if end else deadline_ms, frames)
         outcome = end["outcome"] if end else None
+        rise_observation = None
+        if end and evidence["complete_clearance_observation"]:
+            confirmed_ms = evidence["clearance_confirmed_ms"]
+            if confirmed_ms is not None:
+                rise_observation = {"kind": "observed_clearance", "elapsed_ms": confirmed_ms - start_ms}
+            elif outcome == "missed_lift":
+                rise_observation = {"kind": "clearance_unconfirmed_through", "elapsed_ms": end_ms - start_ms}
         proofs.append({"leg": leg, "commit_ms": start_ms, "deadline_ms": deadline_ms,
-                       "end_ms": end_ms, "outcome": outcome, **evidence,
+                       "end_ms": end_ms, "outcome": outcome, "rise_observation": rise_observation, **evidence,
                        "verified": bool(end and outcome == "landed" and
                                         start_ms < end_ms <= deadline_ms + .001 and evidence["loaded_at_end"])})
     return proofs
@@ -2227,6 +2237,15 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                                 require_wave_release_authorization=name in TRIPOD_MIXED_CASES or name in WAVE_OPENING_INTERRUPTION_CASES,
                                 wave_opening_interruption=WAVE_OPENING_INTERRUPTION_CASES.get(name),
                                 support_exchange_shadow=settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1")
+                if settings.get("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW") == "1":
+                    bookings = list(traces(server_log, "wave_booking_shadow"))
+                    responses = {(row["leg"], row["commit_ms"]): row["rise_observation"]
+                                 for row in result.get("loaded_owned_wave_landings", [])}
+                    for booking in bookings:
+                        if booking["stage"] == "commit":
+                            at_ms = (booking["time_us"] - FIRST_CONTROL_US) / 1000
+                            booking["rise_observation"] = responses.get((booking["donor"], at_ms))
+                    result["wave_booking_shadow"] = bookings
                 if settings.get("HEXAPOD_NATIVE_WAVE_SAMPLED_FLIGHT_AUDIT") == "1":
                     result["sampled_wave_flight_audit"] = list(traces(server_log, "sampled_wave_flight_audit"))
                 if settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1":

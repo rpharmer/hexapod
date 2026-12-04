@@ -28,6 +28,50 @@ void check(bool condition, const char* message) {
     std::exit(EXIT_FAILURE);
 }
 
+void testWaveBookingTiming() {
+    using body_foothold::LoadedRiseEvidence;
+    using body_foothold::WaveBookingLimit;
+    body_foothold::WaveBookingBudget leg4;
+    leg4.donor = 4;
+    leg4.receiving_mask = leg4.freshly_loaded_mask = 38;
+    leg4.support_s = .175;
+    leg4.prepare_s = .005;
+    leg4.travel_and_descent_s = .065;
+    leg4.touchdown_proof_s = .050;
+    auto outcome = body_foothold::assessWaveBooking(leg4);
+    check(outcome.limit == WaveBookingLimit::LoadedRiseUnknown && outcome.clearance_budget_s &&
+          std::abs(*outcome.clearance_budget_s - .055) < 1e-9,
+          "legacy leg 4 fit leaves 55 ms for physical clearance and needs evidence");
+    leg4.loaded_rise = LoadedRiseEvidence{LoadedRiseEvidence::Kind::StillBelowClearance, .120};
+    outcome = body_foothold::assessWaveBooking(leg4);
+    check(outcome.limit == WaveBookingLimit::LoadedRiseExceedsBudget && !outcome.clearance_slack_s,
+          "leg 4 held support for 120 ms but never cleared its 55 ms budget");
+    leg4.loaded_rise->elapsed_s = .030;
+    check(body_foothold::assessWaveBooking(leg4).limit == WaveBookingLimit::LoadedRiseUnknown,
+          "shorter observation cannot rule out clearance before the budget ends");
+
+    // Independently validated response required for a feasible replacement.
+    auto replacement = leg4;
+    replacement.support_s = .360;
+    replacement.travel_and_descent_s = .150;
+    replacement.loaded_rise =
+        LoadedRiseEvidence{LoadedRiseEvidence::Kind::ConservativeClearBy, .125};
+    replacement.minimum_following_support_s = .080;
+    check(body_foothold::assessWaveBooking(replacement).limit == WaveBookingLimit::FollowingSupportUnknown,
+          "an owned landing does not establish the next receiver set");
+    replacement.following_support_s = .060;
+    check(body_foothold::assessWaveBooking(replacement).limit == WaveBookingLimit::FollowingSupportTooShort,
+          "a feasible first departure cannot consume the following exchange");
+    replacement.following_support_s = .100;
+    outcome = body_foothold::assessWaveBooking(replacement);
+    check(outcome.limit == WaveBookingLimit::WithinBudget && outcome.clearance_slack_s &&
+          std::abs(*outcome.clearance_slack_s - .030) < 1e-9,
+          "loaded rise, motion and touchdown must all fit with reserve");
+    replacement.freshly_loaded_mask &= ~2u;
+    check(body_foothold::assessWaveBooking(replacement).limit == WaveBookingLimit::ReceiversUnproven,
+          "forecast time cannot stand in for fresh measured contact and load");
+}
+
 void testFixtureExpectations() {
     for (const auto id : {
              FixtureId::R1ShortHorizonInsufficientSupport,
@@ -559,6 +603,7 @@ void testReleaseCommitScreenUsesClearanceAndFollowing() {
 }  // namespace
 
 int main() {
+    testWaveBookingTiming();
     testFixtureExpectations();
     testR1BindingIsInsufficientTime();
     testUnknownGroundRefuses();

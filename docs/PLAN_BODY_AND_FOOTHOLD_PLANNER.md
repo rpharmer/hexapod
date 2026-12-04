@@ -708,6 +708,89 @@ as the acceptance criterion.
 Full-start captures and source overlays are under
 `/var/tmp/hexapod-wave-load-plateau.wnh1Bs`.
 
+### Plan the body and support transition before booking
+
+The scheduler proposes a leg order and cadence. The body and foothold
+planner chooses when to transfer support, which feet will carry it,
+how the body will move, and where the departing foot will land.
+The measured handoff coordinator owns release and the absolute deadline.
+The executor owns the contact and clearance decisions during the booked
+step. The first migration covers one WAVE exchange and checks the next
+exchange before accepting the landing.
+
+The motivating precedents cover different parts of the design. HAntR
+uses world-frame foot targets and changes body pose around them.
+Walknet and HECTOR use neighbouring legs' phase and load information
+to influence liftoff. MIT Cheetah 3 uses predicted support capability
+to coordinate leg transitions and contact events to adjust execution.
+HyQ demonstrates joint planning of body motion, contact sequence and
+footholds with actuation constraints. Our position-commanded servos
+need their own measured loaded-lift response.
+
+- [HAntR locomotion control](https://comrob.fel.cvut.cz/papers/access21hantr.pdf#page=8)
+- [Walknet](https://link.springer.com/article/10.1007/s00422-013-0563-5) and
+  [HECTOR](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0230620)
+- [Cheetah 3 adaptive leg transitions](https://dspace.mit.edu/entities/publication/5f2d4832-cd48-4ff9-8ea3-111739e93033)
+  and [contact-event execution](https://dspace.mit.edu/entities/publication/5a481bf8-fa1a-48c6-8525-52c7d50e0ec7)
+- [HyQ contact, gait and body motion planning](https://arxiv.org/abs/1904.04595)
+
+The migration begins with a planner-owned timing budget evaluated in
+shadow before the existing booking. It accounts for preparation,
+physical clearance, remaining swing travel and descent, touchdown
+confirmation, and following support. Measured contact is required
+for support authority. A geometry forecast or a rate-fit command does
+not supply a measured loaded-rise bound. A trial that ends without
+clearance records how long that particular command and starting
+condition were observed. That observation can rule out a shorter
+budget for the same trajectory.
+
+Next, build bounded loaded-rise estimates from supported departure
+trials at representative poses and body velocities. Check the
+estimates on held-out cases, including the clearance discrepancy
+seen on L1. Feed candidate-specific response estimates into the
+pre-book planner. A braking candidate must account for the measured
+body motion while it slows. A shorter landing or a different donor
+must pass its own reach, speed, support and following-exchange checks.
+
+Only after the shadow planner explains the failed slot and proposes
+a replacement with positive time and support reserve should it
+publish a simulation booking. The executor still has to verify the
+replacement's physical clearance and loaded touchdown. A usable
+result must also complete the repeated-diagonal route and preserve
+the exact reference and forced-refusal results.
+
+The first implementation emits `wave_booking_shadow` under the
+existing `--body-foothold-shadow` flag. It screens the prospective
+WAVE booking against the current receiver sample, time for a bounded
+rise, descent and landing confirmation, and the next support forecast.
+It reports the braked geometry horizon separately because that path
+needs its own motion fit and load-response evidence. Live proposals
+without a matched loaded-rise estimate remain conditional.
+
+The replay scorer records the first two-sample physical clearance,
+or the elapsed observation without clearance when a supported step
+ends with a missed lift. It withholds that latter observation on
+support loss or a gap in the physics samples. Observations are joined
+to the issued candidate by donor and commit time. They are diagnostic
+data for the response model, with no runtime authority. A legacy swing
+can move laterally before achieving clearance, so the commit trace
+only assigns a sequential measured-lift budget to a staged swing.
+
+The archived staged leg 4 miss used a 170 ms reservation, with
+65 ms for travel and descent and 50 ms for touchdown proof. The
+remaining clearance budget was 55 ms. The full 120 ms motion ended
+without two clear samples. The separate L1 success confirmed clearance
+125 ms after release and closed a verified loaded touchdown. These
+are observations of different motions. A later planner must fit
+or bound a replacement in its own operating conditions.
+
+Six focused CTests pass. The reference, shadow and forced-refusal
+routes each clear 294/294 and reproduce the reference physics digest.
+The instrumented staged leg 4 failure also reproduces its original
+physics digest and pairs the 55 ms clearance budget with the 120 ms
+observation on the same commit. The captures and extracted L1
+observation are under `/var/tmp/hexapod-prebook-planner.1hSxdG`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

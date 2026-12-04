@@ -27,6 +27,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     apply_interruption_expectations,
     audit_tripod_interruption,
     couple_live_alternate_loaded,
+    loaded_owned_wave_landings,
 )
 
 CHANGE_MS = 49_430
@@ -1050,6 +1051,37 @@ def test_couple_live_alternate_loaded():
     check(not applied and not coupled, "baseline-only commits stay uncoupled")
 
 
+def test_loaded_rise_observations():
+    commit = {"event": "commit", "leg": 4, "at_ms": 0.0, "slot_ms": 20.0, "loaded_window_ms": 50.0}
+    end = {"event": "end", "leg": 4, "commit_ms": 0.0, "at_ms": 20.0, "outcome": "missed_lift"}
+    grounded = (0.0001, 0.010, True)
+    clear = (0.003, 0.0, False)
+    frames = {sequence: (0.0, (grounded,) * 6) for sequence in range(2, 6)}
+
+    proof, = loaded_owned_wave_landings([commit, end], frames)
+    check(proof["rise_observation"] == {"kind": "clearance_unconfirmed_through", "elapsed_ms": 20.0}
+          and not proof["verified"], "a supported but missed lift has a censored observation")
+
+    end["outcome"] = "support_lost"
+    proof, = loaded_owned_wave_landings([commit, end], frames)
+    check(proof["rise_observation"] is None, "an interrupted lift cannot bound the supported trajectory")
+
+    end["outcome"] = "landed"
+    for sequence in (2, 3):
+        feet = list(frames[sequence][1])
+        feet[4] = clear
+        frames[sequence] = 0.0, tuple(feet)
+    proof, = loaded_owned_wave_landings([commit, end], frames)
+    check(proof["verified"] and proof["rise_observation"] == {
+        "kind": "observed_clearance", "elapsed_ms": 10.0},
+        "record physical time to the second consecutive clearance sample")
+    del frames[3]
+    end["outcome"] = "missed_lift"
+    proof, = loaded_owned_wave_landings([commit, end], frames)
+    check(proof["rise_observation"] is None and not proof["verified"],
+          "a missing physics observation cannot turn into a usable time bound")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -1075,6 +1107,7 @@ def main():
     test_independent_cadence_sweep_blocker_and_host_substitute()
     test_default_profile_and_rollback_stubs()
     test_couple_live_alternate_loaded()
+    test_loaded_rise_observations()
     print("ok")
 
 
