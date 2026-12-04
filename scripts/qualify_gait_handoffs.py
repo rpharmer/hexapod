@@ -2344,6 +2344,8 @@ def main():
                         help="Reserve world stance points and verify a measured receiving triangle through touchdown.")
     parser.add_argument("--wave-support-backup", action="store_true",
                         help="Prepare eligible late-swing feet and verify reserve triangles from raw contact.")
+    parser.add_argument("--wave-vertical-departure", action="store_true",
+                        help="Require world-anchored lift proof before the horizontal part of a fitted WAVE swing.")
     parser.add_argument("--wave-support-interval-continuation", action="store_true",
                         help="Use a loaded, near-ground interval to bridge one endpoint contact dropout in flight.")
     parser.add_argument("--wave-apex-search", action="store_true",
@@ -2418,6 +2420,9 @@ def main():
         parser.error("Choose either --body-foothold-clamp-apply or --body-foothold-force-refuse")
     if args.wave_exchange_reach_shift and not args.wave_support_exchange:
         parser.error("--wave-exchange-reach-shift requires --wave-support-exchange")
+    if args.wave_vertical_departure and not (args.wave_support_backup and
+            args.measured_handoff and args.wave_ascent_wait):
+        parser.error("--wave-vertical-departure requires --wave-support-backup, --measured-handoff and --wave-ascent-wait")
     if args.wave_apex_search and not args.wave_support_backup:
         parser.error("--wave-apex-search requires --wave-support-backup")
     if args.wave_support_interval_continuation and not args.wave_support_backup:
@@ -2513,6 +2518,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_APEX_SEARCH"] = "1"
     if args.wave_support_interval_continuation:
         settings["HEXAPOD_NATIVE_WAVE_SUPPORT_INTERVAL_CONTINUATION"] = "1"
+    if args.wave_vertical_departure:
+        settings["HEXAPOD_NATIVE_WAVE_VERTICAL_DEPARTURE"] = "1"
     if args.wave_support_backup:
         settings["HEXAPOD_NATIVE_WAVE_SUPPORT_BACKUP"] = "1"
     if args.wave_stance_reservation:

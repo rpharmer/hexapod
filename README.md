@@ -468,6 +468,10 @@ The last-issued and lift-first swing entries have
 Use `--wave-support-backup` and
 `--tripod-rebase-loaded-release` to compare a continuous TRIPOD liftoff
 after a measured WAVE reservation.
+The simulation-only `--wave-vertical-departure` experiment fits a vertical
+lift and the remaining swing inside the existing measured handoff slot.
+It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wait`.
+
 Use the same measured-return settings with
 `--case wave-opening-stop-during-drain`,
 `--case wave-opening-stop-during-height-hold` or

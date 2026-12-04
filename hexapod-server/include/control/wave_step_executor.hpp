@@ -58,6 +58,9 @@ public:
              !(*loaded_landing_window_s > 0.0 && *loaded_landing_window_s <= kLandingGraceS))) {
             return false;
         }
+        if (plan.world_departure && (!support || !support->backupsEnabled() ||
+            !loaded_landing_window_s || !(plan.lift_s < plan.descent_start_s &&
+                plan.descent_start_s < plan.arrival_s))) return false;
         if (support) {
             int count = 0;
             for (const auto& point : support->stance_world) {
@@ -179,7 +182,14 @@ public:
         const double deadline = plan_->duration_s + loaded_landing_window_s_.value_or(kLandingGraceS);
         if (elapsed > deadline + 1e-9) return end(Outcome::LandingTimeout);
         clear_ticks_ = !contact && clearance_m >= .002 ? std::min(2u, clear_ticks_ + 1) : 0;
-        if (!flew_ && clear_ticks_ >= 2) {
+        if (plan_->world_departure) {
+            // Check clearance at the departure boundary. Earlier clearance
+            // cannot authorize a stroke after the foot has touched down again.
+            if (previous_elapsed < plan_->descent_start_s - 1e-9 &&
+                elapsed >= plan_->descent_start_s - 1e-9) {
+                flew_ = clear_ticks_ >= 2;
+            }
+        } else if (!flew_ && clear_ticks_ >= 2) {
             confirmed_delay_s_ = descentDelay(elapsed);
             flew_ = true;
         }
@@ -235,7 +245,7 @@ public:
         // use the settling time for the bounded search if the foot is still clear.
         const double search_begin_s = follow_ground_ ? arrival : plan_->duration_s;
         const bool needs_search = !contact || (seek_landing_load && !loaded);
-        if (support_ && support_->allow_apex_search && !interval_continuation_ && !flew_ &&
+        if (!plan_->world_departure && support_ && support_->allow_apex_search && !interval_continuation_ && !flew_ &&
             !contact && !loaded && elapsed > descentStart() && elapsed < descentStart() + ascent_wait_s_) {
             const double dt = elapsed - std::max(previous_elapsed, descentStart());
             constexpr double kMaximumApexCorrectionM = .004;
@@ -303,6 +313,11 @@ public:
     [[nodiscard]] double phase(std::uint64_t now, double dt_s) const {
         return std::clamp((elapsedSeconds(now) + dt_s) / plan_->duration_s, .0001, .999);
     }
+    [[nodiscard]] std::optional<Vec3> worldTarget(std::uint64_t now, double lookahead_s) const {
+        if (!plan_ || !plan_->world_departure) return std::nullopt;
+        return plan_->world_departure->point(elapsedSeconds(now) + lookahead_s, plan_->lift_s,
+            plan_->descent_start_s, plan_->arrival_s, flew_);
+    }
     [[nodiscard]] LegState sample(std::uint64_t now, double lookahead_s) const {
         return plan_->sample(commandTime(now, lookahead_s));
     }
@@ -319,10 +334,12 @@ private:
     }
 
     double descentStart() const {
-        return plan_->profile == SwingJointProfile::Smoothstep ? plan_->lift_s : plan_->descent_start_s;
+        return !plan_->world_departure && plan_->profile == SwingJointProfile::Smoothstep
+            ? plan_->lift_s : plan_->descent_start_s;
     }
 
     double descentDelay(double elapsed_s) const {
+        if (plan_->world_departure) return 0.0;
         return flew_ ? confirmed_delay_s_ : std::clamp(elapsed_s - descentStart(), 0.0, ascent_wait_s_);
     }
 

@@ -11,6 +11,15 @@ NativeSwingFeasibility nativeSwingFeasibilityMode();
 
 enum class SwingJointProfile { Smoothstep, TrapezoidalVelocity };
 
+struct WaveWorldDeparture {
+    Vec3 start_world;
+    Vec3 apex_world;
+    Vec3 landing_world;
+
+    [[nodiscard]] Vec3 point(double elapsed_s, double lift_s, double departure_s,
+                             double arrival_s, bool horizontal_authorized) const;
+};
+
 struct RateFeasibleSwing {
     LegState start;
     LegState lift;
@@ -20,6 +29,7 @@ struct RateFeasibleSwing {
     double duration_s{};
     double descent_start_s{};
     SwingJointProfile profile{SwingJointProfile::Smoothstep};
+    std::optional<WaveWorldDeparture> world_departure{};
 
     [[nodiscard]] LegState sample(double elapsed_s) const;
 };

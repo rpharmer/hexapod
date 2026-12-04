@@ -570,6 +570,70 @@ the same score and digest.
 The native captures, counterfactual builds and machine-readable pulse
 comparison are under `/var/tmp/hexapod-support-transfer.WD7wTQ`.
 
+### World-anchored departure trial (2026-12-04)
+
+The fitted WAVE executor can now reserve a separate world-vertical
+lift and hold the donor toe's world XY through the clearance check.
+The command continues horizontally only with two fresh clear samples
+at the end of that stage. If clearance is missing, the foot returns at
+the same XY. Both paths are checked for reach and directional joint
+rate through the original swing and touchdown-confirmation window.
+The original coordinator still owns release, and the executor retains
+its live support and touchdown checks. Preparation brings the donor's
+issued XY toward its measured plant while retaining the command height.
+
+Use `--wave-vertical-departure` with `--wave-support-exchange`,
+`--measured-handoff`, `--wave-stance-reservation`, `--wave-support-backup`
+and `--wave-ascent-wait` for simulation qualification. The stage is
+opt-in. The existing backup load trend now reports the weakest
+projected receiver, whether a backup has load evidence, and the donor's
+XY separation and joint tracking error at the same observation.
+The force forecast extrapolates the measured load trend and does not
+estimate the full contact response after the donor moves.
+
+The comparison that enabled the experiment only after the first loaded
+alternate kept that touchdown at 46.025 s. At 46.250 s the leg 4 donor
+was 0.8 mm from the issued XY with a largest joint tracking error of
+0.06 rad, down from about 15 mm and 0.20 rad in the unmodified replay.
+The full 34 mm horizontal stroke could not fit after the new lift stage.
+
+A scratch half-stroke of approximately 17 mm made the fit pass at
+46.250 s. The next sample went from 0.90 N to 1.20 N on the donor, so
+the two-sample release proof failed. With the balanced pulse, the fit
+passed at 46.250 s and 46.260 s. The intervening sample loaded the
+donor to 2.77 N. Raw solver status was healthy on those samples.
+Increasing the eligible booking lead by one actuator time constant
+left the booking time and physics traces identical in all three
+comparisons. The short foothold and earlier-booking variants remain
+scratch experiments.
+
+The integrated opt-in comparison applied the stage to the first
+owned WAVE step. That step was rate-feasible and lost support 15 ms
+after release. The follow-on leg 4 case and repeated-diagonal route
+still fail qualification. The next decision is how to sustain the
+unload through both release samples and verify receiver reserve during
+the vertical departure. Merely shortening the fitted path leaves that
+load problem open.
+
+A separate trial held the already-issued world height near release, so
+chassis descent could not put the donor back under load by lowering its
+target. It still skipped leg 4. L1 then closed a second measured WAVE
+exchange at 47.420 s with 3.41 mm peak clearance. The route stopped at
+54.530 s at the existing velocity boundary and scored 259/264. A repeat
+reproduced the same physics digest and both verified touchdowns. The
+height hold stays in the scratch variant. It shows that the staged
+executor can complete a measured lift and landing when the preparation
+provides a workable release.
+
+Six focused CTests pass, including the launch fit, the two-sample
+clearance gate, the vertical return, and rejection of a large issued-to-
+measured gap. The final off and forced-refusal runs each score 294/294
+with the exact reference physics digest. The final guarded clamp
+reports only missing alternate coverage with that same digest.
+
+The captures and scratch variants are under
+`/var/tmp/hexapod-staged-departure.SmhH0J`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

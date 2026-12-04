@@ -38,6 +38,24 @@ std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
 
 struct RateFeasibleSwing;
 
+struct WaveDeparturePreview {
+    double weakest_projected_load_n{};
+    int limiting_foot{-1};
+    double donor_target_separation_m{};
+    double donor_tracking_error_rad{};
+};
+
+std::optional<WaveDeparturePreview> previewWaveDeparture(
+    const SupportExchangePose& pose, const LegGeometry& leg,
+    const LegState& issued, const LegState& measured, unsigned receiving_mask,
+    const std::array<double, kNumLegs>& projected_load_n);
+
+std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
+    const SupportExchangePose& pose, const LegGeometry& leg,
+    const LegState& issued, const LegState& measured, const Vec3& landing_world,
+    double duration_s, double landing_window_s, double dt_s, double rate_scale);
+
+
 struct SupportExchangeTimingPreview {
     TimePointUs time;
     std::uint64_t sample_id{};

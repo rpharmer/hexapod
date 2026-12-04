@@ -455,6 +455,10 @@ loaded stance triangle on two fresh samples. Add
 `--wave-apex-search` to test a bounded increase in clearance for a
 marginal fitted swing. These options are simulation experiments.
 
+The simulation-only `--wave-vertical-departure` experiment fits a vertical
+lift and the remaining swing inside the existing measured handoff slot.
+It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wait`.
+
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot
 position when the planned jump exceeds the swing height. This default-off

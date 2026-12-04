@@ -428,6 +428,90 @@ std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
     return result;
 }
 
+std::optional<WaveDeparturePreview> previewWaveDeparture(
+    const SupportExchangePose& pose, const LegGeometry& leg, const LegState& issued,
+    const LegState& measured, unsigned receiving_mask,
+    const std::array<double, kNumLegs>& projected_load_n) {
+    constexpr unsigned all_feet = (1u << kNumLegs) - 1u;
+    if ((receiving_mask & ~all_feet) || std::popcount(receiving_mask) != 3) return std::nullopt;
+    WaveDeparturePreview result;
+    result.weakest_projected_load_n = std::numeric_limits<double>::infinity();
+    for (int foot = 0; foot < kNumLegs; ++foot) {
+        if (!(receiving_mask & (1u << foot))) continue;
+        const double load = projected_load_n[foot];
+        if (!std::isfinite(load)) return std::nullopt;
+        if (load < result.weakest_projected_load_n) {
+            result.weakest_projected_load_n = load;
+            result.limiting_foot = foot;
+        }
+    }
+    LegFK fk;
+    const Vec3 issued_world = pose.toWorld(fk.footInBodyFrame(issued, leg).pos_body_m, 0.0);
+    const Vec3 measured_world = pose.toWorld(fk.footInBodyFrame(measured, leg).pos_body_m, 0.0);
+    if (!finite(issued_world) || !finite(measured_world)) return std::nullopt;
+    result.donor_target_separation_m =
+        std::hypot(issued_world.x - measured_world.x, issued_world.y - measured_world.y);
+    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+        const double error = issued.joint_state[joint].pos_rad.value - measured.joint_state[joint].pos_rad.value;
+        if (!std::isfinite(error)) return std::nullopt;
+        result.donor_tracking_error_rad = std::max(result.donor_tracking_error_rad, std::abs(error));
+    }
+    return result;
+}
+
+std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
+    const SupportExchangePose& pose, const LegGeometry& leg, const LegState& issued,
+    const LegState& measured, const Vec3& landing_world, double duration_s, double landing_window_s,
+    double dt_s, double rate_scale) {
+    if (!(dt_s >= .001 && duration_s > 6.0 * dt_s && duration_s <= WaveStepExecutor::kMaximumSwingS &&
+          landing_window_s > 0.0 && landing_window_s <= WaveStepExecutor::kLandingGraceS &&
+          rate_scale > 0.0 && rate_scale <= 1.0) || !finite(landing_world)) return std::nullopt;
+    LegFK fk;
+    const Vec3 issued_world = pose.toWorld(fk.footInBodyFrame(issued, leg).pos_body_m, 0.0);
+    const Vec3 measured_world = pose.toWorld(fk.footInBodyFrame(measured, leg).pos_body_m, 0.0);
+    if (!finite(issued_world) || !finite(measured_world)) return std::nullopt;
+
+    // Forecast both descent outcomes. When the contact gate misses its cutoff,
+    // the foot must still be able to return vertically inside the same slot.
+    const auto rateFeasible = [&](const WaveWorldDeparture& path, double lift_s, double departure_s,
+                                  double arrival_s, bool transfer) {
+        LegState previous = issued;
+        double previous_s = -dt_s;
+        const double confirm_by_s = duration_s + landing_window_s;
+        for (int tick = 0; tick <= static_cast<int>(std::ceil(confirm_by_s / dt_s)); ++tick) {
+            const double time_s = std::min(tick * dt_s, confirm_by_s);
+            const auto world = path.point(time_s, lift_s, departure_s, arrival_s, transfer);
+            const auto target = reachableAt(pose, world, leg, time_s);
+            if (!target) return false;
+            const auto travel = swingJointTravelTime(previous, *target, leg, rate_scale);
+            if (!travel || *travel > time_s - previous_s + 1e-9) return false;
+            previous = *target;
+            previous_s = time_s;
+        }
+        return true;
+    };
+    const double arrival_s = duration_s - dt_s;
+    for (double lift_fraction : {.35, .45, .55}) {
+        const double lift_s = std::ceil(lift_fraction * duration_s / dt_s) * dt_s;
+        const double departure_s = lift_s + WaveStepExecutor::landingConfirmationReserveS(dt_s);
+        if (departure_s + dt_s > arrival_s) continue;
+        for (double clearance_m : {.016, .012, .008}) {
+            const Vec3 start{measured_world.x, measured_world.y, issued_world.z};
+            const Vec3 apex{start.x, start.y, landing_world.z + clearance_m};
+            if (apex.z <= start.z) continue;
+            const WaveWorldDeparture path{start, apex, landing_world};
+            if (!rateFeasible(path, lift_s, departure_s, arrival_s, true) ||
+                !rateFeasible(path, lift_s, departure_s, arrival_s, false)) continue;
+            const auto lift = reachableAt(pose, apex, leg, lift_s);
+            const auto landing = reachableAt(pose, landing_world, leg, arrival_s);
+            if (!lift || !landing) continue;
+            return RateFeasibleSwing{issued, *lift, *landing, lift_s, arrival_s, duration_s,
+                                     departure_s, SwingJointProfile::Smoothstep, path};
+        }
+    }
+    return std::nullopt;
+}
+
 bool supportExchangeTimingTraceEnabled() {
     static const bool enabled = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW");

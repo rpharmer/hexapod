@@ -154,6 +154,81 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testWorldDeparture(const HexapodGeometry& geometry) {
+    constexpr std::uint64_t start_us = 1'000'000;
+    constexpr double dt = .005;
+    constexpr double duration = .250;
+    const SupportExchangePose pose{{.2, -.1, .14}, {}, {-.027, .014, -.009}, {}};
+    constexpr int donor = 4;
+    const auto& leg = geometry.legGeometry[donor];
+    const Vec3 toe_body{-.15, .172, -.105};
+    const auto measured = LegIK::solveReachableFoot(FootTarget{toe_body}, leg);
+    if (!measured) return fail("world departure fixture must be reachable");
+    const Vec3 toe_world = pose.toWorld(toe_body, 0.0);
+    const Vec3 landing = toe_world + Vec3{.009, -.006, 0.0};
+    const auto plan = fitWaveWorldDeparture(pose, leg, *measured, *measured, landing, duration, .05, dt, 1.0);
+    if (!plan || !plan->world_departure || !near(plan->duration_s, duration) ||
+        !(plan->lift_s < plan->descent_start_s && plan->descent_start_s < plan->arrival_s)) {
+        return fail("world departure must fit the vertical stage and descent inside the original slot");
+    }
+    if (fitWaveWorldDeparture(pose, leg, *measured, *measured, landing, .030, .05, dt, 1.0)) {
+        return fail("world departure must reject an exhausted flight budget");
+    }
+    const auto shifted_issued = LegIK::solveReachableFoot(FootTarget{toe_body + Vec3{-.015, 0, 0}}, leg);
+    if (!shifted_issued || fitWaveWorldDeparture(pose, leg, *shifted_issued, *measured, landing, duration, .05, dt, 1.0)) {
+        return fail("world departure must wait for a rate-feasible rebase to the measured plant");
+    }
+
+    const unsigned primary = (1u << 1) | (1u << 2) | (1u << 5);
+    const auto preview = previewWaveDeparture(pose, leg, *shifted_issued, *measured, primary,
+        {0.0, 2.0, 1.1, 0.0, 0.0, 5.0});
+    if (!preview || !near(preview->weakest_projected_load_n, 1.1) || preview->limiting_foot != 2 ||
+        !near(preview->donor_target_separation_m, .015) || preview->donor_tracking_error_rad <= 0.0) {
+        return fail("departure preview must report load reserve and donor lag for the same pose");
+    }
+
+    WaveStepExecutor::SupportReservation reservation;
+    reservation.primary_mask = primary;
+    reservation.standby_mask = 1u;
+    reservation.initial_triangles = std::uint64_t{1} << reservation.primary_mask;
+    WaveStepExecutor::SupportSample support;
+    support.outgoing_loaded = true;
+    support.backup_triangles = reservation.initial_triangles;
+
+    const int release_tick = static_cast<int>(std::llround(plan->descent_start_s / dt));
+    for (const bool allow_clearance : {false, true}) {
+        WaveStepExecutor step;
+        if (!step.commit(donor, start_us, 1, true, *plan, landing.z, true, 0.0, .05, reservation)) {
+            return fail("world departure must accept a verified reservation");
+        }
+        const int total_ticks = static_cast<int>(std::llround(duration / dt));
+        for (int tick = 1; tick <= total_ticks; ++tick) {
+            const auto now = start_us + static_cast<std::uint64_t>(tick) * 5'000;
+            const bool clear = (allow_clearance || tick > release_tick) &&
+                tick >= release_tick - 1 && tick * dt < plan->arrival_s - 1e-9;
+            const auto outcome = step.observe(now, 1 + tick, true, !clear, clear ? .003 : 0.0,
+                                              !clear, true, support);
+            if (outcome != WaveStepExecutor::Outcome::Running) {
+                const auto expected = allow_clearance ? WaveStepExecutor::Outcome::Landed
+                                                      : WaveStepExecutor::Outcome::MissedLift;
+                if (outcome != expected) return fail("the original slot must bound both departure outcomes");
+                break;
+            }
+            const auto point = step.worldTarget(now, 0.0);
+            if (!point) return fail("staged swing must sample world coordinates");
+            if ((!allow_clearance || tick <= release_tick) &&
+                (!near(point->x, toe_world.x) || !near(point->y, toe_world.y))) {
+                return fail("world XY must stay at the measured plant until timely clearance proof");
+            }
+            if (allow_clearance && tick > release_tick && near(point->x, toe_world.x)) {
+                return fail("two verified clear samples must authorize horizontal travel");
+            }
+        }
+        if (step.active()) return fail("the staged swing must terminate by the original test slot");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testWaveStandbyLoadPreview() {
     // L3, R2, and L1 support with R3 as standby at the follow-on booking.
     const std::array<Vec3, 3> primary{{
@@ -194,6 +269,7 @@ int testWaveStandbyLoadPreview() {
 int main() {
     auto geometry = defaultHexapodGeometry();
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
+    if (const int status = testWorldDeparture(geometry); status != EXIT_SUCCESS) return status;
 
     if (const int status = testGroundRecoveryDescent(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testLiveWaveFitterWithinCadenceBudget(geometry); status != EXIT_SUCCESS) {

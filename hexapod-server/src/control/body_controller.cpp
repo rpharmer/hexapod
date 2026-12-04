@@ -1269,6 +1269,11 @@ LegTargets BodyController::update(const RobotState& est,
         return value && std::string_view(value) == "1";
     }();
     const bool prepare_backup = measured_reservation && support_backup_screen;
+    static const bool vertical_departure_enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_VERTICAL_DEPARTURE");
+        return value && std::string_view(value) == "1";
+    }();
+
     static const bool interval_continuation = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_SUPPORT_INTERVAL_CONTINUATION");
         return value && std::string_view(value) == "1";
@@ -1281,6 +1286,8 @@ LegTargets BodyController::update(const RobotState& est,
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_ASCENT_WAIT");
         return value && std::string_view(value) == "1";
     }();
+    const bool vertical_departure = vertical_departure_enabled && prepare_backup &&
+        wave_ascent_wait_enabled && measuredHandoffEnabled();
     static const bool apex_search = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_APEX_SEARCH");
         return value && std::string_view(value) == "1";
@@ -1403,6 +1410,7 @@ LegTargets BodyController::update(const RobotState& est,
         raw_sim_sample->valid && raw_sim_sample->bus_ok && raw_sim_sample->sample_id == est.sample_id &&
         raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
     unsigned projected_load_mask = 0;
+    std::array<double, kNumLegs> projected_load_n{};
     if (!raw_wave_contact) {
         wave_support_load_sample_ = 0;
     } else {
@@ -1416,7 +1424,8 @@ LegTargets BodyController::update(const RobotState& est,
             auto& filtered = wave_support_filtered_load_n_[foot];
             const double falling = consecutive ? std::min(load - filtered, 0.0) / kForceWindowS : 0.0;
             filtered = consecutive ? std::lerp(filtered, load, alpha) : load;
-            if (waveSwingFootLoaded(true, load + kForceLeadS * falling, true)) {
+            projected_load_n[foot] = load + kForceLeadS * falling;
+            if (waveSwingFootLoaded(true, projected_load_n[foot], true)) {
                 projected_load_mask |= 1u << foot;
             }
         }
@@ -2057,6 +2066,15 @@ LegTargets BodyController::update(const RobotState& est,
                     }
                     start = start && proposed_window.has_value();
                 }
+                const auto fit_vertical_departure = [&](const RateFeasibleSwing& fit, double landing_frame_s) {
+                    const auto& geo = geometry_.legGeometry[leg];
+                    Vec3 landing = exchange_pose.toWorld(
+                        LegFK{}.footInBodyFrame(fit.landing, geo).pos_body_m, landing_frame_s);
+                    landing.z = support_foot_world_z_[leg];
+                    return fitWaveWorldDeparture(exchange_pose, geo, issued_targets->leg_states[leg],
+                        est.leg_states[leg], landing, fit.duration_s, kGraceS, command_dt_s, walkSlewNoLoadFraction());
+                };
+                std::optional<RateFeasibleSwing> vertical_fit;
                 std::optional<WaveStepExecutor::SupportReservation> stance_reservation;
                 if (coordinate_wave_transfer && transfer.pending()) {
                     ready = fitted_swing.has_value();
@@ -2135,6 +2153,29 @@ LegTargets BodyController::update(const RobotState& est,
                                     loaded_mask & projected_load_mask, pool, margin_required, policy.support_inset_m);
                                 ready = predicted &&
                                     (candidate.initial_triangles & (std::uint64_t{1} << candidate.primary_mask));
+                                if (raw_wave_contact && issued_targets && measured_pose_valid &&
+                                    (vertical_departure || traceFootholdReach)) {
+                                    const auto& geo = geometry_.legGeometry[leg];
+                                    const auto preview = previewWaveDeparture(exchange_pose, geo,
+                                        issued_targets->leg_states[leg], est.leg_states[leg],
+                                        candidate.primary_mask, projected_load_n);
+                                    if (vertical_departure && ready && preview &&
+                                        (projected_load_mask & candidate.primary_mask) == candidate.primary_mask) {
+                                        vertical_fit = fit_vertical_departure(*fitted_swing, fitted_swing->arrival_s);
+                                    }
+                                    if (traceFootholdReach && preview) {
+                                        std::fprintf(stderr, "[wave-departure-preview] time_us=%llu donor=%d "
+                                            "weakest_foot=%d projected_n=%.6f separation_m=%.6f "
+                                            "tracking_error_rad=%.6f backup_proven=%d vertical_fit=%d\n",
+                                            static_cast<unsigned long long>(exchange_now), leg,
+                                            preview->limiting_foot, preview->weakest_projected_load_n,
+                                            preview->donor_target_separation_m, preview->donor_tracking_error_rad,
+                                            (predicted & ~(std::uint64_t{1} << candidate.primary_mask)) != 0,
+                                            vertical_fit.has_value());
+                                    }
+                                }
+                                if (vertical_departure) ready = ready && vertical_fit.has_value();
+
                                 if (!ready && traceFootholdReach) {
                                     std::fprintf(stderr, "[wave-load-preview] time_us=%llu leg=%d loaded=%u projected=%u\n",
                                         static_cast<unsigned long long>(exchange_now), leg, loaded_mask, projected_load_mask);
@@ -3230,7 +3271,15 @@ LegTargets BodyController::update(const RobotState& est,
                             }
                         }
                     }
-                    const double ascent_wait_s = wave_ascent_wait_enabled && fitted_swing
+                    if (vertical_departure && !departure_unreachable && fitted_swing) {
+                        // A changed touchdown needs a fresh joint-rate fit in the
+                        // same reserved window. Keep the coordinator's release proof.
+                        if (touchdown_applied) vertical_fit = fit_vertical_departure(*fitted_swing, 0.0);
+                        if (vertical_fit) fitted_swing = std::move(vertical_fit);
+                        else departure_unreachable = true;
+                    }
+                    const double ascent_wait_s = wave_ascent_wait_enabled && fitted_swing &&
+                        !fitted_swing->world_departure
                         ? std::max(0.0, fitted_swing->duration_s - fitted_swing->arrival_s - command_dt_s)
                         : 0.0;
                     // Preserve prior loaded-window policy for digest noninterference;
@@ -3302,6 +3351,16 @@ LegTargets BodyController::update(const RobotState& est,
                             1000.0 * loaded_landing_window.value_or(0.0),
                             static_cast<unsigned long long>(owner_deadline_us),
                             static_cast<int>(touchdown_applied));
+                        if (fitted_swing->world_departure) {
+                            const auto& path = *fitted_swing->world_departure;
+                            std::fprintf(stderr, "[wave-vertical-departure] time_us=%llu leg=%d "
+                                "lift_s=%.6f departure_s=%.6f arrival_s=%.6f rise_m=%.6f travel_m=%.6f\n",
+                                static_cast<unsigned long long>(exchange_now), leg, fitted_swing->lift_s,
+                                fitted_swing->descent_start_s, fitted_swing->arrival_s,
+                                path.apex_world.z - path.start_world.z,
+                                std::hypot(path.landing_world.x - path.start_world.x,
+                                           path.landing_world.y - path.start_world.y));
+                        }
                         if (wave_ascent_wait_enabled) {
                             std::fprintf(stderr, "[wave-ascent-wait] time_us=%llu leg=%d lift_s=%.6f "
                                 "arrival_s=%.6f budget_s=%.6f\n",
@@ -4927,6 +4986,24 @@ LegTargets BodyController::update(const RobotState& est,
                     geo, &target, goal, kFootReachInsetM).pos_body_m;
             }
         }
+        if (vertical_departure && raw_wave_contact && used_stance_kinematics && unload_wave_donor &&
+            wave_exchange_donor_ == leg && wave_exchange_window_ &&
+            measured_handoff_.state() == MeasuredHandoffCoordinator::State::Preparing &&
+            est.joint_state_quality[leg].position_valid &&
+            est.joint_state_quality[leg].source == JointStateSource::Simulated) {
+            // Take out the queued ground stroke during preparation. Preserve
+            // the commanded unloading height and approach measured world XY.
+            const auto& geo = geometry_.legGeometry[emit_index];
+            const Vec3 measured = LegFK{}.footInBodyFrame(est.leg_states[leg], geo).pos_body_m;
+            Vec3 correction = measured - target;
+            const Vec3 up = measured_rotation.transpose() * Vec3{0.0, 0.0, 1.0};
+            correction = correction - up *
+                (correction.x * up.x + correction.y * up.y + correction.z * up.z);
+            const double blend = std::clamp((exchange_now - wave_exchange_window_->booked_us) *
+                1e-6 / kLoadResponseS, 0.0, 1.0);
+            target = foot_reachability::clampFootPositionAlongStroke(geo, &target,
+                target + correction * blend, kFootReachInsetM).pos_body_m;
+        }
         if (wave_step && wave_step->active() && wave_step->leg() == leg) {
             const auto& geo = geometry_.legGeometry[emit_index];
             LegFK fk;
@@ -4934,7 +5011,16 @@ LegTargets BodyController::update(const RobotState& est,
             Vec3 next = fk.footInBodyFrame(wave_step->sample(exchange_now, command_dt_s), geo).pos_body_m;
             const auto& angle = est.body_twist_state.twist_pos_rad;
             const Vec3 world_up = (Mat3::rotX(-angle.x) * Mat3::rotY(-angle.y)) * Vec3{0, 0, 1};
-            if (wave_step->followsGround() && measured_pose_valid) {
+            const auto world_target = wave_step->worldTarget(exchange_now, 0.0);
+            if (world_target && measured_pose_valid) {
+                const SupportExchangePose pose{measured_origin, angle,
+                    measured_rotation * est.body_twist_state.body_trans_mps.raw(),
+                    est.body_twist_state.twist_vel_radps};
+                target = pose.toBody(*world_target, 0.0);
+                next = pose.toBody(*wave_step->worldTarget(exchange_now, command_dt_s), command_dt_s);
+            } else if (world_target && issued_targets) {
+                target = next = fk.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m;
+            } else if (wave_step->followsGround() && measured_pose_valid) {
                 const Vec3 landing = fk.footInBodyFrame(wave_step->landing(), geo).pos_body_m;
                 const double error_m = measured_origin.z + (measured_rotation * landing).z - wave_step->groundZ();
                 const double limit = contact_foot_response::kMaxTouchdownExtensionM;
