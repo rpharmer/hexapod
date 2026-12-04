@@ -2186,10 +2186,10 @@ LegTargets BodyController::update(const RobotState& est,
                         ready && exchange_now >= wave_exchange_window_->release_us;
                     // Path membership: tip within WAVE tilt limit and projected COM
                     // still inside the booked triangle with the exchange margin.
+                    const double tip_rad = std::hypot(est.body_twist_state.twist_pos_rad.x,
+                                                      est.body_twist_state.twist_pos_rad.y);
                     bool body_within_path = false;
                     if (est.has_body_twist_state) {
-                        const double tip_rad = std::hypot(est.body_twist_state.twist_pos_rad.x,
-                                                          est.body_twist_state.twist_pos_rad.y);
                         SupportAssessment path_support =
                             loaded_wave_support ? *loaded_wave_support
                                                 : assessSupportState(est, intent, gait, geometry_, safety);
@@ -2208,6 +2208,9 @@ LegTargets BodyController::update(const RobotState& est,
                         feedback.measured_support = MeasuredHandoffCoordinator::SupportProof{
                             support_mask, fitted_horizon};
                     }
+                    feedback.reserved_support_observed = measured_pose_valid &&
+                        tip_rad <= kWaveSwingTiltLimitRad && wave_step && wave_step->leg() == leg &&
+                        wave_step->observedReservedSupport(exchange_now, est.sample_id);
                     // Prefer booked world anchors over rebuilt hull membership when the
                     // reservation recorded a path; still require tip/COM membership.
                     if (const auto* active = measured_handoff_.activeRequest();

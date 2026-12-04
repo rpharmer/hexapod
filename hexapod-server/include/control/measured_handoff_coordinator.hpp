@@ -67,6 +67,8 @@ public:
         /** Measured receiver world points matching the booked support path. */
         std::array<std::optional<Vec3>, kNumLegs> measured_receiver_world{};
         bool has_measured_receivers{false};
+        // A backup-capable executor certified support for this sample after commit.
+        bool reserved_support_observed{false};
     };
 
     enum class State { Idle, Preparing, InFlight, Returning, Landed, Cancelled };

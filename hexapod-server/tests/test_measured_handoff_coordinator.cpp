@@ -640,6 +640,50 @@ void testAirborneDonorReversalRecovery() {
 
 // Batch 4: planner-published foothold references ride on the booked path and
 // do not disturb the envelope assessment when unset/default fields stay empty.
+void testBackupExecutorOwnsInFlightSupport() {
+    using StepOutcome = WaveStepExecutor::Outcome;
+    constexpr unsigned backup_mask = (kSupport & ~(1u << 4)) | (1u << 5);
+    constexpr auto primary = std::uint64_t{1} << kSupport;
+    constexpr auto backup = std::uint64_t{1} << backup_mask;
+    WaveStepExecutor::SupportReservation reserve{};
+    reserve.primary_mask = kSupport;
+    reserve.standby_mask = 1u << 5;
+    reserve.initial_triangles = primary | backup;
+
+    Handoff owner;
+    auto booked = request();
+    booked.booked_path = trianglePath();
+    check(owner.book(booked), "backup case books with the primary support path");
+    auto feedback = pathSample(10, 10'000, false, true);
+    feedback.reserved_support_observed = true;
+    check(observe(owner, feedback).reason == Reason::SupportNotProven,
+        "an executor observation cannot authorize release ahead of primary proof");
+    check(observe(owner, pathSample(11, 15'000)).state == State::Preparing &&
+          observe(owner, pathSample(12, 20'000)).action == Action::Release &&
+          owner.acknowledgeCommit(kStart + 20'000), "primary proof authorizes the grant");
+
+    const RateFeasibleSwing flight{.lift_s = .05, .arrival_s = .11, .duration_s = .15};
+    WaveStepExecutor step;
+    check(step.commit(2, kStart + 20'000, 12, true, flight, 0.0, true, 0.0, .05, reserve),
+        "executor accepts a backup-capable reservation");
+    check(!step.observedReservedSupport(kStart + 20'000, 12), "commit alone has no support observation");
+    check(step.observe(kStart + 25'000, 13, true, false, .003, false, false,
+        WaveStepExecutor::SupportSample{false, 0, backup}) == StepOutcome::Running &&
+        step.currentSupportMask() == backup_mask, "fresh proof confirms the preobserved backup");
+    auto observed = pathSample(13, 25'000, false, true);
+    observed.loaded_support_mask = backup_mask;
+    observed.body_within_path = false;
+    observed.reserved_support_observed = step.observedReservedSupport(kStart + 25'000, 13);
+    check(observed.reserved_support_observed &&
+          !step.observedReservedSupport(kStart + 30'000, 14), "support proof binds to its own tick");
+    check(observe(owner, observed).state == State::InFlight &&
+          owner.reason() == Reason::None, "the old triangle cannot veto a confirmed backup");
+    check(owner.update(kStart + 30'000, false, sample(14, 30'000)).action == Action::Return,
+        "the measured owner still handles intent invalidation");
+    step.interrupt();
+    check(!step.observedReservedSupport(kStart + 25'000, 13), "terminated flight cannot prove support");
+}
+
 void testPlannerPublishFieldsRoundTrip() {
     Handoff owner;
     auto req = request();
@@ -683,5 +727,6 @@ int main() {
     testBookedSupportPathEnvelope();
     testCadenceConfirmShortBudgetRecovery();
     testAirborneDonorReversalRecovery();
+    testBackupExecutorOwnsInFlightSupport();
     testPlannerPublishFieldsRoundTrip();
 }

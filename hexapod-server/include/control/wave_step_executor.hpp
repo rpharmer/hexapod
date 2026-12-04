@@ -267,6 +267,14 @@ public:
     [[nodiscard]] const SupportReservation* supportReservation() const {
         return plan_ && support_ ? &*support_ : nullptr;
     }
+    /** Running reservation with a support decision from this exact sample.
+     * The decision may certify the current triangle, a measured backup,
+     * or the existing bounded interval continuation. */
+    [[nodiscard]] bool observedReservedSupport(std::uint64_t now, std::uint64_t sample) const {
+        return plan_ && support_ && support_->backupsEnabled() &&
+            last_us_ == now && last_sample_ == sample &&
+            (previous_support_grounded_ || interval_continuation_);
+    }
     [[nodiscard]] unsigned currentSupportMask() const { return current_support_mask_; }
     [[nodiscard]] bool usedIntervalContinuation() const { return interval_continuation_; }
     void prepareStandby(int leg) {

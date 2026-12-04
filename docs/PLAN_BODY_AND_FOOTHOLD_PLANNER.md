@@ -390,6 +390,78 @@ reports a missing alternate commit and keeps the original plant.
 This batch's traces and anchor reconstruction are under
 `/var/tmp/hexapod-foothold-following.uloS0B`.
 
+### Follow-on load transfer and recovery identity (2026-12-04)
+
+Reference and forced refusal with the measured anchors and terminal
+ownership changes reproduce 294/294 and the reference physics digest.
+In a separate replay that permits exactly one alternate, the ownership
+fix completes the full route. Clearance is 294/297, and the missed
+WAVE lift and exchange remain unqualified. Leg 2's terminal now reaches
+the owner even though it coincides with the transition to TRIPOD.
+
+The current draft with the phase-guessed successor removed does commit
+and verify the first alternate. It clears 234/234 scored swings before
+the 49.375 s estimator stop. The route and progress gates still fail.
+Leg 4 is in ordinary TRIPOD swing at the stop and still carries
+2.36 N. Its issued target is about 84 mm from the measured foot in XY.
+This is a further case of the loaded release seam documented in the
+[WAVE execution campaign](PLAN_WAVE_SWING_EXECUTION.md#loaded-tripod-swing-continuity-after-wave).
+
+A separate bounded load-transfer trial after the original alternate
+takes leg 4 from a 3.69 N booking to a verified release at 0.58 N.
+The existing correction, reach and release limits remain in force.
+The same receiver set has fresh load at release. Ten milliseconds
+later L3 carries 1.85 N over the sample interval with the endpoint
+contact flag off. At 15 ms its normal load is zero. The owner requests
+a return, the lift never clears, and the route still stops early.
+Unload relief therefore opens the release window. Stable support
+through the start of flight is the remaining physical prerequisite.
+
+This replay also exposed a recordkeeping error. A bounded return
+resets the active trajectory clock. The terminal trace used that
+clock to identify an earlier release, leaving the actual commit
+unpaired. The executor now retains the commit time separately from
+its trajectory start. The terminal trace and owned-foot samples
+refer to the original commit. The regression test verifies the
+clock change, commit identity and terminal disposition. Qualification
+still checks the actual outcome and unchanged support and deadline
+bounds.
+
+A reserved-flight comparison preobserved backup feet. At 46.270 s,
+the executor confirmed the R3/R2/L1 backup and the coordinator
+asked for Return based on the expired L3/R2/L1 triangle in the
+original booking. The backup allocator now owns per-sample support
+for the committed reservation. The coordinator still controls release,
+the time and command envelope, and terminal handback. Use the
+allocator's decision only for the same observation and within the
+original tilt bound.
+
+The corrected replay accepted the backup at 46.270 s without issuing
+a conflicting return. At 46.275 s, R3 lost load. The original triangle
+had recovered for one sample and needed another to certify transfer.
+The executor correctly ended the flight with SupportLost and the
+replay still failed qualification. This is a physical reserve gap
+after the corrected handoff. Starting standby preparation one load
+response earlier and extending a weak stance foot with the existing
+2 mm standby correction did not solve it. It unloaded the primary
+triangle before leg 4 could release and moved the later loss to leg 2.
+The release needs a support budget that covers both the current group
+and a viable replacement during the transfer.
+
+The guarded build passes all six focused CTests. Its reference and
+forced-refusal replays each clear 294/294 with the exact reference
+digest. The guarded clamp clears the same baseline and reports
+missing alternate coverage. The backup trial and the early weak-plant
+preparation stay separate from the guarded implementation.
+
+In the unloading replay the original release was at 46.255 s, the
+replan at 46.270 s and the terminal at 46.415 s. The updated trace
+links the terminal to 46.255 s and reproduces the exact physics
+digest and failed outcome.
+
+The controlled replay artifacts are under
+`/var/tmp/hexapod-followon-load.QBfI9U`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

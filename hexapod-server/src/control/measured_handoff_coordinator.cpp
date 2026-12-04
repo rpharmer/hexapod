@@ -82,7 +82,11 @@ MeasuredHandoffCoordinator::Decision MeasuredHandoffCoordinator::update(
         clearProof();
     }
 
-    if (state_ != State::Returning) {
+    // After commit the backup allocator owns the per-sample support decision.
+    // The booking's triangle is still the authority before release.
+    const bool executor_checks_support = state_ == State::InFlight && !awaiting_commit_ &&
+        sample.reserved_support_observed;
+    if (state_ != State::Returning && !executor_checks_support) {
         if (request_.booked_path.valid) {
             const auto path = assessBookedSupportPath(
                 request_.booked_path, request_.support_mask, sample.loaded_support_mask,
