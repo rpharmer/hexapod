@@ -87,6 +87,12 @@ void testWavePathRefit() {
     request.measured_plants_world[1] = request.measured_pose.toWorld({.145, -.125, -.105}, 0.0);
     request.measured_plants_world[2] = request.measured_pose.toWorld({.020, .200, -.105}, 0.0);
     request.measured_plants_world[5] = request.measured_pose.toWorld({-.145, -.125, -.105}, 0.0);
+    for (const int receiver : {1, 2, 5}) {
+        request.issued_receivers[receiver] = LegIK::solveReachableFoot(
+            FootTarget{request.measured_pose.toBody(*request.measured_plants_world[receiver], 0.0)},
+            geometry.legGeometry[receiver]);
+        check(request.issued_receivers[receiver].has_value(), "test receiver is reachable");
+    }
     request.budget.donor = 4;
     request.budget.receiving_mask = request.budget.freshly_loaded_mask = 38;
     request.budget.prepare_s = .040;
@@ -108,6 +114,9 @@ void testWavePathRefit() {
     for (const auto* candidate : {&continuing, &braking}) {
         check(candidate->swing && candidate->swing->world_departure && candidate->assessment.clearance_budget_s,
               "both paths independently fit the same world landing");
+        check(candidate->receiver_fit.limit == body_foothold::WaveReceiverLimit::Fits &&
+              std::abs(candidate->receiver_fit.fitted_s - candidate->budget.support_s) < 1e-9,
+              "issued receiver commands must fit through touchdown proof");
         const auto& swing = *candidate->swing;
         const Vec3 landed = candidate->release_pose.toWorld(
             LegFK{}.footInBodyFrame(swing.landing, geo).pos_body_m, swing.arrival_s);
@@ -127,7 +136,7 @@ void testWavePathRefit() {
     auto short_slot = request;
     short_slot.budget.support_s = .210;
     short_slot.budget.minimum_following_support_s.reset();
-    short_slot.landing_world = request.measured_pose.toWorld(toe_body + Vec3{.034, 0, 0}, 0.0);
+    short_slot.landing_world = request.measured_pose.toWorld(toe_body + Vec3{.045, 0, 0}, 0.0);
     for (const auto& candidate : body_foothold::previewWavePaths(short_slot, geometry)) {
         check(candidate.swing && candidate.swing->world_departure &&
               std::abs(candidate.landing_shift_m - body_foothold::kMaxLiveTouchdownApplyM) < 1e-9 &&
@@ -137,6 +146,31 @@ void testWavePathRefit() {
         check(std::abs(target.x - (short_slot.landing_world.x - candidate.landing_shift_m)) < 1e-9 &&
               std::abs(target.z - short_slot.landing_world.z) < 1e-9,
               "shortening reduces lateral travel without changing touchdown height");
+    }
+
+    auto lagged_receiver = request;
+    lagged_receiver.budget.prepare_s = .005;
+    lagged_receiver.issued_receivers[1] = LegIK::solveReachableFoot(
+        FootTarget{{.163, -.125, -.105}}, geometry.legGeometry[1]);
+    check(lagged_receiver.issued_receivers[1].has_value(), "lagged receiver command is reachable");
+    const auto lagged_paths = body_foothold::previewWavePaths(lagged_receiver, geometry);
+    for (const auto& candidate : lagged_paths) {
+        const auto& fit = candidate.receiver_fit;
+        check(candidate.support.duration_s > .200 &&
+              fit.limit == body_foothold::WaveReceiverLimit::Rate && fit.limiting_foot == 1 &&
+              fit.fitted_s == 0.0 && fit.static_rebase_s && *fit.static_rebase_s > .005,
+              "measured contact geometry does not supply the time needed to rebase a receiver");
+    }
+    lagged_receiver.budget.prepare_s = .080;
+    for (const auto& candidate : body_foothold::previewWavePaths(lagged_receiver, geometry)) {
+        check(candidate.receiver_fit.limit == body_foothold::WaveReceiverLimit::Fits,
+              "sufficient preparation lets the same receiver command follow the body path");
+    }
+    lagged_receiver.issued_receivers[1].reset();
+    for (const auto& candidate : body_foothold::previewWavePaths(lagged_receiver, geometry)) {
+        check(candidate.receiver_fit.limit == body_foothold::WaveReceiverLimit::MissingCommand &&
+              candidate.receiver_fit.limiting_foot == 1,
+              "the measured contact alone supplies no receiver command");
     }
 
     request.landing_world.x -= .300;

@@ -2154,6 +2154,7 @@ LegTargets BodyController::update(const RobotState& est,
                                     request.measured_plants_world[foot] = exchange_pose.toWorld(
                                         LegFK{}.footInBodyFrame(est.leg_states[foot],
                                             geometry_.legGeometry[foot]).pos_body_m, 0.0);
+                                    if (reserved_foot) request.issued_receivers[foot] = issued_targets->leg_states[foot];
                                 }
                             }
                             request.dt_s = command_dt_s;

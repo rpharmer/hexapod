@@ -856,6 +856,83 @@ WaveBookingAssessment assessWaveBooking(const WaveBookingBudget& budget) {
     return finish(WaveBookingLimit::WithinBudget);
 }
 
+namespace {
+
+// A contact on the ground and its last accepted command are distinct states.
+// Model a horizontal rebase during preparation while preserving issued world
+// height. Neither kinematic fit nor rate reserve establishes contact load.
+WaveReceiverFit fitWaveReceiverPath(const WavePathRequest& request, const SupportExchangePose& path,
+                                    const std::array<int, 3>& receivers, const std::array<Vec3, 3>& measured,
+                                    const HexapodGeometry& geometry, double horizon_s) {
+    WaveReceiverFit result;
+    std::array<Vec3, 3> start;
+    std::array<Vec3, 3> target;
+    std::array<LegState, 3> previous;
+    double max_rebase_m = 0.0;
+    std::optional<double> static_rebase_s{0.0};
+    LegFK fk;
+    for (std::size_t i = 0; i < receivers.size(); ++i) {
+        const auto foot = receivers[i];
+        const auto& issued = request.issued_receivers[foot];
+        const auto& geo = geometry.legGeometry[foot];
+        if (!issued) {
+            result.limiting_foot = foot;
+            return result;
+        }
+        previous[i] = *issued;
+        start[i] = path.toWorld(fk.footInBodyFrame(*issued, geo).pos_body_m, 0.0);
+        target[i] = {measured[i].x, measured[i].y, start[i].z};
+        const double gap_m = vecNorm(target[i] - start[i]);
+        if (!std::isfinite(gap_m)) {
+            result.limiting_foot = foot;
+            return result;
+        }
+        max_rebase_m = std::max(max_rebase_m, gap_m);
+        // Stationary-pose joint travel helps explain the first binding tick.
+        // The moving-body feasibility decision uses the per-tick fit below.
+        const auto stationary_target = LegIK::solveReachableFoot(FootTarget{path.toBody(target[i], 0.0)}, geo);
+        const auto travel = stationary_target
+            ? swingJointTravelTime(*issued, *stationary_target, geo, request.rate_scale) : std::nullopt;
+        if (static_rebase_s && travel) {
+            static_rebase_s = std::max(*static_rebase_s, *travel);
+        } else {
+            static_rebase_s.reset();
+        }
+    }
+    result.max_xy_rebase_m = max_rebase_m;
+    result.static_rebase_s = static_rebase_s;
+
+    const double prepare_s = request.budget.prepare_s;
+    for (int tick = 1; result.fitted_s < horizon_s - 1e-9; ++tick) {
+        const double time_s = std::min(horizon_s, tick * request.dt_s);
+        const double fraction = prepare_s > 0.0 ? std::min(1.0, time_s / prepare_s) : 1.0;
+        for (std::size_t i = 0; i < receivers.size(); ++i) {
+            const auto foot = receivers[i];
+            const auto& geo = geometry.legGeometry[foot];
+            const Vec3 body_target = path.toBody(start[i] + (target[i] - start[i]) * fraction, time_s);
+            const auto joints = foot_reachability::footInReachAnnulus(geo, body_target)
+                ? LegIK::solveReachableFoot(FootTarget{body_target}, geo) : std::nullopt;
+            if (!joints) {
+                result.limit = WaveReceiverLimit::Reach;
+                result.limiting_foot = foot;
+                return result;
+            }
+            const auto travel = swingJointTravelTime(previous[i], *joints, geo, request.rate_scale);
+            if (!travel || *travel > time_s - result.fitted_s + 1e-9) {
+                result.limit = WaveReceiverLimit::Rate;
+                result.limiting_foot = foot;
+                return result;
+            }
+            previous[i] = *joints;
+        }
+        result.fitted_s = time_s;
+    }
+    result.limit = WaveReceiverLimit::Fits;
+    return result;
+}
+
+}  // namespace
+
 std::array<WavePathCandidate, 2> previewWavePaths(const WavePathRequest& request,
                                                 const HexapodGeometry& geometry) {
     std::array<WavePathCandidate, 2> candidates{};
@@ -963,6 +1040,10 @@ std::array<WavePathCandidate, 2> previewWavePaths(const WavePathRequest& request
             }
         }
         candidate.assessment = assessWaveBooking(candidate.budget);
+        if (candidate.budget.support_s > 0.0) {
+            candidate.receiver_fit = fitWaveReceiverPath(request, path, receivers, anchors, geometry,
+                                                         candidate.budget.support_s);
+        }
     }
     return candidates;
 }
@@ -1009,6 +1090,16 @@ const char* waveBookingLimitName(WaveBookingLimit limit) {
     return "invalid_evidence";
 }
 
+const char* waveReceiverLimitName(WaveReceiverLimit limit) {
+    switch (limit) {
+        case WaveReceiverLimit::MissingCommand: return "missing_command";
+        case WaveReceiverLimit::Reach: return "reach";
+        case WaveReceiverLimit::Rate: return "rate";
+        case WaveReceiverLimit::Fits: return "fits";
+    }
+    return "missing_command";
+}
+
 std::array<char, 32> number(std::optional<double> value) {
     std::array<char, 32> buffer{};
     appendJsonNumber(buffer.data(), buffer.size(),
@@ -1047,7 +1138,9 @@ void traceWavePath(const WavePathCandidate& candidate, std::uint64_t time_us,
         "\"support_limit\":%d,\"limiting_leg\":%d,\"preparation_s\":%s,\"flight_s\":%s,"
         "\"landing_shift_m\":%s,"
         "\"release_speed_mps\":%s,\"travel_and_descent_s\":%s,\"touchdown_proof_s\":%s,"
-        "\"clearance_budget_s\":%s,\"following_support_s\":%s}\n",
+        "\"clearance_budget_s\":%s,\"following_support_s\":%s,"
+        "\"receiver_fit\":\"%s\",\"receiver_limiting_foot\":%d,\"receiver_fit_s\":%s,"
+        "\"receiver_max_xy_rebase_m\":%s,\"receiver_static_rebase_s\":%s}\n",
         static_cast<unsigned long long>(time_us), static_cast<unsigned long long>(sample_id),
         stage, candidate.body_path == BodyPathKind::Slowdown ? "brake" : "continue", budget.donor,
         budget.receiving_mask, waveBookingLimitName(assessment.limit),
@@ -1057,7 +1150,10 @@ void traceWavePath(const WavePathCandidate& candidate, std::uint64_t time_us,
         number(swing ? std::optional{candidate.landing_shift_m} : std::nullopt).data(),
         number(vecNorm(candidate.release_pose.velocity_world)).data(),
         number(budget.travel_and_descent_s).data(), number(budget.touchdown_proof_s).data(),
-        number(assessment.clearance_budget_s).data(), number(budget.following_support_s).data());
+        number(assessment.clearance_budget_s).data(), number(budget.following_support_s).data(),
+        waveReceiverLimitName(candidate.receiver_fit.limit), candidate.receiver_fit.limiting_foot,
+        number(candidate.receiver_fit.fitted_s).data(), number(candidate.receiver_fit.max_xy_rebase_m).data(),
+        number(candidate.receiver_fit.static_rebase_s).data());
 }
 
 

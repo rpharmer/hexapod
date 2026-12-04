@@ -95,9 +95,22 @@ void traceWaveBooking(const WaveBookingBudget& budget, std::uint64_t time_us,
                       std::uint64_t sample_id, const char* stage, const char* timing_basis,
                       std::optional<double> braked_support_s = std::nullopt);
 
+enum class WaveReceiverLimit { MissingCommand, Reach, Rate, Fits };
+
+// Fit the commanded stance separately from the measured support hull.
+struct WaveReceiverFit {
+    WaveReceiverLimit limit{WaveReceiverLimit::MissingCommand};
+    int limiting_foot{-1};
+    double fitted_s{};
+    std::optional<double> max_xy_rebase_m;
+    // Joint travel at the starting body pose, for diagnostics only.
+    std::optional<double> static_rebase_s;
+};
+
 struct WavePathRequest {
     SupportExchangePose measured_pose;
     std::array<std::optional<Vec3>, kNumLegs> measured_plants_world{};
+    std::array<std::optional<LegState>, kNumLegs> issued_receivers{};
     Vec3 projected_com_body;
     Vec3 landing_world;
     LegState issued;
@@ -115,6 +128,7 @@ struct WavePathCandidate {
     BodyPathKind body_path{BodyPathKind::Continue};
     SupportExchangePose release_pose{};
     WaveSupportForecast support{};
+    WaveReceiverFit receiver_fit;
     std::optional<RateFeasibleSwing> swing;
     double landing_shift_m{};
     WaveBookingBudget budget;

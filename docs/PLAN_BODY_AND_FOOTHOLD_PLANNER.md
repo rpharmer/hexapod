@@ -840,6 +840,69 @@ leg 4 failure also reproduced its archived physics digest and
 existing incomplete-route verdict. The replay outputs for this
 batch are under `/var/tmp/hexapod-wave-candidate.ICCYcS`.
 
+### Leg 3 supported rebase trial
+
+The controlled simulation trial starts one 5 ms tick after the leg 3
+booking at 46.415 s. The reference and trials use the same replay prefix,
+receiver set, gait command and original booking deadline. The trial uses
+scratch simulation builds for live command changes.
+
+| Change during the booked exchange | Planar speed after 80 ms | Leg 3 outcome |
+| --- | ---: | --- |
+| None | 84 mm/s | Missed lift, clearance unconfirmed through 205 ms |
+| Zero planar and yaw twist at the body interface | 104 mm/s | Booking expired before release |
+| Issue receiver targets for the brake pose using the last issued toe anchors | 113 mm/s | Lost support 155 ms after release |
+| Combine the brake pose with the zero twist request | 143 mm/s | Lost support 40 ms after release |
+| Move the receiver targets toward the measured plants over the existing 80 ms preparation interval | 92 mm/s | Verified clearance in 95 ms and loaded landing before the deadline |
+
+The initial speed was 15 mm/s, and the exponential brake forecast
+predicted 6 mm/s at 80 ms. The trials do not validate that decay model.
+Changing only the body twist left the stance path in charge. The
+pose-only trial preserved the previous command anchors, which required
+up to 19.5 mm of reach correction as the body moved away from its
+reference. Gradually reducing the receiver command offset cut the peak
+reach correction to 0.4 mm. The positive replacement retained the
+ordinary twist request and gravity-axis stance target while applying
+the horizontal rebase and body pose reference to the receiving feet.
+
+In the positive run, leg 3 released at 46.500 s. The staged swing
+had a 140 ms clearance cutoff. Two raw clearance samples confirmed
+departure after 95 ms, with a peak clearance of 6.4 mm. The executor
+closed the supported landing at 46.860 s, inside the 46.910 s
+return deadline. Leg 2 booked with 14.6 mm of margin on the next tick.
+That exchange did not complete. The route still failed its
+locomotion gates. This is one supported replacement landing on a
+particular trial path, so its measured rise time belongs to that path.
+
+The shadow planner now reports the receiving servo fit separately
+from the measured support geometry. From the last issued joints, it
+checks a horizontal rebase to the measured plants at the command
+cadence, preserving the initial issued world height for this
+kinematic screen. It then follows the same candidate body path
+through touchdown proof. It reports the first receiver blocked by
+reach or joint rate and the amount of rebase implied by the snapshot.
+The real trial retained the live vertical stance command. Load and
+body-path tracking still need separate observations.
+
+The archived brake candidate at 46.500 s retained 415 ms of measured
+support geometry but failed its receiver rate fit on leg 1 on the
+first tick. The measured and issued receiver toes were separated by
+up to 22.6 mm horizontally. The corresponding initial-pose joint
+travel would take 52 ms with 5 ms left in the proposed release
+preparation. At booking, the same diagnostic was 148 ms with 85 ms
+allowed. Receiver preparation therefore needs to be planned earlier
+or carried over explicitly into the supported swing. Do not budget a
+fresh one-tick rebase when starting from an already active stance
+trajectory.
+
+The next sim trial should keep the receiver path continuous across
+preparation, release and handback. Fit the remainder from the
+actual issued joints, monitor the held receiver loads and track the
+next donor through its own loaded landing. Compare that pair of
+completed exchanges and the original route progress before considering
+live use. Source overlays, the raw replay traces and the machine
+readable audits are under `/var/tmp/hexapod-wave-brake-trial.Yupd13`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and
