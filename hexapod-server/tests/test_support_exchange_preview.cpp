@@ -13,6 +13,7 @@
 
 #include <cmath>
 #include <cstdlib>
+#include <numeric>
 #include <iostream>
 #include <limits>
 
@@ -154,6 +155,31 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testWaveStanceHandback() {
+    WaveStanceHandback handback;
+    constexpr std::uint64_t lost_budget_us = 46'275'000;
+    constexpr double issued_z = .0207;
+    constexpr double stance_z = .0064;
+    constexpr double response_s = .080;
+    if (handback.update(lost_budget_us - 5'000, true, issued_z, stance_z, response_s)) {
+        return fail("preparation owns the stance target until it is deferred");
+    }
+    const auto start = handback.update(lost_budget_us, false, issued_z, stance_z, response_s);
+    const auto middle = handback.update(lost_budget_us + 40'000, false, stance_z, stance_z, response_s);
+    if (!start || !middle || !near(*start, issued_z) || !near(*middle, std::midpoint(issued_z, stance_z))) {
+        return fail("a missed departure must return smoothly from its last issued position");
+    }
+    if (handback.update(lost_budget_us + 80'000, false, issued_z, stance_z, response_s) ||
+        handback.update(lost_budget_us + 85'000, false, issued_z, stance_z, response_s)) {
+        return fail("the deferred departure must return stance ownership on time");
+    }
+    handback.update(lost_budget_us + 90'000, true, issued_z, stance_z, response_s);
+    if (handback.update(lost_budget_us, false, issued_z, stance_z, response_s)) {
+        return fail("clock reversal must discard the handback anchor");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testWorldDeparture(const HexapodGeometry& geometry) {
     constexpr std::uint64_t start_us = 1'000'000;
     constexpr double dt = .005;
@@ -270,6 +296,7 @@ int main() {
     auto geometry = defaultHexapodGeometry();
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldDeparture(geometry); status != EXIT_SUCCESS) return status;
+    if (const int status = testWaveStanceHandback(); status != EXIT_SUCCESS) return status;
 
     if (const int status = testGroundRecoveryDescent(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testLiveWaveFitterWithinCadenceBudget(geometry); status != EXIT_SUCCESS) {

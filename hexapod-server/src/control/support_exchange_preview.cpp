@@ -428,6 +428,33 @@ std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
     return result;
 }
 
+std::optional<double> WaveStanceHandback::update(std::uint64_t now_us, bool preparing,
+    double issued_world_z, double stance_world_z, double response_s) {
+    if (!now_us || now_us < last_us_ || !std::isfinite(issued_world_z) || !std::isfinite(stance_world_z) ||
+        !(std::isfinite(response_s) && response_s > 0.0)) {
+        *this = {};
+        return std::nullopt;
+    }
+    last_us_ = now_us;
+    if (preparing) {
+        was_preparing_ = true;
+        restore_us_ = 0;
+        return std::nullopt;
+    }
+    if (was_preparing_) {
+        was_preparing_ = false;
+        restore_us_ = now_us;
+        from_world_z_ = issued_world_z;
+    }
+    if (!restore_us_) return std::nullopt;
+    const double u = static_cast<double>(now_us - restore_us_) * 1e-6 / response_s;
+    if (u >= 1.0 - 1e-9) {
+        restore_us_ = 0;
+        return std::nullopt;
+    }
+    return std::lerp(from_world_z_, stance_world_z, u * u * (3.0 - 2.0 * u));
+}
+
 std::optional<WaveDeparturePreview> previewWaveDeparture(
     const SupportExchangePose& pose, const LegGeometry& leg, const LegState& issued,
     const LegState& measured, unsigned receiving_mask,

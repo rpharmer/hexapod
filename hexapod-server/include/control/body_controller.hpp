@@ -266,6 +266,7 @@ private:
         bool finish_descent{};
     };
     std::array<WaveStandbyFoot, kNumLegs> wave_standby_feet_{};
+    std::array<WaveStanceHandback, kNumLegs> wave_stance_handbacks_{};
     std::array<double, kNumLegs> wave_support_filtered_load_n_{};
     std::uint64_t wave_support_load_sample_{};
     std::optional<WaveExchangeWindow> wave_exchange_window_;

@@ -471,6 +471,8 @@ after a measured WAVE reservation.
 The simulation-only `--wave-vertical-departure` experiment fits a vertical
 lift and the remaining swing inside the existing measured handoff slot.
 It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wait`.
+Add `--wave-stance-handback` to compare a bounded vertical return to
+stance when a prepared lift is deferred. Both options are opt-in.
 
 Use the same measured-return settings with
 `--case wave-opening-stop-during-drain`,

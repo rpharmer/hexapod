@@ -85,6 +85,7 @@ void BodyController::reset() {
     wave_exchange_window_.reset();
     measured_handoff_ = {};
     wave_standby_feet_.fill({});
+    wave_stance_handbacks_.fill({});
     wave_support_load_sample_ = 0;
     have_stance_pos_.fill(false);
     latched_stance_pos_.fill(Vec3{});
@@ -1288,6 +1289,10 @@ LegTargets BodyController::update(const RobotState& est,
     }();
     const bool vertical_departure = vertical_departure_enabled && prepare_backup &&
         wave_ascent_wait_enabled && measuredHandoffEnabled();
+    static const bool stance_handback_enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_STANCE_HANDBACK");
+        return value && std::string_view(value) == "1";
+    }();
     static const bool apex_search = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_APEX_SEARCH");
         return value && std::string_view(value) == "1";
@@ -4986,11 +4991,12 @@ LegTargets BodyController::update(const RobotState& est,
                     geo, &target, goal, kFootReachInsetM).pos_body_m;
             }
         }
-        if (vertical_departure && raw_wave_contact && used_stance_kinematics && unload_wave_donor &&
-            wave_exchange_donor_ == leg && wave_exchange_window_ &&
-            measured_handoff_.state() == MeasuredHandoffCoordinator::State::Preparing &&
+        const bool preparing_vertical_departure = vertical_departure && raw_wave_contact &&
+            used_stance_kinematics && unload_wave_donor && wave_exchange_donor_ == leg &&
+            wave_exchange_window_ && measured_handoff_.state() == MeasuredHandoffCoordinator::State::Preparing &&
             est.joint_state_quality[leg].position_valid &&
-            est.joint_state_quality[leg].source == JointStateSource::Simulated) {
+            est.joint_state_quality[leg].source == JointStateSource::Simulated;
+        if (preparing_vertical_departure) {
             // Take out the queued ground stroke during preparation. Preserve
             // the commanded unloading height and approach measured world XY.
             const auto& geo = geometry_.legGeometry[emit_index];
@@ -5003,6 +5009,28 @@ LegTargets BodyController::update(const RobotState& est,
                 1e-6 / kLoadResponseS, 0.0, 1.0);
             target = foot_reachability::clampFootPositionAlongStroke(geo, &target,
                 target + correction * blend, kFootReachInsetM).pos_body_m;
+        }
+        auto& stance_handback = wave_stance_handbacks_[emit_index];
+        if (stance_handback_enabled && vertical_departure && native_bundle && walking &&
+            intent.gait == GaitType::WAVE && used_stance_kinematics && measured_pose_valid && issued_targets && command_dt_s > 0.0 &&
+            safety.leg_enabled[leg] && !safety.torque_cut && !safety.inhibit_motion &&
+            !(wave_step && wave_step->active() && wave_step->leg() == leg)) {
+            const auto& geo = geometry_.legGeometry[emit_index];
+            const Vec3 issued = LegFK{}.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m;
+            Vec3 world = measured_origin + measured_rotation * target;
+            const auto height = stance_handback.update(exchange_now, preparing_vertical_departure,
+                measured_origin.z + (measured_rotation * issued).z, world.z, kLoadResponseS);
+            if (height) {
+                world.z = *height;
+                const Vec3 requested = measured_rotation.transpose() * (world - measured_origin);
+                target = foot_reachability::clampFootPositionAlongStroke(
+                    geo, &target, requested, kFootReachInsetM).pos_body_m;
+                Vec3 velocity_world = measured_rotation * target_vel;
+                velocity_world.z = (measured_rotation * (target - issued)).z / command_dt_s;
+                target_vel = measured_rotation.transpose() * velocity_world;
+            }
+        } else {
+            stance_handback = {};
         }
         if (wave_step && wave_step->active() && wave_step->leg() == leg) {
             const auto& geo = geometry_.legGeometry[emit_index];

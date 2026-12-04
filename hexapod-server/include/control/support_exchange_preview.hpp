@@ -38,6 +38,19 @@ std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
 
 struct RateFeasibleSwing;
 
+// Restore stance height from the last issued toe if a prepared lift is deferred.
+class WaveStanceHandback {
+public:
+    std::optional<double> update(std::uint64_t now_us, bool preparing, double issued_world_z,
+                                 double stance_world_z, double response_s);
+
+private:
+    bool was_preparing_{};
+    std::uint64_t last_us_{};
+    std::uint64_t restore_us_{};
+    double from_world_z_{};
+};
+
 struct WaveDeparturePreview {
     double weakest_projected_load_n{};
     int limiting_foot{-1};

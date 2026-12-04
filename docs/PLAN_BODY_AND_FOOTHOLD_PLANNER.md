@@ -634,6 +634,80 @@ reports only missing alternate coverage with that same digest.
 The captures and scratch variants are under
 `/var/tmp/hexapod-staged-departure.SmhH0J`.
 
+### Sustained unload and stance height recovery (2026-12-04)
+
+The unsuccessful leg 4 booking can run out of actuator time before
+its absolute deadline. At that boundary the unloading term stopped
+while the donor continued in stance kinematics. The issued height
+target went from about 3 mm above the measured ground reference to
+12 mm below in one 5 ms sample. The simulation-only
+`--wave-stance-handback` comparison fades out that vertical
+correction from the last issued target over one existing preparation
+response interval. It keeps the nominal stance XY, leaves the release
+and deadline logic in place, and resets on clock reversal or loss
+of the ordinary WAVE stance context.
+
+In the continuous preparation trial, leg 4 met both release samples
+and committed at 46.255 s. The primary support failed 75 ms later.
+The old L3/R2/L1 triangle had lost L3 and the R3 backup had dropped
+out. R2/L2/L1 still carried load, but its raw ground-plane margin
+was about 5.8 mm even before the required inset. This was a real gap
+in qualified support. The toe's physical clearance stayed below
+0.07 mm in that window despite an issued apex nearly 8 mm above the
+ground reference.
+
+A bounded load-feedback preparation started from the observed floor
+and obtained the same leg 4 release. A trapezoidal world path used
+the same joint-rate limit and booked slot and fit about 26 mm of
+horizontal travel. The support lasted the full 120 ms. The foot
+still cleared only 0.15 mm and the owner returned a missed lift.
+A separate feedback variant completed the full route at 292/297
+but skipped leg 4 and still missed the clearance and exchange gates.
+
+| Flight change from the trapezoidal control | Leg 4 outcome | Peak measured clearance |
+| --- | --- | ---: |
+| Original stance commands | Missed lift at 120 ms | 0.15 mm |
+| Chassis-height correction capped at 2 mm | Support lost at 50 ms | 0.12 mm |
+| Chassis-height correction capped at 4 mm | Missed lift at 125 ms | 0.73 mm |
+| Hold the primary's issued world XY | Qualification failed | 0.41 mm |
+| Hold the primary's issued world XYZ | Qualification failed | 0.11 mm |
+
+The matched height comparison reproduced the trapezoidal control
+digest. The larger height correction helped the toe leave the plane
+without reaching the existing 2 mm requirement. Adding a rigid
+receiver hold left the same trade-off. These control changes remain
+scratch experiments.
+
+The final 80 ms vertical handback reduced the first drop from
+15.1 mm to 0.22 mm and completed the route at 292/296. It exactly
+reproduced the earlier 80 ms trial digest. The matched handback-off
+comparison reproduced the archived 259/264 run and its two verified
+touchdowns. With handback on, the later L1 step reported landed but
+scored 1.968 mm of physical clearance. At that peak the estimated
+toe was 2.307 mm above its recorded ground reference. The independent
+loaded-touchdown qualification failed and only the first touchdown
+verified. The 40 ms handback ended earlier with a different miss.
+The handback remains a separate simulation opt-in.
+
+Six focused tests pass, including recovery from the captured height
+discontinuity and reset on clock reversal. The reference and forced
+refusal each preserve the exact 294/294 physics digest. The integrated
+vertical-departure comparison with handback enabled still loses
+support on the first owned WAVE step, exactly as the archived
+vertical-departure comparison.
+
+The next planner decision needs to choose a support group and a
+longer usable vertical departure before booking. The current
+experiment can prove unload and sustain its existing slot, but
+the donor is still on the floor when horizontal travel would need
+to begin. Re-evaluate a shorter foothold or a different donor with
+a measured loaded-rise forecast and reserve time for the following
+exchange. Keep the physical clearance and loaded touchdown proofs
+as the acceptance criterion.
+
+Full-start captures and source overlays are under
+`/var/tmp/hexapod-wave-load-plateau.wnh1Bs`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

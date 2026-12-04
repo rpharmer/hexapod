@@ -458,6 +458,8 @@ marginal fitted swing. These options are simulation experiments.
 The simulation-only `--wave-vertical-departure` experiment fits a vertical
 lift and the remaining swing inside the existing measured handoff slot.
 It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wait`.
+Add `--wave-stance-handback` to compare a bounded vertical return to
+stance when a prepared lift is deferred. Both options are opt-in.
 
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot
