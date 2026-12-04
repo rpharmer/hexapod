@@ -48,7 +48,8 @@ public:
     bool commit(int leg, std::uint64_t now, std::uint64_t sample, bool authorized,
                 const RateFeasibleSwing& plan, double ground_z_m, bool follow_ground = false,
                 double ascent_wait_s = 0.0, std::optional<double> loaded_landing_window_s = std::nullopt,
-                std::optional<SupportReservation> support = std::nullopt) {
+                std::optional<SupportReservation> support = std::nullopt,
+                bool alternate_touchdown = false) {
         if (plan_ || !authorized || !now || !sample || leg < 0 || leg >= kNumLegs ||
             !std::isfinite(ground_z_m) || !(plan.duration_s > 0 && plan.duration_s <= kMaximumSwingS) ||
             !(plan.lift_s > 0 && plan.arrival_s >= plan.lift_s && plan.arrival_s <= plan.duration_s) ||
@@ -85,6 +86,7 @@ public:
         last_sample_ = sample;
         ground_z_m_ = ground_z_m;
         follow_ground_ = follow_ground;
+        alternate_touchdown_ = alternate_touchdown;
         ascent_wait_s_ = ascent_wait_s;
         loaded_landing_window_s_ = loaded_landing_window_s;
         confirmed_delay_s_ = 0.0;
@@ -145,6 +147,11 @@ public:
         const double arrival = plan_->arrival_s + descentDelay(elapsed);
         const double deadline = plan_->duration_s + loaded_landing_window_s_.value_or(kLandingGraceS);
         return elapsed >= arrival && deadline <= elapsed + remaining_s + 1e-12;
+    }
+
+    /** Stop the current swing while retaining its terminal handback. */
+    void interrupt() {
+        if (plan_) end(Outcome::Interrupted);
     }
 
     /** Last terminal observe result, if the step ended since the previous take. */
@@ -248,6 +255,15 @@ public:
     [[nodiscard]] double duration() const { return plan_->duration_s; }
     [[nodiscard]] double groundZ() const { return ground_z_m_; }
     [[nodiscard]] bool followsGround() const { return follow_ground_; }
+    // A changed foothold may use a fresh paired simulator contact and load for
+    // landing proof. It uses the ordinary clearance evidence during ascent.
+    [[nodiscard]] bool needsAlternateLandingSample(std::uint64_t now) const {
+        if (!plan_ || !alternate_touchdown_ || !flew_ || now <= last_us_) {
+            return false;
+        }
+        const double elapsed = elapsedSeconds(now);
+        return elapsed >= plan_->arrival_s + confirmed_delay_s_ - 1e-9;
+    }
     [[nodiscard]] const SupportReservation* supportReservation() const {
         return plan_ && support_ ? &*support_ : nullptr;
     }
@@ -328,6 +344,7 @@ private:
     unsigned loaded_landing_ticks_{};
     bool flew_{};
     bool follow_ground_{};
+    bool alternate_touchdown_{};
     std::optional<Outcome> last_outcome_{};
 };
 

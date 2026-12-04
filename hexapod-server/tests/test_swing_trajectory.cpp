@@ -294,6 +294,33 @@ int main() {
         std::cerr << "FAIL: WAVE executor must distinguish grounded, stale, and uncompleted steps\n";
         return EXIT_FAILURE;
     }
+    auto alternate = fitted;
+    alternate.lift_s = .050;
+    alternate.arrival_s = .135;
+    alternate.duration_s = .165;
+    const auto prepare_alternate_landing = [&] {
+        step = {};
+        return step.commit(5, 5'000'000, 400, true, alternate, 0.0, true, .025, .050,
+                           std::nullopt, true) &&
+            !step.needsAlternateLandingSample(5'135'000) &&
+            step.observe(5'060'000, 412, true, false, .003) == StepOutcome::Running &&
+            step.observe(5'065'000, 413, true, false, .003) == StepOutcome::Running &&
+            !step.needsAlternateLandingSample(5'145'000) &&
+            step.needsAlternateLandingSample(5'150'000);
+    };
+    if (!prepare_alternate_landing() ||
+        step.observe(5'210'000, 442, true, true, 0, true) != StepOutcome::Running ||
+        step.observe(5'215'000, 443, true, true, 0, true) != StepOutcome::Landed ||
+        step.needsAlternateLandingSample(5'220'000) ||
+        !prepare_alternate_landing() ||
+        step.observe(5'210'000, 442, true, true, 0, true) != StepOutcome::Running ||
+        step.observe(5'215'000, 443, true, true, 0, false) != StepOutcome::LandingTimeout ||
+        !prepare_alternate_landing() ||
+        step.observe(5'210'000, 442, true, true, 0, true) != StepOutcome::Running ||
+        step.observe(5'220'000, 444, true, true, 0, true) != StepOutcome::LandingTimeout) {
+        std::cerr << "FAIL: alternate touchdown needs two loaded samples after arrival and by the original deadline\n";
+        return EXIT_FAILURE;
+    }
     WaveStepExecutor::SupportReservation support_reservation;
     for (const int foot : {1, 2, 4}) support_reservation.stance_world[foot] = Vec3{};
     constexpr auto incoming = std::uint64_t{1} << ((1u << 1) | (1u << 2) | (1u << 5));

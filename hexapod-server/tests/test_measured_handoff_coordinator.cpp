@@ -52,7 +52,7 @@ void testPreSlewRequestedMotionChange() {
 
 Handoff::Feedback sample(std::uint64_t id, std::uint64_t elapsed_us) {
     return {id, kStart + elapsed_us, kSupport, true, true,
-        Handoff::SupportProof{kSupport, {.250, WaveSupportForecast::Limit::None}}, .120, false};
+        Handoff::SupportProof{kSupport, {.250, WaveSupportForecast::Limit::None}}, .120};
 }
 
 Handoff::Decision observe(Handoff& handoff, const Handoff::Feedback& feedback) {
@@ -100,14 +100,24 @@ void testDelayedReleaseAndLanding() {
     check(observe(handoff, sample(16, 35'000)).action == Action::Release,
         "pending donor releases on fresh proof");
 
-    auto landing = sample(17, 40'000);
-    landing.donor_return_loaded = true;
-    check(observe(handoff, landing).state == State::InFlight, "one landing sample is insufficient");
-    check(observe(handoff, landing).state == State::InFlight, "duplicate cannot confirm landing");
-    landing = sample(18, 45'000);
-    landing.donor_return_loaded = true;
-    check(observe(handoff, landing).state == State::Landed, "two fresh loaded samples close the exchange");
-    check(!handoff.activeRequest(), "landing returns ownership");
+    check(handoff.acknowledgeCommit(kStart + 35'000), "executor acknowledges the release");
+    using StepOutcome = WaveStepExecutor::Outcome;
+    const RateFeasibleSwing swing{.lift_s = .050, .arrival_s = .100, .duration_s = .120};
+    WaveStepExecutor step;
+    check(step.commit(2, kStart + 35'000, 16, true, swing, 0.0, true, 0.0, .050),
+        "executor commits the booked flight");
+    // These two fresh loaded samples still belong to the starting plant.
+    check(step.observe(kStart + 40'000, 17, true, true, 0.0, true) == StepOutcome::Running &&
+          observe(handoff, sample(17, 40'000)).state == State::InFlight &&
+          step.observe(kStart + 45'000, 18, true, true, 0.0, true) == StepOutcome::Running &&
+          observe(handoff, sample(18, 45'000)).state == State::InFlight &&
+          handoff.inhibitsNewDeparture(), "grounded preload cannot return ownership");
+    check(step.observe(kStart + 155'000, 40, true, true, 0.0, true) == StepOutcome::Running &&
+          step.observe(kStart + 160'000, 41, true, true, 0.0, true) == StepOutcome::MissedLift &&
+          step.takeLastOutcome() == StepOutcome::MissedLift,
+        "executor distinguishes an unlifted donor from a touchdown");
+    check(handoff.finish(Handoff::Terminal::MissedLift).state == State::Cancelled &&
+          !handoff.inhibitsNewDeparture(), "missed lift releases ownership exactly once");
 }
 
 void testFeedbackAndExpiry() {
@@ -173,14 +183,10 @@ void testRecovery() {
     feedback = sample(68, 305'000);
     feedback.loaded_support_mask = 0;
     feedback.body_within_path = false;
-    feedback.donor_return_loaded = true;
-    check(observe(handoff, feedback).state == State::Returning, "recovery waits for loaded return");
-    feedback = sample(70, 315'000);
-    feedback.donor_return_loaded = true;
-    check(observe(handoff, feedback).state == State::Returning, "gap resets landing proof");
-    feedback = sample(71, 320'000);
-    feedback.donor_return_loaded = true;
-    check(observe(handoff, feedback).state == State::Landed, "measured return finishes recovery");
+    check(observe(handoff, feedback).state == State::Returning,
+        "support updates cannot finish the bounded return");
+    check(handoff.finish(Handoff::Terminal::Landed).state == State::Landed,
+        "executor terminal finishes recovery");
     check(!handoff.ownsBoundedReturn() && !handoff.inhibitsNewDeparture() &&
           handoff.boundedReturnBudgetS(kStart + 320'000) == 0.0,
         "landing clears bounded-return ownership and departure inhibit");
@@ -231,7 +237,7 @@ void testRecordedApproachHorizon() {
             "braking counterfactual would appear to have adequate time");
         const Handoff::Feedback feedback{++id, fit.time_us, kEligible, true, true,
             Handoff::SupportProof{kCandidate, {fit.max_measured_support_s, WaveSupportForecast::Limit::None}},
-            fit.fit_s, false};
+            fit.fit_s};
         const auto decision = observe(handoff, feedback);
         check(decision.state == State::Preparing && decision.action == Action::None &&
               decision.reason == Reason::SupportHorizon,
@@ -271,7 +277,7 @@ void testPairedRetainGateNoninterferenceComparison() {
     for (const auto& fit : fits) {
         const Handoff::Feedback feedback{++id, fit.time_us, kEligible, true, true,
             Handoff::SupportProof{kCandidate, {fit.max_measured_support_s, WaveSupportForecast::Limit::None}},
-            fit.fit_s, false};
+            fit.fit_s};
         const auto held = observe(target, feedback);
         const auto idle = observe(comparison, feedback);
         check(held.state == State::Preparing && held.action == Action::None &&
@@ -290,9 +296,9 @@ void testPairedRetainGateNoninterferenceComparison() {
     check(open_target.book({4, kCandidate, *window, 5'000}),
         "opening retain-gate fork needs the same booked window");
     const Handoff::Feedback first{100, kReady + 10'000, kEligible, true, true,
-        Handoff::SupportProof{kCandidate, {.400, WaveSupportForecast::Limit::None}}, .200, false};
+        Handoff::SupportProof{kCandidate, {.400, WaveSupportForecast::Limit::None}}, .200};
     const Handoff::Feedback second{101, kReady + 15'000, kEligible, true, true,
-        Handoff::SupportProof{kCandidate, {.400, WaveSupportForecast::Limit::None}}, .200, false};
+        Handoff::SupportProof{kCandidate, {.400, WaveSupportForecast::Limit::None}}, .200};
     check(observe(open_target, first).state == State::Preparing &&
           observe(open_target, second).action == Action::Release,
         "paired target releases once consecutive measured proof clears the retain gate");
@@ -335,6 +341,20 @@ void testOwnershipClockAndTerminalHandback() {
     release(expired);
     check(expired.finish(Terminal::Expired).state == State::Cancelled && !expired.activeRequest(),
         "hard expiry clears ownership");
+
+    Handoff interrupted;
+    WaveStepExecutor stopped_step;
+    release(interrupted);
+    const RateFeasibleSwing swing{.lift_s = .050, .arrival_s = .100, .duration_s = .120};
+    check(stopped_step.commit(2, kStart + 15'000, 11, true, swing, 0.0),
+        "interruption case commits an owned executor");
+    stopped_step.interrupt();
+    stopped_step.interrupt();
+    check(stopped_step.leg() == 2 && !stopped_step.active() &&
+          stopped_step.takeLastOutcome() == WaveStepExecutor::Outcome::Interrupted &&
+          !stopped_step.takeLastOutcome(), "interruption preserves the donor and emits one terminal");
+    check(interrupted.finish(Terminal::Interrupted).state == State::Cancelled &&
+          !interrupted.ownsBoundedReturn(), "interruption returns ownership");
 
     // Stale acknowledge is refused; only the outstanding commit is accepted.
     Handoff pending;
@@ -420,20 +440,17 @@ void testCommandChangeRetainAgainstBookedDemand() {
     competing.window = {kStart + 25'000, kStart + 35'000, kStart + 325'000, .080};
     check(!airborne.book(competing), "competing departure stays refused while settling");
 
-    auto first_land = sample(13, 25'000);
-    first_land.donor_return_loaded = true;
-    check(observe(airborne, first_land).state == State::Returning, "first landing sample");
-    auto landing = sample(14, 30'000);
-    landing.donor_return_loaded = true;
-    check(observe(airborne, landing).state == State::Landed && !airborne.ownsBoundedReturn(),
-        "fresh load closes the reverse-owned return");
+    check(observe(airborne, sample(13, 25'000)).state == State::Returning,
+        "reverse-owned flight stays active until the executor terminal");
+    check(airborne.finish(Handoff::Terminal::Landed).state == State::Landed &&
+          !airborne.ownsBoundedReturn(), "executor touchdown closes the reverse-owned return");
 }
 
 Handoff::Request::BookedSupportPath trianglePath() {
     Handoff::Request::BookedSupportPath path{};
-    path.receiver_world[0] = Vec3{0.10, 0.0, 0.05};
-    path.receiver_world[3] = Vec3{-0.05, 0.0, 0.12};
-    path.receiver_world[4] = Vec3{-0.05, 0.0, -0.12};
+    path.receiver_world[0] = Vec3{0.10, 0.05, 0.0};
+    path.receiver_world[3] = Vec3{-0.05, 0.12, 0.0};
+    path.receiver_world[4] = Vec3{-0.05, -0.12, 0.0};
     path.acquisition_sample_id = 10;
     path.acquisition_us = kStart + 10'000;
     path.anchor_drift_m = 0.020;
@@ -445,9 +462,9 @@ Handoff::Feedback pathSample(std::uint64_t id, std::uint64_t elapsed_us, bool dr
                              bool unload = false) {
     auto feedback = sample(id, elapsed_us);
     feedback.has_measured_receivers = true;
-    feedback.measured_receiver_world[0] = Vec3{0.10 + (drift ? 0.05 : 0.0), 0.0, 0.05};
-    feedback.measured_receiver_world[3] = Vec3{-0.05, 0.0, 0.12};
-    feedback.measured_receiver_world[4] = Vec3{-0.05, 0.0, -0.12};
+    feedback.measured_receiver_world[0] = Vec3{0.10, 0.05 + (drift ? 0.05 : 0.0), 0.0};
+    feedback.measured_receiver_world[3] = Vec3{-0.05, 0.12, 0.0};
+    feedback.measured_receiver_world[4] = Vec3{-0.05, -0.12, 0.0};
     if (unload) feedback.loaded_support_mask = kSupport & ~(1u << 4);
     return feedback;
 }
@@ -461,8 +478,13 @@ void testBookedSupportPathEnvelope() {
         "identical measured anchors stay inside the envelope");
     const auto drifted = assessBookedSupportPath(
         trianglePath(), kSupport, kSupport, pathSample(1, 0, true).measured_receiver_world, true);
-    check(!drifted.anchors_held && drifted.worst_anchor_drift_m > 0.020,
-        "horizontal drift beyond the booked limit fails the path");
+    check(!drifted.anchors_held && std::abs(drifted.worst_anchor_drift_m - 0.050) < 1e-9,
+        "server-world Y drift beyond the booked limit fails the path");
+    auto raised = pathSample(1, 0).measured_receiver_world;
+    raised[0]->z += 0.050;
+    const auto vertical = assessBookedSupportPath(trianglePath(), kSupport, kSupport, raised, true);
+    check(vertical.ok() && vertical.worst_anchor_drift_m < 1e-9,
+        "height changes do not count as horizontal drift of a loaded receiver");
 
     Handoff held;
     auto req = request();
@@ -472,12 +494,9 @@ void testBookedSupportPathEnvelope() {
     check(observe(held, pathSample(11, 15'000)).action == Action::Release, "path release");
     check(held.acknowledgeCommit(kStart + 15'000), "path commit");
     check(held.supportGapSamples() == 0, "held anchors record no support gaps");
-    auto land1 = pathSample(12, 20'000);
-    land1.donor_return_loaded = true;
-    check(observe(held, land1).state == State::InFlight, "path first landing sample");
-    auto land2 = pathSample(13, 25'000);
-    land2.donor_return_loaded = true;
-    check(observe(held, land2).state == State::Landed && held.supportGapSamples() == 0,
+    check(observe(held, pathSample(12, 20'000)).state == State::InFlight,
+        "owner monitors the booked support path during flight");
+    check(held.finish(Handoff::Terminal::Landed).state == State::Landed && held.supportGapSamples() == 0,
         "committed return lands inside the original envelope with zero gaps");
 
     Handoff drifted_owner;
@@ -627,7 +646,7 @@ void testPlannerPublishFieldsRoundTrip() {
     req.booked_path.planner_binding = 0;
     req.booked_path.planner_body_path = 2;  // Hold
     req.booked_path.planner_sample_id = 42;
-    req.booked_path.donor_touchdown_world = Vec3{0.12, 0.0, -0.10};
+    req.booked_path.donor_touchdown_world = Vec3{0.12, -0.10, 0.0};
     req.booked_path.planner_fitted_arrival_s = 0.18;
     req.booked_path.planner_fitted_duration_s = 0.22;
     req.booked_path.planner_support_reserve_s = 0.05;

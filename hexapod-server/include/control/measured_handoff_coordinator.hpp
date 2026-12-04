@@ -32,7 +32,7 @@ public:
             std::uint64_t acquisition_us{};
             double margin_m{0.008};
             double inset_m{0.002};
-            /** Max horizontal (XZ) drift of a booked receiver before path fails. */
+            /** Max drift of a booked receiver in the server's Z-up world XY plane. */
             double anchor_drift_m{0.020};
             bool valid{false};
             /** Opt-in body/foothold planner publish (batch 4). Defaults inactive. */
@@ -64,8 +64,6 @@ public:
         // Forecast from measured motion. A commanded braking path is not proof.
         std::optional<SupportProof> measured_support;
         std::optional<double> fitted_swing_s;
-        // Per-sample contact and load evidence after a verified return.
-        bool donor_return_loaded{};
         /** Measured receiver world points matching the booked support path. */
         std::array<std::optional<Vec3>, kNumLegs> measured_receiver_world{};
         bool has_measured_receivers{false};
@@ -134,7 +132,6 @@ private:
     std::uint64_t released_us_{};
     std::uint64_t return_deadline_us_{};
     unsigned ready_samples_{};
-    unsigned landing_samples_{};
     unsigned support_gap_samples_{};
     bool awaiting_commit_{};
 };

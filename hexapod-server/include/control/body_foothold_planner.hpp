@@ -230,13 +230,11 @@ struct ReleaseCommitScreen {
 [[nodiscard]] Vec3 workingFrameTouchdownToBody(const Vec3& touchdown_world, double body_height_m);
 
 /** Retarget an already-fitted swing landing in body frame if the XY shift fits
- * the live apply budget and `fitRateFeasibleSwing` still closes in `slot_s`
- * (defaults to the baseline swing duration). */
+ * the live apply budget and the new descent fits the original schedule. */
 [[nodiscard]] RetargetResult tryRetargetSwingTouchdownDetailed(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
     double command_dt_s, double rate_scale,
-    double max_xy_shift_m = kMaxLiveTouchdownApplyM,
-    std::optional<double> slot_s = std::nullopt, bool settle_before_end = false);
+    double max_xy_shift_m = kMaxLiveTouchdownApplyM);
 
 [[nodiscard]] std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
@@ -246,11 +244,6 @@ struct ReleaseCommitScreen {
 /** True when `slot_s + landing_window_s` fits the original owner return budget. */
 [[nodiscard]] bool fitsOwnerDeadline(double slot_s, double landing_window_s,
                                      double owner_remain_s);
-
-/** Slot that leaves room for `landing_window_s` inside `owner_remain_s`, capped
- * by the baseline swing. NaN when confirmation cannot fit with a rate-feasible floor. */
-[[nodiscard]] double ownerFitSlotS(double baseline_slot_s, double landing_window_s,
-                                   double owner_remain_s, double command_dt_s);
 
 /** Release-path observation: booked proposal identity + retarget outcome.
  * Distinct from fresh planner `evaluate` diagnostics on the same tick. */
