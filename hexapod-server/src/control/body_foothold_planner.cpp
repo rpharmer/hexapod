@@ -893,9 +893,9 @@ ReleaseCommitScreen screenReleaseCommitTarget(const MeasuredSnapshot& snapshot,
         return out;
     }
 
-    // Following-step support uses measured body motion at release (pose keeps the
-    // snapshot twist). Support-triangle centroid remains the CoM proxy used by the
-    // WAVE following forecast helpers.
+    // Following-step / handback transition: measured body motion at release, with
+    // the fitted donor plant against the snapshot receiving feet (callers should
+    // stamp actual measured receivers into the snapshot before screening).
     auto pose = makePose(snapshot);
     const auto receivers = triangleFromMask(request.receiving_mask);
     std::array<std::optional<Vec3>, kNumLegs> all_anchors{};
@@ -924,6 +924,8 @@ ReleaseCommitScreen screenReleaseCommitTarget(const MeasuredSnapshot& snapshot,
     }
     all_anchors[static_cast<std::size_t>(request.donor)] = touchdown_world;
     const Vec3 projected_com_body{com_x / 3.0, com_y / 3.0, 0.0};
+    // Transition after the fitted swing arrives: receiving triangle + planted
+    // donor must still support when next_donor leaves.
     out.following_support_s = forecastFollowingWaveSupport(
         pose, geometry, all_anchors, request.donor, request.next_donor, projected_com_body,
         request.required_swing_s, kForecastMaxS, request.margin_m, request.inset_m);

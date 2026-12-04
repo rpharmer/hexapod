@@ -218,8 +218,9 @@ struct ReleaseCommitScreen {
 };
 
 /** Screen a working-frame touchdown against release pose anchors, clearance,
- * reach annulus and following-step support. Release screens keep measured body
- * motion; book-time helpers may still hold the body still. */
+ * reach annulus and following-step / handback transition support. Callers should
+ * stamp actual measured receiving feet into the snapshot. Release screens keep
+ * measured body motion; book-time helpers may still hold the body still. */
 [[nodiscard]] ReleaseCommitScreen screenReleaseCommitTarget(
     const MeasuredSnapshot& snapshot, const Request& request, const HexapodGeometry& geometry,
     const Vec3& touchdown_world, double path_lead_s = 0.0);

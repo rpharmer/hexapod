@@ -1374,6 +1374,25 @@ def loaded_owned_wave_landings(events, frames):
     return proofs
 
 
+def couple_live_alternate_loaded(commits, landings):
+    """Pair touchdown_applied commits with verified loaded landings on the same step."""
+    applied = [event for event in commits
+               if event.get("event", "commit") == "commit" and event.get("touchdown_applied")]
+    coupled = []
+    for commit in applied:
+        match = next(
+            (landing for landing in landings
+             if landing.get("leg") == commit.get("leg")
+             and abs(landing.get("commit_ms", -1) - commit.get("at_ms", -2)) < 1e-6
+             and landing.get("verified")),
+            None)
+        if match is not None:
+            coupled.append({"leg": commit["leg"], "commit_ms": commit["at_ms"],
+                            "deadline_ms": match.get("deadline_ms"),
+                            "end_ms": match.get("end_ms")})
+    return applied, coupled
+
+
 def audit_support_ownership(log, frames, wave_landings, tripod_returns):
     """Find phase-wrap target resets and ordinary departures after the lift veto."""
     owned_starts = {(round(row["commit_ms"] * 1000 / PERIOD_US) + 1, row["leg"]) for row in wave_landings}
@@ -2221,15 +2240,23 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                 "loaded_owned_wave_landings_verified"):
             result["failures"].append("wave_loaded_touchdown_not_exercised")
             result["pass"] = False
-        # Positive live-apply replay must exercise at least one alternate commit.
-        # Zero applied touchdowns is an explicit fail (baseline-only is not a score).
+        # Positive live-apply replay: the same alternate commit must also produce
+        # a verified loaded touchdown. Counting commits and landings separately
+        # allowed a touchdown_applied commit with an unverified/timeout end to
+        # look like a score.
         if settings.get("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_APPLY") == "1":
             commits = [e for e in result.get("wave_step_events", [])
                        if e.get("event") == "commit"]
-            applied = [e for e in commits if e.get("touchdown_applied")]
+            applied, coupled = couple_live_alternate_loaded(
+                commits, result.get("loaded_owned_wave_landings") or [])
             result["live_alternate_commits"] = len(applied)
+            result["live_alternate_loaded_verified"] = len(coupled)
+            result["live_alternate_loaded_landings"] = coupled
             if not applied:
                 result.setdefault("failures", []).append("live_alternate_commit_missing")
+                result["pass"] = False
+            elif not coupled:
+                result.setdefault("failures", []).append("live_alternate_loaded_unverified")
                 result["pass"] = False
         if name == WAVE_RAISED_SUPPORT_CASE:
             # R2 lands on the 3 mm platform. The plane gap and normal load

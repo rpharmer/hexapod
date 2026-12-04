@@ -2348,6 +2348,18 @@ LegTargets BodyController::update(const RobotState& est,
                             fk.footInBodyFrame(joints, geometry_.legGeometry[foot]).pos_body_m;
                         // Working-frame "world": body toe expressed with chassis at z=height.
                         evidence.stance_anchor_world = {toe_body.x, toe_body.y, toe_body.z + height};
+                        // Receiving feet: prefer measured/actual support points so release
+                        // screens and fresh search judge the fitted alternate against the
+                        // real triangle that must carry the handback / following transition.
+                        if (loaded_wave_support && (io.receiving_mask & (1u << foot)) != 0u &&
+                            loaded_wave_support->effective_support[static_cast<std::size_t>(foot)]) {
+                            const auto& actual =
+                                loaded_wave_support
+                                    ->actual_foot_xy_body_m[static_cast<std::size_t>(foot)];
+                            if (std::isfinite(actual.x) && std::isfinite(actual.y)) {
+                                evidence.stance_anchor_world = {actual.x, actual.y, 0.0};
+                            }
+                        }
                     }
                     io.request.intent_generation = 1;
                     io.request.proposal_identity = est.sample_id;
@@ -2734,6 +2746,53 @@ LegTargets BodyController::update(const RobotState& est,
                                     std::max(owner_remain_s, swing.duration_s + window_s);
                                 auto screen_request = io->request;
                                 screen_request.required_swing_s = swing.duration_s;
+                                // Handback / following transition: the receiving-group
+                                // next_donor is often unset (-1) when no receiver swings
+                                // before this slot ends. Resolve the next gait swing leg
+                                // (the first missed-exchange risk) so the alternate is
+                                // screened against that transition with actual receivers.
+                                if (screen_request.next_donor < 0) {
+                                    const double cycle_s =
+                                        gait.swing_duration_s / std::max(swing_span, 1e-6);
+                                    double best_lead = std::numeric_limits<double>::infinity();
+                                    int following = -1;
+                                    for (int candidate = 0; candidate < kNumLegs; ++candidate) {
+                                        if (candidate == leg || !safety.leg_enabled[candidate]) {
+                                            continue;
+                                        }
+                                        const double phase = gait.phase[candidate];
+                                        const double lead =
+                                            phase < duty
+                                                ? (duty - phase) * cycle_s
+                                                : ((deferred_exchange &&
+                                                    (*deferred_exchange)[candidate])
+                                                       ? 0.0
+                                                       : cycle_s);
+                                        if (lead < best_lead) {
+                                            best_lead = lead;
+                                            following = candidate;
+                                        }
+                                    }
+                                    screen_request.next_donor = following;
+                                }
+                                // Handback parity vs the release baseline plant: geometry
+                                // always screens; following is compared so an alternate
+                                // cannot regress the next-exchange horizon below baseline
+                                // (even when absolute min_following is unmet by both).
+                                body_foothold::ReleaseCommitScreen baseline_screen{};
+                                const bool have_following = screen_request.next_donor >= 0;
+                                if (have_following) {
+                                    const Vec3 baseline_world{
+                                        baseline_body.x, baseline_body.y,
+                                        baseline_body.z + io->request.stance_height_m};
+                                    auto baseline_request = screen_request;
+                                    baseline_request.following_step_required = false;
+                                    baseline_request.required_swing_s = baseline_slot_s;
+                                    baseline_screen = body_foothold::screenReleaseCommitTarget(
+                                        io->snapshot, baseline_request, geometry_,
+                                        baseline_world, screen_lead_s);
+                                }
+                                screen_request.following_step_required = false;
                                 const auto screen = body_foothold::screenReleaseCommitTarget(
                                     io->snapshot, screen_request, geometry_, touchdown_world,
                                     screen_lead_s);
@@ -2744,6 +2803,39 @@ LegTargets BodyController::update(const RobotState& est,
                                     outcome.swing.reset();
                                     live_retarget_trace.diagnostic_kind = "screen_fail";
                                     return false;
+                                }
+                                if (have_following) {
+                                    // Require the same min following horizon the planner
+                                    // uses for DeadEndNextStep, evaluated against actual
+                                    // receivers and the next gait swing leg. Prior tip
+                                    // plants cleared a disabled following check, then the
+                                    // first missed exchange booked at −67 mm margin.
+                                    if (!(std::isfinite(screen.following_support_s) &&
+                                          screen.following_support_s >=
+                                              screen_request.min_following_support_s -
+                                                  1e-12)) {
+                                        outcome.status =
+                                            body_foothold::RetargetStatus::ScreenFail;
+                                        outcome.swing.reset();
+                                        live_retarget_trace.diagnostic_kind =
+                                            "following_unproven";
+                                        live_retarget_trace.diagnostic_binding = static_cast<int>(
+                                            body_foothold::BindingConstraint::DeadEndNextStep);
+                                        return false;
+                                    }
+                                    if (baseline_screen.ok &&
+                                        std::isfinite(baseline_screen.following_support_s) &&
+                                        screen.following_support_s + 1e-9 <
+                                            baseline_screen.following_support_s) {
+                                        outcome.status =
+                                            body_foothold::RetargetStatus::ScreenFail;
+                                        outcome.swing.reset();
+                                        live_retarget_trace.diagnostic_kind =
+                                            "following_regress";
+                                        live_retarget_trace.diagnostic_binding = static_cast<int>(
+                                            body_foothold::BindingConstraint::DeadEndNextStep);
+                                        return false;
+                                    }
                                 }
                                 return true;
                             };
@@ -2862,9 +2954,41 @@ LegTargets BodyController::update(const RobotState& est,
                                             io->request.nominal_touchdown_s, search_slot_s);
                                         io->request.preparation_reserve_s = 0.0;
                                         io->request.landing_proof_reserve_s = 0.0;
-                                        io->request.measured_support_horizon_s = std::max(
-                                            io->request.measured_support_horizon_s,
-                                            search_slot_s + kGraceS);
+                                        // Preserve the measured support horizon from the
+                                        // exchange IO. Raising it to the search slot would
+                                        // hide InsufficientTime and admit plants that cannot
+                                        // hand back through the following transition.
+                                        // Resolve gait-wide next donor for evaluate's
+                                        // following score, but leave following_step_required
+                                        // as the exchange IO set it — the commit screen is
+                                        // what enforces handback parity vs baseline.
+                                        if (io->request.next_donor < 0) {
+                                            const double cycle_s =
+                                                gait.swing_duration_s / std::max(swing_span, 1e-6);
+                                            double best_lead =
+                                                std::numeric_limits<double>::infinity();
+                                            int following = -1;
+                                            for (int candidate = 0; candidate < kNumLegs;
+                                                 ++candidate) {
+                                                if (candidate == leg ||
+                                                    !safety.leg_enabled[candidate]) {
+                                                    continue;
+                                                }
+                                                const double phase = gait.phase[candidate];
+                                                const double lead =
+                                                    phase < duty
+                                                        ? (duty - phase) * cycle_s
+                                                        : ((deferred_exchange &&
+                                                            (*deferred_exchange)[candidate])
+                                                               ? 0.0
+                                                               : cycle_s);
+                                                if (lead < best_lead) {
+                                                    best_lead = lead;
+                                                    following = candidate;
+                                                }
+                                            }
+                                            io->request.next_donor = following;
+                                        }
                                         // Seed toward the booked plant but inside the apply
                                         // cap so evaluate's ±15 mm neighbors are apply-able
                                         // and not just the baseline plant itself.

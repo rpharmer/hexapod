@@ -26,6 +26,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     TRIPOD_MIXED_CASES,
     apply_interruption_expectations,
     audit_tripod_interruption,
+    couple_live_alternate_loaded,
 )
 
 CHANGE_MS = 49_430
@@ -1029,6 +1030,26 @@ def test_default_profile_and_rollback_stubs():
     check(cat["rollback_profile_stub"] == rollback, "§2 exposes rollback stub")
 
 
+def test_couple_live_alternate_loaded():
+    commits = [
+        {"event": "commit", "leg": 1, "at_ms": 45810.0, "touchdown_applied": True},
+        {"event": "commit", "leg": 2, "at_ms": 47000.0, "touchdown_applied": False},
+    ]
+    verified = {"leg": 1, "commit_ms": 45810.0, "deadline_ms": 46025.0,
+                "end_ms": 46020.0, "verified": True}
+    timeout = {"leg": 1, "commit_ms": 45810.0, "deadline_ms": 46025.0,
+               "end_ms": 46025.0, "verified": False}
+    applied, coupled = couple_live_alternate_loaded(commits, [verified])
+    check(len(applied) == 1 and len(coupled) == 1, "verified landing couples to alternate commit")
+    applied, coupled = couple_live_alternate_loaded(commits, [timeout])
+    check(len(applied) == 1 and not coupled,
+          "timeout landing must not couple as a positive score")
+    applied, coupled = couple_live_alternate_loaded(
+        [{"event": "commit", "leg": 1, "at_ms": 1.0, "touchdown_applied": False}],
+        [verified])
+    check(not applied and not coupled, "baseline-only commits stay uncoupled")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -1053,6 +1074,7 @@ def main():
     test_cadence_envelope_retains()
     test_independent_cadence_sweep_blocker_and_host_substitute()
     test_default_profile_and_rollback_stubs()
+    test_couple_live_alternate_loaded()
     print("ok")
 
 
