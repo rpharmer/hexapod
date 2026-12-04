@@ -2,6 +2,7 @@
 
 #include "kinematics/math_types.hpp"
 #include "rate_feasible_swing.hpp"
+#include "support_exchange_preview.hpp"
 #include "types.hpp"
 
 #include <array>
@@ -93,6 +94,42 @@ struct WaveBookingAssessment {
 void traceWaveBooking(const WaveBookingBudget& budget, std::uint64_t time_us,
                       std::uint64_t sample_id, const char* stage, const char* timing_basis,
                       std::optional<double> braked_support_s = std::nullopt);
+
+struct WavePathRequest {
+    SupportExchangePose measured_pose;
+    std::array<std::optional<Vec3>, kNumLegs> measured_plants_world{};
+    Vec3 projected_com_body;
+    Vec3 landing_world;
+    LegState issued;
+    LegState measured;
+    WaveBookingBudget budget;
+    int next_donor{-1};
+    double dt_s{};
+    double rate_scale{1.0};
+    double margin_m{};
+    double inset_m{};
+    double brake_response_s{};
+};
+
+struct WavePathCandidate {
+    BodyPathKind body_path{BodyPathKind::Continue};
+    SupportExchangePose release_pose{};
+    WaveSupportForecast support{};
+    std::optional<RateFeasibleSwing> swing;
+    double landing_shift_m{};
+    WaveBookingBudget budget;
+    WaveBookingAssessment assessment;
+};
+
+// Refit both the original body motion and a brake using the same observed
+// stance anchors and proposed world landing. An unfittable landing can shorten
+// toward the measured toe within the existing touchdown shift cap. Both paths
+// still require observed preparation, clearance and support.
+[[nodiscard]] std::array<WavePathCandidate, 2> previewWavePaths(
+    const WavePathRequest& request, const HexapodGeometry& geometry);
+
+void traceWavePath(const WavePathCandidate& candidate, std::uint64_t time_us,
+                   std::uint64_t sample_id, const char* stage);
 
 struct LegEvidence {
     bool joints_valid{false};

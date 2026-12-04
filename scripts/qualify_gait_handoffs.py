@@ -2246,6 +2246,7 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                             at_ms = (booking["time_us"] - FIRST_CONTROL_US) / 1000
                             booking["rise_observation"] = responses.get((booking["donor"], at_ms))
                     result["wave_booking_shadow"] = bookings
+                    result["wave_path_candidates"] = list(traces(server_log, "wave_path_candidate"))
                 if settings.get("HEXAPOD_NATIVE_WAVE_SAMPLED_FLIGHT_AUDIT") == "1":
                     result["sampled_wave_flight_audit"] = list(traces(server_log, "sampled_wave_flight_audit"))
                 if settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1":

@@ -72,6 +72,86 @@ void testWaveBookingTiming() {
           "forecast time cannot stand in for fresh measured contact and load");
 }
 
+void testWavePathRefit() {
+    using body_foothold::BodyPathKind;
+    using body_foothold::WaveBookingLimit;
+    const auto geometry = defaultHexapodGeometry();
+    const auto& geo = geometry.legGeometry[4];
+    body_foothold::WavePathRequest request;
+    request.measured_pose = {{.2, -.1, .14}, {}, {-.027, .014, -.009}, {}};
+    const Vec3 toe_body{-.150, .172, -.105};
+    const auto joints = LegIK::solveReachableFoot(FootTarget{toe_body}, geo);
+    check(joints.has_value(), "test donor is reachable");
+    request.issued = request.measured = *joints;
+    request.landing_world = request.measured_pose.toWorld(toe_body + Vec3{.009, -.006, 0.0}, 0.0);
+    request.measured_plants_world[1] = request.measured_pose.toWorld({.145, -.125, -.105}, 0.0);
+    request.measured_plants_world[2] = request.measured_pose.toWorld({.020, .200, -.105}, 0.0);
+    request.measured_plants_world[5] = request.measured_pose.toWorld({-.145, -.125, -.105}, 0.0);
+    request.budget.donor = 4;
+    request.budget.receiving_mask = request.budget.freshly_loaded_mask = 38;
+    request.budget.prepare_s = .040;
+    request.budget.support_s = .340;
+    request.budget.touchdown_proof_s = .050;
+    request.budget.minimum_following_support_s = .080;
+    request.budget.following_support_s = .200;
+    request.budget.loaded_rise = body_foothold::LoadedRiseEvidence{
+        body_foothold::LoadedRiseEvidence::Kind::ConservativeClearBy, .010};
+    request.next_donor = 2;
+    request.dt_s = .005;
+    request.brake_response_s = .080;
+
+    const auto [continuing, braking] = body_foothold::previewWavePaths(request, geometry);
+    check(continuing.body_path == BodyPathKind::Continue && braking.body_path == BodyPathKind::Slowdown,
+          "preview produces a continuation and a brake");
+    check(vecNorm(braking.release_pose.velocity_world) < vecNorm(continuing.release_pose.velocity_world),
+          "brake must slow the body before release");
+    for (const auto* candidate : {&continuing, &braking}) {
+        check(candidate->swing && candidate->swing->world_departure && candidate->assessment.clearance_budget_s,
+              "both paths independently fit the same world landing");
+        const auto& swing = *candidate->swing;
+        const Vec3 landed = candidate->release_pose.toWorld(
+            LegFK{}.footInBodyFrame(swing.landing, geo).pos_body_m, swing.arrival_s);
+        check(vecNorm(landed - request.landing_world) < 1e-8,
+              "landed joint target must agree with its own body path and landing");
+        check(!candidate->budget.loaded_rise && !candidate->assessment.clearance_slack_s &&
+              candidate->assessment.limit == WaveBookingLimit::LoadedRiseUnknown,
+              "the new swing cannot borrow loaded-rise evidence");
+        check(candidate->budget.following_support_s && *candidate->budget.following_support_s <= .080 &&
+              candidate->budget.support_s <= candidate->support.duration_s + 1e-9,
+              "the following support and usable slot are recomputed for each path");
+    }
+    check(std::abs(continuing.swing->landing.joint_state[FEMUR].pos_rad.value -
+                   braking.swing->landing.joint_state[FEMUR].pos_rad.value) > 1e-3,
+          "different body paths must produce different joint flight fits");
+
+    auto short_slot = request;
+    short_slot.budget.support_s = .210;
+    short_slot.budget.minimum_following_support_s.reset();
+    short_slot.landing_world = request.measured_pose.toWorld(toe_body + Vec3{.034, 0, 0}, 0.0);
+    for (const auto& candidate : body_foothold::previewWavePaths(short_slot, geometry)) {
+        check(candidate.swing && candidate.swing->world_departure &&
+              std::abs(candidate.landing_shift_m - body_foothold::kMaxLiveTouchdownApplyM) < 1e-9 &&
+              candidate.assessment.limit == WaveBookingLimit::LoadedRiseUnknown,
+              "shorter landing must pass its own rate checks in the same slot and still need measured clearance");
+        const Vec3 target = candidate.swing->world_departure->landing_world;
+        check(std::abs(target.x - (short_slot.landing_world.x - candidate.landing_shift_m)) < 1e-9 &&
+              std::abs(target.z - short_slot.landing_world.z) < 1e-9,
+              "shortening reduces lateral travel without changing touchdown height");
+    }
+
+    request.landing_world.x -= .300;
+    for (const auto& candidate : body_foothold::previewWavePaths(request, geometry)) {
+        check(candidate.support.duration_s > 0.0 && !candidate.swing &&
+              candidate.assessment.limit == WaveBookingLimit::MissingMotionFit,
+              "a support horizon cannot stand in for reachable flight and return");
+    }
+    request.measured_plants_world[1].reset();
+    for (const auto& candidate : body_foothold::previewWavePaths(request, geometry)) {
+        check(!candidate.swing && candidate.assessment.limit == WaveBookingLimit::ReceiversUnproven,
+              "each receiver needs a measured world anchor for the path screen");
+    }
+}
+
 void testFixtureExpectations() {
     for (const auto id : {
              FixtureId::R1ShortHorizonInsufficientSupport,
@@ -604,6 +684,7 @@ void testReleaseCommitScreenUsesClearanceAndFollowing() {
 
 int main() {
     testWaveBookingTiming();
+    testWavePathRefit();
     testFixtureExpectations();
     testR1BindingIsInsufficientTime();
     testUnknownGroundRefuses();

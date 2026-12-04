@@ -791,6 +791,55 @@ physics digest and pairs the 55 ms clearance budget with the 120 ms
 observation on the same commit. The captures and extracted L1
 observation are under `/var/tmp/hexapod-prebook-planner.1hSxdG`.
 
+### Fit the continuation and brake as separate paths
+
+The next slice emits `wave_path_candidate` for proposals and
+release screens with a fresh measured receiver set. It tests two
+body forecasts from the same pose and at the same proposed world
+landing. If a path cannot fit that landing, it tries one shorter
+landing toward the measured toe within the existing 20 mm shift cap.
+The brake forecast decays the measured linear and angular velocity
+with the existing load-response time constant. Both forecasts rebase
+the donor through preparation, refit the swing against their own
+release pose, and check rate and reach on both the departure and the
+vertical return. The following support forecast uses the same body
+path and begins after touchdown proof. The existing owner deadline
+still bounds the release screen.
+
+The brake is a model for screening alternatives in shadow. Measured
+response will be needed to use it for booking. A census of 28 distinct
+repeated-diagonal physics traces yielded 24 owned follow-on attempts
+between 46.025 and 48.000 s. Only L1 had a verified loaded landing
+in this interval. The leg 4 failures and the L1 success cannot
+calibrate a bound for a different donor or release path.
+
+At the leg 4 miss (46.255 s), both paths retained the receiver
+triangle for the full 175 ms screen. The requested 34.4 mm world
+stroke failed the motion fit on both paths. Shortening the stroke by
+20 mm fit a 120 ms swing on each path. It left 55 ms for clearance,
+the same allowance as the staged miss. Removing lateral travel
+entirely in the diagnostic probe left the same nominal clearance
+allowance. Shortening solves the motion-fit deficit in this snapshot.
+Physical lift within the slot still needs evidence.
+
+At 46.500 s in the same replay, the leg 3 brake forecast fit a
+360 ms swing with 140 ms for clearance and the required 80 ms of
+following support. Continuing motion gave 90 ms for clearance and
+zero following support. The next controlled simulation trial should
+request the body brake while the receiver set is still supporting
+the robot, then compare the measured body motion with the forecast.
+At release, use the measured donor and receiver state to refit the
+flight under the same deadline. Record clearance, loaded touchdown,
+and continuity into the next exchange before trying route-wide use.
+A repeat of the leg 4 slot with a shorter stroke would lack that
+extra clearance time.
+
+The six focused CTests passed. Reference, shadow and forced refusal
+each passed 294/294 swings with identical physics traces. The staged
+leg 4 failure also reproduced its archived physics digest and
+existing incomplete-route verdict. The replay outputs for this
+batch are under `/var/tmp/hexapod-wave-candidate.ICCYcS`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

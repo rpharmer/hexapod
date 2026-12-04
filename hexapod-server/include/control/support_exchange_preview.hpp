@@ -10,7 +10,10 @@ struct SupportExchangePose {
     EulerAnglesRad3 orientation;
     Vec3 velocity_world;
     AngularVelocityRadPerSec3 angular_rate_body;
+    // A shadow body path that settles toward a stop from the measured twist.
+    double brake_response_s{};
 
+    [[nodiscard]] SupportExchangePose at(double lead_s) const;
     [[nodiscard]] Vec3 toWorld(const Vec3& body_point, double lead_s) const;
     [[nodiscard]] Vec3 toBody(const Vec3& world_point, double lead_s) const;
 };

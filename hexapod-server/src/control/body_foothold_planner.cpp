@@ -7,7 +7,9 @@
 #include "rate_feasible_swing.hpp"
 #include "support_assessment.hpp"
 #include "support_exchange_preview.hpp"
+#include "wave_step_executor.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -854,6 +856,117 @@ WaveBookingAssessment assessWaveBooking(const WaveBookingBudget& budget) {
     return finish(WaveBookingLimit::WithinBudget);
 }
 
+std::array<WavePathCandidate, 2> previewWavePaths(const WavePathRequest& request,
+                                                const HexapodGeometry& geometry) {
+    std::array<WavePathCandidate, 2> candidates{};
+    candidates[1].body_path = BodyPathKind::Slowdown;
+    for (auto& candidate : candidates) {
+        candidate.budget = request.budget;
+        candidate.budget.travel_and_descent_s.reset();
+        candidate.budget.following_support_s.reset();
+        // A familiar starting pose is insufficient provenance for transferring
+        // a rise bound to a new fitted trajectory or release time.
+        candidate.budget.loaded_rise.reset();
+        candidate.assessment = assessWaveBooking(candidate.budget);
+    }
+
+    constexpr unsigned all_legs = (1u << kNumLegs) - 1u;
+    const int donor = request.budget.donor;
+    const auto mask = request.budget.receiving_mask;
+    if (donor < 0 || donor >= kNumLegs || (mask & ~all_legs) || popcount(mask) != 3 || bit(mask, donor) ||
+        (request.budget.freshly_loaded_mask & mask) != mask ||
+        !(request.dt_s >= .001 && request.dt_s < .05 && request.budget.prepare_s >= 0.0 &&
+          request.budget.prepare_s < request.budget.support_s && request.budget.support_s <= 1.0 &&
+          request.budget.touchdown_proof_s > 0.0 &&
+          request.budget.touchdown_proof_s <= WaveStepExecutor::kLandingGraceS &&
+          request.brake_response_s > 0.0 && std::isfinite(request.brake_response_s))) return candidates;
+
+    const auto receivers = triangleFromMask(mask);
+    std::array<Vec3, 3> anchors;
+    for (std::size_t i = 0; i < receivers.size(); ++i) {
+        const auto& anchor = request.measured_plants_world[receivers[i]];
+        if (!anchor) {
+            for (auto& candidate : candidates) {
+                candidate.budget.freshly_loaded_mask &= ~(1u << receivers[i]);
+                candidate.assessment = assessWaveBooking(candidate.budget);
+            }
+            return candidates;
+        }
+        anchors[i] = *anchor;
+    }
+    const auto& leg = geometry.legGeometry[donor];
+    LegFK fk;
+    const Vec3 issued_world = request.measured_pose.toWorld(fk.footInBodyFrame(request.issued, leg).pos_body_m, 0.0);
+    const Vec3 measured_world = request.measured_pose.toWorld(fk.footInBodyFrame(request.measured, leg).pos_body_m, 0.0);
+
+    for (auto& candidate : candidates) {
+        auto path = request.measured_pose;
+        path.brake_response_s = candidate.body_path == BodyPathKind::Slowdown ? request.brake_response_s : 0.0;
+        candidate.support = forecastWaveSupport(path, geometry.legGeometry, receivers, anchors,
+            request.projected_com_body, request.budget.support_s, request.margin_m, request.inset_m);
+        candidate.budget.support_s = candidate.support.duration_s;
+        candidate.release_pose = path.at(request.budget.prepare_s);
+
+        // Model preparation as world-anchored stance. Check that the
+        // required donor rebase can keep pace during preparation.
+        LegState issued = request.issued;
+        const auto prepared = [&] {
+            double last_s = 0.0;
+            for (int tick = 1; last_s < request.budget.prepare_s; ++tick) {
+                const double time_s = std::min(request.budget.prepare_s, tick * request.dt_s);
+                if (time_s - last_s <= 1e-9) break;
+                const auto target = LegIK::solveReachableFoot(FootTarget{path.toBody(issued_world, time_s)}, leg);
+                if (!target) return false;
+                const auto travel = swingJointTravelTime(issued, *target, leg, request.rate_scale);
+                if (!travel || *travel > time_s - last_s + 1e-9) return false;
+                issued = *target;
+                last_s = time_s;
+            }
+            return true;
+        };
+        const double available_s = candidate.budget.support_s - candidate.budget.prepare_s -
+                                   candidate.budget.touchdown_proof_s;
+        if (available_s > 0.0 && prepared()) {
+            const auto measured = LegIK::solveReachableFoot(
+                FootTarget{candidate.release_pose.toBody(measured_world, 0.0)}, leg);
+            if (measured) {
+                const double duration_s = std::min(WaveStepExecutor::kMaximumSwingS,
+                    std::floor((available_s + 1e-9) / request.dt_s) * request.dt_s);
+                const auto fit = [&](const Vec3& landing) {
+                    return fitWaveWorldDeparture(candidate.release_pose, leg, issued, *measured,
+                        landing, duration_s, request.budget.touchdown_proof_s, request.dt_s, request.rate_scale);
+                };
+                candidate.swing = fit(request.landing_world);
+                if (!candidate.swing) {
+                    const Vec3 toward_toe{measured_world.x - request.landing_world.x,
+                                          measured_world.y - request.landing_world.y, 0.0};
+                    const double distance = vecNorm(toward_toe);
+                    if (distance > 0.0 && std::isfinite(distance)) {
+                        const double shift_m = std::min(distance, kMaxLiveTouchdownApplyM);
+                        candidate.swing = fit(request.landing_world + toward_toe * (shift_m / distance));
+                        if (candidate.swing) candidate.landing_shift_m = shift_m;
+                    }
+                }
+            }
+        }
+        if (candidate.swing) {
+            const auto& swing = *candidate.swing;
+            candidate.budget.support_s = candidate.budget.prepare_s + swing.duration_s +
+                                        candidate.budget.touchdown_proof_s;
+            candidate.budget.travel_and_descent_s = swing.duration_s - swing.descent_start_s;
+            if (candidate.budget.minimum_following_support_s && request.next_donor >= 0) {
+                auto plants = request.measured_plants_world;
+                plants[donor] = swing.world_departure->landing_world;
+                candidate.budget.following_support_s = forecastFollowingWaveSupport(path, geometry,
+                    plants, donor, request.next_donor, request.projected_com_body, candidate.budget.support_s,
+                    *candidate.budget.minimum_following_support_s, request.margin_m, request.inset_m);
+            }
+        }
+        candidate.assessment = assessWaveBooking(candidate.budget);
+    }
+    return candidates;
+}
+
 bool shadowEnabled() {
     static const bool enabled = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW");
@@ -881,44 +994,72 @@ void appendJsonNumber(char* buffer, std::size_t capacity, double value) {
     std::snprintf(buffer, capacity, "%.6f", value);
 }
 
+const char* waveBookingLimitName(WaveBookingLimit limit) {
+    switch (limit) {
+        case WaveBookingLimit::InvalidEvidence: return "invalid_evidence";
+        case WaveBookingLimit::ReceiversUnproven: return "receivers_unproven";
+        case WaveBookingLimit::MissingMotionFit: return "missing_motion_fit";
+        case WaveBookingLimit::NoClearanceTime: return "no_clearance_time";
+        case WaveBookingLimit::LoadedRiseUnknown: return "loaded_rise_unknown";
+        case WaveBookingLimit::LoadedRiseExceedsBudget: return "loaded_rise_exceeds_budget";
+        case WaveBookingLimit::FollowingSupportUnknown: return "following_support_unknown";
+        case WaveBookingLimit::FollowingSupportTooShort: return "following_support_too_short";
+        case WaveBookingLimit::WithinBudget: return "within_budget";
+    }
+    return "invalid_evidence";
+}
+
+std::array<char, 32> number(std::optional<double> value) {
+    std::array<char, 32> buffer{};
+    appendJsonNumber(buffer.data(), buffer.size(),
+                     value.value_or(std::numeric_limits<double>::quiet_NaN()));
+    return buffer;
+}
+
 }  // namespace
 
 void traceWaveBooking(const WaveBookingBudget& budget, std::uint64_t time_us,
                       std::uint64_t sample_id, const char* stage, const char* timing_basis,
                       std::optional<double> braked_support_s) {
     const auto assessment = assessWaveBooking(budget);
-    const auto binding = [&] {
-        switch (assessment.limit) {
-            case WaveBookingLimit::InvalidEvidence: return "invalid_evidence";
-            case WaveBookingLimit::ReceiversUnproven: return "receivers_unproven";
-            case WaveBookingLimit::MissingMotionFit: return "missing_motion_fit";
-            case WaveBookingLimit::NoClearanceTime: return "no_clearance_time";
-            case WaveBookingLimit::LoadedRiseUnknown: return "loaded_rise_unknown";
-            case WaveBookingLimit::LoadedRiseExceedsBudget: return "loaded_rise_exceeds_budget";
-            case WaveBookingLimit::FollowingSupportUnknown: return "following_support_unknown";
-            case WaveBookingLimit::FollowingSupportTooShort: return "following_support_too_short";
-            case WaveBookingLimit::WithinBudget: return "within_budget";
-        }
-        return "invalid_evidence";
-    }();
-    const auto number = [](std::optional<double> value) {
-        std::array<char, 32> buffer{};
-        appendJsonNumber(buffer.data(), buffer.size(),
-                         value.value_or(std::numeric_limits<double>::quiet_NaN()));
-        return buffer;
-    };
     std::fprintf(stderr, "{\"kind\":\"wave_booking_shadow\",\"schema_version\":1,"
         "\"time_us\":%llu,\"sample_id\":%llu,\"stage\":\"%s\",\"timing_basis\":\"%s\",\"donor\":%d,"
         "\"receiving_mask\":%u,\"freshly_loaded_mask\":%u,\"binding\":\"%s\","
         "\"support_s\":%s,\"preparation_s\":%s,\"travel_and_descent_s\":%s,\"touchdown_proof_s\":%s,"
         "\"clearance_budget_s\":%s,\"following_support_s\":%s,\"braked_support_geometry_s\":%s}\n",
         static_cast<unsigned long long>(time_us), static_cast<unsigned long long>(sample_id),
-        stage, timing_basis, budget.donor, budget.receiving_mask, budget.freshly_loaded_mask, binding,
+        stage, timing_basis, budget.donor, budget.receiving_mask, budget.freshly_loaded_mask,
+        waveBookingLimitName(assessment.limit),
         number(budget.support_s).data(), number(budget.prepare_s).data(),
         number(budget.travel_and_descent_s).data(), number(budget.touchdown_proof_s).data(),
         number(assessment.clearance_budget_s).data(), number(budget.following_support_s).data(),
         number(braked_support_s).data());
 }
+
+void traceWavePath(const WavePathCandidate& candidate, std::uint64_t time_us,
+                   std::uint64_t sample_id, const char* stage) {
+    const auto& budget = candidate.budget;
+    const auto& assessment = candidate.assessment;
+    const auto& swing = candidate.swing;
+    std::fprintf(stderr, "{\"kind\":\"wave_path_candidate\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"sample_id\":%llu,\"stage\":\"%s\",\"body_path\":\"%s\",\"donor\":%d,"
+        "\"receiving_mask\":%u,\"binding\":\"%s\",\"support_geometry_s\":%s,"
+        "\"support_limit\":%d,\"limiting_leg\":%d,\"preparation_s\":%s,\"flight_s\":%s,"
+        "\"landing_shift_m\":%s,"
+        "\"release_speed_mps\":%s,\"travel_and_descent_s\":%s,\"touchdown_proof_s\":%s,"
+        "\"clearance_budget_s\":%s,\"following_support_s\":%s}\n",
+        static_cast<unsigned long long>(time_us), static_cast<unsigned long long>(sample_id),
+        stage, candidate.body_path == BodyPathKind::Slowdown ? "brake" : "continue", budget.donor,
+        budget.receiving_mask, waveBookingLimitName(assessment.limit),
+        number(candidate.support.duration_s).data(),
+        static_cast<int>(candidate.support.limit), candidate.support.limiting_leg,
+        number(budget.prepare_s).data(), number(swing ? std::optional{swing->duration_s} : std::nullopt).data(),
+        number(swing ? std::optional{candidate.landing_shift_m} : std::nullopt).data(),
+        number(vecNorm(candidate.release_pose.velocity_world)).data(),
+        number(budget.travel_and_descent_s).data(), number(budget.touchdown_proof_s).data(),
+        number(assessment.clearance_budget_s).data(), number(budget.following_support_s).data());
+}
+
 
 void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor,
                       unsigned receiving_mask, bool booked, bool touchdown_applied,

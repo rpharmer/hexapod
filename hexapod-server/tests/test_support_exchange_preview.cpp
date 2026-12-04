@@ -180,6 +180,24 @@ int testWaveStanceHandback() {
     return EXIT_SUCCESS;
 }
 
+int testRebasedBodyPath() {
+    const Vec3 point{.14, -.08, -.10};
+    constexpr double preparation_s = .080;
+    constexpr double flight_s = .170;
+    for (const double response_s : {0.0, .080}) {
+        const SupportExchangePose path{{.2, -.1, .14}, {.03, -.10, .08},
+                                       {-.07, .04, -.02}, {.20, -.10, .4}, response_s};
+        const auto release = path.at(preparation_s);
+        const auto expected = path.toWorld(point, preparation_s + flight_s);
+        const auto predicted = release.toWorld(point, flight_s);
+        const auto rebased = release.toBody(expected, flight_s);
+        if (vecNorm(expected - predicted) > 1e-9 || vecNorm(rebased - point) > 1e-9) {
+            return fail("release pose must preserve the same translation and rotation path");
+        }
+    }
+    return EXIT_SUCCESS;
+}
+
 int testWorldDeparture(const HexapodGeometry& geometry) {
     constexpr std::uint64_t start_us = 1'000'000;
     constexpr double dt = .005;
@@ -294,6 +312,7 @@ int testWaveStandbyLoadPreview() {
 
 int main() {
     auto geometry = defaultHexapodGeometry();
+    if (const int status = testRebasedBodyPath(); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldDeparture(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStanceHandback(); status != EXIT_SUCCESS) return status;

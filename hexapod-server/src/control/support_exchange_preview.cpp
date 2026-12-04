@@ -38,6 +38,11 @@ SupportExchangePose forecastIssuedPose(const SupportExchangePose& measured, cons
             integrateBodyAngularRate(measured.orientation, AngularVelocityRadPerSec3{angular}, 1.0), {}, {}};
 }
 
+double twistTravelTime(const SupportExchangePose& pose, double lead_s) {
+    return pose.brake_response_s > 0.0
+        ? -pose.brake_response_s * std::expm1(-lead_s / pose.brake_response_s) : lead_s;
+}
+
 Mat3 forecastRotation(const SupportExchangePose& pose, double lead_s) {
     const auto angle = integrateBodyAngularRate(pose.orientation, pose.angular_rate_body, lead_s);
     return Mat3::rotZ(angle.z) * Mat3::rotY(angle.y) * Mat3::rotX(angle.x);
@@ -341,12 +346,23 @@ void previewSharedLanding(const SupportExchangeRequest& request, int index, cons
 
 } // namespace
 
+SupportExchangePose SupportExchangePose::at(double lead_s) const {
+    const double travel_s = twistTravelTime(*this, lead_s);
+    const double remaining = brake_response_s > 0.0 ? std::exp(-lead_s / brake_response_s) : 1.0;
+    return {origin_world + velocity_world * travel_s,
+            integrateBodyAngularRate(orientation, angular_rate_body, travel_s),
+            velocity_world * remaining, AngularVelocityRadPerSec3{angular_rate_body.raw() * remaining},
+            brake_response_s};
+}
+
 Vec3 SupportExchangePose::toWorld(const Vec3& body_point, double lead_s) const {
-    return origin_world + velocity_world * lead_s + forecastRotation(*this, lead_s) * body_point;
+    const double travel_s = twistTravelTime(*this, lead_s);
+    return origin_world + velocity_world * travel_s + forecastRotation(*this, travel_s) * body_point;
 }
 
 Vec3 SupportExchangePose::toBody(const Vec3& world_point, double lead_s) const {
-    return forecastRotation(*this, lead_s).transpose() * (world_point - origin_world - velocity_world * lead_s);
+    const double travel_s = twistTravelTime(*this, lead_s);
+    return forecastRotation(*this, travel_s).transpose() * (world_point - origin_world - velocity_world * travel_s);
 }
 
 namespace {
@@ -601,12 +617,10 @@ WaveSupportForecast forecastBrakedSupport(const SupportExchangePose& pose,
     const std::array<Vec3, 3>& anchors_world, const Vec3& projected_com_body_m,
     double max_s, double margin_m, double inset_m, double response_s) {
     if (!(response_s > 0.0 && std::isfinite(response_s))) return {};
-    const auto to_body = [&](const Vec3& foot, double elapsed_s) {
-        const double traveled_s = -response_s * std::expm1(-elapsed_s / response_s);
-        return pose.toBody(foot, traveled_s);
-    };
-    return forecastFixedWaveSupport(to_body, legs, support_legs, anchors_world,
-        projected_com_body_m, max_s, margin_m, inset_m, 0.0);
+    auto braked = pose;
+    braked.brake_response_s = response_s;
+    return forecastWaveSupport(braked, legs, support_legs, anchors_world,
+        projected_com_body_m, max_s, margin_m, inset_m);
 }
 
 std::optional<WaveMotionPreview> previewWaveMotion(const RobotState& robot,

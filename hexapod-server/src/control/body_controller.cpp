@@ -1879,6 +1879,13 @@ LegTargets BodyController::update(const RobotState& est,
                 };
                 int next_donor = -1;
                 unsigned following_receiver_mask = 0;
+                Vec3 nominal_exchange_landing_body;
+                const double exchange_cycle_s = gait.swing_duration_s / swing_span;
+                const auto lead_to_departure = [&](int foot) {
+                    const double phase = gait.phase[foot];
+                    return phase < duty ? (duty - phase) * exchange_cycle_s
+                        : (*deferred_exchange)[foot] ? 0.0 : exchange_cycle_s;
+                };
                 const auto fit_exchange_swing = [&](double available_s, double delay_s,
                                                     const WaveReceivingGroup& group) {
                     const auto& quality = est.joint_state_quality[leg];
@@ -1892,14 +1899,12 @@ LegTargets BodyController::update(const RobotState& est,
                     Vec3 landing = swingWaypoint(plan, geo, 1.0, 0.0, anchor.z);
                     const double landing_height = up.x * landing.x + up.y * landing.y + up.z * landing.z;
                     landing = landing + up * (ground - landing_height);
+                    nominal_exchange_landing_body = landing;
                     const double slot_s = std::min(available_s, WaveStepExecutor::kMaximumSwingS);
-                    const double cycle_s = gait.swing_duration_s / swing_span;
                     double next_lead_s = delay_s + slot_s;
                     for (int candidate : group.legs) {
                         if (!safety.leg_enabled[candidate]) continue;
-                        const double phase = gait.phase[candidate];
-                        const double lead = phase < duty ? (duty - phase) * cycle_s
-                            : (*deferred_exchange)[candidate] ? 0.0 : cycle_s;
+                        const double lead = lead_to_departure(candidate);
                         if (lead < next_lead_s) {
                             next_lead_s = lead;
                             next_donor = candidate;
@@ -1914,7 +1919,7 @@ LegTargets BodyController::update(const RobotState& est,
                             const bool reserved_support =
                                 std::find(group.legs.begin(), group.legs.end(), foot) != group.legs.end();
                             const bool still_planted = gait.in_stance[foot] &&
-                                (duty - gait.phase[foot]) * cycle_s >= touchdown_s;
+                                (duty - gait.phase[foot]) * exchange_cycle_s >= touchdown_s;
                             if (foot == leg || foot == next_donor || !safety.leg_enabled[foot] ||
                                 !proof.position_valid || proof.source != JointStateSource::Simulated ||
                                 !(reserved_support || still_planted)) continue;
@@ -2090,6 +2095,77 @@ LegTargets BodyController::update(const RobotState& est,
                         body_foothold::traceWaveBooking(booking, exchange_now, est.sample_id,
                                                        start ? "proposal" : "release_screen",
                                                        "staged_from_legacy_fit", braked_s);
+
+                        const auto& donor_quality = est.joint_state_quality[leg];
+                        if (fresh && issued_targets && measured_pose_valid && loaded_wave_support &&
+                            !gait_clock_reversed && have_support_foot_world_z_[leg] &&
+                            donor_quality.position_valid && donor_quality.velocity_valid &&
+                            donor_quality.source == JointStateSource::Simulated &&
+                            booking.freshly_loaded_mask == booking.receiving_mask) {
+                            body_foothold::WavePathRequest request;
+                            request.measured_pose = exchange_pose;
+                            const auto com = loaded_wave_support->projected_com_xy_m;
+                            request.projected_com_body = {com.x, com.y, 0.0};
+                            request.issued = issued_targets->leg_states[leg];
+                            request.measured = est.leg_states[leg];
+                            request.budget = booking;
+                            request.budget.support_s = start
+                                ? booking.prepare_s + std::min(gait.swing_duration_s,
+                                    WaveStepExecutor::kMaximumSwingS) + kGraceS
+                                : time_left + kGraceS;
+                            const auto& geo = geometry_.legGeometry[leg];
+                            // Keep one world landing for the comparison, even when
+                            // the legacy continuation has no fitted swing.
+                            const Vec3 landing_body = fitted_swing
+                                ? LegFK{}.footInBodyFrame(fitted_swing->landing, geo).pos_body_m.raw()
+                                : nominal_exchange_landing_body;
+                            const double reference_arrival_s = fitted_swing ? fitted_swing->arrival_s
+                                : request.budget.support_s - request.budget.prepare_s - kGraceS;
+                            request.landing_world = exchange_pose.toWorld(landing_body,
+                                (start ? preparation_s : 0.0) + std::max(0.0, reference_arrival_s));
+                            request.landing_world.z = support_foot_world_z_[leg];
+                            // Determine the next due leg against this screen's
+                            // deadline. The legacy path may have used a shorter slot.
+                            double next_lead_s = request.budget.support_s;
+                            request.budget.minimum_following_support_s.reset();
+                            for (const int foot : group.legs) {
+                                const double lead = lead_to_departure(foot);
+                                if (lead < next_lead_s) {
+                                    next_lead_s = lead;
+                                    request.next_donor = foot;
+                                }
+                            }
+                            if (request.next_donor >= 0) {
+                                request.budget.minimum_following_support_s =
+                                    body_foothold::Request{}.min_following_support_s;
+                            }
+                            const double following_end_s = request.budget.support_s +
+                                request.budget.minimum_following_support_s.value_or(0.0);
+                            for (int foot = 0; foot < kNumLegs; ++foot) {
+                                const auto& quality = est.joint_state_quality[foot];
+                                const bool reserved_foot = (booking.receiving_mask & (1u << foot)) != 0u;
+                                const bool remains_in_stance = gait.in_stance[foot] &&
+                                    (duty - gait.phase[foot]) * exchange_cycle_s >= following_end_s;
+                                if (foot != leg && (reserved_foot || remains_in_stance) &&
+                                    safety.leg_enabled[foot] && quality.position_valid &&
+                                    quality.source == JointStateSource::Simulated &&
+                                    raw_sim_sample->foot_contacts[foot] && waveSwingFootLoaded(
+                                        true, raw_sim_sample->foot_normal_impulse_ns[foot] / dt_s, true)) {
+                                    request.measured_plants_world[foot] = exchange_pose.toWorld(
+                                        LegFK{}.footInBodyFrame(est.leg_states[foot],
+                                            geometry_.legGeometry[foot]).pos_body_m, 0.0);
+                                }
+                            }
+                            request.dt_s = command_dt_s;
+                            request.rate_scale = walkSlewNoLoadFraction();
+                            request.margin_m = margin_required;
+                            request.inset_m = policy.support_inset_m;
+                            request.brake_response_s = kLoadResponseS;
+                            for (const auto& path : body_foothold::previewWavePaths(request, geometry_)) {
+                                body_foothold::traceWavePath(path, exchange_now, est.sample_id,
+                                                           start ? "proposal" : "release_screen");
+                            }
+                        }
                     }
                     if (start && fitted_swing) {
                         proposed_window = WaveExchangeWindow::book(exchange_now, preparation_s,
