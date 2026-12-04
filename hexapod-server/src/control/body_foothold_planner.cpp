@@ -172,13 +172,15 @@ struct GeometryScreen {
 
 GeometryScreen screenWithHelpers(const MeasuredSnapshot& snap, const Request& req,
                                  const HexapodGeometry& geometry, const Vec3& touchdown_world,
-                                 double path_lead_s) {
+                                 double path_lead_s, bool hold_body_still = true) {
     GeometryScreen out{};
     auto pose = makePose(snap);
-    // Cheap fixed-anchor screens hold the body for the support forecast; travel
-    // is already represented by the body-path candidates outside this helper.
-    pose.velocity_world = {};
-    pose.angular_rate_body = {};
+    // Book-time cheap screens hold the body still; travel is represented by
+    // body-path candidates. Release commit screens keep measured body motion.
+    if (hold_body_still) {
+        pose.velocity_world = {};
+        pose.angular_rate_body = {};
+    }
     out.annulus_margin_m = annulusReachMargin(pose, geometry, req.donor, touchdown_world);
     if (!(out.annulus_margin_m >= 0.0) ||
         !foot_reachability::footInReachAnnulus(geometry.legGeometry[static_cast<std::size_t>(req.donor)],
@@ -878,25 +880,67 @@ ReleaseCommitScreen screenReleaseCommitTarget(const MeasuredSnapshot& snapshot,
                                               const Vec3& touchdown_world,
                                               double path_lead_s) {
     ReleaseCommitScreen out{};
-    const GeometryScreen geo =
-        screenWithHelpers(snapshot, request, geometry, touchdown_world, path_lead_s);
+    // Current receiving triangle was already authorized for this owner window —
+    // keep that screen body-held so measured travel does not invent a ReachInset
+    // miss inside a budget the exchange already accepted.
+    const GeometryScreen geo = screenWithHelpers(snapshot, request, geometry, touchdown_world,
+                                                 path_lead_s, /*hold_body_still=*/true);
     out.annulus_margin_m = geo.annulus_margin_m;
     out.polygon_clearance_m = geo.polygon_clearance_m;
     out.forecast_support_s = geo.forecast_support_s;
-    out.following_support_s = geo.following_support_s;
     if (!geo.ok) {
         out.binding = geo.binding;
         return out;
     }
+
+    // Following-step support uses measured body motion at release (pose keeps the
+    // snapshot twist). Support-triangle centroid remains the CoM proxy used by the
+    // WAVE following forecast helpers.
+    auto pose = makePose(snapshot);
+    const auto receivers = triangleFromMask(request.receiving_mask);
+    std::array<std::optional<Vec3>, kNumLegs> all_anchors{};
+    double com_x = 0.0;
+    double com_y = 0.0;
+    int anchor_count = 0;
+    for (int leg : receivers) {
+        if (leg < 0) {
+            out.binding = BindingConstraint::MissingSupportedGeometry;
+            return out;
+        }
+        const auto& world = snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
+        if (!world) {
+            out.binding = BindingConstraint::MissingSupportedGeometry;
+            return out;
+        }
+        all_anchors[static_cast<std::size_t>(leg)] = *world;
+        const Vec3 body = pose.toBody(*world, 0.0);
+        com_x += body.x;
+        com_y += body.y;
+        ++anchor_count;
+    }
+    if (anchor_count != 3) {
+        out.binding = BindingConstraint::MissingSupportedGeometry;
+        return out;
+    }
+    all_anchors[static_cast<std::size_t>(request.donor)] = touchdown_world;
+    const Vec3 projected_com_body{com_x / 3.0, com_y / 3.0, 0.0};
+    out.following_support_s = forecastFollowingWaveSupport(
+        pose, geometry, all_anchors, request.donor, request.next_donor, projected_com_body,
+        request.required_swing_s, kForecastMaxS, request.margin_m, request.inset_m);
     if (request.following_step_required &&
-        !(std::isfinite(geo.following_support_s) &&
-          geo.following_support_s >= request.min_following_support_s - 1e-12)) {
+        !(std::isfinite(out.following_support_s) &&
+          out.following_support_s >= request.min_following_support_s - 1e-12)) {
         out.binding = BindingConstraint::DeadEndNextStep;
         return out;
     }
     out.ok = true;
     out.binding = BindingConstraint::None;
     return out;
+}
+
+Vec3 workingFrameTouchdownToBody(const Vec3& touchdown_world, double body_height_m) {
+    const SupportExchangePose working{{0.0, 0.0, body_height_m}, {}, {}, {}};
+    return working.toBody(touchdown_world, 0.0);
 }
 
 bool fitsOwnerDeadline(double slot_s, double landing_window_s, double owner_remain_s) {
@@ -908,6 +952,21 @@ bool fitsOwnerDeadline(double slot_s, double landing_window_s, double owner_rema
         return false;
     }
     return slot_s + landing_window_s <= owner_remain_s + 1e-12;
+}
+
+double ownerFitSlotS(double baseline_slot_s, double landing_window_s, double owner_remain_s,
+                     double command_dt_s) {
+    if (!(std::isfinite(baseline_slot_s) && baseline_slot_s > 0.0) ||
+        !(std::isfinite(landing_window_s) && landing_window_s >= 0.0) ||
+        !(std::isfinite(owner_remain_s) && owner_remain_s > 0.0) ||
+        !(std::isfinite(command_dt_s) && command_dt_s >= 0.001)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    const double max_slot = owner_remain_s - landing_window_s;
+    if (!(max_slot > 3.0 * command_dt_s)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    return std::min(baseline_slot_s, max_slot);
 }
 
 RetargetResult tryRetargetSwingTouchdownDetailed(

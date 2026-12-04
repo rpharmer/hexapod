@@ -1053,13 +1053,15 @@ def audit_wave_slots(log, frames, swings):
 def read_wave_step_events(log, frames):
     pattern = re.compile(
         rb"\[wave-step-(commit|end|defer|skip|ordinary|ordinary-end)\] time_us=(\d+) leg=(\d+)"
-        rb"(?: slot_ms=([\d.]+)(?: loaded_window_ms=([\d.]+))?(?: owner_deadline_us=(\d+))?|"
+        rb"(?: slot_ms=([\d.]+)(?: loaded_window_ms=([\d.]+))?(?: owner_deadline_us=(\d+))?"
+        rb"(?: touchdown_applied=([01]))?|"
         rb" start_us=(\d+) outcome=(\w+))?")
     log.seek(0)
     events = []
     for line in log:
         if match := pattern.search(line):
-            kind, stamp, leg, duration, loaded_window, owner_deadline, start, outcome = match.groups()
+            (kind, stamp, leg, duration, loaded_window, owner_deadline, touchdown_applied,
+             start, outcome) = match.groups()
             us = int(stamp) - FIRST_CONTROL_US
             if int(leg) not in range(6) or us < 0 or us % PERIOD_US:
                 raise ValueError("WAVE step event outside the lockstep trace")
@@ -1080,6 +1082,8 @@ def read_wave_step_events(log, frames):
                     raise ValueError("WAVE loaded touchdown window exceeds its limit")
             if owner_deadline:
                 row["owner_deadline_ms"] = (int(owner_deadline) - FIRST_CONTROL_US) / 1000
+            if touchdown_applied is not None:
+                row["touchdown_applied"] = touchdown_applied == b"1"
             if outcome:
                 row["commit_ms"] = (int(start) - FIRST_CONTROL_US) / 1000
                 row["outcome"] = outcome.decode()
@@ -2217,6 +2221,16 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                 "loaded_owned_wave_landings_verified"):
             result["failures"].append("wave_loaded_touchdown_not_exercised")
             result["pass"] = False
+        # Positive live-apply replay must exercise at least one alternate commit.
+        # Zero applied touchdowns is an explicit fail (baseline-only is not a score).
+        if settings.get("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_APPLY") == "1":
+            commits = [e for e in result.get("wave_step_events", [])
+                       if e.get("event") == "commit"]
+            applied = [e for e in commits if e.get("touchdown_applied")]
+            result["live_alternate_commits"] = len(applied)
+            if not applied:
+                result.setdefault("failures", []).append("live_alternate_commit_missing")
+                result["pass"] = False
         if name == WAVE_RAISED_SUPPORT_CASE:
             # R2 lands on the 3 mm platform. The plane gap and normal load
             # independently establish raised support at the receiver handoff.

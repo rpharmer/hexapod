@@ -255,31 +255,41 @@ void testRetargetSwingTouchdownRespectsBudget() {
 }
 
 // HLC-40: booking stores world touchdown; release must not treat the planner's
-// body-horizontal working-frame point as world (translated chassis → ~492 mm).
+// body-horizontal working-frame point as world (translated / rotated chassis).
 void testReleasePreservesBookedTouchdownFrame() {
     constexpr double kHeight = 0.14;
-    const SupportExchangePose working{{0.0, 0.0, kHeight}, {}, {}, {}};
-    const SupportExchangePose chassis{{0.45, 0.20, kHeight}, {}, {}, {}};  // translated
     const Vec3 working_touchdown{0.12, -0.08, 0.0};  // planner working-frame proposal
+    const Vec3 touchdown_body =
+        body_foothold::workingFrameTouchdownToBody(working_touchdown, kHeight);
 
-    // Booking conversion used by the live path.
-    const Vec3 touchdown_body = working.toBody(working_touchdown, 0.0);
-    const Vec3 booked_world = chassis.toWorld(touchdown_body, 0.0);
-
-    // Correct release: stored world → body under the live chassis pose.
-    const Vec3 land_body_correct = chassis.toBody(booked_world, 0.0);
-    check(std::hypot(land_body_correct.x - touchdown_body.x,
-                     land_body_correct.y - touchdown_body.y) < 1e-9,
-          "stored world touchdown must round-trip to the booked body landing");
+    const SupportExchangePose translated{{0.45, 0.20, kHeight}, {}, {}, {}};
+    const Vec3 booked_translated = translated.toWorld(touchdown_body, 0.0);
+    const Vec3 land_translated = translated.toBody(booked_translated, 0.0);
+    check(std::hypot(land_translated.x - touchdown_body.x,
+                     land_translated.y - touchdown_body.y) < 1e-9,
+          "stored world touchdown must round-trip under translated chassis");
 
     // Broken release (pre-fix): treat working-frame proposal as world.
-    const Vec3 land_body_broken = chassis.toBody(working_touchdown, 0.0);
+    const Vec3 land_broken = translated.toBody(working_touchdown, 0.0);
     const double broken_error_mm =
-        1000.0 * std::hypot(land_body_broken.x - touchdown_body.x,
-                            land_body_broken.y - touchdown_body.y);
+        1000.0 * std::hypot(land_broken.x - touchdown_body.x, land_broken.y - touchdown_body.y);
     check(broken_error_mm > 400.0,
           "treating working-frame as world must reproduce the large translated error");
     check(broken_error_mm < 600.0, "translated-chassis probe stays near the recorded ~492 mm");
+
+    // Rotated chassis: same booking conversion must round-trip; treating the
+    // working-frame point as world must still be wrong by tens of millimetres.
+    const SupportExchangePose rotated{
+        {0.30, -0.15, kHeight}, EulerAnglesRad3{0.0, 0.0, 0.55}, {}, {}};
+    const Vec3 booked_rotated = rotated.toWorld(touchdown_body, 0.0);
+    const Vec3 land_rotated = rotated.toBody(booked_rotated, 0.0);
+    check(std::hypot(land_rotated.x - touchdown_body.x, land_rotated.y - touchdown_body.y) < 1e-9,
+          "stored world touchdown must round-trip under rotated chassis");
+    const Vec3 land_rotated_broken = rotated.toBody(working_touchdown, 0.0);
+    const double rotated_error_mm = 1000.0 * std::hypot(land_rotated_broken.x - touchdown_body.x,
+                                                        land_rotated_broken.y - touchdown_body.y);
+    check(rotated_error_mm > 50.0,
+          "treating working-frame as world must fail under rotated chassis too");
 }
 
 LegState jointsFromVec3(const Vec3& joints) {
@@ -482,12 +492,24 @@ void testOwnerDeadlineMatchesControllerAndScorer() {
           "expanded landing window past owner must refuse");
     check(!body_foothold::fitsOwnerDeadline(0.165, 0.050, 0.0),
           "missing owner remain must refuse");
+    // Fit swing + confirmation together: shorten the slot so 60 ms confirm fits.
+    const double fit_slot = body_foothold::ownerFitSlotS(0.165, 0.060, 0.215, 0.005);
+    check(std::isfinite(fit_slot) && fit_slot <= 0.155 + 1e-12,
+          "owner fit slot must leave room for the confirmation window");
+    check(body_foothold::fitsOwnerDeadline(fit_slot, 0.060, 0.215),
+          "fitted slot plus confirmation must fit the original owner deadline");
+    check(!std::isfinite(body_foothold::ownerFitSlotS(0.165, 0.060, 0.050, 0.005)),
+          "owner fit slot must refuse when confirmation cannot fit");
 }
 
 void testReleaseCommitScreenUsesClearanceAndFollowing() {
     auto fixture = body_foothold::makeFixture(body_foothold::FixtureId::DiagonalPassingReference);
     const HexapodGeometry geometry = defaultHexapodGeometry();
     body_foothold::alignFixtureToGeometry(fixture, geometry);
+    // Release screens keep measured motion; start from a still body so the
+    // aligned fixture matches the book-time still screen.
+    fixture.snapshot.body_twist_world_mps = {};
+    fixture.snapshot.body_yaw_rate_radps = 0.0;
     const auto decision =
         body_foothold::evaluate(fixture.snapshot, fixture.request, &geometry);
     check(decision.kind == body_foothold::DecisionKind::Feasible && decision.proposal,
@@ -509,6 +531,15 @@ void testReleaseCommitScreenUsesClearanceAndFollowing() {
     const auto bad = body_foothold::screenReleaseCommitTarget(
         fixture.snapshot, fixture.request, geometry, far, fixture.request.confirm_by_s);
     check(!bad.ok, "inadmissible commit target must fail the release screen");
+
+    // With forward travel, the same point may lose following support — the
+    // release screen must observe measured motion rather than always holding still.
+    fixture.snapshot.body_twist_world_mps = {0.080, 0.0, 0.0};
+    const auto moving = body_foothold::screenReleaseCommitTarget(
+        fixture.snapshot, fixture.request, geometry, decision.proposal->touchdown_world,
+        fixture.request.confirm_by_s);
+    check(std::isfinite(moving.following_support_s) || !moving.ok,
+          "motion-aware release screen must report following support or bind");
 }
 
 }  // namespace

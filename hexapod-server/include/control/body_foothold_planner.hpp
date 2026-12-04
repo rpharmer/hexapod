@@ -218,10 +218,15 @@ struct ReleaseCommitScreen {
 };
 
 /** Screen a working-frame touchdown against release pose anchors, clearance,
- * reach annulus and following-step support. Does not mutate ownership. */
+ * reach annulus and following-step support. Release screens keep measured body
+ * motion; book-time helpers may still hold the body still. */
 [[nodiscard]] ReleaseCommitScreen screenReleaseCommitTarget(
     const MeasuredSnapshot& snapshot, const Request& request, const HexapodGeometry& geometry,
     const Vec3& touchdown_world, double path_lead_s = 0.0);
+
+/** Convert a planner working-frame touchdown (body at z=`body_height_m`, identity
+ * attitude) into body-frame landing — same conversion used at booking. */
+[[nodiscard]] Vec3 workingFrameTouchdownToBody(const Vec3& touchdown_world, double body_height_m);
 
 /** Retarget an already-fitted swing landing in body frame if the XY shift fits
  * the live apply budget and `fitRateFeasibleSwing` still closes in `slot_s`
@@ -240,6 +245,11 @@ struct ReleaseCommitScreen {
 /** True when `slot_s + landing_window_s` fits the original owner return budget. */
 [[nodiscard]] bool fitsOwnerDeadline(double slot_s, double landing_window_s,
                                      double owner_remain_s);
+
+/** Slot that leaves room for `landing_window_s` inside `owner_remain_s`, capped
+ * by the baseline swing. NaN when confirmation cannot fit with a rate-feasible floor. */
+[[nodiscard]] double ownerFitSlotS(double baseline_slot_s, double landing_window_s,
+                                   double owner_remain_s, double command_dt_s);
 
 /** Release-path observation: booked proposal identity + retarget outcome.
  * Distinct from fresh planner `evaluate` diagnostics on the same tick. */
