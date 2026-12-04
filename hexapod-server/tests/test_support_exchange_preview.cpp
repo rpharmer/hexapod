@@ -154,10 +154,46 @@ int testLiveWaveFitterWithinCadenceBudget(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testWaveStandbyLoadPreview() {
+    // L3, R2, and L1 support with R3 as standby at the follow-on booking.
+    const std::array<Vec3, 3> primary{{
+        {.654322, 1.104887, .0}, {.345664, 1.366182, .0}, {.343522, .959310, .0},
+    }};
+    const Vec3 standby{.573598, 1.353955, .0};
+    const std::array<double, 3> loads{4.508336, 2.861207, 3.579392};
+    const auto preview = previewWaveStandbyLoad(primary, standby, loads, 1.0);
+    if (!preview || std::abs(preview->additional_standby_load_n - 2.63) > .01 ||
+        preview->primary_change_per_newton[2] <= 0.0) {
+        return fail("standby gain must preserve load reserve and can increase another foot's load");
+    }
+    double force = 1.0;
+    Vec3 moment_arm = standby;
+    for (std::size_t i = 0; i < primary.size(); ++i) {
+        force += preview->primary_change_per_newton[i];
+        moment_arm = moment_arm + primary[i] * preview->primary_change_per_newton[i];
+    }
+    if (!near(force, 0.0) || !near(moment_arm.x, 0.0) || !near(moment_arm.y, 0.0)) {
+        return fail("standby redistribution must preserve total vertical force and moment");
+    }
+    const std::array<Vec3, 3> reversed{primary[2], primary[1], primary[0]};
+    const auto reordered = previewWaveStandbyLoad(reversed, standby, {loads[2], loads[1], loads[0]}, 1.0);
+    if (!reordered || !near(reordered->additional_standby_load_n, preview->additional_standby_load_n) ||
+        !near(reordered->primary_change_per_newton[0], preview->primary_change_per_newton[2])) {
+        return fail("standby reserve must be independent of receiver order");
+    }
+    const std::array<Vec3, 3> degenerate{primary[0], primary[0], primary[2]};
+    if (previewWaveStandbyLoad(degenerate, standby, loads, 1.0) ||
+        previewWaveStandbyLoad(primary, standby, {loads[0], .9, loads[2]}, 1.0)) {
+        return fail("a degenerate or underloaded primary cannot supply a certified load reserve");
+    }
+    return EXIT_SUCCESS;
+}
+
 } // namespace
 
 int main() {
     auto geometry = defaultHexapodGeometry();
+    if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
 
     if (const int status = testGroundRecoveryDescent(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testLiveWaveFitterWithinCadenceBudget(geometry); status != EXIT_SUCCESS) {

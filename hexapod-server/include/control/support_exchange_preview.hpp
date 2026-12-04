@@ -25,6 +25,17 @@ struct WaveSupportForecast {
     int limiting_leg{-1};
 };
 
+struct WaveStandbyLoadPreview {
+    std::array<double, 3> primary_change_per_newton{};
+    double additional_standby_load_n{};
+};
+
+// Static vertical force and roll/pitch moment balance in gravity-horizontal
+// world XY. The result describes load reserve without granting contact authority.
+std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
+    const std::array<Vec3, 3>& primary_world, const Vec3& standby_world,
+    const std::array<double, 3>& primary_load_n, double minimum_load_n);
+
 struct RateFeasibleSwing;
 
 struct SupportExchangeTimingPreview {

@@ -462,6 +462,114 @@ digest and failed outcome.
 The controlled replay artifacts are under
 `/var/tmp/hexapod-followon-load.QBfI9U`.
 
+### Receiver load and body motion during the leg 4 transfer (2026-12-04)
+
+Full-start simulation reproduced the exact 294/294 reference and the
+original backup-transfer failure. The failing state and its next 720
+substep requests were captured separately. Restoring the standalone
+cutpoint reached the same starting configuration and velocity, but
+27 of the next 34 endpoint contact masks differed from the live run.
+Peak position divergence in that window was 0.865 mm. Use the
+full-start simulation for contact-response comparisons.
+
+At follow-on booking (46.170 s), L3, R2 and L1 carried 4.51, 2.86
+and 3.58 N. R3 was the standby, about 0.21 mm off the plane with
+zero measured normal load. At leg 4 release (46.255 s), R3 carried
+only 0.64 N. L3 reached zero at 46.270 s, when the backup took over.
+R3 dropped to 0.07 N at 46.275 s. The projected chassis stayed
+about 35 mm inside the backup triangle at the swap. The missing
+reserve was in load continuity.
+
+The measured-foot geometry gives a static vertical balance check.
+Adding 1 N at R3 while preserving total vertical force and roll/pitch
+moments calls for roughly −0.735 N at L3, −0.707 N at R2 and +0.442 N
+at L1. The headroom above 1 N on each primary was 2.63 N at booking.
+A proportional decrease across all primary feet changes the moment.
+The load preview logs the predicted reserve and measured standby load
+in the existing trace. It uses the current simulated observation
+and gives no contact or release authority.
+
+| Bounded full-start trial | Leg 4 result |
+| --- | --- |
+| Original follow-on unload and reserve | Support lost 20 ms after release |
+| Proportional load redistribution | Support lost after 25 ms |
+| 50% XY restraint toward the booked issued anchors | Support lost after 60 ms |
+| Proportional redistribution and XY restraint | Release missed |
+| Static force-and-moment redistribution | Release missed |
+| Static force-and-moment redistribution and XY restraint | Release missed |
+
+All trials preserve the first alternate's measured loaded touchdown.
+None verifies a second owned exchange or finishes the route qualified.
+The static balance is a load-space prediction. Issuing target offsets
+with the same coefficients assumes a joint and contact response that
+the live plant does not provide. The trials therefore remain in the
+simulation scratch tree. The repeated-diagonal 294/294 reference,
+forced refusal, clearance, support and deadline checks remain in force.
+
+Fixed ±1 mm preparation pulses isolated the first response to the
+standby command. Each pulse ramps over 20 ms, holds 30 ms, and fades
+over 20 ms. The first changed physics sample arrived 15 ms after
+booking. The table compares the 11 samples from 20 to 70 ms after
+booking against the same unmodified failing prefix.
+
+| Pulse | Mean R3 load change | Minimum primary load | Samples with all four feet observed above 1 N | Leg 4 result |
+| --- | ---: | ---: | ---: | --- |
+| Extend R3 | +0.09 N | 1.19 N | 7/11 | Release missed |
+| Retract R3 | −0.66 N | 2.89 N | 2/11 | Support lost after 50 ms |
+| Balanced extension | +0.22 N | 2.29 N | 9/11 | Supported through 120 ms, missed lift |
+| Balanced retraction | −0.93 N | 3.42 N | 1/11 | Support lost after 5 ms |
+
+The balanced pulse's success in carrying support through the slot
+exposes a separate lift problem. In the 50% XY-restraint replay,
+40 ms after release the issued toe was 6.5 mm above the floor.
+The measured toe was still on the floor, with 0.26 rad of tibia error
+and 0.12 rad of femur error. The free-joint forecast had predicted
+3.9 mm of clearance within the slot. A moving-pose shadow forecast
+also accepted the fit, predicting 2.2 mm of clearance and 115 ms
+to arrival. Neither forecast models the donor's remaining load.
+
+Full XY restraint of the primary alone kept leg 4 supported for a
+shorter 105 ms slot and still missed lift. Full restraint of all four
+prepared feet deferred leg 4 and produced a different second loaded
+touchdown, L1 at 54.010 s. That replay stops at 56.440 s after the
+body reaches the existing native velocity limit and scores 273/275.
+This establishes a second measured exchange on that variant while
+leaving the named leg 4 exchange and the end-to-end gates open.
+
+The lift-first sampled fit declined the balanced-pulse release.
+With 50% XY restraint, the sampled command could commit after the
+trial recomputed its remaining ascent time from its own arrival.
+It reached 0.55 mm and lost support after 55 ms. The original
+support and owner deadlines remained in force. Separate 2 mm
+and 4 mm early apex corrections with the balanced pulse lost
+support after 85 and 40 ms, respectively, without clearing.
+The balanced-pulse control peaked at 0.19 mm in its original
+deadline. Keeping the foot lower can protect support while the
+donor still contributes, so an extension can trade one failure
+for the other.
+
+The next planner experiment should budget an independently loaded
+receiver set and a short vertical departure from the measured
+donor pose as one preparation problem. Predict the resulting
+normal-load response over the first actuator response interval,
+including the donor's current joint error and the measured body
+motion. Keep the donor's horizontal departure tied to observed
+lift. Compare against the full-start 120 ms support control before
+using it in the repeated-diagonal route. Both the named leg 4
+touchdown and the full route still need to clear qualification.
+
+The new trace reports R3 headroom of 2.64 N from the booked FK points
+and 0 N current load at 46.170 s. The unit regression checks force
+and moment preservation, receiver order, degeneracy and underload.
+The six focused CTests pass. The guarded reference and forced refusal
+both clear 294/294 and keep the same physics digest
+`9d30c3aebc1ba6a810706a04c1dd8a642d99901f3951790f61bc06ede0b7078b`.
+The guarded clamp reports only missing alternate coverage and keeps
+the same score and digest.
+
+The native captures, counterfactual builds and machine-readable pulse
+comparison are under `/var/tmp/hexapod-support-transfer.WD7wTQ`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

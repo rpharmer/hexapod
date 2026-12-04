@@ -391,6 +391,43 @@ WaveSupportForecast forecastFixedWaveSupport(const auto& to_body,
 
 } // namespace
 
+std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
+    const std::array<Vec3, 3>& primary_world, const Vec3& standby_world,
+    const std::array<double, 3>& primary_load_n, double minimum_load_n) {
+    if (!finite(standby_world) || !std::isfinite(minimum_load_n) || minimum_load_n < 0.0 ||
+        !std::all_of(primary_world.begin(), primary_world.end(), [](const Vec3& foot) { return finite(foot); })) {
+        return std::nullopt;
+    }
+    const auto twice_area = [](const Vec3& a, const Vec3& b, const Vec3& c) {
+        return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    };
+    const double area = twice_area(primary_world[0], primary_world[1], primary_world[2]);
+    constexpr double kMinimumTwiceAreaM2 = 1e-9;
+    if (!std::isfinite(area) || std::abs(area) <= kMinimumTwiceAreaM2) {
+        return std::nullopt;
+    }
+
+    WaveStandbyLoadPreview result;
+    result.additional_standby_load_n = std::numeric_limits<double>::infinity();
+    for (std::size_t i = 0; i < primary_world.size(); ++i) {
+        const double load = primary_load_n[i];
+        if (!std::isfinite(load) || load < minimum_load_n) return std::nullopt;
+
+        // The standby point's barycentric weights decompose its vertical
+        // wrench into the primary feet. A negative weight loads that foot.
+        const double weight = twice_area(standby_world, primary_world[(i + 1) % 3],
+                                         primary_world[(i + 2) % 3]) / area;
+        if (!std::isfinite(weight)) return std::nullopt;
+        result.primary_change_per_newton[i] = -weight;
+        if (weight > 0.0) {
+            result.additional_standby_load_n =
+                std::min(result.additional_standby_load_n, (load - minimum_load_n) / weight);
+        }
+    }
+    if (!std::isfinite(result.additional_standby_load_n)) return std::nullopt;
+    return result;
+}
+
 bool supportExchangeTimingTraceEnabled() {
     static const bool enabled = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW");

@@ -2555,6 +2555,41 @@ LegTargets BodyController::update(const RobotState& est,
                                 }
                             }
                             booked_path.valid = anchored == 3;
+                            if (traceFootholdReach && booked_path.valid && matched_contacts &&
+                                raw_sim_sample->has_foot_normal_impulse && dt_s > 0.0) {
+                                const auto& primary = proposed_group->legs;
+                                std::array<Vec3, 3> primary_world{};
+                                std::array<double, 3> primary_load_n{};
+                                for (std::size_t i = 0; i < primary.size(); ++i) {
+                                    const int foot = primary[i];
+                                    const auto& quality = est.joint_state_quality[foot];
+                                    primary_world[i] = *booked_path.receiver_world[foot];
+                                    if (raw_sim_sample->foot_contacts[foot] && quality.position_valid &&
+                                        quality.source == JointStateSource::Simulated) {
+                                        primary_load_n[i] = raw_sim_sample->foot_normal_impulse_ns[foot] / dt_s;
+                                    }
+                                }
+                                for (int standby = 0; standby < kNumLegs; ++standby) {
+                                    if (standby == leg || (support_mask & (1u << standby)) ||
+                                        !gait.in_stance[standby]) continue;
+                                    const auto& quality = est.joint_state_quality[standby];
+                                    if (!quality.position_valid ||
+                                        quality.source != JointStateSource::Simulated) continue;
+                                    const Vec3 world = exchange_pose.toWorld(LegFK{}.footInBodyFrame(
+                                        est.leg_states[standby], geometry_.legGeometry[standby]).pos_body_m, 0.0);
+                                    const auto load = previewWaveStandbyLoad(primary_world, world,
+                                        primary_load_n, kWaveSwingReleaseLoadN);
+                                    if (!load) continue;
+                                    const auto& change = load->primary_change_per_newton;
+                                    std::fprintf(stderr, "[wave-standby-load-preview] time_us=%llu donor=%d "
+                                        "standby=%d primary=%d,%d,%d contact=%d measured_n=%.6f "
+                                        "static_additional_n=%.6f primary_delta_per_n=%.6f,%.6f,%.6f\n",
+                                        static_cast<unsigned long long>(exchange_now), leg, standby,
+                                        primary[0], primary[1], primary[2], raw_sim_sample->foot_contacts[standby],
+                                        raw_sim_sample->foot_normal_impulse_ns[standby] / dt_s,
+                                        load->additional_standby_load_n, change[0], change[1], change[2]);
+                                }
+                            }
                         }
                         publish_body_foothold_live(booked_path);
                         // The planner uses a body-horizontal frame for this screen.
