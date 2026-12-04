@@ -351,6 +351,45 @@ Artifacts are under
 `replay.sh`, `final-{off,refuse,clamp}` and `final-landing-only`.
 The unchanged reference is in `/var/tmp/hexapod-release-review-59cd1fe.2NVncm/off`.
 
+### Measured receiver anchors and terminal ownership (2026-12-04)
+
+The first following WAVE booking after the alternate is leg 4. It
+expires before the next failure reported by the estimator. In the
+46.170 s booking, the L3/R2/L1 receiver set stays physically in place.
+At the planned release, measured drift since booking is 0.16–0.26 mm.
+The old check sees 34.55 mm for L3 because the recorded reference is
+the preceding issued target and the distance is taken on XZ. The
+server's world frame is Z-up. Its horizontal distance is on XY.
+The new book uses measured FK for observed plants and retains the
+issued goal for provisional receivers. Release still needs fresh load,
+margin and reach proof. The same 20 mm limit now measures horizontal
+drift. The unit test distinguishes horizontal Y motion from height.
+
+The next booked WAVE swing for leg 2 exposed an independent authority
+defect. Fifteen milliseconds into its 315 ms slot, the coordinator
+reported Landed based on two loaded samples at the starting plant.
+The executor stayed active and eventually reported MissedLift. Landing
+and failure now return ownership through the executor's terminal
+result. The terminal is delivered even when a gait change or recovery
+disables normal WAVE departure.
+
+Two test-local comparisons started from the previously verified
+10.5 mm alternate. They temporarily permitted the alternate past the
+speculative following screen.
+
+| Comparison | Outcome |
+| --- | --- |
+| Sampled leg 2 trajectory, same owner window | Forecast 6.44 mm of mid-flight clearance. Physics peaked at 0.41 mm and the executor reported MissedLift. The route stopped at 48.325 s. |
+| Carry measured XY into stance and reuse the loaded TRIPOD release rebase | Full route completed and every progress segment passed, with minimum progress 73.1%. Clearance was 295/300. A later WAVE return missed lift and the WAVE exchange gates remained red. |
+
+The sampled path and loaded-release rebase remain experimental.
+Reference and forced refusal on the measured-anchor change alone
+reproduce 294/294 with the original digest. The guarded clamp still
+reports a missing alternate commit and keeps the original plant.
+
+This batch's traces and anchor reconstruction are under
+`/var/tmp/hexapod-foothold-following.uloS0B`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

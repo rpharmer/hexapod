@@ -1136,7 +1136,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             gait_state.stability_hold_stance[wave_step_.leg()] &&
             estimated.foot_contacts[wave_step_.leg()]) {
             log_step_end("interrupted");
-            wave_step_ = {};
+            wave_step_.interrupt();
             wave_step_recovery = true;
         }
     }
@@ -1261,7 +1261,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     if (hold_like_stage_before_finalize) {
         wave_reservation_.reset();
         if (wave_step_.active()) log_step_end("interrupted");
-        wave_step_ = {};
+        wave_step_.interrupt();
         gait_state.in_stance.fill(true);
         gait_state.stability_hold_stance.fill(true);
         gait_state.step_length_m = 0.0;
@@ -1282,7 +1282,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     if (recovery_force_stand) {
         wave_reservation_.reset();
         if (wave_step_.active()) log_step_end("interrupted");
-        wave_step_ = {};
+        wave_step_.interrupt();
         cmd_twist = loco_cmd_.snapTo(BodyTwist{}, command_clock);
         gait_state.in_stance.fill(true);
         gait_state.stability_hold_stance.fill(true);
@@ -1322,14 +1322,16 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         const bool publish_tripod_exchange =
             (exchange_enabled || tripod_exchange_.ownsActiveReturn()) &&
             !hold_like_stage_before_finalize && !recovery_force_stand;
+        const bool deliver_wave_terminal = !wave_step_.active() && wave_step_.leg() >= 0 &&
+            body_.measuredHandoffOwnsReturn(wave_step_.leg());
+        const bool publish_wave_step = deliver_wave_terminal ||
+            (((native_wave_step && (wave_step_admit_ || coordinated_wave_exchange)) || wave_step_.active()) &&
+             !hold_like_stage_before_finalize && !recovery_force_stand);
         const LegTargets targets =
             body_.update(estimated, body_intent, gait_state, safety_state, support_twist, terrain_snapshot,
                          contact_modes, gravity_feedforward_.enabled ? nullptr : issued_targets, control_dt_s,
                          publish_tripod_exchange ? &tripod_exchange_.targets() : nullptr,
-                         ((native_wave_step && (wave_step_admit_ || coordinated_wave_exchange)) ||
-                              wave_step_.active()) &&
-                                 !hold_like_stage_before_finalize && !recovery_force_stand
-                             ? &wave_step_ : nullptr,
+                         publish_wave_step ? &wave_step_ : nullptr,
                          coordinated_wave_exchange && native_wave_step &&
                                  !hold_like_stage_before_finalize && !recovery_force_stand
                              ? &wave_step_deferred_ : nullptr,

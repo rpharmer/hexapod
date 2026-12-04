@@ -449,7 +449,7 @@ void testHostWaveAlternateFootholdCoverage() {
     Handoff::Feedback proof{10, kStart + 10'000, book.support_mask, true, true,
                             Handoff::SupportProof{book.support_mask,
                                                   {.500, WaveSupportForecast::Limit::None}},
-                            kSlotS, false};
+                            kSlotS};
     check(owner.update(kStart + 10'000, true, proof).state == Handoff::State::Preparing,
           "first proved sample prepares the booked exchange");
     proof.sample_id = 11;

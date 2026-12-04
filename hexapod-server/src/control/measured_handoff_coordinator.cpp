@@ -34,7 +34,7 @@ const MeasuredHandoffCoordinator::Request* MeasuredHandoffCoordinator::activeReq
 }
 
 void MeasuredHandoffCoordinator::clearProof() {
-    ready_samples_ = landing_samples_ = 0;
+    ready_samples_ = 0;
 }
 
 MeasuredHandoffCoordinator::Decision MeasuredHandoffCoordinator::block(Reason reason) {
@@ -100,9 +100,8 @@ MeasuredHandoffCoordinator::Decision MeasuredHandoffCoordinator::update(
         if (!sample.body_within_path) return block(Reason::BodyPath);
     }
     if (state_ == State::InFlight || state_ == State::Returning) {
-        landing_samples_ = sample.measured_us > released_us_ && sample.donor_return_loaded
-            ? landing_samples_ + 1 : 0;
-        if (landing_samples_ == 2) state_ = State::Landed;
+        // Support feedback can request a bounded return. The executor alone
+        // proves flight and touchdown and finishes an acknowledged release.
         return {state_, reason_};
     }
 

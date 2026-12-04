@@ -149,6 +149,11 @@ public:
         return elapsed >= arrival && deadline <= elapsed + remaining_s + 1e-12;
     }
 
+    /** Stop the current swing while retaining its terminal handback. */
+    void interrupt() {
+        if (plan_) end(Outcome::Interrupted);
+    }
+
     /** Last terminal observe result, if the step ended since the previous take. */
     [[nodiscard]] std::optional<Outcome> takeLastOutcome() {
         const auto outcome = last_outcome_;

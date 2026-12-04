@@ -16,7 +16,7 @@ struct BookedSupportPathAssessment {
     }
 };
 
-/** Compare booked world anchors (horizontal XZ) and receiver load against the
+/** Compare booked server-world anchors (horizontal XY) and receiver load against the
  * reservation. Missing measured points fail the held-anchor check when the
  * path was recorded as valid. */
 inline BookedSupportPathAssessment assessBookedSupportPath(
@@ -37,9 +37,9 @@ inline BookedSupportPathAssessment assessBookedSupportPath(
             out.anchors_held = false;
             continue;
         }
-        // Physics world is Y-up; horizontal drift uses XZ.
+        // Both points are in the server's Z-up world frame.
         const double drift =
-            std::hypot(booked->x - measured->x, booked->z - measured->z);
+            std::hypot(booked->x - measured->x, booked->y - measured->y);
         out.worst_anchor_drift_m = std::max(out.worst_anchor_drift_m, drift);
         if (!(std::isfinite(drift) && drift <= path.anchor_drift_m)) {
             out.anchors_held = false;

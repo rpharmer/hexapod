@@ -1290,6 +1290,39 @@ LegTargets BodyController::update(const RobotState& est,
     constexpr double kLoadResponseS = 2.0 / hexapod_dynamics::kServoOmegaN;
     const bool await_wave_transfer = (load_transfer_screen || coordinate_wave_transfer) && walking && native_bundle &&
         intent.gait == GaitType::WAVE && retime_delayed_swing;
+    const auto clear_wave_exchange = [&](int leg) {
+        if (wave_exchange_donor_ == leg) {
+            wave_exchange_donor_ = -1;
+            wave_receiving_group_.reset();
+            wave_exchange_window_.reset();
+            wave_support_shift_goal_world_ = {};
+        }
+        wave_load_transfers_[leg] = {};
+    };
+    const auto finish_wave_handoff = [&] {
+        if (!wave_step || wave_step->active() || wave_step->leg() < 0 ||
+            !measuredHandoffOwnsReturn(wave_step->leg())) return;
+        if (const auto outcome = wave_step->takeLastOutcome()) {
+            using StepOutcome = WaveStepExecutor::Outcome;
+            using Terminal = MeasuredHandoffCoordinator::Terminal;
+            const auto terminal = *outcome == StepOutcome::Landed ? Terminal::Landed
+                : *outcome == StepOutcome::MissedLift ? Terminal::MissedLift
+                : *outcome == StepOutcome::LandingTimeout ? Terminal::Expired
+                : *outcome == StepOutcome::SupportLost ? Terminal::SupportLost
+                : Terminal::Interrupted;
+            const auto finished = measured_handoff_.finish(terminal);
+            clear_wave_exchange(wave_step->leg());
+            if (traceFootholdReach || measuredHandoffEnabled()) {
+                std::fprintf(stderr,
+                    "[measured-handoff-terminal] time_us=%llu leg=%d outcome=%d state=%d\n",
+                    static_cast<unsigned long long>(exchange_now), wave_step->leg(),
+                    static_cast<int>(*outcome), static_cast<int>(finished.state));
+            }
+        }
+    };
+    // A terminal result still belongs to this request after leaving WAVE or
+    // after recovery disables the normal departure path.
+    if (!await_wave_transfer || !coordinate_wave_transfer) finish_wave_handoff();
     const auto previous_phase = previous_wave_phase_;
     const bool changing_wave_duty = previous_wave_duty_ &&
         std::abs(duty - *previous_wave_duty_) > 1e-9;
@@ -2133,38 +2166,8 @@ LegTargets BodyController::update(const RobotState& est,
                 }
                 MeasuredHandoffCoordinator::Decision handoff_decision{};
                 bool handoff_release = false;
-                const auto clear_wave_exchange = [&] {
-                    if (wave_exchange_donor_ == leg) {
-                        wave_exchange_donor_ = -1;
-                        wave_receiving_group_.reset();
-                        wave_exchange_window_.reset();
-                        wave_support_shift_goal_world_ = {};
-                    }
-                    wave_load_transfers_[leg] = {};
-                };
-                // Same-tick terminal handback: pipeline may have ended the executor
-                // before this donor update. Finish the owner and clear exchange together.
-                if (handoff_live && measured_handoff_.activeRequest() &&
-                    measured_handoff_.activeRequest()->donor == leg && wave_step &&
-                    !wave_step->active()) {
-                    if (const auto outcome = wave_step->takeLastOutcome()) {
-                        using StepOutcome = WaveStepExecutor::Outcome;
-                        using Terminal = MeasuredHandoffCoordinator::Terminal;
-                        const auto terminal = *outcome == StepOutcome::Landed ? Terminal::Landed
-                            : *outcome == StepOutcome::MissedLift ? Terminal::MissedLift
-                            : *outcome == StepOutcome::LandingTimeout ? Terminal::Expired
-                            : *outcome == StepOutcome::SupportLost ? Terminal::SupportLost
-                            : Terminal::Interrupted;
-                        handoff_decision = measured_handoff_.finish(terminal);
-                        clear_wave_exchange();
-                        if (traceFootholdReach || handoff_live) {
-                            std::fprintf(stderr,
-                                "[measured-handoff-terminal] time_us=%llu leg=%d outcome=%d state=%d\n",
-                                static_cast<unsigned long long>(exchange_now), leg,
-                                static_cast<int>(*outcome),
-                                static_cast<int>(handoff_decision.state));
-                        }
-                    }
+                if (handoff_live && wave_step && leg == wave_step->leg()) {
+                    finish_wave_handoff();
                 }
                 if (handoff_caller && measured_handoff_.activeRequest() &&
                     measured_handoff_.activeRequest()->donor == leg && wave_receiving_group_ &&
@@ -2181,10 +2184,6 @@ LegTargets BodyController::update(const RobotState& est,
                     for (int foot : wave_receiving_group_->legs) support_mask |= 1u << foot;
                     const bool donor_ready =
                         ready && exchange_now >= wave_exchange_window_->release_us;
-                    const bool donor_return_loaded =
-                        wave_step && wave_step->active() && wave_step->leg() == leg &&
-                        est.foot_contacts[leg] &&
-                        waveSwingFootLoaded(observed_wave_load, load_n, true);
                     // Path membership: tip within WAVE tilt limit and projected COM
                     // still inside the booked triangle with the exchange margin.
                     bool body_within_path = false;
@@ -2203,7 +2202,7 @@ LegTargets BodyController::update(const RobotState& est,
                     }
                     MeasuredHandoffCoordinator::Feedback feedback{
                         est.sample_id, exchange_now, loaded_mask, donor_ready, body_within_path,
-                        std::nullopt, std::nullopt, donor_return_loaded};
+                        std::nullopt, std::nullopt};
                     if (fitted_swing) {
                         feedback.fitted_swing_s = fitted_swing->duration_s;
                         feedback.measured_support = MeasuredHandoffCoordinator::SupportProof{
@@ -2530,12 +2529,22 @@ LegTargets BodyController::update(const RobotState& est,
                         booked_path.inset_m = policy.support_inset_m;
                         if (issued_targets && measured_pose_valid) {
                             unsigned anchored = 0;
+                            const bool matched_contacts = raw_sim_sample && raw_sim_sample->valid &&
+                                raw_sim_sample->bus_ok && raw_sim_sample->sample_id == est.sample_id &&
+                                raw_sim_sample->has_foot_contact_observation;
                             for (int foot : proposed_group->legs) {
                                 const auto& geo = geometry_.legGeometry[foot];
-                                LegFK fk;
+                                const auto& quality = est.joint_state_quality[foot];
+                                const bool contact = matched_contacts ? raw_sim_sample->foot_contacts[foot]
+                                                                      : est.foot_contacts[foot];
+                                const bool observed_plant = contact && quality.position_valid &&
+                                    quality.source == JointStateSource::Simulated;
+                                // Drift of a planted receiver is relative to where it actually
+                                // touches down. For a provisional receiver keep the issued goal.
+                                const auto& joints = observed_plant ? est.leg_states[foot]
+                                                                    : issued_targets->leg_states[foot];
                                 const Vec3 world = exchange_pose.toWorld(
-                                    fk.footInBodyFrame(issued_targets->leg_states[foot], geo).pos_body_m,
-                                    0.0);
+                                    LegFK{}.footInBodyFrame(joints, geo).pos_body_m, 0.0);
                                 if (std::isfinite(world.x) && std::isfinite(world.y) &&
                                     std::isfinite(world.z)) {
                                     booked_path.receiver_world[foot] = world;
@@ -3225,7 +3234,7 @@ LegTargets BodyController::update(const RobotState& est,
                             // later book can choose a different foothold.
                             measured_handoff_.finish(
                                 MeasuredHandoffCoordinator::Terminal::CommitFailed);
-                            clear_wave_exchange();
+                            clear_wave_exchange(leg);
                         }
                     }
                     if (live_retarget_trace.active) {
