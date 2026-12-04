@@ -82,7 +82,7 @@ public:
         current_support_mask_ = support ? support->primary_mask : 0;
         plan_ = plan;
         leg_ = leg;
-        start_us_ = last_us_ = now;
+        committed_us_ = start_us_ = last_us_ = now;
         last_sample_ = sample;
         ground_z_m_ = ground_z_m;
         follow_ground_ = follow_ground;
@@ -288,6 +288,9 @@ public:
     [[nodiscard]] double apexExtension(std::uint64_t now, double lookahead_s) const {
         return apex_extension_m_ * (1.0 - landingBlend(now, lookahead_s));
     }
+    /** Identity of the original accepted release, stable through recovery replans. */
+    [[nodiscard]] std::uint64_t committedUs() const { return committed_us_; }
+    /** Origin of the currently commanded trajectory. */
     [[nodiscard]] std::uint64_t startUs() const { return start_us_; }
     [[nodiscard]] double phase(std::uint64_t now, double dt_s) const {
         return std::clamp((elapsedSeconds(now) + dt_s) / plan_->duration_s, .0001, .999);
@@ -330,6 +333,7 @@ private:
     bool previous_support_grounded_{};
     bool interval_continuation_{};
     int leg_{-1};
+    std::uint64_t committed_us_{};
     std::uint64_t start_us_{};
     std::uint64_t last_us_{};
     std::uint64_t last_sample_{};

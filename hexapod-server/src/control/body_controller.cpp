@@ -5064,7 +5064,7 @@ LegTargets BodyController::update(const RobotState& est,
                     return std::isfinite(joint.pos_rad.value) && std::isfinite(joint.vel_radps.value);
                 });
                 if (finite_state) {
-                    line << ",\"owned_start_us\":" << wave_step->startUs()
+                    line << ",\"owned_start_us\":" << wave_step->committedUs()
                          << ",\"measured_joints_rad\":[" << joints[COXA].pos_rad.value << ','
                          << joints[FEMUR].pos_rad.value << ',' << joints[TIBIA].pos_rad.value
                          << "],\"measured_joint_rates_radps\":[" << joints[COXA].vel_radps.value << ','

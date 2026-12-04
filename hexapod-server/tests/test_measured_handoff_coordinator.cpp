@@ -399,6 +399,8 @@ void testCompactPositiveHandoffFixture() {
         "absolute return budget still covers motion plus confirmation");
     check(step.replanBoundedReturn(kStart + 25'000, 13, recovery, 0.0, .05, budget),
         "same-tick return replan fits the absolute deadline");
+    check(step.startUs() == kStart + 25'000 && step.committedUs() == kStart + 15'000,
+        "recovery replaces the trajectory clock and preserves the original release identity");
     // Recovery: lift 40 ms, arrival 80 ms, confirm with two loaded samples.
     check(step.observe(kStart + 30'000, 14, true, false, .004) == StepOutcome::Running &&
           step.observe(kStart + 35'000, 15, true, false, .004) == StepOutcome::Running &&
@@ -406,8 +408,9 @@ void testCompactPositiveHandoffFixture() {
           step.observe(kStart + 110'000, 30, true, true, 0.0, true) == StepOutcome::Landed,
         "committed return proves two fresh loaded samples inside the deadline");
     const auto ended = step.takeLastOutcome();
-    check(ended && *ended == StepOutcome::Landed && !step.active(),
-        "executor exposes the landed terminal once");
+    check(ended && *ended == StepOutcome::Landed && !step.active() &&
+              step.committedUs() == kStart + 15'000,
+        "executor terminal remains paired with the original release");
     check(handoff.finish(Terminal::Landed).state == State::Landed && !handoff.activeRequest() &&
           !handoff.inhibitsNewDeparture(),
         "terminal handback clears ownership and the departure inhibit");

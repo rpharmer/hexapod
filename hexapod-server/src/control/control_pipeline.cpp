@@ -815,7 +815,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         if (trace_steps) {
             std::fprintf(stderr, "[wave-step-end] time_us=%llu leg=%d start_us=%llu outcome=%s\n",
                 static_cast<unsigned long long>(command_clock.value), wave_step_.leg(),
-                static_cast<unsigned long long>(wave_step_.startUs()), reason);
+                static_cast<unsigned long long>(wave_step_.committedUs()), reason);
         }
     };
     const auto observed_toe_z = [&](int leg) {
