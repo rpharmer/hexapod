@@ -187,12 +187,85 @@ void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor
                       unsigned receiving_mask, bool booked, bool touchdown_applied = false,
                       bool body_shift_applied = false);
 
+/** Why a booked foothold was or was not applied at release. */
+enum class RetargetStatus {
+    Applied,
+    NotMeaningful,
+    ShiftCap,
+    IkFail,
+    RateFail,
+    ScreenFail,
+    OwnerDeadline,
+    BadArgs,
+};
+
+struct RetargetResult {
+    RetargetStatus status{RetargetStatus::BadArgs};
+    std::optional<RateFeasibleSwing> swing{};
+    double requested_shift_m{std::numeric_limits<double>::quiet_NaN()};
+    double accepted_shift_m{std::numeric_limits<double>::quiet_NaN()};
+    double slot_s{std::numeric_limits<double>::quiet_NaN()};
+};
+
+/** Geometry + following-support screen for the exact release commit candidate. */
+struct ReleaseCommitScreen {
+    bool ok{false};
+    BindingConstraint binding{BindingConstraint::None};
+    double annulus_margin_m{std::numeric_limits<double>::quiet_NaN()};
+    double polygon_clearance_m{std::numeric_limits<double>::quiet_NaN()};
+    double forecast_support_s{std::numeric_limits<double>::quiet_NaN()};
+    double following_support_s{std::numeric_limits<double>::quiet_NaN()};
+};
+
+/** Screen a working-frame touchdown against release pose anchors, clearance,
+ * reach annulus and following-step / handback transition support. Callers should
+ * stamp actual measured receiving feet into the snapshot. Release screens keep
+ * measured body motion; book-time helpers may still hold the body still. */
+[[nodiscard]] ReleaseCommitScreen screenReleaseCommitTarget(
+    const MeasuredSnapshot& snapshot, const Request& request, const HexapodGeometry& geometry,
+    const Vec3& touchdown_world, double path_lead_s = 0.0);
+
+/** Convert a planner working-frame touchdown (body at z=`body_height_m`, identity
+ * attitude) into body-frame landing — same conversion used at booking. */
+[[nodiscard]] Vec3 workingFrameTouchdownToBody(const Vec3& touchdown_world, double body_height_m);
+
 /** Retarget an already-fitted swing landing in body frame if the XY shift fits
- * the live apply budget and `fitRateFeasibleSwing` still closes in the same slot. */
+ * the live apply budget and `fitRateFeasibleSwing` still closes in `slot_s`
+ * (defaults to the baseline swing duration). */
+[[nodiscard]] RetargetResult tryRetargetSwingTouchdownDetailed(
+    const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
+    double command_dt_s, double rate_scale,
+    double max_xy_shift_m = kMaxLiveTouchdownApplyM,
+    std::optional<double> slot_s = std::nullopt, bool settle_before_end = false);
+
 [[nodiscard]] std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
     double command_dt_s, double rate_scale,
     double max_xy_shift_m = kMaxLiveTouchdownApplyM);
+
+/** True when `slot_s + landing_window_s` fits the original owner return budget. */
+[[nodiscard]] bool fitsOwnerDeadline(double slot_s, double landing_window_s,
+                                     double owner_remain_s);
+
+/** Slot that leaves room for `landing_window_s` inside `owner_remain_s`, capped
+ * by the baseline swing. NaN when confirmation cannot fit with a rate-feasible floor. */
+[[nodiscard]] double ownerFitSlotS(double baseline_slot_s, double landing_window_s,
+                                   double owner_remain_s, double command_dt_s);
+
+/** Release-path observation: booked proposal identity + retarget outcome.
+ * Distinct from fresh planner `evaluate` diagnostics on the same tick. */
+void traceLiveRetarget(std::uint64_t time_us, int donor, std::uint64_t planner_sample_id,
+                       const Vec3& booked_world, const Vec3& release_body,
+                       const Vec3& baseline_body, const RetargetResult& result, bool committed,
+                       double remain_s, double owner_deadline_remain_s, double exchange_deadline_remain_s,
+                       const char* diagnostic_kind = nullptr, int diagnostic_binding = -1);
+
+/** Same-tick A/B observation of the following-support forecast used by the
+ * release handback screen. `role` is typically "baseline" or "candidate". */
+void traceFollowingSupportForecast(std::uint64_t time_us, const char* role, int donor,
+                                   int next_donor, double next_donor_lead_s,
+                                   const Request& request, const MeasuredSnapshot& snapshot,
+                                   const Vec3& touchdown_world, const ReleaseCommitScreen& screen);
 
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);

@@ -1053,12 +1053,15 @@ def audit_wave_slots(log, frames, swings):
 def read_wave_step_events(log, frames):
     pattern = re.compile(
         rb"\[wave-step-(commit|end|defer|skip|ordinary|ordinary-end)\] time_us=(\d+) leg=(\d+)"
-        rb"(?: slot_ms=([\d.]+)(?: loaded_window_ms=([\d.]+))?| start_us=(\d+) outcome=(\w+))?")
+        rb"(?: slot_ms=([\d.]+)(?: loaded_window_ms=([\d.]+))?(?: owner_deadline_us=(\d+))?"
+        rb"(?: touchdown_applied=([01]))?|"
+        rb" start_us=(\d+) outcome=(\w+))?")
     log.seek(0)
     events = []
     for line in log:
         if match := pattern.search(line):
-            kind, stamp, leg, duration, loaded_window, start, outcome = match.groups()
+            (kind, stamp, leg, duration, loaded_window, owner_deadline, touchdown_applied,
+             start, outcome) = match.groups()
             us = int(stamp) - FIRST_CONTROL_US
             if int(leg) not in range(6) or us < 0 or us % PERIOD_US:
                 raise ValueError("WAVE step event outside the lockstep trace")
@@ -1077,6 +1080,10 @@ def read_wave_step_events(log, frames):
                 row["loaded_window_ms"] = float(loaded_window)
                 if not 0 < row["loaded_window_ms"] <= 80.0:
                     raise ValueError("WAVE loaded touchdown window exceeds its limit")
+            if owner_deadline:
+                row["owner_deadline_ms"] = (int(owner_deadline) - FIRST_CONTROL_US) / 1000
+            if touchdown_applied is not None:
+                row["touchdown_applied"] = touchdown_applied == b"1"
             if outcome:
                 row["commit_ms"] = (int(start) - FIRST_CONTROL_US) / 1000
                 row["outcome"] = outcome.decode()
@@ -1350,7 +1357,13 @@ def loaded_owned_wave_landings(events, frames):
     for commit in (e for e in events if e["event"] == "commit" and "loaded_window_ms" in e):
         leg, start_ms = commit["leg"], commit["at_ms"]
         end = ends.get((leg, start_ms))
-        deadline_ms = start_ms + commit["slot_ms"] + commit["loaded_window_ms"]
+        # Prefer the original owner return deadline when logged. The executor may
+        # publish a longer loaded_window_ms for confirmation, but landings must
+        # still close inside the same owner budget the controller committed to.
+        if "owner_deadline_ms" in commit:
+            deadline_ms = commit["owner_deadline_ms"]
+        else:
+            deadline_ms = start_ms + commit["slot_ms"] + commit["loaded_window_ms"]
         end_ms = end["at_ms"] if end else None
         evidence = wave_landing_evidence(leg, start_ms, end_ms if end else deadline_ms, frames)
         outcome = end["outcome"] if end else None
@@ -1359,6 +1372,25 @@ def loaded_owned_wave_landings(events, frames):
                        "verified": bool(end and outcome == "landed" and
                                         start_ms < end_ms <= deadline_ms + .001 and evidence["loaded_at_end"])})
     return proofs
+
+
+def couple_live_alternate_loaded(commits, landings):
+    """Pair touchdown_applied commits with verified loaded landings on the same step."""
+    applied = [event for event in commits
+               if event.get("event", "commit") == "commit" and event.get("touchdown_applied")]
+    coupled = []
+    for commit in applied:
+        match = next(
+            (landing for landing in landings
+             if landing.get("leg") == commit.get("leg")
+             and abs(landing.get("commit_ms", -1) - commit.get("at_ms", -2)) < 1e-6
+             and landing.get("verified")),
+            None)
+        if match is not None:
+            coupled.append({"leg": commit["leg"], "commit_ms": commit["at_ms"],
+                            "deadline_ms": match.get("deadline_ms"),
+                            "end_ms": match.get("end_ms")})
+    return applied, coupled
 
 
 def audit_support_ownership(log, frames, wave_landings, tripod_returns):
@@ -1615,7 +1647,9 @@ def assess(server_log, sim_log, exit_code, duration_ms, events, motion, timings,
             step_evidence["wave_exchange_bookings"] = bookings
             if any(not any(
                     b["leg"] == step["leg"] and b["release_ms"] <= step["at_ms"] and
-                    step["at_ms"] + step["slot_ms"] + step.get("loaded_window_ms", 80.0)
+                    step.get("owner_deadline_ms",
+                             step["at_ms"] + step["slot_ms"] +
+                             step.get("loaded_window_ms", 80.0))
                     <= b["deadline_ms"] + 0.001
                     for b in bookings) for step in step_evidence.get("wave_step_events", [])
                     if step["event"] == "commit"):
@@ -2206,6 +2240,24 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                 "loaded_owned_wave_landings_verified"):
             result["failures"].append("wave_loaded_touchdown_not_exercised")
             result["pass"] = False
+        # Positive live-apply replay: the same alternate commit must also produce
+        # a verified loaded touchdown. Counting commits and landings separately
+        # allowed a touchdown_applied commit with an unverified/timeout end to
+        # look like a score.
+        if settings.get("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_APPLY") == "1":
+            commits = [e for e in result.get("wave_step_events", [])
+                       if e.get("event") == "commit"]
+            applied, coupled = couple_live_alternate_loaded(
+                commits, result.get("loaded_owned_wave_landings") or [])
+            result["live_alternate_commits"] = len(applied)
+            result["live_alternate_loaded_verified"] = len(coupled)
+            result["live_alternate_loaded_landings"] = coupled
+            if not applied:
+                result.setdefault("failures", []).append("live_alternate_commit_missing")
+                result["pass"] = False
+            elif not coupled:
+                result.setdefault("failures", []).append("live_alternate_loaded_unverified")
+                result["pass"] = False
         if name == WAVE_RAISED_SUPPORT_CASE:
             # R2 lands on the 3 mm platform. The plane gap and normal load
             # independently establish raised support at the receiver handoff.
@@ -2284,6 +2336,10 @@ def main():
                         help="Log BodyFootholdPlanner shadow evaluations without changing release.")
     parser.add_argument("--body-foothold-live", action="store_true",
                         help="Publish BodyFootholdPlanner proposals into the measured-handoff book (default off).")
+    parser.add_argument("--body-foothold-clamp-apply", action="store_true",
+                        help="At release, walk booked XY back to ≤20 mm so a screened alternate can still apply.")
+    parser.add_argument("--body-foothold-force-refuse", action="store_true",
+                        help="Deliberately overshoot the live apply cap so release refuses the booked alternate.")
     parser.add_argument("--wave-stance-reservation", action="store_true",
                         help="Reserve world stance points and verify a measured receiving triangle through touchdown.")
     parser.add_argument("--wave-support-backup", action="store_true",
@@ -2354,6 +2410,12 @@ def main():
         parser.error("--body-foothold-shadow requires --wave-support-exchange")
     if args.body_foothold_live and not args.measured_handoff:
         parser.error("--body-foothold-live requires --measured-handoff")
+    if args.body_foothold_clamp_apply and not args.body_foothold_live:
+        parser.error("--body-foothold-clamp-apply requires --body-foothold-live")
+    if args.body_foothold_force_refuse and not args.body_foothold_live:
+        parser.error("--body-foothold-force-refuse requires --body-foothold-live")
+    if args.body_foothold_clamp_apply and args.body_foothold_force_refuse:
+        parser.error("Choose either --body-foothold-clamp-apply or --body-foothold-force-refuse")
     if args.wave_exchange_reach_shift and not args.wave_support_exchange:
         parser.error("--wave-exchange-reach-shift requires --wave-support-exchange")
     if args.wave_apex_search and not args.wave_support_backup:
@@ -2438,6 +2500,15 @@ def main():
         settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW"] = "1"
     if args.body_foothold_live:
         settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_LIVE"] = "1"
+    if args.body_foothold_clamp_apply:
+        settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_APPLY"] = "1"
+        # Optional clamp alternate knobs (stripped by the HEXAPOD_* env filter below).
+        for key in ("HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_SHIFT_M",
+                    "HEXAPOD_NATIVE_BODY_FOOTHOLD_CLAMP_Y_BIAS"):
+            if key in os.environ and os.environ[key]:
+                settings[key] = os.environ[key]
+    if args.body_foothold_force_refuse:
+        settings["HEXAPOD_NATIVE_BODY_FOOTHOLD_FORCE_REFUSE"] = "1"
     if args.wave_apex_search:
         settings["HEXAPOD_NATIVE_WAVE_APEX_SEARCH"] = "1"
     if args.wave_support_interval_continuation:

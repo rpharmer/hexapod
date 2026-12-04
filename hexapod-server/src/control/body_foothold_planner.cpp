@@ -172,13 +172,15 @@ struct GeometryScreen {
 
 GeometryScreen screenWithHelpers(const MeasuredSnapshot& snap, const Request& req,
                                  const HexapodGeometry& geometry, const Vec3& touchdown_world,
-                                 double path_lead_s) {
+                                 double path_lead_s, bool hold_body_still = true) {
     GeometryScreen out{};
     auto pose = makePose(snap);
-    // Cheap fixed-anchor screens hold the body for the support forecast; travel
-    // is already represented by the body-path candidates outside this helper.
-    pose.velocity_world = {};
-    pose.angular_rate_body = {};
+    // Book-time cheap screens hold the body still; travel is represented by
+    // body-path candidates. Release commit screens keep measured body motion.
+    if (hold_body_still) {
+        pose.velocity_world = {};
+        pose.angular_rate_body = {};
+    }
     out.annulus_margin_m = annulusReachMargin(pose, geometry, req.donor, touchdown_world);
     if (!(out.annulus_margin_m >= 0.0) ||
         !foot_reachability::footInReachAnnulus(geometry.legGeometry[static_cast<std::size_t>(req.donor)],
@@ -872,29 +874,276 @@ void traceLivePublish(const Decision& decision, std::uint64_t time_us, int donor
     std::fprintf(stderr, "}\n");
 }
 
-std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
+ReleaseCommitScreen screenReleaseCommitTarget(const MeasuredSnapshot& snapshot,
+                                              const Request& request,
+                                              const HexapodGeometry& geometry,
+                                              const Vec3& touchdown_world,
+                                              double path_lead_s) {
+    ReleaseCommitScreen out{};
+    // Current receiving triangle was already authorized for this owner window —
+    // keep that screen body-held so measured travel does not invent a ReachInset
+    // miss inside a budget the exchange already accepted.
+    const GeometryScreen geo = screenWithHelpers(snapshot, request, geometry, touchdown_world,
+                                                 path_lead_s, /*hold_body_still=*/true);
+    out.annulus_margin_m = geo.annulus_margin_m;
+    out.polygon_clearance_m = geo.polygon_clearance_m;
+    out.forecast_support_s = geo.forecast_support_s;
+    if (!geo.ok) {
+        out.binding = geo.binding;
+        return out;
+    }
+
+    // Following-step / handback transition: measured body motion at release, with
+    // the fitted donor plant against the snapshot receiving feet (callers should
+    // stamp actual measured receivers into the snapshot before screening).
+    auto pose = makePose(snapshot);
+    const auto receivers = triangleFromMask(request.receiving_mask);
+    std::array<std::optional<Vec3>, kNumLegs> all_anchors{};
+    double com_x = 0.0;
+    double com_y = 0.0;
+    int anchor_count = 0;
+    for (int leg : receivers) {
+        if (leg < 0) {
+            out.binding = BindingConstraint::MissingSupportedGeometry;
+            return out;
+        }
+        const auto& world = snapshot.legs[static_cast<std::size_t>(leg)].stance_anchor_world;
+        if (!world) {
+            out.binding = BindingConstraint::MissingSupportedGeometry;
+            return out;
+        }
+        all_anchors[static_cast<std::size_t>(leg)] = *world;
+        const Vec3 body = pose.toBody(*world, 0.0);
+        com_x += body.x;
+        com_y += body.y;
+        ++anchor_count;
+    }
+    if (anchor_count != 3) {
+        out.binding = BindingConstraint::MissingSupportedGeometry;
+        return out;
+    }
+    all_anchors[static_cast<std::size_t>(request.donor)] = touchdown_world;
+    const Vec3 projected_com_body{com_x / 3.0, com_y / 3.0, 0.0};
+    // Transition after the fitted swing arrives: receiving triangle + planted
+    // donor must still support when next_donor leaves.
+    out.following_support_s = forecastFollowingWaveSupport(
+        pose, geometry, all_anchors, request.donor, request.next_donor, projected_com_body,
+        request.required_swing_s, kForecastMaxS, request.margin_m, request.inset_m);
+    if (request.following_step_required &&
+        !(std::isfinite(out.following_support_s) &&
+          out.following_support_s >= request.min_following_support_s - 1e-12)) {
+        out.binding = BindingConstraint::DeadEndNextStep;
+        return out;
+    }
+    out.ok = true;
+    out.binding = BindingConstraint::None;
+    return out;
+}
+
+Vec3 workingFrameTouchdownToBody(const Vec3& touchdown_world, double body_height_m) {
+    const SupportExchangePose working{{0.0, 0.0, body_height_m}, {}, {}, {}};
+    return working.toBody(touchdown_world, 0.0);
+}
+
+bool fitsOwnerDeadline(double slot_s, double landing_window_s, double owner_remain_s) {
+    if (!(std::isfinite(slot_s) && slot_s > 0.0) ||
+        !(std::isfinite(landing_window_s) && landing_window_s >= 0.0)) {
+        return false;
+    }
+    if (!(std::isfinite(owner_remain_s) && owner_remain_s > 0.0)) {
+        return false;
+    }
+    return slot_s + landing_window_s <= owner_remain_s + 1e-12;
+}
+
+double ownerFitSlotS(double baseline_slot_s, double landing_window_s, double owner_remain_s,
+                     double command_dt_s) {
+    if (!(std::isfinite(baseline_slot_s) && baseline_slot_s > 0.0) ||
+        !(std::isfinite(landing_window_s) && landing_window_s >= 0.0) ||
+        !(std::isfinite(owner_remain_s) && owner_remain_s > 0.0) ||
+        !(std::isfinite(command_dt_s) && command_dt_s >= 0.001)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    const double max_slot = owner_remain_s - landing_window_s;
+    if (!(max_slot > 3.0 * command_dt_s)) {
+        return std::numeric_limits<double>::quiet_NaN();
+    }
+    return std::min(baseline_slot_s, max_slot);
+}
+
+RetargetResult tryRetargetSwingTouchdownDetailed(
     const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
-    double command_dt_s, double rate_scale, double max_xy_shift_m) {
+    double command_dt_s, double rate_scale, double max_xy_shift_m,
+    std::optional<double> slot_s, bool settle_before_end) {
+    RetargetResult out{};
+    const double duration_s = slot_s && std::isfinite(*slot_s) && *slot_s > 0.0 ? *slot_s
+                                                                                : swing.duration_s;
+    out.slot_s = duration_s;
     if (!(max_xy_shift_m >= 0.0) || !(command_dt_s >= 0.001) || !(rate_scale > 0.0) ||
-        !(swing.duration_s > 3.0 * command_dt_s)) {
-        return std::nullopt;
+        !(duration_s > 3.0 * command_dt_s)) {
+        out.status = RetargetStatus::BadArgs;
+        return out;
     }
     if (!std::isfinite(landing_body_m.x) || !std::isfinite(landing_body_m.y) ||
         !std::isfinite(landing_body_m.z)) {
-        return std::nullopt;
+        out.status = RetargetStatus::BadArgs;
+        return out;
     }
     LegFK fk;
     const Vec3 current = fk.footInBodyFrame(swing.landing, leg).pos_body_m;
     const double shift_xy = std::hypot(landing_body_m.x - current.x, landing_body_m.y - current.y);
+    out.requested_shift_m = shift_xy;
     if (!(std::isfinite(shift_xy) && shift_xy <= max_xy_shift_m + 1e-9)) {
-        return std::nullopt;
+        out.status = RetargetStatus::ShiftCap;
+        return out;
+    }
+    if (!(shift_xy > 1e-4)) {
+        out.status = RetargetStatus::NotMeaningful;
+        out.accepted_shift_m = 0.0;
+        return out;
     }
     const auto landing = LegIK::solveReachableFoot(FootTarget{landing_body_m}, leg);
     if (!landing) {
+        out.status = RetargetStatus::IkFail;
+        return out;
+    }
+    auto fitted = fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, duration_s,
+                                       command_dt_s, rate_scale, swing.profile, settle_before_end);
+    if (!fitted) {
+        out.status = RetargetStatus::RateFail;
+        return out;
+    }
+    const Vec3 new_xy = fk.footInBodyFrame(fitted->landing, leg).pos_body_m;
+    out.accepted_shift_m = std::hypot(new_xy.x - current.x, new_xy.y - current.y);
+    out.status = RetargetStatus::Applied;
+    out.swing = std::move(fitted);
+    return out;
+}
+
+std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
+    const RateFeasibleSwing& swing, const LegGeometry& leg, const Vec3& landing_body_m,
+    double command_dt_s, double rate_scale, double max_xy_shift_m) {
+    auto result = tryRetargetSwingTouchdownDetailed(swing, leg, landing_body_m, command_dt_s,
+                                                    rate_scale, max_xy_shift_m);
+    if (result.status != RetargetStatus::Applied) {
         return std::nullopt;
     }
-    return fitRateFeasibleSwing(swing.start, swing.lift, *landing, leg, swing.duration_s,
-                                command_dt_s, rate_scale, swing.profile);
+    return result.swing;
+}
+
+void traceFollowingSupportForecast(std::uint64_t time_us, const char* role, int donor,
+                                   int next_donor, double next_donor_lead_s,
+                                   const Request& request, const MeasuredSnapshot& snapshot,
+                                   const Vec3& touchdown_world, const ReleaseCommitScreen& screen) {
+    const char* role_label = (role && role[0] != '\0') ? role : "unknown";
+    char following_s[32];
+    char forecast_s[32];
+    char required_s[32];
+    char min_following_s[32];
+    char next_lead_s[32];
+    char polygon_s[32];
+    appendJsonNumber(following_s, sizeof(following_s), screen.following_support_s);
+    appendJsonNumber(forecast_s, sizeof(forecast_s), screen.forecast_support_s);
+    appendJsonNumber(required_s, sizeof(required_s), request.required_swing_s);
+    appendJsonNumber(min_following_s, sizeof(min_following_s), request.min_following_support_s);
+    appendJsonNumber(next_lead_s, sizeof(next_lead_s), next_donor_lead_s);
+    appendJsonNumber(polygon_s, sizeof(polygon_s), screen.polygon_clearance_m);
+    std::fprintf(stderr,
+        "{\"kind\":\"body_foothold_following_forecast\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"role\":\"%s\",\"donor\":%d,\"next_donor\":%d,"
+        "\"next_donor_lead_s\":%s,\"receiving_mask\":%u,"
+        "\"required_swing_s\":%s,\"min_following_support_s\":%s,"
+        "\"following_support_s\":%s,\"forecast_support_s\":%s,"
+        "\"polygon_clearance_m\":%s,\"screen_ok\":%s,\"binding\":%d,"
+        "\"touchdown_world\":[%.6f,%.6f,%.6f],\"support_feet\":[",
+        static_cast<unsigned long long>(time_us), role_label, donor, next_donor, next_lead_s,
+        request.receiving_mask, required_s, min_following_s, following_s, forecast_s, polygon_s,
+        screen.ok ? "true" : "false", static_cast<int>(screen.binding), touchdown_world.x,
+        touchdown_world.y, touchdown_world.z);
+    bool first = true;
+    for (int foot = 0; foot < kNumLegs; ++foot) {
+        if (!bit(request.receiving_mask, foot)) {
+            continue;
+        }
+        const auto& world = snapshot.legs[static_cast<std::size_t>(foot)].stance_anchor_world;
+        if (!first) {
+            std::fprintf(stderr, ",");
+        }
+        first = false;
+        if (world) {
+            std::fprintf(stderr, "{\"leg\":%d,\"anchor\":[%.6f,%.6f,%.6f]}", foot, world->x,
+                         world->y, world->z);
+        } else {
+            std::fprintf(stderr, "{\"leg\":%d,\"anchor\":null}", foot);
+        }
+    }
+    std::fprintf(stderr, "]}\n");
+}
+
+void traceLiveRetarget(std::uint64_t time_us, int donor, std::uint64_t planner_sample_id,
+                       const Vec3& booked_world, const Vec3& release_body,
+                       const Vec3& baseline_body, const RetargetResult& result, bool committed,
+                       double remain_s, double owner_deadline_remain_s,
+                       double exchange_deadline_remain_s, const char* diagnostic_kind,
+                       int diagnostic_binding) {
+    const char* status = "bad_args";
+    switch (result.status) {
+    case RetargetStatus::Applied:
+        status = "applied";
+        break;
+    case RetargetStatus::NotMeaningful:
+        status = "not_meaningful";
+        break;
+    case RetargetStatus::ShiftCap:
+        status = "shift_cap";
+        break;
+    case RetargetStatus::IkFail:
+        status = "ik_fail";
+        break;
+    case RetargetStatus::RateFail:
+        status = "rate_fail";
+        break;
+    case RetargetStatus::ScreenFail:
+        status = "screen_fail";
+        break;
+    case RetargetStatus::OwnerDeadline:
+        status = "owner_deadline";
+        break;
+    case RetargetStatus::BadArgs:
+        status = "bad_args";
+        break;
+    }
+    char requested[32];
+    char accepted[32];
+    char slot[32];
+    char remain[32];
+    char owner_remain[32];
+    char exchange_remain[32];
+    appendJsonNumber(requested, sizeof(requested), result.requested_shift_m);
+    appendJsonNumber(accepted, sizeof(accepted), result.accepted_shift_m);
+    appendJsonNumber(slot, sizeof(slot), result.slot_s);
+    appendJsonNumber(remain, sizeof(remain), remain_s);
+    appendJsonNumber(owner_remain, sizeof(owner_remain), owner_deadline_remain_s);
+    appendJsonNumber(exchange_remain, sizeof(exchange_remain), exchange_deadline_remain_s);
+    std::fprintf(stderr,
+        "{\"kind\":\"body_foothold_retarget\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"donor\":%d,\"planner_sample_id\":%llu,"
+        "\"status\":\"%s\",\"committed\":%s,\"requested_shift_m\":%s,"
+        "\"accepted_shift_m\":%s,\"slot_s\":%s,\"remain_s\":%s,"
+        "\"owner_deadline_remain_s\":%s,\"exchange_deadline_remain_s\":%s,"
+        "\"booked_world\":[%.6f,%.6f,%.6f],"
+        "\"release_body\":[%.6f,%.6f,%.6f],"
+        "\"baseline_body\":[%.6f,%.6f,%.6f]",
+        static_cast<unsigned long long>(time_us), donor,
+        static_cast<unsigned long long>(planner_sample_id), status,
+        committed ? "true" : "false", requested, accepted, slot, remain, owner_remain,
+        exchange_remain, booked_world.x, booked_world.y, booked_world.z, release_body.x,
+        release_body.y, release_body.z, baseline_body.x, baseline_body.y, baseline_body.z);
+    if (diagnostic_kind && diagnostic_kind[0] != '\0') {
+        std::fprintf(stderr, ",\"fresh_diagnostic\":\"%s\",\"fresh_binding\":%d", diagnostic_kind,
+                     diagnostic_binding);
+    }
+    std::fprintf(stderr, "}\n");
 }
 
 Decision evaluateShadow(const MeasuredSnapshot& snapshot, const Request& request,
