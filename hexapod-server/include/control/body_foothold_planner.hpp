@@ -260,6 +260,13 @@ void traceLiveRetarget(std::uint64_t time_us, int donor, std::uint64_t planner_s
                        double remain_s, double owner_deadline_remain_s, double exchange_deadline_remain_s,
                        const char* diagnostic_kind = nullptr, int diagnostic_binding = -1);
 
+/** Same-tick A/B observation of the following-support forecast used by the
+ * release handback screen. `role` is typically "baseline" or "candidate". */
+void traceFollowingSupportForecast(std::uint64_t time_us, const char* role, int donor,
+                                   int next_donor, double next_donor_lead_s,
+                                   const Request& request, const MeasuredSnapshot& snapshot,
+                                   const Vec3& touchdown_world, const ReleaseCommitScreen& screen);
+
 /** Restore fixture identities after a round-trip copy (replay adapter stub). */
 [[nodiscard]] bool identitiesMatch(const MeasuredSnapshot& a, const MeasuredSnapshot& b);
 [[nodiscard]] bool identitiesMatch(const Request& a, const Request& b);

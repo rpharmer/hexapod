@@ -2716,6 +2716,9 @@ LegTargets BodyController::update(const RobotState& est,
                                  kLiveApplyLandingWindowS},
                                 {baseline_slot_s, kGraceS},
                             };
+                            // Same-tick following-forecast A/B: emit each role/plant once.
+                            std::uint64_t following_forecast_tick_us = 0;
+                            std::array<bool, 2> following_forecast_logged{{false, false}};
                             const auto screen_exact_commit =
                                 [&](const RateFeasibleSwing& swing, double window_s,
                                     body_foothold::RetargetResult& outcome) -> bool {
@@ -2751,6 +2754,8 @@ LegTargets BodyController::update(const RobotState& est,
                                 // before this slot ends. Resolve the next gait swing leg
                                 // (the first missed-exchange risk) so the alternate is
                                 // screened against that transition with actual receivers.
+                                double next_donor_lead_s =
+                                    std::numeric_limits<double>::quiet_NaN();
                                 if (screen_request.next_donor < 0) {
                                     const double cycle_s =
                                         gait.swing_duration_s / std::max(swing_span, 1e-6);
@@ -2774,6 +2779,9 @@ LegTargets BodyController::update(const RobotState& est,
                                         }
                                     }
                                     screen_request.next_donor = following;
+                                    if (following >= 0 && std::isfinite(best_lead)) {
+                                        next_donor_lead_s = best_lead;
+                                    }
                                 }
                                 // Handback parity vs the release baseline plant: geometry
                                 // always screens; following is compared so an alternate
@@ -2781,21 +2789,46 @@ LegTargets BodyController::update(const RobotState& est,
                                 // (even when absolute min_following is unmet by both).
                                 body_foothold::ReleaseCommitScreen baseline_screen{};
                                 const bool have_following = screen_request.next_donor >= 0;
+                                const Vec3 baseline_world{
+                                    baseline_body.x, baseline_body.y,
+                                    baseline_body.z + io->request.stance_height_m};
                                 if (have_following) {
-                                    const Vec3 baseline_world{
-                                        baseline_body.x, baseline_body.y,
-                                        baseline_body.z + io->request.stance_height_m};
                                     auto baseline_request = screen_request;
                                     baseline_request.following_step_required = false;
                                     baseline_request.required_swing_s = baseline_slot_s;
                                     baseline_screen = body_foothold::screenReleaseCommitTarget(
                                         io->snapshot, baseline_request, geometry_,
                                         baseline_world, screen_lead_s);
+                                    if (following_forecast_tick_us != exchange_now) {
+                                        following_forecast_tick_us = exchange_now;
+                                        following_forecast_logged = {{false, false}};
+                                    }
+                                    if (!following_forecast_logged[0]) {
+                                        following_forecast_logged[0] = true;
+                                        body_foothold::traceFollowingSupportForecast(
+                                            exchange_now, "baseline", leg,
+                                            screen_request.next_donor, next_donor_lead_s,
+                                            baseline_request, io->snapshot, baseline_world,
+                                            baseline_screen);
+                                    }
                                 }
                                 screen_request.following_step_required = false;
                                 const auto screen = body_foothold::screenReleaseCommitTarget(
                                     io->snapshot, screen_request, geometry_, touchdown_world,
                                     screen_lead_s);
+                                // Prefer logging the first screened candidate (typically the
+                                // compacted fitter plant) for same-tick A/B review.
+                                if (following_forecast_tick_us != exchange_now) {
+                                    following_forecast_tick_us = exchange_now;
+                                    following_forecast_logged = {{false, false}};
+                                }
+                                if (!following_forecast_logged[1]) {
+                                    following_forecast_logged[1] = true;
+                                    body_foothold::traceFollowingSupportForecast(
+                                        exchange_now, "candidate", leg,
+                                        screen_request.next_donor, next_donor_lead_s,
+                                        screen_request, io->snapshot, touchdown_world, screen);
+                                }
                                 live_retarget_trace.diagnostic_binding =
                                     static_cast<int>(screen.binding);
                                 if (!screen.ok) {

@@ -1031,6 +1031,55 @@ std::optional<RateFeasibleSwing> tryRetargetSwingTouchdown(
     return result.swing;
 }
 
+void traceFollowingSupportForecast(std::uint64_t time_us, const char* role, int donor,
+                                   int next_donor, double next_donor_lead_s,
+                                   const Request& request, const MeasuredSnapshot& snapshot,
+                                   const Vec3& touchdown_world, const ReleaseCommitScreen& screen) {
+    const char* role_label = (role && role[0] != '\0') ? role : "unknown";
+    char following_s[32];
+    char forecast_s[32];
+    char required_s[32];
+    char min_following_s[32];
+    char next_lead_s[32];
+    char polygon_s[32];
+    appendJsonNumber(following_s, sizeof(following_s), screen.following_support_s);
+    appendJsonNumber(forecast_s, sizeof(forecast_s), screen.forecast_support_s);
+    appendJsonNumber(required_s, sizeof(required_s), request.required_swing_s);
+    appendJsonNumber(min_following_s, sizeof(min_following_s), request.min_following_support_s);
+    appendJsonNumber(next_lead_s, sizeof(next_lead_s), next_donor_lead_s);
+    appendJsonNumber(polygon_s, sizeof(polygon_s), screen.polygon_clearance_m);
+    std::fprintf(stderr,
+        "{\"kind\":\"body_foothold_following_forecast\",\"schema_version\":1,"
+        "\"time_us\":%llu,\"role\":\"%s\",\"donor\":%d,\"next_donor\":%d,"
+        "\"next_donor_lead_s\":%s,\"receiving_mask\":%u,"
+        "\"required_swing_s\":%s,\"min_following_support_s\":%s,"
+        "\"following_support_s\":%s,\"forecast_support_s\":%s,"
+        "\"polygon_clearance_m\":%s,\"screen_ok\":%s,\"binding\":%d,"
+        "\"touchdown_world\":[%.6f,%.6f,%.6f],\"support_feet\":[",
+        static_cast<unsigned long long>(time_us), role_label, donor, next_donor, next_lead_s,
+        request.receiving_mask, required_s, min_following_s, following_s, forecast_s, polygon_s,
+        screen.ok ? "true" : "false", static_cast<int>(screen.binding), touchdown_world.x,
+        touchdown_world.y, touchdown_world.z);
+    bool first = true;
+    for (int foot = 0; foot < kNumLegs; ++foot) {
+        if (!bit(request.receiving_mask, foot)) {
+            continue;
+        }
+        const auto& world = snapshot.legs[static_cast<std::size_t>(foot)].stance_anchor_world;
+        if (!first) {
+            std::fprintf(stderr, ",");
+        }
+        first = false;
+        if (world) {
+            std::fprintf(stderr, "{\"leg\":%d,\"anchor\":[%.6f,%.6f,%.6f]}", foot, world->x,
+                         world->y, world->z);
+        } else {
+            std::fprintf(stderr, "{\"leg\":%d,\"anchor\":null}", foot);
+        }
+    }
+    std::fprintf(stderr, "]}\n");
+}
+
 void traceLiveRetarget(std::uint64_t time_us, int donor, std::uint64_t planner_sample_id,
                        const Vec3& booked_world, const Vec3& release_body,
                        const Vec3& baseline_body, const RetargetResult& result, bool committed,
