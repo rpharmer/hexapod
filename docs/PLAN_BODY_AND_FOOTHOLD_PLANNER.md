@@ -1392,3 +1392,34 @@ Keep the timing neighbors as failed markers while addressing this
 command discontinuity. The results are in the clearance-landing,
 clearance-landing-early and clearance-landing-late runs in the same
 artifact directory.
+
+
+#### Braking continuity screen
+
+| Braking stance policy | Nominal | Request 5 ms early | Request 5 ms late |
+| --- | --- | --- | --- |
+| Phase-end targets | 2/2 verified | Runtime stopped before lift | 1/2 verified |
+| Hold the issued horizontal stance | 0/2 verified | 0/2 verified | 0/2 verified |
+| Bound stance recentering to one reach inset per servo response time, then hold during ownership | 1/2 verified | 1/2 verified | 0/2 verified |
+
+Holding the issued stance reduced the largest first-tick target change from
+131–140 mm to 2.6–3.0 mm. It also limited peak planar speed in the first
+half-second to 0.123–0.126 m/s, compared with 0.225–0.251 m/s. Both timing
+neighbors completed all 9,000 samples. The static hold still left too
+little measured reserve for a complete lift. Rate-limited recentering
+improved exposure and also completed all three timelines. It still failed
+the lift proof on every timing. Both stance trials are rejected. The
+recenter patch and traces remain with the D-drive artifacts.
+
+The nominal rate-limited trace exposed a discrepancy between motion from
+the release point and physical ground clearance. Leg 2 started 0.62 mm
+inside the plane, peaked at 1.49 mm above it, and was credited as a landing
+by the controller. The offline verifier correctly refused it on the 2 mm
+gate. The executor uses the measured release toe height as its ground
+reference. A depressed release pose can therefore admit flight without
+2 mm of physical separation. Subtracting the sphere radius from the
+fused absolute FK height still gives 2.43 mm at the peak, so that proxy
+also lacks the accuracy required to admit this step. Use independently
+referenced ground clearance as the next flight-proof change and test
+agreement with the simulator trace before retrying stance recentering. Keep the loaded-contact
+checks, paired evidence and route gates.
