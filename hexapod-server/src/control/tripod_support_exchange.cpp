@@ -990,20 +990,25 @@ void TripodSupportExchange::resolveMeasuredReservation(
         if (traceExchange() && sample.gait == GaitType::TRIPOD && sample.raw_sim_contacts) {
             auto gravity_support = support;
             projectWaveSupportToGravityPlane(gravity_support, sample.robot, sample.geometry);
-            unsigned loaded = 0u, receiving = 0u;
+            unsigned loaded = 0u, interval_loaded = 0u, receiving = 0u;
             for (int foot : measured_.group->legs) receiving |= 1u << foot;
             for (int foot = 0; foot < kNumLegs; ++foot) {
                 if (foot != donor && (gait.in_stance[foot] || gait.stability_hold_stance[foot]) &&
-                    usableFoot(sample, foot) && (*sample.raw_sim_contacts)[foot] &&
-                    waveSwingFootLoaded(true, footLoad(sample, foot), true)) {
-                    loaded |= 1u << foot;
+                    usableFoot(sample, foot) && waveSwingFootLoaded(true, footLoad(sample, foot), true)) {
+                    interval_loaded |= 1u << foot;
+                    if ((*sample.raw_sim_contacts)[foot]) loaded |= 1u << foot;
                 }
             }
+            // Normal impulse integrates the completed interval. A manifold bit
+            // describes the endpoint, so record the two support tests separately.
             const auto triangles = waveLoadedTriangles(gravity_support, loaded, loaded, margin, policy.support_inset_m);
+            const auto interval_triangles = waveLoadedTriangles(
+                gravity_support, interval_loaded, interval_loaded, margin, policy.support_inset_m);
             std::fprintf(stderr, "[tripod-return-support] time_us=%llu sample=%llu donor=%d receiving=%u "
-                "loaded=%u triangles=%llu\n", static_cast<unsigned long long>(now),
-                static_cast<unsigned long long>(sample.robot.sample_id), donor, receiving, loaded,
-                static_cast<unsigned long long>(triangles));
+                "loaded=%u triangles=%llu interval_loaded=%u interval_triangles=%llu\n",
+                static_cast<unsigned long long>(now), static_cast<unsigned long long>(sample.robot.sample_id),
+                donor, receiving, loaded, static_cast<unsigned long long>(triangles), interval_loaded,
+                static_cast<unsigned long long>(interval_triangles));
         }
         measured_.last_sample = sample.robot.sample_id;
         const bool contact = sample.robot.foot_contacts[donor];

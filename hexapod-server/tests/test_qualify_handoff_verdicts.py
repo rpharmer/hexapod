@@ -25,6 +25,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     TRIPOD_INTERRUPTION_EXPECTATIONS,
     TRIPOD_MIXED_CASES,
     apply_interruption_expectations,
+    audit_measured_tripod_returns,
     audit_tripod_interruption,
     couple_live_alternate_loaded,
     loaded_owned_wave_landings,
@@ -1108,6 +1109,39 @@ def test_staged_departure_requires_clearance_at_cutoff():
           "missing pre-cutoff sample cannot confirm staged clearance")
 
 
+def test_tripod_receiver_interval_and_overlap_are_observational():
+    receiving = 56
+    alternate = 52
+    both_triangles = (1 << receiving) | (1 << alternate)
+    frames = {seq: (0.0, loaded_feet()) for seq in range(2, 11)}
+
+    def support(seq, loaded, triangles, interval_loaded, interval_triangles):
+        return (f"[tripod-return-support] time_us={time_us(seq)} sample={seq} donor=0 "
+                f"receiving={receiving} loaded={loaded} triangles={triangles} "
+                f"interval_loaded={interval_loaded} interval_triangles={interval_triangles}")
+
+    messages = [
+        f"[tripod-measured-book] time_us={time_us(2)} donor=0",
+        f"[tripod-measured-group] time_us={time_us(3)} donor=0 group=3,4,5",
+        f"[tripod-measured-launch] time_us={time_us(4)} donor=0",
+        support(5, 60, both_triangles, 60, both_triangles),
+        support(6, 60, both_triangles, 60, both_triangles),
+        support(7, 48, 0, 56, 1 << receiving),
+        support(8, 48, 0, 48, 0),
+        support(10, 60, both_triangles, 60, both_triangles),
+        f"[tripod-measured-end] time_us={time_us(10)} donor=0 outcome=2",
+    ]
+    report, = audit_measured_tripod_returns(io.BytesIO("\n".join(messages).encode()), frames, [])
+    geometry = report["receiver_geometry_continuity"]
+    check(not report["verified"], "interval observations must preserve a failed departure verdict")
+    check(geometry["unobserved_samples"] == 1 and geometry["no_triangle_samples"] == 2 and
+          geometry["interval_only_samples"] == 1 and geometry["no_interval_triangle_samples"] == 1,
+          "missing samples, endpoint gaps and absent interval support are distinct")
+    check(geometry["two_sample_alternate_overlap_samples"] == 1 and
+          geometry["first_alternate_overlap_sample"] == 6,
+          "overlap needs the booked and same alternate triangles on two adjacent samples")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -1135,6 +1169,7 @@ def main():
     test_couple_live_alternate_loaded()
     test_loaded_rise_observations()
     test_staged_departure_requires_clearance_at_cutoff()
+    test_tripod_receiver_interval_and_overlap_are_observational()
     print("ok")
 
 

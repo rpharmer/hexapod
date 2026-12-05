@@ -1860,13 +1860,14 @@ def audit_measured_tripod_returns(server_log, frames, swings):
                         rb"(?: group=(\d),(\d),(\d)| outcome=(\d+))?")
     support_marker = re.compile(
         rb"\[tripod-return-support\] time_us=(\d+) sample=(\d+) donor=(\d+) "
-        rb"receiving=(\d+) loaded=(\d+) triangles=(\d+)")
+        rb"receiving=(\d+) loaded=(\d+) triangles=(\d+)"
+        rb"(?: interval_loaded=(\d+) interval_triangles=(\d+))?")
     server_log.seek(0)
     active = {}
     bookings = []
     for line in server_log:
         if support := support_marker.search(line):
-            stamp, sample_id, leg, receiving, loaded, triangles = map(int, support.groups())
+            stamp, sample_id, leg, receiving, loaded, triangles = map(int, support.groups()[:6])
             seq, remainder = divmod(stamp - FIRST_CONTROL_US, PERIOD_US)
             seq += 1
             entry = active.get(leg)
@@ -1874,14 +1875,22 @@ def audit_measured_tripod_returns(server_log, frames, swings):
                     seq <= entry.get("launch_sample", seq)):
                 raise ValueError("Invalid measured TRIPOD support sample")
             expected_receiving = sum(1 << foot for foot in entry["receivers"])
-            masks = [mask for mask in range(64) if triangles & (1 << mask)]
+            masks = {mask for mask in range(64) if triangles & (1 << mask)}
             if (receiving != expected_receiving or loaded >= 64 or loaded & (1 << leg) or
                     triangles >> 64 or any(mask.bit_count() != 3 or mask & ~loaded for mask in masks)):
                 raise ValueError("Invalid measured TRIPOD support masks")
             observations = entry.setdefault("_support_observations", {})
             if seq in observations:
                 raise ValueError("Duplicate measured TRIPOD support sample")
-            observations[seq] = masks
+            interval = None
+            if support[7] is not None:
+                interval_loaded, interval = int(support[7]), int(support[8])
+                if (interval_loaded >= 64 or interval_loaded & (1 << leg) or
+                        loaded & ~interval_loaded or interval >> 64 or triangles & ~interval or
+                        any(interval & (1 << mask) and (mask.bit_count() != 3 or mask & ~interval_loaded)
+                            for mask in range(64))):
+                    raise ValueError("Invalid measured TRIPOD interval support masks")
+            observations[seq] = (masks, interval)
             continue
         match = marker.search(line)
         if not match:
@@ -1956,8 +1965,10 @@ def audit_measured_tripod_returns(server_log, frames, swings):
             alternate_masks = set()
             counts = Counter()
             gap = longest_gap = 0
+            previous_masks = set()
+            first_overlap = None
             for seq in range(launch + 1, end + 1):
-                masks = support_observations.get(seq)
+                masks, interval = support_observations.get(seq, (None, None))
                 if masks is None:
                     counts["unobserved"] += 1
                 elif receiving in masks:
@@ -1967,8 +1978,19 @@ def audit_measured_tripod_returns(server_log, frames, swings):
                     alternate_masks.update(masks)
                 else:
                     counts["no_triangle"] += 1
-                gap = gap + 1 if masks == [] else 0
+                gap = gap + 1 if masks is not None and not masks else 0
                 longest_gap = max(longest_gap, gap)
+                if masks is not None:
+                    overlap = masks & previous_masks
+                    if receiving in overlap and len(overlap) > 1:
+                        counts["two_sample_alternate_overlap"] += 1
+                        if first_overlap is None:
+                            first_overlap = seq
+                previous_masks = masks or set()
+                if interval is not None:
+                    counts["interval_observed"] += 1
+                    counts["interval_only"] += bool(interval and not masks)
+                    counts["no_interval_triangle"] += not interval
             entry["receiver_geometry_continuity"] = {
                 "observed_samples": len(support_observations),
                 "unobserved_samples": counts["unobserved"],
@@ -1977,7 +1999,15 @@ def audit_measured_tripod_returns(server_log, frames, swings):
                 "no_triangle_samples": counts["no_triangle"],
                 "longest_no_triangle_gap_ms": longest_gap * PERIOD_US / 1000,
                 "alternate_receiver_masks": sorted(alternate_masks),
+                "two_sample_alternate_overlap_samples": counts["two_sample_alternate_overlap"],
+                "first_alternate_overlap_sample": first_overlap,
             }
+            if counts["interval_observed"]:
+                entry["receiver_geometry_continuity"].update(
+                    interval_observed_samples=counts["interval_observed"],
+                    interval_only_samples=counts["interval_only"],
+                    no_interval_triangle_samples=counts["no_interval_triangle"],
+                )
 
         at_ms = (launch - 1) * PERIOD_US / 1000
         touchdown = wave_landing_evidence(leg, at_ms, (end - 1) * PERIOD_US / 1000, frames)

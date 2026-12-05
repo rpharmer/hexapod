@@ -1052,6 +1052,43 @@ Trial traces and the audited matched prefix are under
 `receiver_geometry_continuity` records sample coverage and leaves the
 existing qualification verdict in place.
 
+### Retained TRIPOD reception and phase adoption
+
+The first serialized takeoff lost its endpoint support triangle after
+30 ms. The feet in question still received solver impulse across the
+completed interval. The replay now records interval and endpoint
+triangles separately. It also counts where the booked and the same
+backup triangle both pass on two adjacent observations. This census
+does not authorize an ownership switch. The first return had 49 such
+overlap samples, three endpoint gaps with an interval triangle, and
+four observations with neither kind of evidence. The second
+ground-referenced return had seven endpoint gaps with an interval
+triangle and zero with neither kind. The existing clearance and
+touchdown verdicts still apply.
+
+| Trial | Result |
+| --- | --- |
+| Keep the exchange through the first touchdown and pick the next donor | Leg 2 replaced the repeated leg 1 departure. It cleared 0.77 mm on the body-relative return. The booked support triangle passed at 94 of 99 observations. |
+| Also anchor the other stance feet | The first return still landed. Leg 2 cleared 0.56 mm and missed lift as its issued world height fell during the nominally level apex. The run completed 292/304 swings and 70.0% TRIPOD progress. |
+| Re-express the follow-on swing from its launch frame in the current measured chassis frame | With the original first return preserved, leg 2 cleared 2.52 mm and verified loaded touchdown. The trial limited each corrected request by directional joint rate. The version with extra stance anchors often could not reach the corrected target and is rejected. |
+| Attempt to unload the last foot of the original outgoing tripod | Feet 1, 2 and 5 were the only loaded tripod. Removing leg 5 left no eligible triangle. Retaining all the contact anchors while waiting still aborted. |
+| Adopt the loaded complementary tripod | Four consecutive samples confirmed feet 1, 2 and 5 at handback. The scheduler accepted the phase receipt. The same control tick still booked leg 1 using the outgoing schedule, and the route subsequently aborted with an invalid completed state. |
+| Use the receipt tick only for handback | The paired replay matched through sample 9,709. Suppressing that stale-schedule booking kept both verified returns and finished all 12,700 samples. It scored 290/296 swings, with 68.5% progress in the affected TRIPOD segment. |
+
+The next candidate should treat touchdown receipt and departure booking
+as separate planner decisions. Keep the confirmed complementary tripod
+through phase adoption. Then use a fresh gait sample and measured
+support forecast to authorize the next full slot. A foot already
+carrying the new stance need not swing merely to complete a list of
+outgoing feet. The two remaining clearance misses within the affected
+segment were on legs 0 and 5. Resolve those under the new ownership
+contract before qualifying the entry. The earlier WAVE progress and
+touchdown misses also remain open on the experimental route.
+
+The matched trials and diagnostic replay outputs are under
+`/var/tmp/hexapod-tripod-continuity.N9SMvb`. Changes to scheduling and world-frame swing
+correction remain simulation experiments.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and
