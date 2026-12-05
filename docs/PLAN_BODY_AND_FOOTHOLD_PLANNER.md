@@ -903,6 +903,64 @@ completed exchanges and the original route progress before considering
 live use. Source overlays, the raw replay traces and the machine
 readable audits are under `/var/tmp/hexapod-wave-brake-trial.Yupd13`.
 
+### Carry a staged exchange into the next gait
+
+The next controlled replay preserved the successful leg 3 physics
+through its loaded landing at 46.860 s. At handback the controller
+carried the issued receiver path into the next booking. Leg 1 kept its
+anchor and the newly reserved legs 3 and 4 started from their last
+issued targets. After this change leg 2 released at 47.105 s with the
+existing receiver and donor-load checks. No flight was authorized
+before the release gate.
+
+The first leg 2 trial cleared briefly, then regrounded. At the 130 ms
+staged cutoff it had 0.69 mm of clearance. A rate-feasible earlier
+ascent reached the same commanded apex in 70 ms instead of 120 ms.
+That raised the measured clearance at the cutoff to 1.85 mm. The fit
+then reserved another 20 ms for clearance and checked the shorter
+descent, including the vertical fallback, inside the original slot.
+Leg 2 achieved two consecutive 2 mm samples by 145 ms and still had
+clearance at the 150 ms cutoff. The 335 ms flight slot and the 50 ms
+touchdown allowance were unchanged.
+
+The first attempt with sustained clearance still ended in support
+loss after the 47.345 s WAVE-to-TRIPOD command. The transfer kept the
+executor alive while clearing WAVE preparation state, so the
+coordinator missed that command change. Continuing the receiver
+commands alone was insufficient.
+
+The staged return now receives the gait interruption under its
+existing owner. With current simulator feedback and observed
+reserved support, the coordinator requests the same bounded vertical
+return it uses for an in-gait interruption. The fit starts from the
+issued joints, retains the original return deadline and reserves two
+samples at the command cadence for touchdown. The staged flight
+proof stays with the original commit across the replan.
+
+The local trial fit a 42 ms vertical descent with 145 ms remaining at
+the gait change. The executor verified leg 2's loaded landing at
+47.395 s, 95 ms before the owner deadline. The same run verified leg
+3's earlier landing. The full trial scored 291/296 swings and
+collected 39.5% of the commanded progress in the affected WAVE
+interval. It also reported an unapproved leg 0 departure during
+that interval and a later unverified TRIPOD return. Receiver command
+carryover and ascent timing remain controlled simulation experiments.
+
+The replay scorer reads the staged cutoff from the commit and
+requires two clear physics samples at that boundary. It records
+earlier clearance separately so a brief rise followed by regrounding
+cannot qualify the step. The reference routes retain the existing
+requirements. The six focused CTests and the 294/294 reference,
+shadow and forced-refusal replays passed with identical reference
+physics. The trial overlays and raw logs are under
+`/var/tmp/hexapod-wave-exchange-chain.Xe7mLf`.
+
+The next trial should establish the post-landing TRIPOD release from
+the measured incoming support, using the existing command progress
+and clearance gates. Move the successful receiver path out of the
+fixed replay window only after it remains continuous through that
+next transfer.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

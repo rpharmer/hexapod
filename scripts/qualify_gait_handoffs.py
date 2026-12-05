@@ -1054,14 +1054,14 @@ def read_wave_step_events(log, frames):
     pattern = re.compile(
         rb"\[wave-step-(commit|end|defer|skip|ordinary|ordinary-end)\] time_us=(\d+) leg=(\d+)"
         rb"(?: slot_ms=([\d.]+)(?: loaded_window_ms=([\d.]+))?(?: owner_deadline_us=(\d+))?"
-        rb"(?: touchdown_applied=([01]))?|"
+        rb"(?: touchdown_applied=([01]))?(?: staged_cutoff_ms=([\d.]+))?|"
         rb" start_us=(\d+) outcome=(\w+))?")
     log.seek(0)
     events = []
     for line in log:
         if match := pattern.search(line):
             (kind, stamp, leg, duration, loaded_window, owner_deadline, touchdown_applied,
-             start, outcome) = match.groups()
+             staged_cutoff, start, outcome) = match.groups()
             us = int(stamp) - FIRST_CONTROL_US
             if int(leg) not in range(6) or us < 0 or us % PERIOD_US:
                 raise ValueError("WAVE step event outside the lockstep trace")
@@ -1084,6 +1084,10 @@ def read_wave_step_events(log, frames):
                 row["owner_deadline_ms"] = (int(owner_deadline) - FIRST_CONTROL_US) / 1000
             if touchdown_applied is not None:
                 row["touchdown_applied"] = touchdown_applied == b"1"
+            if staged_cutoff and float(staged_cutoff) > 0:
+                row["staged_cutoff_ms"] = float(staged_cutoff)
+                if not 0 < row["staged_cutoff_ms"] < row["slot_ms"]:
+                    raise ValueError("WAVE staged clearance cutoff is outside the flight slot")
             if outcome:
                 row["commit_ms"] = (int(start) - FIRST_CONTROL_US) / 1000
                 row["outcome"] = outcome.decode()
@@ -1348,6 +1352,26 @@ def wave_landing_evidence(leg, start_ms, end_ms, frames):
     return evidence
 
 
+def staged_departure_evidence(commit, end_ms, frames):
+    cutoff_ms = commit["at_ms"] + commit["staged_cutoff_ms"]
+    report = {"cutoff_ms": cutoff_ms, "clear_at_cutoff": None, "confirmed_elapsed_ms": None}
+    first = round(commit["at_ms"] * 1000 / PERIOD_US) + 2
+    cutoff = math.ceil((cutoff_ms * 1000 - 1e-6) / PERIOD_US) + 1
+    sample_ms = (cutoff - 1) * PERIOD_US / 1000
+    if end_ms < sample_ms or cutoff - 1 < first or not all(k in frames for k in (cutoff - 1, cutoff)):
+        return report
+    def is_clear(sequence):
+        height, _, contact = frames[sequence][1][commit["leg"]]
+        return not contact and height >= .002
+    report["clear_at_cutoff"] = is_clear(cutoff - 1) and is_clear(cutoff)
+    if report["clear_at_cutoff"]:
+        start = cutoff - 1
+        while start > first and start - 1 in frames and is_clear(start - 1):
+            start -= 1
+        report["confirmed_elapsed_ms"] = start * PERIOD_US / 1000 - commit["at_ms"]
+    return report
+
+
 def physical_wave_landing(end, frames):
     if end["outcome"] != "landed" or end["at_ms"] <= end["commit_ms"]:
         return False
@@ -1377,10 +1401,22 @@ def loaded_owned_wave_landings(events, frames):
                 rise_observation = {"kind": "observed_clearance", "elapsed_ms": confirmed_ms - start_ms}
             elif outcome == "missed_lift":
                 rise_observation = {"kind": "clearance_unconfirmed_through", "elapsed_ms": end_ms - start_ms}
+        if "staged_cutoff_ms" in commit:
+            staged = staged_departure_evidence(commit, end_ms if end else deadline_ms, frames)
+            evidence["staged_departure"] = staged
+            if staged["clear_at_cutoff"]:
+                rise_observation = {"kind": "observed_clearance", "elapsed_ms": staged["confirmed_elapsed_ms"]}
+            elif staged["clear_at_cutoff"] is False:
+                rise_observation = {"kind": "no_clearance_at_departure", "elapsed_ms": commit["staged_cutoff_ms"]}
+            else:
+                rise_observation = None
+        else:
+            staged = None
         proofs.append({"leg": leg, "commit_ms": start_ms, "deadline_ms": deadline_ms,
                        "end_ms": end_ms, "outcome": outcome, "rise_observation": rise_observation, **evidence,
                        "verified": bool(end and outcome == "landed" and
-                                        start_ms < end_ms <= deadline_ms + .001 and evidence["loaded_at_end"])})
+                                        start_ms < end_ms <= deadline_ms + .001 and evidence["loaded_at_end"] and
+                                        (staged is None or staged["clear_at_cutoff"]))})
     return proofs
 
 

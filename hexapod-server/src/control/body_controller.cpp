@@ -1553,6 +1553,48 @@ LegTargets BodyController::update(const RobotState& est,
         }
     }
 
+    const auto return_owned_wave_step = [&](int leg, const SupportExchangePose& pose, double ground_z,
+                                            MeasuredHandoffCoordinator::Reason reason) {
+        if (!wave_step || !wave_step->active() || wave_step->leg() != leg ||
+            !issued_targets || !(command_dt_s > 0.0)) return;
+        const double absolute_s = std::min(measured_handoff_.boundedReturnBudgetS(exchange_now),
+                                           WaveStepExecutor::kMaximumSwingS);
+        const double confirm_s = WaveStepExecutor::landingConfirmationReserveS(command_dt_s);
+        const double motion_s = absolute_s - confirm_s;
+        const bool continued = wave_step->canContinueLanding(exchange_now, absolute_s);
+        bool replanned = false;
+        if (!continued && motion_s > command_dt_s) {
+            if (const auto recovery = fitGroundRecoveryDescent(
+                    pose, geometry_.legGeometry[leg], issued_targets->leg_states[leg], est.leg_states[leg],
+                    ground_z, motion_s, command_dt_s, walkSlewNoLoadFraction())) {
+                replanned = wave_step->replanBoundedReturn(exchange_now, est.sample_id, *recovery,
+                                                           ground_z, confirm_s, absolute_s);
+            }
+        }
+        std::fprintf(stderr,
+            "[measured-handoff-return] time_us=%llu leg=%d reason=%d "
+            "budget_ms=%.3f confirm_ms=%.3f replanned=%d continued_landing=%d\n",
+            static_cast<unsigned long long>(exchange_now), leg, static_cast<int>(reason),
+            absolute_s * 1000.0, confirm_s * 1000.0, static_cast<int>(replanned), static_cast<int>(continued));
+    };
+    // Leaving WAVE clears its preparation state. An active staged step
+    // still owns the return and must process the replacement gait command.
+    if (walking && native_bundle && intent.gait == GaitType::TRIPOD && measured_pose_valid &&
+        issued_targets && command_dt_s >= .001 && command_dt_s < .05 && wave_step && wave_step->active() &&
+        wave_step->fittedPlan().world_departure && measuredHandoffOwnsReturn(wave_step->leg()) &&
+        safety.leg_enabled[wave_step->leg()] &&
+        wave_step->observedReservedSupport(exchange_now, est.sample_id) &&
+        raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+        raw_sim_sample->sample_id == est.sample_id && raw_sim_sample->has_foot_contact_observation &&
+        raw_sim_sample->has_foot_normal_impulse && exchange_now < measured_handoff_.returnDeadlineUs()) {
+        const auto decision = measured_handoff_.update(exchange_now, false, std::nullopt);
+        if (decision.action == MeasuredHandoffCoordinator::Action::Return) {
+            const SupportExchangePose pose{measured_origin, est.body_twist_state.twist_pos_rad,
+                measured_rotation * est.body_twist_state.body_trans_mps.raw(), est.body_twist_state.twist_vel_radps};
+            return_owned_wave_step(wave_step->leg(), pose, wave_step->groundZ(), decision.reason);
+        }
+    }
+
     const auto swingInputs = [&](const Vec3& anchor, double swing_f_hz, double tau) {
         SwingFootInputs sw{};
         sw.anchor = anchor;
@@ -2419,43 +2461,10 @@ LegTargets BodyController::update(const RobotState& est,
                         ready = false;
                         handoff_release =
                             handoff_decision.action == MeasuredHandoffCoordinator::Action::Release;
-                        // H3: path/support departure requests a bounded return.
-                        // Fit motion inside the absolute return deadline after
-                        // reserving landing confirmation from two fresh samples
-                        // at the actual command cadence (not the full 80 ms grace).
-                        // Same-tick sample OK.
                         if (handoff_decision.action == MeasuredHandoffCoordinator::Action::Return &&
-                            wave_step && wave_step->active() && wave_step->leg() == leg &&
-                            issued_targets && have_support_foot_world_z_[leg] &&
-                            command_dt_s > 0.0) {
-                            const double absolute_budget_s = std::min(
-                                measured_handoff_.boundedReturnBudgetS(exchange_now),
-                                WaveStepExecutor::kMaximumSwingS);
-                            const double confirm_s =
-                                WaveStepExecutor::landingConfirmationReserveS(command_dt_s);
-                            const double motion_budget_s = absolute_budget_s - confirm_s;
-                            const bool continued_landing =
-                                wave_step->canContinueLanding(exchange_now, absolute_budget_s);
-                            bool replanned = false;
-                            if (!continued_landing && motion_budget_s > command_dt_s) {
-                                if (const auto recovery = fitGroundRecoveryDescent(
-                                        exchange_pose, geometry_.legGeometry[leg],
-                                        issued_targets->leg_states[leg], est.leg_states[leg],
-                                        support_foot_world_z_[leg], motion_budget_s, command_dt_s,
-                                        walkSlewNoLoadFraction())) {
-                                    replanned = wave_step->replanBoundedReturn(
-                                        exchange_now, est.sample_id, *recovery,
-                                        support_foot_world_z_[leg],
-                                        std::optional{confirm_s}, absolute_budget_s);
-                                }
-                            }
-                            std::fprintf(stderr,
-                                "[measured-handoff-return] time_us=%llu leg=%d reason=%d "
-                                "budget_ms=%.3f confirm_ms=%.3f replanned=%d continued_landing=%d\n",
-                                static_cast<unsigned long long>(exchange_now), leg,
-                                static_cast<int>(handoff_decision.reason),
-                                absolute_budget_s * 1000.0, confirm_s * 1000.0,
-                                static_cast<int>(replanned), static_cast<int>(continued_landing));
+                            have_support_foot_world_z_[leg]) {
+                            return_owned_wave_step(leg, exchange_pose, support_foot_world_z_[leg],
+                                                   handoff_decision.reason);
                         }
                     }
                 }
@@ -3498,11 +3507,12 @@ LegTargets BodyController::update(const RobotState& est,
                                        loaded_landing_window.value_or(0.0)) *
                                       1e6));
                         std::fprintf(stderr, "[wave-step-commit] time_us=%llu leg=%d slot_ms=%.3f "
-                            "loaded_window_ms=%.3f owner_deadline_us=%llu touchdown_applied=%d\n",
+                            "loaded_window_ms=%.3f owner_deadline_us=%llu touchdown_applied=%d staged_cutoff_ms=%.3f\n",
                             static_cast<unsigned long long>(exchange_now), leg, wave_step->duration() * 1000.0,
                             1000.0 * loaded_landing_window.value_or(0.0),
                             static_cast<unsigned long long>(owner_deadline_us),
-                            static_cast<int>(touchdown_applied));
+                            static_cast<int>(touchdown_applied),
+                            fitted_swing->world_departure ? 1000.0 * fitted_swing->descent_start_s : 0.0);
                         if (fitted_swing->world_departure) {
                             const auto& path = *fitted_swing->world_departure;
                             std::fprintf(stderr, "[wave-vertical-departure] time_us=%llu leg=%d "

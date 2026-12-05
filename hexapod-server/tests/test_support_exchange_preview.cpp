@@ -215,6 +215,21 @@ int testWorldDeparture(const HexapodGeometry& geometry) {
         !(plan->lift_s < plan->descent_start_s && plan->descent_start_s < plan->arrival_s)) {
         return fail("world departure must fit the vertical stage and descent inside the original slot");
     }
+    const auto hold = fitWaveWorldDeparture(pose, leg, *measured, *measured, landing, duration, .05, dt, 1.0, {.hold_apex = true});
+    if (!hold || !hold->world_departure || !(hold->lift_s < plan->lift_s) ||
+        !near(hold->descent_start_s, plan->descent_start_s) || !near(hold->arrival_s, plan->arrival_s) ||
+        !near(hold->duration_s, plan->duration_s) ||
+        vecNorm(hold->world_departure->apex_world - plan->world_departure->apex_world) > 1e-9) {
+        return fail("earlier apex must preserve the staged clearance, apex and deadline");
+    }
+    const auto later_cutoff = fitWaveWorldDeparture(pose, leg, *measured, *measured, landing, duration, .05, dt,
+        1.0, {.hold_apex = true, .minimum_clearance_time_s = plan->descent_start_s + .020});
+    if (!later_cutoff || later_cutoff->descent_start_s < plan->descent_start_s + .020 - 1e-9 ||
+        !near(later_cutoff->arrival_s, plan->arrival_s) || !near(later_cutoff->duration_s, plan->duration_s) ||
+        fitWaveWorldDeparture(pose, leg, *measured, *measured, landing, duration, .05, dt, 1.0,
+                             {.minimum_clearance_time_s = duration - dt})) {
+        return fail("extra clearance time must fit inside the original flight and land at the original deadline");
+    }
     if (fitWaveWorldDeparture(pose, leg, *measured, *measured, landing, .030, .05, dt, 1.0)) {
         return fail("world departure must reject an exhausted flight budget");
     }

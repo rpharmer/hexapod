@@ -66,10 +66,15 @@ std::optional<WaveDeparturePreview> previewWaveDeparture(
     const LegState& issued, const LegState& measured, unsigned receiving_mask,
     const std::array<double, kNumLegs>& projected_load_n);
 
+struct WaveAscentTiming {
+    bool hold_apex{};
+    double minimum_clearance_time_s{};
+};
+
 std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
     const SupportExchangePose& pose, const LegGeometry& leg,
     const LegState& issued, const LegState& measured, const Vec3& landing_world,
-    double duration_s, double landing_window_s, double dt_s, double rate_scale);
+    double duration_s, double landing_window_s, double dt_s, double rate_scale, WaveAscentTiming timing = {});
 
 
 struct SupportExchangeTimingPreview {

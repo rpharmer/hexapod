@@ -1082,6 +1082,32 @@ def test_loaded_rise_observations():
           "a missing physics observation cannot turn into a usable time bound")
 
 
+def test_staged_departure_requires_clearance_at_cutoff():
+    commit = {"event": "commit", "leg": 2, "at_ms": 0.0, "slot_ms": 25.0,
+              "loaded_window_ms": 50.0, "staged_cutoff_ms": 15.0}
+    end = {"event": "end", "leg": 2, "commit_ms": 0.0, "at_ms": 25.0, "outcome": "landed"}
+    grounded = (.0001, .010, True)
+    clear = (.003, 0.0, False)
+    def frame(donor):
+        return 0.0, (grounded, grounded, donor, grounded, grounded, grounded)
+    frames = {k: frame(grounded) for k in range(2, 7)}
+    frames[2] = frames[3] = frame(clear)
+    proof, = loaded_owned_wave_landings([commit, end], frames)
+    check(proof["clearance_confirmed_ms"] == 10.0 and proof["loaded_at_end"] and not proof["verified"],
+          "transient clearance followed by contact cannot qualify a staged landing")
+    check(proof["rise_observation"] == {"kind": "no_clearance_at_departure", "elapsed_ms": 15.0},
+          "the cutoff failure must survive inspection of an earlier clearance")
+    frames[2] = frame(grounded)
+    frames[4] = frame(clear)
+    proof, = loaded_owned_wave_landings([commit, end], frames)
+    check(proof["verified"] and proof["rise_observation"] == {"kind": "observed_clearance", "elapsed_ms": 15.0},
+          "two consecutive clear samples reaching the cutoff do qualify")
+    del frames[3]
+    proof, = loaded_owned_wave_landings([commit, end], frames)
+    check(not proof["verified"] and proof["staged_departure"]["clear_at_cutoff"] is None,
+          "missing pre-cutoff sample cannot confirm staged clearance")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -1108,6 +1134,7 @@ def main():
     test_default_profile_and_rollback_stubs()
     test_couple_live_alternate_loaded()
     test_loaded_rise_observations()
+    test_staged_departure_requires_clearance_at_cutoff()
     print("ok")
 
 

@@ -505,10 +505,12 @@ std::optional<WaveDeparturePreview> previewWaveDeparture(
 std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
     const SupportExchangePose& pose, const LegGeometry& leg, const LegState& issued,
     const LegState& measured, const Vec3& landing_world, double duration_s, double landing_window_s,
-    double dt_s, double rate_scale) {
+    double dt_s, double rate_scale, WaveAscentTiming timing) {
     if (!(dt_s >= .001 && duration_s > 6.0 * dt_s && duration_s <= WaveStepExecutor::kMaximumSwingS &&
           landing_window_s > 0.0 && landing_window_s <= WaveStepExecutor::kLandingGraceS &&
-          rate_scale > 0.0 && rate_scale <= 1.0) || !finite(landing_world)) return std::nullopt;
+          rate_scale > 0.0 && rate_scale <= 1.0 &&
+          timing.minimum_clearance_time_s >= 0.0 && timing.minimum_clearance_time_s < duration_s) ||
+        !finite(landing_world)) return std::nullopt;
     LegFK fk;
     const Vec3 issued_world = pose.toWorld(fk.footInBodyFrame(issued, leg).pos_body_m, 0.0);
     const Vec3 measured_world = pose.toWorld(fk.footInBodyFrame(measured, leg).pos_body_m, 0.0);
@@ -536,7 +538,8 @@ std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
     const double arrival_s = duration_s - dt_s;
     for (double lift_fraction : {.35, .45, .55}) {
         const double lift_s = std::ceil(lift_fraction * duration_s / dt_s) * dt_s;
-        const double departure_s = lift_s + WaveStepExecutor::landingConfirmationReserveS(dt_s);
+        const double departure_s = std::max(lift_s + WaveStepExecutor::landingConfirmationReserveS(dt_s),
+            std::ceil(timing.minimum_clearance_time_s / dt_s - 1e-9) * dt_s);
         if (departure_s + dt_s > arrival_s) continue;
         for (double clearance_m : {.016, .012, .008}) {
             const Vec3 start{measured_world.x, measured_world.y, issued_world.z};
@@ -545,10 +548,24 @@ std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
             const WaveWorldDeparture path{start, apex, landing_world};
             if (!rateFeasible(path, lift_s, departure_s, arrival_s, true) ||
                 !rateFeasible(path, lift_s, departure_s, arrival_s, false)) continue;
-            const auto lift = reachableAt(pose, apex, leg, lift_s);
+            double ascent_s = lift_s;
+            if (timing.hold_apex) {
+                // Give the plant more time at the same apex. Shorten only
+                // the ascent, retaining the clearance sample, landing and
+                // both the normal and vertical-return rate checks.
+                for (int tick = 2; tick * dt_s < lift_s - 1e-9; ++tick) {
+                    const double earlier_s = tick * dt_s;
+                    if (rateFeasible(path, earlier_s, departure_s, arrival_s, true) &&
+                        rateFeasible(path, earlier_s, departure_s, arrival_s, false)) {
+                        ascent_s = earlier_s;
+                        break;
+                    }
+                }
+            }
+            const auto lift = reachableAt(pose, apex, leg, ascent_s);
             const auto landing = reachableAt(pose, landing_world, leg, arrival_s);
             if (!lift || !landing) continue;
-            return RateFeasibleSwing{issued, *lift, *landing, lift_s, arrival_s, duration_s,
+            return RateFeasibleSwing{issued, *lift, *landing, ascent_s, arrival_s, duration_s,
                                      departure_s, SwingJointProfile::Smoothstep, path};
         }
     }
