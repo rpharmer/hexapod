@@ -1344,3 +1344,51 @@ Simulation artifacts for these trials are in
 `/mnt/d/hexapod-wsl-recovery/tripod-owned-step.pv7g8V`. The default-off
 repeated-diagonal control passed 294/294 swings over 12,700 steps with the
 same physics digest as the previous campaign control.
+
+
+#### Clearance reserve and the release sample
+
+The same second lift tracked its issued foot target roughly 11 mm low
+near the commanded apex, then peaked after the target had started descending.
+The command did achieve the fitted height. Test the existing rate-feasible
+apex dwell to give the measured foot more time to rise within the same
+departure and landing windows.
+
+In the dwell-only trial, leg 0 cleared 6.43 mm. Leg 2 lost its reservation
+on the first sample after commit. The previous controller samples had
+qualified support mask 50. On the first owned interval a receiver's
+endpoint contact bit dropped while it carried 2.36 N. Commit had retained
+the triangle mask and cleared the measured toe-height reference needed
+for an interval bridge. Pass the release sample's toe heights into the
+reservation. The bridge remains limited to one adjacent interval, with
+actual normal impulse, support margin and the existing 1 mm height bound.
+
+With release support carried into the owner, leg 2 cleared 2.45 mm and
+was back on the floor after 365 ms. At its first two loaded samples,
+the estimated foot was within 0.11 mm of its release height and the
+simulator measured 2.55 N and 1.23 N. The executor still waited for
+the 495 ms arrival waypoint. It lost the original supporting triangle
+at that deadline while the returned foot was already carrying load.
+
+For a swing that missed its horizontal cutoff, allow the descending
+vertical return to verify touchdown as soon as the foot is observed
+in the 1 mm ground band. Keep the existing two fresh loaded samples and
+support-triangle proof. Horizontal transfers still use the fitted arrival
+window.
+
+The nominal replay verified both lifts in 510 ms and 370 ms, clearing
+6.43 mm and 2.45 mm respectively. The second landed on the first two
+qualifying loaded samples and the chassis drifted 1.35 mm during its
+ownership. Both focused tests passed. The unchanged control envelope
+passed 294/294 swings with the reference physics digest.
+
+One-tick timing neighbors exposed a separate entry problem. The 5 ms
+earlier request reached the 0.25 m/s estimator velocity boundary and
+stopped before the first lift. The 5 ms later request verified one lift
+and lost support during the next release. At fallback entry the held
+stance phase jumped to the end of stance. Feet with quiet issued
+targets one tick earlier were then asked to move 35–140 mm at once.
+Keep the timing neighbors as failed markers while addressing this
+command discontinuity. The results are in the clearance-landing,
+clearance-landing-early and clearance-landing-late runs in the same
+artifact directory.

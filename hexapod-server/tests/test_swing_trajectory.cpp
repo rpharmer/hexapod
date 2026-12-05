@@ -417,6 +417,22 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    backup_reservation.initial_triangles |= std::uint64_t{1} << backup_reservation.primary_mask;
+    backup_reservation.initial_support_toe_z.emplace();
+    interval_backup.toe_world_z[0] = 0.0;
+    const auto commit_with_grounded_entry = [&] {
+        return step.commit(5, 1'000'000, 1, true, fitted, 0, false, 0.0, .05, backup_reservation);
+    };
+    if (!commit_with_grounded_entry() ||
+        step.observe(1'005'000, 2, true, false, .003, false, false, interval_backup) != StepOutcome::Running ||
+        !step.usedIntervalContinuation() || step.currentSupportMask() != backup_mask ||
+        step.observe(1'010'000, 3, true, false, .003, false, false, interval_backup) != StepOutcome::SupportLost ||
+        !commit_with_grounded_entry() ||
+        step.observe(1'010'000, 3, true, false, .003, false, false, interval_backup) != StepOutcome::SupportLost) {
+        std::cerr << "FAIL: measured entry may bridge only the immediately following load interval\n";
+        return EXIT_FAILURE;
+    }
+    backup_reservation.initial_support_toe_z.reset();
     backup_reservation.allow_prequalified_backups = false;
     backup_reservation.initial_triangles = 0;
     backup_reservation.allow_interval_continuation = true;
@@ -471,9 +487,12 @@ int main() {
         step.observe(2'105'000, 22, true, false, .003, false, false, planted_support) != StepOutcome::Running ||
         step.observe(2'110'000, 23, true, false, .003, false, false, planted_support) != StepOutcome::Running ||
         !nearlyEq(step.worldTarget(2'195'000, 0.0)->x, 0.0) ||
-        step.observe(2'200'000, 24, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
-        step.observe(2'205'000, 25, true, true, 0, true, false, planted_support) != StepOutcome::Landed) {
-        std::cerr << "FAIL: late measured clearance can verify a vertical landing without authorizing XY\\n";
+        step.observe(2'135'000, 24, true, true, .003, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'140'000, 25, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'145'000, 26, true, true, 0, false, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'150'000, 27, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'155'000, 28, true, true, 0, true, false, planted_support) != StepOutcome::Landed) {
+        std::cerr << "FAIL: a vertical return may close early on two loaded samples in its ground band\n";
         return EXIT_FAILURE;
     }
     backup_reservation.allow_late_vertical_landing = false;

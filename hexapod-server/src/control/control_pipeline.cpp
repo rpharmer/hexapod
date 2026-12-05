@@ -1169,7 +1169,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             const auto plan = fitWaveWorldDeparture(stationary, geometry.legGeometry[leg],
                 issued, issued, landing,
                 WaveStepExecutor::kMaximumSwingS, WaveStepExecutor::kLandingGraceS,
-                control_dt_s, walkSlewNoLoadFraction());
+                control_dt_s, walkSlewNoLoadFraction(), {.hold_apex = true});
             if (!plan) {
                 if (trace_steps && command_clock.value % 100'000 == 7'000) {
                     std::fprintf(stderr, "[contact-wave-owned-fit] time_us=%llu leg=%d refused\\n",
@@ -1184,6 +1184,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             reservation.allow_interval_continuation = true;
             reservation.allow_prequalified_backups = true;
             reservation.allow_late_vertical_landing = true;
+            auto& release_heights = reservation.initial_support_toe_z.emplace();
+            for (int foot = 0; foot < kNumLegs; ++foot) {
+                if (foot != leg) release_heights[foot] = observed_toe_z(foot);
+            }
             if (!wave_step_.commit(leg, command_clock.value, estimated.sample_id, true,
                     *plan, landing.z, true, 0.0, WaveStepExecutor::kLandingGraceS, reservation)) continue;
             fallback.owns_step = true;

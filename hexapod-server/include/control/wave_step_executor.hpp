@@ -26,6 +26,8 @@ public:
         // reservation owns them. Substitution still requires live load and margin.
         bool allow_prequalified_backups{};
         bool allow_late_vertical_landing{};
+        // Toe heights from the release sample that qualified initial_triangles.
+        std::optional<std::array<double, kNumLegs>> initial_support_toe_z;
         [[nodiscard]] bool backupsEnabled() const { return standby_mask != 0; }
     };
     struct SupportSample {
@@ -81,11 +83,20 @@ public:
             } else if (count != 3 || support->stance_world[leg]) {
                 return false;
             }
+            if (support->initial_support_toe_z) {
+                if (!support->backupsEnabled() || !support->allow_interval_continuation ||
+                    !(support->initial_triangles & (std::uint64_t{1} << support->primary_mask))) return false;
+                for (int foot = 0; foot < kNumLegs; ++foot) {
+                    if (((support->primary_mask | support->standby_mask) & (1u << foot)) &&
+                        !std::isfinite((*support->initial_support_toe_z)[foot])) return false;
+                }
+            }
         }
         support_ = support;
         previous_landing_triangles_ = 0;
         previous_backup_triangles_ = support ? support->initial_triangles : 0;
-        previous_support_grounded_ = false;
+        previous_support_grounded_ = support && support->initial_support_toe_z.has_value();
+        if (previous_support_grounded_) previous_support_z_ = *support->initial_support_toe_z;
         interval_continuation_ = false;
         current_support_mask_ = support ? support->primary_mask : 0;
         plan_ = plan;
@@ -208,7 +219,11 @@ public:
         }
         const bool observed_flight = flew_ || vertical_flight_confirmed_;
         const double arrival = plan_->arrival_s + descentDelay(elapsed);
-        contact_ticks_ = contact && elapsed >= arrival - 1e-9
+        // After a missed horizontal cutoff the toe is descending in place.
+        // The ground contact may arrive before the end of the fitted path.
+        const bool vertical_return_at_ground = !flew_ && vertical_flight_confirmed_ &&
+            plan_->world_departure && elapsed > plan_->descent_start_s && std::abs(clearance_m) <= .001;
+        contact_ticks_ = contact && (elapsed >= arrival - 1e-9 || vertical_return_at_ground)
             ? std::min(2u, contact_ticks_ + 1) : 0;
         if (support_) {
             const bool landed_sample = support && observed_flight && contact_ticks_ && loaded;
