@@ -477,6 +477,8 @@ during a deferred TRIPOD request. See the [server replay options](hexapod-server
 for the entry conditions and scoring. The opt-in
 `--contact-wave-owned-steps` probe exercises two sequential lift and loaded
 touchdown attempts under a braked body demand.
+The three probe cases cover the nominal TRIPOD request and requests one
+5 ms tick earlier or later.
 Add `--wave-stance-handback` to compare a bounded vertical return to
 stance when a prepared lift is deferred. Both options are opt-in.
 

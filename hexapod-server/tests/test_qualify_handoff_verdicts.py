@@ -11,6 +11,7 @@ from __future__ import annotations
 import io
 import json
 import sys
+import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -32,6 +33,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     audit_tripod_interruption,
     couple_live_alternate_loaded,
     loaded_owned_wave_landings,
+    scenario_for,
 )
 
 CHANGE_MS = 49_430
@@ -1224,6 +1226,22 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
     check(not assess()["two_verified_lifts"], "a competing departure invalidates ownership")
 
 
+def test_owned_wave_timing_neighbors_shift_only_the_gait_change():
+    nominal = tomllib.loads(scenario_for("wave-tripod-owned-steps"))
+    requests = [event for event in nominal["events"] if event["at_ms"] == 39_000]
+    check(len(requests) == 1, "nominal probe must have one request at 39 seconds")
+    request = requests[0]
+    check(request["gait"] == "TRIPOD", "the shifted event must be the TRIPOD request")
+    for case, offset in (("wave-tripod-owned-steps-5-early", -5),
+                         ("wave-tripod-owned-steps-5-late", 5)):
+        expected = {**nominal, "events": [
+            {**event, "at_ms": event["at_ms"] + offset} if event is request else event
+            for event in nominal["events"]
+        ]}
+        actual = tomllib.loads(scenario_for(case))
+        check(actual == expected, f"{case} must change only the request timing")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -1254,6 +1272,7 @@ def main():
     test_tripod_receiver_interval_and_overlap_are_observational()
     test_wave_fallback_requires_achieved_motion_and_loaded_return()
     test_serial_wave_lifts_require_independent_raw_evidence()
+    test_owned_wave_timing_neighbors_shift_only_the_gait_change()
     print("ok")
 
 

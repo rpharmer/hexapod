@@ -596,6 +596,9 @@ built-in flat scene. The
 checks for competing departures. This focused case reports its own pass
 status and retains the route verdict with the requested gait and progress
 checks.
+The same probe is available as `wave-tripod-owned-steps-5-early` and
+`wave-tripod-owned-steps-5-late`. These move only the WAVE-to-TRIPOD
+request by one 5 ms control tick. Use the same flags and check each verdict separately.
 
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate

@@ -1458,3 +1458,66 @@ The timing-neighbor failures still bracket the verified nominal entry.
 The next test should establish a measured receiving stance before allowing
 the phase-end targets to move the feet. Reuse the new clearance evidence
 when comparing the first two landings at each timing.
+
+#### Receiver preparation across the contact boundary
+
+The owned-lift qualifier now has named cases for the 38,995 and 39,005 ms
+requests. A fixture test checks that the only change from the 39,000 ms
+case is the time of the transition from WAVE to TRIPOD.
+
+| Preparation trial | Nominal | 5 ms early | 5 ms late |
+| --- | --- | --- | --- |
+| Retained phase-end stance policy | 2/2 verified | 0/2, runtime stopped | 1/2 verified, then lost support |
+| Hold issued stance XY and recruit unloaded receivers | 0/2, first lift lost support | 0/2, no release | 0/2, no release |
+| Also relax issued XY toward loaded measured feet before release | 0/2, runtime stopped | 0/2, runtime stopped | 0/2, runtime stopped |
+| Anchor issued stance XY in the measured world frame | 0/2, runtime stopped | 0/2, runtime stopped | 0/2, runtime stopped |
+| Keep receiver targets at the measured plane during ownership | 0/2, first lift lost support | 0/2, no release | 0/2, no release |
+
+The load-recruitment trial completed all three scenario timelines. It
+reduced the largest first-tick commanded stance change to at most 3.0 mm.
+The early request still produced no confirmed loaded triangle and the late
+request produced no settled release. The nominal request launched R3 and
+cleared the plane by 5.61 mm, then lost support after 415 ms. At launch
+L1 had 28 mm of horizontal target error. The same foot was commanded
+17 mm above its measured position roughly 200 ms later, lost contact, and
+rose 26 mm above the plane as the chassis accelerated to 0.17 m/s. The load
+and motion samples at release did not capture the tracking error the stance
+controller would act on during flight.
+
+Easing loaded targets toward the measured feet finished none of the three
+timelines. All crossed the native fusion velocity envelope within 700 ms
+of the request. Holding body-frame XY leaves the targets moving across the
+floor as the chassis moves. Reducing a target error in that frame also
+changes where the controller tries to hold the foot during the stop.
+
+A world-frame XY anchor isolated that coordinate choice. It did not
+produce a release. The 3 mm entry continuity remained, but the native
+velocity envelope was crossed 490–620 ms after the request. All three
+cases entered at 0.123–0.125 m/s. Only R1 carried at least 1 N
+throughout the first 900 ms in all three load-recruitment cases. Other
+feet need a controlled load transfer before a stance hold can reliably
+arrest the body.
+
+Using the measured plane to limit receiver target withdrawal during the
+owned lift reduced peak chassis speed from 0.175 to 0.152 m/s and raised
+the nominal swing clearance from 5.61 to 6.04 mm. It still lost support,
+at 290 ms instead of 415 ms, and ended before touchdown. The two timing
+neighbors could not release under the same preparation policy. All four
+trial patches and their compressed traces are archived under
+`/mnt/d/hexapod-wsl-recovery/active-runs/wave-receiver-entry.u1rLA2`.
+The controller changes were removed.
+
+The next experiment should make the gait request pending while the
+outgoing WAVE owner finishes its current obligation. Check whether the
+loaded feet can brake the measured body motion along their remaining
+usable stance strokes, then ask the body and foothold planner for a
+bounded capture. Compare the issued and measured receiver targets, normal
+load, and contact loss through the brake. Once a receiving triangle carries
+load continuously through a servo response window, refit the owned lift
+from the new measured state. Qualify this on all three timing cases without
+changing the collision clearance and loaded landing rules. That isolates
+the ability to capture the body from the ability to execute the lift.
+
+The default repeated-diagonal replay passed 294 of 294 scored swings
+over 12,700 samples. Its physics digest matched the previous control.
+The five focused handoff, swing, and control tests passed.

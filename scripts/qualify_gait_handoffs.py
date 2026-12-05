@@ -94,6 +94,11 @@ TRIPOD_INTERRUPTION_EXPECTATIONS = {
     },
 }
 WAVE_OWNED_STEPS_CASE = "wave-tripod-owned-steps"
+WAVE_OWNED_STEP_TIMINGS = {
+    WAVE_OWNED_STEPS_CASE: 39_000,
+    "wave-tripod-owned-steps-5-early": 38_995,
+    "wave-tripod-owned-steps-5-late": 39_005,
+}
 TRIPOD_MIXED_CASES = {
     "wave-tripod-repeated-diagonal": 53_500,
     "wave-tripod-repeated-diagonal-5-early": 53_495,
@@ -217,13 +222,17 @@ def tripod_event(at_ms, mode, height, speed, heading, yaw, gait="TRIPOD"):
 
 
 def scenario_for(name):
-    if name == WAVE_OWNED_STEPS_CASE:
+    if name in WAVE_OWNED_STEP_TIMINGS:
         text = scenario_for("wave-tripod-repeated-diagonal")
         # Preserve the lead-in and first WAVE-to-TRIPOD request. Stop before
         # the next gait switch, with time for the braked ownership probe.
         text, next_switch, _ = text.partition("[[events]]\nat_ms = 45530\n")
         if not next_switch:
             raise ValueError("Expected a second WAVE entry after the owned-lift probe")
+        request = "[[events]]\nat_ms = 39000\n"
+        if text.count(request) != 1:
+            raise ValueError("Expected one WAVE-to-TRIPOD request in the owned-lift probe")
+        text = text.replace(request, f"[[events]]\nat_ms = {WAVE_OWNED_STEP_TIMINGS[name]}\n")
         return (text.replace("duration_ms = 63500", "duration_ms = 45000")
                 + tripod_event(44_900, "STAND", .14, 0.0, 0.0, 0.0))
     if name == TRIPOD_CONTENTION_CASE:
@@ -2567,7 +2576,7 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
             if not any(b == a + 1 for a, b in zip(loaded, loaded[1:])):
                 result["failures"].append("raised_group_support_not_observed")
                 result["pass"] = False
-        if name == WAVE_OWNED_STEPS_CASE:
+        if name in WAVE_OWNED_STEP_TIMINGS:
             # This scenario deliberately holds body progress and bypasses
             # the ordinary exchange schedule. Keep those route results in
             # the report and score the two-lift probe on its own evidence.
@@ -2596,7 +2605,7 @@ def main():
                         choices=(*CASES, *SCREEN_CASES, *NEIGHBORING_CASES, DOUBLE_EXCHANGE_CASE,
                                  LOW_HEIGHT_EXCHANGE_CASE, *WAVE_HEIGHT_CASES, WAVE_PREPARATION_CASE, WAVE_YAW_RAMP_CASE,
                                  *TRIPOD_INTERRUPTION_CASES, *TRIPOD_MIXED_CASES, *WAVE_OPENING_INTERRUPTION_CASES,
-                                 *TRIPOD_CONTENTION_CASES, WAVE_OWNED_STEPS_CASE),
+                                 *TRIPOD_CONTENTION_CASES, *WAVE_OWNED_STEP_TIMINGS),
                         help="Select a case, repeatable. Defaults to the recorded timing suite.")
     parser.add_argument("--extended", action="store_true", help="Also run neighboring timings and short bursts.")
     parser.add_argument("--reference", action="store_true", help="Disable the handoff transfer corrections.")
@@ -2756,7 +2765,7 @@ def main():
     if args.tripod_group_return and not args.tripod_measured_return:
         parser.error("--tripod-group-return requires --tripod-measured-return")
     cases = list(dict.fromkeys(args.case)) if args.case else list(CASES) + (list(SCREEN_CASES) if args.extended else [])
-    if WAVE_OWNED_STEPS_CASE in cases and not args.contact_wave_owned_steps:
+    if WAVE_OWNED_STEP_TIMINGS.keys() & set(cases) and not args.contact_wave_owned_steps:
         parser.error("The owned-steps case requires --contact-wave-owned-steps")
     if set(TRIPOD_CONTENTION_CASES).intersection(cases) and not (
             args.tripod_bounded_return and args.wave_support_exchange):
@@ -2867,7 +2876,7 @@ def main():
     def run(name):
         print(f"Running {name}", flush=True)
         result = run_case(name, directory / name, binaries, args.keep_traces, env, settings)
-        if name == WAVE_OWNED_STEPS_CASE:
+        if name in WAVE_OWNED_STEP_TIMINGS:
             proof = result.get("serial_wave_lifts", {}).get("steps", ())
             print(f"{name} {'PASS' if result['focused_pass'] else 'FAIL'} "
                   f"{sum(lift['verified'] for lift in proof)}/2 verified owned lifts "
