@@ -1858,10 +1858,31 @@ def audit_measured_tripod_returns(server_log, frames, swings):
     """Require observed unloading, flight and loaded landing for each booking."""
     marker = re.compile(rb"\[tripod-measured-(book|group|launch|end|cancel|interrupt)\] time_us=(\d+) donor=(\d+)"
                         rb"(?: group=(\d),(\d),(\d)| outcome=(\d+))?")
+    support_marker = re.compile(
+        rb"\[tripod-return-support\] time_us=(\d+) sample=(\d+) donor=(\d+) "
+        rb"receiving=(\d+) loaded=(\d+) triangles=(\d+)")
     server_log.seek(0)
     active = {}
     bookings = []
     for line in server_log:
+        if support := support_marker.search(line):
+            stamp, sample_id, leg, receiving, loaded, triangles = map(int, support.groups())
+            seq, remainder = divmod(stamp - FIRST_CONTROL_US, PERIOD_US)
+            seq += 1
+            entry = active.get(leg)
+            if (remainder or seq not in frames or not sample_id or entry is None or
+                    seq <= entry.get("launch_sample", seq)):
+                raise ValueError("Invalid measured TRIPOD support sample")
+            expected_receiving = sum(1 << foot for foot in entry["receivers"])
+            masks = [mask for mask in range(64) if triangles & (1 << mask)]
+            if (receiving != expected_receiving or loaded >= 64 or loaded & (1 << leg) or
+                    triangles >> 64 or any(mask.bit_count() != 3 or mask & ~loaded for mask in masks)):
+                raise ValueError("Invalid measured TRIPOD support masks")
+            observations = entry.setdefault("_support_observations", {})
+            if seq in observations:
+                raise ValueError("Duplicate measured TRIPOD support sample")
+            observations[seq] = masks
+            continue
         match = marker.search(line)
         if not match:
             continue
@@ -1890,6 +1911,7 @@ def audit_measured_tripod_returns(server_log, frames, swings):
         leg = entry["leg"]
         launch = entry.get("launch_sample")
         end = entry.get("end_sample")
+        support_observations = entry.pop("_support_observations", {})
         if launch is None or end is None:
             entry["verified"] = False
             continue
@@ -1928,6 +1950,34 @@ def audit_measured_tripod_returns(server_log, frames, swings):
             "longest_gap_ms": longest_gap * PERIOD_US / 1000,
             "missing_samples_by_leg": {foot: missing_by_receiver[foot] for foot in receiver_legs},
         }
+
+        if support_observations:
+            receiving = sum(1 << foot for foot in receiver_legs)
+            alternate_masks = set()
+            counts = Counter()
+            gap = longest_gap = 0
+            for seq in range(launch + 1, end + 1):
+                masks = support_observations.get(seq)
+                if masks is None:
+                    counts["unobserved"] += 1
+                elif receiving in masks:
+                    counts["booked_available"] += 1
+                elif masks:
+                    counts["alternate_only"] += 1
+                    alternate_masks.update(masks)
+                else:
+                    counts["no_triangle"] += 1
+                gap = gap + 1 if masks == [] else 0
+                longest_gap = max(longest_gap, gap)
+            entry["receiver_geometry_continuity"] = {
+                "observed_samples": len(support_observations),
+                "unobserved_samples": counts["unobserved"],
+                "booked_available_samples": counts["booked_available"],
+                "alternate_only_samples": counts["alternate_only"],
+                "no_triangle_samples": counts["no_triangle"],
+                "longest_no_triangle_gap_ms": longest_gap * PERIOD_US / 1000,
+                "alternate_receiver_masks": sorted(alternate_masks),
+            }
 
         at_ms = (launch - 1) * PERIOD_US / 1000
         touchdown = wave_landing_evidence(leg, at_ms, (end - 1) * PERIOD_US / 1000, frames)

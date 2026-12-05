@@ -810,6 +810,42 @@ void checkPairedRetainGateNoninterferenceComparison() {
     }
 }
 
+void checkTripodEntryPreview() {
+    Replay replay;
+    replay.init(2, 0, 4);
+    replay.safety.inhibit_motion = false;
+    replay.robot.valid = true;
+    replay.robot.bus_ok = true;
+    replay.robot.sample_id = 42;
+    replay.robot.has_body_twist_state = true;
+    replay.robot.has_foot_contact_observation = true;
+    replay.robot.has_foot_normal_impulse = true;
+    replay.robot.foot_normal_impulse_ns.fill(3.0 * kDt);
+    auto raw = replay.robot.foot_contacts;
+    TripodSupportExchange::Sample sample{replay.robot, replay.safety, replay.geometry, GaitType::TRIPOD,
+        replay.time_us, kDt, true, true, true, &raw, 2};
+    auto gait = replay.stance();
+    const auto preferred = TripodSupportExchange::previewEntrySupport(sample, gait);
+    constexpr unsigned landed_group = (1u << 1) | (1u << 2) | (1u << 5);
+    require(preferred && preferred->receiving_mask == landed_group && preferred->first_donor == 0,
+            "Prefer a measured receiving tripod that retains the last landed foot");
+
+    replay.robot.foot_normal_impulse_ns[1] = .5 * kDt;
+    const auto other = TripodSupportExchange::previewEntrySupport(sample, gait);
+    constexpr unsigned alternate = (1u << 0) | (1u << 3) | (1u << 4);
+    require(other && other->receiving_mask == alternate && other->first_donor == 1 &&
+            (other->loaded_triangles & (std::uint64_t{1} << alternate)),
+            "A lightly loaded leg disqualifies its tripod and can become the first donor");
+
+    raw[1] = false;
+    require(!TripodSupportExchange::previewEntrySupport(sample, gait),
+            "A foot missing raw contact may still own flight and cannot take part in entry");
+    raw[1] = true;
+    replay.robot.foot_normal_impulse_ns[2] = 0;
+    require(!TripodSupportExchange::previewEntrySupport(sample, gait),
+            "A previous touchdown cannot substitute for current load on that foot");
+}
+
 void checkOwnedWaveLandingSeedsTripodReception() {
     for (const bool raw_contact : {false, true}) {
         Replay replay;
@@ -832,6 +868,7 @@ void checkOwnedWaveLandingSeedsTripodReception() {
 
 int main() {
     checkOwnedWaveLandingSeedsTripodReception();
+    checkTripodEntryPreview();
     checkRecordedReturnSupport();
     checkMeasuredReservation();
     checkCommandedStopRetainsActiveReturn();

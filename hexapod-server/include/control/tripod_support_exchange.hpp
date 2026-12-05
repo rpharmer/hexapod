@@ -67,6 +67,20 @@ public:
         int completed_staged_wave_leg{-1};
     };
 
+    struct EntrySupportPreview {
+        unsigned measured_loaded_mask{};
+        unsigned receiving_mask{};
+        int first_donor{-1};
+        double first_donor_load_n{};
+        double geometric_support_s{};
+        std::uint64_t loaded_triangles{};
+    };
+
+    // Snapshot for preparing a fresh TRIPOD departure after a staged WAVE
+    // touchdown. The measured support still has to be checked at release.
+    [[nodiscard]] static std::optional<EntrySupportPreview> previewEntrySupport(
+        const Sample& sample, const GaitState& scheduled);
+
     enum class ReturnOwnership { None, Stop, CommandChange, Event };
 
     void reset(std::uint64_t commanded_stop_us = 0);

@@ -1006,6 +1006,52 @@ Reference, shadow and forced-refusal runs each passed 294/294 swings
 with identical physics. The comparison and raw traces are under
 `/var/tmp/hexapod-tripod-entry.cnW7ZQ`.
 
+### Measured TRIPOD entry and support continuity
+
+The entry preview uses the latest measured foot contacts and normal loads.
+It checks the gravity-plane support margin for the two scheduled tripods.
+When both qualify it prefers the tripod containing the staged touchdown.
+It then identifies the least-loaded eligible donor outside that tripod,
+holds the identity of the foot that just landed out of the donor search,
+and reports the receiving tripod's geometric support horizon. The preview
+has no release authority. Flight traces add separate counts for the booked
+triangle, eligible alternates, and samples without an eligible triangle.
+
+The controlled replays shared the first 9,480 physics samples through the
+second verified WAVE landing at 47.395 s.
+
+| Entry experiment | Result | Decision |
+| --- | --- | --- |
+| Reseed the scheduler while all feet are on the floor | Settled TRIPOD has 50% duty and a half-cycle offset between its tripods, so there is no all-stance phase. The phase search made no change and the trace matched the touchdown-receipt run. | Reject the phase-only entry. |
+| Reserve the measured tripod and release its three donors together | Receivers 0, 3 and 4 were loaded at handback. Donors 1, 2 and 5 were unloaded by 47.495 s and passed the geometric and joint-rate fit checks. No donor made a verified landing. The chassis reached about 0.254 m/s and the scenario aborted at 47.695 s after invalid completed-state evidence. | Reject simultaneous release from the transition pose. |
+| Reserve the same tripod and release its least-loaded donor first | Donor 1 had 0.795 N at preview. It cleared by 11.24 mm and verified a loaded landing 455 ms after release. A later booking of the same donor missed lift. The route scored 265/275 swings and 74.6% progress in the affected TRIPOD segment. The receipt-only run scored 291/296 and 91.6%. | Keep the serialized entry as a diagnostic trial. |
+
+The first serialized return lost the booked receivers' measured load on
+38 samples, with a longest gap of 170 ms. Across the 91 observations
+after launch through touchdown, 53 passed the booked triangle check, 31
+had only an alternate, and seven had no eligible triangle. The longest
+continuous gap with no eligible triangle was 10 ms. The alternates were
+sets 2/3/4 and 2/3/5. The second booking had no alternate and lost every
+eligible triangle for up to 75 ms. The replay reports this evidence
+separately from verifying unload, clearance and loaded touchdown.
+
+Extend the transition reservation across touchdown and replan the next
+donor from the measured state. Before permitting a departure, check the
+receiver set through the planned return, including the body's motion and
+the time to settle load. A backup can take ownership only while both
+sets have enough measured support for the transfer. If neither set
+qualifies before departure, keep the donor planted and restore support.
+During a return, loss of both sets should trigger the bounded landing
+path. The first new screen should repeat the same handback and show
+which receiving set owns each interval, then verify that the next
+departure advances the exchange and preserves route clearance and
+progress.
+
+Trial traces and the audited matched prefix are under
+`/var/tmp/hexapod-tripod-full-slot.LOMz3W`. The replay result field
+`receiver_geometry_continuity` records sample coverage and leaves the
+existing qualification verdict in place.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

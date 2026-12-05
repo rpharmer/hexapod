@@ -1,5 +1,6 @@
 #include "tripod_support_exchange.hpp"
 
+#include "gait_params.hpp"
 #include "hexapod_dynamics_constants.hpp"
 #include "leg_fk.hpp"
 #include "leg_ik.hpp"
@@ -12,6 +13,7 @@
 #include "wave_swing_execution.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -186,6 +188,68 @@ std::optional<RateFeasibleSwing> compactSwing(const TripodTravelPreview& preview
         sample.time_us - preview.sample_us > 10'000) return std::nullopt;
     return fitCompactSwing(sample, issued->leg_states[leg], leg, preview.rate_scale, budget_s, 0.0);
 }
+}
+
+std::optional<TripodSupportExchange::EntrySupportPreview> TripodSupportExchange::previewEntrySupport(
+    const Sample& sample, const GaitState& scheduled) {
+    const int landed = sample.completed_staged_wave_leg;
+    if (!sample.retain_receiver_request || !sample.reserve_tripod_group || !sample.raw_sim_contacts ||
+        !(sample.dt_s > 0.0 && sample.dt_s < .05) || !usableMeasuredSupport(sample) ||
+        !planted(sample, landed) || sample.safety.inhibit_motion || sample.safety.torque_cut) {
+        return std::nullopt;
+    }
+    unsigned loaded_mask = 0u;
+    for (int foot = 0; foot < kNumLegs; ++foot) {
+        if (!(*sample.raw_sim_contacts)[foot] || !planted(sample, foot)) return std::nullopt;
+        if (footLoad(sample, foot) > kWaveSwingReleaseLoadN) loaded_mask |= 1u << foot;
+    }
+    if (!(loaded_mask & (1u << landed))) return std::nullopt;
+
+    const auto offsets = gaitPresetTemplate(GaitType::TRIPOD).phase_offset;
+    unsigned landing_group = 0u;
+    for (int foot = 0; foot < kNumLegs; ++foot) {
+        if (offsets[foot] == offsets[landed]) landing_group |= 1u << foot;
+    }
+    constexpr unsigned all_legs = (1u << kNumLegs) - 1u;
+    if (std::popcount(landing_group) != 3 || std::popcount(all_legs ^ landing_group) != 3) {
+        return std::nullopt;
+    }
+    MotionIntent intent{};
+    intent.requested_mode = RobotMode::WALK;
+    intent.gait = GaitType::TRIPOD;
+    auto support = assessSupportState(sample.robot, intent, scheduled, sample.geometry, sample.safety);
+    support.foot_xy_body_m = support.actual_foot_xy_body_m;
+    const Vec3 com{support.projected_com_xy_m.x, support.projected_com_xy_m.y, 0.0};
+    projectWaveSupportToGravityPlane(support, sample.robot, sample.geometry);
+    const auto pose = measuredPose(sample.robot);
+    const LocomotionStabilityConfig policy{};
+    const double tilt = std::hypot(pose.orientation.x, pose.orientation.y);
+    const double margin = policy.min_margin_required_m + std::clamp(.04 * tilt, 0.0, .05);
+    for (const unsigned receivers : {landing_group, all_legs ^ landing_group}) {
+        if (!waveLoadedTriangles(support, loaded_mask, receivers, margin, policy.support_inset_m)) continue;
+        std::array<int, 3> legs{};
+        std::array<Vec3, 3> anchors{};
+        std::size_t count = 0;
+        int donor = -1;
+        for (int foot = 0; foot < kNumLegs; ++foot) {
+            if (receivers & (1u << foot)) {
+                legs[count] = foot;
+                const auto toe = LegFK{}.footInBodyFrame(sample.robot.leg_states[foot],
+                    sample.geometry.legGeometry[foot]).pos_body_m;
+                anchors[count++] = pose.toWorld(toe, 0.0);
+            } else if (foot != landed && (donor < 0 || footLoad(sample, foot) < footLoad(sample, donor))) {
+                donor = foot;
+            }
+        }
+        constexpr double horizon_s = WaveStepExecutor::kMaximumSwingS + WaveStepExecutor::kLandingGraceS;
+        const auto forecast = forecastWaveSupport(pose, sample.geometry.legGeometry, legs,
+            anchors, com, horizon_s, margin, policy.support_inset_m);
+        const auto triangles = waveLoadedTriangles(support, loaded_mask, all_legs & ~(1u << donor),
+                                                  margin, policy.support_inset_m);
+        return EntrySupportPreview{
+            loaded_mask, receivers, donor, footLoad(sample, donor), forecast.duration_s, triangles};
+    }
+    return std::nullopt;
 }
 
 bool TripodSupportExchange::hasActiveMeasuredReturn() const {
@@ -834,6 +898,15 @@ void TripodSupportExchange::prepareMeasuredReservation(
         }
         return;
     }
+    if (sample.completed_staged_wave_leg >= 0 && traceExchange()) {
+        const auto entry = previewEntrySupport(sample, gait);
+        std::fprintf(stderr, "[tripod-entry-preview] time_us=%llu loaded=%u receiving=%u donor=%d "
+            "donor_n=%.6f geometric_s=%.6f triangles=%llu\n",
+            static_cast<unsigned long long>(now), entry ? entry->measured_loaded_mask : 0u,
+            entry ? entry->receiving_mask : 0u, entry ? entry->first_donor : -1,
+            entry ? entry->first_donor_load_n : -1.0, entry ? entry->geometric_support_s : 0.0,
+            static_cast<unsigned long long>(entry ? entry->loaded_triangles : 0));
+    }
     if (prepareGroupReservation(sample, previous, gait)) return;
     const double cycle_s = gait.swing_duration_s / (1.0 - gait.duty_factor);
     if (measured_.donor < 0 && previous && sample.retain_receiver_request) {
@@ -914,6 +987,24 @@ void TripodSupportExchange::resolveMeasuredReservation(
     support.foot_xy_body_m = support.actual_foot_xy_body_m;
 
     if (measured_.step.active() && sample.robot.sample_id > measured_.last_sample) {
+        if (traceExchange() && sample.gait == GaitType::TRIPOD && sample.raw_sim_contacts) {
+            auto gravity_support = support;
+            projectWaveSupportToGravityPlane(gravity_support, sample.robot, sample.geometry);
+            unsigned loaded = 0u, receiving = 0u;
+            for (int foot : measured_.group->legs) receiving |= 1u << foot;
+            for (int foot = 0; foot < kNumLegs; ++foot) {
+                if (foot != donor && (gait.in_stance[foot] || gait.stability_hold_stance[foot]) &&
+                    usableFoot(sample, foot) && (*sample.raw_sim_contacts)[foot] &&
+                    waveSwingFootLoaded(true, footLoad(sample, foot), true)) {
+                    loaded |= 1u << foot;
+                }
+            }
+            const auto triangles = waveLoadedTriangles(gravity_support, loaded, loaded, margin, policy.support_inset_m);
+            std::fprintf(stderr, "[tripod-return-support] time_us=%llu sample=%llu donor=%d receiving=%u "
+                "loaded=%u triangles=%llu\n", static_cast<unsigned long long>(now),
+                static_cast<unsigned long long>(sample.robot.sample_id), donor, receiving, loaded,
+                static_cast<unsigned long long>(triangles));
+        }
         measured_.last_sample = sample.robot.sample_id;
         const bool contact = sample.robot.foot_contacts[donor];
         // During group trials, require simultaneous raw contact as well as
