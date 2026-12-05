@@ -9,6 +9,7 @@ premature, a competing departure appears, or restart fails.
 from __future__ import annotations
 
 import io
+import json
 import sys
 from pathlib import Path
 
@@ -25,6 +26,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     TRIPOD_INTERRUPTION_EXPECTATIONS,
     TRIPOD_MIXED_CASES,
     apply_interruption_expectations,
+    audit_contact_wave_fallback,
     audit_measured_tripod_returns,
     audit_tripod_interruption,
     couple_live_alternate_loaded,
@@ -1142,6 +1144,43 @@ def test_tripod_receiver_interval_and_overlap_are_observational():
           "overlap needs the booked and same alternate triangles on two adjacent samples")
 
 
+def test_wave_fallback_requires_achieved_motion_and_loaded_return():
+    events = [
+        {"at_ms": 0, "mode": "WALK", "gait": "TRIPOD", "speed_mps": .05, "heading_rad": 0.0},
+        {"at_ms": 20, "mode": "STAND", "gait": "TRIPOD", "speed_mps": 0.0, "heading_rad": 0.0},
+    ]
+    frames = {seq: (0.0, loaded_feet()) for seq in range(1, 6)}
+    progress = [{"start_ms": 0, "coverage": 1.0, "progress_ratio": .45}]
+    swings = [{"start_ms": 5.0, "peak_middle_m": .003}]
+    landing = {"commit_ms": 5.0, "end_ms": 15.0, "verified": True}
+    support = 1 << 38
+    rows = [{"kind": "contact_wave_fallback", "schema_version": 1, "sample_id": seq,
+             "time_us": time_us(seq), "braking": seq == 1, "confirmed_support": support if seq > 1 else 0,
+             "demand_scale": 0.0 if seq == 1 else .5, "walking": True}
+            for seq in range(1, 5)]
+
+    def assess(rows, landings):
+        log = io.BytesIO("\n".join(json.dumps(row, separators=(",", ":")) for row in rows).encode())
+        verdict, = audit_contact_wave_fallback(log, frames, events, progress, swings, landings)
+        return verdict
+
+    verdict = assess(rows, [landing])
+    check(verdict["controlled_continuation"] and verdict["effective_gait"] == "WAVE",
+          "loaded motion with a verified return must be scored as WAVE")
+    check(not assess(rows, [])["controlled_continuation"],
+          "translation in fallback must include a verified WAVE touchdown")
+    check(not assess(rows[:2], [landing])["controlled_continuation"],
+          "an aborted fallback cannot pass on a short high-progress prefix")
+    rows[1].update(braking=True, demand_scale=0.0)
+    check(assess(rows, [landing])["braking_departures"] == 1 and
+          not assess(rows, [landing])["controlled_continuation"],
+          "an unprotected departure during braking cannot qualify")
+    for row in rows:
+        row.update(braking=True, demand_scale=0.0, confirmed_support=0)
+    check(not assess(rows, [landing])["controlled_continuation"],
+          "holding through the segment must be distinguished from continuation")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -1170,6 +1209,7 @@ def main():
     test_loaded_rise_observations()
     test_staged_departure_requires_clearance_at_cutoff()
     test_tripod_receiver_interval_and_overlap_are_observational()
+    test_wave_fallback_requires_achieved_motion_and_loaded_return()
     print("ok")
 
 

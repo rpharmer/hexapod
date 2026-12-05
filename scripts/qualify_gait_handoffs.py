@@ -705,6 +705,62 @@ def progress_by_command(motion, events):
     return result
 
 
+def audit_contact_wave_fallback(server_log, frames, events, progress, swings, landings):
+    samples = {}
+    for row in traces(server_log, "contact_wave_fallback"):
+        seq, remainder = divmod(row["time_us"] - FIRST_CONTROL_US, PERIOD_US)
+        seq += 1
+        support = row["confirmed_support"]
+        if (remainder or seq != row["sample_id"] or seq not in frames or seq in samples or
+                type(support) is not int or not 0 <= support < (1 << 64) or
+                any(support & (1 << mask) and mask.bit_count() != 3 for mask in range(64)) or
+                not isinstance(row["braking"], bool) or not isinstance(row["walking"], bool) or
+                row["demand_scale"] != (0.0 if row["braking"] else .5) or
+                (not row["braking"] and not support)):
+            raise ValueError("Invalid contact-driven WAVE fallback sample")
+        samples[seq] = row
+
+    reports = []
+    for event, end_ms in translation_intervals(events):
+        start_ms = event["at_ms"]
+        first = start_ms * 1000 // PERIOD_US + 1
+        after = end_ms * 1000 // PERIOD_US + 1
+        fallback = [row for seq, row in samples.items() if first <= seq < after]
+        if not fallback:
+            continue
+        if event["gait"] != "TRIPOD":
+            raise ValueError("WAVE fallback outside a TRIPOD request")
+        continued = sum(row["walking"] and not row["braking"] for row in fallback)
+        brake = sum(row["braking"] for row in fallback)
+        owned_landings = [row for row in landings if row["verified"] and
+                          start_ms <= row["commit_ms"] <= row["end_ms"] < end_ms]
+        relevant_swings = [swing for swing in swings if start_ms <= swing["start_ms"] < end_ms]
+        braking_departures = sum(
+            samples.get(round(swing["start_ms"] * 1000 / PERIOD_US) + 1, {}).get("braking", False)
+            for swing in relevant_swings)
+        cleared = sum(swing["peak_middle_m"] is not None and swing["peak_middle_m"] > CLEARANCE_M
+                      for swing in relevant_swings)
+        segment = next(row for row in progress if row["start_ms"] == start_ms)
+        ratio = segment["progress_ratio"]
+        fallback_ratio = ratio / .5 if ratio is not None else None
+        reports.append({
+            "start_ms": start_ms, "end_ms": end_ms,
+            "requested_gait": "TRIPOD", "effective_gait": "WAVE",
+            "coverage": len(fallback) / (after - first),
+            "braking_samples": brake, "continuing_samples": continued,
+            "braking_departures": braking_departures,
+            "verified_loaded_landings": len(owned_landings),
+            "swings_cleared": cleared, "swings_scored": len(relevant_swings),
+            "requested_progress_ratio": ratio, "half_speed_progress_ratio": fallback_ratio,
+            "controlled_continuation": (
+                len(fallback) >= .9 * (after - first) and segment["coverage"] >= .9 and
+                all(row["walking"] for row in fallback) and continued > 0 and
+                braking_departures == 0 and 0 < cleared == len(relevant_swings) and bool(owned_landings) and
+                fallback_ratio is not None and fallback_ratio > MIN_PROGRESS),
+        })
+    return reports
+
+
 def command_direction_world(heading, attitude):
     """Rotate the requested body-frame travel axis as the controller does."""
     roll, pitch, yaw = attitude
@@ -1619,7 +1675,7 @@ def assess(server_log, sim_log, exit_code, duration_ms, events, motion, timings,
            wave_slot_audit=False, wave_step_executor=False, wave_load_transfer=False,
            audit_measured_tripod=False, require_measured_tripod=False, require_tripod_group=False,
            interruption=None, require_wave_release_authorization=False, wave_opening_interruption=None,
-           support_exchange_shadow=False, interruption_expectations=None):
+           support_exchange_shadow=False, interruption_expectations=None, contact_wave_fallback=False):
     frames, statuses, penetration, digest = read_physics(sim_log)
     failures = []
     step_evidence = {}
@@ -1841,6 +1897,14 @@ def assess(server_log, sim_log, exit_code, duration_ms, events, motion, timings,
         return_evidence["tripod_issued_starts"] = starts
         if not starts or (issued_start_at_us != 1 and any(row["time_us"] != issued_start_at_us for row in starts)):
             failures.append("tripod_issued_start_not_exercised")
+    if contact_wave_fallback:
+        reports = audit_contact_wave_fallback(
+            server_log, frames, events, progress, swings, step_evidence.get("loaded_owned_wave_landings", ()))
+        return_evidence["contact_wave_fallback"] = reports
+        if not reports:
+            failures.append("contact_wave_fallback_not_exercised")
+        else:
+            failures.append("requested_tripod_kept_wave")
     return {"pass": not failures, "failures": failures, "server_exit": exit_code,
             "runtime_errors": runtime_errors, "physics_samples": len(frames),
             "physics_sha256": digest, "solver_status_counts": statuses,
@@ -2352,7 +2416,8 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                                 interruption_expectations=TRIPOD_INTERRUPTION_EXPECTATIONS.get(name),
                                 require_wave_release_authorization=name in TRIPOD_MIXED_CASES or name in WAVE_OPENING_INTERRUPTION_CASES,
                                 wave_opening_interruption=WAVE_OPENING_INTERRUPTION_CASES.get(name),
-                                support_exchange_shadow=settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1")
+                                support_exchange_shadow=settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1",
+                                contact_wave_fallback=settings.get("HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK") == "1")
                 if settings.get("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW") == "1":
                     bookings = list(traces(server_log, "wave_booking_shadow"))
                     responses = {(row["leg"], row["commit_ms"]): row["rise_observation"]
@@ -2490,6 +2555,8 @@ def main():
                         help="Raise a marginal fitted apex within the already-reserved unloaded ascent time.")
     parser.add_argument("--wave-exchange-reach-shift", action="store_true",
                         help="Screen a bounded stance shift and earlier descent for a deferred WAVE swing.")
+    parser.add_argument("--contact-wave-fallback", action="store_true",
+                        help="Use measured-support braking and WAVE continuation for a TRIPOD request after WAVE.")
     parser.add_argument("--tripod-return-traction", action="store_true",
                         help="Screen excess stance drive and preserve the receiver request after the deferred WAVE swing.")
     parser.add_argument("--tripod-measured-return", action="store_true",
@@ -2546,6 +2613,8 @@ def main():
         parser.error("Choose either --measured-handoff or --measured-handoff-shadow")
     if (args.measured_handoff or args.measured_handoff_shadow) and not args.wave_support_exchange:
         parser.error("--measured-handoff requires --wave-support-exchange")
+    if args.contact_wave_fallback and not args.wave_support_exchange:
+        parser.error("--contact-wave-fallback requires --wave-support-exchange")
     if args.body_foothold_shadow and not args.wave_support_exchange:
         parser.error("--body-foothold-shadow requires --wave-support-exchange")
     if args.body_foothold_live and not args.measured_handoff:
@@ -2637,6 +2706,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_LOAD_TRANSFER"] = "1"
     if args.wave_support_exchange:
         settings["HEXAPOD_NATIVE_WAVE_SUPPORT_EXCHANGE"] = "1"
+    if args.contact_wave_fallback:
+        settings["HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK"] = "1"
     if args.measured_handoff:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:

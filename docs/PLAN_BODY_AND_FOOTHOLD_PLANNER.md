@@ -1185,6 +1185,48 @@ transition if the proposed TRIPOD transfer cannot retain enough
 support. The current diagnostic traces are under `/var/tmp/hexapod-tripod-contact-forecast.LpMgQ1` and
 `/mnt/d/hexapod-wsl-recovery/tripod-contact-forecast.PcdWNZ`.
 
+### Contact-driven WAVE continuation screen
+
+The experiment keeps the effective gait in WAVE when the next
+request calls for TRIPOD after a native WAVE interval. It starts by
+braking planar and yaw demand, preserving the outgoing body-height
+request, and retaining issued stance while an already-owned return
+finishes. Fresh, paired simulator contacts and normal impulses must
+show the same stable triangle on two consecutive samples. Restart
+also requires planted feet and settled body motion. The gait then
+reopens from stance at half the incoming command for this simulation
+screen.
+
+Enable the experiment with `--contact-wave-fallback` and `--wave-support-exchange` on
+the qualification runner. The scorer records effective WAVE separately
+from requested TRIPOD. It counts braking, new departures during
+braking, verified loaded WAVE landings and command progress. The WAVE
+continuation gate uses the full interval, the 70% progress requirement
+against the bounded fallback demand and the existing clearance threshold.
+The original command progress score and the requested TRIPOD verdict
+remain in the report.
+
+| Replay | Observation |
+| --- | --- |
+| Keep WAVE at the incoming demand | The matched experimental route lost valid completed-state evidence at 47.840 s. |
+| Keep WAVE with half demand and keep the outgoing height | The same class of loss occurred at 48.205 s. Scaling alone did not establish a reliable handoff. |
+| Brake on contact evidence before resuming WAVE | The native repeated-diagonal replay completed all 12,700 samples with no runtime error. The challenged segment made 16.2% of requested progress and verified no loaded WAVE landing. |
+| Reopen from observed stance after braking | The archived pair shared 9,471 physics samples through the handling of the new request. The control stopped at 49.380 s. The fallback completed the challenged interval, with 22.6% requested progress, 3/5 scored swings clearing and zero verified loaded WAVE landings. The next WAVE interval stopped at 54.030 s. |
+| Retained fallback, native route | The challenged segment reached 17.5% requested progress, 2/7 cleared swings and zero verified loaded WAVE landings. The run later stopped with a dispatch or result error at 55.000 s. This reproduced on a second run. |
+
+The repeated loss of continuation authority creates short brake and
+resume cycles. Reopening the gait each time prevents regular WAVE
+execution. A short-gap trial kept the current schedule if support
+recovered within one servo response period. It stopped earlier on the
+native route, at 40.710 s, after invalid completed-state evidence.
+Reject that resume rule.
+
+The existing fallback remains experimental. To close this transition,
+give one measured fallback swing ownership of its release, flight and
+loaded landing. Keep the body command inside the support budget for
+that interval and show a second verified step before testing the full
+route again. The artifacts are in `/mnt/d/hexapod-wsl-recovery/tripod-contact-switch.NeXMF8`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

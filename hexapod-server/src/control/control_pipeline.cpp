@@ -83,6 +83,7 @@ void ControlPipeline::reset() {
     wave_step_previous_gait_.reset();
     wave_step_admit_ = false;
     wave_handoff_ = {};
+    contact_wave_fallback_ = {};
     wave_restart_after_stop_ = false;
     wave_opening_return_after_stop_ = false;
     wave_opening_return_traction_until_us_ = 0;
@@ -433,7 +434,7 @@ void ControlPipeline::applyWaveReplacementReservation(
 }
 
 PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
-                                            const MotionIntent& intent,
+                                            const MotionIntent& requested_intent,
                                             const SafetyState& safety_state,
                                             bool bus_ok,
                                             uint64_t loop_counter,
@@ -445,22 +446,106 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         profiler_ ? profiler_->scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlPipeline))
                   : runtime_resource_monitoring::Profiler::Scope{};
 
-    RobotMode active_mode = intent.requested_mode;
+    RobotMode active_mode = requested_intent.requested_mode;
     if (safety_state.active_fault != FaultCode::NONE) {
         active_mode = RobotMode::FAULT;
     }
 
+    const auto stamp = requested_intent.timestamp_us.isZero()
+        ? estimated.timestamp_us.value : requested_intent.timestamp_us.value;
+    const bool stage_safe = active_mode == RobotMode::WALK && bus_ok && estimated.valid && estimated.bus_ok &&
+        estimated.probabilistic_control.native_simulation_bundle &&
+        !safety_state.inhibit_motion && !safety_state.torque_cut;
+    static const bool contact_wave_enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK");
+        return value && std::string_view(value) == "1";
+    }();
+    auto& fallback = contact_wave_fallback_;
+    const bool requested_tripod = contact_wave_enabled && waveSupportExchangeEnabled() &&
+        (estimated.probabilistic_control.native_simulation_bundle || fallback.active) &&
+        requested_intent.requested_mode == RobotMode::WALK && requested_intent.gait == GaitType::TRIPOD;
+    if (!requested_tripod) {
+        fallback = {};
+    } else if (wave_step_previous_gait_ == GaitType::WAVE) {
+        fallback.active = true;
+    }
+    MotionIntent fallback_intent;
+    double fallback_scale = 0.0;
+    bool restart_fallback_wave = false;
+    std::uint64_t confirmed_support = 0;
+    if (fallback.active) {
+        fallback_intent = requested_intent;
+        fallback_intent.gait = GaitType::WAVE;
+        const auto& pose = estimated.body_twist_state;
+        unsigned loaded = 0;
+        const bool valid = stage_safe && raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+            estimated.sample_id && raw_sim_sample->sample_id == estimated.sample_id &&
+            raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse &&
+            estimated.has_body_twist_state && control_dt_s >= .001 && control_dt_s < .05 &&
+            std::isfinite(pose.twist_pos_rad.z) &&
+            std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y) <= kWaveSwingTiltLimitRad;
+        bool all_planted = valid && !wave_step_.active();
+        if (valid) {
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            auto support = assessSupportState(estimated, fallback_intent, last_gait_state_, geometry, safety_state);
+            support.foot_xy_body_m = support.actual_foot_xy_body_m;
+            projectWaveSupportToGravityPlane(support, estimated, geometry);
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                const bool planted = safety_state.leg_enabled[leg] && body_.emittedStance(leg) &&
+                    raw_sim_sample->foot_contacts[leg] &&
+                    support.support_point_source[leg] == SupportPointSource::JointFk;
+                all_planted &= planted;
+                if (planted && waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s, true)) {
+                    loaded |= 1u << leg;
+                }
+            }
+            const LocomotionStabilityConfig policy{};
+            const double margin = policy.min_margin_required_m +
+                std::clamp(.04 * std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y), 0.0, .05);
+            const auto triangles = waveLoadedTriangles(support, loaded, loaded, margin, policy.support_inset_m);
+            if (estimated.sample_id > fallback.sample_id) {
+                if (estimated.sample_id == fallback.sample_id + 1) confirmed_support = triangles & fallback.triangles;
+                fallback.sample_id = estimated.sample_id;
+                fallback.triangles = triangles;
+            }
+        } else {
+            fallback.sample_id = 0;
+            fallback.triangles = 0;
+        }
+        const auto& policy = command_governor_.config();
+        const double speed = std::hypot(pose.body_trans_mps.x, pose.body_trans_mps.y);
+        const double rates = vecNorm(pose.twist_vel_radps.raw());
+        const bool body_rate_ok = std::isfinite(rates) && rates <= policy.body_rate_soft_radps;
+        if (!confirmed_support || !body_rate_ok) {
+            fallback.braking = true;
+        } else if (all_planted && speed <= policy.low_speed_planar_cutoff_mps) {
+            restart_fallback_wave = fallback.braking;
+            fallback.braking = false;
+        }
+        // The normal command slew performs the braking. Use half of the
+        // incoming demand for the continuation until TRIPOD has a full entry.
+        fallback_scale = fallback.braking ? 0.0 : .5;
+        fallback_intent.speed_mps = LinearRateMps{fallback_intent.speed_mps.value * fallback_scale};
+        fallback_intent.cmd_vx_mps = LinearRateMps{fallback_intent.cmd_vx_mps.value * fallback_scale};
+        fallback_intent.cmd_vy_mps = LinearRateMps{fallback_intent.cmd_vy_mps.value * fallback_scale};
+        fallback_intent.cmd_yaw_radps = AngularRateRadPerSec{fallback_intent.cmd_yaw_radps.value * fallback_scale};
+        fallback_intent.twist.body_trans_mps.x *= fallback_scale;
+        fallback_intent.twist.body_trans_mps.y *= fallback_scale;
+        fallback_intent.twist.twist_vel_radps.z *= fallback_scale;
+        if (outgoing_wave_height_m_) {
+            fallback_intent.twist.body_trans_m.z =
+                std::max(fallback_intent.twist.body_trans_m.z, *outgoing_wave_height_m_);
+        }
+    }
+    const MotionIntent& intent = fallback.active ? fallback_intent : requested_intent;
+    const bool braking_wave = fallback.active && fallback.braking;
     static const bool return_traction_screen = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_TRIPOD_RETURN_TRACTION_SCREEN");
         return value && std::string_view(value) == "1";
     }();
     MotionIntent height_shaped_intent = intent;
-    const auto stamp = intent.timestamp_us.isZero() ? estimated.timestamp_us.value : intent.timestamp_us.value;
     const double measured_height = estimated.body_twist_state.body_trans_m.z;
     const double requested_height = intent.twist.body_trans_m.z;
-    const bool stage_safe = active_mode == RobotMode::WALK && bus_ok && estimated.valid && estimated.bus_ok &&
-        estimated.probabilistic_control.native_simulation_bundle &&
-        !safety_state.inhibit_motion && !safety_state.torque_cut;
     constexpr std::uint64_t kTripodReturnTractionUs = 1'900'000;
     auto& handoff = wave_handoff_;
     if (!stage_safe || intent.gait != GaitType::TRIPOD) {
@@ -549,7 +634,17 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             }
         }
     }
-    bool loaded_wave_restart = false;
+    bool loaded_wave_restart = restart_fallback_wave && wave_handoff_evidence;
+    if (loaded_wave_restart) {
+        // A paused WAVE schedule can already be midway into a planned swing.
+        // Restart through the same all-stance opening used after a loaded stop.
+        handoff = {};
+        handoff.command = rawLocomotionTwistFromIntent(intent, planarMotionCommand(intent));
+        handoff.opening = handoff.waiting_for_schedule = true;
+        handoff.supported_height_m = measured_height;
+        gait_.reset();
+        log_handoff("contact_fallback_restart");
+    }
     if (handoff.deadline_us) {
         if (wave_handoff_evidence) {
             std::array<bool, kNumLegs> issued_stance{};
@@ -585,7 +680,19 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
     // Complete the outgoing flights first. On restart suppress partial
     // swings from the phase blend until the schedule offers a full departure.
+    const auto retain_braking_stance = [&](GaitState& gait) {
+        if (!braking_wave) return;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if ((wave_step_.active() && wave_step_.leg() == leg) ||
+                (!body_.emittedStance(leg) && have_last_gait_state_)) continue;
+            gait.in_stance[leg] = true;
+            gait.phase[leg] = std::nextafter(gait.duty_factor, 0.0);
+            gait.stability_hold_stance[leg] = true;
+            gait.support_liftoff_safe_to_lift[leg] = false;
+        }
+    };
     const auto protect_departures = [&](GaitState& gait, bool preview) {
+        retain_braking_stance(gait);
         if (!waiting_for_touchdown && !handoff.opening) return;
         const bool blending = handoff.waiting_for_schedule && (preview || gait_.blending());
         if (!finishing_tripod && !blending && handoff.waiting_for_schedule) {
@@ -1044,7 +1151,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         }
     }
 
-    if (coordinated_wave_exchange && native_wave_step && !wave_step_.active()) {
+    if (!braking_wave && coordinated_wave_exchange && native_wave_step && !wave_step_.active()) {
         const int donor = body_.waveReservedReleaseLeg(command_clock.value);
         if (donor >= 0 && safety_state.leg_enabled[donor] && gait_state.in_stance[donor]) {
             gait_state.phase[donor] = std::nextafter(gait_state.duty_factor, 1.0);
@@ -1306,6 +1413,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         tripod_exchange_.reset();
     }
 
+    retain_braking_stance(gait_state);
     const LegTargets leg_targets = [&]() {
         const auto body_scope =
             profiler_ ? profiler_->scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlPipelineBody))
@@ -1338,7 +1446,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                          coordinated_wave_exchange && native_wave_step &&
                                  !hold_like_stage_before_finalize && !recovery_force_stand
                              ? &wave_step_deferred_ : nullptr,
-                         !handoff.restart_release && (!coordinated_wave_exchange || wave_step_admit_),
+                         !braking_wave && !handoff.restart_release && (!coordinated_wave_exchange || wave_step_admit_),
                          return_policy,
                          raw_sim_sample, coordinated_wave_exchange && native_wave_step && wave_step_admit_);
         (void)body_scope;
@@ -1393,6 +1501,14 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         control_dt_s);
     (void)pipeline_scope;
 
+    if (fallback.active && trace_handoff) {
+        std::fprintf(stderr,
+            "{\"kind\":\"contact_wave_fallback\",\"schema_version\":1,\"sample_id\":%llu,"
+            "\"time_us\":%llu,\"braking\":%s,\"confirmed_support\":%llu,\"demand_scale\":%.3f,\"walking\":%s}\n",
+            static_cast<unsigned long long>(estimated.sample_id), static_cast<unsigned long long>(stamp),
+            braking_wave ? "true" : "false", static_cast<unsigned long long>(confirmed_support), fallback_scale,
+            active_mode == RobotMode::WALK ? "true" : "false");
+    }
     ControlStatus status{};
     status.active_mode = active_mode;
     status.estimator_valid = !estimated.timestamp_us.isZero();

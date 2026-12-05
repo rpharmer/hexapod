@@ -580,6 +580,12 @@ swing window is still open. A booked donor keeps its stance target
 continuous through nominal phase wrap. Use this flag on its own among
 the WAVE timing experiments.
 
+The simulation-only `--contact-wave-fallback` experiment stays in WAVE when a
+WAVE-to-TRIPOD request arrives. It brakes and retains stance while an
+owned swing finishes, then looks for fresh measured support before
+continuing at reduced demand. The qualifier scores continuation
+separately from the requested TRIPOD gait. Use it with `--wave-support-exchange`.
+
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate
 (`HEXAPOD_NATIVE_MEASURED_HANDOFF=1`). `--measured-handoff-shadow` logs the

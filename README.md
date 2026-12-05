@@ -471,6 +471,10 @@ after a measured WAVE reservation.
 The simulation-only `--wave-vertical-departure` experiment fits a vertical
 lift and the remaining swing inside the existing measured handoff slot.
 It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wait`.
+
+The simulation-only `--contact-wave-fallback` screen measures WAVE continuation
+during a deferred TRIPOD request. See the [server replay options](hexapod-server/README.md)
+for the entry conditions and scoring.
 Add `--wave-stance-handback` to compare a bounded vertical return to
 stance when a prepared lift is deferred. Both options are opt-in.
 

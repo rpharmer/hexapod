@@ -114,6 +114,12 @@ private:
         bool restarting_from_stance{};
         bool after_stop{};
     } wave_handoff_;
+    struct ContactWaveFallback {
+        bool active{};
+        bool braking{true};
+        std::uint64_t sample_id{};
+        std::uint64_t triangles{};
+    } contact_wave_fallback_;
     bool wave_restart_after_stop_{};
     std::uint64_t wave_opening_return_traction_until_us_{};
     bool wave_opening_return_after_stop_{};
