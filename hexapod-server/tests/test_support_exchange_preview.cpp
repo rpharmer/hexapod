@@ -28,6 +28,38 @@ int fail(const char* reason) {
     return EXIT_FAILURE;
 }
 
+int testFixedFootTravel(const HexapodGeometry& geometry) {
+    const auto& leg = geometry.legGeometry[2];
+    const SupportExchangePose stand{{0.2, -0.1, .14}, {.06, -.08, .30}, {}, {}};
+    const Vec3 foot_body{-.05, .18, -.11};
+    const auto joints = LegIK::solveReachableFoot(FootTarget{foot_body}, leg);
+    if (!joints) return fail("fixed-foot fixture must start within reach");
+    auto issued = *joints;
+    issued.joint_state[TIBIA].pos_rad.value += .025;
+    const Vec3 anchor = stand.toWorld(foot_body, 0.0);
+    const auto stationary = forecastFixedFootTravel(stand, leg, issued, anchor, .042, .005, 1.0);
+    if (!stationary || !near(stationary->reachable_s, .042) || !near(stationary->peak_rate_fraction, 0.0) ||
+        !(stationary->initial_alignment_s > 0.0) || stationary->first_over_rate_s) {
+        return fail("stationary anchor keeps its issued alignment cost separate from stance rate");
+    }
+
+    auto moving = stand;
+    moving.velocity_world = {0.0, .15, .02};
+    const auto limited_rate = forecastFixedFootTravel(moving, leg, issued, anchor, .042, .005, .01);
+    if (!limited_rate || !near(limited_rate->reachable_s, .042) ||
+        !(limited_rate->peak_rate_fraction > 1.0) || !limited_rate->first_over_rate_s) {
+        return fail("reachable anchor path can still exceed the directional joint-rate envelope");
+    }
+    auto rising = stand;
+    rising.velocity_world.z = .40;
+    const auto overreach = forecastFixedFootTravel(rising, leg, issued, anchor, 1.0, .005, 1.0);
+    if (!overreach || !(overreach->reachable_s < 1.0) ||
+        forecastFixedFootTravel(moving, leg, issued, anchor, .1, 0.0, 1.0)) {
+        return fail("forecast must stop at the first unreachable sample and reject an invalid cadence");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testGroundRecoveryDescent(const HexapodGeometry& geometry) {
     // An interrupted lift recovers vertically in world coordinates, even when
     // the body is tilted and the last issued joints differ from observation.
@@ -333,6 +365,7 @@ int main() {
     if (const int status = testWaveStanceHandback(); status != EXIT_SUCCESS) return status;
 
     if (const int status = testGroundRecoveryDescent(geometry); status != EXIT_SUCCESS) return status;
+    if (const int status = testFixedFootTravel(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testLiveWaveFitterWithinCadenceBudget(geometry); status != EXIT_SUCCESS) {
         return status;
     }

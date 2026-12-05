@@ -1140,6 +1140,51 @@ The transition experiments and paired replays are under `/var/tmp/hexapod-tripod
 The stance-only receipt guard is retained. The repeated-diagonal
 transition still needs a verified departure after phase adoption.
 
+### Forecast stance travel and load before the handoff
+
+Measured TRIPOD release traces now forecast each grounded foot over
+the return and load-settling interval. The forecast reports the time
+to align the issued joints with the measured anchor separately from
+the joint rates required to keep it there. It samples the same anchor
+under constant measured twist and braking, checks reachable inverse
+kinematics at the command cadence, and records the signed joint changes
+at the worst rate. Non-receiving feet also get a static load reserve
+estimate from the selected receiving triangle. These measurements
+have no release authority.
+
+| At release | Repeated-diagonal, leg 2 return | Falling-height control |
+| --- | --- | --- |
+| Fixed-anchor reach under braking | All five available feet through 655 ms | All available feet through each forecast window |
+| Peak directional rate under braking | 19.1% on the future departing foot 3, 22.5% on receiving foot 5 | At most 33.7% across the single and grouped releases |
+| Foot 3 at release and later | 2.67 N at release, 0.87 N at 195 ms, 0.20 N at 395 ms. The physical gap first exceeded 2 mm at 505 ms. | The required grouped return landed and the route cleared 255/255 swings. |
+
+The constant-twist forecast for the repeated-diagonal return makes
+large discontinuous knee solutions. Foot 3 changes femur and tibia
+by +3.35 and -4.57 rad respectively in one 5 ms interval at 495 ms.
+Foot 5 shows the same pattern at 265 ms. This is consistent with
+the stateless knee selection switching branches as the extrapolated
+chassis passes the anchor. The raw peak rate is unsuitable as a
+release gate. Neither extrapolation supplied evidence for the
+actual loss of contact.
+
+A separate trial reserved load on foot 3 before leg 2's release and
+reduced the requested load on the three selected receivers by its
+static wrench contribution. It raised measured load at 195 ms from
+0.87 to 2.77 N and delayed the 2 mm gap by 25 ms. The foot still
+lost contact as the returning leg loaded, and no next group booked.
+Both measured returns landed, but the route stopped after 233/237
+cleared swings. Static load allocation early in flight does not cover
+the contact and body motion changes at touchdown.
+
+Evaluate the support transfer at touchdown as part of the preceding
+return fit. Compare candidate ground landings and body trajectories
+while all needed supports are still available. Score the load reserve
+through the change in contact set and verify anchor reach and joint
+rates on a continuous IK path. Keep the contact-qualified WAVE
+transition if the proposed TRIPOD transfer cannot retain enough
+support. The current diagnostic traces are under `/var/tmp/hexapod-tripod-contact-forecast.LpMgQ1` and
+`/mnt/d/hexapod-wsl-recovery/tripod-contact-forecast.PcdWNZ`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

@@ -77,6 +77,56 @@ void traceMeasuredReturnTiming(const TripodSupportExchange::Sample& sample, cons
     }, step.fittedPlan(), sample.robot.leg_states[leg], sample.geometry.legGeometry[leg], up);
 }
 
+void traceTripodFootTravel(const TripodSupportExchange::Sample& sample,
+    const SupportExchangePose& pose, const JointTargets& issued, unsigned outgoing_mask,
+    const std::array<int, 3>& receivers, double horizon_s) {
+    if (!supportExchangeTimingTraceEnabled() || !sample.raw_sim_contacts) return;
+
+    unsigned receiving_mask = 0;
+    std::array<Vec3, 3> receiver_points{};
+    std::array<double, 3> receiver_loads{};
+    for (std::size_t i = 0; i < receivers.size(); ++i) {
+        const int foot = receivers[i];
+        receiving_mask |= 1u << foot;
+        receiver_loads[i] = footLoad(sample, foot);
+        receiver_points[i] = pose.toWorld(LegFK{}.footInBodyFrame(sample.robot.leg_states[foot],
+            sample.geometry.legGeometry[foot]).pos_body_m, 0.0);
+    }
+    auto braked = pose;
+    braked.brake_response_s = kLoadTransferS;
+    const double rate_scale = walkSlewNoLoadFraction();
+    for (int foot = 0; foot < kNumLegs; ++foot) {
+        if (outgoing_mask & (1u << foot) || !(*sample.raw_sim_contacts)[foot] || !planted(sample, foot)) continue;
+        const auto& geo = sample.geometry.legGeometry[foot];
+        const Vec3 anchor = pose.toWorld(
+            LegFK{}.footInBodyFrame(sample.robot.leg_states[foot], geo).pos_body_m, 0.0);
+        const auto keep_moving = forecastFixedFootTravel(pose, geo, issued.leg_states[foot],
+            anchor, horizon_s, sample.dt_s, rate_scale);
+        const auto settle = forecastFixedFootTravel(braked, geo, issued.leg_states[foot],
+            anchor, horizon_s, sample.dt_s, rate_scale);
+        const auto reserve = receiving_mask & (1u << foot) ? std::nullopt :
+            previewWaveStandbyLoad(receiver_points, anchor, receiver_loads, kWaveSwingReleaseLoadN);
+        const FixedFootTravelForecast moving = keep_moving.value_or(FixedFootTravelForecast{});
+        const auto& delta = moving.peak_joint_delta_rad;
+        std::fprintf(stderr,
+            "{\"kind\":\"tripod_foot_travel_preview\",\"schema_version\":1,"
+            "\"sample_id\":%llu,\"time_us\":%llu,\"foot\":%d,\"outgoing_mask\":%u,\"receiving_mask\":%u,"
+            "\"load_n\":%.9g,\"additional_load_n\":%.9g,\"horizon_s\":%.9g,"
+            "\"initial_alignment_s\":%.9g,\"moving_reach_s\":%.9g,\"moving_peak_rate_fraction\":%.9g,"
+            "\"braked_reach_s\":%.9g,\"braked_peak_rate_fraction\":%.9g,"
+            "\"moving_first_over_rate_s\":%.9g,\"braked_first_over_rate_s\":%.9g,"
+            "\"moving_peak_rate_at_s\":%.9g,\"moving_peak_joint_delta_rad\":[%.9g,%.9g,%.9g]}\n",
+            static_cast<unsigned long long>(sample.robot.sample_id), static_cast<unsigned long long>(sample.time_us),
+            foot, outgoing_mask, receiving_mask, footLoad(sample, foot), reserve ? reserve->additional_standby_load_n : -1.0,
+            horizon_s, settle ? settle->initial_alignment_s : -1.0,
+            keep_moving ? keep_moving->reachable_s : -1.0, keep_moving ? keep_moving->peak_rate_fraction : -1.0,
+            settle ? settle->reachable_s : -1.0, settle ? settle->peak_rate_fraction : -1.0,
+            keep_moving ? keep_moving->first_over_rate_s.value_or(-1.0) : -1.0,
+            settle ? settle->first_over_rate_s.value_or(-1.0) : -1.0,
+            moving.peak_rate_at_s, delta[COXA], delta[FEMUR], delta[TIBIA]);
+    }
+}
+
 bool traceExchange() {
     static const bool enabled = [] {
         const char* value = std::getenv("HEXAPOD_FOOTHOLD_REACH_TRACE");
@@ -1158,6 +1208,8 @@ void TripodSupportExchange::resolveMeasuredReservation(
             (fit->duration_s + WaveStepExecutor::kLandingGraceS) * 1e6 + .5);
         targets_.measured_plants_world[donor].reset();
         traceMeasuredReturnTiming(sample, pose, forecast, group.legs, measured_.step);
+        traceTripodFootTravel(sample, pose, *issued, 1u << donor, group.legs,
+            fit->duration_s + WaveStepExecutor::kLandingGraceS + kLoadTransferS);
         if (traceExchange()) std::fprintf(stderr,
             "[tripod-measured-launch] time_us=%llu donor=%d slot_s=%.4f horizon_s=%.4f\n",
             static_cast<unsigned long long>(now), donor, fit->duration_s, horizon);
@@ -1351,6 +1403,10 @@ void TripodSupportExchange::resolveGroupReservation(
                     true, 0.0, WaveStepExecutor::kLandingGraceS)) return;
             longest_s = std::max(longest_s, fit->duration_s);
         }
+        unsigned outgoing_mask = 0;
+        for (int foot : group.outgoing) outgoing_mask |= 1u << foot;
+        traceTripodFootTravel(sample, pose, *issued, outgoing_mask, receiving,
+            longest_s + WaveStepExecutor::kLandingGraceS + kLoadTransferS);
         group.steps = pending;
         group.release_us = now;
         group.deadline_us = now + static_cast<std::uint64_t>(

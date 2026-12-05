@@ -139,6 +139,21 @@ WaveSupportForecast forecastBrakedSupport(const SupportExchangePose& pose,
     const std::array<Vec3, 3>& anchors_world, const Vec3& projected_com_body_m,
     double max_s, double margin_m, double inset_m, double response_s);
 
+struct FixedFootTravelForecast {
+    double initial_alignment_s{};
+    double reachable_s{};
+    double peak_rate_fraction{};
+    double peak_rate_at_s{};
+    std::array<double, kJointsPerLeg> peak_joint_delta_rad{};
+    std::optional<double> first_over_rate_s;
+};
+
+// The alignment cost reports the offset from the issued joints at time zero.
+// Rate demand thereafter comes from maintaining the measured world anchor.
+std::optional<FixedFootTravelForecast> forecastFixedFootTravel(const SupportExchangePose& pose,
+    const LegGeometry& leg, const LegState& issued, const Vec3& anchor_world,
+    double horizon_s, double dt_s, double rate_scale);
+
 /** Planar body shift for a measured triangle close to the reach inset.
  * This geometric proposal does not confer load or release authority.
  */

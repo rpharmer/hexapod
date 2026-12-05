@@ -640,6 +640,49 @@ WaveSupportForecast forecastBrakedSupport(const SupportExchangePose& pose,
         projected_com_body_m, max_s, margin_m, inset_m);
 }
 
+std::optional<FixedFootTravelForecast> forecastFixedFootTravel(const SupportExchangePose& pose,
+    const LegGeometry& leg, const LegState& issued, const Vec3& anchor_world,
+    double horizon_s, double dt_s, double rate_scale) {
+    if (!(dt_s >= .001 && dt_s < .05 && horizon_s >= dt_s && horizon_s <= 1.0)) {
+        return std::nullopt;
+    }
+    auto previous = reachableAt(pose, anchor_world, leg, 0.0);
+    if (!previous) return std::nullopt;
+    const auto alignment = swingJointTravelTime(issued, *previous, leg, rate_scale);
+    if (!alignment) return std::nullopt;
+
+    FixedFootTravelForecast forecast{};
+    forecast.initial_alignment_s = *alignment;
+    const int ticks = static_cast<int>(std::ceil(horizon_s / dt_s));
+    for (int tick = 1; tick <= ticks; ++tick) {
+        const double time_s = std::min(horizon_s, tick * dt_s);
+        const double interval_s = time_s - forecast.reachable_s;
+        if (interval_s <= 1e-9) {
+            forecast.reachable_s = time_s;
+            break;
+        }
+        const auto next = reachableAt(pose, anchor_world, leg, time_s);
+        if (!next) break;
+        const auto travel = swingJointTravelTime(*previous, *next, leg, rate_scale);
+        if (!travel) return std::nullopt;
+        const double rate_fraction = *travel / interval_s;
+        if (rate_fraction > forecast.peak_rate_fraction) {
+            forecast.peak_rate_fraction = rate_fraction;
+            forecast.peak_rate_at_s = time_s;
+            for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+                forecast.peak_joint_delta_rad[joint] =
+                    next->joint_state[joint].pos_rad.value - previous->joint_state[joint].pos_rad.value;
+            }
+        }
+        if (*travel > interval_s + 1e-9 && !forecast.first_over_rate_s) {
+            forecast.first_over_rate_s = time_s;
+        }
+        previous = next;
+        forecast.reachable_s = time_s;
+    }
+    return forecast;
+}
+
 std::optional<WaveMotionPreview> previewWaveMotion(const RobotState& robot,
     const GaitState& gait, const SafetyState& safety, SupportAssessment support,
     const HexapodGeometry& geometry, const BodyTwist& request, double dt_s) {
