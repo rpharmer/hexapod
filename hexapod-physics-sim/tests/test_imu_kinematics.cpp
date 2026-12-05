@@ -45,8 +45,31 @@ int main() {
         || !check(!tryDecodeConfigCommand(&cfg, offsetof(ConfigCommand, protocol_revision), decoded_cfg)
                   && !tryDecodeConfigAck(&ack, offsetof(ConfigAck, protocol_revision), decoded_ack),
                   "old server and old simulator handshakes rejected")) return 1;
-    cfg.protocol_revision = 0;
-    ack.protocol_revision = 0;
+    auto clearance = rsp;
+    clearance.foot_plane_clearance_valid_mask = 0b000101;
+    clearance.foot_plane_clearance_m[0] = -.00062f;
+    clearance.foot_plane_clearance_m[2] = .00149f;
+    StateResponse decoded_clearance{};
+    if (!check(tryDecodeStateResponse(&clearance, sizeof(clearance), decoded_clearance) &&
+               decoded_clearance.foot_plane_clearance_valid_mask == clearance.foot_plane_clearance_valid_mask &&
+               decoded_clearance.foot_plane_clearance_m == clearance.foot_plane_clearance_m,
+               "signed plane clearance round-trips in leg order") ||
+        !check(!decode(clearance, offsetof(StateResponse, foot_plane_clearance_valid_mask)),
+               "revision 2 responses lack plane clearance")) return 1;
+    clearance.foot_plane_clearance_valid_mask = 0x40;
+    if (!check(!decode(clearance), "plane clearance rejects unknown leg bits")) return 1;
+    clearance.foot_plane_clearance_valid_mask = 1;
+    clearance.foot_plane_clearance_m[0] = std::numeric_limits<float>::quiet_NaN();
+    if (!check(!decode(clearance), "plane clearance rejects nonfinite values")) return 1;
+    clearance.foot_plane_clearance_m[0] = -.00062f;
+    clearance.sequence_id = 0;
+    clearance.imu_kinematics_valid = 0;
+    if (!check(!decode(clearance), "snapshots cannot claim plane clearance")) return 1;
+    clearance.sequence_id = 1;
+    clearance.solver_status = SolverStatus::HeldLastGood;
+    if (!check(!decode(clearance), "held steps cannot claim plane clearance")) return 1;
+    cfg.protocol_revision = 2;
+    ack.protocol_revision = 2;
     if (!check(!tryDecodeConfigCommand(&cfg, sizeof(cfg), decoded_cfg)
                && !tryDecodeConfigAck(&ack, sizeof(ack), decoded_ack), "unknown handshake revision rejected")) return 1;
     auto bad = rsp;

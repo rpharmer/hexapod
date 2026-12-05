@@ -46,7 +46,7 @@ Rebuild server and simulator together after this protocol extension; old state
 packets are too short. No new solver mode, torque feedforward channel or
 automatic recovery equation is introduced.
 
-Physics protocol revision **2** now appends an independent IMU-kinematics tail
+Physics protocol revision **2** added an independent IMU-kinematics tail
 (tail revision 1): validity, completed simulated interval in seconds, chassis
 linear/angular acceleration in sim-world axes, and actual world gravity.
 Acceleration is net double-precision velocity change over that interval,
@@ -55,9 +55,14 @@ not instantaneous acquisition, wall-clock differentiation or gravity alone.
 Corrections precede the interval; snapshots/partial/held steps cannot claim a
 valid sample. The server's ideal sensor is at chassis COM and reports body-axis
 specific force; an explicit model API supports rotational lever-arm terms.
-No new configuration key or physical mounting is introduced. ConfigCommand and
-ConfigAck both carry revision 2 and reject mismatched/truncated handshakes;
-rebuild server and simulator together. The actuator tail remains revision 1,
+Physics protocol revision **3** adds a per-leg signed clearance from the
+collision sphere to the simulator ground plane, in metres, with a per-leg
+validity mask. It is available on completed steps of the unmodified built-in
+flat scene. Snapshots, held or partial steps, appended scenes, and terrain or
+contact corrections leave the measurement unavailable. The owned WAVE probe
+requires it from the same simulator sample as the foot load and contact bits.
+ConfigCommand and ConfigAck reject mismatched revisions. Rebuild server and
+simulator together. The actuator and IMU tails retain their own revisions,
 and saved command-replay fixture formats are unchanged.
 
 - `--serve`

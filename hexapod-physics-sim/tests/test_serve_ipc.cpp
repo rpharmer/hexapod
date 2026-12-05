@@ -304,7 +304,8 @@ int main(int argc, char** argv) {
         if (!physics_sim::tryDecodeStateResponse(cadence_buf, physics_sim::kStateResponseBytes, cadence_rsp)) {
             return false;
         }
-        if (cadence_rsp.sequence_id != sequence_id) {
+        if (cadence_rsp.sequence_id != sequence_id ||
+            cadence_rsp.foot_plane_clearance_valid_mask != (expect_obstacles ? 0 : 0x3f)) {
             return false;
         }
         if (cadence_rsp.imu_kinematics_valid != 1
@@ -464,8 +465,8 @@ int main(int argc, char** argv) {
         ::waitpid(pid, nullptr, 0);
         return 20;
     }
-    if (rsp.sequence_id != 43) {
-        std::cerr << "sequence mismatch after contact correction\n";
+    if (rsp.sequence_id != 43 || rsp.foot_plane_clearance_valid_mask != 0) {
+        std::cerr << "unexpected sequence or flat-plane measurement after contact correction\n";
         ::close(fd);
         ::kill(pid, SIGTERM);
         ::waitpid(pid, nullptr, 0);

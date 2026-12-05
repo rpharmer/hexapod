@@ -1423,3 +1423,38 @@ also lacks the accuracy required to admit this step. Use independently
 referenced ground clearance as the next flight-proof change and test
 agreement with the simulator trace before retrying stance recentering. Keep the loaded-contact
 checks, paired evidence and route gates.
+
+#### Collision-sphere clearance as flight evidence
+
+Physics protocol revision 3 pairs signed collision-sphere clearance with
+the contacts and impulses from the same completed step. The owned WAVE
+probe uses that clearance for flight and early vertical touchdown evidence.
+The estimated release toe still seeds the trajectory. Missing clearance
+blocks the release or interrupts an active reservation. The measurement is
+scoped to the unmodified built-in flat scene. Appended scenes, disabled
+ground contact, and terrain or contact corrections leave it unavailable.
+
+The focused scorer checks that every clearance consumed by the owner
+matches the corresponding leg and sample in the physics trace. The nominal
+replay retained both lifts with 6.43 mm and 2.45 mm peak clearance, the same
+510 ms and 370 ms ownership windows, and all 9,000 physics samples. The
+largest wire-to-trace difference was 0.23 nm. The default repeated-diagonal
+control passed 294/294 swings with the original physics digest. Initial
+simulation startup stopped once before WAVE; the repeat reached the probe
+and passed. The protocol, flat-scene serve, bridge conversion, swing
+trajectory, and replay-verdict tests passed.
+
+Artifacts are under
+/mnt/d/hexapod-wsl-recovery/owned-plane-clearance.B3oUJp.
+
+Reapplying the rejected recenter patch reproduced leg 2's 1.488 mm peak.
+The controller now ended it as MissedLift and withheld the second release.
+The matched trace verified that the controller received the actual
+clearance, and the scenario finished all 9,000 samples without runtime
+errors. The recenter patch was removed after this negative test. The
+appended-scene serve test and the sonar and optical-flow IPC tests passed.
+
+The timing-neighbor failures still bracket the verified nominal entry.
+The next test should establish a measured receiving stance before allowing
+the phase-end targets to move the feet. Reuse the new clearance evidence
+when comparing the first two landings at each timing.

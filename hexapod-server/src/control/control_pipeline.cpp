@@ -1014,7 +1014,6 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         // drops (mode/gait gate); joints and contact evidence still required.
         const bool owned_return = body_.measuredHandoffOwnsReturn(leg);
         const bool usable = (step_evidence || owned_return) && usable_joint_positions(leg);
-        const double gap = usable ? observed_toe_z(leg) - wave_step_.groundZ() : 0.0;
         const unsigned previous_support_mask = wave_step_.currentSupportMask();
         bool contacting = estimated.foot_contacts[leg];
         bool loaded = usable && load_observed(leg);
@@ -1024,6 +1023,17 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             raw_sim_sample->valid && raw_sim_sample->bus_ok &&
             raw_sim_sample->sample_id == estimated.sample_id &&
             raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
+        const bool use_plane_clearance = reservation && reservation->requires_plane_clearance;
+        const bool has_plane_clearance = fresh && (raw_sim_sample->foot_plane_clearance_valid_mask & (1u << leg));
+        const double gap = use_plane_clearance
+            ? (has_plane_clearance ? raw_sim_sample->foot_plane_clearance_m[leg] : 0.0)
+            : (usable ? observed_toe_z(leg) - wave_step_.groundZ() : 0.0);
+        if (trace_steps && use_plane_clearance && has_plane_clearance) {
+            std::fprintf(stderr,
+                "{\"kind\":\"contact_wave_owned_clearance\",\"schema_version\":1,\"sample_id\":%llu,"
+                "\"leg\":%d,\"clearance_m\":%.9g}\n",
+                static_cast<unsigned long long>(estimated.sample_id), leg, gap);
+        }
         if (reservation || wave_step_.needsAlternateLandingSample(command_clock.value)) {
             contacting = fresh && raw_sim_sample->foot_contacts[leg];
             loaded = contacting &&
@@ -1100,7 +1110,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 }
             }
         }
-        const auto outcome = wave_step_.observe(command_clock.value, estimated.sample_id, usable,
+        const auto outcome = wave_step_.observe(command_clock.value, estimated.sample_id,
+                                                usable && (!use_plane_clearance || has_plane_clearance),
                                                 contacting, gap, loaded, owned_fallback && fallback.owns_step,
                                                 reserved_sample);
         if (outcome == WaveStepExecutor::Outcome::Running) {
@@ -1154,7 +1165,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         const unsigned candidates = released_legs & ~fallback.completed_legs;
         for (int leg = 0; leg < kNumLegs; ++leg) {
             const unsigned donor = 1u << leg;
-            if (!(candidates & donor) || !usable_joint_positions(leg)) continue;
+            if (!(candidates & donor) || !usable_joint_positions(leg) ||
+                !(raw_sim_sample->foot_plane_clearance_valid_mask & donor)) continue;
             std::uint64_t triangles = confirmed_support;
             for (auto remaining = triangles; remaining; remaining &= remaining - 1) {
                 const unsigned mask = std::countr_zero(remaining);
@@ -1184,6 +1196,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             reservation.allow_interval_continuation = true;
             reservation.allow_prequalified_backups = true;
             reservation.allow_late_vertical_landing = true;
+            reservation.requires_plane_clearance = true;
             auto& release_heights = reservation.initial_support_toe_z.emplace();
             for (int foot = 0; foot < kNumLegs; ++foot) {
                 if (foot != leg) release_heights[foot] = observed_toe_z(foot);

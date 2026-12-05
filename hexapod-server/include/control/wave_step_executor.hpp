@@ -26,6 +26,7 @@ public:
         // reservation owns them. Substitution still requires live load and margin.
         bool allow_prequalified_backups{};
         bool allow_late_vertical_landing{};
+        bool requires_plane_clearance{};
         // Toe heights from the release sample that qualified initial_triangles.
         std::optional<std::array<double, kNumLegs>> initial_support_toe_z;
         [[nodiscard]] bool backupsEnabled() const { return standby_mask != 0; }

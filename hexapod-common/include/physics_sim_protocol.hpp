@@ -13,9 +13,9 @@
 
 namespace physics_sim {
 
-// Revision 2 adds interval-averaged IMU kinematics. Rebuild server/sim together;
-// both handshake directions reject older configuration packets/acknowledgements.
-inline constexpr std::uint32_t kProtocolRevision = 2;
+// Revision 3 adds signed foot-to-plane clearance. Rebuild server and simulator together.
+// Both handshake directions reject older configuration packets and acknowledgements.
+inline constexpr std::uint32_t kProtocolRevision = 3;
 
 // Assembly pitch (LegPitchDirection in Y-up sim) when placing femur/tibia in scenes.cpp.
 inline constexpr float kAssemblyFemurPitchRad = -0.20f;
@@ -256,6 +256,10 @@ struct StateResponse {
     /// proximal solver filled the aggregate. Zero is a real unloaded sample.
     std::uint8_t solver_leg_normal_impulse_valid{0};
     std::array<float, 6> solver_leg_normal_impulse{};
+    /// Signed gap from each collision sphere to the unmodified ground plane.
+    /// A set bit identifies a measurement from this completed physics step.
+    std::uint8_t foot_plane_clearance_valid_mask{0};
+    std::array<float, 6> foot_plane_clearance_m{};
 };
 
 struct StateCorrection {
@@ -351,10 +355,15 @@ inline bool tryDecodeStateResponse(const void* data, std::size_t len, StateRespo
             || !std::isfinite(out.body_angular_acceleration[axis])
             || !std::isfinite(out.world_gravity[axis])) return false;
     }
-    if (out.imu_kinematics_valid != 0
-        && (out.sequence_id == 0 || out.imu_interval_seconds <= 0.0f
-            || (out.solver_status != SolverStatus::Healthy
-                && out.solver_status != SolverStatus::RecoveredRetry))) return false;
+    const bool accepted_step = out.sequence_id != 0 &&
+        (out.solver_status == SolverStatus::Healthy || out.solver_status == SolverStatus::RecoveredRetry);
+    if (out.imu_kinematics_valid != 0 && (!accepted_step || out.imu_interval_seconds <= 0.0f)) return false;
+    const unsigned leg_mask = (1u << out.foot_plane_clearance_m.size()) - 1u;
+    if ((out.foot_plane_clearance_valid_mask & ~leg_mask) != 0 ||
+        (out.foot_plane_clearance_valid_mask != 0 && !accepted_step)) return false;
+    for (const float gap : out.foot_plane_clearance_m) {
+        if (!std::isfinite(gap)) return false;
+    }
     return out.message_type == static_cast<std::uint8_t>(MessageType::StateResponse)
         && out.actuator_stiffness_revision == 1;
 }

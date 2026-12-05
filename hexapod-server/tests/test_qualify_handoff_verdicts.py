@@ -1196,6 +1196,9 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
                          sample_id=start, support_mask=support))
         rows.append(dict(kind="contact_wave_owned_end", **common, time_us=time_us(end),
                          sample_id=end, landed=True, outcome=1))
+        for seq in range(start + 1, end + 1):
+            rows.append(dict(kind="contact_wave_owned_clearance", **common, sample_id=seq,
+                             clearance_m=frames[seq][1][leg][0]))
         for seq in range(start, end):
             for other in range(6):
                 rows.append({"kind": "foothold_reach_trace", "schema_version": 1,
@@ -1209,6 +1212,14 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
     frames[14][1][2] = foot(impulse=0.0)
     check(not assess()["two_verified_lifts"], "reported landing must have two loaded raw samples")
     frames[14][1][2] = foot()
+    clearance = next(row for row in rows if row["kind"] == "contact_wave_owned_clearance")
+    matched_gap = clearance["clearance_m"]
+    clearance["clearance_m"] += .0005
+    check(not assess()["two_verified_lifts"], "clearance used by the owner must agree with the physics trace")
+    clearance["clearance_m"] = matched_gap
+    rows.remove(clearance)
+    check(not assess()["two_verified_lifts"], "a missing clearance sample invalidates verification")
+    rows.append(clearance)
     next(row for row in rows if row["kind"] == "foothold_reach_trace" and row["leg"] == 1)["planned_stance"] = False
     check(not assess()["two_verified_lifts"], "a competing departure invalidates ownership")
 

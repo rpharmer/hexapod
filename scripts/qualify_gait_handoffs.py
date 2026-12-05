@@ -1457,6 +1457,13 @@ def audit_serial_wave_lifts(log, frames):
 
     starts = indexed("contact_wave_owned_start")
     ends = indexed("contact_wave_owned_end")
+    wire_clearance = {}
+    for row in traces(log, "contact_wave_owned_clearance"):
+        seq, leg = row["sample_id"], row["leg"]
+        key = seq, leg
+        if key in wire_clearance or seq not in frames or leg not in range(6) or not math.isfinite(row["clearance_m"]):
+            raise ValueError("Invalid simulator clearance sample for owned WAVE lift")
+        wire_clearance[key] = row["clearance_m"]
     started = sorted(starts)
     finished = sorted(ends)
     final_sample = max(frames, default=0)
@@ -1485,12 +1492,17 @@ def audit_serial_wave_lifts(log, frames):
         exclusive = all(
             phases.get((seq, foot)) is True
             for seq in range(start, end) for foot in range(6) if foot != leg)
+        clearance_errors = [abs(wire_clearance[seq, leg] - frames[seq][1][leg][0])
+                            for seq in range(start + 1, end + 1) if (seq, leg) in wire_clearance]
+        peak_error_m = max(clearance_errors, default=None)
+        clearance_agrees = len(clearance_errors) == end - start and peak_error_m <= 1e-7
         steps.append({
             "leg": leg, "start_ms": first_ms, "end_ms": last_ms, "support_mask": support,
             "peak_planar_speed_mps": max(frames[seq][0] for seq in range(start, end + 1)),
             "release_verified": release_verified, "exclusive_ownership": exclusive,
+            "plane_clearance_agrees": clearance_agrees, "peak_wire_clearance_error_m": peak_error_m,
             "outcome": ends[end]["outcome"], **evidence,
-            "verified": (release_verified and exclusive and ends[end]["landed"] is True
+            "verified": (release_verified and exclusive and clearance_agrees and ends[end]["landed"] is True
                          and evidence["complete_clearance_observation"] and evidence["loaded_at_end"]
                          and last_ms - first_ms <= 580),
         })

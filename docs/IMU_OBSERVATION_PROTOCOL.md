@@ -221,8 +221,8 @@ Source names match `hexapod-server/include/sensors/imu_source.hpp`:
 `unknown`, `physics_simulation`, `contact_plane_synthetic`, `test_injection`,
 `physical_unqualified`, `recorded`. C++ `ImuSample.source` is internal provenance,
 not a new wire field, qualification or motion permission. Frozen replay formats
-are unchanged. Separately, physics protocol revision 2 now supplies ideal IMU
-acceleration kinematics; rebuild server/simulator together. The authenticated
+are unchanged. The simulator protocol carries ideal IMU acceleration
+kinematics introduced in revision 2. Build server and simulator together. The authenticated
 physical-observation wire schema is still version 1 and unchanged.
 
 The separate observer can opt into `tools/imu_shadow.py`; default is **off**:

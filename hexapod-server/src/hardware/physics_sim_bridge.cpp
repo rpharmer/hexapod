@@ -759,8 +759,10 @@ bool PhysicsSimBridge::read(RobotState& out) {
         out.joint_state_quality[leg].confidence = 1.0;
     }
 
+    out.foot_plane_clearance_valid_mask = rsp.foot_plane_clearance_valid_mask;
     for (std::size_t i = 0; i < kNumLegs; ++i) {
         out.foot_contacts[i] = rsp.foot_contacts[i] != 0;
+        out.foot_plane_clearance_m[i] = rsp.foot_plane_clearance_m[i];
     }
     out.has_foot_normal_impulse = rsp.solver_leg_normal_impulse_valid != 0;
     if (out.has_foot_normal_impulse) {

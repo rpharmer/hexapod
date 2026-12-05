@@ -329,6 +329,10 @@ struct RobotState {
   /// completed step. Absent unless the physics bridge filled this sample.
   bool has_foot_normal_impulse{false};
   std::array<double, kNumLegs> foot_normal_impulse_ns{};
+  // Raw simulator collision-sphere gap. It is scoped to the flat scene and
+  // belongs to the same sample as the raw contacts and impulses.
+  std::uint8_t foot_plane_clearance_valid_mask{0};
+  std::array<double, kNumLegs> foot_plane_clearance_m{};
   /** This sample carries contact observations, including six clear contacts. */
   bool has_foot_contact_observation{false};
   std::array<FootContactFusion, kNumLegs> foot_contact_fusion{};

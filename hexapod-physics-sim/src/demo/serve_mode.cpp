@@ -815,6 +815,35 @@ int LegIndexForTibia(std::uint32_t body_id, const std::array<std::uint32_t, 6>& 
     return -1;
 }
 
+struct FootPlaneSample {
+    Vec3 sphere_center;
+    double radius_m;
+    double clearance_m;
+};
+
+std::optional<FootPlaneSample> ReadFootPlaneSample(
+    const Body& tibia, const Vec3& plane_origin, const Vec3& plane_normal) {
+    for (const CompoundChild& child : tibia.compoundChildren) {
+        if (child.shape != ShapeType::Sphere) continue;
+        const Vec3 center = tibia.position + Rotate(tibia.orientation, child.localPosition);
+        return FootPlaneSample{center, child.radius, Dot(center - plane_origin, plane_normal) - child.radius};
+    }
+    return std::nullopt;
+}
+
+void FillFootPlaneClearance(const World& world, const HexapodSceneObjects& scene,
+                            physics_sim::StateResponse& rsp) {
+    const Body& plane = world.GetBody(scene.plane);
+    const Vec3 normal = Normalize(plane.planeNormal);
+    for (std::size_t leg = 0; leg < scene.legs.size(); ++leg) {
+        const auto foot = ReadFootPlaneSample(world.GetBody(scene.legs[leg].tibia), plane.position, normal);
+        if (foot && std::isfinite(foot->clearance_m)) {
+            rsp.foot_plane_clearance_m[leg] = static_cast<float>(foot->clearance_m);
+            rsp.foot_plane_clearance_valid_mask |= static_cast<std::uint8_t>(1u << leg);
+        }
+    }
+}
+
 void FillFootContactsFromManifolds(
     const World& world,
     const HexapodSceneObjects& scene,
@@ -1243,11 +1272,13 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
     const Vec3 plane_normal = terrain_seed.has_plane_normal ? terrain_seed.plane_normal : world.GetBody(scene.plane).planeNormal;
     terrain_patch.initialize(world, patch_center, plane_height, plane_normal);
     SyncTerrainHeightfield(world, terrain_patch);
+    bool has_unmodified_ground_plane = scene_file.empty();
 
     if (const char* no_contact_env = std::getenv("MINPHYS_HEXAPOD_NO_CONTACT_TEST");
         no_contact_env != nullptr && no_contact_env[0] != '\0' && no_contact_env[0] != '0') {
         world.SetGravity(Vec3{0.0f, 0.0f, 0.0f});
         world.ClearTerrainHeightfield();
+        has_unmodified_ground_plane = false;
         // Keep normal robot self-collision active to expose internal instability.
         // "No contact" here means no terrain/ground contacts.
         std::cout << "[serve] MINPHYS_HEXAPOD_NO_CONTACT_TEST enabled (zero-g + terrain contacts disabled, self-collision enabled)\n";
@@ -1713,6 +1744,12 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
         }
 
         if (const auto* correction = std::get_if<physics_sim::StateCorrection>(&inbound.payload)) {
+            // Terrain or contact hints can change the collision surface away
+            // from the base plane. Retire the flat-scene evidence for this run.
+            if ((correction->flags & (physics_sim::kStateCorrectionTerrainValid |
+                                      physics_sim::kStateCorrectionContactValid)) != 0) {
+                has_unmodified_ground_plane = false;
+            }
             native_sensors.invalidate(); // Includes terrain/pose/twist discontinuities.
             native_latest_step=0;
             AssimilationReport correction_report{};
@@ -2150,6 +2187,11 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             const auto scope = serve_profiler.scope(static_cast<std::size_t>(ServeSection::PackResponse));
             FillFootContactsFromManifolds(world, scene, rsp.foot_contacts, rsp.foot_contact_normals);
             FillObstacleFootprints(world, obstacle_body_ids, rsp);
+            if (has_unmodified_ground_plane && completed_physics_interval &&
+                (rsp.solver_status == physics_sim::SolverStatus::Healthy ||
+                 rsp.solver_status == physics_sim::SolverStatus::RecoveredRetry)) {
+                FillFootPlaneClearance(world, scene, rsp);
+            }
             const auto began=trace_step_timing?DemoSteadyClock::now():DemoSteadyClock::time_point{};
             refreshMatrixLidarFrame(rsp, world.GetBody(scene.body), step->dt_seconds, true);
             if(trace_step_timing)timing.lidar_us=StepWallUs(DemoSteadyClock::now()-began);
@@ -2187,25 +2229,16 @@ int RunPhysicsServeMode(std::uint16_t listen_port,
             line << ",\"legs\":[";
             for (std::size_t leg = 0; leg < scene.legs.size(); ++leg) {
                 if (leg != 0) line << ',';
-                const Body& tibia = world.GetBody(scene.legs[leg].tibia);
-                const CompoundChild* sphere = nullptr;
-                for (const CompoundChild& child : tibia.compoundChildren) {
-                    if (child.shape == ShapeType::Sphere) {
-                        sphere = &child;
-                        break;
-                    }
-                }
+                const auto foot = ReadFootPlaneSample(world.GetBody(scene.legs[leg].tibia),
+                                                      plane.position, planeNormal);
                 line << "{\"leg\":" << leg << ",\"sphere_center_sim_m\":";
-                if (sphere == nullptr) {
+                if (!foot) {
                     line << "null,\"sphere_radius_m\":null,\"plane_clearance_m\":null";
                 } else {
-                    const Vec3 center = tibia.position
-                        + Rotate(tibia.orientation, sphere->localPosition);
-                    const double clearance =
-                        Dot(center - plane.position, planeNormal) - sphere->radius;
+                    const Vec3& center = foot->sphere_center;
                     line << '[' << center.x << ',' << center.y << ',' << center.z << ']'
-                         << ",\"sphere_radius_m\":" << sphere->radius
-                         << ",\"plane_clearance_m\":" << clearance;
+                         << ",\"sphere_radius_m\":" << foot->radius_m
+                         << ",\"plane_clearance_m\":" << foot->clearance_m;
                 }
                 line << ",\"manifold_contact\":"
                      << (rsp.foot_contacts[leg] != 0 ? "true" : "false")
