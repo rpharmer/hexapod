@@ -1089,6 +1089,57 @@ The matched trials and diagnostic replay outputs are under
 `/var/tmp/hexapod-tripod-continuity.N9SMvb`. Changes to scheduling and world-frame swing
 correction remain simulation experiments.
 
+### Isolate phase adoption and qualify the next departure
+
+A confirmed measured group touchdown now gets one stance-only sample.
+The exchange publishes the loaded group receipt during prepare, the
+scheduler can adopt it, and resolve skips the old schedule for that
+sample. The focused test presents a competing swing request on the
+receipt sample. It verifies the receipt and checks that all feet stay
+in stance without an active return or new plant target. Linking the
+test against the old exchange reproduces the extra plant target.
+The falling-height route cleared 255/255 swings with a physics trace
+identical to the pre-change run. Stop-in-flight cleared 249/249 with
+interruption evidence. Reference, shadow and forced refusal each cleared
+294/294 with their prior physics digest.
+
+The repeated-diagonal experiment matched through sample 9,709, the
+phase receipt. In the fresh sample the scheduled receiving mask was
+38, with feet 1, 2 and 5 carrying load. Foot 3 was already 10.6 mm above
+the ground. Its contact had disappeared late in the previous return
+while it was still commanded in stance. The fresh booking therefore
+refused the complete outgoing triangle. The pending-slot experiment
+retained the last measured contact anchors and held the next departure.
+Foot 3 never regained contact in that preparation window and the route
+aborted after invalid completed-state evidence. Keeping the future
+outgoing feet anchored earlier in leg 2's return still left foot 3
+airborne and aborted the route.
+
+The recorded leg 3 anchor was 18.10 mm in the estimator frame, and the
+first blended command was 30.90 mm. The workspace projection passed
+that point unchanged. Switching to height-first workspace projection
+left the foot's requests the same. A directional-rate projection
+toward the full anchor issued a first target of 31.72 mm and also
+failed to make the next group eligible. The full anchor consumes
+horizontal as well as vertical joint travel. A rate-bounded vertical
+descent at the current foot XY reduced early drift and finished all
+12,700 samples. The pending group still expired without a release.
+The route cleared 290/299 swings and reached 64.9% TRIPOD progress.
+The phase-only control cleared 290/296 and reached 68.5%. A paired
+descent started as soon as foot 3 had two fresh unloaded contact
+misses, before it lifted appreciably. It still did not restore
+contact by the next departure, and the route aborted.
+
+Use the following support set when planning the preceding return.
+Test whether the body can hold the necessary ground anchors within
+the directional joint-rate limits through the return and through
+the first new departure. If the set becomes infeasible, defer that
+departure while there is still a support set to carry the body.
+
+The transition experiments and paired replays are under `/var/tmp/hexapod-tripod-fresh-receipt.G8BuOi`.
+The stance-only receipt guard is retained. The repeated-diagonal
+transition still needs a verified departure after phase adoption.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

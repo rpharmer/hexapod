@@ -699,7 +699,7 @@ void TripodSupportExchange::resolveReceiver(const Sample& sample, GaitState& gai
 
 void TripodSupportExchange::resolve(const Sample& sample, const JointTargets* issued,
     const std::array<TripodTravelPreview, kNumLegs>& previews, GaitState& gait) {
-    if (!last_sample_us_ || sample.time_us != last_sample_us_) return;
+    if (!last_sample_us_ || sample.time_us != last_sample_us_ || targets_.landed_tripod_leg >= 0) return;
     resolveReceiver(sample, gait);
     const auto now = sample.time_us;
     for (int leg = 0; leg < kNumLegs; ++leg) {
@@ -885,6 +885,14 @@ void TripodSupportExchange::prepareMeasuredReservation(
         measured_handoff_us_ = 0;
         group_handoff_ = false;
         measured_handoff_feet_ = {};
+        if (landed_and_loaded) {
+            // The caller adopts the touchdown phase after prepare. Retain
+            // stance for this sample so neither stage can release a foot
+            // using the schedule that preceded the receipt.
+            targets_.recent_group_landing = recent_group_landing_;
+            for (int foot = 0; foot < kNumLegs; ++foot) holdStance(gait, foot);
+            return;
+        }
     }
     if (now < recent_group_until_us_) targets_.recent_group_landing = recent_group_landing_;
     if (return_owned_) {

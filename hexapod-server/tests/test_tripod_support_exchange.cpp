@@ -408,6 +408,24 @@ void checkMeasuredReservation() {
     complete_group(replay);
     require(replay.exchange.targets().recent_group_landing == std::array<bool, kNumLegs>{},
             "A group in handback must not authorize the next ordinary release");
+    auto stale_phase_group = replay;
+    // Reach the end of the 80 ms handback with no pending swing. The old
+    // schedule asks the other tripod to swing on the exact receipt sample.
+    for (int tick = 0; tick < 15; ++tick) {
+        stale_phase_group.tick(GaitType::TRIPOD, stale_phase_group.stance());
+        require(stale_phase_group.exchange.targets().landed_tripod_leg < 0,
+                "Receipt must wait for the measured handback interval");
+    }
+    auto stale_phase = stale_phase_group.stance();
+    for (int leg : {1, 2, 5}) Replay::planSwing(stale_phase, leg, .501);
+    const auto adopted = stale_phase_group.tick(GaitType::TRIPOD, stale_phase);
+    const auto& receipt = stale_phase_group.exchange.targets();
+    require(receipt.landed_tripod_leg == 0 && adopted.in_stance == std::array{true, true, true, true, true, true},
+            "A loaded touchdown receipt retains stance on the outgoing phase sample");
+    for (int leg : {1, 2, 5}) {
+        require(!receipt.returns[leg].start_us && !receipt.measured_plants_world[leg],
+                "The receipt sample cannot book a new departure on the old phase");
+    }
     auto unloaded_group = replay;
     unloaded_group.raw_contact_removed_leg = 3;
     for (int tick = 0; tick < 18; ++tick) {
