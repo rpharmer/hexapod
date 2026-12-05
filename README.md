@@ -474,7 +474,9 @@ It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wai
 
 The simulation-only `--contact-wave-fallback` screen measures WAVE continuation
 during a deferred TRIPOD request. See the [server replay options](hexapod-server/README.md)
-for the entry conditions and scoring.
+for the entry conditions and scoring. The opt-in
+`--contact-wave-owned-steps` probe exercises two sequential lift and loaded
+touchdown attempts under a braked body demand.
 Add `--wave-stance-handback` to compare a bounded vertical return to
 stance when a prepared lift is deferred. Both options are opt-in.
 

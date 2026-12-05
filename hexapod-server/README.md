@@ -586,6 +586,15 @@ owned swing finishes, then looks for fresh measured support before
 continuing at reduced demand. The qualifier scores continuation
 separately from the requested TRIPOD gait. Use it with `--wave-support-exchange`.
 
+Use `--case wave-tripod-owned-steps --contact-wave-owned-steps` with both
+fallback and support exchange to isolate two vertical lifts after the first
+deferred TRIPOD request. The probe holds planar and yaw demand while a single
+owner waits for measured clearance and loaded touchdown. The
+`serial_wave_lifts` report checks the raw load at release and landing and
+checks for competing departures. This focused case reports its own pass
+status and retains the route verdict with the requested gait and progress
+checks.
+
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate
 (`HEXAPOD_NATIVE_MEASURED_HANDOFF=1`). `--measured-handoff-shadow` logs the

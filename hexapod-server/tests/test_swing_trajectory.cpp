@@ -378,6 +378,46 @@ int main() {
         std::cerr << "FAIL: the launch sample must carry into immediate support reallocation\n";
         return EXIT_FAILURE;
     }
+    backup_reservation.allow_prequalified_backups = true;
+    const auto start_with_prequalified_backup = [&] {
+        return step.commit(5, 1'000'000, 1, true, fitted, 0, false, 0.0, .05, backup_reservation) &&
+            step.observe(1'005'000, 2, true, false, .003, false, false,
+                         WaveStepExecutor::SupportSample{true, 0}) == StepOutcome::Running;
+    };
+    if (!start_with_prequalified_backup() ||
+        prep(1'010'000, 3, false) != StepOutcome::Running ||
+        step.currentSupportMask() != backup_mask ||
+        step.observe(1'015'000, 4, true, false, .003, false, false,
+                     WaveStepExecutor::SupportSample{false, 0}) != StepOutcome::SupportLost ||
+        !start_with_prequalified_backup() ||
+        prep(1'015'000, 4, false) != StepOutcome::SupportLost) {
+        std::cerr << "FAIL: a reserved standby may reload after a dip, but needs fresh uninterrupted evidence\\n";
+        return EXIT_FAILURE;
+    }
+
+    backup_reservation.allow_interval_continuation = true;
+    const WaveStepExecutor::SupportSample grounded_backup{true, 0, backup};
+    WaveStepExecutor::SupportSample interval_backup{false, 0};
+    interval_backup.interval_triangles = backup;
+    const auto start_with_grounded_backup = [&] {
+        return step.commit(5, 1'000'000, 1, true, fitted, 0, false, 0.0, .05, backup_reservation) &&
+            step.observe(1'005'000, 2, true, false, .003, false, false, grounded_backup) == StepOutcome::Running;
+    };
+    if (!start_with_grounded_backup() ||
+        step.observe(1'010'000, 3, true, false, .003, false, false, interval_backup) != StepOutcome::Running ||
+        !step.usedIntervalContinuation() || step.currentSupportMask() != backup_mask ||
+        step.observe(1'015'000, 4, true, false, .003, false, false, interval_backup) != StepOutcome::SupportLost ||
+        !start_with_grounded_backup()) {
+        std::cerr << "FAIL: a grounded standby may bridge one measured load interval only\n";
+        return EXIT_FAILURE;
+    }
+    interval_backup.toe_world_z[0] = .002;
+    if (step.observe(1'010'000, 3, true, false, .003, false, false, interval_backup) != StepOutcome::SupportLost) {
+        std::cerr << "FAIL: a raised standby must not bridge an endpoint gap\n";
+        return EXIT_FAILURE;
+    }
+
+    backup_reservation.allow_prequalified_backups = false;
     backup_reservation.initial_triangles = 0;
     backup_reservation.allow_interval_continuation = true;
     const WaveStepExecutor::SupportSample planted_support{true, 0, 0, true, {}};
@@ -418,6 +458,25 @@ int main() {
         std::cerr << "FAIL: an endpoint gap retains the current triangle for one tick or hands off on fresh proof\n";
         return EXIT_FAILURE;
     }
+
+    auto late_vertical = fitted;
+    late_vertical.lift_s = .05;
+    late_vertical.descent_start_s = .10;
+    late_vertical.arrival_s = .20;
+    late_vertical.duration_s = .22;
+    late_vertical.world_departure = WaveWorldDeparture{{}, {0, 0, .01}, {.01, 0, 0}};
+    backup_reservation.allow_late_vertical_landing = true;
+    if (!step.commit(5, 2'000'000, 1, true, late_vertical, 0, false, 0.0, .05, backup_reservation) ||
+        step.observe(2'100'000, 21, true, false, .001, false, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'105'000, 22, true, false, .003, false, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'110'000, 23, true, false, .003, false, false, planted_support) != StepOutcome::Running ||
+        !nearlyEq(step.worldTarget(2'195'000, 0.0)->x, 0.0) ||
+        step.observe(2'200'000, 24, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'205'000, 25, true, true, 0, true, false, planted_support) != StepOutcome::Landed) {
+        std::cerr << "FAIL: late measured clearance can verify a vertical landing without authorizing XY\\n";
+        return EXIT_FAILURE;
+    }
+    backup_reservation.allow_late_vertical_landing = false;
 
     auto probe_swing = fitted;
     probe_swing.lift_s = probe_swing.descent_start_s = .04;

@@ -119,6 +119,10 @@ private:
         bool braking{true};
         std::uint64_t sample_id{};
         std::uint64_t triangles{};
+        unsigned unloaded{};
+        unsigned completed_legs{};
+        bool owns_step{};
+        bool step_failed{};
     } contact_wave_fallback_;
     bool wave_restart_after_stop_{};
     std::uint64_t wave_opening_return_traction_until_us_{};

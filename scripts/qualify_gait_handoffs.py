@@ -93,6 +93,7 @@ TRIPOD_INTERRUPTION_EXPECTATIONS = {
         "min_landed_under_owner": 0,
     },
 }
+WAVE_OWNED_STEPS_CASE = "wave-tripod-owned-steps"
 TRIPOD_MIXED_CASES = {
     "wave-tripod-repeated-diagonal": 53_500,
     "wave-tripod-repeated-diagonal-5-early": 53_495,
@@ -216,6 +217,15 @@ def tripod_event(at_ms, mode, height, speed, heading, yaw, gait="TRIPOD"):
 
 
 def scenario_for(name):
+    if name == WAVE_OWNED_STEPS_CASE:
+        text = scenario_for("wave-tripod-repeated-diagonal")
+        # Preserve the lead-in and first WAVE-to-TRIPOD request. Stop before
+        # the next gait switch, with time for the braked ownership probe.
+        text, next_switch, _ = text.partition("[[events]]\nat_ms = 45530\n")
+        if not next_switch:
+            raise ValueError("Expected a second WAVE entry after the owned-lift probe")
+        return (text.replace("duration_ms = 63500", "duration_ms = 45000")
+                + tripod_event(44_900, "STAND", .14, 0.0, 0.0, 0.0))
     if name == TRIPOD_CONTENTION_CASE:
         return scenario_for("wave-tripod-height-rise")
     if name in WAVE_OPENING_INTERRUPTION_CASES:
@@ -1434,6 +1444,61 @@ def physical_wave_landing(end, frames):
     return wave_landing_evidence(end["leg"], end["commit_ms"], end["at_ms"], frames)["loaded_at_end"]
 
 
+def audit_serial_wave_lifts(log, frames):
+    def indexed(kind):
+        rows = {}
+        for row in traces(log, kind):
+            seq = row["sample_id"]
+            if (seq in rows or seq not in frames or row["leg"] not in range(6)
+                    or row["time_us"] != FIRST_CONTROL_US + (seq - 1) * PERIOD_US):
+                raise ValueError("Invalid owned WAVE lift trace")
+            rows[seq] = row
+        return rows
+
+    starts = indexed("contact_wave_owned_start")
+    ends = indexed("contact_wave_owned_end")
+    started = sorted(starts)
+    finished = sorted(ends)
+    final_sample = max(frames, default=0)
+    phases = {}
+    if started:
+        phases = {(row["sample_id"], row["leg"]): row["planned_stance"]
+                  for row in traces(log, "foothold_reach_trace")
+                  if started[0] <= row["sample_id"] <= (finished[-1] if finished else final_sample)}
+    steps = []
+    for start, end, next_start in zip(started, finished, started[1:] + [final_sample + 1]):
+        leg = starts[start]["leg"]
+        support = starts[start]["support_mask"]
+        if not 0 < support < 64 or support.bit_count() != 3 or support & (1 << leg):
+            raise ValueError("Invalid support mask for owned WAVE lift")
+        if not start < end < next_start or ends[end]["leg"] != leg:
+            break
+        first_ms, last_ms = ((seq - 1) * PERIOD_US / 1000 for seq in (start, end))
+        evidence = wave_landing_evidence(leg, first_ms, last_ms, frames)
+        load_limit = PERIOD_US / 1e6
+        release_verified = all(
+            seq in frames
+            and frames[seq][1][leg][2] and 0 <= frames[seq][1][leg][1] <= load_limit
+            and all(contact and impulse > load_limit
+                    for foot, (_, impulse, contact) in enumerate(frames[seq][1]) if support & (1 << foot))
+            for seq in (start - 1, start))
+        exclusive = all(
+            phases.get((seq, foot)) is True
+            for seq in range(start, end) for foot in range(6) if foot != leg)
+        steps.append({
+            "leg": leg, "start_ms": first_ms, "end_ms": last_ms, "support_mask": support,
+            "peak_planar_speed_mps": max(frames[seq][0] for seq in range(start, end + 1)),
+            "release_verified": release_verified, "exclusive_ownership": exclusive,
+            "outcome": ends[end]["outcome"], **evidence,
+            "verified": (release_verified and exclusive and ends[end]["landed"] is True
+                         and evidence["complete_clearance_observation"] and evidence["loaded_at_end"]
+                         and last_ms - first_ms <= 580),
+        })
+    return {"starts": len(starts), "ends": len(ends), "steps": steps,
+            "two_verified_lifts": len(starts) == len(ends) == len(steps) == 2
+            and steps[0]["leg"] != steps[1]["leg"] and all(step["verified"] for step in steps)}
+
+
 def loaded_owned_wave_landings(events, frames):
     ends = {(e["leg"], e["commit_ms"]): e for e in events if e["event"] == "end"}
     proofs = []
@@ -2459,6 +2524,15 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
             elif not coupled:
                 result.setdefault("failures", []).append("live_alternate_loaded_unverified")
                 result["pass"] = False
+        if settings.get("HEXAPOD_NATIVE_CONTACT_WAVE_OWNED_STEPS") == "1" and simulator_ready:
+            try:
+                frames, _, _, _ = read_physics(sim_log)
+                result["serial_wave_lifts"] = audit_serial_wave_lifts(server_log, frames)
+            except (KeyError, ValueError) as error:
+                result["serial_wave_lifts"] = {"two_verified_lifts": False, "error": str(error)}
+            if not result["serial_wave_lifts"]["two_verified_lifts"]:
+                result["failures"].append("serial_wave_lifts_unverified")
+                result["pass"] = False
         if name == WAVE_RAISED_SUPPORT_CASE:
             # R2 lands on the 3 mm platform. The plane gap and normal load
             # independently establish raised support at the receiver handoff.
@@ -2481,6 +2555,19 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
             if not any(b == a + 1 for a, b in zip(loaded, loaded[1:])):
                 result["failures"].append("raised_group_support_not_observed")
                 result["pass"] = False
+        if name == WAVE_OWNED_STEPS_CASE:
+            # This scenario deliberately holds body progress and bypasses
+            # the ordinary exchange schedule. Keep those route results in
+            # the report and score the two-lift probe on its own evidence.
+            route_only = {"wave_step_incomplete", "wave_support_exchange_incomplete",
+                          "command_progress", "tripod_issued_start_not_exercised",
+                          "requested_tripod_kept_wave"}
+            probe_failures = [reason for reason in result["failures"] if reason not in route_only]
+            if invalid_velocity:
+                probe_failures.append("invalid_velocity")
+            result["focused_failures"] = probe_failures
+            result["focused_pass"] = (not probe_failures and
+                                      result.get("serial_wave_lifts", {}).get("two_verified_lifts") is True)
         if keep_traces or not result["pass"]:
             for filename, log in (("server.log.gz", server_log), ("sim.log.gz", sim_log)):
                 log.seek(0)
@@ -2497,7 +2584,7 @@ def main():
                         choices=(*CASES, *SCREEN_CASES, *NEIGHBORING_CASES, DOUBLE_EXCHANGE_CASE,
                                  LOW_HEIGHT_EXCHANGE_CASE, *WAVE_HEIGHT_CASES, WAVE_PREPARATION_CASE, WAVE_YAW_RAMP_CASE,
                                  *TRIPOD_INTERRUPTION_CASES, *TRIPOD_MIXED_CASES, *WAVE_OPENING_INTERRUPTION_CASES,
-                                 *TRIPOD_CONTENTION_CASES),
+                                 *TRIPOD_CONTENTION_CASES, WAVE_OWNED_STEPS_CASE),
                         help="Select a case, repeatable. Defaults to the recorded timing suite.")
     parser.add_argument("--extended", action="store_true", help="Also run neighboring timings and short bursts.")
     parser.add_argument("--reference", action="store_true", help="Disable the handoff transfer corrections.")
@@ -2555,6 +2642,8 @@ def main():
                         help="Raise a marginal fitted apex within the already-reserved unloaded ascent time.")
     parser.add_argument("--wave-exchange-reach-shift", action="store_true",
                         help="Screen a bounded stance shift and earlier descent for a deferred WAVE swing.")
+    parser.add_argument("--contact-wave-owned-steps", action="store_true",
+                        help="Probe two serial measured WAVE lifts with braked body demand")
     parser.add_argument("--contact-wave-fallback", action="store_true",
                         help="Use measured-support braking and WAVE continuation for a TRIPOD request after WAVE.")
     parser.add_argument("--tripod-return-traction", action="store_true",
@@ -2613,6 +2702,8 @@ def main():
         parser.error("Choose either --measured-handoff or --measured-handoff-shadow")
     if (args.measured_handoff or args.measured_handoff_shadow) and not args.wave_support_exchange:
         parser.error("--measured-handoff requires --wave-support-exchange")
+    if args.contact_wave_owned_steps and not args.contact_wave_fallback:
+        parser.error("--contact-wave-owned-steps requires --contact-wave-fallback")
     if args.contact_wave_fallback and not args.wave_support_exchange:
         parser.error("--contact-wave-fallback requires --wave-support-exchange")
     if args.body_foothold_shadow and not args.wave_support_exchange:
@@ -2653,6 +2744,8 @@ def main():
     if args.tripod_group_return and not args.tripod_measured_return:
         parser.error("--tripod-group-return requires --tripod-measured-return")
     cases = list(dict.fromkeys(args.case)) if args.case else list(CASES) + (list(SCREEN_CASES) if args.extended else [])
+    if WAVE_OWNED_STEPS_CASE in cases and not args.contact_wave_owned_steps:
+        parser.error("The owned-steps case requires --contact-wave-owned-steps")
     if set(TRIPOD_CONTENTION_CASES).intersection(cases) and not (
             args.tripod_bounded_return and args.wave_support_exchange):
         parser.error("The contention cases require --tripod-bounded-return and --wave-support-exchange")
@@ -2708,6 +2801,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_SUPPORT_EXCHANGE"] = "1"
     if args.contact_wave_fallback:
         settings["HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK"] = "1"
+    if args.contact_wave_owned_steps:
+        settings["HEXAPOD_NATIVE_CONTACT_WAVE_OWNED_STEPS"] = "1"
     if args.measured_handoff:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:
@@ -2760,9 +2855,15 @@ def main():
     def run(name):
         print(f"Running {name}", flush=True)
         result = run_case(name, directory / name, binaries, args.keep_traces, env, settings)
-        print(f"{name} {'PASS' if result['pass'] else 'FAIL'} "
-              f"{result.get('swings_cleared', '?')}/{result.get('swings_scored', '?')} swings "
-              f"{', '.join(result['failures'])}", flush=True)
+        if name == WAVE_OWNED_STEPS_CASE:
+            proof = result.get("serial_wave_lifts", {}).get("steps", ())
+            print(f"{name} {'PASS' if result['focused_pass'] else 'FAIL'} "
+                  f"{sum(lift['verified'] for lift in proof)}/2 verified owned lifts "
+                  f"{', '.join(result['focused_failures'])}", flush=True)
+        else:
+            print(f"{name} {'PASS' if result['pass'] else 'FAIL'} "
+                  f"{result.get('swings_cleared', '?')}/{result.get('swings_scored', '?')} swings "
+                  f"{', '.join(result['failures'])}", flush=True)
         return result
 
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
@@ -2780,7 +2881,7 @@ def main():
         "binaries_sha256": binary_hashes,
         "cases": results,
     }, indent=2, allow_nan=False) + "\n")
-    return 0 if all(r["pass"] for r in results) else 1
+    return 0 if all(r.get("focused_pass", r["pass"]) for r in results) else 1
 
 
 if __name__ == "__main__":

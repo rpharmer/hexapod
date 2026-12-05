@@ -27,6 +27,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     TRIPOD_MIXED_CASES,
     apply_interruption_expectations,
     audit_contact_wave_fallback,
+    audit_serial_wave_lifts,
     audit_measured_tripod_returns,
     audit_tripod_interruption,
     couple_live_alternate_loaded,
@@ -1181,6 +1182,37 @@ def test_wave_fallback_requires_achieved_motion_and_loaded_return():
           "holding through the segment must be distinguished from continuation")
 
 
+def test_serial_wave_lifts_require_independent_raw_evidence():
+    frames = {seq: (0.0, loaded_feet()) for seq in range(1, 15)}
+    rows = []
+    support = (1 << 1) | (1 << 3) | (1 << 4)
+    for leg, start, end in ((0, 2, 7), (2, 9, 14)):
+        for seq in (start - 1, start):
+            frames[seq][1][leg] = foot(impulse=0.0)
+        for seq in (start + 1, start + 2):
+            frames[seq][1][leg] = foot(height=.004, impulse=0.0, contact=False)
+        common = {"schema_version": 1, "leg": leg}
+        rows.append(dict(kind="contact_wave_owned_start", **common, time_us=time_us(start),
+                         sample_id=start, support_mask=support))
+        rows.append(dict(kind="contact_wave_owned_end", **common, time_us=time_us(end),
+                         sample_id=end, landed=True, outcome=1))
+        for seq in range(start, end):
+            for other in range(6):
+                rows.append({"kind": "foothold_reach_trace", "schema_version": 1,
+                             "sample_id": seq, "leg": other, "planned_stance": other != leg})
+
+    def assess():
+        log = io.BytesIO("\n".join(json.dumps(row, separators=(",", ":")) for row in rows).encode())
+        return audit_serial_wave_lifts(log, frames)
+
+    check(assess()["two_verified_lifts"], "two independent measured lifts must pass the probe")
+    frames[14][1][2] = foot(impulse=0.0)
+    check(not assess()["two_verified_lifts"], "reported landing must have two loaded raw samples")
+    frames[14][1][2] = foot()
+    next(row for row in rows if row["kind"] == "foothold_reach_trace" and row["leg"] == 1)["planned_stance"] = False
+    check(not assess()["two_verified_lifts"], "a competing departure invalidates ownership")
+
+
 def main():
     test_positive_ownership_stop_restart()
     test_negative_missing_exposure()
@@ -1210,6 +1242,7 @@ def main():
     test_staged_departure_requires_clearance_at_cutoff()
     test_tripod_receiver_interval_and_overlap_are_observational()
     test_wave_fallback_requires_achieved_motion_and_loaded_return()
+    test_serial_wave_lifts_require_independent_raw_evidence()
     print("ok")
 
 

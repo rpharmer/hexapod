@@ -725,7 +725,8 @@ LegTargets BodyController::update(const RobotState& est,
                                   bool allow_independent_wave_fit,
                                   TripodReturnPolicy return_policy,
                                   const RobotState* raw_sim_sample,
-                                  bool search_wave_pair_order) {
+                                  bool search_wave_pair_order,
+                                  bool hold_planar_body) {
     LegTargets out{};
     released_held_feet_ = {};
     tripod_travel_previews_ = {};
@@ -1170,10 +1171,15 @@ LegTargets BodyController::update(const RobotState& est,
     }
     const BodyVelocityCommand baseline_motion =
         bodyVelocityForFootPlanning(kinematic_est, kinematic_twist, foot_estimator_blend_ * trust_scale);
-    const BodyVelocityCommand body_mot = native_motion_tracking_.update(
-        kinematic_est,kinematic_twist,baseline_motion,walking,dt_s,duty/f_hz,motion_pi,native_bundle||nativePiComponentResetSelected(),
+    BodyVelocityCommand body_mot = native_motion_tracking_.update(
+        kinematic_est,kinematic_twist,baseline_motion,walking && !hold_planar_body,dt_s,duty/f_hz,motion_pi,native_bundle||nativePiComponentResetSelected(),
         native_bundle||nativeLateralFeedforwardSelected(),native_bundle||nativeLateralIntegralSelected(),
         retime_delayed_swing, tripod_exchange && tripod_exchange->group_owns_stance);
+    if (hold_planar_body) {
+        body_mot.linear_mps.x = 0.0;
+        body_mot.linear_mps.y = 0.0;
+        body_mot.angular_radps.z = 0.0;
+    }
     const bool foot_tracking=(native_bundle||nativeFootTrackingSelected())&&native_motion_tracking_.diagnostics().active;
     // Resolve the complete swing with the same corrected nominal motion as
     // stance: touchdown tangent, capture bound and motion-scaled clearance.
@@ -1411,20 +1417,26 @@ LegTargets BodyController::update(const RobotState& est,
             }
         }
     }
-    const bool raw_wave_contact = prepare_backup && observed_wave_load && raw_sim_sample &&
-        raw_sim_sample->valid && raw_sim_sample->bus_ok && raw_sim_sample->sample_id == est.sample_id &&
-        raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
+    const auto* active_reservation = wave_step ? wave_step->supportReservation() : nullptr;
+    const bool paired_sim_load = raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+        raw_sim_sample->sample_id == est.sample_id && raw_sim_sample->has_foot_contact_observation &&
+        raw_sim_sample->has_foot_normal_impulse;
+    const bool raw_wave_contact = prepare_backup && observed_wave_load && paired_sim_load;
+    const bool hold_receiver_load = hold_planar_body && active_reservation &&
+        active_reservation->allow_prequalified_backups && measured_pose_valid &&
+        paired_sim_load && command_dt_s >= .001 && command_dt_s < .05;
     unsigned projected_load_mask = 0;
     std::array<double, kNumLegs> projected_load_n{};
-    if (!raw_wave_contact) {
+    if (!raw_wave_contact && !hold_receiver_load) {
         wave_support_load_sample_ = 0;
     } else {
         constexpr double kForceWindowS = .5 / hexapod_dynamics::kServoOmegaN;
         constexpr double kForceLeadS = 1.0 / hexapod_dynamics::kServoOmegaN;
         const bool consecutive = wave_support_load_sample_ && est.sample_id == wave_support_load_sample_ + 1;
-        const double alpha = -std::expm1(-dt_s / kForceWindowS);
+        const double load_dt_s = raw_wave_contact ? dt_s : command_dt_s;
+        const double alpha = -std::expm1(-load_dt_s / kForceWindowS);
         for (int foot = 0; foot < kNumLegs; ++foot) {
-            const double measured = raw_sim_sample->foot_normal_impulse_ns[foot] / dt_s;
+            const double measured = raw_sim_sample->foot_normal_impulse_ns[foot] / load_dt_s;
             const double load = std::isfinite(measured) && measured >= 0.0 ? measured : 0.0;
             auto& filtered = wave_support_filtered_load_n_[foot];
             const double falling = consecutive ? std::min(load - filtered, 0.0) / kForceWindowS : 0.0;
@@ -1436,7 +1448,6 @@ LegTargets BodyController::update(const RobotState& est,
         }
         wave_support_load_sample_ = est.sample_id;
     }
-    const auto* active_reservation = wave_step ? wave_step->supportReservation() : nullptr;
     const bool preparing_standby = raw_wave_contact && coordinate_wave_transfer && wave_receiving_group_ &&
         wave_exchange_donor_ >= 0 && ((active_reservation && active_reservation->backupsEnabled()) ||
             (wave_exchange_window_ && wave_exchange_window_->contains(exchange_now) &&
@@ -5948,6 +5959,34 @@ LegTargets BodyController::update(const RobotState& est,
                          omega.x * held.y - omega.y * held.x};
                 last_emitted_target_[leg] = held;
                 have_last_emitted_target_[leg] = true;
+            }
+        }
+    }
+
+    if (hold_receiver_load) {
+        const unsigned receivers = active_reservation->primary_mask | active_reservation->standby_mask;
+        double total_n = 0.0;
+        unsigned count = 0;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!(receivers & (1u << leg)) || !safety.leg_enabled[leg]) continue;
+            total_n += wave_support_filtered_load_n_[leg];
+            ++count;
+        }
+        if (count && total_n > 0.0) {
+            // Keep lightly loaded receivers available to catch a transfer.
+            // Half the equal share leaves the other half of the weight free
+            // to follow the actual wrench distribution. Adjust world Z only.
+            const double reserve_share = 0.5 / count;
+            const Vec3 world_up = measured_rotation.transpose() * Vec3{0, 0, 1};
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                if (!(receivers & (1u << leg)) || !safety.leg_enabled[leg]) continue;
+                const double deficit = std::max(0.0, reserve_share - wave_support_filtered_load_n_[leg] / total_n);
+                const Vec3 before = out.feet[leg].pos_body_m;
+                const Vec3 lowered = before - world_up * (contact_foot_response::kMaxTouchdownExtensionM * deficit);
+                const auto target = foot_reachability::clampFootPositionAlongStroke(
+                    geometry_.legGeometry[leg], &before, lowered, kFootReachInsetM);
+                out.feet[leg].pos_body_m = target.pos_body_m;
+                last_emitted_target_[leg] = target.pos_body_m;
             }
         }
     }

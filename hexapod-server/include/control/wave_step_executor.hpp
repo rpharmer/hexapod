@@ -22,6 +22,10 @@ public:
         std::uint64_t initial_triangles{};
         bool allow_interval_continuation{};
         bool allow_apex_search{};
+        // Entry-qualified receivers remain available while the same stance
+        // reservation owns them. Substitution still requires live load and margin.
+        bool allow_prequalified_backups{};
+        bool allow_late_vertical_landing{};
         [[nodiscard]] bool backupsEnabled() const { return standby_mask != 0; }
     };
     struct SupportSample {
@@ -31,6 +35,7 @@ public:
         std::uint64_t backup_triangles{};
         bool interval_supported{};
         std::array<double, kNumLegs> toe_world_z{};
+        std::uint64_t interval_triangles{};
     };
     static constexpr double kMaximumSwingS = .500;
     static constexpr double kLandingGraceS = .080;
@@ -95,7 +100,7 @@ public:
         loaded_landing_window_s_ = loaded_landing_window_s;
         confirmed_delay_s_ = 0.0;
         contact_ticks_ = loaded_landing_ticks_ = clear_ticks_ = 0;
-        flew_ = false;
+        flew_ = vertical_flight_confirmed_ = false;
         descent_extension_m_ = apex_extension_m_ = 0.0;
         last_outcome_.reset();
         return true;
@@ -174,6 +179,7 @@ public:
         if (sample - last_sample_ != 1) {
             clear_ticks_ = contact_ticks_ = loaded_landing_ticks_ = 0;
             previous_landing_triangles_ = previous_backup_triangles_ = 0;
+            if (support_ && support_->allow_prequalified_backups) support_->initial_triangles = 0;
             previous_support_grounded_ = false;
         }
         const double previous_elapsed = elapsedSeconds(last_us_);
@@ -190,15 +196,22 @@ public:
                 elapsed >= plan_->descent_start_s - 1e-9) {
                 flew_ = clear_ticks_ >= 2;
             }
+            if (support_ && support_->allow_late_vertical_landing &&
+                elapsed >= plan_->descent_start_s && clear_ticks_ >= 2) {
+                // Clearance acquired after the horizontal cutoff verifies
+                // flight for the return. It cannot start horizontal motion.
+                vertical_flight_confirmed_ = true;
+            }
         } else if (!flew_ && clear_ticks_ >= 2) {
             confirmed_delay_s_ = descentDelay(elapsed);
             flew_ = true;
         }
+        const bool observed_flight = flew_ || vertical_flight_confirmed_;
         const double arrival = plan_->arrival_s + descentDelay(elapsed);
         contact_ticks_ = contact && elapsed >= arrival - 1e-9
             ? std::min(2u, contact_ticks_ + 1) : 0;
         if (support_) {
-            const bool landed_sample = support && flew_ && contact_ticks_ && loaded;
+            const bool landed_sample = support && observed_flight && contact_ticks_ && loaded;
             auto landing_triangles = landed_sample ? support->incoming_triangles : std::uint64_t{0};
             if (landed_sample && support_->backupsEnabled() && support->outgoing_loaded) {
                 // A loaded landing can finish while the current triangle
@@ -209,20 +222,41 @@ public:
             previous_landing_triangles_ = landing_triangles;
             const auto available = support && support_->backupsEnabled()
                 ? support->backup_triangles : std::uint64_t{0};
-            const auto confirmed = available & previous_backup_triangles_;
+            const auto qualified = support_->allow_prequalified_backups
+                ? previous_backup_triangles_ | support_->initial_triangles
+                : previous_backup_triangles_;
+            const auto confirmed = available & qualified;
+            const auto interval_backups = support && support_->allow_prequalified_backups
+                ? support->interval_triangles & previous_backup_triangles_ & support_->initial_triangles
+                : std::uint64_t{0};
             previous_backup_triangles_ = available;
             if (!support) return end(Outcome::SupportLost);
             if (!support->outgoing_loaded) {
-                bool keep_interval = support_->allow_interval_continuation &&
-                    previous_support_grounded_ && support->interval_supported;
-                for (int foot = 0; keep_interval && foot < kNumLegs; ++foot) {
-                    if (current_support_mask_ & (1u << foot)) {
-                        keep_interval = std::abs(support->toe_world_z[foot] - previous_support_z_[foot]) <= .001;
+                const auto stayed_planted = [&](unsigned mask) {
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        if ((mask & (1u << foot)) &&
+                            !(std::abs(support->toe_world_z[foot] - previous_support_z_[foot]) <= .001)) return false;
+                    }
+                    return true;
+                };
+                unsigned interval_mask = 0;
+                if (support_->allow_interval_continuation && previous_support_grounded_) {
+                    if (support->interval_supported && stayed_planted(current_support_mask_)) {
+                        interval_mask = current_support_mask_;
+                    } else if (!confirmed) {
+                        for (auto remaining = interval_backups; remaining; remaining &= remaining - 1) {
+                            const unsigned mask = std::countr_zero(remaining);
+                            if (stayed_planted(mask)) {
+                                interval_mask = mask;
+                                break;
+                            }
+                        }
                     }
                 }
-                if (keep_interval) {
-                    // Keep the current triangle through a single endpoint gap.
-                    // Any backup proof still comes from fresh endpoint samples.
+                if (interval_mask) {
+                    current_support_mask_ = interval_mask;
+                    // Preserve a grounded reservation for one measured load
+                    // interval. Wait for endpoint contact before landing proof.
                     interval_continuation_ = true;
                     previous_landing_triangles_ = 0;
                 } else if (confirmed) {
@@ -238,8 +272,8 @@ public:
             if (loaded_landing_ticks_ >= 2) return end(Outcome::Landed);
         }
         if (elapsed >= plan_->duration_s - 1e-9 && contact_ticks_ >= 2 &&
-            (!flew_ || (!loaded_landing_window_s_ && !support_))) {
-            return end(flew_ ? Outcome::Landed : Outcome::MissedLift);
+            (!observed_flight || (!loaded_landing_window_s_ && !support_))) {
+            return end(observed_flight ? Outcome::Landed : Outcome::MissedLift);
         }
         if (elapsed >= deadline - 1e-9) return end(Outcome::LandingTimeout);
         // Once the contact-referenced command reaches its landing waypoint,
@@ -253,7 +287,7 @@ public:
             apex_extension_m_ = std::min(kMaximumApexCorrectionM, apex_extension_m_ +
                                         kMaximumApexCorrectionM * dt / kLandingGraceS);
         }
-        if (flew_ && needs_search && elapsed > search_begin_s) {
+        if (observed_flight && needs_search && elapsed > search_begin_s) {
             const double search_dt = elapsed - std::max(previous_elapsed, search_begin_s);
             const double depth = contact_foot_response::kMaxTouchdownExtensionM;
             descent_extension_m_ = std::min(depth, descent_extension_m_ + depth * search_dt / kLandingGraceS);
@@ -375,6 +409,7 @@ private:
     unsigned contact_ticks_{};
     unsigned loaded_landing_ticks_{};
     bool flew_{};
+    bool vertical_flight_confirmed_{};
     bool follow_ground_{};
     bool staged_departure_{};
     bool alternate_touchdown_{};

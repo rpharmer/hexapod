@@ -9,10 +9,12 @@
 #include "motion_intent_utils.hpp"
 #include "native_foot_tracking_screen.hpp"
 #include "requested_motion_change.hpp"
+#include "servo_dynamics_clamp.hpp"
 #include "support_assessment.hpp"
 #include "support_exchange_preview.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -460,6 +462,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         const char* value = std::getenv("HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK");
         return value && std::string_view(value) == "1";
     }();
+    static const bool contact_wave_owned_steps = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_CONTACT_WAVE_OWNED_STEPS");
+        return value && std::string_view(value) == "1";
+    }();
     auto& fallback = contact_wave_fallback_;
     const bool requested_tripod = contact_wave_enabled && waveSupportExchangeEnabled() &&
         (estimated.probabilistic_control.native_simulation_bundle || fallback.active) &&
@@ -473,6 +479,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     double fallback_scale = 0.0;
     bool restart_fallback_wave = false;
     std::uint64_t confirmed_support = 0;
+    unsigned released_legs = 0;
+    bool settled_support = false;
     if (fallback.active) {
         fallback_intent = requested_intent;
         fallback_intent.gait = GaitType::WAVE;
@@ -485,40 +493,66 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             std::isfinite(pose.twist_pos_rad.z) &&
             std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y) <= kWaveSwingTiltLimitRad;
         bool all_planted = valid && !wave_step_.active();
+        const auto& policy = command_governor_.config();
+        const double speed = std::hypot(pose.body_trans_mps.x, pose.body_trans_mps.y);
+        const double rates = vecNorm(pose.twist_vel_radps.raw());
+        const bool body_rate_ok = std::isfinite(rates) && rates <= policy.body_rate_soft_radps;
         if (valid) {
             const auto& geometry = geometry_config::activeHexapodGeometry();
             auto support = assessSupportState(estimated, fallback_intent, last_gait_state_, geometry, safety_state);
             support.foot_xy_body_m = support.actual_foot_xy_body_m;
             projectWaveSupportToGravityPlane(support, estimated, geometry);
+            unsigned unloaded = 0;
             for (int leg = 0; leg < kNumLegs; ++leg) {
                 const bool planted = safety_state.leg_enabled[leg] && body_.emittedStance(leg) &&
                     raw_sim_sample->foot_contacts[leg] &&
                     support.support_point_source[leg] == SupportPointSource::JointFk;
                 all_planted &= planted;
-                if (planted && waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s, true)) {
+                if (!planted) continue;
+                const double load_n = raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s;
+                if (waveSwingFootLoaded(true, load_n, true)) {
                     loaded |= 1u << leg;
+                } else if (std::isfinite(load_n) && load_n >= 0.0) {
+                    unloaded |= 1u << leg;
                 }
             }
-            const LocomotionStabilityConfig policy{};
-            const double margin = policy.min_margin_required_m +
+            const LocomotionStabilityConfig stability{};
+            const double margin = stability.min_margin_required_m +
                 std::clamp(.04 * std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y), 0.0, .05);
-            const auto triangles = waveLoadedTriangles(support, loaded, loaded, margin, policy.support_inset_m);
+            auto triangles = waveLoadedTriangles(support, loaded, loaded, margin, stability.support_inset_m);
+            if (contact_wave_owned_steps) {
+                // The ordinary low-speed gate includes deliberate walking.
+                // A held step can spend only the minimum support margin on residual
+                // body motion over the swing and its confirmation window.
+                double radius_m = 0.0;
+                for (int leg = 0; leg < kNumLegs; ++leg) {
+                    if (!(loaded & (1u << leg))) continue;
+                    const auto& foot = support.foot_xy_body_m[leg];
+                    radius_m = std::max(radius_m, std::hypot(foot.x, foot.y));
+                }
+                const double toe_speed = speed + radius_m * rates;
+                const double owner_s = WaveStepExecutor::kMaximumSwingS + WaveStepExecutor::kLandingGraceS;
+                if (!(toe_speed * owner_s <= stability.min_margin_required_m)) triangles = 0;
+            }
             if (estimated.sample_id > fallback.sample_id) {
-                if (estimated.sample_id == fallback.sample_id + 1) confirmed_support = triangles & fallback.triangles;
+                if (estimated.sample_id == fallback.sample_id + 1) {
+                    confirmed_support = triangles & fallback.triangles;
+                    released_legs = unloaded & fallback.unloaded;
+                }
+                fallback.unloaded = unloaded;
                 fallback.sample_id = estimated.sample_id;
                 fallback.triangles = triangles;
             }
         } else {
             fallback.sample_id = 0;
             fallback.triangles = 0;
+            fallback.unloaded = 0;
         }
-        const auto& policy = command_governor_.config();
-        const double speed = std::hypot(pose.body_trans_mps.x, pose.body_trans_mps.y);
-        const double rates = vecNorm(pose.twist_vel_radps.raw());
-        const bool body_rate_ok = std::isfinite(rates) && rates <= policy.body_rate_soft_radps;
-        if (!confirmed_support || !body_rate_ok) {
+        settled_support = confirmed_support && all_planted && body_rate_ok &&
+            speed <= policy.low_speed_planar_cutoff_mps;
+        if (contact_wave_owned_steps || !confirmed_support || !body_rate_ok) {
             fallback.braking = true;
-        } else if (all_planted && speed <= policy.low_speed_planar_cutoff_mps) {
+        } else if (settled_support) {
             restart_fallback_wave = fallback.braking;
             fallback.braking = false;
         }
@@ -539,6 +573,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
     const MotionIntent& intent = fallback.active ? fallback_intent : requested_intent;
     const bool braking_wave = fallback.active && fallback.braking;
+    const bool owned_fallback = fallback.active && contact_wave_owned_steps;
     static const bool return_traction_screen = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_TRIPOD_RETURN_TRACTION_SCREEN");
         return value && std::string_view(value) == "1";
@@ -1047,6 +1082,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                     const unsigned donor = 1u << leg;
                     reserved_sample->backup_triangles = waveLoadedTriangles(
                         support, observed, pool, margin, policy.support_inset_m);
+                    if (reservation->allow_prequalified_backups && anchors_reachable) {
+                        reserved_sample->interval_triangles = waveLoadedTriangles(
+                            support, interval_loaded, pool, margin, policy.support_inset_m);
+                    }
                     if (loaded) {
                         reserved_sample->incoming_triangles = waveLoadedTriangles(
                             support, observed, pool | donor, margin, policy.support_inset_m)
@@ -1062,7 +1101,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             }
         }
         const auto outcome = wave_step_.observe(command_clock.value, estimated.sample_id, usable,
-                                                contacting, gap, loaded, false, reserved_sample);
+                                                contacting, gap, loaded, owned_fallback && fallback.owns_step,
+                                                reserved_sample);
         if (outcome == WaveStepExecutor::Outcome::Running) {
             if (trace_steps && (wave_step_.usedIntervalContinuation() ||
                                 previous_support_mask != wave_step_.currentSupportMask())) {
@@ -1074,6 +1114,23 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             gait_state.phase[leg] = duty + (1.0 - duty) * wave_step_.phase(command_clock.value, control_dt_s);
             gait_state.in_stance[leg] = false;
         } else {
+            if (owned_fallback && fallback.owns_step) {
+                fallback.owns_step = false;
+                if (outcome == WaveStepExecutor::Outcome::Landed) {
+                    fallback.completed_legs |= 1u << leg;
+                } else {
+                    fallback.step_failed = true;
+                }
+                if (trace_steps) {
+                    std::fprintf(stderr,
+                        "{\"kind\":\"contact_wave_owned_end\",\"schema_version\":1,\"time_us\":%llu,\"sample_id\":%llu,"
+                        "\"leg\":%d,\"landed\":%s,\"outcome\":%d}\n",
+                        static_cast<unsigned long long>(command_clock.value),
+                        static_cast<unsigned long long>(estimated.sample_id), leg,
+                        outcome == WaveStepExecutor::Outcome::Landed ? "true" : "false",
+                        static_cast<int>(outcome));
+                }
+            }
             if (outcome == WaveStepExecutor::Outcome::Landed && wave_step_.followsGround()) {
                 contact_referenced_landing_us_ = command_clock.value;
                 if (wave_step_.stagedDeparture()) completed_staged_wave_leg = leg;
@@ -1086,6 +1143,61 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 outcome == WaveStepExecutor::Outcome::MissedLift ? "missed_lift" :
                 outcome == WaveStepExecutor::Outcome::LandingTimeout ? "landing_timeout" :
                 outcome == WaveStepExecutor::Outcome::SupportLost ? "support_lost" : "interrupted");
+        }
+    }
+    // Probe two serialized lifts with zero planar and yaw demand. The
+    // settled hold establishes release proof independently of gait phase.
+    if (owned_fallback && native_wave_step && settled_support && !fallback.step_failed &&
+        std::popcount(fallback.completed_legs) < 2 && !wave_step_.active()) {
+        const auto& geometry = geometry_config::activeHexapodGeometry();
+        const SupportExchangePose stationary{pose.body_trans_m, pose.twist_pos_rad, {}, {}};
+        const unsigned candidates = released_legs & ~fallback.completed_legs;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            const unsigned donor = 1u << leg;
+            if (!(candidates & donor) || !usable_joint_positions(leg)) continue;
+            std::uint64_t triangles = confirmed_support;
+            for (auto remaining = triangles; remaining; remaining &= remaining - 1) {
+                const unsigned mask = std::countr_zero(remaining);
+                if (mask & donor) triangles &= ~(std::uint64_t{1} << mask);
+            }
+            if (!triangles) continue;
+            const Vec3 landing = stationary.toWorld(
+                LegFK{}.footInBodyFrame(estimated.leg_states[leg], geometry.legGeometry[leg]).pos_body_m, 0.0);
+            // The held foot can differ from its issued stance target. Start
+            // at the issued target so the first tick stays on the rate envelope.
+            const auto& issued = issued_targets->leg_states[leg];
+            const auto plan = fitWaveWorldDeparture(stationary, geometry.legGeometry[leg],
+                issued, issued, landing,
+                WaveStepExecutor::kMaximumSwingS, WaveStepExecutor::kLandingGraceS,
+                control_dt_s, walkSlewNoLoadFraction());
+            if (!plan) {
+                if (trace_steps && command_clock.value % 100'000 == 7'000) {
+                    std::fprintf(stderr, "[contact-wave-owned-fit] time_us=%llu leg=%d refused\\n",
+                        static_cast<unsigned long long>(command_clock.value), leg);
+                }
+                continue;
+            }
+            WaveStepExecutor::SupportReservation reservation;
+            reservation.initial_triangles = triangles;
+            reservation.primary_mask = std::countr_zero(triangles);
+            reservation.standby_mask = ((1u << kNumLegs) - 1u) & ~(reservation.primary_mask | donor);
+            reservation.allow_interval_continuation = true;
+            reservation.allow_prequalified_backups = true;
+            reservation.allow_late_vertical_landing = true;
+            if (!wave_step_.commit(leg, command_clock.value, estimated.sample_id, true,
+                    *plan, landing.z, true, 0.0, WaveStepExecutor::kLandingGraceS, reservation)) continue;
+            fallback.owns_step = true;
+            gait_state.in_stance[leg] = false;
+            gait_state.phase[leg] = std::nextafter(gait_state.duty_factor, 1.0);
+            gait_state.stability_hold_stance[leg] = false;
+            if (trace_steps) {
+                std::fprintf(stderr,
+                    "{\"kind\":\"contact_wave_owned_start\",\"schema_version\":1,\"time_us\":%llu,\"sample_id\":%llu,"
+                    "\"leg\":%d,\"support_mask\":%u}\n",
+                    static_cast<unsigned long long>(command_clock.value),
+                    static_cast<unsigned long long>(estimated.sample_id), leg, reservation.primary_mask);
+            }
+            break;
         }
     }
     const bool manage_tripod_return = return_traction_screen && exchange_enabled &&
@@ -1448,7 +1560,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                              ? &wave_step_deferred_ : nullptr,
                          !braking_wave && !handoff.restart_release && (!coordinated_wave_exchange || wave_step_admit_),
                          return_policy,
-                         raw_sim_sample, coordinated_wave_exchange && native_wave_step && wave_step_admit_);
+                         raw_sim_sample, !owned_fallback && coordinated_wave_exchange &&
+                             native_wave_step && wave_step_admit_,
+                         owned_fallback && (!wave_step_.active() || fallback.owns_step));
         (void)body_scope;
         return targets;
     }();

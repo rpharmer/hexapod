@@ -1299,3 +1299,48 @@ The [broader roadmap](LOCOMOTION_ROADMAP.md) covers follow-on qualification.
 **Physical work is deferred.** Keep rail-off checks, on-robot sensor work,
 bench trials and powered floor trials parked until separately authorized.
 Simulation and host-side mocked preparation can proceed.
+
+### Serialized WAVE lifts under measured support
+
+The first `39.000 s` WAVE-to-TRIPOD request in the repeated-diagonal route
+is the lead-in for this probe. Brake translation and yaw, and hold stance
+while the last outgoing flight drains. Keep the body-motion feedback from
+reintroducing differential travel in the hold. Before authorizing lift, require
+two consecutive samples with a planted, unloaded donor and the same
+gravity-plane support triangle. The measured residual motion at each sample
+must fit within the 8 mm support margin over the existing owner window.
+
+Seed the vertical trajectory from the last issued target and return to the
+measured ground point. A reachable path provides joint rate feasibility.
+Actual clearance and two loaded samples decide touchdown. Limit the probe to
+two different legs, with no overlap. Keep the body braked between them and
+stop further departures when the first ownership attempt fails. The
+`serial_wave_lifts` evidence in the report checks raw release load, clearance,
+exclusive ownership and landing load independently of the runtime verdict.
+
+| Step in the investigation | Result |
+| --- | --- |
+| Braked command and direct WAVE executor | The fit initially tried to move from issued yaw/XY to measured XY within one command tick. With the issued seed, leg 4 cleared 9.1 mm and returned at 0.86–0.87 N. Body-motion feedback had still commanded translation and yaw during the brake, and the chassis moved 16.2 mm. |
+| Hold the feedback and wait for residual motion to settle | In the selected lift, measured drift fell to 0.11 mm before support ended. The load switched from triangle mask 26 to 38. Mask 26 met the measured support rules again at the next changeover, but the immediately previous sample did not contain it. |
+| Retain entry-qualified backups within the owned stance | Use a currently loaded, viable backup when it was qualified by both release samples. A sample gap clears that prior qualification. Two support substitutions carried the lift to 5.7 mm. Support then failed with both weak alternatives around 0.94–0.95 N, just below the 1 N gate. Planar drift through that attempt was 0.39 mm. |
+| Add bounded normal-load feedback | A weak receiver still had 1.44 N of measured interval load when its endpoint contact bit dropped. The other viable triangle had lost load, so the active swing stopped after 205 ms. |
+| Bridge a single supported interval with a grounded backup | Check the previous grounded sample, live interval impulse, margin and less than or equal to 1 mm of receiver height change. The first step of the sequence cleared 5.8 mm and finished with 2.42–2.51 N. The second cleared 2.02 mm and reloaded to 5.23–5.31 N. Its first verified flight came 265 ms after release, after the horizontal cutoff. The executor had no flight proof for touchdown despite the physical return. |
+| Separate actual flight from permission to move sideways | Both legs finished inside their 500 ms windows. Late clearance qualified the vertical return without unlocking a horizontal transfer. No competing departures were recorded. |
+
+| Leg index | Peak clearance | Final two normal-load samples | Chassis drift |
+| --- | ---: | ---: | ---: |
+| 0 | 5.79 mm | 2.42 / 2.51 N | 0.63 mm |
+| 2 | 2.02 mm | 5.23 / 5.31 N | 2.03 mm |
+
+The 45-second probe completed all 9,000 steps with no runtime errors.
+The experiment passes the two-lift screen. The broader route score stays
+open because the probe intentionally holds body progress. The second lift
+had only 0.02 mm of clearance reserve over the 2 mm flight gate. Evaluate
+that reserve and add a small measured foothold displacement before allowing
+body travel through the fallback. Continue to qualify the original route
+separately.
+
+Simulation artifacts for these trials are in
+`/mnt/d/hexapod-wsl-recovery/tripod-owned-step.pv7g8V`. The default-off
+repeated-diagonal control passed 294/294 swings over 12,700 steps with the
+same physics digest as the previous campaign control.
