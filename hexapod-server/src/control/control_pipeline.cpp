@@ -865,6 +865,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             if (!ordinary.active()) ordinary = {};
         }
     }
+    int completed_staged_wave_leg = -1;
     if (wave_step_.active()) {
         const int leg = wave_step_.leg();
         // Keep an owned measured return alive when ordinary WAVE admission
@@ -968,6 +969,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         } else {
             if (outcome == WaveStepExecutor::Outcome::Landed && wave_step_.followsGround()) {
                 contact_referenced_landing_us_ = command_clock.value;
+                if (wave_step_.stagedDeparture()) completed_staged_wave_leg = leg;
             }
             wave_step_finished_[leg] = !gait_state.in_stance[leg];
             wave_step_recovery = outcome == WaveStepExecutor::Outcome::LandingTimeout ||
@@ -995,7 +997,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         raw_sim_sample->has_foot_contact_observation ? &raw_sim_sample->foot_contacts : nullptr;
     const TripodSupportExchange::Sample exchange_sample{estimated, safety_state,
         geometry_config::activeHexapodGeometry(), governed_intent.gait, command_clock.value, control_dt_s,
-        manage_tripod_return, reserve_measured_return, reserve_tripod_group, raw_sim_contacts};
+        manage_tripod_return, reserve_measured_return, reserve_tripod_group, raw_sim_contacts,
+        completed_staged_wave_leg};
     const bool commanded_stop = intent.requested_mode == RobotMode::STAND &&
         active_mode == RobotMode::STAND && bus_ok && !safety_state.inhibit_motion && !safety_state.torque_cut;
     // Pre-slew requested demand: slew-limited cmd_twist cannot reverse past the

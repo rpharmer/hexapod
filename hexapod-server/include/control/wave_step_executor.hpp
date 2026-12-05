@@ -84,6 +84,7 @@ public:
         interval_continuation_ = false;
         current_support_mask_ = support ? support->primary_mask : 0;
         plan_ = plan;
+        staged_departure_ = plan.world_departure.has_value();
         leg_ = leg;
         committed_us_ = start_us_ = last_us_ = now;
         last_sample_ = sample;
@@ -265,6 +266,8 @@ public:
     [[nodiscard]] double duration() const { return plan_->duration_s; }
     [[nodiscard]] double groundZ() const { return ground_z_m_; }
     [[nodiscard]] bool followsGround() const { return follow_ground_; }
+    // Kept with the release identity even when a bounded descent replaces the flight.
+    [[nodiscard]] bool stagedDeparture() const { return staged_departure_; }
     // A changed foothold may use a fresh paired simulator contact and load for
     // landing proof. It uses the ordinary clearance evidence during ascent.
     [[nodiscard]] bool needsAlternateLandingSample(std::uint64_t now) const {
@@ -373,6 +376,7 @@ private:
     unsigned loaded_landing_ticks_{};
     bool flew_{};
     bool follow_ground_{};
+    bool staged_departure_{};
     bool alternate_touchdown_{};
     std::optional<Outcome> last_outcome_{};
 };

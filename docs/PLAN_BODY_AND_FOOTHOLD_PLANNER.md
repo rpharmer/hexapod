@@ -961,6 +961,51 @@ and clearance gates. Move the successful receiver path out of the
 fixed replay window only after it remains continuous through that
 next transfer.
 
+### Pass the staged landing to the TRIPOD exchange
+
+The return executor verified leg 2 at 47.395 s. The first TRIPOD
+exchange still logged no anchor because it had been suspended while
+the WAVE swing was owned and had not observed that departure itself.
+The pipeline now passes the completed staged leg directly to the
+TRIPOD exchange. Staged identity survives a bounded return replan,
+and the exchange checks the latest raw contact, measured joint
+quality and normal load before using the touchdown as its anchor.
+The release checks still apply to its receiver leg.
+
+The receipt restored leg 2 as the anchor and selected leg 3 as its
+receiver at 47.465 s. It preserved the complete physics trace in
+the controlled replay. At handback leg 4 was already partway
+through a scheduled swing, physically loaded at 1.94 N, with its
+first TRIPOD target 51 mm horizontally from its last issued position.
+That inherited departure never cleared.
+
+A separate trial retained that foot until it returned to scheduled
+stance. This preserved both verified WAVE landings, avoided the
+partial foot command and led to a verified measured TRIPOD landing
+on leg 1. A later leg 0 return timed out. The trial scored 290/298
+swings against 291/296 with the touchdown receipt alone, and TRIPOD
+progress dropped from 91.6% to 75.9%. Keep the inherited-phase hold
+in the simulation experiment.
+
+The separate receipt-only leg 0 booking at 48.550 s had receivers
+1, 2 and 5 and no ready sample before its 250 ms preparation
+deadline. The donor stayed above the 1 N release limit. A diagnostic
+unloading trial let the target rise past the old 2 mm command cap
+while the donor was still in contact below the clearance threshold
+and the receivers could support it. The request reached 11.75 mm
+with 1.10 N still on the donor before expiry. The trial scored
+289/296 swings, so the larger correction stays diagnostic.
+
+The remaining planner work is to select a full-slot TRIPOD entry from
+measured support and budget receiver preparation and donor unloading
+before the stance boundary. The two successful WAVE landings and one
+measured TRIPOD landing establish the local sequence. Qualification
+still requires the same sequence on a passing route with the existing
+swing clearance and travel gates. The seven focused tests passed.
+Reference, shadow and forced-refusal runs each passed 294/294 swings
+with identical physics. The comparison and raw traces are under
+`/var/tmp/hexapod-tripod-entry.cnW7ZQ`.
+
 ## Acceptance and experiment decisions
 
 - Unit and replay cases cover yaw/tilt frame transforms, stale and

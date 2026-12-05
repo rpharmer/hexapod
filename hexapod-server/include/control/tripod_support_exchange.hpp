@@ -64,6 +64,7 @@ public:
         bool reserve_measured_support{};
         bool reserve_tripod_group{};
         const std::array<bool, kNumLegs>* raw_sim_contacts{};
+        int completed_staged_wave_leg{-1};
     };
 
     enum class ReturnOwnership { None, Stop, CommandChange, Event };

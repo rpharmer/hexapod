@@ -277,6 +277,10 @@ void TripodSupportExchange::reset(std::uint64_t commanded_stop_us) {
 void TripodSupportExchange::observeTransition(
     const Sample& sample, const GaitState* previous, const GaitState& gait) {
     const auto now = sample.time_us;
+    const int landed = sample.completed_staged_wave_leg;
+    const bool owned_landing = sample.gait == GaitType::TRIPOD && sample.retain_receiver_request &&
+        sample.raw_sim_contacts && planted(sample, landed) && (*sample.raw_sim_contacts)[landed] &&
+        footLoad(sample, landed) > kWaveSwingReleaseLoadN;
     if (sample.gait == GaitType::WAVE) {
         if (previous_gait_ != GaitType::WAVE) wave_departures_ = {};
         for (int leg = 0; leg < kNumLegs; ++leg) {
@@ -286,7 +290,7 @@ void TripodSupportExchange::observeTransition(
                 wave_departures_[leg] = {now, toeHeight(sample, leg)};
             }
         }
-    } else if (previous_gait_ == GaitType::WAVE) {
+    } else if (previous_gait_ == GaitType::WAVE || owned_landing) {
         transition_us_ = now;
         anchor_ = -1;
         receiver_ = -1;
@@ -294,19 +298,25 @@ void TripodSupportExchange::observeTransition(
         support_group_ = {};
         support_ = {};
         targets_ = {};
-        anchor_clear_ticks_ = 0;
-        anchor_contact_ticks_ = 0;
-        anchor_flew_ = false;
-        std::uint64_t newest = 0;
-        for (int leg = 0; leg < kNumLegs; ++leg) {
-            const auto departure = wave_departures_[leg].time_us;
-            if (!usableFoot(sample, leg) || !departure || now-departure > kMaxSupportHoldUs ||
-                !previous || previous->in_stance[leg]) continue;
-            if (departure > newest) {
-                newest = departure;
-                anchor_ = leg;
-            } else if (departure == newest) {
-                anchor_ = -1;
+        anchor_clear_ticks_ = owned_landing ? 2u : 0u;
+        anchor_contact_ticks_ = owned_landing ? 2u : 0u;
+        anchor_flew_ = owned_landing;
+        if (owned_landing) {
+            // prepare() was suspended while the WAVE executor owned flight.
+            // Carry its touchdown observation into this exchange directly.
+            anchor_ = landed;
+        } else {
+            std::uint64_t newest = 0;
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                const auto departure = wave_departures_[leg].time_us;
+                if (!usableFoot(sample, leg) || !departure || now-departure > kMaxSupportHoldUs ||
+                    !previous || previous->in_stance[leg]) continue;
+                if (departure > newest) {
+                    newest = departure;
+                    anchor_ = leg;
+                } else if (departure == newest) {
+                    anchor_ = -1;
+                }
             }
         }
         if (anchor_ >= 0) receiver_ = contralateralSameRowPartner(anchor_);

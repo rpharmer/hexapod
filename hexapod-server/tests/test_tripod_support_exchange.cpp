@@ -43,6 +43,7 @@ struct Replay {
     bool check_measured_support{};
     bool repeat_observation{};
     int raw_contact_removed_leg{-1};
+    int completed_staged_wave_leg{-1};
     LocomotionStability stability;
 
     void init(int anchor_leg, int held_leg, int next_leg) {
@@ -98,7 +99,7 @@ struct Replay {
         if (raw_contact_removed_leg >= 0) raw_contacts[raw_contact_removed_leg] = false;
         const TripodSupportExchange::Sample sample{robot, safety, geometry, kind, time_us, kDt,
             retain_receiver_request, reserve_measured_support, reserve_tripod_group,
-            reserve_tripod_group ? &raw_contacts : nullptr};
+            reserve_tripod_group ? &raw_contacts : nullptr, completed_staged_wave_leg};
         exchange.prepare(sample, &previous, gait);
         if (check_measured_support) {
             MotionIntent intent{};
@@ -809,9 +810,28 @@ void checkPairedRetainGateNoninterferenceComparison() {
     }
 }
 
+void checkOwnedWaveLandingSeedsTripodReception() {
+    for (const bool raw_contact : {false, true}) {
+        Replay replay;
+        replay.init(2, 0, 4);
+        replay.retain_receiver_request = true;
+        replay.reserve_tripod_group = true;
+        replay.robot.foot_normal_impulse_ns.fill(2.0 * kDt);
+        auto gait = replay.stance();
+        replay.tick(GaitType::WAVE, gait);
+        replay.completed_staged_wave_leg = replay.anchor;
+        if (!raw_contact) replay.raw_contact_removed_leg = replay.anchor;
+        Replay::planSwing(gait, replay.receiver, .56);
+        const auto entered = replay.tick(GaitType::TRIPOD, gait, false);
+        require(entered.stability_hold_stance[replay.receiver] == raw_contact,
+                "Owned WAVE touchdown starts reception only with fresh loaded contact");
+    }
+}
+
 }
 
 int main() {
+    checkOwnedWaveLandingSeedsTripodReception();
     checkRecordedReturnSupport();
     checkMeasuredReservation();
     checkCommandedStopRetainsActiveReturn();
