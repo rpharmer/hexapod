@@ -112,6 +112,57 @@ int testWaveApproach(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testInheritedApproachReturn(const HexapodGeometry& geometry) {
+    constexpr auto now_us = 1'000'000u;
+    constexpr double dt_s = .005;
+    constexpr double remaining_s = .15;
+    constexpr double confirm_s = 2 * dt_s;
+    constexpr int leg = 2;
+    const auto& geo = geometry.legGeometry[leg];
+    const SupportExchangePose brake{{0.0, 0.0, .14}, {}, {.02, .0, 0.0}, {}, .08};
+    const auto issued = LegIK::solveReachableFoot(FootTarget{{.01, .19, -.125}}, geo);
+    if (!issued) return fail("approach return fixture must be reachable");
+    const auto plan = fitWaveApproachReturn(brake, geo, *issued, 0.0, remaining_s, dt_s, 1.0);
+    if (!plan || !plan->world_departure ||
+        !near(plan->duration_s + confirm_s, remaining_s) ||
+        !(plan->arrival_s < plan->duration_s - dt_s) || plan->lift_s != 0.0 ||
+        plan->descent_start_s != 0.0 ||
+        fitWaveApproachReturn(brake, geo, *issued, 0.0, .015, dt_s, 1.0)) {
+        return fail("inherited return must fit descent and proof inside the existing deadline");
+    }
+
+    WaveStepExecutor executor;
+    WaveStepExecutor::SupportReservation support;
+    support.primary_mask = 49;
+    support.standby_mask = (1u << 1) | (1u << 3);
+    support.requires_plane_clearance = true;
+    support.accept_fixed_xy_touchdown = true;
+    const auto deadline = now_us + static_cast<std::uint64_t>(remaining_s * 1e6);
+    const auto adopt = [&](bool flight, std::uint64_t bound) {
+        return executor.adoptGroundReturn(leg, now_us, 10, flight, bound, *plan,
+                                         0.0, confirm_s, support);
+    };
+    if (adopt(false, deadline) || adopt(true, deadline - 1) || !adopt(true, deadline)) {
+        return fail("adoption must require physical flight proof and honor the absolute deadline");
+    }
+    const auto at_start = executor.worldTarget(now_us, 0.0);
+    if (!at_start || vecNorm(*at_start - plan->world_departure->start_world) > 1e-9 ||
+        executor.stagedDeparture()) return fail("adoption must preserve the issued start and skip lift");
+
+    WaveStepExecutor::SupportSample receivers{true};
+    const auto first = executor.observe(now_us + 15'000, 13, true, false, .01, false, false, receivers);
+    const auto contact = executor.observe(now_us + 20'000, 14, true, true, 0.0, false, false, receivers);
+    const auto loaded = executor.observe(now_us + 25'000, 15, true, true, 0.0, true, false, receivers);
+    const auto landed = executor.observe(now_us + 30'000, 16, true, true, 0.0, true, false, receivers);
+    using Outcome = WaveStepExecutor::Outcome;
+    if (first != Outcome::Running || contact != Outcome::Running || loaded != Outcome::Running ||
+        landed != Outcome::Landed || executor.takeLastOutcome() != Outcome::Landed ||
+        executor.takeLastOutcome()) {
+        return fail("only consecutive loaded contact completes the inherited return exactly once");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testFixedFootTravel(const HexapodGeometry& geometry) {
     const auto& leg = geometry.legGeometry[2];
     const SupportExchangePose stand{{0.2, -0.1, .14}, {.06, -.08, .30}, {}, {}};
@@ -445,6 +496,7 @@ int main() {
     auto geometry = defaultHexapodGeometry();
     if (const int status = testRebasedBodyPath(); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
+    if (const int status = testInheritedApproachReturn(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveApproach(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldDeparture(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStanceHandback(); status != EXIT_SUCCESS) return status;

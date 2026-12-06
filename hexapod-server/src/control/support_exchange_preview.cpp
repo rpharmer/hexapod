@@ -594,6 +594,80 @@ std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
     return std::nullopt;
 }
 
+std::optional<RateFeasibleSwing> fitWaveApproachReturn(
+    const SupportExchangePose& brake, const LegGeometry& geometry, const LegState& issued,
+    double ground_world_z, double remaining_s, double dt_s, double rate_scale) {
+    if (!(dt_s >= .001 && dt_s < .05 && remaining_s <= WaveStepExecutor::kMaximumSwingS &&
+          rate_scale > 0.0 && rate_scale <= 1.0) || !std::isfinite(ground_world_z)) {
+        return std::nullopt;
+    }
+    const double motion_s = remaining_s - WaveStepExecutor::landingConfirmationReserveS(dt_s);
+    const double latest_arrival_s = motion_s - dt_s;
+    if (!(latest_arrival_s >= dt_s)) return std::nullopt;
+
+    const Vec3 start = brake.toWorld(LegFK{}.footInBodyFrame(issued, geometry).pos_body_m, 0.0);
+    if (!finite(start) || start.z < ground_world_z) return std::nullopt;
+    const Vec3 vertical_landing{start.x, start.y, ground_world_z};
+    const auto fit = [&](const Vec3& landing, double arrival_s,
+                         SwingJointProfile profile) -> std::optional<RateFeasibleSwing> {
+        const WaveWorldDeparture path{start, start, landing};
+        const auto end = reachableAt(brake, landing, geometry, arrival_s);
+        if (!end) return std::nullopt;
+
+        auto previous = issued;
+        double previous_s = 0.0;
+        for (int tick = 1; previous_s < remaining_s; ++tick) {
+            const double time_s = std::min(tick * dt_s, remaining_s);
+            const auto point = path.point(time_s, 0.0, 0.0, arrival_s, true, profile);
+            const auto next = reachableAt(brake, point, geometry, time_s);
+            if (!next) return std::nullopt;
+            const auto travel = swingJointTravelTime(previous, *next, geometry, rate_scale);
+            if (!travel || *travel > time_s - previous_s + 1e-9) return std::nullopt;
+            previous_s = time_s;
+            previous = *next;
+        }
+        return RateFeasibleSwing{issued, issued, *end, 0.0, arrival_s, motion_s, 0.0,
+                                profile, path};
+    };
+    const auto earliest = [&](const Vec3& landing) -> std::optional<RateFeasibleSwing> {
+        // The slot is an absolute bound. Arrive early when the directional
+        // rate budget allows it, so the plant can settle into contact.
+        for (int tick = 1; ; ++tick) {
+            const double arrival_s = std::min(tick * dt_s, latest_arrival_s);
+            for (const auto profile : {SwingJointProfile::Smoothstep, SwingJointProfile::TrapezoidalVelocity}) {
+                if (const auto plan = fit(landing, arrival_s, profile)) return plan;
+            }
+            if (arrival_s >= latest_arrival_s) return std::nullopt;
+        }
+    };
+    if (const auto vertical = earliest(vertical_landing)) return vertical;
+
+    // Intersect the landing plane with the arc at the currently issued
+    // tibia angle. A nearest-XY projection can force the leg near full
+    // extension, spending rate on the tibia as the foot descends. This
+    // endpoint preserves the bend and turns the femur toward the floor.
+    const auto joints = geometry.servo.toJointAngles(issued).joint_state;
+    const double coxa = joints[COXA].pos_rad.value + legFrameYawRad(geometry);
+    const double tibia = joints[TIBIA].pos_rad.value;
+    const Vec3 radial{std::cos(coxa), std::sin(coxa), 0.0};
+    const Vec3 femur_base = geometry.bodyCoxaOffset + radial * geometry.coxaLength.value;
+    const Vec3 origin = brake.toWorld(femur_base, latest_arrival_s);
+    const Vec3 radial_world = brake.toWorld(femur_base + radial, latest_arrival_s) - origin;
+    const Vec3 up_world = brake.toWorld(femur_base + Vec3{0, 0, 1}, latest_arrival_s) - origin;
+    const double radius = std::hypot(geometry.femurLength.value +
+        geometry.tibiaLength.value * std::cos(tibia), geometry.tibiaLength.value * std::sin(tibia));
+    const double height_span = radius * std::hypot(radial_world.z, up_world.z);
+    const double height_delta = ground_world_z - origin.z;
+    if (!(height_span > 0.0 && std::abs(height_delta) <= height_span)) return std::nullopt;
+
+    const double angle = std::asin(height_delta / height_span) -
+        std::atan2(radial_world.z, up_world.z);
+    if (!(std::cos(angle) >= 0.0)) return std::nullopt;
+    Vec3 nearer = origin + (radial_world * std::cos(angle) + up_world * std::sin(angle)) * radius;
+    nearer.z = ground_world_z;
+    return earliest(nearer);
+}
+
 bool supportExchangeTimingTraceEnabled() {
     static const bool enabled = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW");

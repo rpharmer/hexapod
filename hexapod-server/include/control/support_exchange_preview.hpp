@@ -77,6 +77,12 @@ std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
     double duration_s, double landing_window_s, double dt_s, double rate_scale, WaveAscentTiming timing = {});
 
 
+// Retain an already-issued swing, with no additional lift. Check its return
+// and confirmation against the same moving pose used by the stance feet.
+std::optional<RateFeasibleSwing> fitWaveApproachReturn(
+    const SupportExchangePose& brake, const LegGeometry& geometry, const LegState& issued,
+    double ground_world_z, double remaining_s, double dt_s, double rate_scale);
+
 struct SupportExchangeTimingPreview {
     TimePointUs time;
     std::uint64_t sample_id{};

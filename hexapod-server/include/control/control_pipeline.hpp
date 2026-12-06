@@ -120,6 +120,12 @@ private:
         std::uint64_t start_us{};
         unsigned support_mask{};
     };
+    struct IssuedWaveFlight {
+        std::uint64_t deadline_us{};
+        std::uint64_t sample_id{};
+        unsigned clear_samples{};
+    };
+    std::array<IssuedWaveFlight, kNumLegs> issued_wave_flights_{};
     std::optional<MotionIntent> outgoing_wave_intent_;
     struct ContactWaveFallback {
         struct StanceReturn {
@@ -127,6 +133,12 @@ private:
             LegState target;
             bool previous_sample_holding{};
         };
+        struct ApproachReturn {
+            WaveCapture hold;
+            int outgoing_leg;
+            bool landed{};
+        };
+        std::optional<ApproachReturn> approach_return;
         std::optional<WaveCapture> capture;
         std::optional<StanceReturn> stance_return;
         struct FirstLiftSupport {

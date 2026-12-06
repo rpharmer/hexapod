@@ -617,6 +617,15 @@ Use `--keep-traces` to inspect `wave_approach_plan_shadow` records in
 `server.log.gz`. This option requires `--wave-approach-brake` and has no
 command authority.
 
+For the approach return experiment, add `--wave-owned-approach-return`
+to the reacquired-lifts probe. It records the deadline when an ordinary
+WAVE swing first issues. An already-airborne foot can receive an owned
+return after two fresh clearance samples, with the standing feet following
+the checked braking path. Arrival and two fresh loaded-contact samples
+must fit within the inherited deadline. Read
+`wave-approach-return-fit`, `wave-approach-return-start`, and
+`wave-step-end` in retained traces. This is a simulation experiment.
+
 For the owned lift probe, replace `--pending-wave-brake-only` with
 `--wave-reacquired-lifts` and keep `--wave-quiet-hold`. Each departure
 requires a fresh 80 ms all-planted support certificate and an unloaded

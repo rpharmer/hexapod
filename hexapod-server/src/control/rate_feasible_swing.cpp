@@ -140,13 +140,13 @@ SwingPrediction predictSwing(const RateFeasibleSwing& plan, const RateFeasibleSw
 } // namespace
 
 Vec3 WaveWorldDeparture::point(double elapsed_s, double lift_s, double departure_s,
-                               double arrival_s, bool horizontal_authorized) const {
+                               double arrival_s, bool horizontal_authorized, SwingJointProfile profile) const {
+    if (elapsed_s <= 0.0) return start_world;
     if (elapsed_s <= lift_s) {
         const double u = profilePosition(elapsed_s / lift_s, SwingJointProfile::Smoothstep);
         return start_world + (apex_world - start_world) * u;
     }
-    const double u = profilePosition((elapsed_s - departure_s) / (arrival_s - departure_s),
-                                     SwingJointProfile::Smoothstep);
+    const double u = profilePosition((elapsed_s - departure_s) / (arrival_s - departure_s), profile);
     const Vec3 finish = horizontal_authorized ? landing_world
         : Vec3{apex_world.x, apex_world.y, landing_world.z};
     return apex_world + (finish - apex_world) * u;
@@ -164,6 +164,7 @@ NativeSwingFeasibility nativeSwingFeasibilityMode() {
 }
 
 LegState RateFeasibleSwing::sample(double elapsed_s) const {
+    if (elapsed_s <= 0.0 && lift_s == 0.0) return start;
     if (elapsed_s >= arrival_s) {
         return landing;
     }

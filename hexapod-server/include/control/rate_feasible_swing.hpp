@@ -17,7 +17,8 @@ struct WaveWorldDeparture {
     Vec3 landing_world;
 
     [[nodiscard]] Vec3 point(double elapsed_s, double lift_s, double departure_s,
-                             double arrival_s, bool horizontal_authorized) const;
+                             double arrival_s, bool horizontal_authorized,
+                             SwingJointProfile profile = SwingJointProfile::Smoothstep) const;
 };
 
 struct RateFeasibleSwing {

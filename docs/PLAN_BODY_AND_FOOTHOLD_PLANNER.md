@@ -2319,3 +2319,66 @@ repeated-diagonal run matched all 12,700 samples and cleared 294 of
 294 swings. The shadow implementation and tests are at 7a75dc9.
 The comparison JSON and compressed traces are under
 /mnt/d/hexapod-wsl-recovery/active-runs/wave-owned-approach.Gq6liO.
+
+#### Execute an inherited approach return
+
+The simulation prototype records the deadline as the ordinary WAVE
+flight first reaches the issued targets. It can adopt that foot only
+after consecutive raw airborne samples and only when a supported brake
+and a rate-feasible descent fit together. The original deadline includes
+the existing landing allowance. Contact proof spends two samples of
+that budget. On adoption the other feet retain world anchors through
+the brake. A measured loaded touchdown transfers the donor from its
+continuous issued pose and leaves the grounded capture screen in charge
+of rearming.
+
+The fixed-XY fit refused R2 at sample 7831. Triangle 49 supported the
+brake but the outgoing foot had only 111.2 ms left, including contact
+proof. Starting at the first paired clearance evidence moved the first
+R2 calculation to sample 7820, with about 166 ms left. The earlier
+check and inward reach projection still did not certify R2 on the
+recorded route.
+
+The late trace exposed a distinct timing loss on L3. An inward fit
+took ownership at 40.307 s on triangle 49. The first loaded contact
+was 5.14 N at sample 7873. The second loaded sample was beyond the
+original 40.369125 s deadline, so the owner timed out and the two later
+lifts did not run. A return from an already airborne foot now has its
+own descent-only timing and selects the earliest rate-feasible point
+on the command cadence. The two-sample proof still fits inside the
+original deadline. The fitter can also test a landing on the current
+tibia-bend arc and a brake path that brings the body toward the
+requested height.
+
+The integrated descent-only build adopted R2 in the +5 ms replay.
+Adoption started at 40.072 s with 2.92 mm of measured clearance.
+The foot continued upward to 17.34 mm despite the descent command.
+Its first loaded raw contact was 5.10 N at 40.272 s, 3.842 ms past
+the inherited deadline. The second confirmation could not fit.
+The other two cases retained the reference physics.
+
+The final experiment gave the return fitter both existing joint
+profiles. It samples the actual world trajectory at the control cadence
+and chooses the earliest rate-feasible arrival for the selected
+foothold. Nominal still refused an R2 return. The −5 ms case adopted
+L3 and ended above the plane without touchdown proof. The +5 ms case
+still timed out on R2. Both timing neighbours lost their two prepared
+lifts. Six focused CTests passed, and the unselected repeated-diagonal
+reference matched the 12,700-sample digest with 294 of 294 swings.
+Intermediate trials that reused a prior executable after a compile
+error are excluded from these results.
+
+Disposition: keep the prototype on experiment/wave-owned-approach-return
+with the experiment opt-in. The strict route remains open. Artifacts,
+including raw R2 contact samples and the final trial comparison, are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-owned-return.kbA2iY.
+
+The next admission condition belongs at departure. Reserve a reachable
+loaded return together with the planned support and body path before an
+ordinary WAVE swing spends the joint budget. Estimate completion from
+the measured joint position and velocity as well as the last issued
+reference. Treat the forecast as a remaining-travel check and continue
+to require raw loaded contact to hand back. The trace at the late
+takeover separates those requirements: support and a legal commanded
+trajectory were present, yet the actual foot rose by 14 mm before
+descending. Target arrival alone cannot certify the remaining flight.

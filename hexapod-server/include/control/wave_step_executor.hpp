@@ -62,17 +62,30 @@ public:
                 double ascent_wait_s = 0.0, std::optional<double> loaded_landing_window_s = std::nullopt,
                 std::optional<SupportReservation> support = std::nullopt,
                 bool alternate_touchdown = false) {
+        return start(leg, now, sample, authorized, plan, ground_z_m, follow_ground,
+                     ascent_wait_s, loaded_landing_window_s, support, alternate_touchdown, false);
+    }
+
+private:
+    bool start(int leg, std::uint64_t now, std::uint64_t sample, bool authorized,
+               const RateFeasibleSwing& plan, double ground_z_m, bool follow_ground,
+               double ascent_wait_s, std::optional<double> loaded_landing_window_s,
+               const std::optional<SupportReservation>& support, bool alternate_touchdown,
+               bool inherited_return) {
+        const bool valid_lift = inherited_return
+            ? (plan.lift_s == 0.0 && plan.descent_start_s == 0.0 && plan.arrival_s > 0.0)
+            : plan.lift_s > 0.0;
         if (plan_ || !authorized || !now || !sample || leg < 0 || leg >= kNumLegs ||
             !std::isfinite(ground_z_m) || !(plan.duration_s > 0 && plan.duration_s <= kMaximumSwingS) ||
-            !(plan.lift_s > 0 && plan.arrival_s >= plan.lift_s && plan.arrival_s <= plan.duration_s) ||
+            !(valid_lift && plan.arrival_s >= plan.lift_s && plan.arrival_s <= plan.duration_s) ||
             !(ascent_wait_s >= 0.0 && ascent_wait_s <= plan.duration_s - plan.arrival_s) ||
             (loaded_landing_window_s &&
              !(*loaded_landing_window_s > 0.0 && *loaded_landing_window_s <= kLandingGraceS))) {
             return false;
         }
         if (plan.world_departure && (!support || !support->backupsEnabled() ||
-            !loaded_landing_window_s || !(plan.lift_s < plan.descent_start_s &&
-                plan.descent_start_s < plan.arrival_s))) return false;
+            !loaded_landing_window_s || (!inherited_return &&
+                !(plan.lift_s < plan.descent_start_s && plan.descent_start_s < plan.arrival_s)))) return false;
         if (support) {
             int count = 0;
             for (const auto& point : support->stance_world) {
@@ -105,7 +118,8 @@ public:
         interval_continuation_ = false;
         current_support_mask_ = support ? support->primary_mask : 0;
         plan_ = plan;
-        staged_departure_ = plan.world_departure.has_value();
+        staged_departure_ = plan.world_departure.has_value() && !inherited_return;
+        adopted_return_ = inherited_return;
         leg_ = leg;
         committed_us_ = start_us_ = last_us_ = now;
         last_sample_ = sample;
@@ -119,6 +133,28 @@ public:
         flew_ = vertical_flight_confirmed_ = false;
         descent_extension_m_ = apex_extension_m_ = 0.0;
         last_outcome_.reset();
+        return true;
+    }
+
+public:
+    // The caller supplies fresh consecutive physical flight proof. Adoption
+    // uses the inherited deadline, including confirmation, from the original
+    // issued swing. It must never trigger a second lift.
+    bool adoptGroundReturn(int leg, std::uint64_t now, std::uint64_t sample,
+                           bool observed_flight, std::uint64_t deadline_us,
+                           const RateFeasibleSwing& plan, double ground_z_m,
+                           double confirm_s, const SupportReservation& support) {
+        const auto& path = plan.world_departure;
+        if (!observed_flight || deadline_us <= now || !path || !support.requires_plane_clearance ||
+            path->start_world.x != path->apex_world.x || path->start_world.y != path->apex_world.y ||
+            path->start_world.z != path->apex_world.z || path->landing_world.z != ground_z_m ||
+            !(ground_z_m <= path->start_world.z) ||
+            plan.duration_s + confirm_s > (deadline_us - now) * 1e-6 + 1e-12 ||
+            !start(leg, now, sample, true, plan, ground_z_m, true, 0.0, confirm_s, support,
+                   false, true)) {
+            return false;
+        }
+        flew_ = true;
         return true;
     }
 
@@ -208,7 +244,7 @@ public:
         if (plan_->world_departure) {
             // Check clearance at the departure boundary. Earlier clearance
             // cannot authorize a stroke after the foot has touched down again.
-            if (previous_elapsed < plan_->descent_start_s - 1e-9 &&
+            if (!adopted_return_ && previous_elapsed < plan_->descent_start_s - 1e-9 &&
                 elapsed >= plan_->descent_start_s - 1e-9) {
                 flew_ = clear_ticks_ >= 2;
             }
@@ -383,7 +419,8 @@ public:
     [[nodiscard]] std::optional<Vec3> worldTarget(std::uint64_t now, double lookahead_s) const {
         if (!plan_ || !plan_->world_departure) return std::nullopt;
         return plan_->world_departure->point(elapsedSeconds(now) + lookahead_s, plan_->lift_s,
-            plan_->descent_start_s, plan_->arrival_s, flew_);
+            plan_->descent_start_s, plan_->arrival_s, flew_,
+            adopted_return_ ? plan_->profile : SwingJointProfile::Smoothstep);
     }
     [[nodiscard]] LegState sample(std::uint64_t now, double lookahead_s) const {
         return plan_->sample(commandTime(now, lookahead_s));
@@ -442,6 +479,7 @@ private:
     bool vertical_flight_confirmed_{};
     bool follow_ground_{};
     bool staged_departure_{};
+    bool adopted_return_{};
     bool alternate_touchdown_{};
     std::optional<Outcome> last_outcome_{};
 };
