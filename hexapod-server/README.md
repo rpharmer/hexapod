@@ -626,6 +626,11 @@ test a small world-vertical body adjustment when measured reach
 blocks the second release. A fresh load and reach certificate
 still authorizes the next lift. Its receiver targets retain the
 stance established by the adjustment.
+Add `--wave-prepare-lift-support` to prepare an alternate when the first
+support certificate has no unloaded donor. The probe can make bounded
+body and preload adjustments while holding measured support. Each
+triangle needs its own continuous load certificate, and the executor
+prefers live endpoint contact before using its one-sample bridge.
 
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate

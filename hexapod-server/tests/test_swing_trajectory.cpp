@@ -475,6 +475,27 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    // Start with a separately certified receiver triangle. Its live
+    // endpoints take priority over an interval on the old triangle.
+    backup_reservation.prefer_measured_backup = true;
+    backup_reservation.allow_prequalified_backups = true;
+    backup_reservation.initial_triangles = backup | (std::uint64_t{1} << backup_reservation.primary_mask);
+    backup_reservation.initial_support_toe_z.emplace();
+    if (!commit_with_grounded_entry() ||
+        step.observe(1'005'000, 2, true, false, .003, false, false, planted_with_backup) != StepOutcome::Running ||
+        step.observe(1'010'000, 3, true, false, .003, false, false, interval_with_backup) != StepOutcome::Running ||
+        step.usedIntervalContinuation() || step.currentSupportMask() != backup_mask ||
+        step.observe(1'015'000, 4, true, false, .003, false, false, interval_only) != StepOutcome::Running ||
+        !step.usedIntervalContinuation() ||
+        step.observe(1'020'000, 5, true, false, .003, false, false, interval_only) != StepOutcome::SupportLost) {
+        std::cerr << "FAIL: a prepared live backup preserves the one-interval budget for the next sample\n";
+        return EXIT_FAILURE;
+    }
+    backup_reservation.prefer_measured_backup = false;
+    backup_reservation.allow_prequalified_backups = false;
+    backup_reservation.initial_support_toe_z.reset();
+    backup_reservation.initial_triangles = 0;
+
     auto late_vertical = fitted;
     late_vertical.lift_s = .05;
     late_vertical.descent_start_s = .10;

@@ -1226,6 +1226,21 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
     check(not assess(require_reacquired_support=True)["two_verified_lifts"],
           "a gap in the support dwell must invalidate the reacquired lift even if the certificate is emitted")
     frames[10][1][1] = foot()
+    first_start = next(row for row in rows if row["kind"] == "contact_wave_owned_start")
+    backup = (1 << 2) | (1 << 4) | (1 << 5)
+    first_start["backup_mask"] = backup
+    check(not assess(require_reacquired_support=True)["two_verified_lifts"],
+          "a prepared backup must have its own same-sample certificate")
+    certificates[17]["sustained_triangles"] |= 1 << backup
+    check(assess(require_reacquired_support=True)["two_verified_lifts"],
+          "a prepared backup with independently measured dwell must qualify")
+    frames[10][1][5] = foot(impulse=0.0)
+    backed = assess(require_reacquired_support=True)
+    check(not backed["two_verified_lifts"] and backed["steps"][0]["reacquired_support_verified"] and
+          not backed["steps"][0]["backup_support_verified"],
+          "primary load alone cannot cover a missing backup load sample")
+    frames[10][1][5] = foot()
+    first_start.pop("backup_mask")
     certificates[17]["sustained_triangles"] = 0
     certificates[16]["sustained_triangles"] = 1 << support
     check(not assess(require_reacquired_support=True)["two_verified_lifts"],

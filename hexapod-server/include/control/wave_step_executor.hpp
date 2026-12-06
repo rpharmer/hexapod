@@ -29,6 +29,8 @@ public:
         bool requires_plane_clearance{};
         bool accept_fixed_xy_touchdown{};
         bool hold_prepared_receivers{};
+        // A prepared backup has its own continuous load certificate.
+        bool prefer_measured_backup{};
         // Toe heights from the release sample that qualified initial_triangles.
         std::optional<std::array<double, kNumLegs>> initial_support_toe_z;
         [[nodiscard]] bool backupsEnabled() const { return standby_mask != 0; }
@@ -276,7 +278,12 @@ public:
                         }
                     }
                 }
-                if (interval_mask) {
+                if (confirmed && support_->prefer_measured_backup) {
+                    // Spend the single interval bridge only when there is
+                    // no qualified triangle with observed endpoint contact.
+                    const auto prepared = confirmed & support_->initial_triangles;
+                    current_support_mask_ = std::countr_zero(prepared ? prepared : confirmed);
+                } else if (interval_mask) {
                     current_support_mask_ = interval_mask;
                     // Preserve a grounded reservation for one measured load
                     // interval. Wait for endpoint contact before landing proof.

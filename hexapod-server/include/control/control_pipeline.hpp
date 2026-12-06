@@ -129,6 +129,14 @@ private:
         };
         std::optional<WaveCapture> capture;
         std::optional<StanceReturn> stance_return;
+        struct FirstLiftSupport {
+            int donor;
+            unsigned primary;
+            unsigned backup;
+            double preload_m{};
+            double planar_shift_m{};
+        };
+        std::optional<FirstLiftSupport> first_lift_support;
         std::uint64_t planted_load_triangles{};
         std::uint64_t last_reach_adjustment_us{};
         double reach_drop_m{};

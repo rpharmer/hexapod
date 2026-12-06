@@ -1474,7 +1474,7 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
             raise ValueError("Invalid simulator clearance sample for owned WAVE lift")
         wire_clearance[key] = row["clearance_m"]
     certificates = {}
-    if require_reacquired_support:
+    if require_reacquired_support or any(row.get("backup_mask") for row in starts.values()):
         for row in traces(log, "pending_wave_capture"):
             seq = row["sample_id"]
             if seq in certificates or seq not in frames or row["time_us"] != FIRST_CONTROL_US + (seq - 1) * PERIOD_US:
@@ -1492,8 +1492,13 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
     for start, end, next_start in zip(started, finished, started[1:] + [final_sample + 1]):
         leg = starts[start]["leg"]
         support = starts[start]["support_mask"]
+        backup = starts[start].get("backup_mask", 0)
         if not 0 < support < 64 or support.bit_count() != 3 or support & (1 << leg):
             raise ValueError("Invalid support mask for owned WAVE lift")
+        if (type(backup) is not int or not 0 <= backup < 64 or
+                (backup and (backup.bit_count() != 3 or backup & (1 << leg) or
+                             (backup | support).bit_count() != 5))):
+            raise ValueError("Invalid prepared backup mask for owned WAVE lift")
         if not start < end < next_start or ends[end]["leg"] != leg:
             break
         first_ms, last_ms = ((seq - 1) * PERIOD_US / 1000 for seq in (start, end))
@@ -1505,19 +1510,20 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
             and all(contact and impulse > load_limit
                     for foot, (_, impulse, contact) in enumerate(frames[seq][1]) if support & (1 << foot))
             for seq in (start - 1, start))
-        reacquired_support_verified = None
-        if require_reacquired_support:
+        def support_dwell_verified(mask):
             certificate = certificates.get(start, {})
             dwell = 80_000 // PERIOD_US
-            reacquired_support_verified = (
-                certificate.get("stage") == "brake" and bool(certificate["sustained_triangles"] & (1 << support))
+            return (
+                certificate.get("stage") == "brake" and bool(certificate["sustained_triangles"] & (1 << mask))
                 and all(
                     seq in frames and certificates.get(seq, {}).get("stage") == "brake"
                     and all(contact for _, _, contact in frames[seq][1])
                     and all(impulse > load_limit for foot, (_, impulse, _) in enumerate(frames[seq][1])
-                            if support & (1 << foot))
+                            if mask & (1 << foot))
                     for seq in range(start - dwell, start + 1)
                 ))
+        reacquired_support_verified = support_dwell_verified(support) if require_reacquired_support or backup else None
+        backup_verified = support_dwell_verified(backup) if backup else None
         exclusive = all(
             phases.get((seq, foot)) is True
             for seq in range(start, end) for foot in range(6) if foot != leg)
@@ -1530,9 +1536,11 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
             "peak_planar_speed_mps": max(frames[seq][0] for seq in range(start, end + 1)),
             "release_verified": release_verified, "exclusive_ownership": exclusive,
             "reacquired_support_verified": reacquired_support_verified,
+            "backup_mask": backup or None, "backup_support_verified": backup_verified,
             "plane_clearance_agrees": clearance_agrees, "peak_wire_clearance_error_m": peak_error_m,
             "outcome": ends[end]["outcome"], **evidence,
-            "verified": (release_verified and reacquired_support_verified is not False and exclusive and clearance_agrees and ends[end]["landed"] is True
+            "verified": (release_verified and reacquired_support_verified is not False and backup_verified is not False
+                         and exclusive and clearance_agrees and ends[end]["landed"] is True
                          and evidence["complete_clearance_observation"] and evidence["loaded_at_end"]
                          and last_ms - first_ms <= 580),
         })
@@ -2687,6 +2695,8 @@ def main():
                         help="Raise a marginal fitted apex within the already-reserved unloaded ascent time.")
     parser.add_argument("--wave-exchange-reach-shift", action="store_true",
                         help="Screen a bounded stance shift and earlier descent for a deferred WAVE swing.")
+    parser.add_argument("--wave-prepare-lift-support", action="store_true",
+                        help="Prepare a measured alternate triangle when first lift release stalls.")
     parser.add_argument("--wave-grounded-reach", action="store_true",
                         help="Test a small measured body adjustment to recover grounded reach before a second lift.")
     parser.add_argument("--wave-restore-lift-stance", action="store_true",
@@ -2763,6 +2773,8 @@ def main():
         parser.error("--measured-handoff requires --wave-support-exchange")
     if args.wave_quiet_hold and not args.wave_approach_brake:
         parser.error("--wave-quiet-hold requires --wave-approach-brake")
+    if args.wave_prepare_lift_support and not args.wave_grounded_reach:
+        parser.error("--wave-prepare-lift-support requires --wave-grounded-reach")
     if args.wave_grounded_reach and not args.wave_restore_lift_stance:
         parser.error("--wave-grounded-reach requires --wave-restore-lift-stance")
     if args.wave_restore_lift_stance and not args.wave_reacquired_lifts:
@@ -2891,6 +2903,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_RESTORE_LIFT_STANCE"] = "1"
     if args.wave_grounded_reach:
         settings["HEXAPOD_NATIVE_WAVE_GROUNDED_REACH"] = "1"
+    if args.wave_prepare_lift_support:
+        settings["HEXAPOD_NATIVE_WAVE_PREPARE_LIFT_SUPPORT"] = "1"
     if args.measured_handoff:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:
