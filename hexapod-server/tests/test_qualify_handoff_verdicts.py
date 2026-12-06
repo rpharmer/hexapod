@@ -1206,9 +1206,10 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
                 rows.append({"kind": "foothold_reach_trace", "schema_version": 1,
                              "sample_id": seq, "leg": other, "planned_stance": other != leg})
 
-    def assess(*, require_reacquired_support=False):
+    def assess(*, require_reacquired_support=False, allow_receiver_dwell=False):
         log = io.BytesIO("\n".join(json.dumps(row, separators=(",", ":")) for row in rows).encode())
-        return audit_serial_wave_lifts(log, frames, require_reacquired_support=require_reacquired_support)
+        return audit_serial_wave_lifts(log, frames, require_reacquired_support=require_reacquired_support,
+                                       allow_receiver_dwell=allow_receiver_dwell)
 
     check(assess()["two_verified_lifts"], "two independent measured lifts must pass the probe")
 
@@ -1240,6 +1241,34 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
           not backed["steps"][0]["backup_support_verified"],
           "primary load alone cannot cover a missing backup load sample")
     frames[10][1][5] = foot()
+    second_start = next(row for row in rows if row["kind"] == "contact_wave_owned_start" and row["leg"] == 2)
+    second_start["receiver_dwell"] = True
+    held = [{"kind": "foothold_reach_trace", "schema_version": 1, "sample_id": seq,
+             "leg": leg, "planned_stance": True, "stance_kinematics": True}
+            for seq in range(25, 42) for leg in range(6)]
+    rows.extend(held)
+
+    def receiver_proof():
+        return assess(require_reacquired_support=True, allow_receiver_dwell=True)["two_verified_lifts"]
+
+    frames[31][1][5] = foot(height=.0005, impulse=0.0, contact=False)
+    check(receiver_proof(), "a held, near-plane non-receiver can lack an intermediate endpoint")
+    for seq, leg, sample in (
+        (31, 5, foot(height=.0011, impulse=0.0, contact=False)),
+        (31, 1, foot(height=.0005, impulse=0.0, contact=False)),
+        (42, 5, foot(height=.0005, impulse=0.0, contact=False)),
+        (41, 2, foot(height=.0005, impulse=0.0, contact=False)),
+    ):
+        previous = frames[seq][1][leg]
+        frames[seq][1][leg] = sample
+        check(not receiver_proof(), "receiver contact, plane band, and release endpoints must be checked")
+        frames[seq][1][leg] = previous
+    held[0]["stance_kinematics"] = False
+    check(not receiver_proof(), "missing issued stance invalidates receiver dwell")
+    for row in held:
+        rows.remove(row)
+    frames[31][1][5] = foot()
+    second_start.pop("receiver_dwell")
     first_start.pop("backup_mask")
     certificates[17]["sustained_triangles"] = 0
     certificates[16]["sustained_triangles"] = 1 << support

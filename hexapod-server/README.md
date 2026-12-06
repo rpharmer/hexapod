@@ -631,6 +631,10 @@ support certificate has no unloaded donor. The probe can make bounded
 body and preload adjustments while holding measured support. Each
 triangle needs its own continuous load certificate, and the executor
 prefers live endpoint contact before using its one-sample bridge.
+Add `--wave-receiver-dwell` after that prepared first lift to test an
+80 ms dwell on the next receiver triangle. During the dwell the other
+feet stay in their issued stance within 1 mm of the plane. All six raw
+contacts and two unloaded donor samples are required at release.
 
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate

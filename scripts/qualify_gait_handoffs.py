@@ -1453,7 +1453,7 @@ def physical_wave_landing(end, frames):
     return wave_landing_evidence(end["leg"], end["commit_ms"], end["at_ms"], frames)["loaded_at_end"]
 
 
-def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
+def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False, allow_receiver_dwell=False):
     def indexed(kind):
         rows = {}
         for row in traces(log, kind):
@@ -1483,16 +1483,25 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
     started = sorted(starts)
     finished = sorted(ends)
     final_sample = max(frames, default=0)
+    dwell = 80_000 // PERIOD_US
     phases = {}
+    issued_stance = {}
     if started:
-        phases = {(row["sample_id"], row["leg"]): row["planned_stance"]
-                  for row in traces(log, "foothold_reach_trace")
-                  if started[0] <= row["sample_id"] <= (finished[-1] if finished else final_sample)}
+        for row in traces(log, "foothold_reach_trace"):
+            seq, foot = row["sample_id"], row["leg"]
+            if started[0] - dwell - 1 <= seq <= (finished[-1] if finished else final_sample):
+                phases[seq, foot] = row["planned_stance"]
+                issued_stance[seq, foot] = row.get("stance_kinematics")
     steps = []
     for start, end, next_start in zip(started, finished, started[1:] + [final_sample + 1]):
         leg = starts[start]["leg"]
         support = starts[start]["support_mask"]
         backup = starts[start].get("backup_mask", 0)
+        receiver_dwell = starts[start].get("receiver_dwell", False)
+        if (type(receiver_dwell) is not bool or (receiver_dwell and
+                (not allow_receiver_dwell or not require_reacquired_support or backup or len(steps) != 1 or
+                 not steps[0]["verified"] or steps[0]["backup_support_verified"] is not True))):
+            raise ValueError("Invalid receiver dwell for owned WAVE lift")
         if not 0 < support < 64 or support.bit_count() != 3 or support & (1 << leg):
             raise ValueError("Invalid support mask for owned WAVE lift")
         if (type(backup) is not int or not 0 <= backup < 64 or
@@ -1512,16 +1521,25 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
             for seq in (start - 1, start))
         def support_dwell_verified(mask):
             certificate = certificates.get(start, {})
-            dwell = 80_000 // PERIOD_US
-            return (
-                certificate.get("stage") == "brake" and bool(certificate["sustained_triangles"] & (1 << mask))
-                and all(
-                    seq in frames and certificates.get(seq, {}).get("stage") == "brake"
-                    and all(contact for _, _, contact in frames[seq][1])
-                    and all(impulse > load_limit for foot, (_, impulse, _) in enumerate(frames[seq][1])
-                            if mask & (1 << foot))
-                    for seq in range(start - dwell, start + 1)
-                ))
+            if certificate.get("stage") != "brake" or not certificate["sustained_triangles"] & (1 << mask):
+                return False
+            if receiver_dwell and not all(contact for _, _, contact in frames[start][1]):
+                return False
+            for seq in range(start - dwell, start + 1):
+                if seq not in frames or certificates.get(seq, {}).get("stage") != "brake":
+                    return False
+                if receiver_dwell and not all(issued_stance.get((seq - 1, foot)) is True for foot in range(6)):
+                    return False
+                for foot, (gap, impulse, contact) in enumerate(frames[seq][1]):
+                    if mask & (1 << foot):
+                        if not contact or not impulse > load_limit:
+                            return False
+                    elif receiver_dwell:
+                        if not abs(gap) <= .001:
+                            return False
+                    elif not contact:
+                        return False
+            return True
         reacquired_support_verified = support_dwell_verified(support) if require_reacquired_support or backup else None
         backup_verified = support_dwell_verified(backup) if backup else None
         exclusive = all(
@@ -1537,6 +1555,7 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
             "release_verified": release_verified, "exclusive_ownership": exclusive,
             "reacquired_support_verified": reacquired_support_verified,
             "backup_mask": backup or None, "backup_support_verified": backup_verified,
+            "receiver_dwell": receiver_dwell,
             "plane_clearance_agrees": clearance_agrees, "peak_wire_clearance_error_m": peak_error_m,
             "outcome": ends[end]["outcome"], **evidence,
             "verified": (release_verified and reacquired_support_verified is not False and backup_verified is not False
@@ -2580,7 +2599,8 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
             try:
                 frames, _, _, _ = read_physics(sim_log)
                 result["serial_wave_lifts"] = audit_serial_wave_lifts(server_log, frames,
-                    require_reacquired_support=settings.get("HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS") == "1")
+                    require_reacquired_support=settings.get("HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS") == "1",
+                    allow_receiver_dwell=settings.get("HEXAPOD_NATIVE_WAVE_RECEIVER_DWELL") == "1")
             except (KeyError, ValueError) as error:
                 result["serial_wave_lifts"] = {"two_verified_lifts": False, "error": str(error)}
             if not result["serial_wave_lifts"]["two_verified_lifts"]:
@@ -2695,6 +2715,8 @@ def main():
                         help="Raise a marginal fitted apex within the already-reserved unloaded ascent time.")
     parser.add_argument("--wave-exchange-reach-shift", action="store_true",
                         help="Screen a bounded stance shift and earlier descent for a deferred WAVE swing.")
+    parser.add_argument("--wave-receiver-dwell", action="store_true",
+                        help="Test receiver load dwell with the other commanded feet near the plane after touchdown.")
     parser.add_argument("--wave-prepare-lift-support", action="store_true",
                         help="Prepare a measured alternate triangle when first lift release stalls.")
     parser.add_argument("--wave-grounded-reach", action="store_true",
@@ -2773,6 +2795,8 @@ def main():
         parser.error("--measured-handoff requires --wave-support-exchange")
     if args.wave_quiet_hold and not args.wave_approach_brake:
         parser.error("--wave-quiet-hold requires --wave-approach-brake")
+    if args.wave_receiver_dwell and not args.wave_prepare_lift_support:
+        parser.error("--wave-receiver-dwell requires --wave-prepare-lift-support")
     if args.wave_prepare_lift_support and not args.wave_grounded_reach:
         parser.error("--wave-prepare-lift-support requires --wave-grounded-reach")
     if args.wave_grounded_reach and not args.wave_restore_lift_stance:
@@ -2905,6 +2929,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_GROUNDED_REACH"] = "1"
     if args.wave_prepare_lift_support:
         settings["HEXAPOD_NATIVE_WAVE_PREPARE_LIFT_SUPPORT"] = "1"
+    if args.wave_receiver_dwell:
+        settings["HEXAPOD_NATIVE_WAVE_RECEIVER_DWELL"] = "1"
     if args.measured_handoff:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:

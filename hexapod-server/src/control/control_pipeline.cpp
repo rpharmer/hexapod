@@ -509,6 +509,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         return value && std::string_view(value) == "1";
     }();
     const bool prepare_lift_support = recover_grounded_reach && prepare_lift_support_requested;
+    static const bool receiver_dwell_requested = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_RECEIVER_DWELL");
+        return value && std::string_view(value) == "1";
+    }();
     auto& fallback = contact_wave_fallback_;
     const bool requested_tripod = contact_wave_enabled && waveSupportExchangeEnabled() &&
         (estimated.probabilistic_control.native_simulation_bundle || fallback.active) &&
@@ -529,6 +533,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         }
     }
     const bool capture_pending = fallback.active && capture_enabled && outgoing_wave_intent_.has_value();
+    const bool receiver_dwell = prepare_lift_support && receiver_dwell_requested &&
+        fallback.first_lift_support && std::popcount(fallback.completed_legs) == 1;
     constexpr double kCaptureResponseS = 2.0 / hexapod_dynamics::kServoOmegaN;
     constexpr double kCapturePathS = 3.0 * kCaptureResponseS;
     constexpr double kDrainLimitS = WaveStepExecutor::kMaximumSwingS + WaveStepExecutor::kLandingGraceS;
@@ -778,6 +784,27 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                     planted_load_triangles = 0;
                 }
             }
+            // Receivers still need live contacts and load. During the
+            // post-touchdown hold, a non-receiver can stay in stance even
+            // if its near-plane contact is absent at a sample boundary.
+            auto dwell_triangles = all_planted ? triangles : std::uint64_t{0};
+            if (receiver_dwell && all_targets_in_stance) {
+                constexpr unsigned all_feet = (1u << kNumLegs) - 1u;
+                constexpr double kHeldFootPlaneBandM = .001;
+                unsigned near_plane = 0;
+                for (int leg = 0; leg < kNumLegs; ++leg) {
+                    const unsigned bit = 1u << leg;
+                    if ((raw_sim_sample->foot_plane_clearance_valid_mask & bit) &&
+                        std::abs(raw_sim_sample->foot_plane_clearance_m[leg]) <= kHeldFootPlaneBandM) {
+                        near_plane |= bit;
+                    }
+                }
+                dwell_triangles = 0;
+                for (auto offered = triangles; offered; offered &= offered - 1) {
+                    const unsigned mask = std::countr_zero(offered);
+                    if ((mask | near_plane) == all_feet) dwell_triangles |= std::uint64_t{1} << mask;
+                }
+            }
             if (estimated.sample_id > fallback.sample_id) {
                 const bool consecutive = estimated.sample_id == fallback.sample_id + 1;
                 if (consecutive) {
@@ -786,7 +813,11 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 }
                 if (restoring_stance) {
                     const unsigned returning = 1u << fallback.stance_return->leg;
-                    for (auto remaining = confirmed_support; remaining; remaining &= remaining - 1) {
+                    // The grounded adjustment still requires the ordinary
+                    // all-contact history before issuing another correction.
+                    const auto held_support = receiver_dwell
+                        ? confirmed_support & fallback.planted_load_triangles : confirmed_support;
+                    for (auto remaining = held_support; remaining; remaining &= remaining - 1) {
                         const unsigned mask = std::countr_zero(remaining);
                         if (!(mask & returning)) restore_support |= std::uint64_t{1} << mask;
                     }
@@ -806,7 +837,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                     for (unsigned mask = 0; mask < fallback.loaded_s.size(); ++mask) {
                         const auto bit = std::uint64_t{1} << mask;
                         auto& duration = fallback.loaded_s[mask];
-                        if (!adjusting_stance && elapsed_s >= kCapturePathS && all_planted && (triangles & bit)) {
+                        if (!adjusting_stance && elapsed_s >= kCapturePathS && (dwell_triangles & bit)) {
                             const bool held_interval = !restoring_stance || fallback.stance_return->previous_sample_holding;
                             duration = consecutive && held_interval && (confirmed_support & bit) ? duration + control_dt_s : 0.0;
                             if (duration >= kCaptureResponseS) sustained_triangles |= bit;
@@ -931,9 +962,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 }
                 fallback.unloaded = unloaded;
                 fallback.sample_id = estimated.sample_id;
-                // Every credited interval starts and ends with a planted
-                // sample. Keep the runtime dwell equal to the replay proof.
-                fallback.triangles = reacquired_lifts && !all_planted ? 0 : triangles;
+                // A credited interval requires both of its endpoints.
+                fallback.triangles = reacquired_lifts ? dwell_triangles : triangles;
             }
         } else {
             fallback.sample_id = 0;
@@ -1935,10 +1965,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             if (trace_steps) {
                 std::fprintf(stderr,
                     "{\"kind\":\"contact_wave_owned_start\",\"schema_version\":1,\"time_us\":%llu,\"sample_id\":%llu,"
-                    "\"leg\":%d,\"support_mask\":%u,\"backup_mask\":%u}\n",
+                    "\"leg\":%d,\"support_mask\":%u,\"backup_mask\":%u,\"receiver_dwell\":%s}\n",
                     static_cast<unsigned long long>(command_clock.value),
                     static_cast<unsigned long long>(estimated.sample_id), leg,
-                    reservation.primary_mask, preparation ? preparation->backup : 0);
+                    reservation.primary_mask, preparation ? preparation->backup : 0, receiver_dwell ? "true" : "false");
             }
             break;
         }
