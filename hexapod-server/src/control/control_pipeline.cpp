@@ -2442,9 +2442,28 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             const double ground_z = request.plants[outgoing]->planted_world.z -
                 raw_sim_sample->foot_plane_clearance_m[outgoing];
             const auto fit_return = [&](const SupportExchangePose& brake) {
-                return fitWaveApproachReturn(brake, geometry.legGeometry[outgoing],
+                auto fitted = fitWaveApproachReturn(brake, geometry.legGeometry[outgoing],
                     issued_targets->leg_states[outgoing], ground_z, remaining_s, control_dt_s,
                     request.rate_scale);
+                const auto timing_mode = wavePlantTimingMode();
+                if (!fitted || timing_mode == WavePlantTimingMode::Off) return fitted;
+                const auto timing = estimated.joint_state_quality[outgoing].velocity_valid
+                    ? forecastWorldSwingTiming(*fitted, brake, geometry.legGeometry[outgoing],
+                        estimated.leg_states[outgoing], ground_z, control_dt_s,
+                        WaveStepExecutor::landingConfirmationReserveS(control_dt_s), true)
+                    : std::nullopt;
+                const bool fits = timing && timing->fits();
+                if (trace_steps) {
+                    std::fprintf(stderr, "[wave-plant-timing] stage=return time_us=%llu leg=%d "
+                        "fit=%d clear_s=%.6f band_s=%.6f slack_s=%.6f peak_mm=%.3f\n",
+                        static_cast<unsigned long long>(command_clock.value), outgoing, fits,
+                        timing ? timing->clear_s.value_or(-1.0) : -1.0,
+                        timing ? timing->plane_band_s.value_or(-1.0) : -1.0,
+                        timing ? timing->confirmation_slack_s.value_or(-1.0) : -1.0,
+                        timing ? 1000.0 * timing->peak_clearance_m : 0.0);
+                }
+                if (timing_mode == WavePlantTimingMode::Gate && !fits) fitted.reset();
+                return fitted;
             };
             auto hold = planWaveApproach(request, geometry);
             auto fitted = hold.brake_mask ? fit_return(request.brake) : std::nullopt;

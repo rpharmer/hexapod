@@ -3,6 +3,8 @@
 #include "hexapod_dynamics_constants.hpp"
 #include "leg_fk.hpp"
 #include "leg_ik.hpp"
+#include "support_exchange_preview.hpp"
+#include "wave_step_executor.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -435,6 +437,77 @@ std::optional<SwingContactForecast> forecastSwingContact(const RateFeasibleSwing
             }
         } else if (command_s - delay_s >= descent_start_s && height < kClearanceM) {
             result.return_to_plane_band_s = elapsed_s;
+            break;
+        }
+    }
+    return result;
+}
+
+WavePlantTimingMode wavePlantTimingMode() {
+    static const auto mode = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_PLANT_TIMING");
+        if (value && value[0] == '1' && value[1] == '\0') return WavePlantTimingMode::Audit;
+        if (value && value[0] == '2' && value[1] == '\0') return WavePlantTimingMode::Gate;
+        return WavePlantTimingMode::Off;
+    }();
+    return mode;
+}
+
+std::optional<WorldSwingTiming> forecastWorldSwingTiming(const RateFeasibleSwing& plan,
+    const SupportExchangePose& body_path, const LegGeometry& leg, const LegState& measured,
+    double ground_world_z, double dt_s, double landing_window_s, bool inherited_flight) {
+    const auto& path = plan.world_departure;
+    if (!path || !(dt_s >= .001 && dt_s < .05) || !std::isfinite(ground_world_z) ||
+        !(plan.duration_s > 0.0 && plan.duration_s <= WaveStepExecutor::kMaximumSwingS) ||
+        !(plan.descent_start_s >= plan.lift_s && plan.lift_s >= 0.0 &&
+          plan.arrival_s > plan.descent_start_s && plan.arrival_s <= plan.duration_s) ||
+        !(landing_window_s > 0.0 && landing_window_s <= WaveStepExecutor::kLandingGraceS)) {
+        return std::nullopt;
+    }
+    for (const auto& joint : measured.joint_state) {
+        if (!std::isfinite(joint.pos_rad.value) || !std::isfinite(joint.vel_radps.value)) return std::nullopt;
+    }
+
+    constexpr double kClearanceM = .002;
+    constexpr double kPlaneBandM = .001;
+    const double deadline_s = plan.duration_s + landing_window_s;
+    const double confirm_s = WaveStepExecutor::landingConfirmationReserveS(dt_s);
+    const bool vertical = path->apex_world.x == path->landing_world.x &&
+        path->apex_world.y == path->landing_world.y;
+    LegFK fk;
+    const auto clearance = [&](const LegState& state, double at_s) {
+        return body_path.toWorld(fk.footInBodyFrame(state, leg).pos_body_m, at_s).z - ground_world_z;
+    };
+
+    LegState actual = measured;
+    WorldSwingTiming result{};
+    result.peak_clearance_m = clearance(actual, 0.0);
+    if (!std::isfinite(result.peak_clearance_m)) return std::nullopt;
+    bool flight_confirmed = inherited_flight;
+    if (inherited_flight) result.clear_s = 0.0;
+    unsigned clear_ticks = 0;
+    for (int tick = 1; tick * dt_s <= deadline_s + 1e-9; ++tick) {
+        const double observed_s = tick * dt_s;
+        const double issued_s = (tick - 1) * dt_s;
+        const auto target = path->point(issued_s, plan.lift_s, plan.descent_start_s,
+                                        plan.arrival_s, flight_confirmed, plan.profile);
+        const auto command = LegIK::solveReachableFoot(FootTarget{body_path.toBody(target, issued_s)}, leg);
+        if (!command) return std::nullopt;
+        advanceFreeSwingJoints(actual, *command, dt_s);
+        const double height = clearance(actual, observed_s);
+        if (!std::isfinite(height)) return std::nullopt;
+
+        result.peak_clearance_m = std::max(result.peak_clearance_m, height);
+        clear_ticks = height >= kClearanceM ? std::min(2u, clear_ticks + 1) : 0u;
+        if (!inherited_flight && issued_s < plan.descent_start_s - 1e-9 &&
+            observed_s >= plan.descent_start_s - 1e-9) {
+            flight_confirmed = clear_ticks == 2;
+            if (flight_confirmed) result.clear_s = observed_s;
+        }
+        const double landing_opens_s = vertical ? plan.descent_start_s : plan.arrival_s;
+        if (flight_confirmed && observed_s > landing_opens_s && height <= kPlaneBandM) {
+            result.plane_band_s = observed_s;
+            result.confirmation_slack_s = deadline_s - observed_s - confirm_s;
             break;
         }
     }

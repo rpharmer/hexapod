@@ -461,6 +461,14 @@ It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wai
 Add `--wave-stance-handback` to compare a bounded vertical return to
 stance when a prepared lift is deferred. Both options are opt-in.
 
+
+Add `--wave-plant-timing audit` to record a free-joint response forecast
+for a fitted world-frame departure or an inherited return. It uses
+measured position and velocity and reports projected clearance, plane
+arrival, and the time remaining for two contact samples. The experimental
+`gate` setting feeds the forecast into these two ownership decisions.
+Keep the live contact, load and support checks at release and touchdown.
+
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot
 position when the planned jump exceeds the swing height. This default-off

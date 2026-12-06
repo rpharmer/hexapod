@@ -2252,8 +2252,14 @@ LegTargets BodyController::update(const RobotState& est,
                     Vec3 landing = exchange_pose.toWorld(
                         LegFK{}.footInBodyFrame(fit.landing, geo).pos_body_m, landing_frame_s);
                     landing.z = support_foot_world_z_[leg];
+                    const auto& quality = est.joint_state_quality[leg];
+                    const bool reserve_plant_timing = native_bundle &&
+                        wavePlantTimingMode() == WavePlantTimingMode::Gate &&
+                        quality.position_valid && quality.velocity_valid &&
+                        quality.source == JointStateSource::Simulated;
                     return fitWaveWorldDeparture(exchange_pose, geo, issued_targets->leg_states[leg],
-                        est.leg_states[leg], landing, fit.duration_s, kGraceS, command_dt_s, walkSlewNoLoadFraction());
+                        est.leg_states[leg], landing, fit.duration_s, kGraceS, command_dt_s,
+                        walkSlewNoLoadFraction(), {.reserve_plant_timing = reserve_plant_timing});
                 };
                 std::optional<RateFeasibleSwing> vertical_fit;
                 std::optional<WaveStepExecutor::SupportReservation> stance_reservation;
@@ -3455,7 +3461,31 @@ LegTargets BodyController::update(const RobotState& est,
                             }
                         }
                     }
-                    const bool committed = !departure_unreachable && fitted_swing &&
+                    bool timing_fits = true;
+                    const auto timing_mode = wavePlantTimingMode();
+                    if (timing_mode != WavePlantTimingMode::Off && native_bundle &&
+                        fitted_swing && fitted_swing->world_departure) {
+                        const auto& quality = est.joint_state_quality[leg];
+                        const auto timing = quality.position_valid && quality.velocity_valid &&
+                            quality.source == JointStateSource::Simulated
+                            ? forecastWorldSwingTiming(*fitted_swing, exchange_pose,
+                                geometry_.legGeometry[leg], est.leg_states[leg],
+                                support_foot_world_z_[leg], command_dt_s,
+                                loaded_landing_window.value_or(WaveStepExecutor::kLandingGraceS))
+                            : std::nullopt;
+                        timing_fits = timing && timing->fits();
+                        if (traceFootholdReach) {
+                            std::fprintf(stderr, "[wave-plant-timing] stage=release time_us=%llu leg=%d "
+                                "fit=%d clear_s=%.6f band_s=%.6f slack_s=%.6f peak_mm=%.3f\n",
+                                static_cast<unsigned long long>(exchange_now), leg, timing_fits,
+                                timing ? timing->clear_s.value_or(-1.0) : -1.0,
+                                timing ? timing->plane_band_s.value_or(-1.0) : -1.0,
+                                timing ? timing->confirmation_slack_s.value_or(-1.0) : -1.0,
+                                timing ? 1000.0 * timing->peak_clearance_m : 0.0);
+                        }
+                        if (timing_mode == WavePlantTimingMode::Audit) timing_fits = true;
+                    }
+                    const bool committed = timing_fits && !departure_unreachable && fitted_swing &&
                         wave_step->commit(
                         leg, exchange_now, est.sample_id, true, *fitted_swing, support_foot_world_z_[leg],
                         wave_ascent_wait_enabled || vecNorm(wave_support_shift_goal_world_) > 0.0,

@@ -108,6 +108,28 @@ std::optional<SwingContactForecast> forecastSwingContact(const RateFeasibleSwing
     const LegState& measured, const LegGeometry& leg, const Vec3& world_up_body,
     double ground_projection_m, double dt_s, double ascent_wait_s, double landing_window_s);
 
+struct SupportExchangePose;
+
+enum class WavePlantTimingMode { Off, Audit, Gate };
+WavePlantTimingMode wavePlantTimingMode();
+
+struct WorldSwingTiming {
+    double peak_clearance_m{};
+    std::optional<double> clear_s;
+    std::optional<double> plane_band_s;
+    std::optional<double> confirmation_slack_s;
+
+    [[nodiscard]] bool fits() const {
+        return confirmation_slack_s && *confirmation_slack_s >= -1e-9;
+    }
+};
+
+// Free-joint response to the issued world path and moving body. This
+// budgets time for contact observations but cannot certify them.
+std::optional<WorldSwingTiming> forecastWorldSwingTiming(const RateFeasibleSwing& plan,
+    const SupportExchangePose& body_path, const LegGeometry& leg, const LegState& measured,
+    double ground_world_z, double dt_s, double landing_window_s, bool inherited_flight = false);
+
 struct SampledWaveSwingFit {
     std::vector<LegState> commands;
     double predicted_middle_clearance_m{};

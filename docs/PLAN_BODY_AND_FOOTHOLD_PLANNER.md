@@ -2382,3 +2382,58 @@ to require raw loaded contact to hand back. The trace at the late
 takeover separates those requirements: support and a legal commanded
 trajectory were present, yet the actual foot rose by 14 mm before
 descending. Target arrival alone cannot certify the remaining flight.
+
+#### Reserve touchdown time from the measured joint response
+
+The simulation timing screen propagates the existing free-joint servo
+response from measured position and velocity along the issued world
+trajectory and its moving body path. It predicts when the toe clears
+and returns to the plane band, and budgets the two contact observations
+inside the original deadline. Raw contact, measured load and a current
+support triangle still provide release and handback evidence.
+
+The fitted departure search tries earlier arrivals at the control
+cadence. It preserves the committed window, world foothold and clearance
+cutoff, and screens reach and rate for both horizontal travel and the
+vertical fallback. This allocates time to settling before release.
+The same timing forecast screens inherited returns, whose deadline
+comes from their first issued swing.
+
+The return audit bit-matched all three prototype replays. It found no
+plane-band arrival by the deadline for either takeover that timed out.
+It forecast a 24.3 mm peak clearance for the late R2 return. The raw peak
+was 17.3 mm. This is useful refusal evidence for that transition, with
+substantial error in the free-joint peak estimate.
+
+With the simulation gate enabled, both timing neighbours declined the
+failed takeovers and each recovered its two prepared lifts. Their
+9,000-sample checksums match the earlier supported-approach replays.
+The nominal case also kept its reference checksum and two prepared
+lifts. Its earlier ordinary L3 clearance miss and the strict route
+failures remain. The world-frame departure check applies where the
+coordinator has a fitted world trajectory. The ordinary phase-driven
+departure still needs that trajectory and ownership before release.
+
+The final build passed six focused CTests. The reference cleared
+294 of 294 swings with the same 12,700-sample checksum. On the staged
+departure replay, the audited fit had no predicted return to the plane
+band. It lost its receiving triangle 15 ms after release. The gated
+fit committed with 10 ms of predicted confirmation slack and kept
+the triangle for 90 ms. At sample 9190, R1 carried 2.35 N over the
+interval and its toe stayed within 0.06 mm of the plane. The raw
+manifold endpoint was absent for that sample and returned at 9191.
+The executor reported support lost, so the staged route remains a
+separate qualification screen.
+
+The matched physics comparisons, focused tests and retained traces are
+in /mnt/d/hexapod-wsl-recovery/active-runs/wave-plant-timing.7HdW9T.
+
+Enabling the existing one-sample support bridge carried the release
+through the R1 dropout and three later isolated dropouts. The same
+departure reached 145 ms before a second consecutive absent R3
+endpoint ended the owner. R3 still carried 2.72 N and 2.04 N on samples
+9200 and 9201. At the latter sample the outgoing foot contacted with
+2.99 N, too late to provide the two-sample loaded handback before the
+receiver reservation failed. The route still requires an established
+alternate receiving triangle or a feasible release prepared earlier.
+Keep the per-sample support and touchdown proof rules.

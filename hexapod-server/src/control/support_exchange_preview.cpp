@@ -586,10 +586,31 @@ std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
             }
         }
         const auto lift = reachableAt(pose, apex, leg, ascent_s);
-        const auto landing = reachableAt(pose, landing_world, leg, arrival_s);
-        if (!lift || !landing) continue;
-        return RateFeasibleSwing{issued, *lift, *landing, ascent_s, arrival_s, duration_s,
-                                 departure_s, SwingJointProfile::Smoothstep, path};
+        if (!lift) continue;
+        const auto make_plan = [&](double arrival) -> std::optional<RateFeasibleSwing> {
+            const auto landing = reachableAt(pose, landing_world, leg, arrival);
+            if (!landing) return std::nullopt;
+            return RateFeasibleSwing{issued, *lift, *landing, ascent_s, arrival, duration_s,
+                                    departure_s, SwingJointProfile::Smoothstep, path};
+        };
+        if (!timing.reserve_plant_timing) {
+            if (auto plan = make_plan(arrival_s)) return plan;
+            continue;
+        }
+
+        // Reserve plant settling inside the original deadline. Start at the
+        // earliest command tick that can fit both continuations.
+        for (int tick = 1; ; ++tick) {
+            const double arrival = std::min(departure_s + tick * dt_s, arrival_s);
+            if (rateFeasible(path, ascent_s, departure_s, arrival, true) &&
+                rateFeasible(path, ascent_s, departure_s, arrival, false)) {
+                const auto plan = make_plan(arrival);
+                const auto response = plan ? forecastWorldSwingTiming(*plan, pose, leg, measured,
+                    landing_world.z, dt_s, landing_window_s) : std::nullopt;
+                if (response && response->fits()) return plan;
+            }
+            if (arrival >= arrival_s) break;
+        }
     }
     return std::nullopt;
 }

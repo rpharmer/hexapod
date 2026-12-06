@@ -163,6 +163,56 @@ int testInheritedApproachReturn(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testWorldSwingPlantTiming(const HexapodGeometry& geometry) {
+    constexpr double dt_s = .005;
+    constexpr double grace_s = .080;
+    const SupportExchangePose moving{{0.0, 0.0, .14}, {}, {.015, 0.0, 0.0}, {}, .08};
+    const auto& geo = geometry.legGeometry[2];
+    const Vec3 foot_body{.01, .19, -.125};
+    const auto issued = LegIK::solveReachableFoot(FootTarget{foot_body}, geo);
+    if (!issued) return fail("response fixture must start within reach");
+
+    const auto planned = fitWaveApproachReturn(moving, geo, *issued, 0.0, .30, dt_s, 1.0);
+    if (!planned) return fail("response fixture requires a rate-feasible return");
+    const auto from_rest = forecastWorldSwingTiming(*planned, moving, geo, *issued, 0.0, dt_s, 2 * dt_s, true);
+    auto rising = *issued;
+    rising.joint_state[FEMUR].vel_radps.value = 4.0;
+    const auto from_rise = forecastWorldSwingTiming(*planned, moving, geo, rising, 0.0, dt_s, 2 * dt_s, true);
+    if (!from_rest || !from_rest->fits() || !from_rise ||
+        !(from_rise->peak_clearance_m > from_rest->peak_clearance_m)) {
+        return fail("response screen must use measured upward joint velocity");
+    }
+    auto fast_deadline = *planned;
+    if (from_rest->plane_band_s) {
+        fast_deadline.duration_s = std::max(planned->arrival_s, *from_rest->plane_band_s - dt_s);
+    }
+    const auto too_late = forecastWorldSwingTiming(fast_deadline, moving, geo, *issued,
+                                                  0.0, dt_s, 2 * dt_s, true);
+    if (!too_late || too_late->fits()) {
+        return fail("arrival must leave time for two further contact samples");
+    }
+    auto invalid = *issued;
+    invalid.joint_state[FEMUR].vel_radps.value = std::numeric_limits<double>::quiet_NaN();
+    if (forecastWorldSwingTiming(*planned, moving, geo, invalid, 0.0, dt_s, 2 * dt_s, true)) {
+        return fail("the fit cannot substitute issued velocity for a missing measured rate");
+    }
+
+    const Vec3 ground = moving.toWorld(foot_body, 0.0);
+    const auto departure = fitWaveWorldDeparture(moving, geo, *issued, *issued, ground,
+        .40, grace_s, dt_s, 1.0, {.reserve_plant_timing = true});
+    if (!departure || !near(departure->duration_s, .40) ||
+        !(departure->arrival_s < departure->duration_s - dt_s)) {
+        return fail("plant-aware fitting must reserve earlier landing inside the original slot");
+    }
+    const auto preflight = forecastWorldSwingTiming(*departure, moving, geo, *issued, ground.z,
+                                                  dt_s, grace_s);
+    if (!preflight || !preflight->fits() || !preflight->clear_s || !preflight->plane_band_s ||
+        !(*preflight->clear_s < *preflight->plane_band_s)) {
+        return fail("departure forecast must leave room for clearance, landing and confirmation");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testFixedFootTravel(const HexapodGeometry& geometry) {
     const auto& leg = geometry.legGeometry[2];
     const SupportExchangePose stand{{0.2, -0.1, .14}, {.06, -.08, .30}, {}, {}};
@@ -496,6 +546,7 @@ int main() {
     auto geometry = defaultHexapodGeometry();
     if (const int status = testRebasedBodyPath(); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
+    if (const int status = testWorldSwingPlantTiming(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testInheritedApproachReturn(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveApproach(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldDeparture(geometry); status != EXIT_SUCCESS) return status;
