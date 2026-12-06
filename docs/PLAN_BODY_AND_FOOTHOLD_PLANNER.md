@@ -2272,3 +2272,50 @@ clearance. The fixed-position probe does not qualify a moving gait change.
 The first implementation is simulation-only. The recorded experiments
 establish neither a general torque shortage nor a reason to change the
 clearance and safety limits. Physical validation remains deferred.
+
+#### First implementation and matched-contact replay
+
+The new approach planner is exercised with the simulation-only
+--wave-approach-plan-shadow switch. It fits fixed stance and a
+clearance-first vertical departure against one braked body path.
+It budgets receiver reach and rate from the last issued joint targets,
+forecasts support from measured feet, and reserves the two loaded
+touchdown samples inside the remaining swing window. A loaded donor,
+another issued flight or an unqualified receiving triangle prevents a
+new swing proposal. The forecast has no authority over live targets.
+
+Use the consecutive moving contact observations before the settled-lift
+speed screen. Reusing the stationary dwell certificate hid triangles 49
+and 50 at nominal sample 7831. With moving evidence, triangle 49
+(R3, R1, L1) fits fixed-stance braking over the 147.3 ms remaining slot.
+L3 carries 3.63 N, and R2 is still issuing swing. The next snapshot
+cannot decide from the scheduler alone. It needs the outgoing flight
+owner, the receiver's usable remaining travel, and the observed load
+transfer before L3 can leave.
+
+Take the forecast into execution in two steps. First fit a continuation
+that drains the already-issued swing, retains the other world anchors,
+and carries through the existing braking response and its load proof.
+Verify the full path with the original deadlines and hand back measured
+touchdown. Then admit a new lift only after that owner has settled and
+the next donor releases with a fresh measured support reserve. A brake
+forecast through the current slot alone leaves the stop and next
+exchange open. The prior blanket veto remains rejected.
+
+For stride work, a short forward replay joined 15 strides to servo
+capacity. Peak simulated demand was about 57% of available torque with
+zero saturations, while the tibia commonly limited joint rate. That
+single point supports checking workspace and rate budget before adding
+torque or stride length. Use actual contact boundaries and separate
+clearance, waiting, slip and useful travel. Keep higher-speed strafe,
+independent cadence and broader RIPPLE work in the operating-envelope
+campaign. Physical headroom remains deferred.
+
+The final planner build passed six focused CTests. The nominal and
+±5 ms replays each matched the earlier 9,000-sample physics checksum
+and verified both prepared lifts. The nominal approach clearance
+miss and all three strict route failures remain. The reference
+repeated-diagonal run matched all 12,700 samples and cleared 294 of
+294 swings. The shadow implementation and tests are at 7a75dc9.
+The comparison JSON and compressed traces are under
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-owned-approach.Gq6liO.
