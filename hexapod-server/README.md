@@ -609,6 +609,14 @@ the repo root. It reports the original uninterrupted-brake verdict
 and any fresh certificates reached later during the grounded hold.
 The brake-only run does not exercise owned lift scoring.
 
+Add `--wave-approach-plan-shadow` to compare fixed-stance braking with
+a fitted lift and vertical return during the approach. The trace joins
+the previous issued joints, current contact and load, and the remaining
+scheduled slot. It reports which path fits and the binding constraint.
+Use `--keep-traces` to inspect `wave_approach_plan_shadow` records in
+`server.log.gz`. This option requires `--wave-approach-brake` and has no
+command authority.
+
 For the owned lift probe, replace `--pending-wave-brake-only` with
 `--wave-reacquired-lifts` and keep `--wave-quiet-hold`. Each departure
 requires a fresh 80 ms all-planted support certificate and an unloaded

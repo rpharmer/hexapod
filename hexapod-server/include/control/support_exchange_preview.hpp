@@ -1,5 +1,6 @@
 #pragma once
 
+#include "rate_feasible_swing.hpp"
 #include "types.hpp"
 
 #include <array>
@@ -38,8 +39,6 @@ struct WaveStandbyLoadPreview {
 std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
     const std::array<Vec3, 3>& primary_world, const Vec3& standby_world,
     const std::array<double, 3>& primary_load_n, double minimum_load_n);
-
-struct RateFeasibleSwing;
 
 // Restore stance height from the last issued toe if a prepared lift is deferred.
 class WaveStanceHandback {
@@ -162,6 +161,45 @@ struct FixedFootTravelForecast {
 std::optional<FixedFootTravelForecast> forecastFixedFootTravel(const SupportExchangePose& pose,
     const LegGeometry& leg, const LegState& issued, const Vec3& anchor_world,
     double horizon_s, double dt_s, double rate_scale);
+
+struct WaveApproachFoot {
+    LegState issued;
+    LegState measured;
+    Vec3 planted_world;
+};
+
+struct WaveApproachRequest {
+    SupportExchangePose brake;
+    std::array<std::optional<WaveApproachFoot>, kNumLegs> plants;
+    Vec3 projected_com_body_m;
+    // Triangles must qualify on two consecutive samples. Bit index is the leg mask.
+    std::uint64_t loaded_triangles{};
+    unsigned stance_mask{};
+    int donor{-1};
+    bool donor_unloaded{};
+    bool flight_in_progress{};
+    Vec3 touchdown_world;
+    double remaining_s{};
+    double dt_s{};
+    double rate_scale{};
+    double margin_m{};
+    double inset_m{};
+};
+
+struct WaveApproachPlan {
+    enum class Limit {
+        None, Evidence, Window, BrakeSupport, DonorLoad, FlightSupport, SwingFit, FlightInProgress
+    };
+    Limit limit{Limit::Evidence};
+    unsigned brake_mask{};
+    unsigned flight_mask{};
+    std::optional<RateFeasibleSwing> swing;
+};
+
+// Compare holding stance and releasing the donor along the same body path.
+// The returned masks and fit are forecasts. They grant no release authority.
+WaveApproachPlan planWaveApproach(const WaveApproachRequest& request,
+                                  const HexapodGeometry& geometry);
 
 /** Planar body shift for a measured triangle close to the reach inset.
  * This geometric proposal does not confer load or release authority.

@@ -28,6 +28,90 @@ int fail(const char* reason) {
     return EXIT_FAILURE;
 }
 
+int testWaveApproach(const HexapodGeometry& geometry) {
+    using Limit = WaveApproachPlan::Limit;
+    WaveApproachRequest request;
+    request.brake = {{0.0, 0.0, .12}, {}, {.01, 0.0, 0.0}, {}, .08};
+    request.donor = 4;
+    request.dt_s = .005;
+    request.remaining_s = .25;
+    request.rate_scale = 1.0;
+    request.margin_m = .008;
+    request.inset_m = .002;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        const auto& geo = geometry.legGeometry[leg];
+        const auto& hip = geo.bodyCoxaOffset;
+        const double radius = std::hypot(hip.x, hip.y);
+        const Vec3 toe{hip.x * (1 + .11 / radius), hip.y * (1 + .11 / radius), -.12};
+        const auto q = LegIK::solveReachableFoot(FootTarget{toe}, geo);
+        if (!q) return fail("approach fixture must start with a reachable stance");
+        request.plants[leg] = WaveApproachFoot{*q, *q, request.brake.toWorld(toe, 0.0)};
+        request.stance_mask |= 1u << leg;
+    }
+    request.touchdown_world = request.plants[request.donor]->planted_world;
+    const unsigned receiver_mask = (1u << 1) | (1u << 2) | (1u << 5);
+    request.loaded_triangles = std::uint64_t{1} << receiver_mask;
+    const auto loaded = planWaveApproach(request, geometry);
+    if (loaded.limit != Limit::DonorLoad || loaded.brake_mask != receiver_mask || loaded.swing) {
+        return fail("a loaded donor must keep a checked stance on the same brake path");
+    }
+    request.donor_unloaded = true;
+    const auto release = planWaveApproach(request, geometry);
+    if (release.limit != Limit::None || !release.swing || release.flight_mask != receiver_mask ||
+        !release.swing->world_departure ||
+        !near(release.swing->duration_s + WaveStepExecutor::landingConfirmationReserveS(request.dt_s),
+              request.remaining_s)) {
+        return fail("an unloaded donor needs a continuous swing and confirmation inside its original slot");
+    }
+    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+        if (!near(release.swing->start.joint_state[joint].pos_rad.value,
+                  request.plants[request.donor]->issued.joint_state[joint].pos_rad.value)) {
+            return fail("approach swing must start from issued joints");
+        }
+    }
+    auto donor_in_triangle = request;
+    constexpr auto donor_triangle = (1u << 0) | (1u << 3) | (1u << 4);
+    donor_in_triangle.loaded_triangles = std::uint64_t{1} << donor_triangle;
+    const auto donor_supported = planWaveApproach(donor_in_triangle, geometry);
+    if (donor_supported.brake_mask != donor_triangle || donor_supported.swing) {
+        return fail("a triangle including the donor can support braking but cannot support its flight");
+    }
+    auto second_flight = request;
+    second_flight.stance_mask &= ~(1u << 3);
+    second_flight.flight_in_progress = true;
+    const auto occupied = planWaveApproach(second_flight, geometry);
+    if (occupied.limit != Limit::FlightInProgress || occupied.brake_mask != receiver_mask ||
+        occupied.swing) {
+        return fail("hold support for an existing flight without booking a competing departure");
+    }
+    second_flight.flight_in_progress = false;
+    second_flight.stance_mask &= ~(1u << 2);
+    if (planWaveApproach(second_flight, geometry).limit != Limit::FlightSupport) {
+        return fail("an airborne foot cannot be a receiving anchor");
+    }
+    auto missing_evidence = request;
+    missing_evidence.plants[2].reset();
+    if (planWaveApproach(missing_evidence, geometry).limit != Limit::FlightSupport) {
+        return fail("the fit cannot credit a receiver without matched measured and issued state");
+    }
+    auto no_load = request;
+    no_load.loaded_triangles = 0;
+    if (planWaveApproach(no_load, geometry).limit != Limit::FlightSupport) {
+        return fail("a stale loaded triangle must not qualify from geometry alone");
+    }
+    auto too_fast = request;
+    too_fast.brake.velocity_world = {1.0, 0.0, 0.0};
+    if (planWaveApproach(too_fast, geometry).swing) {
+        return fail("body travel that exhausts stance reach must reject the same swing");
+    }
+    request.remaining_s = .035;
+    const auto spent = planWaveApproach(request, geometry);
+    if (spent.limit != Limit::Window || spent.brake_mask != receiver_mask || spent.swing) {
+        return fail("a spent swing slot must still report its checked fixed-stance continuation");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testFixedFootTravel(const HexapodGeometry& geometry) {
     const auto& leg = geometry.legGeometry[2];
     const SupportExchangePose stand{{0.2, -0.1, .14}, {.06, -.08, .30}, {}, {}};
@@ -361,6 +445,7 @@ int main() {
     auto geometry = defaultHexapodGeometry();
     if (const int status = testRebasedBodyPath(); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
+    if (const int status = testWaveApproach(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldDeparture(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStanceHandback(); status != EXIT_SUCCESS) return status;
 

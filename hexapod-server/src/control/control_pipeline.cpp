@@ -550,6 +550,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     double fallback_scale = 0.0;
     bool restart_fallback_wave = false;
     std::uint64_t confirmed_support = 0;
+    std::uint64_t confirmed_approach_support = 0;
     unsigned released_legs = 0;
     bool settled_support = false;
     const bool restoring_stance = fallback.stance_return.has_value();
@@ -619,7 +620,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                     Mat3::rotX(pose.twist_pos_rad.x);
                 const SupportExchangePose moving{pose.body_trans_m, pose.twist_pos_rad,
                     rotation * pose.body_trans_mps.raw(), pose.twist_vel_radps, kCaptureResponseS};
-                auto shared = sequential_feedback ? triangles & fallback.approach_triangles : 0;
+                // Moving support and settled lift certificates have different
+                // horizons. Keep the matched endpoints before the stationary gate.
+                confirmed_approach_support = sequential_feedback ? triangles & fallback.approach_triangles : 0;
+                auto shared = confirmed_approach_support;
                 double reachable_radius = 0.0;
                 for (; shared; shared &= shared - 1) {
                     const unsigned mask = std::countr_zero(shared);
@@ -2299,6 +2303,73 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
 
     retain_braking_stance(gait_state);
+    static const bool approach_plan_shadow = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_APPROACH_PLAN_SHADOW");
+        return value && std::string_view(value) == "1";
+    }();
+    if (approach_plan_shadow && approaching_stance && !capture_fences_departures &&
+        stage_safe && issued_targets && !wave_step_.active()) {
+        // Use the pre-output sample and the last commands that reached IK.
+        // This observes the scheduler's proposed departure without replacing it.
+        const auto& geometry = geometry_config::activeHexapodGeometry();
+        const LocomotionStabilityConfig stability{};
+        const Mat3 rotation = Mat3::rotZ(pose.twist_pos_rad.z) *
+            Mat3::rotY(pose.twist_pos_rad.y) * Mat3::rotX(pose.twist_pos_rad.x);
+        WaveApproachRequest request;
+        request.brake = {pose.body_trans_m, pose.twist_pos_rad, rotation * pose.body_trans_mps.raw(),
+                         pose.twist_vel_radps, kCaptureResponseS};
+        request.projected_com_body_m = {current_support.projected_com_xy_m.x,
+                                        current_support.projected_com_xy_m.y, 0.0};
+        request.loaded_triangles = confirmed_approach_support;
+        request.dt_s = control_dt_s;
+        request.rate_scale = walkSlewNoLoadFraction();
+        request.margin_m = stability.min_margin_required_m +
+            std::clamp(.04 * std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y), 0.0, .05);
+        request.inset_m = stability.support_inset_m;
+        const bool fresh = raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
+            raw_sim_sample->sample_id == estimated.sample_id &&
+            raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!safety_state.leg_enabled[leg]) continue;
+            if (body_.emittedStance(leg)) request.stance_mask |= 1u << leg;
+            else request.flight_in_progress = true;
+            if (!fresh || !usable_joint_positions(leg)) continue;
+            const auto measured_foot = LegFK{}.footInBodyFrame(
+                estimated.leg_states[leg], geometry.legGeometry[leg]).pos_body_m;
+            request.plants[leg] = WaveApproachFoot{issued_targets->leg_states[leg],
+                estimated.leg_states[leg], request.brake.toWorld(measured_foot, 0.0)};
+        }
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            const auto bit = 1u << leg;
+            if (!(request.stance_mask & bit) || gait_state.in_stance[leg]) continue;
+            request.donor = leg;
+            request.donor_unloaded = (released_legs & bit) != 0;
+            request.remaining_s = gait_state.swing_duration_s *
+                std::clamp((1.0 - gait_state.phase[leg]) / (1.0 - gait_state.duty_factor), 0.0, 1.0);
+            const bool plane_known = fresh && request.plants[leg] &&
+                (raw_sim_sample->foot_plane_clearance_valid_mask & bit) &&
+                std::isfinite(raw_sim_sample->foot_plane_clearance_m[leg]);
+            WaveApproachPlan plan;
+            if (plane_known) {
+                // First compare a vertical return at current XY. This
+                // separates release feasibility from a new foothold choice.
+                request.touchdown_world = request.plants[leg]->planted_world;
+                request.touchdown_world.z -= raw_sim_sample->foot_plane_clearance_m[leg];
+                plan = planWaveApproach(request, geometry);
+            }
+            std::fprintf(stderr,
+                "{\"kind\":\"wave_approach_plan_shadow\",\"schema_version\":1,"
+                "\"time_us\":%llu,\"sample_id\":%llu,\"leg\":%d,\"remaining_s\":%.9g,"
+                "\"stance_mask\":%u,\"triangles\":%llu,\"unloaded\":%s,"
+                "\"prior_flight\":%s,\"brake_mask\":%u,\"flight_mask\":%u,\"limit\":%d}\n",
+                static_cast<unsigned long long>(command_clock.value),
+                static_cast<unsigned long long>(estimated.sample_id), leg, request.remaining_s,
+                request.stance_mask, static_cast<unsigned long long>(request.loaded_triangles),
+                request.donor_unloaded ? "true" : "false",
+                request.flight_in_progress ? "true" : "false", plan.brake_mask, plan.flight_mask,
+                static_cast<int>(plan.limit));
+        }
+    }
     if (reacquired_lifts && fallback.step_failed && issued_targets) {
         // The recovery governor can request STAND before the output stage.
         // Retain the issued pose through that hold, including the former donor.

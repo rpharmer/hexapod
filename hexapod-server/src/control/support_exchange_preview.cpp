@@ -12,6 +12,7 @@
 #include "wave_swing_execution.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -711,6 +712,94 @@ std::optional<FixedFootTravelForecast> forecastFixedFootTravel(const SupportExch
         forecast.reachable_s = time_s;
     }
     return forecast;
+}
+
+WaveApproachPlan planWaveApproach(const WaveApproachRequest& request,
+                                  const HexapodGeometry& geometry) {
+    using Limit = WaveApproachPlan::Limit;
+    WaveApproachPlan result;
+    if (request.donor < 0 || request.donor >= kNumLegs ||
+        !(request.dt_s >= .001 && request.dt_s < .05) ||
+        !(request.rate_scale > 0.0 && request.rate_scale <= 1.0) ||
+        !finite(request.touchdown_world) || !finite(request.projected_com_body_m)) return result;
+
+    const auto donor_bit = 1u << request.donor;
+    if (!(request.stance_mask & donor_bit) || !request.plants[request.donor]) return result;
+    const double confirm_s = WaveStepExecutor::landingConfirmationReserveS(request.dt_s);
+    if (!(request.remaining_s >= request.dt_s &&
+          request.remaining_s <= WaveStepExecutor::kMaximumSwingS)) {
+        result.limit = Limit::Window;
+        return result;
+    }
+
+    const bool swing_time_fits = request.remaining_s - confirm_s > 6.0 * request.dt_s;
+    // Use issued anchors to budget changes in command. Use measured anchors
+    // for support geometry, so tracking error cannot manufacture margin.
+    unsigned travel_ok = 0;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        const auto bit = 1u << leg;
+        if (!(request.stance_mask & bit) || !request.plants[leg]) continue;
+        const auto& geometry_leg = geometry.legGeometry[leg];
+        const auto& foot = *request.plants[leg];
+        const auto issued_anchor = request.brake.toWorld(
+            LegFK{}.footInBodyFrame(foot.issued, geometry_leg).pos_body_m, 0.0);
+        const auto travel = forecastFixedFootTravel(request.brake, geometry_leg, foot.issued,
+            issued_anchor, request.remaining_s, request.dt_s, request.rate_scale);
+        if (travel && travel->reachable_s >= request.remaining_s && !travel->first_over_rate_s &&
+            travel->initial_alignment_s <= request.dt_s) travel_ok |= bit;
+    }
+
+    unsigned flight_mask = 0;
+    for (auto offered = request.loaded_triangles; offered; offered &= offered - 1) {
+        const unsigned mask = std::countr_zero(offered);
+        if (std::popcount(mask) != 3 || (mask & travel_ok) != mask) continue;
+        std::array<int, 3> legs{};
+        std::array<Vec3, 3> anchors{};
+        std::size_t index = 0;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!(mask & (1u << leg))) continue;
+            legs[index] = leg;
+            anchors[index++] = request.plants[leg]->planted_world;
+        }
+        if (!result.brake_mask && travel_ok == request.stance_mask) {
+            const auto support = forecastRecoveringWaveSupport(request.brake, geometry.legGeometry,
+                legs, anchors, request.projected_com_body_m, request.remaining_s, request.margin_m,
+                request.inset_m);
+            if (support.duration_s >= request.remaining_s) result.brake_mask = mask;
+        }
+        if (swing_time_fits && request.donor_unloaded && !request.flight_in_progress &&
+            !flight_mask && !(mask & donor_bit) &&
+            (travel_ok & ~donor_bit) == (request.stance_mask & ~donor_bit)) {
+            const auto support = forecastWaveSupport(request.brake, geometry.legGeometry,
+                legs, anchors, request.projected_com_body_m, request.remaining_s, request.margin_m,
+                request.inset_m);
+            if (support.duration_s >= request.remaining_s) flight_mask = mask;
+        }
+    }
+
+    if (!swing_time_fits) {
+        result.limit = Limit::Window;
+        return result;
+    }
+    if (!request.donor_unloaded) {
+        result.limit = result.brake_mask ? Limit::DonorLoad : Limit::BrakeSupport;
+        return result;
+    }
+    if (request.flight_in_progress) {
+        result.limit = Limit::FlightInProgress;
+        return result;
+    }
+    if (!flight_mask) {
+        result.limit = Limit::FlightSupport;
+        return result;
+    }
+    const auto& donor = *request.plants[request.donor];
+    result.swing = fitWaveWorldDeparture(request.brake, geometry.legGeometry[request.donor],
+        donor.issued, donor.measured, request.touchdown_world, request.remaining_s - confirm_s,
+        confirm_s, request.dt_s, request.rate_scale);
+    result.limit = result.swing ? Limit::None : Limit::SwingFit;
+    if (result.swing) result.flight_mask = flight_mask;
+    return result;
 }
 
 std::optional<WaveMotionPreview> previewWaveMotion(const RobotState& robot,
