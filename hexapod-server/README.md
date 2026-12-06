@@ -615,6 +615,12 @@ requires a fresh 80 ms all-planted support certificate and an unloaded
 donor observed in two consecutive samples. The report independently
 checks those conditions at every start, then scores physical clearance
 and loaded touchdown for each owner.
+Add `--wave-restore-lift-stance` to test a rate-bounded return toward
+the first donor's pre-lift pose after confirmed touchdown. The return
+requires loaded support from other feet and pauses when that support
+is lost. The resulting held pose can earn the next 80 ms certificate.
+A fixed-XY return can finish during descent once two fresh samples
+confirm loaded touchdown on the same supporting triangle.
 
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate

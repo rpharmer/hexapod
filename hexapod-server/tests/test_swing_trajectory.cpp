@@ -495,6 +495,28 @@ int main() {
         std::cerr << "FAIL: a vertical return may close early on two loaded samples in its ground band\n";
         return EXIT_FAILURE;
     }
+    const auto clear_before_cutoff = [&](const RateFeasibleSwing& plan) {
+        return step.commit(5, 2'000'000, 1, true, plan, 0, false, 0.0, .05, backup_reservation) &&
+            step.observe(2'095'000, 20, true, false, .003, false, false, planted_support) == StepOutcome::Running &&
+            step.observe(2'100'000, 21, true, false, .003, false, false, planted_support) == StepOutcome::Running;
+    };
+    backup_reservation.accept_fixed_xy_touchdown = true;
+    auto fixed_xy = late_vertical;
+    fixed_xy.world_departure->landing_world.x = 0.0;
+    if (!clear_before_cutoff(fixed_xy) ||
+        step.observe(2'140'000, 29, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'145'000, 30, true, true, 0, false, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'150'000, 31, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'155'000, 32, true, true, 0, true, false, planted_support) != StepOutcome::Landed ||
+        !clear_before_cutoff(late_vertical) ||
+        step.observe(2'140'000, 29, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'145'000, 30, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'200'000, 41, true, true, 0, true, false, planted_support) != StepOutcome::Running ||
+        step.observe(2'205'000, 42, true, true, 0, true, false, planted_support) != StepOutcome::Landed) {
+        std::cerr << "FAIL: early fixed-XY touchdown needs fresh load and cannot end a horizontal stroke\n";
+        return EXIT_FAILURE;
+    }
+    backup_reservation.accept_fixed_xy_touchdown = false;
     backup_reservation.allow_late_vertical_landing = false;
 
     auto probe_swing = fitted;

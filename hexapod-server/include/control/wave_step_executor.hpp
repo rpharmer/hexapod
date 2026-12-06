@@ -27,6 +27,7 @@ public:
         bool allow_prequalified_backups{};
         bool allow_late_vertical_landing{};
         bool requires_plane_clearance{};
+        bool accept_fixed_xy_touchdown{};
         // Toe heights from the release sample that qualified initial_triangles.
         std::optional<std::array<double, kNumLegs>> initial_support_toe_z;
         [[nodiscard]] bool backupsEnabled() const { return standby_mask != 0; }
@@ -220,10 +221,15 @@ public:
         }
         const bool observed_flight = flew_ || vertical_flight_confirmed_;
         const double arrival = plan_->arrival_s + descentDelay(elapsed);
-        // After a missed horizontal cutoff the toe is descending in place.
-        // The ground contact may arrive before the end of the fitted path.
-        const bool vertical_return_at_ground = !flew_ && vertical_flight_confirmed_ &&
-            plan_->world_departure && elapsed > plan_->descent_start_s && std::abs(clearance_m) <= .001;
+        // A vertical return has no horizontal arrival left to complete.
+        // Contact and a common loaded triangle must still survive two samples.
+        const auto& path = plan_->world_departure;
+        const bool fixed_xy = path && support_ && support_->accept_fixed_xy_touchdown &&
+            path->start_world.x == path->apex_world.x && path->start_world.y == path->apex_world.y &&
+            path->start_world.x == path->landing_world.x && path->start_world.y == path->landing_world.y;
+        const bool vertical_only = (!flew_ && vertical_flight_confirmed_) || (fixed_xy && observed_flight);
+        const bool vertical_return_at_ground = vertical_only && path &&
+            elapsed > plan_->descent_start_s && std::abs(clearance_m) <= .001;
         contact_ticks_ = contact && (elapsed >= arrival - 1e-9 || vertical_return_at_ground)
             ? std::min(2u, contact_ticks_ + 1) : 0;
         if (support_) {

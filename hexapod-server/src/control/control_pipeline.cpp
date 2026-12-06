@@ -493,6 +493,11 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }();
     const bool quiet_hold = approach_brake && quiet_hold_requested;
     const bool reacquired_lifts = quiet_hold && reacquired_lifts_requested && !feedback_brake_requested;
+    static const bool restore_lift_stance_requested = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_RESTORE_LIFT_STANCE");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool restore_lift_stance = reacquired_lifts && restore_lift_stance_requested;
     auto& fallback = contact_wave_fallback_;
     const bool requested_tripod = contact_wave_enabled && waveSupportExchangeEnabled() &&
         (estimated.probabilistic_control.native_simulation_bundle || fallback.active) &&
@@ -530,11 +535,14 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     std::uint64_t confirmed_support = 0;
     unsigned released_legs = 0;
     bool settled_support = false;
+    const bool restoring_stance = fallback.stance_return.has_value();
+    bool adjusting_stance = false;
     if (fallback.active) {
         fallback_intent = requested_intent;
         fallback_intent.gait = GaitType::WAVE;
         const auto& pose = estimated.body_twist_state;
         unsigned loaded = 0;
+        std::uint64_t restore_support = 0;
         const bool valid = stage_safe && raw_sim_sample && raw_sim_sample->valid && raw_sim_sample->bus_ok &&
             estimated.sample_id && raw_sim_sample->sample_id == estimated.sample_id &&
             raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse &&
@@ -751,20 +759,32 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                     confirmed_support = triangles & fallback.triangles;
                     released_legs = unloaded & fallback.unloaded;
                 }
+                if (restoring_stance) {
+                    const unsigned returning = 1u << fallback.stance_return->leg;
+                    for (auto remaining = confirmed_support; remaining; remaining &= remaining - 1) {
+                        const unsigned mask = std::countr_zero(remaining);
+                        if (!(mask & returning)) restore_support |= std::uint64_t{1} << mask;
+                    }
+                }
+                adjusting_stance = restoring_stance && restore_support && all_planted;
                 if (capture_pending && fallback.capture && !fallback.capture_aborted) {
                     auto& capture = *fallback.capture;
                     const double elapsed_s = stamp >= capture.start_us ? (stamp - capture.start_us) * 1e-6 : 0.0;
                     for (unsigned mask = 0; mask < fallback.loaded_s.size(); ++mask) {
                         const auto bit = std::uint64_t{1} << mask;
                         auto& duration = fallback.loaded_s[mask];
-                        if (elapsed_s >= kCapturePathS && all_planted && (triangles & bit)) {
-                            duration = consecutive && (confirmed_support & bit) ? duration + control_dt_s : 0.0;
+                        if (!adjusting_stance && elapsed_s >= kCapturePathS && all_planted && (triangles & bit)) {
+                            const bool held_interval = !restoring_stance || fallback.stance_return->previous_sample_holding;
+                            duration = consecutive && held_interval && (confirmed_support & bit) ? duration + control_dt_s : 0.0;
                             if (duration >= kCaptureResponseS) sustained_triangles |= bit;
                         } else {
                             duration = 0.0;
                         }
                     }
                     confirmed_support &= sustained_triangles;
+                }
+                if (restoring_stance) {
+                    fallback.stance_return->previous_sample_holding = !adjusting_stance;
                 }
                 fallback.unloaded = unloaded;
                 fallback.sample_id = estimated.sample_id;
@@ -790,6 +810,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         settled_support = confirmed_support && all_planted && body_rate_ok &&
             speed <= policy.low_speed_planar_cutoff_mps &&
             (!capture_pending || (fallback.capture && !fallback.capture_aborted));
+        // A paused adjustment can reveal a different support triangle. Treat
+        // the restored pose as optional once the current stance has its own proof.
+        if (restoring_stance && settled_support) fallback.stance_return.reset();
         const bool draining = capture_pending && !fallback.capture && !fallback.capture_aborted;
         approaching_stance = approach_brake && draining;
         if (draining) {
@@ -902,6 +925,33 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 const Vec3 target = !seeking_plane && (capture_load_triangles & bit)
                     ? fit(normal_world, {goal.x, goal.y, normal_world.z}, normal) : normal;
                 capture_stance[leg] = FootTarget{target, (target - prior) * (1.0 / control_dt_s)};
+            }
+            if (adjusting_stance && !fallback.capture_aborted) {
+                const auto& stage = *fallback.stance_return;
+                const auto& geo = geometry.legGeometry[stage.leg];
+                const auto& issued = issued_targets->leg_states[stage.leg];
+                const auto travel = swingJointTravelTime(issued, stage.target, geo, walkSlewNoLoadFraction());
+                if (travel) {
+                    const Vec3 prior = LegFK{}.footInBodyFrame(issued, geo).pos_body_m;
+                    const double blend = *travel <= control_dt_s ? 1.0 : control_dt_s / *travel;
+                    LegState command = issued;
+                    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+                        command.joint_state[joint].pos_rad.value = std::lerp(
+                            issued.joint_state[joint].pos_rad.value, stage.target.joint_state[joint].pos_rad.value, blend);
+                    }
+                    const Vec3 foot = LegFK{}.footInBodyFrame(command, geo).pos_body_m;
+                    const auto fitted = LegIK::solveReachableFoot(FootTarget{foot}, geo);
+                    const auto fitted_travel = fitted
+                        ? swingJointTravelTime(issued, *fitted, geo, walkSlewNoLoadFraction()) : std::nullopt;
+                    if (fitted_travel && *fitted_travel <= control_dt_s + 1e-9) {
+                        capture_stance[stage.leg] = FootTarget{foot, (foot - prior) * (1.0 / control_dt_s)};
+                        if (blend == 1.0) {
+                            fallback.stance_return.reset();
+                            fallback.triangles = 0;
+                            fallback.unloaded = 0;
+                        }
+                    }
+                }
             }
         } else if (capture_pending && fallback.capture && valid && !fallback.capture_aborted &&
             issued_targets && stamp >= fallback.capture->start_us) {
@@ -1477,6 +1527,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 }
             }
         }
+        const auto pre_lift_stance = restore_lift_stance && fallback.owns_step && !fallback.completed_legs
+            ? std::optional{wave_step_.fittedPlan().start} : std::nullopt;
         const auto outcome = wave_step_.observe(command_clock.value, estimated.sample_id,
                                                 usable && (!use_plane_clearance || has_plane_clearance),
                                                 contacting, gap, loaded, owned_fallback && fallback.owns_step,
@@ -1496,6 +1548,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 fallback.owns_step = false;
                 if (outcome == WaveStepExecutor::Outcome::Landed) {
                     fallback.completed_legs |= 1u << leg;
+                    if (pre_lift_stance) fallback.stance_return = ContactWaveFallback::StanceReturn{leg, *pre_lift_stance};
                 } else {
                     fallback.step_failed = true;
                     if (reacquired_lifts) fallback.capture_aborted = true;
@@ -1583,6 +1636,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             reservation.allow_prequalified_backups = true;
             reservation.allow_late_vertical_landing = true;
             reservation.requires_plane_clearance = true;
+            reservation.accept_fixed_xy_touchdown = restore_lift_stance;
             auto& release_heights = reservation.initial_support_toe_z.emplace();
             for (int foot = 0; foot < kNumLegs; ++foot) {
                 if (foot != leg) release_heights[foot] = observed_toe_z(foot);
@@ -2031,7 +2085,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     (void)pipeline_scope;
 
     if (capture_pending && trace_handoff) {
-        const char* stage = fallback.capture_aborted ? "aborted" : fallback.capture ? "brake" :
+        const char* stage = fallback.capture_aborted ? "aborted" : adjusting_stance ? "restoring" :
+            fallback.capture ? "brake" :
             approaching_stance && !fallback.approach_drain_us ? "approach" : "drain";
         std::fprintf(stderr,
             "{\"kind\":\"pending_wave_capture\",\"schema_version\":1,\"sample_id\":%llu,"

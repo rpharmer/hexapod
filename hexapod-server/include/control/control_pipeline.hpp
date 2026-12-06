@@ -122,7 +122,13 @@ private:
     };
     std::optional<MotionIntent> outgoing_wave_intent_;
     struct ContactWaveFallback {
+        struct StanceReturn {
+            int leg;
+            LegState target;
+            bool previous_sample_holding{};
+        };
         std::optional<WaveCapture> capture;
+        std::optional<StanceReturn> stance_return;
         std::array<std::optional<double>, kNumLegs> retained_phases{};
         std::uint64_t queued_us{};
         std::uint64_t approach_triangles{};
