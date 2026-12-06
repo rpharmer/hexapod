@@ -1521,3 +1521,85 @@ the ability to capture the body from the ability to execute the lift.
 The default repeated-diagonal replay passed 294 of 294 scored swings
 over 12,700 samples. Its physics digest matched the previous control.
 The five focused handoff, swing, and control tests passed.
+
+#### Pending request and stance reach at brake entry
+
+The simulation trial retains the outgoing WAVE command while an existing
+step returns, keeps issuing stance to the other feet, and fences further
+departures. A fitted brake then starts from the last issued joint targets.
+The fit checks issued joint reach and rates separately from the reachable
+support of the measured plants. The owned lift still requires real
+ground clearance, load, and touchdown. The release screen also requires
+the same loaded triangle throughout a servo response window.
+
+The level brake completed all three replay timelines without an owned
+lift. The nominal first queued tick was identical to the corresponding
+continuing WAVE tick. L1 already had 75 mm of commanded-to-last-issued stance
+displacement at the nominal request. That displacement was present in
+the continuing replay too. The queued request did not introduce it.
+
+The drain exposed two to four candidate samples per replay near 39.30 s.
+An audit at those samples reconstructed the brake using the measured
+body pose, twist, and feet and the last issued joints. All six issued
+anchor paths fit for 240 ms, with peak joint-rate requirements below
+58% of the configured 4 rad/s envelope. Every candidate measured triangle
+failed at its initial pose. Its limiting leg was L3 or L2, 0.9–2.2 mm
+short of the 4 mm planning inset. The forecast for a level brake consumed
+still more reach. This is a reason to prepare the receiving stance before
+release. A geometry fit around issued joints alone would miss it.
+
+A second trial used the observed height overshoot as a downward component
+of the brake. In the captured candidate states it restored the predicted
+inset, but trying to remove the full overshoot pushed peak joint rate to
+1.56–1.74 times the 4 rad/s limit. The replay correctly declined to start
+that path. A rate-constrained fit then searched between the level path
+and the full height correction, using the same reach and rate checks at
+each fit. The capture still requires all selected plants to stay within
+the physical joint workspace and to regain the full planning inset by the
+end of the proposed brake. A real lift waits for the measured inset and
+sustained loaded triangle.
+
+The rate-constrained paths began at samples 7860–7861 in all three
+replays, even though the request moved by one tick either way. The
+transition into the brake kept stance targets continuous. The nominal
+physical response did not follow the fitted path. The chassis stayed
+near 152 mm through the planned 240 ms brake, with R2 losing contact and
+angular speed reaching 1.1 rad/s. Every replay crossed the existing
+0.20 rad attitude guard after 270–275 ms of braking and withheld the
+lift. The gap is now between the issued targets and the plant response
+during braking, after geometric admission.
+
+The final trial also blended each issued anchor toward its measured plant
+within the fitted rate envelope. It lowered nominal peak planar speed
+during braking from 0.156 to 0.142 m/s. It still produced zero sustained
+receiving triangles and crossed the tilt guard in all three cases after
+300 ms. In the nominal replay, R2 normal load fell from 4.38 N to zero in
+20 ms. Its collision sphere was 26.6 mm clear of the plane by the end of
+the planned brake. The chassis was at 154 mm at that point, despite the
+downward body path. Anchoring the commanded motion to the initial plant
+therefore did not hold the actual contacts under load.
+
+The experiment is archived without changing the controller on this
+branch. The four source patches, sampled joint-rate and reach audits,
+and compressed traces are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-pending-capture.Io8kG1.
+All six focused tests passed. The default repeated-diagonal control
+passed 294/294 swings over 12,700 samples and reproduced the reference
+physics digest.
+
+#### Next brake qualification
+
+Keep the queued request and uninterrupted outgoing step as the starting
+point for the next trial. Qualify braking on its own before asking for
+a lift. Recompute the next small stance adjustment from the paired
+measured joint state, plane clearance, normal load, and body attitude.
+Give support load and attitude priority over further planar braking.
+Withhold motion on an invalid sample and retain the last feasible
+issued stance when the experimental brake ends. The prior abort path
+introduced an 88–90 mm stance target change after the tilt guard.
+
+Check that the same support triangle carries load as body speed declines,
+that tilt stays inside the existing guard, and that measured reach reserve
+recovers. Use the early, nominal, and late requests for this brake-only
+screen. A successful brake can hand back to the existing clearance and
+loaded-touchdown executor.
