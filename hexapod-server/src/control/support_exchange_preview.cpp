@@ -897,6 +897,111 @@ WaveApproachPlan planWaveApproach(const WaveApproachRequest& request,
     return result;
 }
 
+WaveAlternateSupportPlan planWaveAlternateSupport(
+    const WaveAlternateSupportRequest& request, const HexapodGeometry& geometry) {
+    WaveAlternateSupportPlan best{};
+    if (request.replace_leg < 0 || request.replace_leg >= kNumLegs ||
+        std::popcount(request.primary_mask) != 3 ||
+        !(request.primary_mask & (1u << request.replace_leg)) ||
+        !(request.margin_m >= 0.0 && request.inset_m >= 0.0) ||
+        !std::isfinite(request.margin_m + request.inset_m)) return best;
+
+    struct SupportEdge {
+        Vec3 inward;
+        double distance{};
+    };
+    std::array<SupportEdge, 6> edges{};
+    const Vec3 com = request.pose.toWorld(request.projected_com_body_m, 0.0);
+    if (!finite(com)) return best;
+    const auto dot = [](const Vec3& a, const Vec3& b) { return a.x * b.x + a.y * b.y; };
+    const auto triangle_edges = [&](unsigned mask, std::size_t first) {
+        std::array<Vec3, 3> points{};
+        std::size_t n = 0;
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!(mask & (1u << leg))) continue;
+            if (!request.feet[leg] || !finite(request.feet[leg]->planted_world)) return false;
+            points[n++] = request.feet[leg]->planted_world;
+        }
+        if (n != points.size()) return false;
+        for (std::size_t i = 0; i < points.size(); ++i) {
+            const Vec3& a = points[i];
+            const Vec3 edge = points[(i + 1) % points.size()] - a;
+            const double length = std::hypot(edge.x, edge.y);
+            if (!(length > 1e-9)) return false;
+            Vec3 normal{-edge.y / length, edge.x / length, 0.0};
+            if (dot(normal, points[(i + 2) % points.size()] - a) < 0.0) normal = normal * -1.0;
+            edges[first + i] = {normal, request.margin_m + request.inset_m - dot(normal, com - a)};
+        }
+        return true;
+    };
+    if (!triangle_edges(request.primary_mask, 0) ||
+        std::any_of(edges.begin(), edges.begin() + 3, [](const SupportEdge& e) { return e.distance > 1e-9; })) {
+        return best;
+    }
+
+    constexpr unsigned kFeet = (1u << kNumLegs) - 1u;
+    const unsigned eligible = request.eligible_mask & kFeet & ~(1u << request.replace_leg);
+    double best_distance = std::numeric_limits<double>::infinity();
+    for (unsigned mask = eligible; mask; mask = (mask - 1) & eligible) {
+        if (std::popcount(mask) != 3 || !triangle_edges(mask, 3)) continue;
+        std::optional<Vec3> shift;
+        const auto consider = [&](const Vec3& candidate) {
+            if (!finite(candidate) || (shift && dot(candidate, candidate) >= dot(*shift, *shift))) return;
+            for (const auto& edge : edges) {
+                if (dot(edge.inward, candidate) < edge.distance - 1e-9) return;
+            }
+            shift = candidate;
+        };
+        // The closest point of the convex overlap is the origin, an edge
+        // projection or a vertex formed by two of the inset support lines.
+        consider({});
+        for (std::size_t i = 0; i < edges.size(); ++i) {
+            const auto& a = edges[i];
+            consider(a.inward * a.distance);
+            for (std::size_t j = i + 1; j < edges.size(); ++j) {
+                const auto& b = edges[j];
+                const double det = a.inward.x * b.inward.y - a.inward.y * b.inward.x;
+                if (std::abs(det) <= 1e-9) continue;
+                consider({(a.distance * b.inward.y - b.distance * a.inward.y) / det,
+                          (b.distance * a.inward.x - a.distance * b.inward.x) / det, 0.0});
+            }
+        }
+        if (!shift) continue;
+
+        using Limit = WaveAlternateSupportPlan::Limit;
+        auto limit = request.preparation_s >= request.dt_s && request.preparation_s <= 1.0 &&
+            request.dt_s >= .001 && request.dt_s < .05 ? Limit::None : Limit::Time;
+        int limiting_leg = -1;
+        auto transfer = request.pose;
+        if (limit == Limit::None) transfer.velocity_world = *shift * (1.0 / request.preparation_s);
+        transfer.angular_rate_body = {};
+        transfer.brake_response_s = 0.0;
+        LegFK fk;
+        for (int leg = 0; limit == Limit::None && leg < kNumLegs; ++leg) {
+            if (!((mask | request.primary_mask) & (1u << leg))) continue;
+            const auto& foot = *request.feet[leg];
+            const auto& geo = geometry.legGeometry[leg];
+            // Physical anchors define the support polygon. Use the issued
+            // anchor for command continuity while assessing the body shift.
+            const auto issued_anchor = request.pose.toWorld(
+                fk.footInBodyFrame(foot.issued, geo).pos_body_m, 0.0);
+            const auto fit = forecastFixedFootTravel(transfer, geo, foot.issued, issued_anchor,
+                request.preparation_s, request.dt_s, request.rate_scale);
+            if (!fit || fit->reachable_s < request.preparation_s) limit = Limit::Reach;
+            else if (fit->first_over_rate_s) limit = Limit::Rate;
+            if (limit != Limit::None) limiting_leg = leg;
+        }
+        const bool fits = limit == Limit::None;
+        const double distance = dot(*shift, *shift);
+        if ((!best.preparation_fits && fits) ||
+            (best.preparation_fits == fits && distance < best_distance)) {
+            best = {mask, *shift, fits, limit, limiting_leg};
+            best_distance = distance;
+        }
+    }
+    return best;
+}
+
 std::optional<WaveMotionPreview> previewWaveMotion(const RobotState& robot,
     const GaitState& gait, const SafetyState& safety, SupportAssessment support,
     const HexapodGeometry& geometry, const BodyTwist& request, double dt_s) {

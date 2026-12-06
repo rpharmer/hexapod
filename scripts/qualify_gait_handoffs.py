@@ -2786,6 +2786,8 @@ def main():
                         help="Test two lifts enabled by a fresh certificate after the grounded hold.")
     parser.add_argument("--wave-quiet-hold", action="store_true",
                         help="Hold issued stance after the supervised WAVE approach instead of applying a brake path.")
+    parser.add_argument("--wave-alternate-support", choices=("audit", "require"),
+                        help="Audit or require a measured alternate receiving triangle.")
     parser.add_argument("--wave-plant-timing", choices=("audit", "gate"),
                         help="Screen response and contact-confirmation time for world-frame WAVE trajectories.")
     parser.add_argument("--wave-owned-approach-return", action="store_true",
@@ -2858,6 +2860,8 @@ def main():
         parser.error("Choose either --measured-handoff or --measured-handoff-shadow")
     if (args.measured_handoff or args.measured_handoff_shadow) and not args.wave_support_exchange:
         parser.error("--measured-handoff requires --wave-support-exchange")
+    if args.wave_alternate_support and not args.wave_support_backup:
+        parser.error("--wave-alternate-support requires --wave-support-backup")
     if args.wave_plant_timing and not args.wave_support_exchange:
         parser.error("--wave-plant-timing requires --wave-support-exchange")
     if args.wave_owned_approach_return and not args.wave_reacquired_lifts:
@@ -2990,6 +2994,8 @@ def main():
         settings["HEXAPOD_NATIVE_PENDING_WAVE_BRAKE_ONLY"] = "1"
     if args.wave_approach_brake:
         settings["HEXAPOD_NATIVE_WAVE_APPROACH_BRAKE"] = "1"
+    if args.wave_alternate_support:
+        settings["HEXAPOD_NATIVE_WAVE_ALTERNATE_SUPPORT"] = "1" if args.wave_alternate_support == "audit" else "2"
     if args.wave_plant_timing:
         settings["HEXAPOD_NATIVE_WAVE_PLANT_TIMING"] = "1" if args.wave_plant_timing == "audit" else "2"
     if args.wave_owned_approach_return:

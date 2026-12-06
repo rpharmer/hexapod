@@ -208,6 +208,34 @@ struct WaveApproachPlan {
 WaveApproachPlan planWaveApproach(const WaveApproachRequest& request,
                                   const HexapodGeometry& geometry);
 
+struct WaveAlternateSupportRequest {
+    SupportExchangePose pose;
+    std::array<std::optional<WaveApproachFoot>, kNumLegs> feet;
+    Vec3 projected_com_body_m;
+    unsigned primary_mask{};
+    unsigned eligible_mask{};
+    int replace_leg{-1};
+    double margin_m{};
+    double inset_m{};
+    double preparation_s{};
+    double dt_s{};
+    double rate_scale{};
+};
+
+struct WaveAlternateSupportPlan {
+    enum class Limit { None, MissingOverlap, Time, Reach, Rate };
+    unsigned backup_mask{};
+    Vec3 body_shift_world;
+    bool preparation_fits{};
+    Limit limit{Limit::MissingOverlap};
+    int limiting_leg{-1};
+};
+
+// Find the smallest shift into the overlap of two inset support triangles.
+// This is a preparation proposal. Load and contact must be observed at release.
+WaveAlternateSupportPlan planWaveAlternateSupport(
+    const WaveAlternateSupportRequest& request, const HexapodGeometry& geometry);
+
 /** Planar body shift for a measured triangle close to the reach inset.
  * This geometric proposal does not confer load or release authority.
  */

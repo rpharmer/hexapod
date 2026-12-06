@@ -271,6 +271,13 @@ private:
     std::array<WaveStanceHandback, kNumLegs> wave_stance_handbacks_{};
     std::array<double, kNumLegs> wave_support_filtered_load_n_{};
     std::uint64_t wave_support_load_sample_{};
+    struct WaveAlternateEvidence {
+        std::uint64_t sample{};
+        std::uint64_t triangles{};
+        unsigned primary{};
+        int replaced_leg{-1};
+    };
+    WaveAlternateEvidence wave_alternate_evidence_{};
     std::optional<WaveExchangeWindow> wave_exchange_window_;
     MeasuredHandoffCoordinator measured_handoff_;
     std::array<bool, kNumLegs> have_stance_pos_{};

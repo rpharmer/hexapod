@@ -2437,3 +2437,54 @@ endpoint ended the owner. R3 still carried 2.72 N and 2.04 N on samples
 receiver reservation failed. The route still requires an established
 alternate receiving triangle or a feasible release prepared earlier.
 Keep the per-sample support and touchdown proof rules.
+
+#### Plan and certify an alternate receiving triangle
+
+The simulation experiment separates geometric preparation from measured
+release. It intersects the two inset support polygons and selects the
+nearest body position in the shared region. It keeps the primary
+polygon valid during the adjustment and checks the fixed-foot reach
+and directional joint rates over the preparation budget. The release
+screen requires the same alternate to have fresh endpoint contact,
+load and a reachable stance path on two consecutive observations.
+The alternate excludes the primary receiver identified by the reach
+forecast, or the weakest projected receiver when no limiting leg
+is available. The motion proposal remains observation-only.
+
+At the recorded L3 release the primary was mask 25 (R3, L2 and R1).
+R2 was still airborne. The nearest overlap that could replace R3 used
+mask 44 (R2, L2 and L1) and needed an 18.6 mm body shift. None of the
+11 release evaluations could fit that preparation or certify an
+alternate from measured support. The audit retained the original
+physics and support loss. Requiring proof withheld the stage at
+that point. It completed the replay with 290 of 297 swing clearance
+checks, and the owned loaded handback remained unexercised.
+
+The reference with the experiment off cleared 294 of 294 swings.
+The six focused CTests pass. The tests check the minimum overlap
+shift, rate refusal when its slot is spent, and the absence of a
+replacement when only the primary is available.
+
+The booking audit separated the limiting mechanisms at sample 9145:
+
+| Primary receiver to replace | Alternate | Minimum body shift | Preparation result |
+| --- | --- | ---: | --- |
+| R3 | R2, L2, L1 | 15.8 mm | R3 exceeds command rate within the 80 ms preparation window |
+| L2 | R3, R1, L1 | 32.9 mm | L2 exceeds command rate within that window |
+| R1 | R3, L2, L1 | 0 mm | Joint path fits, with only 0.28 N measured on L1 at booking |
+
+By release, the R3 replacement with the 18.6 mm shift exhausted R3's
+stance reach. The model checks command travel from issued anchors and
+uses measured anchors for the polygon, so a joint tracking offset
+cannot create geometric margin. The trace identifies the first
+binding leg separately from the geometry result.
+
+Prepare the R3 replacement before the exchange is booked. Keep R2
+available to land earlier and give the body path time to reach the
+shared support region while R3 still has stance reserve. Check the
+primary and alternate on the new measured pose before authorising
+L3. A longer one-sample bridge would leave the reach and placement
+problem in place.
+
+The three variants and source contact samples are retained under
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-alternate-support.WaRsBj.

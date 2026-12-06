@@ -469,6 +469,14 @@ arrival, and the time remaining for two contact samples. The experimental
 `gate` setting feeds the forecast into these two ownership decisions.
 Keep the live contact, load and support checks at release and touchdown.
 
+
+Use `--wave-alternate-support audit` with `--wave-support-backup` to
+report a second receiving triangle, the body shift needed to reach
+the overlap with the primary, and whether its joint motion fits.
+The `require` setting admits a staged release only after an alternate
+excluding the limiting primary foot qualifies on two consecutive
+matched samples. The body shift remains a planning proposal.
+
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot
 position when the planned jump exceeds the swing height. This default-off

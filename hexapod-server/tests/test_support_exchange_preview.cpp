@@ -213,6 +213,48 @@ int testWorldSwingPlantTiming(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testAlternateSupportPreparation(const HexapodGeometry& geometry) {
+    WaveAlternateSupportRequest request;
+    request.pose = {{0.0, 0.0, .12}, {}, {}, {}};
+    request.primary_mask = (1u << 0) | (1u << 3) | (1u << 4);
+    request.replace_leg = 0;
+    request.eligible_mask = request.primary_mask | (1u << 2) | (1u << 5);
+    request.margin_m = .008;
+    request.inset_m = .002;
+    request.preparation_s = .2;
+    request.dt_s = .005;
+    request.rate_scale = 1.0;
+    for (int leg = 0; leg < kNumLegs; ++leg) {
+        const auto& geo = geometry.legGeometry[leg];
+        const auto hip = geo.bodyCoxaOffset;
+        const double radius = std::hypot(hip.x, hip.y);
+        const Vec3 toe{hip.x * (1 + .11 / radius), hip.y * (1 + .11 / radius), -.12};
+        const auto q = LegIK::solveReachableFoot(FootTarget{toe}, geo);
+        if (!q) return fail("alternate support fixture must start with a reachable stance");
+        request.feet[leg] = WaveApproachFoot{*q, *q, request.pose.toWorld(toe, 0.0)};
+    }
+
+    const auto plan = planWaveAlternateSupport(request, geometry);
+    if (!plan.backup_mask || (plan.backup_mask & 1u) || !plan.preparation_fits ||
+        !near(plan.body_shift_world.x, -.010) || !near(plan.body_shift_world.y, 0.0) ||
+        !near(plan.body_shift_world.z, 0.0)) {
+        return fail("plan must fit the minimum shift into both inset triangles without the limiting foot");
+    }
+    auto no_time = request;
+    no_time.preparation_s = request.dt_s;
+    const auto infeasible = planWaveAlternateSupport(no_time, geometry);
+    if (infeasible.preparation_fits || !infeasible.backup_mask ||
+        !near(infeasible.body_shift_world.x, plan.body_shift_world.x)) {
+        return fail("geometric overlap alone cannot certify joint travel within the time budget");
+    }
+    auto no_backup = request;
+    no_backup.eligible_mask = request.primary_mask;
+    if (planWaveAlternateSupport(no_backup, geometry).backup_mask) {
+        return fail("the primary triangle cannot count as its own replacement");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testFixedFootTravel(const HexapodGeometry& geometry) {
     const auto& leg = geometry.legGeometry[2];
     const SupportExchangePose stand{{0.2, -0.1, .14}, {.06, -.08, .30}, {}, {}};
@@ -546,6 +588,7 @@ int main() {
     auto geometry = defaultHexapodGeometry();
     if (const int status = testRebasedBodyPath(); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
+    if (const int status = testAlternateSupportPreparation(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldSwingPlantTiming(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testInheritedApproachReturn(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveApproach(geometry); status != EXIT_SUCCESS) return status;
