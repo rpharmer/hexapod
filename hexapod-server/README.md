@@ -609,6 +609,13 @@ the repo root. It reports the original uninterrupted-brake verdict
 and any fresh certificates reached later during the grounded hold.
 The brake-only run does not exercise owned lift scoring.
 
+For the owned lift probe, replace `--pending-wave-brake-only` with
+`--wave-reacquired-lifts` and keep `--wave-quiet-hold`. Each departure
+requires a fresh 80 ms all-planted support certificate and an unloaded
+donor observed in two consecutive samples. The report independently
+checks those conditions at every start, then scores physical clearance
+and loaded touchdown for each owner.
+
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate
 (`HEXAPOD_NATIVE_MEASURED_HANDOFF=1`). `--measured-handoff-shadow` logs the

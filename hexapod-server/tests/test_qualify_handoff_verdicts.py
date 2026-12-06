@@ -1185,10 +1185,10 @@ def test_wave_fallback_requires_achieved_motion_and_loaded_return():
 
 
 def test_serial_wave_lifts_require_independent_raw_evidence():
-    frames = {seq: (0.0, loaded_feet()) for seq in range(1, 15)}
+    frames = {seq: (0.0, loaded_feet()) for seq in range(1, 48)}
     rows = []
     support = (1 << 1) | (1 << 3) | (1 << 4)
-    for leg, start, end in ((0, 2, 7), (2, 9, 14)):
+    for leg, start, end in ((0, 18, 23), (2, 42, 47)):
         for seq in (start - 1, start):
             frames[seq][1][leg] = foot(impulse=0.0)
         for seq in (start + 1, start + 2):
@@ -1206,14 +1206,35 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
                 rows.append({"kind": "foothold_reach_trace", "schema_version": 1,
                              "sample_id": seq, "leg": other, "planned_stance": other != leg})
 
-    def assess():
+    def assess(*, require_reacquired_support=False):
         log = io.BytesIO("\n".join(json.dumps(row, separators=(",", ":")) for row in rows).encode())
-        return audit_serial_wave_lifts(log, frames)
+        return audit_serial_wave_lifts(log, frames, require_reacquired_support=require_reacquired_support)
 
     check(assess()["two_verified_lifts"], "two independent measured lifts must pass the probe")
-    frames[14][1][2] = foot(impulse=0.0)
+
+    check(not assess(require_reacquired_support=True)["two_verified_lifts"],
+          "a reacquired lift requires a certificate for its release sample")
+    certificates = [
+        {"kind": "pending_wave_capture", "schema_version": 1, "sample_id": seq, "time_us": time_us(seq),
+         "stage": "brake", "sustained_triangles": (1 << support) if seq in (18, 42) else 0}
+        for seq in range(1, 48)
+    ]
+    rows.extend(certificates)
+    check(assess(require_reacquired_support=True)["two_verified_lifts"],
+          "a fresh certificate and independent continuous load must admit the proof")
+    frames[10][1][1] = foot(impulse=0.0)
+    check(not assess(require_reacquired_support=True)["two_verified_lifts"],
+          "a gap in the support dwell must invalidate the reacquired lift even if the certificate is emitted")
+    frames[10][1][1] = foot()
+    certificates[17]["sustained_triangles"] = 0
+    certificates[16]["sustained_triangles"] = 1 << support
+    check(not assess(require_reacquired_support=True)["two_verified_lifts"],
+          "a prior certificate cannot authorize the current release")
+    for row in certificates:
+        rows.remove(row)
+    frames[47][1][2] = foot(impulse=0.0)
     check(not assess()["two_verified_lifts"], "reported landing must have two loaded raw samples")
-    frames[14][1][2] = foot()
+    frames[47][1][2] = foot()
     clearance = next(row for row in rows if row["kind"] == "contact_wave_owned_clearance")
     matched_gap = clearance["clearance_m"]
     clearance["clearance_m"] += .0005

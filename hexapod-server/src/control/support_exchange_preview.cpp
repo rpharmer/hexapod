@@ -550,38 +550,45 @@ std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
         return true;
     };
     const double arrival_s = duration_s - dt_s;
-    for (double lift_fraction : {.35, .45, .55}) {
+    constexpr std::array lift_fractions{.35, .45, .55};
+    constexpr std::array clearances_m{.016, .012, .008};
+    for (std::size_t order = 0; order < lift_fractions.size() * clearances_m.size(); ++order) {
+        // A grounded, reacquired support hold can spend more of the same
+        // slot on ascent if that buys physical clearance. The ordinary
+        // departure keeps its existing short-ascent priority.
+        const auto lift_index = timing.prefer_clearance ? order % lift_fractions.size() : order / clearances_m.size();
+        const auto clearance_index = timing.prefer_clearance ? order / lift_fractions.size() : order % clearances_m.size();
+        const double lift_fraction = lift_fractions[lift_index];
+        const double clearance_m = clearances_m[clearance_index];
         const double lift_s = std::ceil(lift_fraction * duration_s / dt_s) * dt_s;
         const double departure_s = std::max(lift_s + WaveStepExecutor::landingConfirmationReserveS(dt_s),
             std::ceil(timing.minimum_clearance_time_s / dt_s - 1e-9) * dt_s);
         if (departure_s + dt_s > arrival_s) continue;
-        for (double clearance_m : {.016, .012, .008}) {
-            const Vec3 start{measured_world.x, measured_world.y, issued_world.z};
-            const Vec3 apex{start.x, start.y, landing_world.z + clearance_m};
-            if (apex.z <= start.z) continue;
-            const WaveWorldDeparture path{start, apex, landing_world};
-            if (!rateFeasible(path, lift_s, departure_s, arrival_s, true) ||
-                !rateFeasible(path, lift_s, departure_s, arrival_s, false)) continue;
-            double ascent_s = lift_s;
-            if (timing.hold_apex) {
-                // Give the plant more time at the same apex. Shorten only
-                // the ascent, retaining the clearance sample, landing and
-                // both the normal and vertical-return rate checks.
-                for (int tick = 2; tick * dt_s < lift_s - 1e-9; ++tick) {
-                    const double earlier_s = tick * dt_s;
-                    if (rateFeasible(path, earlier_s, departure_s, arrival_s, true) &&
-                        rateFeasible(path, earlier_s, departure_s, arrival_s, false)) {
-                        ascent_s = earlier_s;
-                        break;
-                    }
+        const Vec3 start{measured_world.x, measured_world.y, issued_world.z};
+        const Vec3 apex{start.x, start.y, landing_world.z + clearance_m};
+        if (apex.z <= start.z) continue;
+        const WaveWorldDeparture path{start, apex, landing_world};
+        if (!rateFeasible(path, lift_s, departure_s, arrival_s, true) ||
+            !rateFeasible(path, lift_s, departure_s, arrival_s, false)) continue;
+        double ascent_s = lift_s;
+        if (timing.hold_apex) {
+            // Give the plant more time at the same apex. Shorten only
+            // the ascent, retaining the clearance sample, landing and
+            // both the normal and vertical-return rate checks.
+            for (int tick = 2; tick * dt_s < lift_s - 1e-9; ++tick) {
+                const double earlier_s = tick * dt_s;
+                if (rateFeasible(path, earlier_s, departure_s, arrival_s, true) &&
+                    rateFeasible(path, earlier_s, departure_s, arrival_s, false)) {
+                    ascent_s = earlier_s;
+                    break;
                 }
             }
-            const auto lift = reachableAt(pose, apex, leg, ascent_s);
-            const auto landing = reachableAt(pose, landing_world, leg, arrival_s);
-            if (!lift || !landing) continue;
-            return RateFeasibleSwing{issued, *lift, *landing, ascent_s, arrival_s, duration_s,
-                                     departure_s, SwingJointProfile::Smoothstep, path};
         }
+        const auto lift = reachableAt(pose, apex, leg, ascent_s);
+        const auto landing = reachableAt(pose, landing_world, leg, arrival_s);
+        if (!lift || !landing) continue;
+        return RateFeasibleSwing{issued, *lift, *landing, ascent_s, arrival_s, duration_s,
+                                 departure_s, SwingJointProfile::Smoothstep, path};
     }
     return std::nullopt;
 }

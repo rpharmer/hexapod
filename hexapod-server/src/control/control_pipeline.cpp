@@ -477,7 +477,11 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         const char* value = std::getenv("HEXAPOD_NATIVE_PENDING_WAVE_BRAKE_ONLY");
         return value && std::string_view(value) == "1";
     }();
-    const bool feedback_brake = capture_enabled && feedback_brake_requested;
+    static const bool reacquired_lifts_requested = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool feedback_brake = capture_enabled && (feedback_brake_requested || reacquired_lifts_requested);
     static const bool approach_brake_requested = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_APPROACH_BRAKE");
         return value && std::string_view(value) == "1";
@@ -488,6 +492,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         return value && std::string_view(value) == "1";
     }();
     const bool quiet_hold = approach_brake && quiet_hold_requested;
+    const bool reacquired_lifts = quiet_hold && reacquired_lifts_requested && !feedback_brake_requested;
     auto& fallback = contact_wave_fallback_;
     const bool requested_tripod = contact_wave_enabled && waveSupportExchangeEnabled() &&
         (estimated.probabilistic_control.native_simulation_bundle || fallback.active) &&
@@ -763,7 +768,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 }
                 fallback.unloaded = unloaded;
                 fallback.sample_id = estimated.sample_id;
-                fallback.triangles = triangles;
+                // Every credited interval starts and ends with a planted
+                // sample. Keep the runtime dwell equal to the replay proof.
+                fallback.triangles = reacquired_lifts && !all_planted ? 0 : triangles;
             }
         } else {
             fallback.sample_id = 0;
@@ -1491,6 +1498,16 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                     fallback.completed_legs |= 1u << leg;
                 } else {
                     fallback.step_failed = true;
+                    if (reacquired_lifts) fallback.capture_aborted = true;
+                }
+                if (reacquired_lifts && issued_targets) {
+                    // End the owner on the last issued pose. The ordinary
+                    // stance phase can be far from this foot after a hold.
+                    const auto& geo = geometry_config::activeHexapodGeometry().legGeometry[leg];
+                    capture_stance[leg] = FootTarget{
+                        LegFK{}.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m};
+                    gait_state.in_stance[leg] = true;
+                    gait_state.stability_hold_stance[leg] = true;
                 }
                 if (trace_steps) {
                     std::fprintf(stderr,
@@ -1518,7 +1535,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
     // Probe two serialized lifts with zero planar and yaw demand. The
     // settled hold establishes release proof independently of gait phase.
-    if (owned_fallback && !feedback_brake && native_wave_step && settled_support && !fallback.step_failed &&
+    if (owned_fallback && (!feedback_brake || reacquired_lifts) && native_wave_step &&
+        settled_support && !fallback.step_failed &&
         std::popcount(fallback.completed_legs) < 2 && !wave_step_.active()) {
         const auto& geometry = geometry_config::activeHexapodGeometry();
         const SupportExchangePose stationary{pose.body_trans_m, pose.twist_pos_rad, {}, {}};
@@ -1533,15 +1551,23 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 if (mask & donor) triangles &= ~(std::uint64_t{1} << mask);
             }
             if (!triangles) continue;
-            const Vec3 landing = stationary.toWorld(
-                LegFK{}.footInBodyFrame(estimated.leg_states[leg], geometry.legGeometry[leg]).pos_body_m, 0.0);
-            // The held foot can differ from its issued stance target. Start
-            // at the issued target so the first tick stays on the rate envelope.
+            const auto& geo = geometry.legGeometry[leg];
             const auto& issued = issued_targets->leg_states[leg];
-            const auto plan = fitWaveWorldDeparture(stationary, geometry.legGeometry[leg],
-                issued, issued, landing,
+            const Vec3 measured = stationary.toWorld(
+                LegFK{}.footInBodyFrame(estimated.leg_states[leg], geo).pos_body_m, 0.0);
+            Vec3 landing = measured;
+            if (reacquired_lifts) {
+                const double gap = raw_sim_sample->foot_plane_clearance_m[leg];
+                if (!std::isfinite(gap)) continue;
+                // Exercise vertical lift and return at the same XY. Use the
+                // collision plane to remove the measured toe's opening gap.
+                landing = stationary.toWorld(LegFK{}.footInBodyFrame(issued, geo).pos_body_m, 0.0);
+                landing.z = measured.z - gap;
+            }
+            // Start at the issued target so the first tick stays on the rate envelope.
+            const auto plan = fitWaveWorldDeparture(stationary, geo, issued, issued, landing,
                 WaveStepExecutor::kMaximumSwingS, WaveStepExecutor::kLandingGraceS,
-                control_dt_s, walkSlewNoLoadFraction(), {.hold_apex = true});
+                control_dt_s, walkSlewNoLoadFraction(), {.hold_apex = true, .prefer_clearance = reacquired_lifts});
             if (!plan) {
                 if (trace_steps && command_clock.value % 100'000 == 7'000) {
                     std::fprintf(stderr, "[contact-wave-owned-fit] time_us=%llu leg=%d refused\\n",
@@ -1903,6 +1929,16 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
 
     retain_braking_stance(gait_state);
+    if (reacquired_lifts && fallback.step_failed && issued_targets) {
+        // The recovery governor can request STAND before the output stage.
+        // Retain the issued pose through that hold, including the former donor.
+        const auto& geometry = geometry_config::activeHexapodGeometry();
+        for (int leg = 0; leg < kNumLegs; ++leg) {
+            if (!safety_state.leg_enabled[leg]) continue;
+            capture_stance[leg] = FootTarget{LegFK{}.footInBodyFrame(
+                issued_targets->leg_states[leg], geometry.legGeometry[leg]).pos_body_m};
+        }
+    }
     const LegTargets leg_targets = [&]() {
         const auto body_scope =
             profiler_ ? profiler_->scope(runtime_resource_monitoring::toIndex(runtime_resource_monitoring::Section::ControlPipelineBody))

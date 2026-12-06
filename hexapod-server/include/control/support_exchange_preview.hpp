@@ -69,6 +69,7 @@ std::optional<WaveDeparturePreview> previewWaveDeparture(
 struct WaveAscentTiming {
     bool hold_apex{};
     double minimum_clearance_time_s{};
+    bool prefer_clearance{};
 };
 
 std::optional<RateFeasibleSwing> fitWaveWorldDeparture(

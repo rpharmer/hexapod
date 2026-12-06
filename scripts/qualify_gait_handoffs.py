@@ -1453,7 +1453,7 @@ def physical_wave_landing(end, frames):
     return wave_landing_evidence(end["leg"], end["commit_ms"], end["at_ms"], frames)["loaded_at_end"]
 
 
-def audit_serial_wave_lifts(log, frames):
+def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False):
     def indexed(kind):
         rows = {}
         for row in traces(log, kind):
@@ -1473,6 +1473,13 @@ def audit_serial_wave_lifts(log, frames):
         if key in wire_clearance or seq not in frames or leg not in range(6) or not math.isfinite(row["clearance_m"]):
             raise ValueError("Invalid simulator clearance sample for owned WAVE lift")
         wire_clearance[key] = row["clearance_m"]
+    certificates = {}
+    if require_reacquired_support:
+        for row in traces(log, "pending_wave_capture"):
+            seq = row["sample_id"]
+            if seq in certificates or seq not in frames or row["time_us"] != FIRST_CONTROL_US + (seq - 1) * PERIOD_US:
+                raise ValueError("Invalid reacquired support trace")
+            certificates[seq] = row
     started = sorted(starts)
     finished = sorted(ends)
     final_sample = max(frames, default=0)
@@ -1498,6 +1505,19 @@ def audit_serial_wave_lifts(log, frames):
             and all(contact and impulse > load_limit
                     for foot, (_, impulse, contact) in enumerate(frames[seq][1]) if support & (1 << foot))
             for seq in (start - 1, start))
+        reacquired_support_verified = None
+        if require_reacquired_support:
+            certificate = certificates.get(start, {})
+            dwell = 80_000 // PERIOD_US
+            reacquired_support_verified = (
+                certificate.get("stage") == "brake" and bool(certificate["sustained_triangles"] & (1 << support))
+                and all(
+                    seq in frames and certificates.get(seq, {}).get("stage") == "brake"
+                    and all(contact for _, _, contact in frames[seq][1])
+                    and all(impulse > load_limit for foot, (_, impulse, _) in enumerate(frames[seq][1])
+                            if support & (1 << foot))
+                    for seq in range(start - dwell, start + 1)
+                ))
         exclusive = all(
             phases.get((seq, foot)) is True
             for seq in range(start, end) for foot in range(6) if foot != leg)
@@ -1509,9 +1529,10 @@ def audit_serial_wave_lifts(log, frames):
             "leg": leg, "start_ms": first_ms, "end_ms": last_ms, "support_mask": support,
             "peak_planar_speed_mps": max(frames[seq][0] for seq in range(start, end + 1)),
             "release_verified": release_verified, "exclusive_ownership": exclusive,
+            "reacquired_support_verified": reacquired_support_verified,
             "plane_clearance_agrees": clearance_agrees, "peak_wire_clearance_error_m": peak_error_m,
             "outcome": ends[end]["outcome"], **evidence,
-            "verified": (release_verified and exclusive and clearance_agrees and ends[end]["landed"] is True
+            "verified": (release_verified and reacquired_support_verified is not False and exclusive and clearance_agrees and ends[end]["landed"] is True
                          and evidence["complete_clearance_observation"] and evidence["loaded_at_end"]
                          and last_ms - first_ms <= 580),
         })
@@ -2504,7 +2525,8 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                                 wave_opening_interruption=WAVE_OPENING_INTERRUPTION_CASES.get(name),
                                 support_exchange_shadow=settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1",
                                 contact_wave_fallback=settings.get("HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK") == "1"
-                                    and settings.get("HEXAPOD_NATIVE_PENDING_WAVE_BRAKE_ONLY") != "1")
+                                    and settings.get("HEXAPOD_NATIVE_PENDING_WAVE_BRAKE_ONLY") != "1"
+                                    and settings.get("HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS") != "1")
                 if settings.get("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW") == "1":
                     bookings = list(traces(server_log, "wave_booking_shadow"))
                     responses = {(row["leg"], row["commit_ms"]): row["rise_observation"]
@@ -2549,7 +2571,8 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
         if settings.get("HEXAPOD_NATIVE_CONTACT_WAVE_OWNED_STEPS") == "1" and simulator_ready:
             try:
                 frames, _, _, _ = read_physics(sim_log)
-                result["serial_wave_lifts"] = audit_serial_wave_lifts(server_log, frames)
+                result["serial_wave_lifts"] = audit_serial_wave_lifts(server_log, frames,
+                    require_reacquired_support=settings.get("HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS") == "1")
             except (KeyError, ValueError) as error:
                 result["serial_wave_lifts"] = {"two_verified_lifts": False, "error": str(error)}
             if not result["serial_wave_lifts"]["two_verified_lifts"]:
@@ -2664,6 +2687,8 @@ def main():
                         help="Raise a marginal fitted apex within the already-reserved unloaded ascent time.")
     parser.add_argument("--wave-exchange-reach-shift", action="store_true",
                         help="Screen a bounded stance shift and earlier descent for a deferred WAVE swing.")
+    parser.add_argument("--wave-reacquired-lifts", action="store_true",
+                        help="Test two lifts enabled by a fresh certificate after the grounded hold.")
     parser.add_argument("--wave-quiet-hold", action="store_true",
                         help="Hold issued stance after the supervised WAVE approach instead of applying a brake path.")
     parser.add_argument("--wave-approach-brake", action="store_true",
@@ -2734,8 +2759,11 @@ def main():
         parser.error("--measured-handoff requires --wave-support-exchange")
     if args.wave_quiet_hold and not args.wave_approach_brake:
         parser.error("--wave-quiet-hold requires --wave-approach-brake")
-    if args.wave_approach_brake and not args.pending_wave_brake_only:
-        parser.error("--wave-approach-brake requires --pending-wave-brake-only")
+    if args.wave_reacquired_lifts and (not args.wave_quiet_hold or args.pending_wave_brake_only):
+        parser.error("--wave-reacquired-lifts requires --wave-quiet-hold and is incompatible with --pending-wave-brake-only")
+    if args.wave_approach_brake and not (args.pending_wave_capture and
+            (args.pending_wave_brake_only or args.wave_reacquired_lifts)):
+        parser.error("--wave-approach-brake requires --pending-wave-capture and a brake or reacquired-lift probe")
     if args.pending_wave_brake_only and not args.pending_wave_capture:
         parser.error("--pending-wave-brake-only requires --pending-wave-capture")
     if args.pending_wave_capture and not args.contact_wave_owned_steps:
@@ -2849,6 +2877,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_APPROACH_BRAKE"] = "1"
     if args.wave_quiet_hold:
         settings["HEXAPOD_NATIVE_WAVE_QUIET_HOLD"] = "1"
+    if args.wave_reacquired_lifts:
+        settings["HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS"] = "1"
     if args.measured_handoff:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:

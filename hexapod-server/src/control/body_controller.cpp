@@ -5201,10 +5201,16 @@ LegTargets BodyController::update(const RobotState& est,
         } else {
             stance_handback = {};
         }
-        if (wave_capture_stance && used_stance_kinematics && safety.leg_enabled[leg]) {
+        const bool retain_capture_hold = wave_capture_stance && !walking &&
+            gait.in_stance[leg] && safety.leg_enabled[leg] &&
+            !safety.inhibit_motion && !safety.torque_cut &&
+            (*wave_capture_stance)[leg].has_value();
+        if (wave_capture_stance && safety.leg_enabled[leg] && (used_stance_kinematics || retain_capture_hold)) {
             if (const auto& capture = (*wave_capture_stance)[leg]) {
                 target = capture->pos_body_m;
                 target_vel = capture->vel_body_mps;
+                trace_planned_stance |= retain_capture_hold;
+                used_stance_kinematics |= retain_capture_hold;
             }
         }
         if (wave_step && wave_step->active() && wave_step->leg() == leg) {
@@ -5264,7 +5270,7 @@ LegTargets BodyController::update(const RobotState& est,
 
         out.feet[leg].pos_body_m = target;
         out.feet[leg].vel_body_mps = target_vel;
-        if (traceFootholdReach && walking) {
+        if (traceFootholdReach && (walking || retain_capture_hold)) {
             auto& previous_phase = last_traced_swing_phase_[emit_index];
             const double phase = (gait.phase[leg] - duty) / swing_span;
             const bool phase_available = !trace_planned_stance &&
