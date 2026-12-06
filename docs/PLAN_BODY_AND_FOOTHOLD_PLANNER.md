@@ -1682,3 +1682,593 @@ capture the stance once the measured motion is low enough. This
 gives the gait a chance to establish a brakeable posture before
 freezing support. Keep the continuous abort and reach-aware return
 for the trial, and use the brake-only score before enabling lifts.
+
+#### Slow down before taking ownership of stance
+
+While the gait request is pending, the outgoing WAVE controller keeps
+its ordinary support and flight decisions. It ramps down the previous
+planar and yaw demand. A reduction requires a triangle carrying load in
+consecutive samples and a reachable support pose over the existing
+servo response interval. The clearance remaining inside that triangle,
+scaled by gravity and measured body height, budgets the next demand
+reduction. This geometric screen guides the request. Measured contacts
+still decide whether to capture stance or permit a later lift.
+
+With WAVE scheduling left active for the entire approach, demand
+reached zero after 195–220 ms across the three timing cases. Measured
+motion became low enough to start draining at 315–330 ms. The nominal
+body speed reached 5.5 mm/s. Ordinary WAVE still scheduled new swings
+at zero demand, and none of the three runs observed six feet both
+commanded in stance and physically in contact on the same sample.
+All three completed 9,000 samples with no brake admission. The next
+variant closes new departures at the measured low-motion boundary
+and lets the outgoing swing finish under the ordinary WAVE controller.
+
+The departure fence allowed all three replays to enter the brake after
+the outgoing motion had slowed. Brake-entry planar speed was
+0.003–0.024 m/s. The nominal case finished near 0.006 m/s, with peak
+tilt 0.022 rad and all six feet within 0.3 mm of the plane. Its first
+selected triangle lost load after 5 ms. The two neighbouring timings
+lost their selected triangles at 15 and 10 ms, and the early case
+reached the tilt guard late in the hold.
+
+The next trial required a commanded full stance and a loaded triangle
+across one servo response interval before capture. It preferred the
+feasible triangle with the strongest weakest foot. All three entered
+the brake and avoided the tilt guard. The selected triangle lasted
+15, 200 and 45 ms for nominal, early and late. No case achieved the
+full settling certificate. The nominal trial entered at 0.008 m/s
+with peak tilt 0.017 rad. Its loss was a brief loading interruption
+with the feet still close to the plane.
+
+A hold-only control from the same admission point tests whether the
+remaining disturbance comes from reshaping the stance after the
+ordinary WAVE controller has already slowed the body.
+
+#### Grounded hold after slowdown
+
+Holding the last issued stance at the same admission point kept peak
+tilt below 0.053 rad in all three cases. Final planar speed was
+0.0010–0.0032 m/s. The first-triangle brake gate still failed in each
+case. The nominal R2 interruption repeated after 15 ms with 1.018 N
+averaged over the simulation interval, but no manifold at its end
+and only 0.006 mm of clearance. The early case included a genuine
+load dip to 0.278 N on a foot that still touched the floor. The late
+case also lost a manifold despite significant interval impulse.
+This is consistent with the simulator accumulating impulses across
+substeps and reading the manifold at the response boundary.
+
+All three later produced a fresh uninterrupted 80 ms certificate.
+That certificate includes the existing reach and low residual
+motion checks and was cross-checked against the raw contacts and
+planar speed for the whole window. The nominal case reached it
+after 2.245 s on triangle 50, the early case after 0.410 s on
+triangle 37, and the late case after 1.575 s on triangle 38.
+These are renewed proof windows during the grounded hold. The
+earlier uninterrupted verdicts remain failed.
+
+The simulation-only implementation and independent brake scorer
+are checkpointed on experiment/wave-approach-brake at b5e4d33.
+The matched traces, scores, and four trial patches are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-approach-brake.fQG6BG.
+The work branch retains the existing controller. Six focused tests
+passed and the default replay reproduced 294/294 swings and the
+reference physics digest.
+
+Reacquire support after the stop before attempting an owned lift.
+At the first renewed certificate, the nominal and late replays
+already had a donor that was unloaded across two samples. The
+early replay had none at that instant. Any lift still requires
+current donor unload, the fitted joint-rate path, physical
+clearance and confirmed loaded touchdown.
+
+#### First owned lift after the grounded hold
+
+The simulation probe admits a donor after a fresh 80 ms window with
+all six feet planted, the same three receivers carrying load throughout,
+and two consecutive unloaded samples for the donor. The controller
+retains the existing reach and motion gates. The replay independently
+pairs the support certificate and release with raw collision contacts
+and normal impulses. The original brake verdict still measures
+uninterrupted support from brake entry.
+
+The first release trial exposed a one-sample discrepancy. Nominal and
+late release credited the preceding interval even though an unselected
+foot was absent at its first endpoint. The controller now requires
+full stance and contact at both endpoints. The independent scorer
+rejects stale certificates, missing load samples and incomplete stance
+windows. Release proof and ownership passed on all three timings.
+
+When a lift failed, the ordinary stance phase previously moved the
+donor's next Cartesian target by 168 mm in the nominal run and 159 mm
+in the late run. The recovery governor could also publish ordinary
+STAND targets on support loss. The experimental hold now preserves
+the last issued pose across both kinds of termination while the
+existing recovery governor and safety checks remain active. The
+target change at termination was zero on the donor in all three
+replays, within trace precision. All three completed 9,000 samples.
+
+| Request timing | Donor | Receiver mask | Peak raw clearance | Terminal outcome |
+| --- | --- | --- | --- | --- |
+| Nominal | L2 | 50 | 0.46 mm | Support lost |
+| 5 ms early | R3 | 38 | 1.74 mm | Support lost |
+| 5 ms late | L2 | 38 | 0.33 mm | Missed lift |
+
+Each replay verified zero of the two required lifts. The same 2 mm
+physical clearance and loaded touchdown criteria apply. Ranking
+the existing rate-feasible fits by clearance still yielded only
+an 8 mm commanded apex for nominal and late. The measured L2 foot
+moved about 20 mm horizontally while its measured height barely
+changed. At nominal apex the femur and tibia differed from their
+last issued angles by 0.15 and 0.19 rad. The early run reached a
+higher commanded apex but lost support before proving flight.
+
+#### Vertical lift and return at fixed XY
+
+The next trial kept the issued XY throughout the move and used the
+raw collision-plane gap to set the return height. This removed the
+horizontal retarget towards the measured foot during descent. It
+kept the same rate envelope, 500 ms flight slot, support proof and
+clearance gates.
+
+| Request timing | Verified lifts | Peak raw clearance | Result |
+| --- | --- | --- | --- |
+| Nominal | 1/2 | 4.79 mm | L2 reached loaded touchdown at 455 ms and ended at 500 ms |
+| 5 ms early | 0/2 | 1.76 mm | R3 lost supporting load before clearing |
+| 5 ms late | 1/2 | 4.74 mm | L2 had confirmed clearance and loaded touchdown |
+
+All three replays completed 9,000 samples. There was no second launch
+in nominal or late. The controller reported zero certified samples
+after the successful touchdown, despite all six manifolds being
+present on 353 nominal samples and 385 late samples. When an offline
+estimate included rotation in the same residual toe-travel bound,
+the longest uninterrupted run for any fixed loaded triangle was
+16 sample endpoints in each replay. The 80 ms certificate at 5 ms
+requires 17 endpoints. The estimate uses raw simulator foot radii
+and the controller pose trace; the runtime remains the source of
+the reach and complete support checks.
+
+The next batch should prepare the post-touchdown stance for the
+next owner. Feed measured normal loads, foot height and residual
+body motion into a bounded grounded adjustment, then verify a fresh
+certificate before moving another donor. Use the same ingredients
+to prepare the early timing's R3, whose rise loses support. Start
+with the verified fixed-XY path and screen the preparation against
+the quiet hold. Keep the 2 mm lift gate, raw touchdown proof,
+servo-rate bounds and exclusive ownership.
+
+The opt-in source is on experiment/wave-approach-brake at 49c32af.
+The dependent route and the original WAVE swing-clearance screen
+remain failed. The diagnostics and four matched trial sets are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-reacquired-lifts.3yQ97b.
+All six focused CTests passed after the final build. With the probe
+disabled, the 12,700-sample repeated-diagonal replay passed 294 of
+294 swing checks and matched the reference physics checksum.
+
+#### Receiver commands during the owned lift
+
+The grounded hold supplies the last issued stance targets. During
+an owned lift, a later normal-load controller can extend lightly
+loaded receivers after those targets have been traced. The issued
+commands showed receiver changes of 5.0 mm in nominal and 8.0 mm
+in late, even though the body trace appeared to hold them. Landing
+also left the donor 7.2 mm and 9.5 mm away from its pre-lift target
+respectively. The post-touchdown quiet hold therefore preserves a
+different stance.
+
+Preventing that downstream load adjustment left the receiver targets
+fixed and proved R3 flight and loaded touchdown 5 ms early, at 4.53 mm
+clearance. At the sample where the previous early trial lost L1, the
+fixed receivers retained 1.92 N on L1. The other timings regressed.
+Nominal cleared 4.46 mm and reached loaded contact, then lost support
+before ownership ended. Its L1 and R2 loads fell to 0.66 N and 0.96 N
+on the same sample, and no permitted alternate triangle covered the
+interval. The late timing lost support at 170 ms with peak clearance
+only 0.02 mm. The comparison shows that a fixed-pose policy can solve
+one handoff timing while the same policy removes useful load
+redistribution in another. The frozen-receiver patch was rejected.
+
+The early replay with fixed receivers produced one new support
+certificate at 44.800 s, 365 ms after landing. Only 100 ms remained
+before the case's STAND request, less than the 500 ms slot for a
+second fixed-XY lift. This run is evidence about the first lift,
+with the original route deadline intact.
+
+#### Restore the landed foot with load proof
+
+The next trial kept the in-flight receiver controller. After a
+verified first touchdown, it moved only that foot toward its
+pre-lift target. Other feet had to offer the same loaded triangle
+across two observations, with six feet still planted. Each issued
+increment was checked against the existing directional joint-rate
+limit and could pause if measured support changed.
+
+The adjustment preserved both verified first lifts. L2 moved
+3.83 mm toward its original target in nominal and 2.66 mm late.
+Neither reached that target. The nominal landed foot took 5.1 N
+while L3 fell to 0.9 N. The fixed other-foot support graph no longer
+provided permission to finish the move. Requiring the whole pose
+to be restored trapped both attempts in the return stage.
+
+The paused stance itself had a different loaded triangle. An offline
+screen with all six raw manifolds, the raw load threshold and the
+combined translation-and-rotation bound found runs of 35 nominal
+and 81 late endpoints on mask 28, now including the landed L2. Other
+feet were unloaded for two consecutive observations during these
+runs. The next trial therefore allows a pause to earn a new
+certificate independently of whether the previous pose was reached.
+
+#### Accept measured support after a pause
+
+The return now stops seeking the previous pose once its current hold
+earns a fresh certificate. Only held sample intervals can count
+toward the 80 ms requirement. A command adjustment resets the
+certificate window. The same unloaded-donor check applies for a
+second start.
+
+The 5 ms late replay produced the first proven second release.
+R3 started 540 ms after L2's loaded exit, with fresh support on
+mask 28. It cleared 5.77 mm. Raw contact and load confirmed its
+return at 42.465 s, but the executor kept ownership until its
+scheduled descent finished. At 42.520 s it lost support before
+that scheduled finish. The second flight and ground contact were
+measured, while the owned-lift verdict stayed red.
+
+Nominal still had no second certificate. Applying the existing
+160 mm femur-plane reach limit to the measured FK reduced the
+longest candidate window from 35 endpoints to at most one. R2
+measured 160.11–160.65 mm on the otherwise eligible samples,
+and other candidate triangles included L3 or R3 outside the
+same limit. The reach reserve is the blocker there. A small
+grounded body-pose correction can be screened against the
+existing reach, load and tilt constraints in the next batch.
+
+#### Finish fixed-XY returns on measured touchdown
+
+The final variant allows an opted-in fixed-XY return to finish
+once descent has started and the raw plane gap, loaded donor
+and same support triangle pass on two fresh samples. Full flight
+proof is required. A horizontal stroke still uses its fitted arrival.
+The focused executor test covers both cases and a break between
+the two loaded observations.
+
+| Request timing | Verified lifts | Outcome |
+| --- | --- | --- |
+| Nominal | 1/2 | L2 cleared 4.79 mm and finished on loaded contact at 455 ms. The hold produced no second launch. |
+| 5 ms early | 0/2 | R3 reached 1.76 mm and lost support. |
+| 5 ms late | 2/2 | L2 cleared 4.74 mm and finished at 455 ms. A fresh triangle 28 admitted R3 475 ms later. R3 cleared 5.74 mm and finished at 415 ms. |
+
+All three timings completed 9,000 physics samples. The late timing
+passed the serial-lift screen. Its separate swing-clearance failure
+still blocks the complete case. The final build passed the focused
+swing and qualification checks. With the probe disabled, the
+repeated-diagonal replay matched its reference checksum across
+12,700 samples and 294 swing checks.
+
+The nominal reach miss calls for restoring the loaded triangle's
+kinematic reserve before the next launch. The early receiver
+problem calls for keeping a usable alternate triangle during
+the first lift. Keep both as separate experiments with the
+current measured arrival, load and clearance gates.
+
+The prototype remains opt-in on experiment/wave-approach-brake
+at 430e5d5. The four matched trial sets, patches and logs are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-restore-stance.jXBGb7.
+
+#### Recover nominal reach in the grounded stance
+
+The experiment admits a small vertical body adjustment after the
+first owned touchdown. The same loaded triangle must be present
+on two consecutive samples with six feet planted and the existing
+residual body-motion check satisfied. For each observed triangle,
+the planner holds the measured foot locations and searches for the
+smallest world-vertical drop that fits the existing reach annulus.
+One common offset is then applied to all six issued stance targets.
+All six commands must pass inverse kinematics and the existing
+directional joint-rate check before any of the offset is issued.
+
+The adjustment is limited to 4 mm total and cannot request a drop
+below the commanded body height. It waits a servo response interval
+between corrections and clears the support dwell after each move.
+A second donor still needs the full 80 ms certificate and two
+unloaded samples. The experiment is opt-in and runs in the native
+physics-sim handoff probe.
+
+An offline check of the previous nominal replay found that mask 28
+needed about 0.06–1.05 mm of vertical correction on the otherwise
+eligible samples. R2 was the most frequent reach blocker. The live
+trial used mask 28 and issued corrections of 0.087 and 0.180 mm.
+After the second correction, measured R2 reach was 159.959 mm
+against the existing 160 mm limit. The three receivers moved less
+than 0.10 mm horizontally in that correction's next 80 ms.
+
+Nominal then launched a second owned lift. R3 cleared 4.65 mm,
+then R2 and L3 both lost raw contact and normal impulse at 265 ms
+before the second touchdown. R2 had 5.55 N just one sample earlier.
+L1 was still lightly loaded at 0.44 N when support was lost,
+although its target moved 9.91 mm during the lift. No loaded
+alternate triangle remained. The +5 ms case retained its
+two verified lifts. The −5 ms case still lost support during
+the first lift.
+
+The remaining swing-clearance report in the +5 ms run is separate
+from the owned lifts. It scores R1 at 39.295–39.320 s during the
+zero-demand approach. The scheduled phase briefly leaves stance,
+while the controller emits stance kinematics, denies departure,
+and observes continuous contact. On handback R1 still carries
+3.72 N. The case records this as `no_swing_command`. The clearance
+score was left intact for these comparisons. A separate audit can
+track denied departures explicitly and keep clearance checks for
+every issued swing.
+
+#### Hold the prepared receivers through the next lift
+
+The second trial kept the established receiver commands during
+the lift authorized by the grounded reach correction. The model,
+load evidence, support polygon, clearance gate and landing checks
+were identical. This change applies to a lift with a completed
+body adjustment. The first lift and the late replay kept the
+existing receiver policy.
+
+| Request timing | Verified owned lifts | Result |
+| --- | --- | --- |
+| Nominal | 2/2 | L2 cleared 4.79 mm, then R3 cleared 4.46 mm and confirmed loaded touchdown 425 ms after the second release. |
+| 5 ms early | 0/2 | R3 reached 1.76 mm and lost support on the first lift. |
+| 5 ms late | 2/2 | L2 and R3 cleared 4.74 mm and 5.74 mm and confirmed loaded touchdowns. |
+
+The nominal second release used the same mask and sample as
+the adjustment-only run. It verified the full 80 ms support
+window. All five receiver targets matched their start positions
+at the end of the second lift, including L1, whose target had
+previously moved 9.91 mm. All three replays completed 9,000
+samples. The separate swing-clearance report remains failed
+in all three.
+
+The next locomotion experiment is support preparation before
+the early lift. Its two qualified support triangles both depended on
+L1, so the preparation should seek a genuinely loaded alternate
+triangle before release. Evaluate the blocked R1 phase in the
+clearance scorer as a separate check.
+
+The prototype remains opt-in on experiment/wave-approach-brake
+at fd6d376. Paired traces and patches are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-grounded-reach.5v72XV.
+All six focused CTests passed. With the probe disabled, the
+12,700-sample repeated-diagonal replay matched its reference
+physics checksum and passed all 294 swing checks.
+
+#### Prepare an alternate for the early first lift
+
+In the 5 ms early replay the first 80 ms certificate arrives at
+39.815 s. The confirmed triangles are 37, 38, 49 and 50. Every one
+uses L1. R3 carries 1.51 N at this point, so its release proof
+is unavailable. Waiting in the same stance eventually admits R3
+at 44.035 s, with triangles 38 and 50 still sharing L1. The case
+requests STAND at 44.900 s.
+
+The measured geometry at the first certificate admits mask 28
+as an alternate to 38 for R3. It has about 20 mm of excess
+polygon margin and excludes the L1 and L3 feet common to the
+certified alternatives for R3. Its L2 foot sits at 161.8 mm
+in the femur plane, outside the existing 160 mm reserve.
+L2 carries 0.25 N. Both reach and actual load therefore have
+to improve before mask 28 can be an alternate.
+
+The probe starts preparation only after a first complete support
+certificate with no already-unloaded donor. It looks for two
+triangles across the five remaining feet. The backup must avoid
+the compulsory feet of the donor's existing certified triangles.
+The standing triangle must continue to carry observed load
+while a common vertical body adjustment restores reach. The
+backup may then ask for a small normal preload on its lightest
+foot. Preload and body travel retain the existing rate limits.
+Both triangles still need the full measured 80 ms window before
+the booked donor can depart. The ordinary two-sample donor unload
+and the independent flight and landing checks still apply.
+
+The first pair-selection control chose L2 as donor with masks
+37 and 50. Both depend on L1. It issued no adjustment and never
+found matching donor unload and support across the two masks.
+Filtering for an alternate that avoids the compulsory receivers
+selected R3 with masks 38 and 28.
+
+Vertical reach adjustment alone used the full 4 mm command budget.
+The alternate appeared in 472 raw samples but never held a full
+certificate. L2 was outside the reach reserve in 457 of 461 samples
+after the last correction had time to settle. Its median reach
+was 160.529 mm and median load was 0.836 N in that interval.
+
+A second trial allowed a bounded planar body shift when the vertical
+adjustment could no longer fit. It used both support polygons to
+bound the translation and checked the rates of all six joints
+together. Four corrections totalled 2.02 mm of commanded travel.
+After the last correction settled, L2 stayed within 160 mm for
+the rest of the hold. Its median reach was 159.806 mm and its
+median load was 1.277 N. The longest qualifying window was six
+sample endpoints after that correction. The raw loss of contact
+affected receivers as well as R3. An offline check that omitted
+the donor from the dwell still found at most 11 qualifying
+endpoints across the whole replay. The current proof needs 17.
+
+#### Build load reserve and prefer observed support
+
+The next preparation targeted half an equal share of receiver
+load, using the same reserve policy as the in-flight receiver
+controller. The acceptance floor stayed at 1 N. It earned both
+certificates and started R3 at 42.870 s, 1.165 s earlier than
+the previous first attempt. An independent audit verified 17
+consecutive raw endpoints for both masks 38 and 28. R3 cleared
+4.45 mm and lost support at 300 ms during descent.
+
+At the terminal sample L2 and L3 both lost endpoint contact,
+but the interval still carried 1.12 N at L2 and 2.58 N at L3.
+The executor had switched earlier from 38 to geometric mask 26.
+At the previous sample it had preferred an interval on 26 even
+though a qualified triangle with live endpoint contacts was
+available. This consumed the single allowed interval before
+the next endpoint gap.
+
+The prepared-pair experiment now prefers a qualified live
+triangle when the current endpoints disappear. It prefers one
+of the two prepared masks when both offered choices carry load.
+If no live replacement exists, the same single measured
+interval bridge remains available. The executor test checks
+that a measured replacement preserves the bridge for the next
+sample and a second consecutive interval still fails.
+
+The final early replay launched R3 with primary 38 and alternate
+28. The replay scorer independently verified both raw load
+windows. R3 cleared 4.45 mm and ended on confirmed loaded touchdown
+after 415 ms. The nominal and 5 ms late replays retained both
+verified lifts and matched their preceding physics checksums.
+All three completed 9,000 samples. Six focused CTests passed.
+The default repeated-diagonal case reproduced its physics
+checksum over 12,700 samples with 294 of 294 swing checks passing.
+
+The early case still withholds a second lift. It produced zero
+new certificates between the first touchdown and the STAND
+request. All six contact endpoints were present on 192 samples,
+but reachable triangles 49 and 50 ran for at most eight consecutive
+qualifying endpoints under the full-stance requirement. R2 and L2
+were the common intermittent endpoints and neither belongs
+to masks 49 or 50.
+
+An offline screen kept the raw endpoint, load, reach and residual
+motion checks on the selected receivers. It also required any
+non-receiver without a contact endpoint to stay within 1 mm of the
+plane. Masks 49 and 50 then ran for 27 and 25 sampled endpoints.
+The first candidate for L2 still had two unloaded contact samples
+and all six contacts at the release boundary, at 44.090 s. This
+identifies a post-touchdown evidence question to test separately.
+The current prototype still requires all six endpoints throughout
+the dwell. The original 44.900 s stop and all flight gates remain
+in force.
+
+The broader clearance report still fails. In nominal, the issued
+L3 swing at 39.150 s departed from 3.63 N and stayed on the plane
+through its scored middle. The early and late misses refer to a
+scheduled R1 phase that stayed in commanded stance. The three
+cases retain their strict route verdicts.
+
+The prototype remains opt-in on experiment/wave-approach-brake
+at f561692. The five trial sets, patches and paired traces are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-prepare-support.Es2QEk.
+
+#### Confirm the second early lift from receiver load
+
+The opt-in receiver dwell is available after the first prepared
+lift lands. It requires 80 ms on the same measured triangle with
+the existing loaded endpoint, reach, polygon and motion checks.
+All six feet must retain issued stance throughout that window.
+The other feet must stay within 1 mm of the measured plane.
+At release, all six manifold contacts and both unloaded donor
+observations are still required. An adjustment or missing sample
+clears the dwell.
+
+The independent replay audit joins each raw endpoint to the
+issued stance that preceded it. Its seeded checks reject missing
+receiver load, a held foot outside the band, loss of issued stance,
+an incomplete all-contact boundary and a missing donor unload
+sample. It requires the earlier prepared lift to be verified.
+
+The 5 ms early case released L2 at 44.090 s on mask 49. Across
+the 17 endpoints, its three receivers carried at least 2.99,
+3.68 and 3.57 N. The largest absolute gap on a held non-receiver
+was 0.148 mm. R2, L2 and L3 had eight, two and one absent
+intermediate endpoints respectively. All six contacts were present
+at release. L2 cleared 4.70 mm and confirmed loaded touchdown
+at 44.545 s, 355 ms before the scheduled stop.
+
+All three timings completed the 9,000 samples and verified both
+owned lifts. Nominal and late matched their prior physics
+checksums. Six focused CTests passed, and the default 12,700-sample
+replay matched its reference with 294 of 294 swings. This stage is
+checkpointed on experiment/wave-approach-brake at 55cf514 under
+the simulation-only `--wave-receiver-dwell` switch.
+
+#### Separate withheld phase slots from issued swing clearance
+
+The strict route report retains all scheduled phases. The owned-lift
+probe now reports a withheld slot separately when it has no issued
+swing, occurs during the zero-demand approach, and has valid safety
+hold and stance commands over the full interval. Raw physics must show
+load above 1 N and a foot within 1 mm of the plane. Contact is required
+at the preceding and closing endpoints. An isolated missing interior
+endpoint requires measured load over the interval. Consecutive missing
+endpoints, missing load, or an issued swing keep the clearance miss.
+
+Both timing neighbours pass the focused probe under that check.
+R1 remained in stance for 30 ms in the early replay and 25 ms late.
+The late slot included one missing interior endpoint while R1 still
+carried 3.04 N. The nominal probe still fails clearance. All three
+physical checksums match the receiver-dwell run. The strict route
+verdicts remain failed. The complete focused CTest set passed again.
+
+The nominal L3 miss is an issued swing at 39.150 s under
+3.63 N of load. The initial requested target was 46.4 mm higher
+than the preceding issued foot position, while the foot stayed
+on the plane through the scored middle. Stance kinematics briefly
+resumed during the slot. Once body demand reached zero it issued
+swing targets again, including a 31.3 mm rise request at 39.250 s.
+The raw foot first reached the 1 mm clearance gate 140 ms into
+the 165 ms slot.
+
+A separate controller experiment required measured unload on new
+departures during the approach and held any vetoed slot in stance.
+It removed nominal's clearance miss, but nominal never reached
+a lift certificate. Early and late attempted one lift each
+and lost support before landing. All three scored zero verified
+lifts under this version, so the approach change was reverted.
+The remaining control problem is planning a feasible, continuous
+departure during approach without compromising the settled
+support that feeds the owned lifts.
+
+The scored prototype is at 44f2fd2 on experiment/wave-approach-brake.
+The replays and rejected approach patch are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-receiver-dwell.j1GHXS.
+
+### Own WAVE departures during the moving approach
+
+The immediate failure is the issued L3 swing at 39.150 s. The foot was still
+carrying 3.63 N at departure and did not reach 1 mm of clearance until
+140 ms into a 165 ms slot. The output switched back to stance partway
+through the slot. Requested height therefore overstates physical lift.
+Withholding every loaded departure removed this clearance miss, but none
+of the three replays verified a prepared lift afterwards. The approach has
+to leave a viable support state for the next exchange.
+
+The two prepared lifts per timing demonstrate the value of measuring load
+transfer and reach before releasing. Receiver contact, carried load,
+donor unloading, physical clearance and loaded touchdown describe
+different events. Preserve their sample identity. Keep intentional holds
+in route progress accounting and score issued swings on physical
+clearance. The fixed-position probe does not qualify a moving gait change.
+
+1. Start with the recorded L3 approach and its timing neighbours. Take
+   one snapshot of the issued joints, world anchors, body motion and
+   contact evidence. Treat the WAVE phase as a proposal. Evaluate the
+   slowdown and candidate support for the same time horizon as the swing.
+2. Give one owner the decision from preparation through loaded touchdown.
+   Keep the donor planted during preparation. If unloading and a continuous
+   rate-feasible swing cannot finish inside the original window, continue
+   along a supported brake path. A refusal must explain the binding
+   constraint and leave a viable next exchange. Keep fault priority and
+   the existing deadlines.
+3. After release, verify actual clearance before advancing travel. Preserve
+   the receiving anchors and settle or execute the owned return when the
+   intent changes. Advance the scheduler from the achieved landing and
+   recheck support before the next departure.
+4. Compare nominal and ±5 ms against the retained replays. Require an
+   explicit approach outcome, sound support and clearance, both later
+   lifts, and the unchanged strict route score. Check the unchanged
+   repeated-diagonal reference separately. Once the approach is repeatable,
+   qualify moving WAVE-to-TRIPOD, airborne stop and reversal, and restart.
+5. Reuse the exchange contract across fixed gaits before considering
+   automatic selection. Measure per-exchange progress, time waiting for
+   support, slip, unused stroke, and the limiting joint. Use those
+   observations to distinguish excess conservatism from infeasible speed
+   and to qualify the operating envelope.
+
+The first implementation is simulation-only. The recorded experiments
+establish neither a general torque shortage nor a reason to change the
+clearance and safety limits. Physical validation remains deferred.
