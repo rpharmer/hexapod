@@ -28,6 +28,7 @@ public:
         bool allow_late_vertical_landing{};
         bool requires_plane_clearance{};
         bool accept_fixed_xy_touchdown{};
+        bool hold_prepared_receivers{};
         // Toe heights from the release sample that qualified initial_triangles.
         std::optional<std::array<double, kNumLegs>> initial_support_toe_z;
         [[nodiscard]] bool backupsEnabled() const { return standby_mask != 0; }

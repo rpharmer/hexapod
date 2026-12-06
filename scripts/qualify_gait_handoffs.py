@@ -2687,6 +2687,8 @@ def main():
                         help="Raise a marginal fitted apex within the already-reserved unloaded ascent time.")
     parser.add_argument("--wave-exchange-reach-shift", action="store_true",
                         help="Screen a bounded stance shift and earlier descent for a deferred WAVE swing.")
+    parser.add_argument("--wave-grounded-reach", action="store_true",
+                        help="Test a small measured body adjustment to recover grounded reach before a second lift.")
     parser.add_argument("--wave-restore-lift-stance", action="store_true",
                         help="Recover the first lift's pre-departure stance under measured support before rearming.")
     parser.add_argument("--wave-reacquired-lifts", action="store_true",
@@ -2761,6 +2763,8 @@ def main():
         parser.error("--measured-handoff requires --wave-support-exchange")
     if args.wave_quiet_hold and not args.wave_approach_brake:
         parser.error("--wave-quiet-hold requires --wave-approach-brake")
+    if args.wave_grounded_reach and not args.wave_restore_lift_stance:
+        parser.error("--wave-grounded-reach requires --wave-restore-lift-stance")
     if args.wave_restore_lift_stance and not args.wave_reacquired_lifts:
         parser.error("--wave-restore-lift-stance requires --wave-reacquired-lifts")
     if args.wave_reacquired_lifts and (not args.wave_quiet_hold or args.pending_wave_brake_only):
@@ -2885,6 +2889,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS"] = "1"
     if args.wave_restore_lift_stance:
         settings["HEXAPOD_NATIVE_WAVE_RESTORE_LIFT_STANCE"] = "1"
+    if args.wave_grounded_reach:
+        settings["HEXAPOD_NATIVE_WAVE_GROUNDED_REACH"] = "1"
     if args.measured_handoff:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:

@@ -5976,7 +5976,7 @@ LegTargets BodyController::update(const RobotState& est,
         }
     }
 
-    if (hold_receiver_load) {
+    if (hold_receiver_load && !active_reservation->hold_prepared_receivers) {
         const unsigned receivers = active_reservation->primary_mask | active_reservation->standby_mask;
         double total_n = 0.0;
         unsigned count = 0;

@@ -621,6 +621,11 @@ requires loaded support from other feet and pauses when that support
 is lost. The resulting held pose can earn the next 80 ms certificate.
 A fixed-XY return can finish during descent once two fresh samples
 confirm loaded touchdown on the same supporting triangle.
+Add `--wave-grounded-reach` with `--wave-restore-lift-stance` to
+test a small world-vertical body adjustment when measured reach
+blocks the second release. A fresh load and reach certificate
+still authorizes the next lift. Its receiver targets retain the
+stance established by the adjustment.
 
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate

@@ -129,6 +129,9 @@ private:
         };
         std::optional<WaveCapture> capture;
         std::optional<StanceReturn> stance_return;
+        std::uint64_t planted_load_triangles{};
+        std::uint64_t last_reach_adjustment_us{};
+        double reach_drop_m{};
         std::array<std::optional<double>, kNumLegs> retained_phases{};
         std::uint64_t queued_us{};
         std::uint64_t approach_triangles{};
