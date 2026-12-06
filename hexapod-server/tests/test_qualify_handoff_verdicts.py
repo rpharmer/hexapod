@@ -29,6 +29,7 @@ from qualify_gait_handoffs import (  # noqa: E402
     apply_interruption_expectations,
     audit_contact_wave_fallback,
     audit_serial_wave_lifts,
+    audit_withheld_approach_slots,
     audit_measured_tripod_returns,
     audit_tripod_interruption,
     couple_live_alternate_loaded,
@@ -1291,6 +1292,38 @@ def test_serial_wave_lifts_require_independent_raw_evidence():
     check(not assess()["two_verified_lifts"], "a competing departure invalidates ownership")
 
 
+def test_withheld_approach_requires_issued_stance_and_raw_load():
+    frames = {seq: (0.0, loaded_feet()) for seq in range(2, 8)}
+    rows = []
+    for seq in range(2, 8):
+        rows.append({"kind": "foothold_reach_trace", "schema_version": 1, "leg": 4,
+                     "sample_id": seq, "time_us": time_us(seq), "stance_kinematics": True,
+                     "liftoff_safe": False, "planned_stance": seq in (2, 7)})
+    for seq in range(3, 7):
+        rows.append({"kind": "pending_wave_capture", "schema_version": 1,
+                     "sample_id": seq, "time_us": time_us(seq), "stage": "approach", "approach_scale": 0.0})
+    miss = {"leg": 4, "start_ms": 10.0, "end_ms": 30.0, "first_swing_command": None, "stance_kinematics_ms": 20.0}
+
+    def assess():
+        log = io.BytesIO("\n".join(json.dumps(r, separators=(",", ":")) for r in rows).encode())
+        return audit_withheld_approach_slots(log, frames, [miss])
+
+    frames[5][1][4] = foot(height=.0001, contact=False)
+    check(assess()[0]["intervals_without_endpoint"] == 1,
+          "a grounded load interval can explain one missing endpoint on a held foot")
+    frames[4][1][4] = foot(contact=False)
+    check(not assess(), "consecutive missing endpoints cannot prove a withheld slot")
+    frames[4][1][4] = foot()
+    frames[5][1][4] = foot(impulse=0.0, contact=False)
+    check(not assess(), "missing interval load cannot prove a withheld slot")
+    frames[5][1][4] = foot()
+    miss["first_swing_command"] = {}
+    check(not assess(), "an actual issued swing cannot be classified as held")
+    miss["first_swing_command"] = None
+    rows[2]["liftoff_safe"] = True
+    check(not assess(), "a scheduled departure needs a recorded safety hold")
+
+
 def test_owned_wave_timing_neighbors_shift_only_the_gait_change():
     nominal = tomllib.loads(scenario_for("wave-tripod-owned-steps"))
     requests = [event for event in nominal["events"] if event["at_ms"] == 39_000]
@@ -1337,6 +1370,7 @@ def main():
     test_tripod_receiver_interval_and_overlap_are_observational()
     test_wave_fallback_requires_achieved_motion_and_loaded_return()
     test_serial_wave_lifts_require_independent_raw_evidence()
+    test_withheld_approach_requires_issued_stance_and_raw_load()
     test_owned_wave_timing_neighbors_shift_only_the_gait_change()
     print("ok")
 

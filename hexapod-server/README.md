@@ -635,6 +635,10 @@ Add `--wave-receiver-dwell` after that prepared first lift to test an
 80 ms dwell on the next receiver triangle. During the dwell the other
 feet stay in their issued stance within 1 mm of the plane. All six raw
 contacts and two unloaded donor samples are required at release.
+During the zero-demand approach, the focused report lists withheld
+slots separately when raw load and issued stance confirm the hold.
+Issued swings still use the clearance gate. The route report keeps
+its scheduled-phase clearance score.
 
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate

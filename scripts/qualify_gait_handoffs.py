@@ -1568,6 +1568,55 @@ def audit_serial_wave_lifts(log, frames, *, require_reacquired_support=False, al
             and steps[0]["leg"] != steps[1]["leg"] and all(step["verified"] for step in steps)}
 
 
+def audit_withheld_approach_slots(log, frames, misses):
+    """Find scheduled slots that stayed loaded with no issued departure."""
+    candidates = [m for m in misses if m["first_swing_command"] is None and
+                  m["stance_kinematics_ms"] == m["end_ms"] - m["start_ms"]]
+    if not candidates:
+        return []
+    approach = {r["sample_id"]: r for r in traces(log, "pending_wave_capture")}
+    commands = {(r["sample_id"], r["leg"]): r for r in traces(log, "foothold_reach_trace")}
+    blocked = []
+    for miss in candidates:
+        leg = miss["leg"]
+        first, last = (round(miss[k] * 1000 / PERIOD_US) + 1 for k in ("start_ms", "end_ms"))
+        if first <= 1 or last <= first:
+            continue
+        supported = True
+        missing_endpoints = 0
+        previous_contact = True
+        for seq in range(first - 1, last + 1):
+            r = commands.get((seq, leg), {})
+            if (seq not in frames or r.get("time_us") != FIRST_CONTROL_US + (seq - 1) * PERIOD_US or
+                    r.get("stance_kinematics") is not True):
+                supported = False
+                break
+            gap, impulse, contact = frames[seq][1][leg]
+            if not abs(gap) <= .001 or not impulse > PERIOD_US / 1e6:
+                supported = False
+                break
+            if not contact:
+                if not previous_contact or seq in (first - 1, last):
+                    supported = False
+                    break
+                missing_endpoints += 1
+            previous_contact = contact
+            if first <= seq < last:
+                phase = approach.get(seq, {})
+                if (phase.get("time_us") != r["time_us"] or phase.get("stage") != "approach" or
+                        phase.get("approach_scale") != 0.0 or r.get("planned_stance") is not False or
+                        r.get("liftoff_safe") is not False):
+                    supported = False
+                    break
+            elif r.get("planned_stance") is not True:
+                supported = False
+                break
+        if supported:
+            blocked.append({"leg": leg, "start_ms": miss["start_ms"], "end_ms": miss["end_ms"],
+                            "intervals_without_endpoint": missing_endpoints})
+    return blocked
+
+
 def loaded_owned_wave_landings(events, frames):
     ends = {(e["leg"], e["commit_ms"]): e for e in events if e["event"] == "end"}
     proofs = []
@@ -2601,6 +2650,10 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                 result["serial_wave_lifts"] = audit_serial_wave_lifts(server_log, frames,
                     require_reacquired_support=settings.get("HEXAPOD_NATIVE_WAVE_REACQUIRED_LIFTS") == "1",
                     allow_receiver_dwell=settings.get("HEXAPOD_NATIVE_WAVE_RECEIVER_DWELL") == "1")
+                if (name in WAVE_OWNED_STEP_TIMINGS and result.get("clearance_misses") and
+                        settings.get("HEXAPOD_NATIVE_WAVE_APPROACH_BRAKE") == "1"):
+                    result["withheld_approach_departures"] = audit_withheld_approach_slots(
+                        server_log, frames, result["clearance_misses"])
             except (KeyError, ValueError) as error:
                 result["serial_wave_lifts"] = {"two_verified_lifts": False, "error": str(error)}
             if not result["serial_wave_lifts"]["two_verified_lifts"]:
@@ -2635,6 +2688,12 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
             route_only = {"wave_step_incomplete", "wave_support_exchange_incomplete",
                           "command_progress", "tripod_issued_start_not_exercised",
                           "requested_tripod_kept_wave"}
+            # The route retains the scheduled-phase score. The owned-lift
+            # screen only excludes independently proven withheld departures.
+            withheld = result.get("withheld_approach_departures", [])
+            if (withheld and len(withheld) == len(result["clearance_misses"]) and
+                    result.get("swings_cleared", 0) > 0):
+                route_only.add("swing_clearance")
             probe_failures = [reason for reason in result["failures"] if reason not in route_only]
             if invalid_velocity:
                 probe_failures.append("invalid_velocity")
