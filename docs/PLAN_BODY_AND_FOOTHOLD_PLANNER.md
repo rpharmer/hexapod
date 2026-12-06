@@ -1603,3 +1603,82 @@ that tilt stays inside the existing guard, and that measured reach reserve
 recovers. Use the early, nominal, and late requests for this brake-only
 screen. A successful brake can hand back to the existing clearance and
 loaded-touchdown executor.
+
+#### Brake-only stance feedback
+
+The brake-only replay keeps the pending-request drain and the rate-fitted
+capture entry. It fences new lifts throughout the braking trial. Each
+fresh paired sample provides the plane gap, toe FK, and contact impulse.
+The controller fits a normal correction before spending any joint-rate
+budget on planar braking. When the selected triangle loses load, it
+pauses the planar adjustment. The refusal path holds the last issued
+stance rather than rebuilding phase targets.
+
+The separate brake score pairs every controller decision with the same
+physics sample. It requires the selected triangle to carry load
+continuously through the measured settling certificate, with a complete
+timeline and no owned lift. Scorer checks accepted a complete supported
+stop and rejected a missing load sample or a truncated brake trace. The
+older lift scorer remains useful for a separate full handoff attempt.
+
+The normal-feedback trial removed the tilt abort across all three
+timings. Peak tilt was 0.153–0.158 rad, and final planar speed was
+0.0011–0.0021 m/s. The selected triangle first lost load at 35–50 ms.
+In the nominal run R2 remained clear after the first 240 ms. At that
+point its plane target at the issued XY needed about 180 mm of femur
+plane reach, beyond the 164 mm physical limit.
+
+A second trial allowed an unsupported foot to move inward to a
+rate-feasible plane target while measured supports were available. The
+selected triangle also began reserving load before a receiver crossed
+the 1 N floor. R2 regained contact. Its nominal peak gap fell from
+18.7 mm to 5.1 mm. The selected triangle still lost load at 40–50 ms.
+Nominal body height remained near 160 mm after the brake against a
+140 mm command.
+
+Biasing heavily loaded feet upward relieved the excess height in the
+nominal case. It recovered to 146 mm within one second, but lost the
+selected triangle's geometric margin at 130 ms while all three still
+carried load. The 0.20 rad tilt guard then stopped the experiment in
+each timing. All three aborts held the last issued stance with a
+measured target delta of zero, compared with the 88–90 mm changes in
+the earlier open-loop abort.
+
+The nominal replay's summed contact impulses showed a persistent
+roll moment about the chassis reference. The normal component alone
+averaged about +0.30 N·m over the first 80 ms. Tangential impulses also
+affected the pitch moment. Height, tilt and horizontal braking drew
+on the same stance forces, so a separate height correction could improve
+one outcome and spend support margin on another.
+
+Shifting effort away from the measured pressure centre reduced the
+nominal peak speed during the brake to 0.106 m/s and kept R2's peak
+gap to 4.2–5.0 mm across the three timings. It still crossed the tilt
+guard in each replay. No variant qualified a continuously supported
+brake.
+
+| Stance feedback | First selected-support failure, nominal / early / late | Tilt aborts |
+| --- | --- | --- |
+| Plane, normal load and attitude | 50 / 40 / 35 ms | 0/3 |
+| Add reach-aware replant and receiver load reserve | 50 / 40 / 40 ms | 0/3 |
+| Add braked height relief | 130 / 70 / 60 ms | 3/3 |
+| Add pressure-centre correction | 90 / 75 / 75 ms | 3/3 |
+
+All 12 replays completed 9,000 physics samples. The conventional
+fallback report rejects the intentional 1.0 demand scale during the
+drain and expects two lifts. The independent brake score is the
+verdict for this batch. Its JSON reports, the four trial patches,
+and the paired traces are in
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-brake-feedback.5GdC0a.
+The controller in the worktree was restored. Six focused tests passed,
+and the default repeated-diagonal control reproduced its reference
+physics digest over 294/294 swings.
+
+The next experiment should start reducing body demand under the
+ordinary WAVE support controller, with the gait change pending. Let
+the outgoing owner finish, use measured force and reachable stance
+to bound the achievable acceleration and attitude correction, and
+capture the stance once the measured motion is low enough. This
+gives the gait a chance to establish a brakeable posture before
+freezing support. Keep the continuous abort and reach-aware return
+for the trial, and use the brake-only score before enabling lifts.
