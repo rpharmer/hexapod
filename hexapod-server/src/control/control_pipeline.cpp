@@ -1,6 +1,7 @@
 #include "control_pipeline.hpp"
 
 #include "geometry_config.hpp"
+#include "foot_reachability.hpp"
 #include "hexapod_dynamics_constants.hpp"
 #include "joint_angle_gravity_feedforward.hpp"
 #include "leg_fk.hpp"
@@ -86,6 +87,7 @@ void ControlPipeline::reset() {
     wave_step_admit_ = false;
     wave_handoff_ = {};
     contact_wave_fallback_ = {};
+    outgoing_wave_intent_.reset();
     wave_restart_after_stop_ = false;
     wave_opening_return_after_stop_ = false;
     wave_opening_return_traction_until_us_ = 0;
@@ -466,15 +468,57 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         const char* value = std::getenv("HEXAPOD_NATIVE_CONTACT_WAVE_OWNED_STEPS");
         return value && std::string_view(value) == "1";
     }();
+    static const bool pending_wave_capture = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_PENDING_WAVE_CAPTURE");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool capture_enabled = pending_wave_capture && contact_wave_owned_steps;
+    static const bool feedback_brake_requested = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_PENDING_WAVE_BRAKE_ONLY");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool feedback_brake = capture_enabled && feedback_brake_requested;
+    static const bool approach_brake_requested = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_APPROACH_BRAKE");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool approach_brake = feedback_brake && approach_brake_requested;
+    static const bool quiet_hold_requested = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_QUIET_HOLD");
+        return value && std::string_view(value) == "1";
+    }();
+    const bool quiet_hold = approach_brake && quiet_hold_requested;
     auto& fallback = contact_wave_fallback_;
     const bool requested_tripod = contact_wave_enabled && waveSupportExchangeEnabled() &&
         (estimated.probabilistic_control.native_simulation_bundle || fallback.active) &&
         requested_intent.requested_mode == RobotMode::WALK && requested_intent.gait == GaitType::TRIPOD;
     if (!requested_tripod) {
         fallback = {};
-    } else if (wave_step_previous_gait_ == GaitType::WAVE) {
+        if (capture_enabled && stage_safe && requested_intent.gait == GaitType::WAVE) {
+            outgoing_wave_intent_ = requested_intent;
+        } else {
+            outgoing_wave_intent_.reset();
+        }
+    } else if (!fallback.active && wave_step_previous_gait_ == GaitType::WAVE) {
         fallback.active = true;
+        fallback.queued_us = stamp;
+        if (approach_brake) {
+            fallback.approach_cycle_s = std::clamp(last_gait_state_.stance_duration_s +
+                last_gait_state_.swing_duration_s, 0.0, 5.0);
+        }
     }
+    const bool capture_pending = fallback.active && capture_enabled && outgoing_wave_intent_.has_value();
+    constexpr double kCaptureResponseS = 2.0 / hexapod_dynamics::kServoOmegaN;
+    constexpr double kCapturePathS = 3.0 * kCaptureResponseS;
+    constexpr double kDrainLimitS = WaveStepExecutor::kMaximumSwingS + WaveStepExecutor::kLandingGraceS;
+    std::array<std::optional<FootTarget>, kNumLegs> capture_stance{};
+    std::uint64_t capture_candidates = 0;
+    std::uint64_t capture_load_triangles = 0;
+    std::uint64_t capture_ready_triangles = 0;
+    double approach_accel_budget_mps2 = 0.0;
+    double approach_toe_speed_mps = 0.0;
+    bool approaching_stance = false;
+    std::uint64_t sustained_triangles = 0;
     MotionIntent fallback_intent;
     double fallback_scale = 0.0;
     bool restart_fallback_wave = false;
@@ -492,7 +536,10 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             estimated.has_body_twist_state && control_dt_s >= .001 && control_dt_s < .05 &&
             std::isfinite(pose.twist_pos_rad.z) &&
             std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y) <= kWaveSwingTiltLimitRad;
-        bool all_planted = valid && !wave_step_.active();
+        const bool sequential_feedback = valid && (fallback.sample_id == 0 ||
+            estimated.sample_id == fallback.sample_id + 1);
+        bool all_targets_in_stance = valid && !wave_step_.active();
+        bool all_planted = all_targets_in_stance;
         const auto& policy = command_governor_.config();
         const double speed = std::hypot(pose.body_trans_mps.x, pose.body_trans_mps.y);
         const double rates = vecNorm(pose.twist_vel_radps.raw());
@@ -500,13 +547,15 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         if (valid) {
             const auto& geometry = geometry_config::activeHexapodGeometry();
             auto support = assessSupportState(estimated, fallback_intent, last_gait_state_, geometry, safety_state);
+            const Vec3 com_body{support.projected_com_xy_m.x, support.projected_com_xy_m.y, 0.0};
             support.foot_xy_body_m = support.actual_foot_xy_body_m;
             projectWaveSupportToGravityPlane(support, estimated, geometry);
             unsigned unloaded = 0;
             for (int leg = 0; leg < kNumLegs; ++leg) {
-                const bool planted = safety_state.leg_enabled[leg] && body_.emittedStance(leg) &&
-                    raw_sim_sample->foot_contacts[leg] &&
+                const bool stance = safety_state.leg_enabled[leg] && body_.emittedStance(leg) &&
                     support.support_point_source[leg] == SupportPointSource::JointFk;
+                all_targets_in_stance &= stance;
+                const bool planted = stance && raw_sim_sample->foot_contacts[leg];
                 all_planted &= planted;
                 if (!planted) continue;
                 const double load_n = raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s;
@@ -520,6 +569,163 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             const double margin = stability.min_margin_required_m +
                 std::clamp(.04 * std::hypot(pose.twist_pos_rad.x, pose.twist_pos_rad.y), 0.0, .05);
             auto triangles = waveLoadedTriangles(support, loaded, loaded, margin, stability.support_inset_m);
+            capture_load_triangles = triangles;
+            bool approach_ready = !approach_brake;
+            if (capture_pending && approach_brake && !fallback.capture && !fallback.capture_aborted) {
+                const auto& request = *outgoing_wave_intent_;
+                const auto motion = rawLocomotionTwistFromIntent(request, planarMotionCommand(request));
+                const Mat3 rotation = Mat3::rotZ(pose.twist_pos_rad.z) * Mat3::rotY(pose.twist_pos_rad.y) *
+                    Mat3::rotX(pose.twist_pos_rad.x);
+                const SupportExchangePose moving{pose.body_trans_m, pose.twist_pos_rad,
+                    rotation * pose.body_trans_mps.raw(), pose.twist_vel_radps, kCaptureResponseS};
+                auto shared = sequential_feedback ? triangles & fallback.approach_triangles : 0;
+                double reachable_radius = 0.0;
+                for (; shared; shared &= shared - 1) {
+                    const unsigned mask = std::countr_zero(shared);
+                    auto triangle = support;
+                    bool reachable = true;
+                    double radius = 0.0;
+                    for (int leg = 0; leg < kNumLegs; ++leg) {
+                        triangle.effective_support[leg] = (mask & (1u << leg)) != 0;
+                        if (!triangle.effective_support[leg]) continue;
+                        const auto& geo = geometry.legGeometry[leg];
+                        const Vec3 foot = LegFK{}.footInBodyFrame(estimated.leg_states[leg], geo).pos_body_m;
+                        const Vec3 anchor = moving.toWorld(foot, 0.0);
+                        reachable &= LegIK::solveReachableFoot(
+                            FootTarget{moving.toBody(anchor, kCaptureResponseS)}, geo).has_value();
+                        const auto& xy = support.foot_xy_body_m[leg];
+                        radius = std::max(radius, std::hypot(xy.x, xy.y));
+                    }
+                    if (!reachable || !(pose.body_trans_m.z > 0.0)) continue;
+                    // Convert the unloaded geometric margin into a conservative
+                    // quasi-static acceleration budget. Actual load and reach
+                    // determine whether any of it may be used this sample.
+                    const double clearance = supportPolygonClearanceExcludingLeg(
+                        triangle, -1, margin, stability.support_inset_m);
+                    const double budget = hexapod_dynamics::kStandardGravityMps2 * clearance / pose.body_trans_m.z;
+                    if (budget > approach_accel_budget_mps2) {
+                        approach_accel_budget_mps2 = budget;
+                        reachable_radius = radius;
+                    }
+                }
+                // A returning foot can produce a large one-sample impulse.
+                // Prepare on a triangle observed throughout a servo response
+                // interval after the schedule has issued a full stance.
+                for (unsigned mask = 0; mask < fallback.loaded_s.size(); ++mask) {
+                    const auto bit = std::uint64_t{1} << mask;
+                    auto& elapsed = fallback.loaded_s[mask];
+                    const bool supported = (triangles & fallback.approach_triangles & bit) != 0;
+                    if (fallback.approach_drain_us && all_targets_in_stance && sequential_feedback && supported) {
+                        elapsed += control_dt_s;
+                        if (elapsed >= kCaptureResponseS) capture_ready_triangles |= bit;
+                    } else {
+                        elapsed = 0.0;
+                    }
+                }
+                fallback.approach_triangles = triangles;
+                approach_toe_speed_mps = speed + reachable_radius * rates;
+                if (std::isfinite(approach_accel_budget_mps2) && approach_accel_budget_mps2 > 0.0) {
+                    const double demand = std::hypot(motion.linear_mps.x, motion.linear_mps.y) +
+                        reachable_radius * std::abs(motion.angular_radps.z);
+                    // Keep the demand ramp smooth over at least one outgoing
+                    // swing. The configured command slew still caps actuation.
+                    const double swing_s = std::clamp(last_gait_state_.swing_duration_s,
+                        kCaptureResponseS, WaveStepExecutor::kMaximumSwingS);
+                    const double reduction = std::min(control_dt_s / swing_s,
+                        demand > 0.0 ? control_dt_s * approach_accel_budget_mps2 / demand : 1.0);
+                    fallback.approach_scale = std::max(0.0, fallback.approach_scale - reduction);
+                    approach_ready = fallback.approach_scale <= 0.0 &&
+                        approach_toe_speed_mps * kCaptureResponseS <= stability.min_margin_required_m;
+                    if (approach_ready && !fallback.approach_drain_us) {
+                        fallback.approach_drain_us = stamp;
+                    }
+                }
+            }
+            if (capture_pending && !fallback.capture && !fallback.capture_aborted &&
+                triangles && (!approach_brake || capture_ready_triangles) &&
+                all_planted && body_rate_ok && issued_targets && std::isfinite(speed) &&
+                std::isfinite(pose.body_trans_m.z) && std::isfinite(requested_intent.twist.body_trans_m.z) &&
+                (!feedback_brake || sequential_feedback) && approach_ready) {
+                capture_candidates = approach_brake ? capture_ready_triangles : triangles;
+                const Mat3 rotation = Mat3::rotZ(pose.twist_pos_rad.z) * Mat3::rotY(pose.twist_pos_rad.y) *
+                    Mat3::rotX(pose.twist_pos_rad.x);
+                Vec3 velocity = rotation * pose.body_trans_mps.raw();
+                velocity.z = 0.0;
+                SupportExchangePose brake{pose.body_trans_m, pose.twist_pos_rad, velocity,
+                    pose.twist_vel_radps, kCaptureResponseS};
+                WaveCapture plan{.brake = brake, .start_us = stamp};
+                LegFK fk{};
+                for (int leg = 0; leg < kNumLegs; ++leg) {
+                    const auto& geo = geometry.legGeometry[leg];
+                    plan.issued_anchors[leg] = brake.toWorld(
+                        fk.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m, 0.0);
+                }
+                const auto fits_travel = [&](double drop_m) {
+                    brake.velocity_world.z = -drop_m / kCaptureResponseS;
+                    for (int leg = 0; leg < kNumLegs; ++leg) {
+                        const auto travel = forecastFixedFootTravel(brake, geometry.legGeometry[leg],
+                            issued_targets->leg_states[leg], *plan.issued_anchors[leg],
+                            kCapturePathS, control_dt_s, walkSlewNoLoadFraction());
+                        if (!travel || travel->reachable_s < kCapturePathS || travel->first_over_rate_s) return false;
+                    }
+                    return true;
+                };
+                // Recover only as much height overshoot as the issued stance
+                // can fit. Forecast the measured plants on that exact path.
+                double upper_drop_m = std::max(0.0, pose.body_trans_m.z -
+                    std::max(0.04, requested_intent.twist.body_trans_m.z));
+                double lower_drop_m = upper_drop_m;
+                bool travel_fits = fits_travel(upper_drop_m);
+                if (!travel_fits) {
+                    lower_drop_m = 0.0;
+                    travel_fits = fits_travel(0.0);
+                    if (travel_fits) {
+                        while (upper_drop_m - lower_drop_m > .125 * foot_reachability::kPlanningInsetM) {
+                            const double mid = .5 * (lower_drop_m + upper_drop_m);
+                            if (fits_travel(mid)) lower_drop_m = mid;
+                            else upper_drop_m = mid;
+                        }
+                    }
+                }
+                brake.velocity_world.z = -lower_drop_m / kCaptureResponseS;
+                plan.brake = brake;
+                double best_load_n = 0.0;
+                for (auto remaining = capture_candidates; travel_fits && remaining; remaining &= remaining - 1) {
+                    const unsigned mask = std::countr_zero(remaining);
+                    std::array<int, 3> legs{};
+                    std::array<Vec3, 3> anchors{};
+                    unsigned i = 0;
+                    double weakest_load_n = 0.0;
+                    for (int leg = 0; leg < kNumLegs; ++leg) {
+                        if (!(mask & (1u << leg))) continue;
+                        const double load_n = raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s;
+                        weakest_load_n = i == 0 ? load_n : std::min(weakest_load_n, load_n);
+                        legs[i] = leg;
+                        anchors[i++] = brake.toWorld(
+                            fk.footInBodyFrame(estimated.leg_states[leg], geometry.legGeometry[leg]).pos_body_m, 0.0);
+                    }
+                    const auto fit = forecastRecoveringWaveSupport(brake, geometry.legGeometry, legs, anchors, com_body,
+                        kCapturePathS, margin, stability.support_inset_m);
+                    if (fit.duration_s >= kCapturePathS && weakest_load_n > best_load_n) {
+                        plan.support_mask = mask;
+                        best_load_n = weakest_load_n;
+                    }
+                }
+                if (plan.support_mask) {
+                    fallback.capture = std::move(plan);
+                    fallback.loaded_s.fill(0.0);
+                }
+            }
+            if (capture_pending && fallback.capture) {
+                unsigned within_inset = loaded;
+                for (int leg = 0; leg < kNumLegs; ++leg) {
+                    if (!(loaded & (1u << leg))) continue;
+                    const auto& geo = geometry.legGeometry[leg];
+                    const Vec3 foot = LegFK{}.footInBodyFrame(estimated.leg_states[leg], geo).pos_body_m;
+                    if (!foot_reachability::footInReachAnnulus(geo, foot)) within_inset &= ~(1u << leg);
+                }
+                triangles = waveLoadedTriangles(support, within_inset, within_inset, margin, stability.support_inset_m);
+            }
             if (contact_wave_owned_steps) {
                 // The ordinary low-speed gate includes deliberate walking.
                 // A held step can spend only the minimum support margin on residual
@@ -535,9 +741,25 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 if (!(toe_speed * owner_s <= stability.min_margin_required_m)) triangles = 0;
             }
             if (estimated.sample_id > fallback.sample_id) {
-                if (estimated.sample_id == fallback.sample_id + 1) {
+                const bool consecutive = estimated.sample_id == fallback.sample_id + 1;
+                if (consecutive) {
                     confirmed_support = triangles & fallback.triangles;
                     released_legs = unloaded & fallback.unloaded;
+                }
+                if (capture_pending && fallback.capture && !fallback.capture_aborted) {
+                    auto& capture = *fallback.capture;
+                    const double elapsed_s = stamp >= capture.start_us ? (stamp - capture.start_us) * 1e-6 : 0.0;
+                    for (unsigned mask = 0; mask < fallback.loaded_s.size(); ++mask) {
+                        const auto bit = std::uint64_t{1} << mask;
+                        auto& duration = fallback.loaded_s[mask];
+                        if (elapsed_s >= kCapturePathS && all_planted && (triangles & bit)) {
+                            duration = consecutive && (confirmed_support & bit) ? duration + control_dt_s : 0.0;
+                            if (duration >= kCaptureResponseS) sustained_triangles |= bit;
+                        } else {
+                            duration = 0.0;
+                        }
+                    }
+                    confirmed_support &= sustained_triangles;
                 }
                 fallback.unloaded = unloaded;
                 fallback.sample_id = estimated.sample_id;
@@ -547,10 +769,28 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             fallback.sample_id = 0;
             fallback.triangles = 0;
             fallback.unloaded = 0;
+            fallback.approach_triangles = 0;
+            fallback.loaded_s.fill(0.0);
+        }
+        if (capture_pending && (!valid || stamp < fallback.queued_us ||
+            (fallback.capture && stamp < fallback.capture->start_us) ||
+            (!fallback.capture && !fallback.approach_drain_us &&
+                (stamp - fallback.queued_us) * 1e-6 >= kDrainLimitS + fallback.approach_cycle_s) ||
+            (!fallback.capture && fallback.approach_drain_us &&
+                stamp >= fallback.approach_drain_us && (stamp - fallback.approach_drain_us) * 1e-6 >= kDrainLimitS))) {
+            fallback.capture_aborted = true;
         }
         settled_support = confirmed_support && all_planted && body_rate_ok &&
-            speed <= policy.low_speed_planar_cutoff_mps;
-        if (contact_wave_owned_steps || !confirmed_support || !body_rate_ok) {
+            speed <= policy.low_speed_planar_cutoff_mps &&
+            (!capture_pending || (fallback.capture && !fallback.capture_aborted));
+        const bool draining = capture_pending && !fallback.capture && !fallback.capture_aborted;
+        approaching_stance = approach_brake && draining;
+        if (draining) {
+            fallback_intent = *outgoing_wave_intent_;
+            fallback_intent.timestamp_us = requested_intent.timestamp_us;
+            fallback_intent.sample_id = requested_intent.sample_id;
+            fallback.braking = false;
+        } else if (contact_wave_owned_steps || !confirmed_support || !body_rate_ok) {
             fallback.braking = true;
         } else if (settled_support) {
             restart_fallback_wave = fallback.braking;
@@ -558,7 +798,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         }
         // The normal command slew performs the braking. Use half of the
         // incoming demand for the continuation until TRIPOD has a full entry.
-        fallback_scale = fallback.braking ? 0.0 : .5;
+        fallback_scale = draining ? (approaching_stance ? fallback.approach_scale : 1.0)
+                                  : (fallback.braking ? 0.0 : .5);
         fallback_intent.speed_mps = LinearRateMps{fallback_intent.speed_mps.value * fallback_scale};
         fallback_intent.cmd_vx_mps = LinearRateMps{fallback_intent.cmd_vx_mps.value * fallback_scale};
         fallback_intent.cmd_vy_mps = LinearRateMps{fallback_intent.cmd_vy_mps.value * fallback_scale};
@@ -570,10 +811,118 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             fallback_intent.twist.body_trans_m.z =
                 std::max(fallback_intent.twist.body_trans_m.z, *outgoing_wave_height_m_);
         }
+        if (capture_pending && feedback_brake && issued_targets && (fallback.capture || fallback.capture_aborted)) {
+            // A refusal or a missing observation retains the last issued stance.
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            // The hold-only control isolates whether the stance handed back
+            // by WAVE needs any further actuation to settle.
+            const bool drive = !quiet_hold && valid && sequential_feedback &&
+                fallback.capture && !fallback.capture_aborted &&
+                raw_sim_sample->foot_plane_clearance_valid_mask == ((1u << kNumLegs) - 1u);
+            const SupportExchangePose measured{pose.body_trans_m, pose.twist_pos_rad, {}, {}};
+            double total_load_n = 0.0;
+            if (drive) {
+                for (int foot = 0; foot < kNumLegs; ++foot) {
+                    const double impulse = raw_sim_sample->foot_normal_impulse_ns[foot];
+                    if (raw_sim_sample->foot_contacts[foot] && std::isfinite(impulse) && impulse > 0.0) {
+                        total_load_n += impulse / control_dt_s;
+                    }
+                }
+            }
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                if (!body_.emittedStance(leg) || !safety_state.leg_enabled[leg]) continue;
+                const auto& geo = geometry.legGeometry[leg];
+                const auto& issued = issued_targets->leg_states[leg];
+                const Vec3 prior = LegFK{}.footInBodyFrame(issued, geo).pos_body_m;
+                capture_stance[leg] = FootTarget{prior};
+                if (!drive || stamp <= fallback.capture->start_us ||
+                    !estimated.joint_state_quality[leg].position_valid ||
+                    estimated.joint_state_quality[leg].source != JointStateSource::Simulated) continue;
+                const auto& capture = *fallback.capture;
+                const auto bit = std::uint64_t{1} << capture.support_mask;
+                const Vec3 foot = LegFK{}.footInBodyFrame(estimated.leg_states[leg], geo).pos_body_m;
+                const double gap = raw_sim_sample->foot_plane_clearance_m[leg];
+                const double load_n = raw_sim_sample->foot_normal_impulse_ns[leg] / control_dt_s;
+                if (!std::isfinite(gap) || !std::isfinite(load_n) || load_n < 0.0) continue;
+                const Vec3 from = measured.toWorld(prior, 0.0);
+                const double ground_z = measured.toWorld(foot, 0.0).z - gap;
+                const double time_s = std::min(kCapturePathS, (stamp - capture.start_us) * 1e-6);
+                Vec3 goal = measured.toWorld(capture.brake.toBody(*capture.issued_anchors[leg], time_s), 0.0);
+                // Pitch and roll bias the normal effort through the stance moment
+                // arms. Limit withdrawal at the measured plane, and seek contact
+                // when normal load has fallen below the existing support floor.
+                const double roll = pose.twist_pos_rad.x + pose.twist_vel_radps.x * kCaptureResponseS;
+                const double pitch = pose.twist_pos_rad.y + pose.twist_vel_radps.y * kCaptureResponseS;
+                // Reserve half an equal share for the receiving triangle.
+                // Prepare a light receiver before it crosses the release floor.
+                const bool receiver = (capture.support_mask & (1u << leg)) != 0;
+                const double reserve_n = receiver ? std::max(kWaveSwingReleaseLoadN, total_load_n / 6.0)
+                                                   : kWaveSwingReleaseLoadN;
+                const double deficit = std::clamp(1.0 - load_n / reserve_n, 0.0, 1.0);
+                const double ceiling = ground_z - foot_reachability::kPlanningInsetM * deficit;
+                goal.z = std::clamp(std::min(goal.z + roll * foot.y - pitch * foot.x, ceiling),
+                                   ground_z - contact_foot_response::kMaxTouchdownExtensionM, ceiling);
+                const auto fit = [&](Vec3 start, Vec3 end, Vec3 initial) {
+                    // First fit normal effort, then spend any remaining joint
+                    // travel on the planar request. Both use the issued state.
+                    for (int halve = 0; halve < 6; ++halve) {
+                        const Vec3 world = start + (end - start) * std::ldexp(1.0, -halve);
+                        const Vec3 target = measured.toBody(world, 0.0);
+                        auto joints = LegIK::solveReachableFoot(FootTarget{target}, geo);
+                        if (!joints) continue;
+                        const auto duration = swingJointTravelTime(issued, *joints, geo, walkSlewNoLoadFraction());
+                        if (duration && *duration <= control_dt_s + 1e-9) return target;
+                    }
+                    return initial;
+                };
+                Vec3 normal = fit(from, {from.x, from.y, goal.z}, prior);
+                const bool seeking_plane = gap > 0.0 && !raw_sim_sample->foot_contacts[leg] && capture_load_triangles;
+                if (seeking_plane) {
+                    // A free leg near extension needs an inward component to
+                    // descend. Fit the closest point at the measured plane
+                    // with the other feet still providing measured support.
+                    const Vec3 plane = measured.toBody({from.x, from.y, ground_z}, 0.0);
+                    const auto projection = foot_reachability::clampPlantedFootPosition(
+                        geo, &prior, plane, foot_reachability::kPlanningInsetM).pos_body_m;
+                    const Vec3 landing = measured.toWorld(projection, 0.0);
+                    const double sideways = std::hypot(landing.x - from.x, landing.y - from.y);
+                    if (sideways <= contact_foot_response::kMaxTouchdownExtensionM &&
+                        landing.z < measured.toWorld(normal, 0.0).z) {
+                        normal = fit(from, landing, normal);
+                    }
+                }
+                const Vec3 normal_world = measured.toWorld(normal, 0.0);
+                const Vec3 target = !seeking_plane && (capture_load_triangles & bit)
+                    ? fit(normal_world, {goal.x, goal.y, normal_world.z}, normal) : normal;
+                capture_stance[leg] = FootTarget{target, (target - prior) * (1.0 / control_dt_s)};
+            }
+        } else if (capture_pending && fallback.capture && valid && !fallback.capture_aborted &&
+            issued_targets && stamp >= fallback.capture->start_us) {
+            auto& capture = *fallback.capture;
+            const double elapsed_s = (stamp - capture.start_us) * 1e-6;
+            const auto& geometry = geometry_config::activeHexapodGeometry();
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                auto& anchor = capture.issued_anchors[leg];
+                if ((wave_step_.active() && wave_step_.leg() == leg) || !body_.emittedStance(leg)) {
+                    anchor.reset();
+                    continue;
+                }
+                if (!anchor) {
+                    const Vec3 issued = LegFK{}.footInBodyFrame(
+                        issued_targets->leg_states[leg], geometry.legGeometry[leg]).pos_body_m;
+                    anchor = capture.brake.toWorld(issued, elapsed_s);
+                }
+                const Vec3 target = capture.brake.toBody(*anchor, elapsed_s);
+                const Vec3 next = capture.brake.toBody(*anchor, elapsed_s + control_dt_s);
+                capture_stance[leg] = FootTarget{target, (next - target) * (1.0 / control_dt_s)};
+            }
+        }
     }
     const MotionIntent& intent = fallback.active ? fallback_intent : requested_intent;
     const bool braking_wave = fallback.active && fallback.braking;
-    const bool owned_fallback = fallback.active && contact_wave_owned_steps;
+    const bool owned_fallback = fallback.active && contact_wave_owned_steps && !approaching_stance;
+    const bool capture_fences_departures = capture_pending &&
+        (!approaching_stance || fallback.approach_drain_us != 0);
     static const bool return_traction_screen = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_TRIPOD_RETURN_TRACTION_SCREEN");
         return value && std::string_view(value) == "1";
@@ -716,12 +1065,23 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     // Complete the outgoing flights first. On restart suppress partial
     // swings from the phase blend until the schedule offers a full departure.
     const auto retain_braking_stance = [&](GaitState& gait) {
-        if (!braking_wave) return;
+        if (!braking_wave && !capture_fences_departures) return;
         for (int leg = 0; leg < kNumLegs; ++leg) {
             if ((wave_step_.active() && wave_step_.leg() == leg) ||
-                (!body_.emittedStance(leg) && have_last_gait_state_)) continue;
+                (!body_.emittedStance(leg) && have_last_gait_state_)) {
+                fallback.retained_phases[leg].reset();
+                continue;
+            }
+            const double end = std::nextafter(gait.duty_factor, 0.0);
+            double phase = end;
+            if (capture_pending) {
+                auto& retained = fallback.retained_phases[leg];
+                if (!retained && gait.in_stance[leg] && !braking_wave) continue;
+                if (!retained) retained = std::clamp(last_gait_state_.phase[leg], 0.0, end);
+                phase = std::min(*retained, end);
+            }
             gait.in_stance[leg] = true;
-            gait.phase[leg] = std::nextafter(gait.duty_factor, 0.0);
+            gait.phase[leg] = phase;
             gait.stability_hold_stance[leg] = true;
             gait.support_liftoff_safe_to_lift[leg] = false;
         }
@@ -1158,7 +1518,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
     // Probe two serialized lifts with zero planar and yaw demand. The
     // settled hold establishes release proof independently of gait phase.
-    if (owned_fallback && native_wave_step && settled_support && !fallback.step_failed &&
+    if (owned_fallback && !feedback_brake && native_wave_step && settled_support && !fallback.step_failed &&
         std::popcount(fallback.completed_legs) < 2 && !wave_step_.active()) {
         const auto& geometry = geometry_config::activeHexapodGeometry();
         const SupportExchangePose stationary{pose.body_trans_m, pose.twist_pos_rad, {}, {}};
@@ -1280,7 +1640,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         }
     }
 
-    if (!braking_wave && coordinated_wave_exchange && native_wave_step && !wave_step_.active()) {
+    if (!braking_wave && !capture_fences_departures && coordinated_wave_exchange && native_wave_step && !wave_step_.active()) {
         const int donor = body_.waveReservedReleaseLeg(command_clock.value);
         if (donor >= 0 && safety_state.leg_enabled[donor] && gait_state.in_stance[donor]) {
             gait_state.phase[donor] = std::nextafter(gait_state.duty_factor, 1.0);
@@ -1575,11 +1935,13 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                          coordinated_wave_exchange && native_wave_step &&
                                  !hold_like_stage_before_finalize && !recovery_force_stand
                              ? &wave_step_deferred_ : nullptr,
-                         !braking_wave && !handoff.restart_release && (!coordinated_wave_exchange || wave_step_admit_),
+                         !braking_wave && !capture_fences_departures && !handoff.restart_release && (!coordinated_wave_exchange || wave_step_admit_),
                          return_policy,
                          raw_sim_sample, !owned_fallback && coordinated_wave_exchange &&
                              native_wave_step && wave_step_admit_,
-                         owned_fallback && (!wave_step_.active() || fallback.owns_step));
+                         braking_wave && owned_fallback && (!wave_step_.active() || fallback.owns_step),
+                         capture_pending && (fallback.capture || (feedback_brake && fallback.capture_aborted))
+                             ? &capture_stance : nullptr);
         (void)body_scope;
         return targets;
     }();
@@ -1632,6 +1994,18 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         control_dt_s);
     (void)pipeline_scope;
 
+    if (capture_pending && trace_handoff) {
+        const char* stage = fallback.capture_aborted ? "aborted" : fallback.capture ? "brake" :
+            approaching_stance && !fallback.approach_drain_us ? "approach" : "drain";
+        std::fprintf(stderr,
+            "{\"kind\":\"pending_wave_capture\",\"schema_version\":1,\"sample_id\":%llu,"
+            "\"time_us\":%llu,\"stage\":\"%s\",\"candidate_triangles\":%llu,\"sustained_triangles\":%llu,\"load_triangles\":%llu,\"selected_mask\":%u,\"ready_triangles\":%llu,\"approach_scale\":%.9g,\"accel_budget_mps2\":%.9g,\"approach_toe_speed_mps\":%.9g}\n",
+            static_cast<unsigned long long>(estimated.sample_id), static_cast<unsigned long long>(stamp), stage,
+            static_cast<unsigned long long>(capture_candidates), static_cast<unsigned long long>(sustained_triangles),
+            static_cast<unsigned long long>(capture_load_triangles), fallback.capture ? fallback.capture->support_mask : 0,
+            static_cast<unsigned long long>(capture_ready_triangles), fallback.approach_scale,
+            approach_accel_budget_mps2, approach_toe_speed_mps);
+    }
     if (fallback.active && trace_handoff) {
         std::fprintf(stderr,
             "{\"kind\":\"contact_wave_fallback\",\"schema_version\":1,\"sample_id\":%llu,"

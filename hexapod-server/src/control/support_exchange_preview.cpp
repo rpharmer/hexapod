@@ -372,12 +372,14 @@ WaveSupportForecast forecastFixedWaveSupport(const auto& to_body,
                                         const std::array<int, 3>& support_legs,
                                         const std::array<Vec3, 3>& anchors_world,
                                         const Vec3& projected_com_body_m,
-                                        double max_s, double margin_m, double inset_m, double start_s) {
+                                        double max_s, double margin_m, double inset_m, double start_s,
+                                        bool recover_inset = false) {
     using Limit = WaveSupportForecast::Limit;
     if (!(max_s > 0.0 && max_s <= 1.0 && start_s >= 0.0 && start_s <= 1.0) ||
         !finite(projected_com_body_m)) return {};
     // Retain the last complete sample, including both reach and hull checks.
     constexpr double kSupportSampleS = .020;
+    std::array<double, 3> initial_inset_m{};
     double horizon_s = 0.0;
     for (int sample = 0; ; ++sample) {
         const double time_s = std::min(max_s, sample * kSupportSampleS);
@@ -388,7 +390,19 @@ WaveSupportForecast forecastFixedWaveSupport(const auto& to_body,
             if (leg < 0 || leg >= kNumLegs || support.effective_support[leg]) return {};
             const Vec3 foot = to_body(anchors_world[index], start_s + time_s);
             if (!finite(foot)) return {horizon_s, Limit::MissingGeometry, leg};
-            if (!foot_reachability::footInReachAnnulus(legs[leg], foot)) {
+            double required_inset_m = foot_reachability::kPlanningInsetM;
+            if (recover_inset && time_s < max_s) {
+                if (sample == 0) {
+                    const auto& geo = legs[leg];
+                    const double d = foot_reachability::femurPlaneDistanceM(geo, foot);
+                    const double inner = std::abs(geo.femurLength.value - geo.tibiaLength.value);
+                    const double outer = geo.femurLength.value + geo.tibiaLength.value;
+                    initial_inset_m[index] = std::clamp(std::min(d - inner, outer - d),
+                        0.0, required_inset_m);
+                }
+                required_inset_m = initial_inset_m[index];
+            }
+            if (!foot_reachability::footInReachAnnulus(legs[leg], foot, required_inset_m)) {
                 return {horizon_s, Limit::ReachInset, leg};
             }
             if (!LegIK::solveReachableFoot(FootTarget{foot}, legs[leg])) {
@@ -627,6 +641,15 @@ WaveSupportForecast forecastWaveSupport(const SupportExchangePose& pose,
     return forecastFixedWaveSupport(
         [&](const Vec3& foot, double time_s) { return pose.toBody(foot, time_s); },
         legs, support_legs, anchors_world, projected_com_body_m, max_s, margin_m, inset_m, start_s);
+}
+
+WaveSupportForecast forecastRecoveringWaveSupport(const SupportExchangePose& pose,
+    const std::array<LegGeometry, kNumLegs>& legs, const std::array<int, 3>& support_legs,
+    const std::array<Vec3, 3>& anchors_world, const Vec3& projected_com_body_m,
+    double max_s, double margin_m, double inset_m) {
+    return forecastFixedWaveSupport(
+        [&](const Vec3& foot, double time_s) { return pose.toBody(foot, time_s); },
+        legs, support_legs, anchors_world, projected_com_body_m, max_s, margin_m, inset_m, 0.0, true);
 }
 
 WaveSupportForecast forecastBrakedSupport(const SupportExchangePose& pose,

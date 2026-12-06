@@ -114,7 +114,23 @@ private:
         bool restarting_from_stance{};
         bool after_stop{};
     } wave_handoff_;
+    struct WaveCapture {
+        SupportExchangePose brake;
+        std::array<std::optional<Vec3>, kNumLegs> issued_anchors{};
+        std::uint64_t start_us{};
+        unsigned support_mask{};
+    };
+    std::optional<MotionIntent> outgoing_wave_intent_;
     struct ContactWaveFallback {
+        std::optional<WaveCapture> capture;
+        std::array<std::optional<double>, kNumLegs> retained_phases{};
+        std::uint64_t queued_us{};
+        std::uint64_t approach_triangles{};
+        std::array<double, 1u << kNumLegs> loaded_s{};
+        std::uint64_t approach_drain_us{};
+        double approach_scale{1.0};
+        double approach_cycle_s{};
+        bool capture_aborted{};
         bool active{};
         bool braking{true};
         std::uint64_t sample_id{};

@@ -82,7 +82,8 @@ public:
                       TripodReturnPolicy return_policy = TripodReturnPolicy::Ordinary,
                       const RobotState* raw_sim_sample = nullptr,
                       bool search_wave_pair_order = false,
-                      bool hold_planar_body = false);
+                      bool hold_planar_body = false,
+                      const std::array<std::optional<FootTarget>, kNumLegs>* wave_capture_stance = nullptr);
 
     void reset();
     [[nodiscard]] bool waveSupportReserved(int leg) const {

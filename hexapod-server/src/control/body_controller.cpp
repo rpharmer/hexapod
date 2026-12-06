@@ -726,7 +726,8 @@ LegTargets BodyController::update(const RobotState& est,
                                   TripodReturnPolicy return_policy,
                                   const RobotState* raw_sim_sample,
                                   bool search_wave_pair_order,
-                                  bool hold_planar_body) {
+                                  bool hold_planar_body,
+                                  const std::array<std::optional<FootTarget>, kNumLegs>* wave_capture_stance) {
     LegTargets out{};
     released_held_feet_ = {};
     tripod_travel_previews_ = {};
@@ -5199,6 +5200,12 @@ LegTargets BodyController::update(const RobotState& est,
             }
         } else {
             stance_handback = {};
+        }
+        if (wave_capture_stance && used_stance_kinematics && safety.leg_enabled[leg]) {
+            if (const auto& capture = (*wave_capture_stance)[leg]) {
+                target = capture->pos_body_m;
+                target_vel = capture->vel_body_mps;
+            }
         }
         if (wave_step && wave_step->active() && wave_step->leg() == leg) {
             const auto& geo = geometry_.legGeometry[emit_index];

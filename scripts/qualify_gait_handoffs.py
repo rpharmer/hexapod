@@ -2503,7 +2503,8 @@ def run_case(name, directory, binaries, keep_traces, env, settings):
                                 require_wave_release_authorization=name in TRIPOD_MIXED_CASES or name in WAVE_OPENING_INTERRUPTION_CASES,
                                 wave_opening_interruption=WAVE_OPENING_INTERRUPTION_CASES.get(name),
                                 support_exchange_shadow=settings.get("HEXAPOD_NATIVE_WAVE_MOTION_SHADOW") == "1",
-                                contact_wave_fallback=settings.get("HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK") == "1")
+                                contact_wave_fallback=settings.get("HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK") == "1"
+                                    and settings.get("HEXAPOD_NATIVE_PENDING_WAVE_BRAKE_ONLY") != "1")
                 if settings.get("HEXAPOD_NATIVE_BODY_FOOTHOLD_SHADOW") == "1":
                     bookings = list(traces(server_log, "wave_booking_shadow"))
                     responses = {(row["leg"], row["commit_ms"]): row["rise_observation"]
@@ -2663,6 +2664,14 @@ def main():
                         help="Raise a marginal fitted apex within the already-reserved unloaded ascent time.")
     parser.add_argument("--wave-exchange-reach-shift", action="store_true",
                         help="Screen a bounded stance shift and earlier descent for a deferred WAVE swing.")
+    parser.add_argument("--wave-quiet-hold", action="store_true",
+                        help="Hold issued stance after the supervised WAVE approach instead of applying a brake path.")
+    parser.add_argument("--wave-approach-brake", action="store_true",
+                        help="Slow down under ordinary WAVE support before the brake-only capture.")
+    parser.add_argument("--pending-wave-brake-only", action="store_true",
+                        help="Exercise measured stance feedback during braking with owned lifts disabled.")
+    parser.add_argument("--pending-wave-capture", action="store_true",
+                        help="Drain the outgoing WAVE step and fit braking before owned lifts.")
     parser.add_argument("--contact-wave-owned-steps", action="store_true",
                         help="Probe two serial measured WAVE lifts with braked body demand")
     parser.add_argument("--contact-wave-fallback", action="store_true",
@@ -2723,6 +2732,14 @@ def main():
         parser.error("Choose either --measured-handoff or --measured-handoff-shadow")
     if (args.measured_handoff or args.measured_handoff_shadow) and not args.wave_support_exchange:
         parser.error("--measured-handoff requires --wave-support-exchange")
+    if args.wave_quiet_hold and not args.wave_approach_brake:
+        parser.error("--wave-quiet-hold requires --wave-approach-brake")
+    if args.wave_approach_brake and not args.pending_wave_brake_only:
+        parser.error("--wave-approach-brake requires --pending-wave-brake-only")
+    if args.pending_wave_brake_only and not args.pending_wave_capture:
+        parser.error("--pending-wave-brake-only requires --pending-wave-capture")
+    if args.pending_wave_capture and not args.contact_wave_owned_steps:
+        parser.error("--pending-wave-capture requires --contact-wave-owned-steps")
     if args.contact_wave_owned_steps and not args.contact_wave_fallback:
         parser.error("--contact-wave-owned-steps requires --contact-wave-fallback")
     if args.contact_wave_fallback and not args.wave_support_exchange:
@@ -2824,6 +2841,14 @@ def main():
         settings["HEXAPOD_NATIVE_CONTACT_WAVE_FALLBACK"] = "1"
     if args.contact_wave_owned_steps:
         settings["HEXAPOD_NATIVE_CONTACT_WAVE_OWNED_STEPS"] = "1"
+    if args.pending_wave_capture:
+        settings["HEXAPOD_NATIVE_PENDING_WAVE_CAPTURE"] = "1"
+    if args.pending_wave_brake_only:
+        settings["HEXAPOD_NATIVE_PENDING_WAVE_BRAKE_ONLY"] = "1"
+    if args.wave_approach_brake:
+        settings["HEXAPOD_NATIVE_WAVE_APPROACH_BRAKE"] = "1"
+    if args.wave_quiet_hold:
+        settings["HEXAPOD_NATIVE_WAVE_QUIET_HOLD"] = "1"
     if args.measured_handoff:
         settings["HEXAPOD_NATIVE_MEASURED_HANDOFF"] = "1"
     if args.measured_handoff_shadow:

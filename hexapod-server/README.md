@@ -600,6 +600,15 @@ The same probe is available as `wave-tripod-owned-steps-5-early` and
 `wave-tripod-owned-steps-5-late`. These move only the WAVE-to-TRIPOD
 request by one 5 ms control tick. Use the same flags and check each verdict separately.
 
+On this simulation experiment branch, use the three owned-step cases
+with `--pending-wave-capture --pending-wave-brake-only --wave-approach-brake`
+to test arrival at a supported stop. Add `--wave-quiet-hold` to hold
+the last issued stance after admission. Include `--keep-traces` and
+run `python3 scripts/score_wave_brake_stop.py <replay-output>` from
+the repo root. It reports the original uninterrupted-brake verdict
+and any fresh certificates reached later during the grounded hold.
+The brake-only run does not exercise owned lift scoring.
+
 With `--wave-support-exchange`, `--measured-handoff` turns on the opt-in
 live `MeasuredHandoffCoordinator` release gate
 (`HEXAPOD_NATIVE_MEASURED_HANDOFF=1`). `--measured-handoff-shadow` logs the

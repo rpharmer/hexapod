@@ -133,6 +133,14 @@ WaveSupportForecast forecastWaveSupport(const SupportExchangePose& pose,
                                         double max_s, double margin_m, double inset_m,
                                         double start_s = 0.0);
 
+// A preparation path may start inside the physical joint workspace with
+// less than the planning inset. It must preserve initial reserve along the
+// path and restore the full inset by the end. This grants no release proof.
+WaveSupportForecast forecastRecoveringWaveSupport(const SupportExchangePose& pose,
+    const std::array<LegGeometry, kNumLegs>& legs, const std::array<int, 3>& support_legs,
+    const std::array<Vec3, 3>& anchors_world, const Vec3& projected_com_body_m,
+    double max_s, double margin_m, double inset_m);
+
 /** Forecast fixed support while braking from the measured twist. */
 WaveSupportForecast forecastBrakedSupport(const SupportExchangePose& pose,
     const std::array<LegGeometry, kNumLegs>& legs, const std::array<int, 3>& support_legs,
