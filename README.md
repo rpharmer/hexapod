@@ -465,6 +465,8 @@ to check interruption and recovery.
 [Changing commands during group return](docs/PLAN_WAVE_SWING_EXECUTION.md#repeated-handoffs-under-changing-commands)
 The last-issued and lift-first swing entries have
 [scoped replay experiments](hexapod-server/README.md#opt-in-gait-handoffs).
+Use the simulation-only `--wave-stance-load-feedback` option to compare
+[normal-load control during prepared WAVE takeoff](hexapod-server/README.md#opt-in-gait-handoffs).
 Use `--wave-support-backup` and
 `--tripod-rebase-loaded-release` to compare a continuous TRIPOD liftoff
 after a measured WAVE reservation.

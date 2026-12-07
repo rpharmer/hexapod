@@ -1829,17 +1829,26 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 unsigned observed = 0;
                 unsigned interval_loaded = 0;
                 bool anchors_reachable = true;
+                unsigned command_rejected = 0;
                 for (int foot = 0; foot < kNumLegs; ++foot) {
                     if (const auto& anchor = reservation->stance_world[foot]) {
                         const auto& geo = geometry.legGeometry[foot];
-                        const auto target = LegIK::solveReachableFoot(FootTarget{measured.toBody(*anchor, 0.0)}, geo);
+                        Vec3 held = *anchor;
+                        if (reservation->tracks_issued_height && issued_targets) {
+                            const auto prior = LegFK{}.footInBodyFrame(issued_targets->leg_states[foot], geo);
+                            held.z = measured.toWorld(prior.pos_body_m, 0.0).z;
+                        }
+                        const auto target = LegIK::solveReachableFoot(FootTarget{measured.toBody(held, 0.0)}, geo);
                         if (reservation->tracks_issued_stance) {
                             const auto travel = target && issued_targets
                                 ? swingJointTravelTime(issued_targets->leg_states[foot], *target, geo,
                                                        walkSlewNoLoadFraction()) : std::nullopt;
                             // A foot whose issued anchor can no longer be
                             // followed cannot certify a receiving triangle.
-                            if (!travel || *travel > control_dt_s + 1e-9) continue;
+                            if (!travel || *travel > control_dt_s + 1e-9) {
+                                command_rejected |= 1u << foot;
+                                continue;
+                            }
                         } else {
                             outgoing |= 1u << foot;
                             anchors_reachable &= target.has_value();
@@ -1858,9 +1867,9 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 reserved_sample = WaveStepExecutor::SupportSample{anchors_reachable && outgoing_loaded, 0};
                 if (trace_steps && !reserved_sample->outgoing_loaded) {
                     std::fprintf(stderr,
-                        "[wave-stance-support] time_us=%llu leg=%d reserved_mask=%u loaded_mask=%u reach=%d margin=%d\n",
+                        "[wave-stance-support] time_us=%llu leg=%d reserved_mask=%u loaded_mask=%u reach=%d margin=%d command_rejected=%u\n",
                         static_cast<unsigned long long>(command_clock.value), leg, outgoing, observed,
-                        anchors_reachable, outgoing_loaded);
+                        anchors_reachable, outgoing_loaded, command_rejected);
                 }
                 if (reservation->allow_interval_continuation) {
                     reserved_sample->interval_supported = anchors_reachable &&

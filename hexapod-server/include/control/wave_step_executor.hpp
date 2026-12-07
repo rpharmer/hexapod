@@ -31,6 +31,8 @@ public:
         bool hold_prepared_receivers{};
         // Both triangles use the issued anchors certified through touchdown.
         bool tracks_issued_stance{};
+        // Keep reserved XY while normal load feedback owns command height.
+        bool tracks_issued_height{};
         // A prepared backup has its own continuous load certificate.
         bool prefer_measured_backup{};
         // Toe heights from the release sample that qualified initial_triangles.
@@ -105,6 +107,7 @@ private:
             } else if (support->tracks_issued_stance || std::popcount(anchored) != 3 || (anchored & (1u << leg))) {
                 return false;
             }
+            if (support->tracks_issued_height && !support->tracks_issued_stance) return false;
             if (support->initial_support_toe_z) {
                 if (!support->backupsEnabled() || !support->allow_interval_continuation ||
                     !(support->initial_triangles & (std::uint64_t{1} << support->primary_mask))) return false;

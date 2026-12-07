@@ -644,6 +644,38 @@ int testWorldDeparture(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testWaveNormalAllocation() {
+    const std::array<std::optional<Vec3>, kNumLegs> receivers{
+        Vec3{-.2, -.2, 0}, Vec3{.2, -.2, 0}, Vec3{.2, .2, 0},
+        Vec3{-.2, .2, 0}, Vec3{}, std::nullopt};
+    const std::array<double, kNumLegs> measured{4, 0, 3, 0, 3, 24};
+    const auto loads = allocateWaveNormalLoads(receivers, measured, {10, 0, 0}, 1);
+    if (!loads || !near((*loads)[0], 17.0 / 6.0) || !near((*loads)[1], 1.0) ||
+        !near((*loads)[2], 17.0 / 6.0) || !near((*loads)[3], 1.0) ||
+        !near((*loads)[4], 7.0 / 3.0) || (*loads)[5] != 0.0) {
+        return fail("minimum-change normal load must restore weak receivers and preserve the wrench");
+    }
+    const auto loaded = allocateWaveNormalLoads(receivers, *loads, {10, 0, 0}, 1);
+    if (!loaded || !std::equal(loads->begin(), loads->end(), loaded->begin(),
+            [](double a, double b) { return near(a, b); })) {
+        return fail("a feasible load distribution must be a fixed point");
+    }
+    auto collinear = receivers;
+    for (auto& foot : collinear) {
+        if (foot) foot->y = 0;
+    }
+    if (allocateWaveNormalLoads(collinear, measured, {10, 0, 0}, 1) ||
+        allocateWaveNormalLoads(receivers, measured, {4, 0, 0}, 1)) {
+        return fail("allocation must decline singular geometry and infeasible load floors");
+    }
+    auto invalid = measured;
+    invalid[2] = std::numeric_limits<double>::quiet_NaN();
+    if (allocateWaveNormalLoads(receivers, invalid, {10, 0, 0}, 1)) {
+        return fail("allocation must reject non-finite receiver load");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testWaveStandbyLoadPreview() {
     // L3, R2, and L1 support with R3 as standby at the follow-on booking.
     const std::array<Vec3, 3> primary{{
@@ -685,6 +717,7 @@ int main() {
     auto geometry = defaultHexapodGeometry();
     if (const int status = testRebasedBodyPath(); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
+    if (const int status = testWaveNormalAllocation(); status != EXIT_SUCCESS) return status;
     if (const int status = testAlternateSupportPreparation(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testAlternateSupportHeightAllowance(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldSwingPlantTiming(geometry); status != EXIT_SUCCESS) return status;

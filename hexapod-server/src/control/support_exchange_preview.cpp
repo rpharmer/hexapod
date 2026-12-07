@@ -463,6 +463,83 @@ std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
     return result;
 }
 
+std::optional<std::array<double, kNumLegs>> allocateWaveNormalLoads(
+    const std::array<std::optional<Vec3>, kNumLegs>& feet_from_origin,
+    const std::array<double, kNumLegs>& current_load_n, const Vec3& wrench,
+    double minimum_load_n) {
+    if (!finite(wrench) || !std::isfinite(minimum_load_n) || minimum_load_n < 0.0) {
+        return std::nullopt;
+    }
+    std::array<Vec3, kNumLegs> columns{};
+    unsigned receivers = 0;
+    for (int foot = 0; foot < kNumLegs; ++foot) {
+        if (const auto& p = feet_from_origin[foot]) {
+            if (!finite(*p) || !std::isfinite(current_load_n[foot]) || current_load_n[foot] < 0.0) {
+                return std::nullopt;
+            }
+            columns[foot] = {1.0, p->x, p->y};
+            receivers |= 1u << foot;
+        }
+    }
+    const auto dot = [](const Vec3& a, const Vec3& b) {
+        return a.x * b.x + a.y * b.y + a.z * b.z;
+    };
+
+    // Enumerate the active lower bounds. At most six normal forces enter
+    // this small equality-constrained least-change problem.
+    std::optional<std::array<double, kNumLegs>> best;
+    double best_error = std::numeric_limits<double>::infinity();
+    for (unsigned fixed = receivers;; fixed = (fixed - 1u) & receivers) {
+        const unsigned free = receivers & ~fixed;
+        if (std::popcount(free) >= 3) {
+            Vec3 rows[3]{};
+            Vec3 deficit = wrench;
+            std::array<double, kNumLegs> loads{};
+            for (int foot = 0; foot < kNumLegs; ++foot) {
+                if (!(receivers & (1u << foot))) continue;
+                const auto& c = columns[foot];
+                const bool at_bound = fixed & (1u << foot);
+                loads[foot] = at_bound ? minimum_load_n : current_load_n[foot];
+                deficit = deficit - c * loads[foot];
+                if (!at_bound) {
+                    rows[0] = rows[0] + c;
+                    rows[1] = rows[1] + c * c.y;
+                    rows[2] = rows[2] + c * c.z;
+                }
+            }
+            const Vec3 a = cross(rows[1], rows[2]);
+            const Vec3 b = cross(rows[2], rows[0]);
+            const Vec3 c = cross(rows[0], rows[1]);
+            const double det = dot(rows[0], a);
+            if (det > 1e-12) {
+                const Vec3 dual = (a * deficit.x + b * deficit.y + c * deficit.z) * (1.0 / det);
+                bool feasible = true;
+                double error = 0.0;
+                Vec3 obtained{};
+                for (int foot = 0; foot < kNumLegs; ++foot) {
+                    if (!(receivers & (1u << foot))) continue;
+                    if (free & (1u << foot)) loads[foot] += dot(columns[foot], dual);
+                    if (!std::isfinite(loads[foot]) || loads[foot] < minimum_load_n - 1e-9) {
+                        feasible = false;
+                        break;
+                    }
+                    loads[foot] = std::max(minimum_load_n, loads[foot]);
+                    const double change = loads[foot] - current_load_n[foot];
+                    error += change * change;
+                    obtained = obtained + columns[foot] * loads[foot];
+                }
+                if (feasible && error < best_error &&
+                    vecNorm(obtained - wrench) <= 1e-8 * std::max(1.0, vecNorm(wrench))) {
+                    best = loads;
+                    best_error = error;
+                }
+            }
+        }
+        if (fixed == 0) break;
+    }
+    return best;
+}
+
 std::optional<double> WaveStanceHandback::update(std::uint64_t now_us, bool preparing,
     double issued_world_z, double stance_world_z, double response_s) {
     if (!now_us || now_us < last_us_ || !std::isfinite(issued_world_z) || !std::isfinite(stance_world_z) ||

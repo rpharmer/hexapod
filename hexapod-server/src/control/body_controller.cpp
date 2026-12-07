@@ -1279,6 +1279,10 @@ LegTargets BodyController::update(const RobotState& est,
         return value && std::string_view(value) == "1";
     }();
     const bool prepare_backup = measured_reservation && support_backup_screen;
+    static const bool wave_load_feedback_enabled = [] {
+        const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_STANCE_LOAD_FEEDBACK");
+        return value && std::string_view(value) == "1";
+    }();
     static const int alternate_support_mode = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_ALTERNATE_SUPPORT");
         return value && std::string_view(value) == "2" ? 2
@@ -1431,6 +1435,7 @@ LegTargets BodyController::update(const RobotState& est,
         raw_sim_sample->sample_id == est.sample_id && raw_sim_sample->has_foot_contact_observation &&
         raw_sim_sample->has_foot_normal_impulse;
     const bool raw_wave_contact = prepare_backup && observed_wave_load && paired_sim_load;
+    unsigned certified_load_receivers = 0;
     const bool hold_receiver_load = hold_planar_body && active_reservation &&
         active_reservation->allow_prequalified_backups && measured_pose_valid &&
         paired_sim_load && command_dt_s >= .001 && command_dt_s < .05;
@@ -2520,6 +2525,9 @@ LegTargets BodyController::update(const RobotState& est,
                                     wave_alternate_evidence_ = {
                                         est.sample_id, observed, candidate.primary_mask, request.replace_leg};
                                     prepared_receivers_certified = continue_issued_stance && qualified != 0;
+                                    if (wave_load_feedback_enabled && prepared_receivers_certified) {
+                                        certified_load_receivers = candidate.primary_mask | wave_entry_booking->alternate_mask;
+                                    }
                                     if (traceFootholdReach) {
                                         std::fprintf(stderr, "[wave-alternate-support] time_us=%llu leg=%d sample=%llu "
                                             "primary=%u replace=%d proposed=%u shift_mm=%.3f preparation_fits=%d "
@@ -2538,7 +2546,20 @@ LegTargets BodyController::update(const RobotState& est,
                                         candidate.prefer_measured_backup = true;
                                         if (continue_issued_stance && ready) {
                                             candidate.tracks_issued_stance = true;
+                                            candidate.tracks_issued_height = wave_load_feedback_enabled;
                                             candidate.stance_world = issued_anchors;
+                                            if (interval_continuation && wave_load_feedback_enabled) {
+                                                // The commit sample already has measured endpoint
+                                                // proof. Carry that geometry into the existing
+                                                // one-interval check on the first owned sample.
+                                                auto& release_z = candidate.initial_support_toe_z.emplace();
+                                                for (int foot = 0; foot < kNumLegs; ++foot) {
+                                                    if (!(pool & (1u << foot))) continue;
+                                                    const Vec3 toe = LegFK{}.footInBodyFrame(est.leg_states[foot],
+                                                        geometry_.legGeometry[foot]).pos_body_m;
+                                                    release_z[foot] = exchange_pose.toWorld(toe, 0.0).z;
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -2571,7 +2592,18 @@ LegTargets BodyController::update(const RobotState& est,
                                 }
                             }
                         }
-                        if (sample_prepared_support) ready &= donor_ready;
+                        if (sample_prepared_support) {
+                            ready &= donor_ready;
+                            if (wave_load_feedback_enabled && vertical_departure) {
+                                // Keep the existing two-sample handoff proof. The
+                                // vertical preparation can run before the free fit
+                                // owns the foot, under the certified receivers.
+                                ready &= raw_wave_contact &&
+                                    (raw_sim_sample->foot_plane_clearance_valid_mask & (1u << leg)) &&
+                                    !raw_sim_sample->foot_contacts[leg] &&
+                                    raw_sim_sample->foot_plane_clearance_m[leg] > 0.0;
+                            }
+                        }
                         if (ready) stance_reservation = candidate;
                         if (traceFootholdReach) {
                             std::fprintf(stderr, "[wave-stance-reservation] time_us=%llu leg=%d action=%s\n",
@@ -5456,6 +5488,24 @@ LegTargets BodyController::update(const RobotState& est,
             target = foot_reachability::clampFootPositionAlongStroke(geo, &target,
                 target + correction * blend, kFootReachInsetM).pos_body_m;
         }
+        if (wave_load_feedback_enabled && preparing_vertical_departure && !prepared_receivers_certified &&
+            wave_load_feedback_.receivers && wave_load_feedback_.booked_us == wave_exchange_window_->booked_us &&
+            issued_targets && command_dt_s > 0.0) {
+            // Withdrawal of the preparation proof stops further lift. Return
+            // along the normal from the actual command, instead of replacing
+            // it with the ordinary stance reference in one sample.
+            const auto& geo = geometry_.legGeometry[emit_index];
+            const auto& issued = issued_targets->leg_states[leg];
+            const Vec3 prior = LegFK{}.footInBodyFrame(issued, geo).pos_body_m;
+            const double lower_m = std::min(0.0, (measured_rotation * (target - prior)).z);
+            const Vec3 up = measured_rotation.transpose() * Vec3{0, 0, 1};
+            const Vec3 return_goal = prior + up * (lower_m * -std::expm1(-command_dt_s / kLoadResponseS));
+            const auto joints = LegIK::solveReachableFoot(FootTarget{return_goal}, geo);
+            const auto travel = joints
+                ? swingJointTravelTime(issued, *joints, geo, walkSlewNoLoadFraction()) : std::nullopt;
+            target = travel && *travel <= command_dt_s + 1e-9 ? return_goal : prior;
+            target_vel = (target - prior) * (1.0 / command_dt_s);
+        }
         auto& stance_handback = wave_stance_handbacks_[emit_index];
         if (stance_handback_enabled && vertical_departure && native_bundle && walking &&
             intent.gait == GaitType::WAVE && used_stance_kinematics && measured_pose_valid && issued_targets && command_dt_s > 0.0 &&
@@ -6242,7 +6292,13 @@ LegTargets BodyController::update(const RobotState& est,
         const Vec3 omega = est.body_twist_state.twist_vel_radps.raw();
         for (int leg = 0; leg < kNumLegs; ++leg) {
             if (const auto& world = reservation->stance_world[leg]) {
-                const Vec3 held = measured_rotation.transpose() * (*world - measured_origin);
+                Vec3 anchor = *world;
+                if (reservation->tracks_issued_height && issued_targets) {
+                    const auto& geo = geometry_.legGeometry[leg];
+                    const auto prior = LegFK{}.footInBodyFrame(issued_targets->leg_states[leg], geo);
+                    anchor.z = measured_origin.z + (measured_rotation * prior.pos_body_m).z;
+                }
+                const Vec3 held = measured_rotation.transpose() * (anchor - measured_origin);
                 if (reservation->tracks_issued_stance && issued_targets) {
                     const auto& geo = geometry_.legGeometry[leg];
                     const auto& issued = issued_targets->leg_states[leg];
@@ -6313,6 +6369,84 @@ LegTargets BodyController::update(const RobotState& est,
             out.feet[leg].vel_body_mps = {};
             last_emitted_target_[leg] = reachable.pos_body_m;
             have_last_emitted_target_[leg] = true;
+        }
+    }
+
+    if (wave_load_feedback_enabled) {
+        const auto* stance = wave_step ? wave_step->supportReservation() : nullptr;
+        const bool owns_prepared_stance = stance && stance->tracks_issued_stance;
+        const bool preparing = wave_exchange_donor_ >= 0 && wave_entry_booking &&
+            wave_entry_booking->donor == wave_exchange_donor_ &&
+            measured_handoff_.state() == MeasuredHandoffCoordinator::State::Preparing;
+        if (vertical_departure && raw_wave_contact && wave_exchange_window_ && issued_targets &&
+            wave_exchange_window_->contains(exchange_now) && !safety.inhibit_motion && !safety.torque_cut &&
+            (owns_prepared_stance || preparing)) {
+            auto& state = wave_load_feedback_;
+            const auto booking = wave_exchange_window_->booked_us;
+            if (state.booked_us != booking) state = {};
+            const unsigned pool = state.receivers ? state.receivers : certified_load_receivers;
+            std::array<std::optional<Vec3>, kNumLegs> feet{};
+            std::array<Vec3, kNumLegs> previous{};
+            const Vec3 origin = state.receivers ? state.origin_world : measured_origin;
+            bool valid = pool != 0;
+            for (int foot = 0; valid && foot < kNumLegs; ++foot) {
+                if (!(pool & (1u << foot))) continue;
+                const auto& quality = est.joint_state_quality[foot];
+                valid = safety.leg_enabled[foot] && quality.position_valid &&
+                    quality.source == JointStateSource::Simulated;
+                if (!valid) break;
+                const auto& geo = geometry_.legGeometry[foot];
+                const Vec3 measured = LegFK{}.footInBodyFrame(est.leg_states[foot], geo).pos_body_m;
+                previous[foot] = LegFK{}.footInBodyFrame(issued_targets->leg_states[foot], geo).pos_body_m;
+                feet[foot] = measured_origin + measured_rotation * measured - origin;
+            }
+            if (valid && !state.receivers) {
+                state.booked_us = booking;
+                state.receivers = pool;
+                state.origin_world = origin;
+                for (int foot = 0; foot < kNumLegs; ++foot) {
+                    if (!feet[foot]) continue;
+                    const auto& p = *feet[foot];
+                    state.wrench = state.wrench + Vec3{1.0, p.x, p.y} * wave_support_filtered_load_n_[foot];
+                    state.issued_world_z[foot] = measured_origin.z + (measured_rotation * previous[foot]).z;
+                }
+            } else if (valid && state.wrench.x > 0.0) {
+                const auto loads = allocateWaveNormalLoads(feet, wave_support_filtered_load_n_,
+                    state.wrench, kWaveSwingReleaseLoadN);
+                if (loads) {
+                    const auto inverse = measured_rotation.transpose();
+                    const double limit = contact_foot_response::kMaxTouchdownExtensionM;
+                    const double gain = command_dt_s / kLoadResponseS * limit / state.wrench.x;
+                    unsigned applied = 0;
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        if (!feet[foot]) continue;
+                        const auto& geo = geometry_.legGeometry[foot];
+                        const auto& issued = issued_targets->leg_states[foot];
+                        const double last_z = measured_origin.z + (measured_rotation * previous[foot]).z;
+                        Vec3 goal = measured_origin + measured_rotation * out.feet[foot].pos_body_m;
+                        const double error_n = (*loads)[foot] - wave_support_filtered_load_n_[foot];
+                        goal.z = std::clamp(last_z - gain * error_n,
+                                            state.issued_world_z[foot] - limit, state.issued_world_z[foot] + limit);
+                        const Vec3 body_goal = inverse * (goal - measured_origin);
+                        const auto joints = LegIK::solveReachableFoot(FootTarget{body_goal}, geo);
+                        const auto travel = joints
+                            ? swingJointTravelTime(issued, *joints, geo, walkSlewNoLoadFraction()) : std::nullopt;
+                        if (!travel || *travel > command_dt_s + 1e-9) continue;
+                        out.feet[foot] = FootTarget{body_goal, (body_goal - previous[foot]) * (1.0 / command_dt_s)};
+                        last_emitted_target_[foot] = body_goal;
+                        have_last_emitted_target_[foot] = true;
+                        applied |= 1u << foot;
+                    }
+                    if (traceFootholdReach) {
+                        std::fprintf(stderr, "[wave-stance-load-feedback] time_us=%llu donor=%d mask=%u applied=%u "
+                            "target_n=%.3f,%.3f,%.3f,%.3f,%.3f,%.3f\n",
+                            static_cast<unsigned long long>(exchange_now), wave_exchange_donor_, pool, applied,
+                            (*loads)[0], (*loads)[1], (*loads)[2], (*loads)[3], (*loads)[4], (*loads)[5]);
+                    }
+                }
+            }
+        } else {
+            wave_load_feedback_ = {};
         }
     }
 

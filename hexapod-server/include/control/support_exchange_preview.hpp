@@ -40,6 +40,13 @@ std::optional<WaveStandbyLoadPreview> previewWaveStandbyLoad(
     const std::array<Vec3, 3>& primary_world, const Vec3& standby_world,
     const std::array<double, 3>& primary_load_n, double minimum_load_n);
 
+// Wrench coordinates are total vertical force and the two horizontal
+// first moments, with feet expressed relative to a common origin.
+std::optional<std::array<double, kNumLegs>> allocateWaveNormalLoads(
+    const std::array<std::optional<Vec3>, kNumLegs>& feet_from_origin,
+    const std::array<double, kNumLegs>& current_load_n, const Vec3& wrench,
+    double minimum_load_n);
+
 // Restore stance height from the last issued toe if a prepared lift is deferred.
 class WaveStanceHandback {
 public:

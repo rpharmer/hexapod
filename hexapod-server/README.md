@@ -485,6 +485,13 @@ available height and joint reserve, and seeks measured ground with the
 prospective receiver. Ordinary release still requires the live support
 proof. This is an opt-in simulation screen.
 
+With prepared alternate support and vertical departure enabled, add
+`--wave-stance-load-feedback` to compare normal-load control in simulation.
+It captures the measured receiver wrench, allocates it across the reserved
+feet, and issues rate-limited height corrections. The existing handoff
+requires two detached donor samples and still checks live support,
+clearance, and touchdown inside its original deadline.
+
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot
 position when the planned jump exceeds the swing height. This default-off

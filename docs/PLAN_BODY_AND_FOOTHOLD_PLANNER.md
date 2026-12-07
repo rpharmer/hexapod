@@ -2865,3 +2865,72 @@ All six focused CTests passed after the experimental changes were
 removed. With the experiment off, the repeated diagonal route
 cleared 294 of 294 swings. All 12,700 physics samples matched the
 preceding checkpoint's checksum and solver-status counts.
+
+### Measured normal-wrench feedback during prepared departure
+
+The simulation-only `--wave-stance-load-feedback` variant captures the
+receiver wrench when the prepared triangles first qualify. It solves a
+small constrained least-change allocation for total vertical force and
+roll/pitch moments, with the existing 1 N load floor. Targets remain
+separate from support evidence. Fresh measured normal impulse drives a
+vertical correction from the last issued commands. Each correction must
+pass the existing IK and joint-rate checks.
+
+Wrench feedback by itself cleared 222 of 224 scored swings and never
+committed the named L3 departure. Its issued donor gap climbed to
+5.82 mm during preparation. When R3 briefly lost its contact endpoint,
+the ordinary fallback withdrew the request to 4.33 mm in one tick and
+2.91 mm in the next. The physical toe was still within 0.04 mm of the
+plane. Losing the certificate now stops additional rise while returning
+toward the stance height from the last issued joints.
+
+With that handback, two consecutive raw samples showed separation
+of 0.097 and 0.084 mm, without endpoint contact and with interval loads
+of 0.95 and 0 N. Both receiving triangles were measured on both
+samples. L3 committed at 47.332 s, using a 315 ms flight and 50 ms
+loaded return inside the same absolute deadline.
+
+On the first owned tick, both R3 and R2 lost their endpoint contact.
+They still carried 1.52 and 1.64 N over the interval and their toes
+were within 0.03 mm of the plane. Both receiving triangles were
+therefore missing at the endpoint, while the loaded interval could
+still support the outgoing triangle. The prior prepared commit
+discarded the measured toe heights needed to use the existing
+one-interval bridge on this first tick. The variant now carries those
+measurements into the executor from the release proof.
+
+The seeded release bridged the first owned sample. A later rejection
+exposed a mismatch between the command and the support check. The
+feedback changed the feet's issued heights while the checker still
+demanded a return to the frozen release heights in one tick. The
+reservation now keeps its world XY anchors at the currently issued
+heights. The support check screens that hold, and the allocator
+separately screens each correction. Contact, measured load, and
+support margin remain required.
+
+L3 then cleared 2.06 and 2.33 mm on the two samples through the
+125 ms cutoff and reached 3.94 mm. The body fell 1.44 mm by the
+cutoff compared with 4.30 mm in the previous prepared release.
+Two loaded touchdown samples passed at 47.567 and 47.572 s.
+The replay scorer recorded one verified loaded WAVE landing.
+The original clearance and return gates were kept.
+
+The full opt-in route cleared 223 of 225 scored swings and stopped
+after L3's verified touchdown. The following L1 exchange had a
+65–85 ms available swing budget against about 130 ms of required
+travel. Native fusion then rejected unavailable height and velocity
+at 47.740 s on the server clock, ending the route. Across the first
+tick of ordinary stance handback after L3 landed, the issued R3,
+R2 and L2 foot goals moved 5.84, 5.76 and 5.10 mm. The previous
+ownership tick moved those goals by at most 0.09 mm. The next
+gait check should preserve the last issued receiver commands
+through handback and test whether the reach shortfall and fusion
+rejection still occur.
+
+All six focused tests passed. The allocator test covers the
+minimum-change distribution, a feasible fixed point, a singular
+footprint, an infeasible floor, and invalid load. With the opt-in
+path disabled the repeated diagonal route cleared 294 of 294
+swings and matched the previous checksum over 12,700 samples.
+Raw traces and the sample census are in stance-wrench-anchor
+and stance-wrench-anchor-census.csv under the campaign directory.

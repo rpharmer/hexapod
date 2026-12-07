@@ -282,6 +282,14 @@ private:
     std::array<WaveStanceHandback, kNumLegs> wave_stance_handbacks_{};
     std::array<double, kNumLegs> wave_support_filtered_load_n_{};
     std::uint64_t wave_support_load_sample_{};
+    struct WaveLoadFeedbackReference {
+        std::uint64_t booked_us{};
+        unsigned receivers{};
+        Vec3 origin_world{};
+        Vec3 wrench{};
+        std::array<double, kNumLegs> issued_world_z{};
+    };
+    WaveLoadFeedbackReference wave_load_feedback_{};
     struct WaveAlternateEvidence {
         std::uint64_t sample{};
         std::uint64_t triangles{};
