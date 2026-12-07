@@ -2772,3 +2772,96 @@ off, all 12,700 physics samples matched the previous checksum with
 flight traces are retained in stage-gravity-comparison.csv,
 brake-alignment.csv and corridor-ascent-tracking.csv under the same
 artifact directory.
+
+### L3 departure tracking with the issued stance
+
+In the repeated diagonal route, the release begins with 0.83 N on L3
+and the last issued toe about 1.93 mm above the plane. At the next
+5 ms observation the donor load is already 2.15 N. A valid unloaded
+release sample does not predict the load through departure.
+
+Replaying the emitted joint commands through the same free-joint model
+used by the swing predictor gives 6.03 mm of clearance at the 125 ms
+cutoff if the body coasts from release. Substituting the measured body
+pose gives 4.06 mm. The collision geometry measured 0.60 mm. The body
+motion accounts for 1.97 mm of the replay gap. The remaining 3.46 mm
+is the difference between the free-joint response and the articulated
+plant at the measured pose. The replay alone cannot establish whether
+contact, torque saturation, or both caused that difference.
+
+Restoring the release leg extension by lowering all issued stance
+anchors together reduced the body drop at 45 ms from 1.46 mm to
+1.20 mm. It ended the swing at 50 ms with no verified receiving triangle.
+At that sample R2 and R1 dropped from 2.02 and 1.96 N in the reference
+to 0.85 and 0.93 N, leaving mask 41. Keep the existing contact proof.
+A single height correction across the stance does not preserve how
+load is distributed among the receivers.
+
+The next trial reached the same apex sooner using the existing
+rate-feasible apex hold. The swing, horizontal cutoff and landing
+deadlines stayed fixed. This trial stopped at 50 ms with the receiver
+loads still above 1 N. L3 itself reloaded to 1.08 N and the ordinary
+stance guard interrupted the ascent. The forecast peak rose from
+9.07 mm to 9.37 mm, but that improvement did not sustain unloading.
+
+Starting the vertical path at the full issued toe position removed the
+planned 0.31 mm rebase in XY. L3 nevertheless reached the same guard
+at 50 ms, with 1.08 N on the donor. Both this trial and the earlier
+apex trial changed the first 50 ms of commands without producing
+sustained unloading. Those two changes and the common height offset
+were reverted. Keep the shared support reservation from the preceding
+checkpoint.
+
+The scoped simulator actuator trace matches the 50 surrounding raw
+physics frames in the uninstrumented run. No L3 actuator saturated in
+the first 170 ms. The peak applied torque was 5.6% of the available
+envelope, on the femur. At the cutoff that joint was 0.233 rad from
+its target and the tibia was 0.182 rad from its target. Increasing
+the torque ceiling would not address the measured lag. The trace
+marks 25 of the first 33 substeps as load bearing. An independent
+logging interleave outside this window prevented scoring the full
+instrumented route, so use this capture for the local torque census.
+
+A final trial kept the prepared vertical command and waited for
+observed separation before starting the free-flight fit. The 47.347 s
+sample had no endpoint and a positive gap of 0.006 mm with 0.40 N
+averaged over the interval. The next sample was back on the plane.
+At 47.362 s the reserved alternate also lost R2 and its consecutive
+support proof. No flight was committed. This trial cleared 222 of
+225 scored swings and failed the route. It confirms that waiting
+for separation is only viable if the receiver proof and donor
+clearance can coexist through the transition.
+
+The next controller experiment should use the release normal-load
+distribution and support-plane moment arms as the stance reference.
+Test whether a rate-bounded redistribution through the issued
+receiver anchors can maintain both the body pose and at least one
+measured triangle across two detached donor samples. Score the
+donor's actual normal progress from the last issued target before
+running the airborne fit. Keep the 125 ms reference cutoff, the
+existing clearance and loaded-return proofs, and the original
+reservation deadline as comparison points. The data supports
+changing the handling of ground contact and joint tracking in
+preparation before another open-loop profile or torque-cap change.
+
+Raw results and patches are in ascent-height, ascent-earlier,
+ascent-join and ascent-observed under the existing
+wave-early-alternate.FeDfbk artifact directory. The matched
+ascent-capacity capture and ascent-free-plant-replay.csv contain
+the local actuator and body-motion breakdown.
+
+An offline normal-force allocation on the height trial's failed
+sample confirms there is room to correct the distribution. Using
+the five reserved feet and moment arms about the chassis, matching
+the release vertical force and roll/pitch moments admits loads of
+3.40, 1.53, 3.14, 2.23 and 3.25 N on R3, R2, L2, R1 and L1.
+The sampled R2 and R1 loads were 0.85 and 0.93 N. This is a force
+target for a future closed-loop stance command. Both weak receivers
+had lost their actual contact endpoints, so the allocation grants
+no support authority. See ascent-wrench-probe.txt for the computed
+load distribution and wrench residual.
+
+All six focused CTests passed after the experimental changes were
+removed. With the experiment off, the repeated diagonal route
+cleared 294 of 294 swings. All 12,700 physics samples matched the
+preceding checkpoint's checksum and solver-status counts.
