@@ -218,6 +218,7 @@ struct WaveAlternateSupportRequest {
     double margin_m{};
     double inset_m{};
     double preparation_s{};
+    double maximum_body_drop_m{};
     double dt_s{};
     double rate_scale{};
 };

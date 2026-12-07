@@ -477,6 +477,14 @@ The `require` setting admits a staged release only after an alternate
 excluding the limiting primary foot qualifies on two consecutive
 matched samples. The body shift remains a planning proposal.
 
+
+Add `--wave-prepare-entry-alternate` with `--wave-alternate-support require`
+to test the body shift before WAVE books an exchange after TRIPOD. The
+experiment holds issued stance, fits horizontal body travel with the
+available height and joint reserve, and seeks measured ground with the
+prospective receiver. Ordinary release still requires the live support
+proof. This is an opt-in simulation screen.
+
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot
 position when the planned jump exceeds the swing height. This default-off

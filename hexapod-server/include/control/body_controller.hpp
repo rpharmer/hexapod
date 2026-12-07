@@ -66,6 +66,11 @@ public:
                             control_config::LocomotionCommandConfig loco_cfg = {});
     NativeMotionTrackingDiagnostics nativeMotionTrackingDiagnostics() const { return native_motion_tracking_.diagnostics(); }
 
+    struct WaveEntryBooking {
+        int donor{-1};
+        unsigned primary_mask{};
+    };
+
     LegTargets update(const RobotState& est,
                       const MotionIntent& intent,
                       const GaitState& gait,
@@ -83,7 +88,8 @@ public:
                       const RobotState* raw_sim_sample = nullptr,
                       bool search_wave_pair_order = false,
                       bool hold_planar_body = false,
-                      const std::array<std::optional<FootTarget>, kNumLegs>* wave_capture_stance = nullptr);
+                      const std::array<std::optional<FootTarget>, kNumLegs>* wave_capture_stance = nullptr,
+                      const WaveEntryBooking* wave_entry_booking = nullptr);
 
     void reset();
     [[nodiscard]] bool waveSupportReserved(int leg) const {

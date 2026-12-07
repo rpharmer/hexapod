@@ -969,27 +969,42 @@ WaveAlternateSupportPlan planWaveAlternateSupport(
         if (!shift) continue;
 
         using Limit = WaveAlternateSupportPlan::Limit;
-        auto limit = request.preparation_s >= request.dt_s && request.preparation_s <= 1.0 &&
-            request.dt_s >= .001 && request.dt_s < .05 ? Limit::None : Limit::Time;
-        int limiting_leg = -1;
-        auto transfer = request.pose;
-        if (limit == Limit::None) transfer.velocity_world = *shift * (1.0 / request.preparation_s);
-        transfer.angular_rate_body = {};
-        transfer.brake_response_s = 0.0;
-        LegFK fk;
-        for (int leg = 0; limit == Limit::None && leg < kNumLegs; ++leg) {
-            if (!((mask | request.primary_mask) & (1u << leg))) continue;
-            const auto& foot = *request.feet[leg];
-            const auto& geo = geometry.legGeometry[leg];
-            // Physical anchors define the support polygon. Use the issued
-            // anchor for command continuity while assessing the body shift.
-            const auto issued_anchor = request.pose.toWorld(
-                fk.footInBodyFrame(foot.issued, geo).pos_body_m, 0.0);
-            const auto fit = forecastFixedFootTravel(transfer, geo, foot.issued, issued_anchor,
-                request.preparation_s, request.dt_s, request.rate_scale);
-            if (!fit || fit->reachable_s < request.preparation_s) limit = Limit::Reach;
-            else if (fit->first_over_rate_s) limit = Limit::Rate;
-            if (limit != Limit::None) limiting_leg = leg;
+        const bool time_fits = request.preparation_s >= request.dt_s && request.preparation_s <= 1.0 &&
+            request.dt_s >= .001 && request.dt_s < .05;
+        const auto check_shift = [&](const Vec3& displacement) -> std::pair<Limit, int> {
+            if (!time_fits) return {Limit::Time, -1};
+            auto transfer = request.pose;
+            transfer.velocity_world = displacement * (1.0 / request.preparation_s);
+            transfer.angular_rate_body = {};
+            transfer.brake_response_s = 0.0;
+            LegFK fk;
+            for (int leg = 0; leg < kNumLegs; ++leg) {
+                if (!((mask | request.primary_mask) & (1u << leg))) continue;
+                const auto& foot = *request.feet[leg];
+                const auto& geo = geometry.legGeometry[leg];
+                // Physical anchors define the support polygon. The issued
+                // anchors preserve command continuity through the transfer.
+                const auto issued_anchor = request.pose.toWorld(
+                    fk.footInBodyFrame(foot.issued, geo).pos_body_m, 0.0);
+                const auto fit = forecastFixedFootTravel(transfer, geo, foot.issued, issued_anchor,
+                    request.preparation_s, request.dt_s, request.rate_scale);
+                if (!fit || fit->reachable_s < request.preparation_s) return {Limit::Reach, leg};
+                if (fit->first_over_rate_s) return {Limit::Rate, leg};
+            }
+            return {Limit::None, -1};
+        };
+        auto [limit, limiting_leg] = check_shift(*shift);
+        if (limit == Limit::Reach && std::isfinite(request.maximum_body_drop_m) &&
+            request.maximum_body_drop_m > 0.0) {
+            // With fixed stance feet, reducing body height can free the
+            // reach needed for the planar overlap. Use the caller's height
+            // allowance and validate the whole path at the same joint rates.
+            const Vec3 lowered{shift->x, shift->y, -request.maximum_body_drop_m};
+            if (check_shift(lowered).first == Limit::None) {
+                *shift = lowered;
+                limit = Limit::None;
+                limiting_leg = -1;
+            }
         }
         const bool fits = limit == Limit::None;
         const double distance = dot(*shift, *shift);

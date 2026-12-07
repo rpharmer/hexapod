@@ -255,6 +255,58 @@ int testAlternateSupportPreparation(const HexapodGeometry& geometry) {
     return EXIT_SUCCESS;
 }
 
+int testAlternateSupportHeightAllowance(const HexapodGeometry& geometry) {
+    // First checked stance after the outgoing TRIPOD feet returned in
+    // the repeated-diagonal replay. R3 is extended at its issued anchor.
+    struct Foot {
+        int leg;
+        std::array<double, 3> issued_rad;
+        Vec3 measured_body_m;
+    };
+    const std::array<Foot, 5> feet{{
+        {0, {0.157559324, 0.086101273, 0.968851621}, {0.182855905, 0.125636852, -0.134904967}},
+        {2, {0.121247723, 0.355829541, 0.468851621}, {0.006006121, 0.218983727, -0.130785935}},
+        {3, {0.181328565, -0.350222136, -0.500108604}, {-0.016846919, -0.196049737, -0.129885293}},
+        {4, {0.162888757, 0.320485243, 0.535527181}, {-0.172528523, 0.152717674, -0.126986597}},
+        {5, {0.338995290, -0.544946297, -0.180548489}, {-0.194208420, -0.083893502, -0.126104657}}
+    }};
+    WaveAlternateSupportRequest request;
+    request.pose = {{0.0, 0.0, .149010008}, {0.001552164, -0.021313742, 0.330478083}, {}, {}};
+    request.primary_mask = 25;
+    request.eligible_mask = 61;
+    request.replace_leg = 0;
+    request.margin_m = .008 + .04 * std::hypot(request.pose.orientation.x, request.pose.orientation.y);
+    request.inset_m = .002;
+    request.preparation_s = .36;
+    request.dt_s = .005;
+    request.rate_scale = 1.0;
+    for (const auto& foot : feet) {
+        const auto& geo = geometry.legGeometry[foot.leg];
+        LegState issued;
+        for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+            issued.joint_state[joint].pos_rad = AngleRad{foot.issued_rad[joint]};
+        }
+        const auto measured = LegIK::solveReachableFoot(FootTarget{foot.measured_body_m}, geo);
+        if (!measured) return fail("measured entry foothold must be reachable");
+        request.feet[foot.leg] = WaveApproachFoot{issued, *measured,
+            request.pose.toWorld(foot.measured_body_m, 0.0)};
+    }
+    const auto planar = planWaveAlternateSupport(request, geometry);
+    if (planar.preparation_fits || planar.backup_mask != 44 || planar.limiting_leg != 0 ||
+        planar.limit != WaveAlternateSupportPlan::Limit::Reach) {
+        return fail("the planar transfer must refuse the extended primary foot");
+    }
+    request.maximum_body_drop_m = foot_reachability::kPlanningInsetM;
+    const auto lowered = planWaveAlternateSupport(request, geometry);
+    if (!lowered.preparation_fits || lowered.backup_mask != planar.backup_mask ||
+        !near(lowered.body_shift_world.x, planar.body_shift_world.x) ||
+        !near(lowered.body_shift_world.y, planar.body_shift_world.y) ||
+        !near(lowered.body_shift_world.z, -request.maximum_body_drop_m)) {
+        return fail("the bounded drop must fit the same planar overlap");
+    }
+    return EXIT_SUCCESS;
+}
+
 int testFixedFootTravel(const HexapodGeometry& geometry) {
     const auto& leg = geometry.legGeometry[2];
     const SupportExchangePose stand{{0.2, -0.1, .14}, {.06, -.08, .30}, {}, {}};
@@ -589,6 +641,7 @@ int main() {
     if (const int status = testRebasedBodyPath(); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveStandbyLoadPreview(); status != EXIT_SUCCESS) return status;
     if (const int status = testAlternateSupportPreparation(geometry); status != EXIT_SUCCESS) return status;
+    if (const int status = testAlternateSupportHeightAllowance(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWorldSwingPlantTiming(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testInheritedApproachReturn(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testWaveApproach(geometry); status != EXIT_SUCCESS) return status;

@@ -120,6 +120,17 @@ private:
         std::uint64_t start_us{};
         unsigned support_mask{};
     };
+    struct WaveEntryPreparation {
+        std::uint64_t deadline_us{};
+        std::uint64_t last_sample{};
+        int donor{-1};
+        unsigned backup_mask{};
+        unsigned prepared_samples{};
+        std::optional<WaveCapture> transfer;
+        double transfer_s{};
+        double advance_s{};
+        bool ready{};
+    } wave_entry_preparation_;
     struct IssuedWaveFlight {
         std::uint64_t deadline_us{};
         std::uint64_t sample_id{};

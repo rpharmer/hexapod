@@ -2488,3 +2488,112 @@ problem in place.
 
 The three variants and source contact samples are retained under
 /mnt/d/hexapod-wsl-recovery/active-runs/wave-alternate-support.WaRsBj.
+
+#### Prepare the alternate during WAVE entry
+
+The earlier entry trial fences new departures at the TRIPOD-to-WAVE
+request while issued swings return. The first request nominates the
+outgoing leg from the scheduled preview. Once the prospective support
+feet are near the plane, the planner evaluates the primary under the
+requested WAVE motion and fits a transfer before the existing drain
+deadline. Issued anchors preserve command continuity. Measured anchors
+define the support polygons, and fresh contact and load confirm them.
+
+The first replay scheduled a replacement for R1 while R3 stayed in
+both triangles. That replay missed a native control deadline during
+the preparation search. The second replay kept the ordinary stance phase,
+made one path fit per observation, and evaluated the requested motion.
+That surfaced the intended R3 replacement in eight consecutive
+observations, beginning at sample 9133. R2 was 0.22 mm above the plane
+with zero contact impulse, and R3 carried 4.20 N. The 14.13–16.36 mm
+body transfer was blocked by R3's reach even with 325–360 ms available.
+When the forecast later selected R1 as the risk, the trial accepted
+a different alternate and handed back to a booking for L1. The route
+aborted later, clearing 246 of 249 scored swings.
+
+A replay of the first checked pose identified an issued-to-measured R3
+foot error of 47.2 mm. With the issued anchor, the planar transfer
+remained reachable for 230 ms of the 360 ms path. Using the measured
+anchor made the full path reachable and required at least 59.8 ms of
+joint travel from the issued state. The issued anchor also fits when
+the body descends 4 mm during the transfer, within the existing
+stance height allowance. This retains command continuity. The replay
+fixture verifies the planar refusal and the reach and rate fit of the
+lowered path to the same overlap.
+
+The live lowered path fit at sample 9133. A missing contact endpoint on
+sample 9141 interrupted the initial trial even though L2 and L1 carried
+3.25 N and 1.57 N over the interval. Retaining the issued targets on that
+sample kept recovery bounded by the original deadline. R2 also needed
+explicit stance ownership. A stability hold bit alone was insufficient
+when the nominal WAVE phase crossed into swing. Issuing stance through
+the phase crossing brought R2 above 1 N at sample 9148, 75 ms into the
+transfer.
+
+Measured body-position feedback reached the planned overlap. The R2
+alternate had fresh contact and load on consecutive samples. The primary
+lost R1 and intermittently R3 as the alternate accepted load. Both
+triangles met the measured checks together on one sample, 9213. Release
+remained fenced because the next sample did not confirm the pair.
+
+Applying independent plane-seeking corrections to every reserved foot
+did not preserve both triangles. The body stayed 5.0 mm outside the
+alternate's inset while R3 reached its extension limit at the issued
+anchor. R3's physical foot remained 3–4 mm above the plane. Allowing
+stationary recovery with the donor still planted, and rebasing an
+unreachable normal target toward measured foot XY, also missed overlap,
+by 5.6 mm. Treat these as rejected preparation paths.
+
+R2 was already loaded at the WAVE request. Its normal load fell from
+1.97 N to below 1 N within 20 ms, before the old tripod had finished
+landing. Starting correction after that drop was too late. The only
+verified issuing stance triangle had already lost a member, leaving
+no certified support for the correction. Reserving half an equal
+share of the current measured stance load applies the same correction
+while a loaded triangle still exists.
+
+With that earlier reserve, the fitted transfer was 11.73 mm in XY and
+4 mm down. The early preparation confirmed primary mask 25 and
+alternate mask 44 on two consecutive samples at 47.072 s, with 45 ms
+left on the original deadline. The first trial then returned control to
+the ordinary phase scheduler. It booked L1 instead of the nominated
+L3 departure, and the replay later stopped with 253 of 255 scored
+swings clear. The preparation itself is verified on this replay.
+It needs to offer the nominated donor and primary to the existing
+exchange coordinator, which must still check live stance, reach,
+actuator time and a loaded alternate before any release.
+
+Passing the prepared donor and primary directly to the coordinator
+booked L3 on the confirming sample at 47.072 s. The booking opens at
+47.152 s. At 47.187 s the fitted swing was 185 ms, with a loaded
+primary and no rate-qualified alternate. Release correctly deferred.
+That replay later stopped after clearing 230 of 235 scored swings.
+
+A replay of the issued joints and measured foot locations separated
+the booking from the release failure. At booking, the fixed-foot
+paths for R2, L2 and L1 all fit the sampled 200 ms horizon when
+started at either anchor. The one-off alignment from issued joints
+to their measured anchors cost 12.3 ms, 48.1 ms and 12.3 ms.
+After the ordinary controller resumed for the booked interval,
+those alignment costs were 35.4 ms, 49.8 ms and 28.3 ms, versus
+the 5 ms allowance. R2's issued-to-measured foot error had grown
+from 9.1 mm to 42.3 mm, and its fixed issued anchor ran out of
+reach after 65 ms. The measured-anchor path ran out of reach
+after 140 ms and exceeded the joint rate envelope sooner.
+The raw release sample also lacked R2's load. Point contact
+confirmation at booking does not forecast the subsequent hold.
+
+Carry the prepared stance trajectory and its actuator reserve
+through the booked interval and into the existing release check.
+Account for the joint displacement to make that transfer before
+authorising a departure. Check the complete swing horizon from
+the issued state and the independent measured support geometry.
+Use the same load, reach, rate and two-sample rules. The
+experiment remains opt-in and the repeated-diagonal route still
+fails qualification.
+
+The final build passed six focused CTests. With the experiment
+off, the 12,700-sample reference matched the previous physics
+checksum and cleared 294 of 294 swings. Artifacts, replay inputs
+and the per-foot alignment census are retained under
+/mnt/d/hexapod-wsl-recovery/active-runs/wave-early-alternate.FeDfbk.

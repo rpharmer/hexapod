@@ -728,7 +728,8 @@ LegTargets BodyController::update(const RobotState& est,
                                   const RobotState* raw_sim_sample,
                                   bool search_wave_pair_order,
                                   bool hold_planar_body,
-                                  const std::array<std::optional<FootTarget>, kNumLegs>* wave_capture_stance) {
+                                  const std::array<std::optional<FootTarget>, kNumLegs>* wave_capture_stance,
+                                  const WaveEntryBooking* wave_entry_booking) {
     LegTargets out{};
     released_held_feet_ = {};
     tripod_travel_previews_ = {};
@@ -1855,6 +1856,8 @@ LegTargets BodyController::update(const RobotState& est,
                     (!use_stance_kinematics || approaching_departure) &&
                     preview &&
                     preview->nominal_minimum_s.value_or(0.0) > time_left;
+                const bool prepared_entry_donor = wave_entry_booking && wave_entry_booking->donor == leg &&
+                    have_stance_pos_[leg_index];
                 double loaded_margin = -1.0;
                 bool receiver_fills_gap = false;
                 std::optional<SupportAssessment> planning_support;
@@ -1864,7 +1867,8 @@ LegTargets BodyController::update(const RobotState& est,
                                                est.body_twist_state.twist_pos_rad.y);
                 const double margin_required = policy.min_margin_required_m + std::clamp(0.04 * tilt, 0.0, 0.05);
                 if (observed_wave_load && preparation_window &&
-                    (transfer.pending() || propose_transfer || retry_deferred || prepare_fitted_release)) {
+                    (transfer.pending() || propose_transfer || retry_deferred ||
+                        prepare_fitted_release || prepared_entry_donor)) {
                     if (!loaded_wave_support) {
                         loaded_wave_support = assessSupportState(est, intent, gait, geometry_, safety);
                         loaded_wave_support->foot_xy_body_m = loaded_wave_support->actual_foot_xy_body_m;
@@ -1891,7 +1895,7 @@ LegTargets BodyController::update(const RobotState& est,
                             planning_support = with_receiver;
                             planned_receiver = receiver;
                         }
-                    } else if (retry_deferred || prepare_fitted_release) {
+                    } else if (retry_deferred || prepare_fitted_release || prepared_entry_donor) {
                         planning_support = *loaded_wave_support;
                     }
                     if (coordinate_wave_transfer && transfer.pending() && wave_receiving_group_) {
@@ -2103,8 +2107,9 @@ LegTargets BodyController::update(const RobotState& est,
                             ? swing.lift_s : swing.descent_start_s;
                     return swing.duration_s - descent_start_s;
                 };
-                if (coordinate_wave_transfer && preparation_window && wave_exchange_donor_ == -1 &&
-                    !wave_step->active() && planning_support) {
+                const bool offered_entry_donor = !wave_entry_booking || prepared_entry_donor;
+                if (coordinate_wave_transfer && offered_entry_donor && preparation_window &&
+                    wave_exchange_donor_ == -1 && !wave_step->active() && planning_support) {
                     // A lightly loaded, measured stance foot may take load
                     // during preparation. Release still uses the observed
                     // loaded hull and the same selected three feet.
@@ -2114,6 +2119,15 @@ LegTargets BodyController::update(const RobotState& est,
                             std::isfinite(normal) && normal > 0.0 &&
                             planning_support->support_point_source[foot] == SupportPointSource::JointFk) {
                             planning_support->effective_support[foot] = true;
+                        }
+                    }
+                    if (wave_entry_booking) {
+                        // Carry the prepared primary into the ordinary
+                        // reach, timing and measured release checks.
+                        for (int foot = 0; foot < kNumLegs; ++foot) {
+                            if (!(wave_entry_booking->primary_mask & (1u << foot))) {
+                                planning_support->effective_support[foot] = false;
+                            }
                         }
                     }
                     proposed_group = selectWaveReceivingGroup(
@@ -2762,7 +2776,7 @@ LegTargets BodyController::update(const RobotState& est,
                         live_planner_mask = io->receiving_mask;
                     };
                 if (coordinate_wave_transfer && preparation_window &&
-                    (propose_transfer || prepare_fitted_release || retry_deferred)) {
+                    (propose_transfer || prepare_fitted_release || retry_deferred || prepared_entry_donor)) {
                     if (traceFootholdReach) {
                         std::fprintf(stderr, "[wave-exchange-proposal] time_us=%llu leg=%d loaded_margin_m=%.6f "
                             "receiver_fills=%d fitted_departure=%d deferred=%d group=%d busy=%d\n",
