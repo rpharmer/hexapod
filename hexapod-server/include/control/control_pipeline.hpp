@@ -127,6 +127,7 @@ private:
         unsigned backup_mask{};
         unsigned prepared_samples{};
         std::optional<WaveCapture> transfer;
+        std::optional<Vec3> support_goal_world;
         double transfer_s{};
         double advance_s{};
         bool ready{};

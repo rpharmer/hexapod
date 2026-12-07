@@ -16,7 +16,7 @@ public:
     struct SupportReservation {
         std::array<std::optional<Vec3>, kNumLegs> stance_world{};
         // Backup mode reserves the existing primary stance and the prepared feet.
-        // Primary targets still come from the ordinary stance controller.
+        // Ordinarily the primary targets come from the stance controller.
         unsigned primary_mask{};
         unsigned standby_mask{};
         std::uint64_t initial_triangles{};
@@ -29,6 +29,8 @@ public:
         bool requires_plane_clearance{};
         bool accept_fixed_xy_touchdown{};
         bool hold_prepared_receivers{};
+        // Both triangles use the issued anchors certified through touchdown.
+        bool tracks_issued_stance{};
         // A prepared backup has its own continuous load certificate.
         bool prefer_measured_backup{};
         // Toe heights from the release sample that qualified initial_triangles.
@@ -87,18 +89,20 @@ private:
             !loaded_landing_window_s || (!inherited_return &&
                 !(plan.lift_s < plan.descent_start_s && plan.descent_start_s < plan.arrival_s)))) return false;
         if (support) {
-            int count = 0;
-            for (const auto& point : support->stance_world) {
+            unsigned anchored = 0;
+            for (int foot = 0; foot < kNumLegs; ++foot) {
+                const auto& point = support->stance_world[foot];
                 if (!point) continue;
                 if (!(std::isfinite(point->x) && std::isfinite(point->y) && std::isfinite(point->z))) return false;
-                ++count;
+                anchored |= 1u << foot;
             }
             if (support->backupsEnabled()) {
                 const unsigned reserved = support->primary_mask | support->standby_mask;
-                if (std::popcount(support->primary_mask) != 3 || count != 0 ||
+                const unsigned expected_anchors = support->tracks_issued_stance ? reserved : 0u;
+                if (std::popcount(support->primary_mask) != 3 || anchored != expected_anchors ||
                     (reserved & ~((1u << kNumLegs) - 1u)) ||
                     (reserved & (1u << leg)) || (support->primary_mask & support->standby_mask)) return false;
-            } else if (count != 3 || support->stance_world[leg]) {
+            } else if (support->tracks_issued_stance || std::popcount(anchored) != 3 || (anchored & (1u << leg))) {
                 return false;
             }
             if (support->initial_support_toe_z) {

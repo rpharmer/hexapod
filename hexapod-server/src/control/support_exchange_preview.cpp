@@ -374,7 +374,8 @@ WaveSupportForecast forecastFixedWaveSupport(const auto& to_body,
                                         const std::array<Vec3, 3>& anchors_world,
                                         const Vec3& projected_com_body_m,
                                         double max_s, double margin_m, double inset_m, double start_s,
-                                        bool recover_inset = false) {
+                                        bool recover_inset = false,
+                                        const SupportExchangePose* gravity_pose = nullptr) {
     using Limit = WaveSupportForecast::Limit;
     if (!(max_s > 0.0 && max_s <= 1.0 && start_s >= 0.0 && start_s <= 1.0) ||
         !finite(projected_com_body_m)) return {};
@@ -385,7 +386,9 @@ WaveSupportForecast forecastFixedWaveSupport(const auto& to_body,
     for (int sample = 0; ; ++sample) {
         const double time_s = std::min(max_s, sample * kSupportSampleS);
         SupportAssessment support{};
-        support.projected_com_xy_m = {projected_com_body_m.x, projected_com_body_m.y};
+        const Vec3 com = gravity_pose
+            ? gravity_pose->toWorld(projected_com_body_m, start_s + time_s) : projected_com_body_m;
+        support.projected_com_xy_m = {com.x, com.y};
         for (std::size_t index = 0; index < support_legs.size(); ++index) {
             const int leg = support_legs[index];
             if (leg < 0 || leg >= kNumLegs || support.effective_support[leg]) return {};
@@ -409,7 +412,8 @@ WaveSupportForecast forecastFixedWaveSupport(const auto& to_body,
             if (!LegIK::solveReachableFoot(FootTarget{foot}, legs[leg])) {
                 return {horizon_s, Limit::JointReach, leg};
             }
-            support.foot_xy_body_m[leg] = {foot.x, foot.y};
+            const Vec3 support_point = gravity_pose ? anchors_world[index] : foot;
+            support.foot_xy_body_m[leg] = {support_point.x, support_point.y};
             support.effective_support[leg] = true;
         }
         if (!(supportPolygonClearanceExcludingLeg(support, -1, margin_m, inset_m) >= 0.0)) {
@@ -740,10 +744,12 @@ WaveSupportForecast forecastWaveSupport(const SupportExchangePose& pose,
                                         const std::array<int, 3>& support_legs,
                                         const std::array<Vec3, 3>& anchors_world,
                                         const Vec3& projected_com_body_m,
-                                        double max_s, double margin_m, double inset_m, double start_s) {
+                                        double max_s, double margin_m, double inset_m, double start_s,
+                                        WaveSupportProjection projection) {
     return forecastFixedWaveSupport(
         [&](const Vec3& foot, double time_s) { return pose.toBody(foot, time_s); },
-        legs, support_legs, anchors_world, projected_com_body_m, max_s, margin_m, inset_m, start_s);
+        legs, support_legs, anchors_world, projected_com_body_m, max_s, margin_m, inset_m, start_s, false,
+        projection == WaveSupportProjection::GravityPlane ? &pose : nullptr);
 }
 
 WaveSupportForecast forecastRecoveringWaveSupport(const SupportExchangePose& pose,
@@ -904,7 +910,9 @@ WaveAlternateSupportPlan planWaveAlternateSupport(
         std::popcount(request.primary_mask) != 3 ||
         !(request.primary_mask & (1u << request.replace_leg)) ||
         !(request.margin_m >= 0.0 && request.inset_m >= 0.0) ||
-        !std::isfinite(request.margin_m + request.inset_m)) return best;
+        !std::isfinite(request.margin_m + request.inset_m) ||
+        !(request.supported_s >= 0.0 && request.supported_s <= 1.0) ||
+        !(request.clearance_reserve_m >= 0.0 && std::isfinite(request.clearance_reserve_m))) return best;
 
     struct SupportEdge {
         Vec3 inward;
@@ -939,11 +947,32 @@ WaveAlternateSupportPlan planWaveAlternateSupport(
         return best;
     }
 
+    // Project the swept COM into each support edge. Intersect the resulting
+    // half-planes before choosing a body translation. A point on the static
+    // overlap boundary is insufficient when the body is still moving.
+    const auto reserve_trajectory = [&](std::size_t first) {
+        if (request.supported_s <= 0.0) return;
+        const double sample_s = std::clamp(request.dt_s, .001, .020);
+        for (std::size_t index = first; index < first + 3; ++index) {
+            auto& edge = edges[index];
+            double outside_m = 0.0;
+            for (int sample = 1; ; ++sample) {
+                const double time_s = std::min(request.supported_s, sample * sample_s);
+                const Vec3 drift = request.pose.toWorld(request.projected_com_body_m, time_s) - com;
+                outside_m = std::max(outside_m, -dot(edge.inward, drift));
+                if (time_s == request.supported_s) break;
+            }
+            edge.distance += outside_m + request.clearance_reserve_m;
+        }
+    };
+    reserve_trajectory(0);
+
     constexpr unsigned kFeet = (1u << kNumLegs) - 1u;
     const unsigned eligible = request.eligible_mask & kFeet & ~(1u << request.replace_leg);
     double best_distance = std::numeric_limits<double>::infinity();
     for (unsigned mask = eligible; mask; mask = (mask - 1) & eligible) {
         if (std::popcount(mask) != 3 || !triangle_edges(mask, 3)) continue;
+        reserve_trajectory(3);
         std::optional<Vec3> shift;
         const auto consider = [&](const Vec3& candidate) {
             if (!finite(candidate) || (shift && dot(candidate, candidate) >= dot(*shift, *shift))) return;
@@ -977,6 +1006,8 @@ WaveAlternateSupportPlan planWaveAlternateSupport(
             transfer.velocity_world = displacement * (1.0 / request.preparation_s);
             transfer.angular_rate_body = {};
             transfer.brake_response_s = 0.0;
+            auto following = request.pose;
+            following.origin_world = following.origin_world + displacement;
             LegFK fk;
             for (int leg = 0; leg < kNumLegs; ++leg) {
                 if (!((mask | request.primary_mask) & (1u << leg))) continue;
@@ -990,6 +1021,34 @@ WaveAlternateSupportPlan planWaveAlternateSupport(
                     request.preparation_s, request.dt_s, request.rate_scale);
                 if (!fit || fit->reachable_s < request.preparation_s) return {Limit::Reach, leg};
                 if (fit->first_over_rate_s) return {Limit::Rate, leg};
+                if (request.supported_s > 0.0) {
+                    const auto next = reachableAt(following, issued_anchor, geo, 0.0);
+                    if (!next) return {Limit::Reach, leg};
+                    const auto hold = forecastFixedFootTravel(following, geo, *next, issued_anchor,
+                        request.supported_s, request.dt_s, request.rate_scale);
+                    if (!hold || hold->reachable_s < request.supported_s) return {Limit::Reach, leg};
+                    if (hold->first_over_rate_s) return {Limit::Rate, leg};
+                }
+            }
+            if (request.supported_s > 0.0) {
+                for (const unsigned triangle : {request.primary_mask, mask}) {
+                    std::array<int, 3> legs{};
+                    std::array<Vec3, 3> anchors{};
+                    std::size_t index = 0;
+                    for (int leg = 0; leg < kNumLegs; ++leg) {
+                        if (!(triangle & (1u << leg))) continue;
+                        legs[index] = leg;
+                        anchors[index++] = request.feet[leg]->planted_world;
+                    }
+                    const auto support = forecastWaveSupport(following, geometry.legGeometry, legs, anchors,
+                        request.projected_com_body_m, request.supported_s, request.margin_m, request.inset_m,
+                        0.0, WaveSupportProjection::GravityPlane);
+                    if (support.duration_s < request.supported_s) {
+                        const auto binding = support.limit == WaveSupportForecast::Limit::Margin
+                            ? Limit::MissingOverlap : Limit::Reach;
+                        return {binding, support.limiting_leg};
+                    }
+                }
             }
             return {Limit::None, -1};
         };

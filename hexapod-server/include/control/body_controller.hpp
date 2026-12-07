@@ -105,6 +105,10 @@ public:
                wave_exchange_window_ && wave_exchange_window_->contains(now) &&
                now >= wave_exchange_window_->release_us ? wave_exchange_donor_ : -1;
     }
+    [[nodiscard]] double wavePreparedSupportS(int donor, std::uint64_t now) const {
+        return waveReleasePending(donor) && wave_exchange_window_ && wave_exchange_window_->contains(now)
+            ? wave_exchange_window_->prepared_support_s : 0.0;
+    }
     /** Opt-in measured handoff still owns an airborne / returning donor. */
     [[nodiscard]] bool measuredHandoffOwnsReturn(int leg = -1) const {
         if (!measured_handoff_.ownsBoundedReturn()) return false;

@@ -17,6 +17,7 @@ struct WaveExchangeWindow {
     std::uint64_t release_us{};
     std::uint64_t deadline_us{};
     double landing_grace_s{};
+    double prepared_support_s{};
 
     static std::optional<WaveExchangeWindow> book(std::uint64_t now, double prepare_s,
         double swing_s, double landing_grace_s, double supported_s) {

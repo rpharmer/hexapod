@@ -132,13 +132,16 @@ std::optional<WaveMotionPreview> previewWaveMotion(const RobotState& robot,
     const GaitState& gait, const SafetyState& safety, SupportAssessment support,
     const HexapodGeometry& geometry, const BodyTwist& request, double dt_s);
 
+enum class WaveSupportProjection { BodyPlane, GravityPlane };
+
 WaveSupportForecast forecastWaveSupport(const SupportExchangePose& pose,
                                         const std::array<LegGeometry, kNumLegs>& legs,
                                         const std::array<int, 3>& support_legs,
                                         const std::array<Vec3, 3>& anchors_world,
                                         const Vec3& projected_com_body_m,
                                         double max_s, double margin_m, double inset_m,
-                                        double start_s = 0.0);
+                                        double start_s = 0.0,
+                                        WaveSupportProjection projection = WaveSupportProjection::BodyPlane);
 
 // A preparation path may start inside the physical joint workspace with
 // less than the planning inset. It must preserve initial reserve along the
@@ -218,6 +221,10 @@ struct WaveAlternateSupportRequest {
     double margin_m{};
     double inset_m{};
     double preparation_s{};
+    // Keep both triangles viable for this swing and touchdown interval
+    // after the preparation shift, under the supplied body twist.
+    double supported_s{};
+    double clearance_reserve_m{};
     double maximum_body_drop_m{};
     double dt_s{};
     double rate_scale{};

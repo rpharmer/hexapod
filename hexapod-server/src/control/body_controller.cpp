@@ -1709,6 +1709,7 @@ LegTargets BodyController::update(const RobotState& est,
         }
         bool r2_swing_this_leg = false;
         bool unload_wave_donor = false;
+        bool prepared_receivers_certified = false;
         SwingFootInputs r2_sw{};
         Vec3 r2_planned_pre_rot{};
         Vec3 r2_untilted{};
@@ -1909,12 +1910,19 @@ LegTargets BodyController::update(const RobotState& est,
                             observed_group, leg, margin_required, policy.support_inset_m);
                     }
                 }
-                bool ready = swing_window && observed_wave_load && std::isfinite(load_n) && load_n >= 0.0 &&
-                    !was_loaded && loaded_margin >= 0.0 && scheduled_safe &&
+                const bool in_release_window = swing_window && observed_wave_load &&
+                    std::isfinite(load_n) && load_n >= 0.0 && loaded_margin >= 0.0 && scheduled_safe &&
                     (!use_stance_kinematics || coordinate_wave_transfer) &&
                     (!coordinate_wave_transfer || wave_receiving_group_) &&
                     (!reserved || exchange_now >= wave_exchange_window_->release_us) &&
                     time_left >= waveSwingActuatorBudgetS();
+                const bool donor_ready = in_release_window && !was_loaded;
+                bool ready = donor_ready;
+                // Support evidence excludes the donor. Observe it on
+                // every eligible prepared sample, including one with a
+                // loaded donor that cannot yet depart.
+                const bool sample_prepared_support = reserved && measured_reservation && prepare_backup &&
+                    alternate_support_mode == 2 && prepared_entry_donor && in_release_window;
                 const SupportExchangePose exchange_pose{
                     measured_origin, est.body_twist_state.twist_pos_rad,
                     measured_rotation * est.body_twist_state.body_trans_mps.raw(),
@@ -1944,7 +1952,8 @@ LegTargets BodyController::update(const RobotState& est,
                     }
                     return request;
                 };
-                const auto support_horizon = [&](const WaveReceivingGroup& group, double max_s, bool brake = false) {
+                const auto support_horizon = [&](const WaveReceivingGroup& group, double max_s, bool brake = false,
+                                                 WaveSupportProjection plane = WaveSupportProjection::BodyPlane) {
                     std::array<Vec3, 3> anchors{};
                     for (std::size_t index = 0; index < group.legs.size(); ++index) {
                         const int foot = group.legs[index];
@@ -1965,7 +1974,7 @@ LegTargets BodyController::update(const RobotState& est,
                             {com.x, com.y, 0.0}, max_s, margin_required, policy.support_inset_m, kLoadResponseS);
                     }
                     return forecastWaveSupport(exchange_pose, geometry_.legGeometry, group.legs, anchors,
-                        {com.x, com.y, 0.0}, max_s, margin_required, policy.support_inset_m);
+                        {com.x, com.y, 0.0}, max_s, margin_required, policy.support_inset_m, 0.0, plane);
                 };
                 int next_donor = -1;
                 unsigned following_receiver_mask = 0;
@@ -2145,10 +2154,13 @@ LegTargets BodyController::update(const RobotState& est,
                     ? observed_wave_load && preparation_window && wave_exchange_donor_ == -1 && !wave_step->active() &&
                         proposed_group.has_value()
                     : propose_transfer && receiver_fills_gap;
-                if (coordinate_wave_transfer && ((!wave_step->active() && transfer.pending() && ready) || start)) {
+                if (coordinate_wave_transfer &&
+                    ((!wave_step->active() && transfer.pending() && (ready || sample_prepared_support)) || start)) {
                     const auto& group = start ? *proposed_group : *wave_receiving_group_;
+                    const auto support_plane = prepared_entry_donor
+                        ? WaveSupportProjection::GravityPlane : WaveSupportProjection::BodyPlane;
                     const auto forecast = start ? proposed_horizon
-                        : support_horizon(group, time_left + kGraceS);
+                        : support_horizon(group, time_left + kGraceS, false, support_plane);
                     double horizon_s = forecast.duration_s;
                     if (!start && prepared_entry_donor && issued_targets) {
                         // The fitted swing has to fit both receiving
@@ -2161,7 +2173,7 @@ LegTargets BodyController::update(const RobotState& est,
                             if (alternate & (1u << foot)) backup.legs[members++] = foot;
                         }
                         const double primary_s = horizon_s;
-                        horizon_s = std::min(horizon_s, support_horizon(backup, horizon_s).duration_s);
+                        horizon_s = std::min(horizon_s, support_horizon(backup, horizon_s, false, support_plane).duration_s);
                         const unsigned reserved_feet = wave_entry_booking->primary_mask | alternate;
                         for (int foot = 0; foot < kNumLegs && horizon_s >= command_dt_s; ++foot) {
                             if (!(reserved_feet & (1u << foot))) continue;
@@ -2304,6 +2316,11 @@ LegTargets BodyController::update(const RobotState& est,
                     if (start && fitted_swing) {
                         proposed_window = WaveExchangeWindow::book(exchange_now, preparation_s,
                             fitted_swing->duration_s, kGraceS, horizon_s);
+                        if (proposed_window && prepared_entry_donor) {
+                            proposed_window->prepared_support_s =
+                                fit.shortest_candidate_slot_s.value_or(fitted_swing->duration_s) +
+                                kGraceS + command_dt_s;
+                        }
                     }
                     if (traceFootholdReach) {
                         unsigned support_mask = 0;
@@ -2396,6 +2413,10 @@ LegTargets BodyController::update(const RobotState& est,
                             for (int foot = 0; foot < kNumLegs; ++foot) {
                                 if (wave_standby_feet_[foot].start_us) candidate.standby_mask |= 1u << foot;
                             }
+                            const bool continue_issued_stance = prepared_entry_donor && alternate_support_mode == 2;
+                            if (continue_issued_stance) {
+                                candidate.standby_mask &= wave_entry_booking->alternate_mask & ~candidate.primary_mask;
+                            }
                             ready = ready && candidate.backupsEnabled() && loaded_wave_support.has_value();
                             if (ready) {
                                 const unsigned pool = candidate.primary_mask | candidate.standby_mask;
@@ -2431,10 +2452,39 @@ LegTargets BodyController::update(const RobotState& est,
                                          static_cast<double>(exchange_now)) * 1e-6 - duration_s);
                                     const auto request = alternate_request(candidate.primary_mask, replace, preparation_s);
                                     const auto proposal = planWaveAlternateSupport(request, geometry_);
+                                    std::array<std::optional<Vec3>, kNumLegs> issued_anchors{};
+                                    bool issued_path_fits = true;
+                                    if (continue_issued_stance) {
+                                        issued_path_fits = (pool & wave_entry_booking->alternate_mask) ==
+                                            wave_entry_booking->alternate_mask;
+                                        for (int foot = 0; foot < kNumLegs && issued_path_fits; ++foot) {
+                                            if (!(pool & (1u << foot))) continue;
+                                            if (!request.feet[foot]) {
+                                                issued_path_fits = false;
+                                                break;
+                                            }
+                                            const auto& member = *request.feet[foot];
+                                            const auto& geo = geometry_.legGeometry[foot];
+                                            const auto anchor = exchange_pose.toWorld(
+                                                LegFK{}.footInBodyFrame(member.issued, geo).pos_body_m, 0.0);
+                                            const auto issued_path = forecastFixedFootTravel(exchange_pose, geo,
+                                                member.issued, anchor, duration_s, command_dt_s, request.rate_scale);
+                                            const auto measured_path = forecastFixedFootTravel(exchange_pose, geo,
+                                                member.issued, member.planted_world, duration_s, command_dt_s,
+                                                request.rate_scale);
+                                            issued_path_fits = issued_path && measured_path &&
+                                                issued_path->initial_alignment_s <= command_dt_s &&
+                                                issued_path->reachable_s >= duration_s && !issued_path->first_over_rate_s &&
+                                                measured_path->reachable_s >= duration_s && !measured_path->first_over_rate_s;
+                                            issued_anchors[foot] = anchor;
+                                        }
+                                    }
                                     std::uint64_t observed = 0;
                                     for (auto offered = candidate.initial_triangles & predicted; offered; offered &= offered - 1) {
                                         const unsigned mask = std::countr_zero(offered);
                                         if (mask & (1u << request.replace_leg)) continue;
+                                        if (continue_issued_stance &&
+                                            (!issued_path_fits || mask != wave_entry_booking->alternate_mask)) continue;
                                         std::array<int, 3> legs{};
                                         std::array<Vec3, 3> anchors{};
                                         std::size_t i = 0;
@@ -2444,23 +2494,32 @@ LegTargets BodyController::update(const RobotState& est,
                                             const auto& member = *request.feet[foot];
                                             legs[i] = foot;
                                             anchors[i++] = member.planted_world;
-                                            const auto travel = forecastFixedFootTravel(exchange_pose,
-                                                geometry_.legGeometry[foot], member.issued, member.planted_world,
-                                                duration_s, command_dt_s, request.rate_scale);
-                                            rate_feasible &= travel && travel->initial_alignment_s <= command_dt_s &&
-                                                travel->reachable_s >= duration_s && !travel->first_over_rate_s;
+                                            if (!continue_issued_stance) {
+                                                const auto travel = forecastFixedFootTravel(exchange_pose,
+                                                    geometry_.legGeometry[foot], member.issued, member.planted_world,
+                                                    duration_s, command_dt_s, request.rate_scale);
+                                                rate_feasible &= travel && travel->initial_alignment_s <= command_dt_s &&
+                                                    travel->reachable_s >= duration_s && !travel->first_over_rate_s;
+                                            }
                                         }
                                         const auto support = forecastWaveSupport(exchange_pose, geometry_.legGeometry,
                                             legs, anchors, request.projected_com_body_m, duration_s,
-                                            margin_required, policy.support_inset_m);
+                                            margin_required, policy.support_inset_m, 0.0,
+                                            prepared_entry_donor ? WaveSupportProjection::GravityPlane
+                                                                 : WaveSupportProjection::BodyPlane);
                                         if (rate_feasible && support.duration_s >= duration_s) observed |= std::uint64_t{1} << mask;
                                     }
                                     const auto previous = wave_alternate_evidence_;
                                     const auto qualified = previous.sample && est.sample_id == previous.sample + 1 &&
-                                        previous.primary == candidate.primary_mask && previous.replaced_leg == request.replace_leg
+                                    // An issued alternate already excludes the limiting foot
+                                    // on each sample. The same measured triangle can cover
+                                    // a different limiting primary foot on the next sample.
+                                        previous.primary == candidate.primary_mask &&
+                                        (continue_issued_stance || previous.replaced_leg == request.replace_leg)
                                         ? previous.triangles & observed : std::uint64_t{0};
                                     wave_alternate_evidence_ = {
                                         est.sample_id, observed, candidate.primary_mask, request.replace_leg};
+                                    prepared_receivers_certified = continue_issued_stance && qualified != 0;
                                     if (traceFootholdReach) {
                                         std::fprintf(stderr, "[wave-alternate-support] time_us=%llu leg=%d sample=%llu "
                                             "primary=%u replace=%d proposed=%u shift_mm=%.3f preparation_fits=%d "
@@ -2477,6 +2536,10 @@ LegTargets BodyController::update(const RobotState& est,
                                         candidate.initial_triangles = qualified | (std::uint64_t{1} << candidate.primary_mask);
                                         candidate.allow_prequalified_backups = true;
                                         candidate.prefer_measured_backup = true;
+                                        if (continue_issued_stance && ready) {
+                                            candidate.tracks_issued_stance = true;
+                                            candidate.stance_world = issued_anchors;
+                                        }
                                     }
                                 }
                                 if (raw_wave_contact && issued_targets && measured_pose_valid &&
@@ -2508,6 +2571,7 @@ LegTargets BodyController::update(const RobotState& est,
                                 }
                             }
                         }
+                        if (sample_prepared_support) ready &= donor_ready;
                         if (ready) stance_reservation = candidate;
                         if (traceFootholdReach) {
                             std::fprintf(stderr, "[wave-stance-reservation] time_us=%llu leg=%d action=%s\n",
@@ -5178,14 +5242,43 @@ LegTargets BodyController::update(const RobotState& est,
             const double ground_gap = contact_geometry_height_m + (measured_rotation * target).z -
                 support_foot_world_z_[leg];
             const double limit = contact_foot_response::kMaxTouchdownExtensionM;
-            const double correction = unload_wave_donor ? std::clamp(-ground_gap, 0.0, limit)
-                : -std::clamp(ground_gap + exchange_support_depth_m[leg], 0.0, limit);
-            const Vec3 corrected = target + up * correction;
-            const auto feasible = foot_reachability::clampFootPositionAlongStroke(
-                geo, &target, corrected, kFootReachInsetM);
-            if (!feasible.planar_xy_hit) {
-                trace_contact_screen_delta_z_m += feasible.pos_body_m.z - target.z;
-                target = feasible.pos_body_m;
+            bool used_measured_unload = false;
+            if (unload_wave_donor && prepared_receivers_certified && raw_wave_contact && issued_targets &&
+                (raw_sim_sample->foot_plane_clearance_valid_mask & (1u << leg))) {
+                // Unload from the actual issued command. A servo under
+                // load can already be commanded above the ground while
+                // its physical toe is still compressed against it.
+                constexpr double kGroundBandM = .002;
+                const double gap = raw_sim_sample->foot_plane_clearance_m[leg];
+                if (std::isfinite(gap) && std::abs(gap) <= kGroundBandM) {
+                    const auto& issued = issued_targets->leg_states[leg];
+                    const Vec3 prior = LegFK{}.footInBodyFrame(issued, geo).pos_body_m;
+                    const Vec3 correction = up * (.5 * kGroundBandM - gap);
+                    for (int halve = 0; halve < 6; ++halve) {
+                        const Vec3 candidate = prior + correction * std::ldexp(1.0, -halve);
+                        const auto joints = LegIK::solveReachableFoot(FootTarget{candidate}, geo);
+                        const auto travel = joints
+                            ? swingJointTravelTime(issued, *joints, geo, walkSlewNoLoadFraction()) : std::nullopt;
+                        if (travel && *travel <= command_dt_s + 1e-9) {
+                            trace_contact_screen_delta_z_m += candidate.z - target.z;
+                            target = candidate;
+                            target_vel = (target - prior) * (1.0 / command_dt_s);
+                            used_measured_unload = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!used_measured_unload) {
+                const double correction = unload_wave_donor ? std::clamp(-ground_gap, 0.0, limit)
+                    : -std::clamp(ground_gap + exchange_support_depth_m[leg], 0.0, limit);
+                const Vec3 corrected = target + up * correction;
+                const auto feasible = foot_reachability::clampFootPositionAlongStroke(
+                    geo, &target, corrected, kFootReachInsetM);
+                if (!feasible.planar_xy_hit) {
+                    trace_contact_screen_delta_z_m += feasible.pos_body_m.z - target.z;
+                    target = feasible.pos_body_m;
+                }
             }
         }
         if (wave_support_shift_enabled && measured_pose_valid && used_stance_kinematics &&
@@ -6150,6 +6243,19 @@ LegTargets BodyController::update(const RobotState& est,
         for (int leg = 0; leg < kNumLegs; ++leg) {
             if (const auto& world = reservation->stance_world[leg]) {
                 const Vec3 held = measured_rotation.transpose() * (*world - measured_origin);
+                if (reservation->tracks_issued_stance && issued_targets) {
+                    const auto& geo = geometry_.legGeometry[leg];
+                    const auto& issued = issued_targets->leg_states[leg];
+                    const auto joints = LegIK::solveReachableFoot(FootTarget{held}, geo);
+                    const auto travel = joints
+                        ? swingJointTravelTime(issued, *joints, geo, walkSlewNoLoadFraction()) : std::nullopt;
+                    if (!travel || *travel > command_dt_s + 1e-9) {
+                        out.feet[leg] = LegFK{}.footInBodyFrame(issued, geo);
+                        last_emitted_target_[leg] = out.feet[leg].pos_body_m;
+                        have_last_emitted_target_[leg] = true;
+                        continue;
+                    }
+                }
                 out.feet[leg].pos_body_m = held;
                 out.feet[leg].vel_body_mps = Vec3{} - est.body_twist_state.body_trans_mps.raw() -
                     Vec3{omega.y * held.z - omega.z * held.y, omega.z * held.x - omega.x * held.z,
@@ -6191,6 +6297,8 @@ LegTargets BodyController::update(const RobotState& est,
     if (raw_wave_contact) {
         for (int leg = 0; leg < kNumLegs; ++leg) {
             const auto& standby = wave_standby_feet_[leg];
+            const auto* held = wave_step ? wave_step->supportReservation() : nullptr;
+            if (held && held->tracks_issued_stance && held->stance_world[leg]) continue;
             if (!standby.finish_descent || !standby.start_us || standby.start_us > exchange_now ||
                 !safety.leg_enabled[leg]) continue;
             const double elapsed = static_cast<double>(exchange_now - standby.start_us) * 1e-6;

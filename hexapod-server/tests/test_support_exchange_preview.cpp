@@ -240,6 +240,21 @@ int testAlternateSupportPreparation(const HexapodGeometry& geometry) {
         !near(plan.body_shift_world.z, 0.0)) {
         return fail("plan must fit the minimum shift into both inset triangles without the limiting foot");
     }
+    auto swept = request;
+    swept.supported_s = .200;
+    swept.clearance_reserve_m = .002;
+    swept.pose.velocity_world = {.020, 0.0, 0.0};
+    const auto corridor = planWaveAlternateSupport(swept, geometry);
+    if (!corridor.preparation_fits || corridor.backup_mask != plan.backup_mask ||
+        !near(corridor.body_shift_world.x, -.016) || !near(corridor.body_shift_world.y, 0.0)) {
+        return fail("the alternate needs reserve for the outward drift through touchdown");
+    }
+    swept.pose.velocity_world.z = .60;
+    const auto outward = planWaveAlternateSupport(swept, geometry);
+    if (outward.preparation_fits || outward.limit != WaveAlternateSupportPlan::Limit::Reach) {
+        return fail("a feasible overlap cannot authorize a post-preparation path beyond joint reach");
+    }
+
     auto no_time = request;
     no_time.preparation_s = request.dt_s;
     const auto infeasible = planWaveAlternateSupport(no_time, geometry);
@@ -303,6 +318,36 @@ int testAlternateSupportHeightAllowance(const HexapodGeometry& geometry) {
         !near(lowered.body_shift_world.y, planar.body_shift_world.y) ||
         !near(lowered.body_shift_world.z, -request.maximum_body_drop_m)) {
         return fail("the bounded drop must fit the same planar overlap");
+    }
+    return EXIT_SUCCESS;
+}
+
+int testPreparedSupportProjection(const HexapodGeometry& geometry) {
+    // R2, L2 and L1 in the booked L3 exchange. The stance is inside
+    // the gravity-plane hull and outside the body-plane hull.
+    const SupportExchangePose measured{{0.0, 0.0, .143}, {.044151082, -.065063956, .228342714}, {}, {}};
+    const std::array legs{2, 3, 5};
+    const std::array<Vec3, 3> feet{{
+        {-.002344071, .214467686, -.133492156},
+        {.014684709, -.200765380, -.115396835},
+        {-.174936594, -.107107510, -.106816954},
+    }};
+    std::array<Vec3, 3> anchors{};
+    for (std::size_t i = 0; i < legs.size(); ++i) anchors[i] = measured.toWorld(feet[i], 0.0);
+    const double margin = .008 + .04 * std::hypot(measured.orientation.x, measured.orientation.y);
+    const auto body = forecastWaveSupport(measured, geometry.legGeometry, legs, anchors, {}, .200, margin, .002);
+    const auto gravity = forecastWaveSupport(measured, geometry.legGeometry, legs, anchors, {}, .200, margin, .002,
+        0.0, WaveSupportProjection::GravityPlane);
+    if (body.limit != WaveSupportForecast::Limit::Margin || !near(gravity.duration_s, .200)) {
+        return fail("the prepared forecast must agree with gravity-plane support at nonzero tilt");
+    }
+
+    auto rising = measured;
+    rising.velocity_world.z = .60;
+    const auto reach = forecastWaveSupport(rising, geometry.legGeometry, legs, anchors, {}, .200, margin, .002,
+        0.0, WaveSupportProjection::GravityPlane);
+    if (reach.limit != WaveSupportForecast::Limit::ReachInset || !(reach.duration_s < .200)) {
+        return fail("gravity-plane support still requires leg reach at the predicted body pose");
     }
     return EXIT_SUCCESS;
 }
@@ -649,6 +694,7 @@ int main() {
     if (const int status = testWaveStanceHandback(); status != EXIT_SUCCESS) return status;
 
     if (const int status = testGroundRecoveryDescent(geometry); status != EXIT_SUCCESS) return status;
+    if (const int status = testPreparedSupportProjection(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testFixedFootTravel(geometry); status != EXIT_SUCCESS) return status;
     if (const int status = testLiveWaveFitterWithinCadenceBudget(geometry); status != EXIT_SUCCESS) {
         return status;

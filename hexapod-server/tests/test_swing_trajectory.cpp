@@ -370,6 +370,31 @@ int main() {
         return EXIT_FAILURE;
     }
 
+    // Issued anchors are commands, so owning them does not qualify an
+    // alternate triangle without fresh measured support.
+    auto issued_reservation = backup_reservation;
+    issued_reservation.tracks_issued_stance = true;
+    WaveStepExecutor issued_step;
+    const auto commit_issued = [&] {
+        return issued_step.commit(5, 1'000'000, 1, true, fitted, 0, false, 0.0, .05, issued_reservation);
+    };
+    if (commit_issued()) {
+        std::cerr << "FAIL: issued reservation needs an anchor for every reserved foot\n";
+        return EXIT_FAILURE;
+    }
+    for (int foot : {0, 1, 2, 4, 5}) issued_reservation.stance_world[foot] = Vec3{};
+    if (commit_issued()) {
+        std::cerr << "FAIL: issued reservation cannot anchor the departing foot\n";
+        return EXIT_FAILURE;
+    }
+    issued_reservation.stance_world[5].reset();
+    if (!commit_issued() ||
+        issued_step.observe(1'005'000, 2, true, false, .003, false, false,
+            WaveStepExecutor::SupportSample{false, 0, backup}) != StepOutcome::SupportLost) {
+        std::cerr << "FAIL: issued stance ownership cannot replace measured support qualification\n";
+        return EXIT_FAILURE;
+    }
+
     backup_reservation.initial_triangles = backup;
     if (!step.commit(5, 1'000'000, 1, true, fitted, 0, false, 0.0, .05, backup_reservation) ||
         prep(1'005'000, 2, false) != StepOutcome::Running ||

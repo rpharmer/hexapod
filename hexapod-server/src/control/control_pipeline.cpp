@@ -1831,9 +1831,19 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 bool anchors_reachable = true;
                 for (int foot = 0; foot < kNumLegs; ++foot) {
                     if (const auto& anchor = reservation->stance_world[foot]) {
-                        outgoing |= 1u << foot;
-                        anchors_reachable &= LegIK::solveReachableFoot(
-                            FootTarget{measured.toBody(*anchor, 0.0)}, geometry.legGeometry[foot]).has_value();
+                        const auto& geo = geometry.legGeometry[foot];
+                        const auto target = LegIK::solveReachableFoot(FootTarget{measured.toBody(*anchor, 0.0)}, geo);
+                        if (reservation->tracks_issued_stance) {
+                            const auto travel = target && issued_targets
+                                ? swingJointTravelTime(issued_targets->leg_states[foot], *target, geo,
+                                                       walkSlewNoLoadFraction()) : std::nullopt;
+                            // A foot whose issued anchor can no longer be
+                            // followed cannot certify a receiving triangle.
+                            if (!travel || *travel > control_dt_s + 1e-9) continue;
+                        } else {
+                            outgoing |= 1u << foot;
+                            anchors_reachable &= target.has_value();
+                        }
                     }
                     if (usable_joint_positions(foot) && support.support_point_source[foot] == SupportPointSource::JointFk &&
                         waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[foot] / control_dt_s, true)) {
@@ -2203,9 +2213,27 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
         if (wave_step_.active() &&
             gait_state.stability_hold_stance[wave_step_.leg()] &&
             estimated.foot_contacts[wave_step_.leg()]) {
-            log_step_end("interrupted");
-            wave_step_.interrupt();
-            wave_step_recovery = true;
+            const auto* stance = wave_step_.supportReservation();
+            const int donor = wave_step_.leg();
+            const double elapsed_s = (command_clock.value - wave_step_.startUs()) * 1e-6;
+            // A staged ascent can still be touching during its vertical
+            // segment. The issued reservation already checked support
+            // this sample. Defer to its cutoff while the donor is unloaded.
+            const bool prepared_ascent = stance && stance->tracks_issued_stance &&
+                wave_step_.stagedDeparture() && wave_step_.fittedPlan().world_departure &&
+                elapsed_s < wave_step_.fittedPlan().descent_start_s &&
+                wave_step_.observedReservedSupport(command_clock.value, estimated.sample_id) &&
+                !wave_step_.usedIntervalContinuation() && raw_sim_sample &&
+                raw_sim_sample->sample_id == estimated.sample_id;
+            const double normal_n = prepared_ascent
+                ? raw_sim_sample->foot_normal_impulse_ns[donor] / control_dt_s : 0.0;
+            const bool continuing_ascent = prepared_ascent && std::isfinite(normal_n) &&
+                normal_n >= 0.0 && normal_n <= kWaveSwingReleaseLoadN;
+            if (!continuing_ascent) {
+                log_step_end("interrupted");
+                wave_step_.interrupt();
+                wave_step_recovery = true;
+            }
         }
     }
     if (coordinated_wave_exchange && step_evidence && governed_intent.gait == GaitType::TRIPOD) {
@@ -2772,16 +2800,33 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                     correction.preparation_s = kCaptureResponseS;
                     correction.maximum_body_drop_m = std::clamp(measured.origin_world.z - reference.z,
                         0.0, request.maximum_body_drop_m);
-                    const double planar_speed = std::hypot(pose.body_trans_mps.x, pose.body_trans_mps.y);
-                    correction.margin_m += planar_speed * kCaptureResponseS;
-                    const auto recapture = planWaveAlternateSupport(correction, geometry);
-                    if (recapture.preparation_fits) {
-                        velocity.x = recapture.body_shift_world.x / kCaptureResponseS;
-                        velocity.y = recapture.body_shift_world.y / kCaptureResponseS;
-                        if (recapture.body_shift_world.z < 0.0) {
-                            velocity.z = std::min(velocity.z, recapture.body_shift_world.z / kCaptureResponseS);
-                        }
+                    correction.supported_s = body_.wavePreparedSupportS(entry.donor, command_clock.value);
+                    const Mat3 rotation = Mat3::rotZ(pose.twist_pos_rad.z) *
+                        Mat3::rotY(pose.twist_pos_rad.y) * Mat3::rotX(pose.twist_pos_rad.x);
+                    correction.pose.velocity_world = rotation * pose.body_trans_mps.raw();
+                    correction.pose.angular_rate_body = pose.twist_vel_radps;
+                    correction.clearance_reserve_m = policy.support_inset_m;
+                    auto recapture = planWaveAlternateSupport(correction, geometry);
+                    if (correction.supported_s > 0.0 && !recapture.preparation_fits) {
+                        // If the measured twist cannot be sustained, seek
+                        // the overlap while coming to rest. Release is
+                        // still tested against the measured twist.
+                        correction.pose.brake_response_s = kCaptureResponseS;
+                        recapture = planWaveAlternateSupport(correction, geometry);
                     }
+                    if (trace_handoff) {
+                        std::fprintf(stderr,
+                            "[wave-entry-corridor] time_us=%llu donor=%d support_ms=%.3f shift_mm=%.3f fits=%d brake=%d limit=%d leg=%d\n",
+                            static_cast<unsigned long long>(stamp), entry.donor, 1e3 * correction.supported_s,
+                            1e3 * vecNorm(recapture.body_shift_world), recapture.preparation_fits,
+                            correction.pose.brake_response_s > 0.0, static_cast<int>(recapture.limit), recapture.limiting_leg);
+                    }
+                    if (correction.supported_s > 0.0 && recapture.preparation_fits) {
+                        entry.support_goal_world = measured.origin_world + recapture.body_shift_world;
+                    }
+                }
+                if (entry_booked && entry.support_goal_world) {
+                    velocity = (*entry.support_goal_world - measured.origin_world) * (1.0 / kCaptureResponseS);
                 }
                 body_step = velocity * control_dt_s;
             }

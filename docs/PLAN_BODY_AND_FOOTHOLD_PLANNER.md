@@ -2653,3 +2653,122 @@ off, all 12,700 physics samples matched the preceding reference,
 including 294 of 294 cleared swings. The booked checks and offline
 reconstruction are preserved in carry-common-window-booking-summary.json
 and common-window-refusals.csv in the same artifact directory.
+
+#### Plan the full swing and touchdown support interval
+
+The booked hold now takes its planning horizon from the donor fitter's
+shortest candidate, touchdown grace and the existing confirmation tick.
+The L3 booking requested 235.57 ms. Each proposed translation must keep
+the projected centre of mass inside both support polygons over that
+interval, and the two sets of issued joints must be able to reach and
+follow it. Planning still grants no authority to release.
+
+The time-zero reconstruction exposed a frame mismatch. At 47.152 s,
+the alternate lacked 0.86 mm of margin in the gravity plane and
+10.25 mm in the tilted body plane. At 47.307 s it had 1.57 mm to spare
+in the gravity plane while the old forecast still reported a 6.70 mm
+shortfall. The prepared planner and release forecast now test polygons
+in the same gravity plane as live contact qualification. Joint reach is
+still evaluated in the leg kinematics using the predicted body pose.
+The focused test reproduces the two distinct results at measured tilt
+and checks that a raising body still fails when its legs run out of
+reach.
+
+With gravity projection, 235.57 ms coasting proposals were feasible
+from 47.202 s, starting with a 9.02 mm correction. The measured alternate
+reached 0.90 mm inside the overlap at best. The full shared window never
+qualified. The target had been falling back to the previous boundary
+whenever an observation or a fresh corridor fit was missing.
+
+The booked controller now retains the last feasible target across
+those gaps. When a coasting corridor is infeasible it can plan a
+bounded stop using the actuator response interval. The release checks
+continue to forecast from the actual measured twist.
+
+With the retained braking target, the maximum measured alternate
+reserve reached 7.24 mm. At 47.272 s, the shared window was 430 ms and
+both the instantaneous and projected loads qualified for all five
+receiving feet. The available 375 ms swing plus 50 ms touchdown
+interval fits both the measured and the issued joint paths. The
+required snap from issued joints to the measured anchors still took
+5.0 ms on R2, 14.7 ms on L2 and 7.5 ms on L1.
+
+The issued-path variant checks the complete measured and commanded
+paths separately. Since release continues the verified issued
+anchors, the one-tick alignment bound applies to those commands. The
+measured anchors still define the support polygon and must pass reach,
+rate, load and consecutive observations. Throughout the owned swing,
+an anchor with an invalid or out-of-rate next command cannot certify
+support. A stale command anchor cannot substitute for contact evidence.
+
+Receiving support is sampled throughout the eligible booked window,
+including samples on which the donor is still loaded. The issued-stance
+proof then qualified on consecutive samples, and the WAVE reservation
+and vertical fit were ready at 47.287 s. The measured coordinator still
+awaited its second fully ready sample. L3 exceeded 1 N again on the next
+sample. This is distinct from the earlier missing receiver certificate.
+
+With the prepared receivers certified, the donor preload target now
+uses the raw ground plane and aims halfway into the existing 2 mm
+near-plane band. This gives the lightly loaded servo a bounded unloading
+target during preparation. The donor, swing and support checks still
+apply on both release samples.
+
+Commanding an absolute height above the plane still left the physical
+toe under load. For example at sample 9257 the issued toe was about
+2.1 mm above the estimated ground while the observed gap was −0.12 mm.
+The measured unloading correction now starts at the last issued
+joints and applies only reachable, rate-bounded steps.
+
+When the predicted limiting receiver changed from R1 to R3, the
+alternate still excluded both. The old continuity check nevertheless
+cleared the certificate and withdrew the donor target by 2.7 mm.
+Continuity for an issued reservation now follows the same observed
+triangle on consecutive samples. Each sample independently proves
+that this triangle excludes the current limiting foot.
+
+L3 was released and committed at 47.322 s with a 325 ms swing and a
+50 ms loaded touchdown window. At 47.377 s, loss of the primary
+receiver's endpoint moved ownership from mask 25 to the freshly
+confirmed mask 44. The old ordinary stance guard interrupted the
+staged departure at 47.392 s. L3 was still inside its planned 125 ms
+ascent window and its normal load was 0.20 N. This led to a recovery
+frame in the replay and the WALK trace could not be scored. The
+simulator completed the route.
+
+During a prepared staged ascent the executor's fresh, observed
+receiving support can sustain an unloaded donor through an early
+contact report. It must still obey the original ascent cutoff,
+load limit and the recovery governor. The existing bounded interval
+bridge cannot override this ordinary stance guard.
+
+The ascent trial exercised the same release and held ownership for the
+full 325 ms. Measured support switched between masks 25 and 44 and used
+one interval continuation. L3 ended as missed_lift. This moves the
+remaining failure from preparation and support ownership to physical
+clearance during the swing.
+
+The flight forecast predicted a 9.07 mm peak. The measured toe was only
+0.60 mm above the plane at the 125 ms horizontal cutoff and reached
+1.24 mm at best, short of the existing 2 mm requirement. At the cutoff
+the previously issued toe target was 15.43 mm above the plane. The
+normal tracking error was 14.82 mm and measured body height had already
+fallen 4.30 mm. By the end of the owned swing the chassis had fallen
+9.22 mm from release. The funded support interval and the commanded
+rise alone therefore cannot serve as lift proof.
+
+The next plant check should replay the same joint and body references
+under the issued-stance reservation. Separate load and actuator
+tracking from the body-motion error in the flight forecast. Preserve
+the prepared body reference and normal effort through the swing, then
+check the measured clearance and loaded return with the existing
+limits. Increasing the clearance timing or reducing the proof
+threshold would leave the observed tracking error in place.
+
+Six focused CTests passed. The simulation-only route still failed
+qualification with 223 of 226 scored swings clear. With the experiment
+off, all 12,700 physics samples matched the previous checksum with
+294 of 294 swings clear. The frame comparison, joint tracking and
+flight traces are retained in stage-gravity-comparison.csv,
+brake-alignment.csv and corridor-ascent-tracking.csv under the same
+artifact directory.
