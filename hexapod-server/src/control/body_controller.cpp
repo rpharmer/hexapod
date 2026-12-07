@@ -2149,7 +2149,40 @@ LegTargets BodyController::update(const RobotState& est,
                     const auto& group = start ? *proposed_group : *wave_receiving_group_;
                     const auto forecast = start ? proposed_horizon
                         : support_horizon(group, time_left + kGraceS);
-                    const double horizon_s = forecast.duration_s;
+                    double horizon_s = forecast.duration_s;
+                    if (!start && prepared_entry_donor && issued_targets) {
+                        // The fitted swing has to fit both receiving
+                        // triangles. A long primary forecast by itself must
+                        // not spend the alternate's shorter stance window.
+                        const unsigned alternate = wave_entry_booking->alternate_mask;
+                        WaveReceivingGroup backup{};
+                        unsigned members = 0;
+                        for (int foot = 0; foot < kNumLegs; ++foot) {
+                            if (alternate & (1u << foot)) backup.legs[members++] = foot;
+                        }
+                        const double primary_s = horizon_s;
+                        horizon_s = std::min(horizon_s, support_horizon(backup, horizon_s).duration_s);
+                        const unsigned reserved_feet = wave_entry_booking->primary_mask | alternate;
+                        for (int foot = 0; foot < kNumLegs && horizon_s >= command_dt_s; ++foot) {
+                            if (!(reserved_feet & (1u << foot))) continue;
+                            const auto& geo = geometry_.legGeometry[foot];
+                            const auto& issued = issued_targets->leg_states[foot];
+                            const auto anchor = exchange_pose.toWorld(
+                                LegFK{}.footInBodyFrame(issued, geo).pos_body_m, 0.0);
+                            const auto travel = forecastFixedFootTravel(exchange_pose, geo, issued, anchor,
+                                horizon_s, command_dt_s, walkSlewNoLoadFraction());
+                            horizon_s = travel ? std::min(horizon_s, travel->reachable_s) : 0.0;
+                            if (travel && travel->first_over_rate_s) {
+                                horizon_s = std::min(horizon_s,
+                                    std::max(0.0, *travel->first_over_rate_s - command_dt_s));
+                            }
+                        }
+                        if (traceFootholdReach) {
+                            std::fprintf(stderr,
+                                "[wave-prepared-window] time_us=%llu donor=%d primary_s=%.6f common_s=%.6f alternate=%u\n",
+                                static_cast<unsigned long long>(exchange_now), leg, primary_s, horizon_s, alternate);
+                        }
+                    }
                     // Leave one tick for the two-sample release decision and
                     // rounding of the scheduler's wall-clock reservation.
                     const double swing_s = horizon_s - (start ? preparation_s : 0.0) - kGraceS - command_dt_s;

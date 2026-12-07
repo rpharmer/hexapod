@@ -69,6 +69,7 @@ public:
     struct WaveEntryBooking {
         int donor{-1};
         unsigned primary_mask{};
+        unsigned alternate_mask{};
     };
 
     LegTargets update(const RobotState& est,

@@ -2587,12 +2587,18 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     }
     bool use_entry_stance_targets = false;
     std::optional<BodyController::WaveEntryBooking> entry_booking;
-    if (entry_evidence && entry.deadline_us && entry.donor >= 0 && body_.waveReleasePending(entry.donor)) {
-        entry.ready = true;  // The measured exchange now owns this candidate.
+    const bool entry_booked = entry_evidence && entry.transfer && entry.donor >= 0 &&
+        body_.waveReleasePending(entry.donor);
+    if (entry_booked) {
+        entry.ready = true;
+        entry_booking = BodyController::WaveEntryBooking{
+            entry.donor, entry.transfer->support_mask, entry.backup_mask};
     }
-    bool hold_entry = entry_evidence && entry.deadline_us && entry.donor >= 0 && !entry.ready &&
+    const int entry_release_donor = entry_booked ? body_.waveReservedReleaseLeg(command_clock.value) : -1;
+    bool hold_entry = entry_evidence && entry.deadline_us && entry.donor >= 0 &&
+        (!entry.ready || entry_booked) &&
         !hold_like_stage_before_finalize && !recovery_force_stand && !wave_step_.active();
-    if (hold_entry && stamp >= entry.deadline_us) {
+    if (hold_entry && !entry_booked && stamp >= entry.deadline_us) {
         hold_entry = false;
         entry.ready = true;
         if (trace_handoff) {
@@ -2626,7 +2632,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             if (!usable_joint_positions(leg) || !body_.emittedStance(leg)) continue;
             const auto bit = 1u << leg;
             issuing_stance |= bit;
-            if (!gait_state.in_stance[leg]) {
+            if (!gait_state.in_stance[leg] && leg != entry_release_donor) {
                 // Own the stance command even if the ordinary schedule has
                 // entered swing and this prospective receiver is unloaded.
                 const double end = std::nextafter(gait_state.duty_factor, 0.0);
@@ -2667,8 +2673,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
             entry.prepared_samples = contact_ready ?
                 (consecutive ? std::min(2u, entry.prepared_samples + 1) : 1u) : 0u;
             entry.last_sample = estimated.sample_id;
-            if (entry.prepared_samples >= 2) {
-                entry_booking = BodyController::WaveEntryBooking{entry.donor, path.support_mask};
+            if (!entry_booked && entry.prepared_samples >= 2) {
+                entry_booking = BodyController::WaveEntryBooking{entry.donor, path.support_mask, entry.backup_mask};
                 // Offer a whole departure slot to the coordinator with the
                 // prepared donor still issuing stance.
                 gait_state.phase[entry.donor] = std::nextafter(gait_state.duty_factor, 0.0);
@@ -2754,7 +2760,29 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 const Vec3 reference = transfer.brake.toWorld({}, entry.advance_s);
                 const Vec3 feedforward = entry.advance_s < entry.transfer_s
                     ? transfer.brake.velocity_world : Vec3{};
-                const Vec3 velocity = feedforward + (reference - measured.origin_world) * (1.0 / kCaptureResponseS);
+                Vec3 velocity = feedforward + (reference - measured.origin_world) * (1.0 / kCaptureResponseS);
+                if (entry_booked && (triangles & (std::uint64_t{1} << transfer.support_mask))) {
+                    // The settled body and stance feet can drift after
+                    // booking. Correct against the current measured overlap
+                    // while the booked primary still supports the chassis.
+                    auto correction = request;
+                    correction.primary_mask = transfer.support_mask;
+                    correction.eligible_mask = entry.backup_mask;
+                    correction.replace_leg = std::countr_zero(transfer.support_mask & ~entry.backup_mask);
+                    correction.preparation_s = kCaptureResponseS;
+                    correction.maximum_body_drop_m = std::clamp(measured.origin_world.z - reference.z,
+                        0.0, request.maximum_body_drop_m);
+                    const double planar_speed = std::hypot(pose.body_trans_mps.x, pose.body_trans_mps.y);
+                    correction.margin_m += planar_speed * kCaptureResponseS;
+                    const auto recapture = planWaveAlternateSupport(correction, geometry);
+                    if (recapture.preparation_fits) {
+                        velocity.x = recapture.body_shift_world.x / kCaptureResponseS;
+                        velocity.y = recapture.body_shift_world.y / kCaptureResponseS;
+                        if (recapture.body_shift_world.z < 0.0) {
+                            velocity.z = std::min(velocity.z, recapture.body_shift_world.z / kCaptureResponseS);
+                        }
+                    }
+                }
                 body_step = velocity * control_dt_s;
             }
             for (int leg = 0; leg < kNumLegs; ++leg) {
@@ -2762,6 +2790,8 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                 // Preserve an already planted receiver while the last
                 // incoming flights finish, before choosing a triangle pair.
                 if (!entry.transfer && !(planted & bit)) continue;
+                // The exchange owns donor unloading after booking.
+                if (entry_booked && leg == entry.donor) continue;
                 const auto& geo = geometry.legGeometry[leg];
                 const auto& issued = issued_targets->leg_states[leg];
                 const Vec3 previous = LegFK{}.footInBodyFrame(issued, geo).pos_body_m;
@@ -2779,6 +2809,18 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                             std::isfinite(load) && load >= 0.0) {
                             const Vec3 toe = LegFK{}.footInBodyFrame(estimated.leg_states[leg], geo).pos_body_m;
                             const double plane = measured.toWorld(toe, 0.0).z - gap;
+                            if (entry_booked && (loaded & bit)) {
+                                // Spend the booked interval approaching the
+                                // measured plant while there is load reserve.
+                                // The existing release check still verifies
+                                // the remaining alignment and full path.
+                                Vec3 alignment = measured.toWorld(toe, 0.0) - world_previous;
+                                if (alignment.z > 0.0) {
+                                    alignment.z *= std::clamp(1.0 - reserve_n / load, 0.0, 1.0);
+                                }
+                                const double portion = std::min(1.0, control_dt_s / kCaptureResponseS);
+                                goal = measured.toBody(measured.toWorld(goal, 0.0) + alignment * portion, 0.0);
+                            }
                             const double deficit = std::clamp(1.0 - load / reserve_n, 0.0, 1.0);
                             if (deficit > 0.0 || !raw_sim_sample->foot_contacts[leg]) {
                                 // Preparing a new receiver can unload a member
@@ -2855,7 +2897,7 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                          contact_modes, gravity_feedforward_.enabled ? nullptr : issued_targets, control_dt_s,
                          publish_tripod_exchange ? &tripod_exchange_.targets() : nullptr,
                          publish_wave_step ? &wave_step_ : nullptr,
-                         coordinated_wave_exchange && native_wave_step && (!hold_entry || entry_booking) &&
+                         coordinated_wave_exchange && native_wave_step && (!hold_entry || entry_booking || entry_booked) &&
                                  !hold_like_stage_before_finalize && !recovery_force_stand
                              ? &wave_step_deferred_ : nullptr,
                          !hold_entry && !hold_approach && !braking_wave && !capture_fences_departures &&

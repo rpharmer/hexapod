@@ -2597,3 +2597,59 @@ off, the 12,700-sample reference matched the previous physics
 checksum and cleared 294 of 294 swings. Artifacts, replay inputs
 and the per-foot alignment census are retained under
 /mnt/d/hexapod-wsl-recovery/active-runs/wave-early-alternate.FeDfbk.
+
+#### Carry the prepared stance through booking
+
+The booked exchange keeps the prepared stance targets until release or
+expiry. The coordinator still owns the donor and the release decision.
+At the previous 47.187 s refusal, R2 carried 3.61 N and its
+issued-to-measured foot error was 8.3 mm, down from 42.3 mm. The body
+had nevertheless drifted 2.15 mm outside the two-triangle overlap.
+
+The booked hold now checks the measured overlap and corrects toward it
+while the measured primary still carries load. The correction adds
+the distance travelled at the measured planar speed during the
+existing actuator response interval as a planning reserve. It retains
+the release margins. With rate-limited re-alignment of the alternate,
+the geometry needed no further shift at 47.227 s, and every member of
+both triangles passed the instantaneous and projected load checks.
+
+The 175 ms trajectory at that sample fits the measured and issued
+anchors of all three alternate feet. Their initial alignment to the
+measured anchors still requires 6.8 ms on R2, 17.1 ms on L2 and
+12.0 ms on L1, above the 5 ms limit. R3 also has only 50 ms of
+reach on its issued stance anchor. The raw trace and the frozen
+joint/path replay are retained as carry-align-paths.csv in the same
+artifact directory.
+
+Fast planar re-alignment of all reserved feet was rejected. By the
+scheduled opening it had increased L3's load to 1.83 N, and R3 then
+lifted out of its original contact. The retained version makes the
+correction over the actuator response interval and lets the exchange
+coordinator keep its donor unload target.
+
+The coordinator now fits the booked departure inside the shorter of
+the primary and alternate measured support horizons and the issued
+joint paths of their combined feet. At 47.152 s the primary forecast
+alone offered 550 ms and the donor fitter previously selected 495 ms,
+against a shortest candidate of 155 ms. The new shared window is zero
+at this sample and all 34 fitted release evaluations. The launch
+correctly stays fenced. The matched offline fixture identifies the
+alternate's measured margin at time zero as the first bind. Both
+issued paths fit the first sampled 200 ms at the opening.
+
+This closes the primary-only bookkeeping gap. Prepare a body position
+and trajectory inside the two triangles for the required swing and
+touchdown window. The current shortest-shift objective finds a pose
+on the overlap boundary. The retained booked hold keeps loading R2
+but falls just outside that boundary as the donor unloads. Choose the
+body path and departure interval together under the same physical and
+measured constraints. An earlier phase, longer booking or relaxed
+alignment would leave this margin failure in place.
+
+The opt-in replay still failed qualification with 222 of 223 scored
+swings clear. The six focused CTests passed. With the experiment
+off, all 12,700 physics samples matched the preceding reference,
+including 294 of 294 cleared swings. The booked checks and offline
+reconstruction are preserved in carry-common-window-booking-summary.json
+and common-window-refusals.csv in the same artifact directory.
