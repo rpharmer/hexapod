@@ -88,6 +88,8 @@ void BodyController::reset() {
     wave_alternate_evidence_ = {};
     wave_stance_handbacks_.fill({});
     wave_support_load_sample_ = 0;
+    wave_load_feedback_ = {};
+    wave_load_handback_receivers_ = 0;
     have_stance_pos_.fill(false);
     latched_stance_pos_.fill(Vec3{});
     latched_plant_pos_.fill(Vec3{});
@@ -1341,6 +1343,28 @@ LegTargets BodyController::update(const RobotState& est,
                 : *outcome == StepOutcome::LandingTimeout ? Terminal::Expired
                 : *outcome == StepOutcome::SupportLost ? Terminal::SupportLost
                 : Terminal::Interrupted;
+            // The staging window can be cleared before the coordinator
+            // consumes the terminal result. Match its still-owned booking.
+            const auto* request = measured_handoff_.activeRequest();
+            if (wave_load_feedback_enabled && *outcome == StepOutcome::Landed && request &&
+                wave_load_feedback_.booked_us == request->window.booked_us) {
+                wave_load_handback_receivers_ = wave_load_feedback_.receivers;
+                if (issued_targets) {
+                    for (int foot = 0; foot < kNumLegs; ++foot) {
+                        if (!(wave_load_handback_receivers_ & (1u << foot)) || !have_stance_pos_[foot]) continue;
+                        const auto& geo = geometry_.legGeometry[foot];
+                        const auto issued_toe = LegFK{}.footInBodyFrame(issued_targets->leg_states[foot], geo);
+                        const Vec3 toe = body_controller_detail::untiltStanceAboutCoxa(
+                            body_rotation, geo.bodyCoxaOffset, issued_toe.pos_body_m);
+                        // Synchronize the shadow stance with the command. Keep
+                        // the already-used horizontal stroke relative to plant.
+                        latched_plant_pos_[foot].x += toe.x - latched_stance_pos_[foot].x;
+                        latched_plant_pos_[foot].y += toe.y - latched_stance_pos_[foot].y;
+                        latched_stance_pos_[foot].x = toe.x;
+                        latched_stance_pos_[foot].y = toe.y;
+                    }
+                }
+            }
             const auto finished = measured_handoff_.finish(terminal);
             clear_wave_exchange(wave_step->leg());
             if (traceFootholdReach || measuredHandoffEnabled()) {
@@ -6447,6 +6471,55 @@ LegTargets BodyController::update(const RobotState& est,
             }
         } else {
             wave_load_feedback_ = {};
+        }
+    }
+
+    if (wave_load_handback_receivers_) {
+        if (!await_wave_transfer || !paired_sim_load || !issued_targets ||
+            !(command_dt_s >= .001 && command_dt_s < .05) ||
+            safety.inhibit_motion || safety.torque_cut || gait_clock_reversed) {
+            wave_load_handback_receivers_ = 0;
+        } else {
+            const auto* stance = wave_step ? wave_step->supportReservation() : nullptr;
+            for (int foot = 0; foot < kNumLegs; ++foot) {
+                const unsigned bit = 1u << foot;
+                if (!(wave_load_handback_receivers_ & bit)) continue;
+                if (!safety.leg_enabled[foot] || (stance && stance->stance_world[foot]) ||
+                    (wave_step && wave_step->active() && wave_step->leg() == foot) ||
+                    !(gait.in_stance[foot] || gait.stability_hold_stance[foot] || waveSupportReserved(foot))) {
+                    wave_load_handback_receivers_ &= ~bit;
+                    continue;
+                }
+
+                const auto& geo = geometry_.legGeometry[foot];
+                const auto& issued = issued_targets->leg_states[foot];
+                const auto prior = LegFK{}.footInBodyFrame(issued, geo).pos_body_m;
+                const auto requested = LegIK::solveReachableFoot(out.feet[foot], geo);
+                const auto travel = requested
+                    ? swingJointTravelTime(issued, *requested, geo, walkSlewNoLoadFraction()) : std::nullopt;
+                if (travel && *travel <= command_dt_s + 1e-9) {
+                    wave_load_handback_receivers_ &= ~bit;
+                    continue;
+                }
+                // Carry each receiver toward the stance controller's target
+                // from its last command with the same directional joint cap.
+                LegState bounded = issued;
+                if (travel) {
+                    const double fraction = command_dt_s / *travel;
+                    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+                        auto& angle = bounded.joint_state[joint].pos_rad.value;
+                        angle = std::lerp(angle, requested->joint_state[joint].pos_rad.value, fraction);
+                    }
+                }
+                const Vec3 target = LegFK{}.footInBodyFrame(bounded, geo).pos_body_m;
+                out.feet[foot] = FootTarget{target, (target - prior) * (1.0 / command_dt_s)};
+                last_emitted_target_[foot] = target;
+                have_last_emitted_target_[foot] = true;
+            }
+            if (traceFootholdReach) {
+                std::fprintf(stderr, "[wave-load-handback] time_us=%llu mask=%u\n",
+                    static_cast<unsigned long long>(exchange_now), wave_load_handback_receivers_);
+            }
         }
     }
 

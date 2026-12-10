@@ -2934,3 +2934,64 @@ path disabled the repeated diagonal route cleared 294 of 294
 swings and matched the previous checksum over 12,700 samples.
 Raw traces and the sample census are in stance-wrench-anchor
 and stance-wrench-anchor-census.csv under the campaign directory.
+
+### Return issued receiver stance after L3 touchdown
+
+The opt-in prepared departure now returns its receiving feet to the
+ordinary stance controller from their last issued joints. The measured
+handoff's booking identifies the completed swing even after the
+staging window has been cleared. The return stops on mode or safety
+changes and yields to a new swing or reserved stance. Intermediate
+commands follow the existing directional joint-rate limit.
+
+Rate limiting alone reduced the first R3 target change from 5.84 to
+2.83 mm. At 47.667 s, the forecast support horizon for L1 rose from
+260 to 460 ms and the usable swing budget rose from 205 to 405 ms.
+L1 still had no qualified alternate receiving triangle. This variant
+crossed the estimator's 0.25 m/s operating limit 20 ms later than the
+prior replay.
+
+The kept variant also seeds the ordinary horizontal stance latch
+from the last issued foot, preserving how much of its stroke has
+already been spent. The first R2 and L2 target changes fell from
+5.76 and 5.10 mm to 0.61 and 1.05 mm. L3 retained its verified
+3.94 mm peak and loaded landing. All five receiver feet finished
+the handback within 85 ms. At the previous fault time the raw body
+speed stayed below 0.13 m/s in the surrounding samples.
+
+The route now reaches the next TRIPOD segment and scores 231 of 237
+swings clear. L1's preceding WAVE release is still missing. The route
+then crosses 0.25 m/s at simulation time 48.930 s, 2.195 s later than
+the previous stop. Just before that stop the planned TRIPOD stance
+was R3/L2/R1 (mask 25), while the measured loaded feet were L3/L2/R1
+(mask 26). Net tangential force reached about 4.7 N on the main
+axis as speed rose from 0.128 to 0.252 m/s over 50 ms. The estimator
+returned a completed result on time and removed height and velocity
+from control at its existing speed limit. This next fault needs a
+physical support and traction trace across the ordinary TRIPOD
+handoff. WAVE still needs the following receiver set to be prepared
+while its incoming step has enough reach.
+
+Six focused tests passed. With the experiment off, the reference
+route passed with 294 of 294 swings and the same 12,700-sample
+physics checksum. The rate-only and re-seeded runs are
+stance-wrench-return-owner and stance-wrench-return-seed under the
+campaign artifact directory. Their companion census files record
+the command changes and following support forecasts.
+
+#### Existing TRIPOD entry rebase with the receiver handback
+
+With the same server binary and the existing TRIPOD loaded-release
+rebase option, the route completed all 12,700 physics samples. The
+maximum raw planar speed around the previous TRIPOD fault was
+0.089 m/s, and the route peak was 0.236 m/s. The option removed
+44–90 mm initial horizontal target changes on the screened TRIPOD
+departures in that segment. It preserved L3's verified loaded landing.
+
+The combined run cleared 290 of 299 scored swings. Six of its nine
+clearance misses were in the first WAVE segment after TRIPOD, and the
+other three were around the later WAVE entry. The first WAVE segment
+collected 57.1% of commanded travel. The main remaining work is to
+prepare L1's following receivers before its swing budget expires and
+repeat the measured clearance and touchdown proof on the later WAVE
+entry. The opt-in replay is stance-wrench-handback-tripod-rebase.

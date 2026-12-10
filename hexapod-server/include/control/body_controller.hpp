@@ -290,6 +290,7 @@ private:
         std::array<double, kNumLegs> issued_world_z{};
     };
     WaveLoadFeedbackReference wave_load_feedback_{};
+    unsigned wave_load_handback_receivers_{};
     struct WaveAlternateEvidence {
         std::uint64_t sample{};
         std::uint64_t triangles{};
