@@ -97,6 +97,11 @@ public:
         return wave_receiving_group_ && std::find(wave_receiving_group_->legs.begin(),
             wave_receiving_group_->legs.end(), leg) != wave_receiving_group_->legs.end();
     }
+    [[nodiscard]] bool waveFollowingReceiverReserved(int leg, std::uint64_t now) const {
+        return wave_following_booking_ && waveReleasePending(wave_following_booking_->donor) &&
+            wave_exchange_window_ && wave_exchange_window_->contains(now) &&
+            ((wave_following_booking_->primary_mask | wave_following_booking_->alternate_mask) & (1u << leg));
+    }
     [[nodiscard]] bool waveReleasePending(int leg) const {
         return wave_exchange_donor_ >= 0 && wave_exchange_donor_ == leg && wave_load_transfers_[leg].pending();
     }
@@ -287,10 +292,12 @@ private:
         unsigned receivers{};
         Vec3 origin_world{};
         Vec3 wrench{};
-        std::array<double, kNumLegs> issued_world_z{};
+        std::array<Vec3, kNumLegs> issued_world{};
     };
     WaveLoadFeedbackReference wave_load_feedback_{};
     unsigned wave_load_handback_receivers_{};
+    std::optional<WaveEntryBooking> wave_following_booking_;
+    std::uint64_t wave_following_preload_sample_{};
     struct WaveAlternateEvidence {
         std::uint64_t sample{};
         std::uint64_t triangles{};

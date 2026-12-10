@@ -594,6 +594,17 @@ int testWorldDeparture(const HexapodGeometry& geometry) {
         return fail("world departure must wait for a rate-feasible rebase to the measured plant");
     }
 
+    const Vec3 issued_start = pose.toWorld(LegFK{}.footInBodyFrame(*shifted_issued, leg).pos_body_m, 0.0);
+    const Vec3 nearby_landing = issued_start + (landing - toe_world);
+    const auto continuous = fitWaveWorldDeparture(pose, leg, *shifted_issued, *measured,
+        nearby_landing, duration, .05, dt, 1.0, {.continue_issued_start = true});
+    if (!continuous || !continuous->world_departure || !near(continuous->duration_s, duration) ||
+        vecNorm(continuous->world_departure->start_world - issued_start) > 1e-9 ||
+        std::hypot(continuous->world_departure->apex_world.x - issued_start.x,
+                   continuous->world_departure->apex_world.y - issued_start.y) > 1e-9) {
+        return fail("issued-start departure must preserve XY through the vertical rise inside the same slot");
+    }
+
     const unsigned primary = (1u << 1) | (1u << 2) | (1u << 5);
     const auto preview = previewWaveDeparture(pose, leg, *shifted_issued, *measured, primary,
         {0.0, 2.0, 1.1, 0.0, 0.0, 5.0});

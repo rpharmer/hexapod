@@ -646,7 +646,8 @@ std::optional<RateFeasibleSwing> fitWaveWorldDeparture(
         const double departure_s = std::max(lift_s + WaveStepExecutor::landingConfirmationReserveS(dt_s),
             std::ceil(timing.minimum_clearance_time_s / dt_s - 1e-9) * dt_s);
         if (departure_s + dt_s > arrival_s) continue;
-        const Vec3 start{measured_world.x, measured_world.y, issued_world.z};
+        const Vec3 start = timing.continue_issued_start ? issued_world
+            : Vec3{measured_world.x, measured_world.y, issued_world.z};
         const Vec3 apex{start.x, start.y, landing_world.z + clearance_m};
         if (apex.z <= start.z) continue;
         const WaveWorldDeparture path{start, apex, landing_world};

@@ -1854,10 +1854,28 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                             anchors_reachable &= target.has_value();
                         }
                     }
-                    if (usable_joint_positions(foot) && support.support_point_source[foot] == SupportPointSource::JointFk &&
-                        waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[foot] / control_dt_s, true)) {
-                        interval_loaded |= 1u << foot;
-                        if (raw_sim_sample->foot_contacts[foot]) observed |= 1u << foot;
+                    if (usable_joint_positions(foot) && support.support_point_source[foot] == SupportPointSource::JointFk) {
+                        const double raw_n = raw_sim_sample->foot_normal_impulse_ns[foot] / control_dt_s;
+                        const bool raw_loaded = waveSwingFootLoaded(true, raw_n, true);
+                        // A booked receiver can miss one impulse sample while its
+                        // toe is still on the plane. Keep that foot in the existing
+                        // one-interval bridge. Live triangles still require contact
+                        // and the raw load gate.
+                        bool planted_hold = false;
+                        if (!raw_loaded && reservation->tracks_issued_height && reservation->stance_world[foot] &&
+                            (raw_sim_sample->foot_plane_clearance_valid_mask & (1u << foot))) {
+                            const double clearance = raw_sim_sample->foot_plane_clearance_m[foot];
+                            planted_hold = std::isfinite(clearance) && std::abs(clearance) <= .001;
+                            if (planted_hold && trace_steps) {
+                                std::fprintf(stderr, "[wave-owned-load-hold] time_us=%llu leg=%d foot=%d "
+                                    "raw_n=%.3f clearance_m=%.6f\n",
+                                    static_cast<unsigned long long>(command_clock.value), leg, foot, raw_n, clearance);
+                            }
+                        }
+                        if (raw_loaded || planted_hold) {
+                            interval_loaded |= 1u << foot;
+                            if (raw_loaded && raw_sim_sample->foot_contacts[foot]) observed |= 1u << foot;
+                        }
                     }
                 }
                 const auto carries = [&](unsigned members) {
@@ -2179,6 +2197,17 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     if (step_evidence && (native_wave_step || wave_step_.active())) {
         for (int leg = 0; leg < kNumLegs; ++leg) {
             const bool owned = wave_step_.active() && wave_step_.leg() == leg;
+            if (coordinated_wave_exchange && native_wave_step && safety_state.leg_enabled[leg] &&
+                body_.waveFollowingReceiverReserved(leg, command_clock.value)) {
+                // A pending WAVE owner is already preparing this receiver.
+                // Keep stance kinematics through the scheduler's phase wrap.
+                if (!gait_state.in_stance[leg]) wave_step_deferred_[leg] = true;
+                gait_state.in_stance[leg] = true;
+                gait_state.phase[leg] = std::min(gait_state.phase[leg], std::nextafter(gait_state.duty_factor, 0.0));
+                gait_state.stability_hold_stance[leg] = true;
+                gait_state.support_liftoff_safe_to_lift[leg] = false;
+                continue;
+            }
             if (const auto* reservation = wave_step_.supportReservation(); reservation &&
                 (reservation->stance_world[leg] ||
                     ((reservation->primary_mask | reservation->standby_mask) & (1u << leg)))) {

@@ -467,9 +467,14 @@ The last-issued and lift-first swing entries have
 [scoped replay experiments](hexapod-server/README.md#opt-in-gait-handoffs).
 Use the simulation-only `--wave-stance-load-feedback` option to compare
 [normal-load control during prepared WAVE takeoff](hexapod-server/README.md#opt-in-gait-handoffs).
+Add `--wave-following-receivers` to that comparison to preload the next
+booked receiving set before release and keep a plane-level receiver in the
+owned flight's one-interval support bridge.
 Use `--wave-support-backup` and
 `--tripod-rebase-loaded-release` to compare a continuous TRIPOD liftoff
-after a measured WAVE reservation.
+after a measured WAVE reservation. A later WAVE stance foot stays on its
+issued horizontal command when the planned step exceeds swing height, and
+an ordinary TRIPOD stance step of that size moves at the joint-rate limit.
 The simulation-only `--wave-vertical-departure` experiment fits a vertical
 lift and the remaining swing inside the existing measured handoff slot.
 It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wait`.

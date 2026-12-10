@@ -2995,3 +2995,255 @@ collected 57.1% of commanded travel. The main remaining work is to
 prepare L1's following receivers before its swing budget expires and
 repeat the measured clearance and touchdown proof on the later WAVE
 entry. The opt-in replay is stance-wrench-handback-tripod-rebase.
+
+### Prepare the actual following receiver set at touchdown
+
+The full-route handback replay books L1 on the same tick that L3's
+loaded landing is confirmed at 47.572 s. The booking's primary is
+L3/L2/R1 (mask 26). Its alternate R2/L2/R1 (mask 28) is already
+geometrically feasible and measured. R2 carries 2.17 N at booking,
+falls below 1 N during ordinary stance, then reaches zero while L1
+waits. A longer nominal swing slot alone cannot preserve that support.
+
+The following-receiver experiment takes its donor and primary from
+the actual next booking. It screens the prior handback feet for a
+currently loaded alternate and keeps their last issued XY and normal
+wrench through preparation. It then uses the prepared departure's
+existing measured support, reach and load checks inside that booking.
+The alternate gains no authority from the earlier landing.
+
+The first run retained a common receiving horizon above 420 ms at
+47.702 s and reestablished consecutive alternate proof at 47.692 s
+and 47.742 s. L1 reported positive gap with no endpoint contact and
+zero normal load in three samples from 47.742 to 47.752 s. The
+vertical path still failed its fit when L1's measured and issued toes
+were separated by about 4 mm horizontally. The path starts at measured
+XY and must reach it in one control tick from the issued joints. This
+is a command continuity issue to resolve at the swing boundary.
+
+Continuing the vertical path from the last issued toe preserves both
+the rate envelope and the measured clearance requirement. L1 passed
+the vertical fit and the first complete ready sample at 47.742 s.
+At 47.747 s it was still detached, while R2's measured load fell
+from 2.35 to 1.25 N. The load forecast then dropped below the
+existing support floor. The second ready sample did not pass.
+
+Giving normal correction priority over XY kept rate-feasible
+commands on R2 during that interval. It moved the qualifying
+alternate samples earlier than the measured separation. The
+allocation had been following the current load split within the
+same total wrench, allowing its R2 target to fall to the 1 N floor.
+A bounded wrench does not preserve individual receiver reserve.
+The next trial also uses the load distribution measured at
+booking as its preferred allocation.
+
+Preserving the booked load split kept R2's request around 2.17 N.
+Its measured load still fell to zero at the time the previous trial
+had reached separation. This run achieved 69.7% in the first
+WAVE segment and stopped at the later WAVE entry when the fused
+planar estimate reached 0.252 m/s. It did not add a second landing.
+
+Starting the preload scan before the booking's earliest release was
+initially inert. The standby loop still started too late. Opening that
+loop exposed a second condition. Before release, the forecast mostly
+named R1 as the limiting primary foot, while the already planted
+alternate excluded L3. The pre-release scan therefore could not
+apply the vertical preparation, even with both triangles bearing
+load at that instant. The next comparison uses two fresh measured
+receiving samples for the bounded preload before release. The
+release screen still requires the alternate to exclude the current
+predicted limiter and the donor to be physically separated.
+
+#### Two measured triangles before the L1 release (2026-12-10)
+
+The comparison is `--wave-following-receivers` on the repeated-diagonal
+route. The stack is the recorded loaded-release rebase replay
+(issued start at 40.735 s, lift-first, entry phase hold, shared
+landing, release clock, apex search, and interval continuation) plus
+measured handoff, vertical departure, required alternate support,
+prepared entry, and stance load feedback. Without the issued-start
+stack the same server stops at 39.080 s when fused speed reaches
+0.255 m/s, before L1 is booked.
+
+With following receivers off, the route finishes all 12,700 samples.
+Peak planar speed is 0.236 m/s and 293 of 302 swings clear. L3 is the
+only verified owned landing: commit at 47.332 s, loaded return at
+47.647 s. The 45.530–47.345 s WAVE command collects 46.7% of simulated
+travel. There is no second owned departure.
+
+With the pair gate on, L3 is unchanged. L1 is booked on the landing
+tick at 47.647 s, primary mask 26 and alternate mask 28, release
+47.727 s. The support scan does not run until that release instant.
+On every sample the measured triangle set is missing at least one of
+the two booked masks, so the pair gate certifies nothing. Turning the
+gate off in the same binary reproduces the same commit, the same
+support loss, and the same 5.287 mm peak. Release still happens
+because the predicted limiter becomes L3, which alternate 28 excludes.
+L1 has two ready samples, at 47.877 s and 47.882 s.
+
+R2 stays between 2.1 N and 3.5 N from the booking through that
+release. It is 2.15 N at 47.647 s. At 48.027 s, 145 ms into the owned
+flight, R2's measured load is 0 N and the swing ends `support_lost`.
+The release margin was 9.9 mm. L1's toe is still rising and reaches
+5.29 mm at 48.042 s. That is not a verified second landing. Physics
+still completes 12,700 samples, but swing scoring stops on a missing
+WALK trace for leg 0 at sample 9,405, the support-loss sample.
+
+Counting contact and load on the booked feet before the release scan
+does certify, on the second sample at 47.657 s. That trial is not
+kept. L1 commits at 47.847 s and is interrupted at 47.877 s with a
+0.31 mm peak. Fused speed then reaches 0.252 m/s at 54.635 s and the
+route stops at sample 10,928.
+
+The open problem is the flight after a qualified release, not another
+pre-release certificate. R2 unloads while L1 is still inside the
+340 ms slot. The next comparison should keep the booked receiver
+loads through that owned flight. Starting the unload before the
+existing release scan made the step shorter and interrupted it.
+
+#### Booked receivers through the owned L1 flight (2026-12-10)
+
+The owned flight was still commanding the booked wrench. Load feedback
+applies mask 30 through 48.022 s, and R2's target stays near 1.83 N.
+At 48.027 s one physics sample reports L3 at 0.936 N and R2 at 0 N.
+Both toes are still within 0.04 mm of the plane, and the next sample
+loads both feet again. The live triangle uses the raw 1 N gate, so
+neither foot enters the one-interval bridge. The swing ends
+`support_lost` with L1 at 5.17 mm, still inside the 340 ms slot.
+
+This comparison does not move release or the load allocator. A reserved
+foot that remains within 1 mm of the plane stays in the existing
+interval bridge when that sample's raw impulse falls through the gate.
+Contact and the raw gate still decide the live triangle.
+
+L3's landing is unchanged: commit at 47.332 s, loaded return at
+47.647 s, peak clearance 4.36 mm. The same plane credit is used on R2
+and R1 during that flight and does not move the landing. L1 still
+commits at 47.882 s. The 48.027 s sample keeps support mask 26. L1
+lands at 48.222 s in contact and loaded, with peak clearance 5.32 mm,
+and the touchdown is verified. R2 is 1.87 N and in contact at that
+landing. During the owned flight the only samples under the 1 N gate
+for L3 and R2 are that bridged pair.
+
+The route does not finish. Physics stops at sample 10,814 when fused
+planar speed reaches 0.268 m/s at 54.065 s. The 29.935 s WAVE segment
+still collects 80.8% of commanded travel. The 45.530–47.345 s segment
+collects 13.0% (0.012 m of 0.091 m). The 53.500 s WAVE entry collects
+no forward travel before the stop (coverage 0.309, simulated progress
+-0.10). 257 of 266 scored swings clear. An L2 booking opens on L1's
+landing tick and defers. WAVE has already returned to TRIPOD at 48.352 s.
+
+The second owned landing is kept. The next comparison should keep this
+bridge and find why the WAVE entry at 53.500 s exceeds the observer
+speed limit. Extending the plane band, or unloading before the release
+scan, is not the next measurement.
+
+#### Issued horizontal stance at the later WAVE entry (2026-12-10)
+
+The 53.500 s stop is a stance command. Shaped body speed is 0.05 m/s.
+At 54.972 s the planted feet are commanded 40–99 mm from their last
+issued positions in one sample: L2 99 mm, R1 63 mm, and L1 51 mm.
+Measured speed rises from 0.015 m/s to 0.221 m/s over the next 70 ms
+as L1 leaves the ground. Fusion then drops velocity at elapsed 54.065 s,
+where the raw planar speed is 0.268 m/s. The support-loss route, which
+does not keep walking after L1, still has every foot down and the body
+near 0.01 m/s at that entry.
+
+The loaded-release rebase now also starts a later WAVE swing at the
+issued horizontal foot when the jump exceeds the swing height, and a
+planted WAVE foot keeps that issued horizontal command. An active owned
+step is left unchanged. L3's landing is unchanged. L1 still verifies.
+Its commit moves from 47.882 s to 47.957 s, the peak clearance is
+5.07 mm, and it lands at 48.222 s.
+
+The 53.500 s WAVE segment then runs to completion, coverage 0.997, and
+collects -6.4% of its 0.091 m command. Speed through that segment peaks
+at 0.206 m/s. Fusion stops on the following TRIPOD at elapsed 55.460 s.
+Raw planar speed there is 0.253 m/s, shaped speed is still 0.05 m/s, and
+the planted commands are again far from the issued feet: R3 112–143 mm
+and R2 101–123 mm. 257 of 268 swings clear. The 29.935 s segment remains
+80.8%. The 45.530–47.345 s segment collects 19.0%.
+
+Holding every planted TRIPOD foot the same way is not kept. That run
+lost the measured TRIPOD return and stopped at elapsed 55.230 s, inside
+the 53.500 s WAVE segment, at 0.258 m/s.
+
+The WAVE hold stays. The next comparison should address the TRIPOD
+planted-foot jump at 55.460 s without freezing the ordinary TRIPOD
+stance commands. The plane-band bridge stays as well.
+
+#### Joint-rate TRIPOD stance after the owned landing (2026-12-10)
+
+The 55.460 s fault opens at the WAVE-to-TRIPOD exchange. The planted
+commands are R3 218 mm, R2 157 mm, and then L3 129 mm from the issued
+feet. Shaped speed stays near 0.05 m/s. The body accelerates from about
+0.05 m/s at 55.320 s to 0.247 m/s at 55.460 s.
+
+The loaded-release rebase now spreads a TRIPOD stance step taller than
+the swing across the existing joint-rate budget, one command tick at a
+time. A shorter TRIPOD stance command is unchanged. The WAVE
+issued-horizontal hold and the plane-band bridge stay.
+
+On the repeated diagonal that run finishes. The server exits 0 after
+12700 samples, and the peak planar speed is 0.236 m/s. L3's landing is
+unchanged: commit 47.332 s, loaded return 47.647 s, peak 4.36 mm. L1
+stays verified at 48.222 s with peak 5.07 mm and the commit at 47.957 s.
+The 29.935 s segment remains 80.8%. The 45.530–47.345 s segment remains
+19.0%. The 53.500 s WAVE segment collects 81.4% of its 0.091 m command
+at coverage 0.997, where the hold alone collected -6.4%. The following
+TRIPOD, 55.315–61.500 s, collects 96.6%. 290 of 297 swings clear. At
+55.460 s the body is near 0.065 m/s, and the exchange at 55.315 s peaks
+at 0.105 m/s. The 218 mm command does not reappear. The path into that
+exchange is the earlier slew: the first 100 ms of the 47.345 s TRIPOD
+moves L3, R2, L2 and R1 through 78–89 mm steps at a few percent of the
+step per tick.
+
+The measured TRIPOD return does not verify. R3 is booked at 48.887 s
+with receivers L3, R2 and L1. Its normal load falls from 4.2 N to one
+sample at 0.78 N and does not stay at or below 1 N for two consecutive
+samples. The 250 ms hold cancels it at 49.137 s. Two of the slewed feet
+leave stance while still about 48 mm short of the commanded step.
+
+Limiting only a step beyond 100 mm, then keeping that limit until the
+remainder fits inside the swing, is not kept. The measured return
+verifies and both landings stay as they are, and the 218 mm and 157 mm
+steps are cut to under 8 mm per tick. The body still reaches 0.262 m/s
+at elapsed 55.465 s. The 53.500 s segment returns to -6.4%. 257 of 268
+swings clear.
+
+The joint-rate limit on every oversized TRIPOD stance step stays. The
+next comparison should recover the measured R3 return, two consecutive
+samples at or below 1 N inside the existing hold, without giving back
+the completed route or issuing those steps in one sample. The plane-band
+bridge and the WAVE issued-horizontal hold stay.
+
+#### Measured R3 return inside the joint-rate hold (2026-12-10)
+
+The cancelled return is not a one-sample stance tail. After the joint-rate
+steps, the feet stay in stance, and the commands that follow are already
+inside the swing height. Capping a remainder that fits the joint budget
+at the swing height does not change the route: the same 295 rebase lines,
+the same booking, and the same single sample at 0.78 N.
+
+The return books at 48.887 s. The hold-only run, which verifies, books
+the same donor one second later at 49.917 s. This booking's receivers
+are L3, R2 and L1. The verified booking's receivers are L3, R2 and R1.
+R1 is in swing during this hold. For five samples its command is 30–39 mm
+from the issued foot, and then the commands fall back inside the swing
+height. Donor load chatters through the gate: isolated samples at 0.78 N,
+and, with those five swing samples limited, at 0.68 N and 0.00 N. The
+next sample is above 1 N each time. The 250 ms hold still cancels at
+49.137 s. The verified unload drops through 1 N and stays there on the
+next sample.
+
+Limiting those swing samples is not kept. The route still finishes,
+peak 0.236 m/s, and both landings stay as they are, but the 53.500 s
+segment falls from 81.4% to 76.8% and the return stays cancelled.
+292 of 301 swings clear in that run.
+
+The joint-rate TRIPOD stance step stays, with no swing cap added. The
+next comparison should make this early booking unload the way the later
+one does: two consecutive samples at or below 1 N inside the existing
+hold. The receiver set is L3, R2 and L1, and R1 is swinging. Do not give
+back the completed route or issue the oversized stance steps in one
+sample. The plane-band bridge and the WAVE issued-horizontal hold stay.

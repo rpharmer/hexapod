@@ -492,12 +492,27 @@ feet, and issues rate-limited height corrections. The existing handoff
 requires two detached donor samples and still checks live support,
 clearance, and touchdown inside its original deadline.
 
+With that load feedback enabled, add `--wave-following-receivers` to prepare
+the next booked WAVE departure from the feet that just finished a landing.
+Before the booking's release time, two fresh measured samples of the primary
+and planted alternate triangles allow a bounded preload. Release still
+requires the alternate to exclude the current predicted limiter and the donor
+to be physically separated. During the owned flight, a reserved foot that
+stays within 1 mm of the plane remains in the existing one-interval support
+bridge when a single raw impulse falls through the 1 N gate. This is an
+opt-in simulation comparison.
+
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
-start a loaded ordinary TRIPOD swing at the last issued horizontal foot
-position when the planned jump exceeds the swing height. This default-off
-experiment takes effect after a WAVE support reservation. The qualifier
-also reports the first swing target's horizontal distance and signed
-body-frame vertical change relative to the issued and measured foot positions.
+start a loaded ordinary TRIPOD or later WAVE swing at the last issued
+horizontal foot position when the planned jump exceeds the swing height.
+On that later WAVE entry, a planted foot keeps its issued horizontal
+command instead of stepping farther than the swing is tall. An ordinary
+TRIPOD stance step taller than the swing moves at the joint-rate limit
+instead of in one sample. This
+default-off experiment takes effect after a WAVE support reservation.
+The qualifier also reports the first swing target's horizontal distance
+and signed body-frame vertical change relative to the issued and measured
+foot positions.
 
 The yaw contention controls are `double-exchange-yaw-held-contention` and
 `double-exchange-yaw-first-contention`. Use the recorded
