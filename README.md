@@ -468,7 +468,8 @@ The last-issued and lift-first swing entries have
 Use the simulation-only `--wave-stance-load-feedback` option to compare
 [normal-load control during prepared WAVE takeoff](hexapod-server/README.md#opt-in-gait-handoffs).
 Add `--wave-following-receivers` to that comparison to preload the next
-booked receiving set before release.
+booked receiving set before release and keep a plane-level receiver in the
+owned flight's one-interval support bridge.
 Use `--wave-support-backup` and
 `--tripod-rebase-loaded-release` to compare a continuous TRIPOD liftoff
 after a measured WAVE reservation.

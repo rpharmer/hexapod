@@ -1854,10 +1854,28 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
                             anchors_reachable &= target.has_value();
                         }
                     }
-                    if (usable_joint_positions(foot) && support.support_point_source[foot] == SupportPointSource::JointFk &&
-                        waveSwingFootLoaded(true, raw_sim_sample->foot_normal_impulse_ns[foot] / control_dt_s, true)) {
-                        interval_loaded |= 1u << foot;
-                        if (raw_sim_sample->foot_contacts[foot]) observed |= 1u << foot;
+                    if (usable_joint_positions(foot) && support.support_point_source[foot] == SupportPointSource::JointFk) {
+                        const double raw_n = raw_sim_sample->foot_normal_impulse_ns[foot] / control_dt_s;
+                        const bool raw_loaded = waveSwingFootLoaded(true, raw_n, true);
+                        // A booked receiver can miss one impulse sample while its
+                        // toe is still on the plane. Keep that foot in the existing
+                        // one-interval bridge. Live triangles still require contact
+                        // and the raw load gate.
+                        bool planted_hold = false;
+                        if (!raw_loaded && reservation->tracks_issued_height && reservation->stance_world[foot] &&
+                            (raw_sim_sample->foot_plane_clearance_valid_mask & (1u << foot))) {
+                            const double clearance = raw_sim_sample->foot_plane_clearance_m[foot];
+                            planted_hold = std::isfinite(clearance) && std::abs(clearance) <= .001;
+                            if (planted_hold && trace_steps) {
+                                std::fprintf(stderr, "[wave-owned-load-hold] time_us=%llu leg=%d foot=%d "
+                                    "raw_n=%.3f clearance_m=%.6f\n",
+                                    static_cast<unsigned long long>(command_clock.value), leg, foot, raw_n, clearance);
+                            }
+                        }
+                        if (raw_loaded || planted_hold) {
+                            interval_loaded |= 1u << foot;
+                            if (raw_loaded && raw_sim_sample->foot_contacts[foot]) observed |= 1u << foot;
+                        }
                     }
                 }
                 const auto carries = [&](unsigned members) {

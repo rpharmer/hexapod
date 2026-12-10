@@ -497,7 +497,10 @@ the next booked WAVE departure from the feet that just finished a landing.
 Before the booking's release time, two fresh measured samples of the primary
 and planted alternate triangles allow a bounded preload. Release still
 requires the alternate to exclude the current predicted limiter and the donor
-to be physically separated. This is an opt-in simulation comparison.
+to be physically separated. During the owned flight, a reserved foot that
+stays within 1 mm of the plane remains in the existing one-interval support
+bridge when a single raw impulse falls through the 1 N gate. This is an
+opt-in simulation comparison.
 
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot

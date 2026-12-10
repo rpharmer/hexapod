@@ -3100,3 +3100,40 @@ pre-release certificate. R2 unloads while L1 is still inside the
 340 ms slot. The next comparison should keep the booked receiver
 loads through that owned flight. Starting the unload before the
 existing release scan made the step shorter and interrupted it.
+
+#### Booked receivers through the owned L1 flight (2026-12-10)
+
+The owned flight was still commanding the booked wrench. Load feedback
+applies mask 30 through 48.022 s, and R2's target stays near 1.83 N.
+At 48.027 s one physics sample reports L3 at 0.936 N and R2 at 0 N.
+Both toes are still within 0.04 mm of the plane, and the next sample
+loads both feet again. The live triangle uses the raw 1 N gate, so
+neither foot enters the one-interval bridge. The swing ends
+`support_lost` with L1 at 5.17 mm, still inside the 340 ms slot.
+
+This comparison does not move release or the load allocator. A reserved
+foot that remains within 1 mm of the plane stays in the existing
+interval bridge when that sample's raw impulse falls through the gate.
+Contact and the raw gate still decide the live triangle.
+
+L3's landing is unchanged: commit at 47.332 s, loaded return at
+47.647 s, peak clearance 4.36 mm. The same plane credit is used on R2
+and R1 during that flight and does not move the landing. L1 still
+commits at 47.882 s. The 48.027 s sample keeps support mask 26. L1
+lands at 48.222 s in contact and loaded, with peak clearance 5.32 mm,
+and the touchdown is verified. R2 is 1.87 N and in contact at that
+landing. During the owned flight the only samples under the 1 N gate
+for L3 and R2 are that bridged pair.
+
+The route does not finish. Physics stops at sample 10,814 when fused
+planar speed reaches 0.268 m/s at 54.065 s. The 29.935 s WAVE segment
+still collects 80.8% of commanded travel. The 45.530–47.345 s segment
+collects 13.0% (0.012 m of 0.091 m). The 53.500 s WAVE entry collects
+no forward travel before the stop (coverage 0.309, simulated progress
+-0.10). 257 of 266 scored swings clear. An L2 booking opens on L1's
+landing tick and defers. WAVE has already returned to TRIPOD at 48.352 s.
+
+The second owned landing is kept. The next comparison should keep this
+bridge and find why the WAVE entry at 53.500 s exceeds the observer
+speed limit. Extending the plane band, or unloading before the release
+scan, is not the next measurement.
