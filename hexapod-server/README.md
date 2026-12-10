@@ -492,6 +492,13 @@ feet, and issues rate-limited height corrections. The existing handoff
 requires two detached donor samples and still checks live support,
 clearance, and touchdown inside its original deadline.
 
+With that load feedback enabled, add `--wave-following-receivers` to prepare
+the next booked WAVE departure from the feet that just finished a landing.
+Before the booking's release time, two fresh measured samples of the primary
+and planted alternate triangles allow a bounded preload. Release still
+requires the alternate to exclude the current predicted limiter and the donor
+to be physically separated. This is an opt-in simulation comparison.
+
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD swing at the last issued horizontal foot
 position when the planned jump exceeds the swing height. This default-off

@@ -2577,6 +2577,7 @@ LegTargets BodyController::update(const RobotState& est,
                                     wave_alternate_evidence_ = {
                                         est.sample_id, observed, candidate.primary_mask, request.replace_leg};
                                     prepared_receivers_certified = continue_issued_stance && qualified != 0;
+                                    bool measured_receiving_pair = false;
                                     if (following_preload && exchange_now < wave_exchange_window_->release_us) {
                                         // Grounded unloading can use both live
                                         // receiving footprints while the
@@ -2584,10 +2585,10 @@ LegTargets BodyController::update(const RobotState& est,
                                         // These samples never count as release proof.
                                         const auto pair = (std::uint64_t{1} << candidate.primary_mask) |
                                             (std::uint64_t{1} << following->alternate_mask);
-                                        const bool measured_pair = (candidate.initial_triangles & pair) == pair;
-                                        prepared_receivers_certified = measured_pair && wave_following_preload_sample_ &&
+                                        measured_receiving_pair = (candidate.initial_triangles & pair) == pair;
+                                        prepared_receivers_certified = measured_receiving_pair && wave_following_preload_sample_ &&
                                             est.sample_id == wave_following_preload_sample_ + 1;
-                                        wave_following_preload_sample_ = measured_pair ? est.sample_id : 0;
+                                        wave_following_preload_sample_ = measured_receiving_pair ? est.sample_id : 0;
                                     }
                                     if (wave_load_feedback_enabled && prepared_receivers_certified) {
                                         certified_load_receivers = candidate.primary_mask | wave_entry_booking->alternate_mask;
@@ -2595,13 +2596,16 @@ LegTargets BodyController::update(const RobotState& est,
                                     if (traceFootholdReach) {
                                         std::fprintf(stderr, "[wave-alternate-support] time_us=%llu leg=%d sample=%llu "
                                             "primary=%u replace=%d proposed=%u shift_mm=%.3f preparation_fits=%d "
-                                            "observed=%llu qualified=%llu limit=%d limit_leg=%d\n",
+                                            "observed=%llu qualified=%llu limit=%d limit_leg=%d "
+                                            "preload_pair=%d preload_certified=%d\n",
                                             static_cast<unsigned long long>(exchange_now), leg,
                                             static_cast<unsigned long long>(est.sample_id), candidate.primary_mask,
                                             request.replace_leg, proposal.backup_mask, 1000.0 * vecNorm(proposal.body_shift_world),
                                             proposal.preparation_fits, static_cast<unsigned long long>(observed),
                                             static_cast<unsigned long long>(qualified), static_cast<int>(proposal.limit),
-                                            proposal.limiting_leg);
+                                            proposal.limiting_leg, static_cast<int>(measured_receiving_pair),
+                                            static_cast<int>(prepared_receivers_certified && following_preload &&
+                                                exchange_now < wave_exchange_window_->release_us));
                                     }
                                     if (alternate_support_mode == 2) {
                                         ready &= qualified != 0;

@@ -3053,3 +3053,50 @@ load at that instant. The next comparison uses two fresh measured
 receiving samples for the bounded preload before release. The
 release screen still requires the alternate to exclude the current
 predicted limiter and the donor to be physically separated.
+
+#### Two measured triangles before the L1 release (2026-12-10)
+
+The comparison is `--wave-following-receivers` on the repeated-diagonal
+route. The stack is the recorded loaded-release rebase replay
+(issued start at 40.735 s, lift-first, entry phase hold, shared
+landing, release clock, apex search, and interval continuation) plus
+measured handoff, vertical departure, required alternate support,
+prepared entry, and stance load feedback. Without the issued-start
+stack the same server stops at 39.080 s when fused speed reaches
+0.255 m/s, before L1 is booked.
+
+With following receivers off, the route finishes all 12,700 samples.
+Peak planar speed is 0.236 m/s and 293 of 302 swings clear. L3 is the
+only verified owned landing: commit at 47.332 s, loaded return at
+47.647 s. The 45.530–47.345 s WAVE command collects 46.7% of simulated
+travel. There is no second owned departure.
+
+With the pair gate on, L3 is unchanged. L1 is booked on the landing
+tick at 47.647 s, primary mask 26 and alternate mask 28, release
+47.727 s. The support scan does not run until that release instant.
+On every sample the measured triangle set is missing at least one of
+the two booked masks, so the pair gate certifies nothing. Turning the
+gate off in the same binary reproduces the same commit, the same
+support loss, and the same 5.287 mm peak. Release still happens
+because the predicted limiter becomes L3, which alternate 28 excludes.
+L1 has two ready samples, at 47.877 s and 47.882 s.
+
+R2 stays between 2.1 N and 3.5 N from the booking through that
+release. It is 2.15 N at 47.647 s. At 48.027 s, 145 ms into the owned
+flight, R2's measured load is 0 N and the swing ends `support_lost`.
+The release margin was 9.9 mm. L1's toe is still rising and reaches
+5.29 mm at 48.042 s. That is not a verified second landing. Physics
+still completes 12,700 samples, but swing scoring stops on a missing
+WALK trace for leg 0 at sample 9,405, the support-loss sample.
+
+Counting contact and load on the booked feet before the release scan
+does certify, on the second sample at 47.657 s. That trial is not
+kept. L1 commits at 47.847 s and is interrupted at 47.877 s with a
+0.31 mm peak. Fused speed then reaches 0.252 m/s at 54.635 s and the
+route stops at sample 10,928.
+
+The open problem is the flight after a qualified release, not another
+pre-release certificate. R2 unloads while L1 is still inside the
+340 ms slot. The next comparison should keep the booked receiver
+loads through that owned flight. Starting the unload before the
+existing release scan made the step shorter and interrupted it.
