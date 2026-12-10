@@ -1268,12 +1268,14 @@ LegTargets BodyController::update(const RobotState& est,
                wave_step->supportReservation()->backupsEnabled()) {
         had_wave_support_reservation_ = true;
     }
-    const bool rebase_tripod_swing = had_wave_support_reservation_ && walking && native_bundle &&
-        intent.gait == GaitType::TRIPOD && measured_pose_valid && issued_targets &&
+    const bool owned_wave_step = wave_step && wave_step->active();
+    const bool rebase_loaded_swing = had_wave_support_reservation_ && walking && native_bundle &&
+        (intent.gait == GaitType::TRIPOD || (intent.gait == GaitType::WAVE && !owned_wave_step)) &&
+        measured_pose_valid && issued_targets &&
         command_dt_s >= .001 && command_dt_s < .05 && raw_sim_sample && raw_sim_sample->valid &&
         raw_sim_sample->bus_ok && est.sample_id && raw_sim_sample->sample_id == est.sample_id &&
         raw_sim_sample->has_foot_contact_observation && raw_sim_sample->has_foot_normal_impulse;
-    if (!rebase_tripod_swing) tripod_swing_start_.fill(std::nullopt);
+    if (!rebase_loaded_swing) tripod_swing_start_.fill(std::nullopt);
     static const bool measured_reservation = [] {
         const char* value = std::getenv("HEXAPOD_NATIVE_WAVE_STANCE_RESERVATION");
         return value && std::string_view(value) == "1";
@@ -4242,7 +4244,7 @@ LegTargets BodyController::update(const RobotState& est,
                     }
                 }
                 if (release_tau == 0.0) commitSwingPlan(leg_index, kinematic_est, swing_motion, sw);
-                if (rebase_tripod_swing) {
+                if (rebase_loaded_swing) {
                     auto& start = tripod_swing_start_[leg_index];
                     const auto& quality = est.joint_state_quality[leg_index];
                     const bool ordinary_release = release_tau == 0.0 && !recovery_touchdown &&
@@ -5703,6 +5705,26 @@ LegTargets BodyController::update(const RobotState& est,
                    gait.support_liftoff_safe_to_lift[emit_index] && safety.leg_enabled[emit_index] &&
                    have_support_foot_world_z_[emit_index] && std::isfinite(support_foot_world_z_[emit_index])) {
             released_held_feet_[emit_index] = support_foot_world_z_[emit_index];
+        }
+        if (rebase_loaded_swing && intent.gait == GaitType::WAVE && used_stance_kinematics &&
+            gait.swing_height_m > 0.0 && !(wave_step && wave_step->active() && wave_step->leg() == leg)) {
+            // A WAVE entry after an owned reservation can ask a planted foot
+            // to cover more ground than the swing is tall. Keep the issued
+            // horizontal command so that correction cannot throw the body.
+            const auto& geo = geometry_.legGeometry[leg];
+            const Vec3 issued = LegFK{}.footInBodyFrame(issued_targets->leg_states[leg], geo).pos_body_m;
+            const double jump_m = std::hypot(target.x - issued.x, target.y - issued.y);
+            if (jump_m > gait.swing_height_m) {
+                Vec3 held = issued;
+                held.z = target.z;
+                target = foot_reachability::clampFootPositionAlongStroke(
+                    geo, &issued, held, kFootReachInsetM).pos_body_m;
+                target_vel = (target - issued) * (1.0 / command_dt_s);
+                if (traceFootholdReach) {
+                    std::fprintf(stderr, "[wave-stance-rebase] time_us=%llu leg=%d jump_mm=%.3f\n",
+                        static_cast<unsigned long long>(exchange_now), leg, 1000.0 * jump_m);
+                }
+            }
         }
         last_emitted_target_[emit_index] = target;
         have_last_emitted_target_[emit_index] = true;

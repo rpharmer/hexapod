@@ -3137,3 +3137,37 @@ The second owned landing is kept. The next comparison should keep this
 bridge and find why the WAVE entry at 53.500 s exceeds the observer
 speed limit. Extending the plane band, or unloading before the release
 scan, is not the next measurement.
+
+#### Issued horizontal stance at the later WAVE entry (2026-12-10)
+
+The 53.500 s stop is a stance command. Shaped body speed is 0.05 m/s.
+At 54.972 s the planted feet are commanded 40–99 mm from their last
+issued positions in one sample: L2 99 mm, R1 63 mm, and L1 51 mm.
+Measured speed rises from 0.015 m/s to 0.221 m/s over the next 70 ms
+as L1 leaves the ground. Fusion then drops velocity at elapsed 54.065 s,
+where the raw planar speed is 0.268 m/s. The support-loss route, which
+does not keep walking after L1, still has every foot down and the body
+near 0.01 m/s at that entry.
+
+The loaded-release rebase now also starts a later WAVE swing at the
+issued horizontal foot when the jump exceeds the swing height, and a
+planted WAVE foot keeps that issued horizontal command. An active owned
+step is left unchanged. L3's landing is unchanged. L1 still verifies.
+Its commit moves from 47.882 s to 47.957 s, the peak clearance is
+5.07 mm, and it lands at 48.222 s.
+
+The 53.500 s WAVE segment then runs to completion, coverage 0.997, and
+collects -6.4% of its 0.091 m command. Speed through that segment peaks
+at 0.206 m/s. Fusion stops on the following TRIPOD at elapsed 55.460 s.
+Raw planar speed there is 0.253 m/s, shaped speed is still 0.05 m/s, and
+the planted commands are again far from the issued feet: R3 112–143 mm
+and R2 101–123 mm. 257 of 268 swings clear. The 29.935 s segment remains
+80.8%. The 45.530–47.345 s segment collects 19.0%.
+
+Holding every planted TRIPOD foot the same way is not kept. That run
+lost the measured TRIPOD return and stopped at elapsed 55.230 s, inside
+the 53.500 s WAVE segment, at 0.258 m/s.
+
+The WAVE hold stays. The next comparison should address the TRIPOD
+planted-foot jump at 55.460 s without freezing the ordinary TRIPOD
+stance commands. The plane-band bridge stays as well.

@@ -503,11 +503,14 @@ bridge when a single raw impulse falls through the 1 N gate. This is an
 opt-in simulation comparison.
 
 With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
-start a loaded ordinary TRIPOD swing at the last issued horizontal foot
-position when the planned jump exceeds the swing height. This default-off
-experiment takes effect after a WAVE support reservation. The qualifier
-also reports the first swing target's horizontal distance and signed
-body-frame vertical change relative to the issued and measured foot positions.
+start a loaded ordinary TRIPOD or later WAVE swing at the last issued
+horizontal foot position when the planned jump exceeds the swing height.
+On that later WAVE entry, a planted foot keeps its issued horizontal
+command instead of stepping farther than the swing is tall. This
+default-off experiment takes effect after a WAVE support reservation.
+The qualifier also reports the first swing target's horizontal distance
+and signed body-frame vertical change relative to the issued and measured
+foot positions.
 
 The yaw contention controls are `double-exchange-yaw-held-contention` and
 `double-exchange-yaw-first-contention`. Use the recorded
