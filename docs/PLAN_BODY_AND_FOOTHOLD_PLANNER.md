@@ -2995,3 +2995,61 @@ collected 57.1% of commanded travel. The main remaining work is to
 prepare L1's following receivers before its swing budget expires and
 repeat the measured clearance and touchdown proof on the later WAVE
 entry. The opt-in replay is stance-wrench-handback-tripod-rebase.
+
+### Prepare the actual following receiver set at touchdown
+
+The full-route handback replay books L1 on the same tick that L3's
+loaded landing is confirmed at 47.572 s. The booking's primary is
+L3/L2/R1 (mask 26). Its alternate R2/L2/R1 (mask 28) is already
+geometrically feasible and measured. R2 carries 2.17 N at booking,
+falls below 1 N during ordinary stance, then reaches zero while L1
+waits. A longer nominal swing slot alone cannot preserve that support.
+
+The following-receiver experiment takes its donor and primary from
+the actual next booking. It screens the prior handback feet for a
+currently loaded alternate and keeps their last issued XY and normal
+wrench through preparation. It then uses the prepared departure's
+existing measured support, reach and load checks inside that booking.
+The alternate gains no authority from the earlier landing.
+
+The first run retained a common receiving horizon above 420 ms at
+47.702 s and reestablished consecutive alternate proof at 47.692 s
+and 47.742 s. L1 reported positive gap with no endpoint contact and
+zero normal load in three samples from 47.742 to 47.752 s. The
+vertical path still failed its fit when L1's measured and issued toes
+were separated by about 4 mm horizontally. The path starts at measured
+XY and must reach it in one control tick from the issued joints. This
+is a command continuity issue to resolve at the swing boundary.
+
+Continuing the vertical path from the last issued toe preserves both
+the rate envelope and the measured clearance requirement. L1 passed
+the vertical fit and the first complete ready sample at 47.742 s.
+At 47.747 s it was still detached, while R2's measured load fell
+from 2.35 to 1.25 N. The load forecast then dropped below the
+existing support floor. The second ready sample did not pass.
+
+Giving normal correction priority over XY kept rate-feasible
+commands on R2 during that interval. It moved the qualifying
+alternate samples earlier than the measured separation. The
+allocation had been following the current load split within the
+same total wrench, allowing its R2 target to fall to the 1 N floor.
+A bounded wrench does not preserve individual receiver reserve.
+The next trial also uses the load distribution measured at
+booking as its preferred allocation.
+
+Preserving the booked load split kept R2's request around 2.17 N.
+Its measured load still fell to zero at the time the previous trial
+had reached separation. This run achieved 69.7% in the first
+WAVE segment and stopped at the later WAVE entry when the fused
+planar estimate reached 0.252 m/s. It did not add a second landing.
+
+Starting the preload scan before the booking's earliest release was
+initially inert. The standby loop still started too late. Opening that
+loop exposed a second condition. Before release, the forecast mostly
+named R1 as the limiting primary foot, while the already planted
+alternate excluded L3. The pre-release scan therefore could not
+apply the vertical preparation, even with both triangles bearing
+load at that instant. The next comparison uses two fresh measured
+receiving samples for the bounded preload before release. The
+release screen still requires the alternate to exclude the current
+predicted limiter and the donor to be physically separated.

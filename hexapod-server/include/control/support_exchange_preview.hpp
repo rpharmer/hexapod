@@ -77,6 +77,7 @@ struct WaveAscentTiming {
     double minimum_clearance_time_s{};
     bool prefer_clearance{};
     bool reserve_plant_timing{};
+    bool continue_issued_start{};
 };
 
 std::optional<RateFeasibleSwing> fitWaveWorldDeparture(

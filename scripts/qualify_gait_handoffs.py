@@ -2790,6 +2790,8 @@ def main():
                         help="Prepare a measured alternate before the first WAVE release after TRIPOD.")
     parser.add_argument("--wave-stance-load-feedback", action="store_true",
                         help="Hold receiving normal wrench during prepared WAVE takeoff.")
+    parser.add_argument("--wave-following-receivers", action="store_true",
+                        help="Prepare measured receiving feet for the next booked WAVE departure.")
     parser.add_argument("--wave-alternate-support", choices=("audit", "require"),
                         help="Audit or require a measured alternate receiving triangle.")
     parser.add_argument("--wave-plant-timing", choices=("audit", "gate"),
@@ -2868,6 +2870,8 @@ def main():
         parser.error("--wave-prepare-entry-alternate requires --wave-alternate-support require")
     if args.wave_stance_load_feedback and not (args.wave_prepare_entry_alternate and args.wave_vertical_departure):
         parser.error("--wave-stance-load-feedback requires prepared alternate support and vertical departure")
+    if args.wave_following_receivers and not args.wave_stance_load_feedback:
+        parser.error("--wave-following-receivers requires --wave-stance-load-feedback")
     if args.wave_alternate_support and not args.wave_support_backup:
         parser.error("--wave-alternate-support requires --wave-support-backup")
     if args.wave_plant_timing and not args.wave_support_exchange:
@@ -3004,6 +3008,8 @@ def main():
         settings["HEXAPOD_NATIVE_WAVE_APPROACH_BRAKE"] = "1"
     if args.wave_prepare_entry_alternate:
         settings["HEXAPOD_NATIVE_WAVE_PREPARE_ENTRY_ALTERNATE"] = "1"
+    if args.wave_following_receivers:
+        settings["HEXAPOD_NATIVE_WAVE_FOLLOWING_RECEIVERS"] = "1"
     if args.wave_stance_load_feedback:
         settings["HEXAPOD_NATIVE_WAVE_STANCE_LOAD_FEEDBACK"] = "1"
     if args.wave_alternate_support:

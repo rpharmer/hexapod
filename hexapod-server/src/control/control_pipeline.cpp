@@ -2179,6 +2179,17 @@ PipelineStepResult ControlPipeline::runStep(const RobotState& estimated,
     if (step_evidence && (native_wave_step || wave_step_.active())) {
         for (int leg = 0; leg < kNumLegs; ++leg) {
             const bool owned = wave_step_.active() && wave_step_.leg() == leg;
+            if (coordinated_wave_exchange && native_wave_step && safety_state.leg_enabled[leg] &&
+                body_.waveFollowingReceiverReserved(leg, command_clock.value)) {
+                // A pending WAVE owner is already preparing this receiver.
+                // Keep stance kinematics through the scheduler's phase wrap.
+                if (!gait_state.in_stance[leg]) wave_step_deferred_[leg] = true;
+                gait_state.in_stance[leg] = true;
+                gait_state.phase[leg] = std::min(gait_state.phase[leg], std::nextafter(gait_state.duty_factor, 0.0));
+                gait_state.stability_hold_stance[leg] = true;
+                gait_state.support_liftoff_safe_to_lift[leg] = false;
+                continue;
+            }
             if (const auto* reservation = wave_step_.supportReservation(); reservation &&
                 (reservation->stance_world[leg] ||
                     ((reservation->primary_mask | reservation->standby_mask) & (1u << leg)))) {
