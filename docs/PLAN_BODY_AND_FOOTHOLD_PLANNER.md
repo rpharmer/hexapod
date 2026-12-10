@@ -3216,3 +3216,34 @@ next comparison should recover the measured R3 return, two consecutive
 samples at or below 1 N inside the existing hold, without giving back
 the completed route or issuing those steps in one sample. The plane-band
 bridge and the WAVE issued-horizontal hold stay.
+
+#### Measured R3 return inside the joint-rate hold (2026-12-10)
+
+The cancelled return is not a one-sample stance tail. After the joint-rate
+steps, the feet stay in stance, and the commands that follow are already
+inside the swing height. Capping a remainder that fits the joint budget
+at the swing height does not change the route: the same 295 rebase lines,
+the same booking, and the same single sample at 0.78 N.
+
+The return books at 48.887 s. The hold-only run, which verifies, books
+the same donor one second later at 49.917 s. This booking's receivers
+are L3, R2 and L1. The verified booking's receivers are L3, R2 and R1.
+R1 is in swing during this hold. For five samples its command is 30–39 mm
+from the issued foot, and then the commands fall back inside the swing
+height. Donor load chatters through the gate: isolated samples at 0.78 N,
+and, with those five swing samples limited, at 0.68 N and 0.00 N. The
+next sample is above 1 N each time. The 250 ms hold still cancels at
+49.137 s. The verified unload drops through 1 N and stays there on the
+next sample.
+
+Limiting those swing samples is not kept. The route still finishes,
+peak 0.236 m/s, and both landings stay as they are, but the 53.500 s
+segment falls from 81.4% to 76.8% and the return stays cancelled.
+292 of 301 swings clear in that run.
+
+The joint-rate TRIPOD stance step stays, with no swing cap added. The
+next comparison should make this early booking unload the way the later
+one does: two consecutive samples at or below 1 N inside the existing
+hold. The receiver set is L3, R2 and L1, and R1 is swinging. Do not give
+back the completed route or issue the oversized stance steps in one
+sample. The plane-band bridge and the WAVE issued-horizontal hold stay.
