@@ -3171,3 +3171,48 @@ the 53.500 s WAVE segment, at 0.258 m/s.
 The WAVE hold stays. The next comparison should address the TRIPOD
 planted-foot jump at 55.460 s without freezing the ordinary TRIPOD
 stance commands. The plane-band bridge stays as well.
+
+#### Joint-rate TRIPOD stance after the owned landing (2026-12-10)
+
+The 55.460 s fault opens at the WAVE-to-TRIPOD exchange. The planted
+commands are R3 218 mm, R2 157 mm, and then L3 129 mm from the issued
+feet. Shaped speed stays near 0.05 m/s. The body accelerates from about
+0.05 m/s at 55.320 s to 0.247 m/s at 55.460 s.
+
+The loaded-release rebase now spreads a TRIPOD stance step taller than
+the swing across the existing joint-rate budget, one command tick at a
+time. A shorter TRIPOD stance command is unchanged. The WAVE
+issued-horizontal hold and the plane-band bridge stay.
+
+On the repeated diagonal that run finishes. The server exits 0 after
+12700 samples, and the peak planar speed is 0.236 m/s. L3's landing is
+unchanged: commit 47.332 s, loaded return 47.647 s, peak 4.36 mm. L1
+stays verified at 48.222 s with peak 5.07 mm and the commit at 47.957 s.
+The 29.935 s segment remains 80.8%. The 45.530–47.345 s segment remains
+19.0%. The 53.500 s WAVE segment collects 81.4% of its 0.091 m command
+at coverage 0.997, where the hold alone collected -6.4%. The following
+TRIPOD, 55.315–61.500 s, collects 96.6%. 290 of 297 swings clear. At
+55.460 s the body is near 0.065 m/s, and the exchange at 55.315 s peaks
+at 0.105 m/s. The 218 mm command does not reappear. The path into that
+exchange is the earlier slew: the first 100 ms of the 47.345 s TRIPOD
+moves L3, R2, L2 and R1 through 78–89 mm steps at a few percent of the
+step per tick.
+
+The measured TRIPOD return does not verify. R3 is booked at 48.887 s
+with receivers L3, R2 and L1. Its normal load falls from 4.2 N to one
+sample at 0.78 N and does not stay at or below 1 N for two consecutive
+samples. The 250 ms hold cancels it at 49.137 s. Two of the slewed feet
+leave stance while still about 48 mm short of the commanded step.
+
+Limiting only a step beyond 100 mm, then keeping that limit until the
+remainder fits inside the swing, is not kept. The measured return
+verifies and both landings stay as they are, and the 218 mm and 157 mm
+steps are cut to under 8 mm per tick. The body still reaches 0.262 m/s
+at elapsed 55.465 s. The 53.500 s segment returns to -6.4%. 257 of 268
+swings clear.
+
+The joint-rate limit on every oversized TRIPOD stance step stays. The
+next comparison should recover the measured R3 return, two consecutive
+samples at or below 1 N inside the existing hold, without giving back
+the completed route or issuing those steps in one sample. The plane-band
+bridge and the WAVE issued-horizontal hold stay.

@@ -5706,6 +5706,35 @@ LegTargets BodyController::update(const RobotState& est,
                    have_support_foot_world_z_[emit_index] && std::isfinite(support_foot_world_z_[emit_index])) {
             released_held_feet_[emit_index] = support_foot_world_z_[emit_index];
         }
+        if (rebase_loaded_swing && intent.gait == GaitType::TRIPOD && used_stance_kinematics &&
+            gait.swing_height_m > 0.0) {
+            // An ordinary TRIPOD stance command still has to reach its target.
+            // Only a step taller than the swing is spread across the joint budget.
+            const auto& geo = geometry_.legGeometry[leg];
+            const auto& issued_state = issued_targets->leg_states[leg];
+            const Vec3 issued = LegFK{}.footInBodyFrame(issued_state, geo).pos_body_m;
+            const double jump_m = std::hypot(target.x - issued.x, target.y - issued.y);
+            if (jump_m > gait.swing_height_m) {
+                const auto requested = LegIK::solveReachableFoot(FootTarget{target}, geo);
+                const auto travel = requested
+                    ? swingJointTravelTime(issued_state, *requested, geo, walkSlewNoLoadFraction())
+                    : std::nullopt;
+                if (travel && *travel > command_dt_s + 1e-9) {
+                    const double fraction = command_dt_s / *travel;
+                    LegState stepped = issued_state;
+                    for (int joint = 0; joint < kJointsPerLeg; ++joint) {
+                        auto& angle = stepped.joint_state[joint].pos_rad.value;
+                        angle = std::lerp(angle, requested->joint_state[joint].pos_rad.value, fraction);
+                    }
+                    target = LegFK{}.footInBodyFrame(stepped, geo).pos_body_m;
+                    target_vel = (target - issued) * (1.0 / command_dt_s);
+                    if (traceFootholdReach) {
+                        std::fprintf(stderr, "[tripod-stance-rebase] time_us=%llu leg=%d jump_mm=%.3f fraction=%.3f\n",
+                            static_cast<unsigned long long>(exchange_now), leg, 1000.0 * jump_m, fraction);
+                    }
+                }
+            }
+        }
         if (rebase_loaded_swing && intent.gait == GaitType::WAVE && used_stance_kinematics &&
             gait.swing_height_m > 0.0 && !(wave_step && wave_step->active() && wave_step->leg() == leg)) {
             // A WAVE entry after an owned reservation can ask a planted foot

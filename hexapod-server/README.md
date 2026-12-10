@@ -506,7 +506,9 @@ With `--wave-support-backup`, add `--tripod-rebase-loaded-release` to
 start a loaded ordinary TRIPOD or later WAVE swing at the last issued
 horizontal foot position when the planned jump exceeds the swing height.
 On that later WAVE entry, a planted foot keeps its issued horizontal
-command instead of stepping farther than the swing is tall. This
+command instead of stepping farther than the swing is tall. An ordinary
+TRIPOD stance step taller than the swing moves at the joint-rate limit
+instead of in one sample. This
 default-off experiment takes effect after a WAVE support reservation.
 The qualifier also reports the first swing target's horizontal distance
 and signed body-frame vertical change relative to the issued and measured

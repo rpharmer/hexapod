@@ -472,8 +472,9 @@ booked receiving set before release and keep a plane-level receiver in the
 owned flight's one-interval support bridge.
 Use `--wave-support-backup` and
 `--tripod-rebase-loaded-release` to compare a continuous TRIPOD liftoff
-after a measured WAVE reservation, and to keep a later WAVE stance foot
-on its issued horizontal command when the planned step exceeds swing height.
+after a measured WAVE reservation. A later WAVE stance foot stays on its
+issued horizontal command when the planned step exceeds swing height, and
+an ordinary TRIPOD stance step of that size moves at the joint-rate limit.
 The simulation-only `--wave-vertical-departure` experiment fits a vertical
 lift and the remaining swing inside the existing measured handoff slot.
 It requires `--wave-support-backup`, `--measured-handoff` and `--wave-ascent-wait`.
